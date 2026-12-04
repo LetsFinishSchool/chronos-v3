@@ -287,6 +287,7 @@ dependencies = [
 name = "chronos"
 version = "0.1.0"
 dependencies = [
+ "base64 0.22.1",
  "cargo_metadata",
  "chronos-adapters",
  "chronos-channels",
@@ -303,6 +304,7 @@ dependencies = [
  "tokio-util",
  "tracing",
  "tracing-subscriber",
+ "url",
  "uuid",
 ]
 

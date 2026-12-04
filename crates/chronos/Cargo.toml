@@ -8,6 +8,7 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+base64.workspace = true
 chronos-adapters.workspace = true
 chronos-channels.workspace = true
 chronos-core.workspace = true
@@ -30,6 +31,7 @@ cargo_metadata.workspace = true
 # Für die Tests des Operationsrahmens (tests/operationsrahmen).
 insta.workspace = true
 serde.workspace = true
+url.workspace = true
 uuid.workspace = true
 
 [lints]
