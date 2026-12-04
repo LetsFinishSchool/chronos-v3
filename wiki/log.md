@@ -362,3 +362,6 @@ Auf Anweisung des Nutzers (Product Owner): In `docs/req42/04-product-backlog/tic
 
 ## [2026-11-27] ingest | #116 Frontend-Tests
 `code/frontend.md` um Router-Wrapper, Playwright, axe-Baustein, Bundle-Skript und CI-Job ergänzt. Lokaler Lauf nutzt den Socket-Workaround für Postgres.
+
+## [2026-12-04] ingest | #144 TLS auf staging
+Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ingress ohne `tls` und cert-manager-Annotation, Traefik lieferte sein Standardzertifikat. `code/image-und-deployment.md` um TLS ergänzt (`ingress.clusterIssuer`, Klasse `nginx` ist Traefik). Rollout und Zertifikat erst nach Merge und Deploy prüfbar.
