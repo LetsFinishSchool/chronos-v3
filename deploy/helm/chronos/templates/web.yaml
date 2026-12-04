@@ -70,6 +70,10 @@ metadata:
   name: chronos-web
   labels:
     {{- include "chronos.labels" . | nindent 4 }}
+  {{- with .Values.ingress.clusterIssuer }}
+  annotations:
+    cert-manager.io/cluster-issuer: {{ . | quote }}
+  {{- end }}
 spec:
   ingressClassName: {{ .Values.ingress.className }}
   rules:
@@ -83,3 +87,9 @@ spec:
                 name: chronos-web
                 port:
                   name: http
+  {{- if .Values.ingress.clusterIssuer }}
+  tls:
+    - hosts:
+        - {{ .Values.ingress.host }}
+      secretName: {{ .Values.ingress.tlsSecretName }}
+  {{- end }}

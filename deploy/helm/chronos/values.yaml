@@ -41,3 +41,6 @@ migrate:
 ingress:
   className: nginx
   host: ""
+  # cert-manager ClusterIssuer; empty means no TLS block and no certificate request.
+  clusterIssuer: ""
+  tlsSecretName: chronos-web-tls

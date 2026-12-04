@@ -362,3 +362,9 @@ Auf Anweisung des Nutzers (Product Owner): In `docs/req42/04-product-backlog/tic
 
 ## [2026-11-27] ingest | #116 Frontend-Tests
 `code/frontend.md` um Router-Wrapper, Playwright, axe-Baustein, Bundle-Skript und CI-Job ergänzt. Lokaler Lauf nutzt den Socket-Workaround für Postgres.
+
+## [2026-12-04] ingest | #144 TLS auf staging
+Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ingress ohne `tls` und cert-manager-Annotation, Traefik lieferte sein Standardzertifikat. `code/image-und-deployment.md` um TLS ergänzt (`ingress.clusterIssuer`, Klasse `nginx` ist Traefik). Rollout und Zertifikat erst nach Merge und Deploy prüfbar.
+
+## [2026-12-04] ingest | #144 Lockdatei: yanked Crates
+`cargo deny` scheiterte auf `main` an yanked `sha2 0.11.2` und `pin-project-lite 0.2.18`. Behoben mit `cargo update -p <crate>` (Patch-Updates), auf Wunsch des Nutzers im PR zu #144. Yanked-Meldungen nennen den Befehl selbst; nach dem Update erneut `cargo deny check`, weil danach die nächste yanked Crate auftauchen kann.
