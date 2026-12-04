@@ -787,7 +787,8 @@ def symbol_section():
         " {size.icon-lg} 24 px (Alert, Icon-Button, Schließen). Strichstärke fest 2 px, auch bei 16 px.",
         "Farbe: currentColor, also die Textfarbe des Bauteils; eingefärbt nur mit {text.primary},"
         " {text.secondary}, {text.brand}, {text.info}, {text.success}, {text.warning}, {text.danger}"
-        " ({text.on-brand} auf {brand.primary}). Der Tokentest prüft sie mit 3 : 1 auf jedem Hintergrund.",
+        " ({text.on-brand} auf {brand.primary}). Der Tokentest prüft sie (ohne {text.on-brand}) mit 3 : 1 auf jedem"
+        " Hintergrund, {text.on-brand} mit 4,5 : 1 gegen {brand.primary}.",
         "Ein Symbol trägt nie allein die Bedeutung (K-012 Regel 2). Neben Text ist es dekorativ"
         " (aria-hidden). Ein reines Symbol-Bedienelement hat eine Textbeschriftung (aria-label, Fluent-Schlüssel)"
         " und mindestens 24 × 24 px Zielgröße (K-012 Regel 6).",

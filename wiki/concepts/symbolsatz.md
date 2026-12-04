@@ -23,6 +23,6 @@ Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Li
 `info`, `circle-check`, `triangle-alert`, `circle-x` (Alerts, Feldfehler), `x` (Schließen), `circle-user` (Konto-Menü für S29), `plus`, `check`, `pencil`, `refresh-cw`. Neue nur über ein Design-System-Ticket.
 
 ## Wireframes
-- `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x` stammen aus Feather (MIT), der Rest ist ISC.
+- `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x`, `triangle-alert` und `circle-x` stammen aus Feather (MIT), der Rest ist ISC.
 - **Stolperstein:** Lucide zeichnet Punkte (`M12 8h.01`) über die runde Linienkappe; Excalidraw hat keine Kappen, `icons.draw` zeichnet sie als gefüllten Kreis mit 2 px.
 - S105 zeigt die Symbole in Alert, Schließen-Buttons, Feldfehlern, Buttons und im Abschnitt „Symbole“; S9 nutzt dieselben Zeichner und wurde neu erzeugt.

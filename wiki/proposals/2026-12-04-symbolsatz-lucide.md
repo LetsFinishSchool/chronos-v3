@@ -16,7 +16,7 @@ In K-012 Abschnitt 1 nach der Zeile „Weitere Tokens“ ergänzen (und `size.ic
 
 > - Symbole: Lucide ([lucide.dev](https://lucide.dev), Lizenz ISC, Linienstil), im Frontend über das npm-Paket `@lucide/svelte` (Svelte-5-Komponenten). Nur einzeln und namentlich importierte Symbole (kein `import * as`, keine Auswahl per Zeichenfolge zur Laufzeit), damit nur sie im Bundle landen. Der Satz ist die einzige Symbolquelle; eigene Zeichen entstehen nur nach Entscheidung des Product Owners.
 > - Größen: `size.icon-sm` = 16 px (Fließtext, Badge), `size.icon-md` = 20 px (Button), `size.icon-lg` = 24 px (Alert, Icon-Button). Strichstärke fest 2 px, unabhängig von der Größe (`absoluteStrokeWidth`). Andere Größen gibt es nicht.
-> - Farbe: Symbole erben die Textfarbe (`currentColor`) und werden über die semantischen Texttokens eingefärbt (`text.primary`, `text.secondary`, `text.brand`, `text.info`, `text.success`, `text.warning`, `text.danger`, auf `brand.primary` `text.on-brand`). Eigene Symbolfarben gibt es nicht. Der Tokentest prüft diese Tokens auf jedem Hintergrund mit mindestens 3 : 1 (SC 1.4.11).
+> - Farbe: Symbole erben die Textfarbe (`currentColor`) und werden über die semantischen Texttokens eingefärbt (`text.primary`, `text.secondary`, `text.brand`, `text.info`, `text.success`, `text.warning`, `text.danger`, auf `brand.primary` `text.on-brand`). Eigene Symbolfarben gibt es nicht. Der Tokentest prüft die Texttokens ohne `text.on-brand` auf jedem Hintergrund mit mindestens 3 : 1 (SC 1.4.11, Regel „icons on backgrounds“; als Text gelten für dieselben Tokens 4,5 : 1); `text.on-brand` wird gegen `brand.primary` mit 4,5 : 1 geprüft.
 
 In K-012 Abschnitt 2 als Regel 8 ergänzen:
 
@@ -41,7 +41,7 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 ## Wirkung
 - Ein Folgetask bindet `@lucide/svelte` in `frontend/` ein (Abhängigkeitsprüfung, `npm audit`, Bundle-Größe, Prüfung von `absoluteStrokeWidth`) und ersetzt vorhandene Symbole in Komponenten.
 - Der Wireframe S29 nennt das Konto-Symbol (`circle-user`) im Folgeschritt von Ticket 155.
-- Die Prüfung der Wireframes (`check.py`) kennt `size.icon-*` als Token-Namen; `tokens.css` enthält `--size-icon-sm|md|lg`.
-- Lucide steht unter ISC (permissiv, der Lizenztext liegt dem Paket bei); einzelne Symbole (`info`, `check`, `plus`, `x`) stammen aus Feather und stehen unter MIT. Beide Lizenzen verlangen nur den Urheberrechtsvermerk in Kopien. `deny.toml` betrifft nur Cargo; für npm gilt die Abhängigkeitsprüfung im Folgetask.
+- Die Prüfung der Wireframes (`check.py`) liest die Token-Namen aus `tokens.json`, `{size.icon-*}` ist damit in Beschriftungen gültig; `tokens.css` enthält `--size-icon-sm|md|lg`.
+- Lucide steht unter ISC (permissiv, der Lizenztext liegt dem Paket bei); einzelne Symbole (`info`, `check`, `plus`, `x`, `triangle-alert`, `circle-x`) stammen aus Feather und stehen unter MIT. Beide Lizenzen verlangen nur den Urheberrechtsvermerk in Kopien. `deny.toml` betrifft nur Cargo; für npm gilt die Abhängigkeitsprüfung im Folgetask.
 
 ## Entscheidung (Mensch)

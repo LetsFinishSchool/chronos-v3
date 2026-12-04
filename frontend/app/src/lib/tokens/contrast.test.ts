@@ -20,6 +20,7 @@ const ALL_BACKGROUNDS = ["bg.*"];
 
 // Icons inherit the text color (currentColor), so only these text tokens may color them (K-012, icon rules).
 // text.muted is left out: it marks disabled controls, which are exempt from contrast.
+// The 3 : 1 rule is looser than "text on backgrounds" (4.5 : 1) and only pins the allowed list.
 const ICON_COLORS = [
   "text.primary",
   "text.secondary",

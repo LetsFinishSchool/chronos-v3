@@ -6,7 +6,7 @@ SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen (sieh
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
-  Die Symbole info, check, plus und x stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
+  Die Symbole info, check, plus, x, triangle-alert (früher alert-triangle) und circle-x (früher x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
   Beide Lizenzen verlangen Urheberrechtsvermerk und Erlaubnistext in Kopien; der Wortlaut steht in
   LICENSE-lucide.txt neben diesem Modul (unverändert aus lucide-static 1.87.0).
 """
