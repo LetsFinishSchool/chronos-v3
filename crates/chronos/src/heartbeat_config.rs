@@ -30,7 +30,13 @@ pub struct HeartbeatSetup {
 
 /// `None` if no identity service is configured at all: then there are no sessions to renew.
 pub fn from_env(get: impl Fn(&str) -> Option<String>) -> Result<Option<HeartbeatSetup>, String> {
-    let identity_vars = [ENV_OIDC_ISSUER, ENV_OIDC_CLIENT_ID, ENV_SESSION_KEYS];
+    let identity_vars = [
+        ENV_OIDC_ISSUER,
+        ENV_OIDC_CLIENT_ID,
+        ENV_OIDC_CLIENT_SECRET,
+        ENV_SESSION_KEYS,
+        ENV_SESSION_KEY_CURRENT,
+    ];
     if identity_vars.iter().all(|name| get(name).is_none()) {
         return Ok(None);
     }
@@ -193,6 +199,16 @@ mod tests {
         };
         for name in [ENV_OIDC_ISSUER, ENV_OIDC_CLIENT_ID, ENV_SESSION_KEY_CURRENT] {
             assert!(missing(name).contains(name), "{name}");
+        }
+    }
+
+    #[test]
+    fn a_lone_secret_or_key_id_is_a_partial_setup_not_a_disabled_heartbeat() {
+        for name in [ENV_OIDC_CLIENT_SECRET, ENV_SESSION_KEY_CURRENT] {
+            let error = from_env(|key| (key == name).then(|| "x".to_owned()))
+                .err()
+                .expect("refused");
+            assert!(error.contains("is missing"), "{error}");
         }
     }
 

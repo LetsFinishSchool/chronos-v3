@@ -177,6 +177,7 @@ async fn call_refresh<I: IdentityProvider>(
 #[derive(Debug, Default)]
 struct AlarmTracker {
     failing_since: Option<SystemTime>,
+    last_failure: Option<SystemTime>,
     last_alarm: Option<SystemTime>,
 }
 
@@ -186,12 +187,25 @@ impl AlarmTracker {
         *self = Self::default();
     }
 
-    /// Returns how long the failure has lasted if the alarm is due now.
+    fn record_failure(&mut self, now: SystemTime) {
+        self.failing_since.get_or_insert(now);
+        self.last_failure = Some(now);
+    }
+
+    /// Returns how long the failure has lasted if the alarm is due now. Checked by the clock,
+    /// not after an attempt: the attempts of a series (0, 5, 20, 50, 110 minutes) do not fall
+    /// on the hour.
     ///
-    /// Only called after a failed attempt: without attempts (no session left) there is
-    /// nothing to alarm about.
-    fn record_failure(&mut self, now: SystemTime, config: &HeartbeatConfig) -> Option<Duration> {
-        let since = *self.failing_since.get_or_insert(now);
+    /// A failing session is attempted at least every `late_retry_delay`. If the last failure
+    /// is much older, the sessions that failed are gone (logged out, expired) and the series
+    /// is over, so a later single failure does not inherit its age.
+    fn alarm_due(&mut self, now: SystemTime, config: &HeartbeatConfig) -> Option<Duration> {
+        let since = self.failing_since?;
+        let silent_for = now.duration_since(self.last_failure?).unwrap_or_default();
+        if silent_for > 2 * config.late_retry_delay {
+            *self = Self::default();
+            return None;
+        }
         let failing_for = now.duration_since(since).unwrap_or_default();
         let repeated_too_soon = self.last_alarm.is_some_and(|last| {
             now.duration_since(last).unwrap_or_default() < config.alarm_interval
@@ -220,24 +234,32 @@ pub async fn run_heartbeat<I: IdentityProvider, C: Clock>(
     let mut alarm = AlarmTracker::default();
     while !shutdown.is_cancelled() {
         let now = clock.now();
-        match refresh_next(store, identity, config, now, &shutdown).await {
-            Ok(Step::Renewed | Step::Ended) => alarm.record_reachable(),
-            Ok(Step::Discarded) => {}
+        let pause = match refresh_next(store, identity, config, now, &shutdown).await {
+            Ok(Step::Renewed | Step::Ended) => {
+                alarm.record_reachable();
+                false
+            }
+            Ok(Step::Discarded) => false,
             Ok(Step::Retrying) => {
-                if let Some(failing_for) = alarm.record_failure(now, config) {
-                    error!(
-                        alarm = ALARM_FIELD_VALUE,
-                        failing_for_secs = failing_for.as_secs(),
-                        "no session heartbeat has succeeded for at least an hour",
-                    );
-                }
+                alarm.record_failure(now);
+                false
             }
             Ok(Step::Interrupted) => break,
-            Ok(Step::Idle) => wait(config.poll_interval, &shutdown).await,
+            Ok(Step::Idle) => true,
             Err(source) => {
                 error!(error = %source, "heartbeat step failed");
-                wait(config.poll_interval, &shutdown).await;
+                true
             }
+        };
+        if let Some(failing_for) = alarm.alarm_due(now, config) {
+            error!(
+                alarm = ALARM_FIELD_VALUE,
+                failing_for_secs = failing_for.as_secs(),
+                "no session heartbeat has succeeded for at least an hour",
+            );
+        }
+        if pause {
+            wait(config.poll_interval, &shutdown).await;
         }
     }
     info!("heartbeat stopped");
@@ -296,30 +318,47 @@ mod tests {
     }
 
     #[test]
-    fn alarm_comes_after_an_hour_and_then_once_per_hour() {
+    fn alarm_is_due_an_hour_after_the_first_failure_and_then_once_per_hour() {
         let config = HeartbeatConfig::default();
         let mut tracker = AlarmTracker::default();
-        let alarms: Vec<_> = [0, 5, 20, 50, 59, 60, 61, 110, 119, 120, 121, 180]
-            .into_iter()
-            .map(|count| tracker.record_failure(at(count), &config).is_some())
-            .collect();
-        assert_eq!(
-            alarms,
-            [
-                false, false, false, false, false, true, false, false, false, true, false, true
-            ]
-        );
+        for attempt in [0, 5, 20, 50] {
+            tracker.record_failure(at(attempt));
+            assert!(tracker.alarm_due(at(attempt), &config).is_none());
+        }
+        // No attempt falls on the hour (the next one is at 110), the alarm does not wait for it.
+        assert!(tracker.alarm_due(at(59), &config).is_none());
+        assert_eq!(tracker.alarm_due(at(60), &config), Some(60 * MINUTE));
+        assert!(tracker.alarm_due(at(61), &config).is_none());
+        tracker.record_failure(at(110));
+        assert!(tracker.alarm_due(at(110), &config).is_none());
+        assert!(tracker.alarm_due(at(119), &config).is_none());
+        assert_eq!(tracker.alarm_due(at(120), &config), Some(120 * MINUTE));
     }
 
     #[test]
     fn a_success_ends_the_alarm_and_a_new_failure_starts_the_hour_again() {
         let config = HeartbeatConfig::default();
         let mut tracker = AlarmTracker::default();
-        assert!(tracker.record_failure(at(0), &config).is_none());
-        assert!(tracker.record_failure(at(60), &config).is_some());
+        tracker.record_failure(at(0));
+        assert!(tracker.alarm_due(at(60), &config).is_some());
         tracker.record_reachable();
-        assert!(tracker.record_failure(at(70), &config).is_none());
-        assert!(tracker.record_failure(at(129), &config).is_none());
-        assert!(tracker.record_failure(at(130), &config).is_some());
+        assert!(tracker.alarm_due(at(65), &config).is_none());
+        tracker.record_failure(at(70));
+        assert!(tracker.alarm_due(at(129), &config).is_none());
+        assert!(tracker.alarm_due(at(130), &config).is_some());
+    }
+
+    #[test]
+    fn a_series_nobody_attempts_any_more_expires_instead_of_alarming_later() {
+        let config = HeartbeatConfig::default();
+        let mut tracker = AlarmTracker::default();
+        tracker.record_failure(at(0));
+        assert!(tracker.alarm_due(at(60), &config).is_some());
+        // The failing session was logged out; weeks later a single failure is not an outage.
+        assert!(tracker.alarm_due(at(300), &config).is_none());
+        tracker.record_failure(at(305));
+        assert!(tracker.alarm_due(at(305), &config).is_none());
+        assert!(tracker.alarm_due(at(364), &config).is_none());
+        assert!(tracker.alarm_due(at(365), &config).is_some());
     }
 }

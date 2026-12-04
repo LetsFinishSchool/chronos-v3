@@ -24,7 +24,7 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
-# Mock identity service for the heartbeat tests (tests/worker/heartbeat.rs).
+# Mock-Identitätsdienst für die Heartbeat-Tests (tests/worker/heartbeat.rs).
 chronos-adapters = { workspace = true, features = ["test-support"] }
 # Für den Architekturtest (tests/architecture.rs).
 cargo_metadata.workspace = true

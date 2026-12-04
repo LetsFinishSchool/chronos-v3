@@ -111,6 +111,14 @@ impl Fixture {
 
     /// Logs `subject` in at the mock and stores a session created at `at`.
     async fn session(&self, subject: &str, at: SystemTime) -> SessionToken {
+        self.session_with_refresh_token(subject, at).await.0
+    }
+
+    async fn session_with_refresh_token(
+        &self,
+        subject: &str,
+        at: SystemTime,
+    ) -> (SessionToken, Secret) {
         let session_id = format!("sid-{subject}");
         self.mock.set_user(subject, &session_id);
         let request = self.identity.client.begin_login(REDIRECT).await.unwrap();
@@ -124,10 +132,12 @@ impl Fixture {
             .unwrap();
         let mut conn = self.pool.acquire().await.unwrap();
         let person = find_or_create_by_subject(&mut conn, subject).await.unwrap();
-        self.store
+        let token = self
+            .store
             .create(person, Some(&session_id), login.refresh_token.expose(), at)
             .await
-            .unwrap()
+            .unwrap();
+        (token, login.refresh_token)
     }
 
     async fn step(&self, now: SystemTime) -> Step {
@@ -235,6 +245,32 @@ async fn unavailable_keeps_the_session_and_retries_after_5_15_30_minutes_then_ho
 }
 
 #[sqlx::test]
+async fn a_call_that_exceeds_the_time_limit_counts_as_unavailable(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    let token = fixture.session("kc-1", start()).await;
+    let due = start() + REFRESH_INTERVAL;
+    fixture.mock.set_fault(Some(Fault::Timeout));
+    let config = HeartbeatConfig {
+        refresh_timeout: Duration::from_millis(200),
+        ..HeartbeatConfig::default()
+    };
+
+    let step = refresh_next(
+        &fixture.store,
+        &fixture.identity,
+        &config,
+        due,
+        &CancellationToken::new(),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(step, Step::Retrying);
+    assert_eq!(fixture.next_refresh_at("kc-1").await, due + minutes(5));
+    assert!(fixture.store.resolve(&token, due).await.unwrap().is_some());
+}
+
+#[sqlx::test]
 async fn a_refused_refresh_token_ends_the_session(pool: PgPool) {
     let fixture = Fixture::new(&pool).await;
     let token = fixture.session("kc-1", start()).await;
@@ -250,23 +286,10 @@ async fn a_refused_refresh_token_ends_the_session(pool: PgPool) {
 #[sqlx::test]
 async fn a_reused_refresh_token_ends_the_session(pool: PgPool) {
     let fixture = Fixture::new(&pool).await;
-    let token = fixture.session("kc-1", start()).await;
+    let (token, stored) = fixture.session_with_refresh_token("kc-1", start()).await;
     let due = start() + REFRESH_INTERVAL;
     // Someone else uses the stored token first; the service rotates it, ours is now spent.
-    let stored = fixture
-        .store
-        .claim_due_for_refresh(due)
-        .await
-        .unwrap()
-        .unwrap()
-        .refresh_token()
-        .unwrap();
-    fixture
-        .identity
-        .client
-        .refresh(&Secret::new(stored))
-        .await
-        .unwrap();
+    fixture.identity.client.refresh(&stored).await.unwrap();
 
     assert_eq!(fixture.step(due).await, Step::Ended);
 
@@ -417,17 +440,35 @@ async fn the_alarm_comes_once_per_hour_without_success_and_stops_after_one(pool:
     let (log, subscriber) = LogBuffer::subscriber();
 
     let driver = async {
-        // Failed attempts of both sessions at these minutes after the first one.
-        let planned = [(0, 0), (5, 0), (20, 0), (50, 0), (110, 1), (170, 2)];
-        for (round, (offset, alarms)) in planned.into_iter().enumerate() {
+        // (minute after the first attempt, failed attempts so far, alarms so far). Both
+        // sessions fail at 0, 5, 20, 50, 110 and 170; the alarm comes by the clock, so also
+        // at minute 60 and 120, where nothing is attempted.
+        let planned = [
+            (0, 2, 0),
+            (5, 4, 0),
+            (20, 6, 0),
+            (50, 8, 0),
+            (60, 8, 1),
+            (110, 10, 1),
+            (120, 10, 2),
+            (170, 12, 2),
+        ];
+        for (offset, attempts, alarms) in planned {
             clock.set(first + minutes(offset));
-            wait_until(|| async { count_lines(&log, is_retry_warning) >= 2 * (round + 1) }).await;
-            // The alarm check follows the warning immediately; give it time to be wrong.
+            wait_until(|| async {
+                count_lines(&log, is_retry_warning) >= attempts
+                    && count_lines(&log, is_alarm) >= alarms
+            })
+            .await;
+            // Nothing more may follow: no second alarm, no early one.
             tokio::time::sleep(Duration::from_millis(50)).await;
             assert_eq!(
-                count_lines(&log, is_alarm),
-                alarms,
-                "alarms at minute {offset}"
+                (
+                    count_lines(&log, is_retry_warning),
+                    count_lines(&log, is_alarm)
+                ),
+                (attempts, alarms),
+                "at minute {offset}"
             );
         }
 
