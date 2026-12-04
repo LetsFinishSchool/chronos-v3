@@ -3,12 +3,16 @@
 import type {
   TeamCreateParams,
   TeamCreateResult,
+  TeamListParams,
+  TeamListResult,
 } from "./types.js";
 
 export interface Operations {
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
+  "team.list": { params: TeamListParams; result: TeamListResult };
 }
 
 export const operationNames = [
   "team.create",
+  "team.list",
 ] as const satisfies readonly (keyof Operations)[];
