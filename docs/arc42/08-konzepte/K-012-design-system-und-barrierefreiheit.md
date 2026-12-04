@@ -25,6 +25,7 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
 5. **Verläufe:** Text auf Verläufen nur, wenn jeder Punkt des Verlaufs 4,5 : 1 gegen die Textfarbe erreicht; sonst Text auf Volltonfläche oder Karte.
 6. **Zielgröße:** Bedienelemente mindestens 24 × 24 px oder mit ausreichendem Abstand (SC 2.5.8).
 7. **Dunkle Primärfläche:** `brand.primary` im Dunkelmodus ist nicht auf `bg.muted` einzusetzen (unter 3 : 1).
+8. **Gefahr-Fläche:** Die gefüllte Gefahr-Fläche (Button „Löschen“) nutzt `bg.danger` mit `text.on-brand`, nicht `status.danger`: dunkel erreicht `status.danger` mit dieser Schrift nur etwa 3,7 : 1. `bg.danger` ist hell red 600, dunkel red 500; wie `brand.primary` nicht auf `bg.muted` einsetzen.
 
 ## 3. Prüfung
 - **Tokentest** (CI): liest `tokens.json`, löst Aliase auf und prüft alle Text-Hintergrund-Paare (4,5 : 1), Rahmen, Marke, Status und Fokus gegen `bg.surface` und `bg.page` (3 : 1) und alle Verlaufspunkte, beide Modi. Scheitert bei jeder Unterschreitung.
