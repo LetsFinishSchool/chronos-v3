@@ -35,6 +35,12 @@ describe("Sprachwechsel", () => {
     }
   });
 
+  it("Gegenprobe: ein unbekannter Schlüssel ist ein Typfehler (npm run check)", () => {
+    // @ts-expect-error Schlüssel steht nicht in de/ui.ftl
+    const text = t("gibt-es-nicht");
+    expect(text).toBe("gibt-es-nicht");
+  });
+
   it("lehnt einen unbekannten Tag ab und behält die Sprache", () => {
     expect(() => setLanguage("fr")).toThrow(/Unbekannte Sprache/);
     expect(language()).toBe("de");

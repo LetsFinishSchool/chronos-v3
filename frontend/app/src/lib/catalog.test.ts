@@ -35,6 +35,11 @@ describe("Katalogprüfung (Gegenproben auf Zeichenketten)", () => {
     expect(compareCatalogs({ de, en }, "de")).toEqual(["en: n hat andere Variablen (count) als de (count, name)"]);
   });
 
+  it("erfasst Variablen in Funktionsaufrufen und verschachtelten Platzhaltern", () => {
+    const de = "a = { NUMBER($count) } { { $name } }";
+    expect(compareCatalogs({ de, en: "a = x" }, "de")).toEqual(["en: a hat andere Variablen () als de (count, name)"]);
+  });
+
   it("akzeptiert gleiche Variablen in anderer Reihenfolge", () => {
     expect(compareCatalogs({ de: "a = { $x } { $y }", en: "a = { $y } { $x }" }, "de")).toEqual([]);
   });

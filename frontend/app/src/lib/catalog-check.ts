@@ -1,22 +1,21 @@
-import { parse, type Pattern, type SelectExpression } from "@fluent/syntax";
+import { parse, Visitor, type Message, type VariableReference } from "@fluent/syntax";
 
 // Nur für Tests und Skripte: @fluent/syntax ist eine Entwicklungsabhängigkeit und gehört nicht ins Bundle.
 
-function collectVariables(pattern: Pattern, into: Set<string>): void {
-  for (const element of pattern.elements) {
-    if (element.type !== "Placeable") continue;
-    const expression = element.expression;
-    if (expression.type === "VariableReference") into.add(expression.id.name);
-    if (expression.type === "SelectExpression") collectSelect(expression, into);
+class VariableCollector extends Visitor {
+  readonly names = new Set<string>();
+
+  visitVariableReference(node: VariableReference): void {
+    this.names.add(node.id.name);
   }
 }
 
-function collectSelect(select: SelectExpression, into: Set<string>): void {
-  if (select.selector.type === "VariableReference") into.add(select.selector.id.name);
-  for (const variant of select.variants) collectVariables(variant.value, into);
+function variablesOf(entry: Message): Set<string> {
+  const collector = new VariableCollector();
+  collector.visit(entry);
+  return collector.names;
 }
 
-/** Nachrichtenkennung → Variablennamen; wirft bei Syntaxfehlern (Junk). */
 export function describeCatalog(source: string): Map<string, Set<string>> {
   const resource = parse(source, { withSpans: false });
   const junk = resource.body.filter((entry) => entry.type === "Junk");
@@ -24,15 +23,11 @@ export function describeCatalog(source: string): Map<string, Set<string>> {
   const messages = new Map<string, Set<string>>();
   for (const entry of resource.body) {
     if (entry.type !== "Message") continue;
-    const variables = new Set<string>();
-    if (entry.value) collectVariables(entry.value, variables);
-    for (const attribute of entry.attributes) collectVariables(attribute.value, variables);
-    messages.set(entry.id.name, variables);
+    messages.set(entry.id.name, variablesOf(entry));
   }
   return messages;
 }
 
-/** Abweichungen jeder Sprache von der Bezugssprache als lesbare Meldungen. */
 export function compareCatalogs(sources: Record<string, string>, base: string): string[] {
   const problems: string[] = [];
   const reference = describeCatalog(sources[base]);
