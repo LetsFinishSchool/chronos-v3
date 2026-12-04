@@ -1,0 +1,2 @@
+# [2026-11-23] ingest | Session: E-002 Spikes abgeschlossen, ADR-004 Entwurf
+Abnahme und Messung aller drei Spikes in der VM; Product Owner bewertete Q-1 bis Q-5 und K3 (alle bestanden). Rust vorn (90,8 gegen 87,0 und 86,1), Entscheidungsregel nicht erfüllt. Experimente E-002a (jiff statt rrule: Eigenbau 12,5 %) und E-002b (web-push-native, läuft). Entwurf docs/arc42/09-entscheidungen/ADR-004-sprache-und-laufzeit.md mit Liste der abhängigen Entscheidungen (E-004, E-005, E-008, E-009, E-016, ADR-003-Migrationswerkzeug, K-007). Wiki: concepts/e-002-spike-ergebnisse.md.

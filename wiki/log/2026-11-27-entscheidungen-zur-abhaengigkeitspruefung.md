@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | Entscheidungen zur Abhängigkeitsprüfung
+Auf Anweisung des Nutzers (Product Owner): Entscheidungen 1–10 übernommen und in die Tickets #23, #30, #43, #45, #47, #48, #138, #141 eingearbeitet (Geräteabos verworfen, Nachrichten nur Tabelle, #47 auf Gerüst verengt, Sprache je Person nach #30, Benachrichtigungssprache nach #23, Backup Hetzner/restic/Cluster-Secret). Vorschlag `proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md` für `docs/` angelegt (offen); `docs/` unverändert.

@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #101 Review umgesetzt
+Auf Anweisung des Nutzers (Review): `Principal`-Konstruktoren nur `pub(crate)`, Tests holen Akteure über `Frame::test_actor`; Probelauf schreibt Verlauf und Outbox vor dem Rollback mit; Fehlercode `internal`; doppelte Operationsnamen brechen `Frame::new` ab; Architekturtest ignoriert Kommentare und erkennt mehr Wege; CI mit `--unreferenced=reject`; überflüssige Doc-Kommentare entfernt. Seite `code/operationsrahmen.md` aktualisiert (last-verified 2026-11-27). Offen: Gast-`person`-Zeile (E-008).

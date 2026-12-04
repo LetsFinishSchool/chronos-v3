@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Session: Gast-Identität und E-016 entschieden
+Product Owner entschied die Gast-Identität (T2-B: Cookie plus persönlicher Rückkehr-Link) und E-016 (Option A: Cargo-Workspace, ein Crate je Baustein; Testebenen wie vorgeschlagen). ADR-008 Abschnitt 4 nachgetragen (Hinweis dort), neu ADR-009-teststrategie-und-architekturregeln.md (Entwurf, Freigabe offen), Kapitel 9 (E-008, E-016) und K-002 angepasst. Offen in ADR-008: Sitzungsdauern, T6, T7. Weiter einzeln: Übersetzungsformat (T7/K-007).

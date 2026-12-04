@@ -1,0 +1,2 @@
+# [2026-11-20] ingest | Session: Spike-Vorbereitung V-3..V-6 komplett
+V-4 Umgebung (compose, Keycloak-Realm, Mailpit, Mock-Kanal, stack.sh, Push-Testseite), Referenzattrappe (Python/PostgreSQL), V-3 Mess- und Auswertungsskripte, V-5 Briefing/Arbeitsbereiche/Phase 2, V-6 Schlüsselhandhabung und Geheimnisprüfung. Suite gegen die Attrappe validiert (Phase 1 und 2 grün, außer K6/K3). Funde: rootless Docker braucht lesbare Mounts; Keycloak-Secure-Cookies; E-Mail-Header RFC 2047; Attrappe-Rekursionsfehler. Offen: V-6 Schlüssel und Ausgabenlimit (Product Owner).

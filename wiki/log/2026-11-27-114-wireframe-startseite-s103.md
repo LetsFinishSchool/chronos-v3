@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #114 Wireframe Startseite (S103)
+Auf Anweisung des Nutzers (Product Owner): drei Layout-Varianten vorgelegt, Variante A (schlicht) gewählt; Detailfragen nach Empfehlung (nur Statustext, Schlüssel der Ladehülle mit Hinweis auf `index.html`, Token-Farben hell, eigene `wirelib.py`). Generator, `check.py` und `designs/wireframes/S103-startseite.{excalidraw,svg}` angelegt, `.gitkeep` entfernt. Neue Seite `code/wireframes.md`. Nicht geprüft: Öffnen im Excalidraw-Editor.

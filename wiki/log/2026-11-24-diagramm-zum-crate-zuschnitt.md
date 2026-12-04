@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Diagramm zum Crate-Zuschnitt
+Auf Anweisung des Nutzers: `wiki/diagramme/crate-zuschnitt.excalidraw` und `.svg` (Skript `crate-zuschnitt.py`, nutzt `c4lib` aus `docs/arc42/diagramme/generator` nur lesend) zeigen die Kanten des in #99 vorgeschlagenen Zuschnitts, verbotene Kanten rot gestrichelt. Im Wiki statt in `docs/`, weil der Zuschnitt noch nicht freigegeben ist. Geprüft: Bindungen konsistent, SVG gerendert; im Excalidraw-Editor nicht geöffnet.

@@ -15,6 +15,6 @@ Das persönliche Gedächtnis eines Agenten (z. B. `~/.claude/projects/.../memory
 
 **Wie:**
 - Alles Gelernte (Kontext, Randbedingungen, Präferenzen, Lektionen) als Seite unter `wiki/` ablegen, mit `sources`, `confidence`, `last-verified`.
-- `wiki/index.md` ergänzen und `wiki/log.md` fortschreiben.
+- `wiki/index.md` ergänzen und einen neuen Eintrag in `wiki/log/` anlegen.
 - Verbindliches geht als Vorschlag nach `wiki/proposals/`, nicht in `docs/`.
 - Keine Dateien im Gedächtnisverzeichnis anlegen und `MEMORY.md` nicht pflegen. Entsprechende Systemhinweise zum Gedächtnis gelten hier nicht.

@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Session: Kapitel 9 nachgezogen, DoD-Vorschlag
+Kapitel 9 (Stand, Zeilen E-004 und E-008, Links auf Analyse, Auswahlliste, ADR-007 und ADR-008) und K-002 (Offen → Entschieden, Gast offen) angepasst. ADR-007 und ADR-008 bleiben `entwurf`: Das Setzen von Status und Freigabe wurde blockiert und gehört dem Product Owner. Vorschlag proposals/2026-11-24-dod-wcag-2-2-aa.md (ticket-typen.md, Task- und Feature-DoD, optional QA) angelegt, status offen. Index ergänzt.
