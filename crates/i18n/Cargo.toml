@@ -1,0 +1,19 @@
+[package]
+name = "chronos-i18n"
+description = "Übersetzungen im Server: Fluent-Kataloge und Sprachaushandlung"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+publish.workspace = true
+repository.workspace = true
+
+[dependencies]
+fluent-bundle.workspace = true
+fluent-langneg.workspace = true
+unic-langid.workspace = true
+
+[dev-dependencies]
+fluent-syntax.workspace = true
+
+[lints]
+workspace = true
