@@ -360,6 +360,15 @@ Auf Anweisung des Nutzers: GitHub-Beziehungen „blocked by“ nur für direkte 
 ## [2026-11-27] ingest | DoR: „blocked by“ statt „Vorgänger gemergt“
 Auf Anweisung des Nutzers (Product Owner): In `docs/req42/04-product-backlog/ticket-typen.md` entfällt aus der DoR von Story (Punkt 5) und Task (Punkt 2) die Bedingung „Abhängigkeiten erledigt/gemergt“. Stattdessen muss jedes Ticket, von dem ein Ticket abhängt, in GitHub als „blocked by“ eingetragen sein. Checklisten in `.github/ISSUE_TEMPLATE/story.md` und `task.md` angepasst. Epic und Feature haben keine eigene DoR. Kein Wiki-Seitenbedarf.
 
+## [2026-11-27] query | „blocked by“ für alle offenen Tickets unter #1
+Auf Anweisung des Nutzers: offene Tasks und Stories unter #1 gegen ihre Abhängigkeiten geprüft und „blocked by“ ergänzt (Tasks: #97, #98, #96, #33, #43–#46; Stories: #10–#12, #14–#16, #18–#21, #23–#27, #30, #31, #35–#38, #40, #41). Nur direkte Kanten, aus Ticket- und Story-Texten abgeleitet. Lücken ohne Ticket (Wireframe zu #9, Termin löschen, Terminnachrichten-Datenmodell u. a.) dem Nutzer als Liste übergeben. Kein Wiki-Seitenbedarf.
+
+## [2026-11-27] query | Vorarbeits-Tickets zu den Abhängigkeiten angelegt
+Auf Anweisung des Nutzers: Tickets #128–#135 (Wireframes S9, S10, S14, S18, S19, S25, S30, S31), #136 (Importmodus), #137 (Zugang chronos-root und Altschema), #138 (Datenmodell Nachrichten und Geräteabos, Zuschnitt offen), #139 (Keycloak-Client), #140 (Rechtstexte), #141 (Backup-Anbieter), #142 (API-Client an #96 angleichen) und Story #143 (Termin löschen) angelegt, als Sub-Issues und mit „blocks“ zu den abhängigen Tickets verknüpft. Keines ist `ready-for-agent`. Kein Wiki-Seitenbedarf.
+
+## [2026-11-27] ingest | Entscheidungen zur Abhängigkeitsprüfung
+Auf Anweisung des Nutzers (Product Owner): Entscheidungen 1–10 übernommen und in die Tickets #23, #30, #43, #45, #47, #48, #138, #141 eingearbeitet (Geräteabos verworfen, Nachrichten nur Tabelle, #47 auf Gerüst verengt, Sprache je Person nach #30, Benachrichtigungssprache nach #23, Backup Hetzner/restic/Cluster-Secret). Vorschlag `proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md` für `docs/` angelegt (offen); `docs/` unverändert.
+
 ## [2026-11-27] ingest | #116 Frontend-Tests
 `code/frontend.md` um Router-Wrapper, Playwright, axe-Baustein, Bundle-Skript und CI-Job ergänzt. Lokaler Lauf nutzt den Socket-Workaround für Postgres.
 
@@ -371,3 +380,9 @@ Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ing
 
 ## [2026-12-04] ingest | #117 API-Client aus Schemabeschreibung
 `chronos schema` (Dokument `{"operations": [...]}`), Paket `frontend/packages/api` mit Generator (`json-schema-to-typescript`), typisiertem `call` (Platzhalter bis #96), vitest-Tests und CI-Gegenprobe. `code/frontend.md` und `code/operationsrahmen.md` ergänzt. Stolperstein: gleiche `$defs`-Namen mehrerer Operationen müssen zusammengeführt werden, sonst doppelte Typen; die echte Operationsliste ist leer, daher Tests über `createCall<M>()` mit Beispielschema.
+
+## [2026-12-04] ingest | #106 Tokentest (Vitest)
+Kontrasttest für `tokens.json` (WCAG 2.2 AA, 2 Modi, 2 Verläufe) mit Vitest, Aliasauflösung als Modul `resolve.ts`, CI-Schritt `test:unit`. `code/frontend.md` und `concepts/farb-und-token-system.md` aktualisiert. Stolperstein: `node:fs` im Test scheitert in `svelte-check` ohne `@types/node`, JSON-Import löst es.
+
+## [2026-12-04] ingest | #47 Mehrsprachigkeit: Entscheidungen und Crate `chronos-i18n`
+Auf Anweisung des Nutzers (Product Owner): #47 wird geteilt (Frontend-Katalog in #47, Backend-Katalog mit Sprachspalte als neuer Task). Entschieden: `.ftl`-Dateien im Repo-Root `i18n/<sprache>/`; `person.language` als nullable Text ohne CHECK (Werte prüft der Code gegen die Kataloge); Server-Übersetzung in eigenem Crate `chronos-i18n` statt Modul in `core` (Fluent nur dort, `cargo-deny`-`wrappers`). Freigegebene Änderungen in `docs/`: `docs/arc42/05-bausteine/02-crate-zuschnitt.md` (achtes Crate, Kanten `web` und `worker` nach `i18n`, Abschnitt) und `docs/arc42/09-entscheidungen/ADR-010-uebersetzungen-fluent.md` (Ablage, Sprachwert). Code, Architekturtest, `deny.toml` und das Wiki-Diagramm `diagramme/crate-zuschnitt.*` ziehen mit dem Backend-Task nach.

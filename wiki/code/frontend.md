@@ -7,6 +7,8 @@ sources:
   - issue:#117
   - frontend/packages/api/scripts/generate.mjs
   - frontend/packages/api/src/client.ts
+  - issue:#106
+  - frontend/app/src/lib/tokens/contrast.test.ts
   - frontend/playwright.config.ts
   - frontend/e2e/support/axe.ts
   - frontend/scripts/bundle-size.mjs
@@ -54,6 +56,12 @@ last-verified: 2026-12-04
 - Tests (vitest): Generator-Snapshot gegen `test/fixtures/schema.json` (Dateisnapshots in `test/fixtures/generated/`, auch von `tsc` geprüft, Kopie des Beispielschemas aus dem Rahmen-Snapshot: bei Schemaänderung dort nachziehen), Typtests per `@ts-expect-error` (`npm run typecheck`), Fake-`fetch`, Test gegen `svelte`/`@sveltejs/*`-Importe (V-1, statt Lint-Regel).
 - CI: im Job `frontend` nach dem Rust-Cache Schema und Typen neu erzeugen, `git diff --exit-code -- .`, `typecheck`, `test`. Gegenprobe lokal gezeigt: veraltete eingecheckte Datei → Exit 1. Steht der Schritt vor `cargo run`, braucht er `SQLX_OFFLINE`.
 - Der Test `framework-frei` und `tsc` brauchen `@types/node` (22.x); `frontend/packages/*/node_modules` ist gitignoriert (Vite-Cache `.vite`).
+
+## Unit-Tests und Tokentest (#106)
+- Vitest 5.1.2 (exakt) in `frontend/app`, Konfiguration im `test`-Block von `vite.config.ts` (`defineConfig` aus `vitest/config`, nur `src/**/*.test.ts`, damit `e2e/` nicht erfasst wird). Skript `test:unit` in `app` und als Weiterleitung in `frontend/package.json`; CI-Schritt im Job `frontend` vor Playwright. Vitest scheitert ohne Testdatei mit Exit 1.
+- `src/lib/tokens/resolve.ts`: Aliasauflösung (`{primitive.purple.600}`), Hex nach RGB, Farb-Token-Pfade; Wiederverwendung für die spätere CSS-Variablen-Erzeugung vorgesehen.
+- `contrast.test.ts` liest `designs/tokens/tokens.json` per JSON-Import (kein `@types/node` nötig; `node:fs` scheitert in `svelte-check`). Paarverzeichnis als Daten (`RULES`, Selektoren `group.*`, `!`-Ausschluss), `EXCEPTIONS` für `border.default`; ein Abdeckungstest scheitert bei einem Token ohne Regel. Verläufe: weiß auf jeder 1-%-Stelle (sRGB-Interpolation), Grenze 4,5. „tight“ = bis 0,15 über der Grenze, Ausgabe per `console.info` (Vitest zeigt sie bestandener Tests im Standardreporter nicht immer, mit `--reporter=verbose` sichtbar).
+- Gegenprobe (dunkel `text.danger` auf red 400): Test scheitert mit „FAIL text.danger on bg.muted (dark): 3.75 : 1, limit 4.5 : 1“ (und `bg.brand-subtle` 3.93). Heutige Datei: grün.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

@@ -2,7 +2,7 @@
 title: Farb- und Token-System (aus Figma-Export)
 sources: [designs/tokens/tokens.json, designs/README.md, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
 confidence: medium
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Farb- und Token-System
@@ -52,6 +52,6 @@ Umgesetzt:
 - Dunkel `text.danger` = red 300 `#FCA5A5`; dunkel `brand.primary` = purple 500 `#A855F7` mit `text.on-brand` = neutral 900 (4,53 : 1); Hell bleibt purple 600 mit Weiß (5,38).
 - Verlauf Brand: purple 600 nach pink 700 `#BE185D` (min. 5,38 mit Weiß); Landing: purple 600, pink 700, orange 700 `#C2410C` (min. 5,18).
 - Neue Tokens: `text.warning` (amber 700 hell, amber 400 dunkel), `text.info` (blue 700 hell, blue 300 dunkel), `focus.ring` (purple 600 hell, purple 400 dunkel; mindestens 2 px, nie verdeckt).
-- Prüfung der neuen Datei: 160 Paare (Text 4,5 : 1; Rahmen, Marke, Status, Fokus 3 : 1; Verläufe) in beiden Modi ohne Verstoß; einmalig per Skript, nicht in CI. Knappste Stellen: dunkel `status.*` auf `bg.surface` 3,01 bis 3,13; dunkel `brand.primary` auf `bg.muted` 2,62 (dort nicht als Fläche einsetzen).
+- Prüfung der neuen Datei: 160 Paare (Text 4,5 : 1; Rahmen, Marke, Status, Fokus 3 : 1; Verläufe) in beiden Modi ohne Verstoß; seit #106 als Vitest-Test in CI (`frontend/app/src/lib/tokens/contrast.test.ts`, siehe `code/frontend.md`). Knappste Stellen: dunkel `status.*` auf `bg.surface` 3,01 bis 3,13; dunkel `brand.primary` auf `bg.muted` 2,62 (dort nicht als Fläche einsetzen).
 
-Regeln (jetzt in K-012): `border.default` nur dekorativ; Farbe nie allein als Information (Symbol oder Text dazu); Text auf Verläufen nur, wenn alle Stopps 4,5 : 1 erreichen; Checkbox und Radio mindestens 24 px Zielgröße (SC 2.5.8, im bisherigen Design 16 px). Tokentest: Task #106 unter Feature #105 (Design-System, Teil von Epic #1), noch nicht `ready-for-agent` (wartet auf #103). Die Regeln stehen freigegeben in `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` (2026-11-24).
+Regeln (jetzt in K-012): `border.default` nur dekorativ; Farbe nie allein als Information (Symbol oder Text dazu); Text auf Verläufen nur, wenn alle Stopps 4,5 : 1 erreichen; Checkbox und Radio mindestens 24 px Zielgröße (SC 2.5.8, im bisherigen Design 16 px). Tokentest: Task #106 unter Feature #105 (Design-System, Teil von Epic #1), umgesetzt. Die Regeln stehen freigegeben in `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` (2026-11-24).
