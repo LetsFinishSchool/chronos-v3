@@ -25,7 +25,7 @@ _spec.loader.exec_module(s105)
 T = s105.T
 
 _button_size = s105.button_size
-LABEL_RENDER_FACTOR = 1.08
+LABEL_RENDER_FACTOR = 1.15
 
 
 def button_size(label):
@@ -370,6 +370,11 @@ CANVAS_NOTES = [
 ]
 
 
+def caption_height(screen, bp):
+    lines = len(wrap(screen["caption"], bp["width"] - 2 * FRAME_PADDING, 16))
+    return CAPTION_HEIGHT + (lines - 1) * 20
+
+
 def screen_height(screen, bp):
     return screen["draw"](Pen(), 0, 0, bp) + SCREEN_BOTTOM
 
@@ -378,13 +383,14 @@ def draw_breakpoint(wf, bp, x, y):
     na_text = "\n".join(NOT_APPLICABLE)
     na_height = len(wrap(na_text, bp["width"] - 2 * FRAME_PADDING, NOTE_SIZE)) * NOTE_LINE + 2 * NOTE_PADDING
     heights = [screen_height(s, bp) for s in SCREENS]
-    frame_height = FRAME_PADDING + sum(CAPTION_HEIGHT + h + ROW_GAP for h in heights) + na_height + FRAME_PADDING
+    frame_height = FRAME_PADDING + sum(caption_height(sc, bp) + h + ROW_GAP for sc, h in zip(SCREENS, heights)) + na_height + FRAME_PADDING
     frame = wf.frame("%s %d px" % (bp["name"], bp["width"]), x, y, bp["width"], frame_height)
     pen = Pen(wf, frame)
     row_y = y + FRAME_PADDING
     for screen, height in zip(SCREENS, heights):
-        wf.text(x + FRAME_PADDING, row_y, screen["caption"], 16, CAPTION_HEIGHT, CHROME_TEXT, frame=frame)
-        top = row_y + CAPTION_HEIGHT
+        wf.text(x + FRAME_PADDING, row_y, screen["caption"], 16, 20, CHROME_TEXT, width=bp["width"] - 2 * FRAME_PADDING,
+                frame=frame)
+        top = row_y + caption_height(screen, bp)
         wf.rect(x, top, bp["width"], height, fill=T.color("bg.page"), stroke=CHROME_STROKE, frame=frame)
         screen["draw"](pen, x, top, bp)
         notes = ["%s: Seite {bg.page}; Rand oben {%s}, seitlich {%s}" % (bp["range"], bp["top"], bp["side"])]
