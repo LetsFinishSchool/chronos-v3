@@ -5,10 +5,10 @@ sources:
   - issue:#159
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
-  - crates/worker/src/heartbeat.rs@4b93b84
-  - crates/chronos/src/heartbeat_config.rs@4b93b84
-  - crates/chronos/tests/worker/heartbeat.rs@4b93b84
-  - crates/chronos/tests/cli.rs@4b93b84
+  - crates/worker/src/heartbeat.rs@835be13
+  - crates/chronos/src/heartbeat_config.rs@835be13
+  - crates/chronos/tests/worker/heartbeat.rs@835be13
+  - crates/chronos/tests/cli.rs@835be13
 confidence: hoch
 last-verified: 2026-12-04
 ---
