@@ -12,18 +12,20 @@ sources:
   - crates/chronos/tests/cli.rs@19720ed
   - issue:#113
   - crates/web/src/lib.rs
+  - issue:#150
 confidence: hoch
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Cargo-Workspace und Architekturtest
 
-Verbindlich ist der [Crate-Zuschnitt](../../docs/arc42/05-bausteine/02-crate-zuschnitt.md); diese Seite ist die Landkarte des Codes dazu (Stand #99).
+Verbindlich ist der [Crate-Zuschnitt](../../docs/arc42/05-bausteine/02-crate-zuschnitt.md); diese Seite ist die Landkarte des Codes dazu (Stand #99). Seit #150 hat der Workspace **acht** Crates: `chronos-i18n` (`crates/i18n`) kam hinzu, Details in `code/uebersetzungen-server.md`.
 
 ## Aufbau
 - Wurzel-`Cargo.toml`: `resolver = "3"`, `edition = "2024"`, `[workspace.package]` (Version, `publish = false`), `[workspace.dependencies]` für **alle** Abhängigkeiten (Workspace-Crates per `path`, fremde mit Version), `[workspace.lints]` (`unsafe_code = "forbid"`, `clippy::all = warn`). Jedes Crate erbt mit `x.workspace = true` und `[lints] workspace = true`.
 - `rust-toolchain.toml`: 1.100.0 mit `rustfmt`, `clippy`; `rust-version` im Workspace gleich. Vorgabe des Product Owners in #99 (ursprünglich 1.95.0 im Ticket). Lokal fehlende Version: `rustup toolchain install 1.100.0 --profile minimal --component rustfmt --component clippy`.
 - **Ungenutzte Abhängigkeiten:** Cargo ab 1.100 warnt bei Abhängigkeiten, die der Code nicht nutzt (Manifest-Warnung, `clippy -D warnings` fängt sie **nicht**, nur ein Blick auf `cargo build`). Leere Crates binden ihre erlaubten Kanten deshalb mit `use <crate> as _;` ein. Sobald echter Code die Kante nutzt, kann die Zeile weg.
+- **Kanten erst mit dem Verbraucher:** Die Positivliste erlaubt `web`, `worker` und `chronos` die Kante zu `chronos-i18n`; in die `Cargo.toml` kommt sie erst, wenn Code sie nutzt (#23). Auch ein ungenutzter Eintrag in `[workspace.dependencies]` warnt Cargo.
 - Crates unter `crates/<kurz>`, Paketname `chronos-<kurz>`, Bibliotheksname `chronos_<kurz>`. Das Binary heißt `chronos` (`crates/chronos/src/main.rs`).
 - Modulkommentar jeder `lib.rs`/`main.rs`: ein Satz zum Zweck plus Verweis auf Kapitel 5. Die Listen „Zuständig / Nicht zuständig“ stehen bewusst nur in `docs/`, damit keine zweite, ungeprüfte Fassung driftet.
 

@@ -399,5 +399,17 @@ Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter 
 ## [2026-12-04] query | #47 und #150 delegiert, Festlegungen für #96
 Auf Anweisung des Nutzers (Product Owner): #47 (Frontend) auf `ready-for-agent` gesetzt und delegiert, neuer Task #150 (Server-Übersetzungen, `chronos-i18n`, `person.language`) angelegt, als Sub-Issue von #1, blockiert #30 und #23, delegiert. In #96 festgelegt: Pfad `POST /api/v1/operations/{name}`, Fehler als `{code, params, correlation_id}`, Korrelations-ID nur vom Server, bis #29 nur fester Test-Principal ohne Kopf (Szenariotest „fremdes Team“ über den Rahmen angelegt); #142 verweist darauf. Kein Wiki-Seitenbedarf.
 
+## [2026-12-04] query | Story #29 in Tasks geschnitten
+Auf Anweisung des Nutzers (Product Owner): Anmeldung vorgezogen, damit das Team-Feature auf staging abnehmbar wird. Entscheidungen: alles in #29 (Anmeldung, Heartbeat, Back-Channel-Logout), Tests gegen Mock-Identitätsdienst, minimale Oberfläche mit Wireframe, Selbstregistrierung für jede Person des Realms. Tasks #155 (Wireframe S29), #156 (Sitzungs- und Kontospeicher in `core`, weil nur dort `sqlx` erlaubt ist), #157 (OIDC-Client und Mock im Adapter `identity`), #158 (Web: Anmelden, Abmelden, Principal-Quelle), #159 (Worker-Heartbeat), #160 (Back-Channel-Logout), #161 (Frontend), #162 (Helm). Als Sub-Issues von #29 und mit „blocked by“ verknüpft, alle `ready-for-agent`; #155, #156, #157 delegiert. #139 (Keycloak-Client) bleibt Betriebsarbeit und blockiert #29 und #162. Kein Wiki-Seitenbedarf.
+
+## [2026-12-04] ingest | #128 Wireframe S9 Team anlegen und umbenennen
+`code/wireframes.md` um S9 ergänzt: Wiederverwendung der S105-Bausteine per `importlib`, elf Bildschirme je Rahmen, fehlende Komponenten (Listenzeile mit Aktion, Seitenkopf, Leerzustand mit Aktion, Dialog mit Formular), PO-Entscheidungen offen.
+
+## [2026-12-04] ingest | #128 Wireframe S9 nach PO-Rückfrage
+Auf Wunsch des Nutzers: Icon-Buttons, Bottom Sheet auf Mobil, Kopf-Button in allen Zuständen, deaktivierte Bedienelemente beim Speichern. Fehlende Bausteine wurden in S105 ergänzt statt nur vermerkt (Abweichung von „Nicht Teil: neue Komponenten“ im Ticket, ausdrücklich beauftragt). `code/wireframes.md` aktualisiert.
+
+## [2026-12-04] ingest | #150 Übersetzungen im Server: Crate chronos-i18n und Sprache am Konto
+Neues Crate `crates/i18n` mit `Catalog`, `Language`, `Args`, Paritätstest und Fixtures, leere `i18n/{de,en}/notifications.ftl`, Migration `person.language`, Architekturtest und `deny.toml` (`wrappers`). Neue Seite `code/uebersetzungen-server.md` mit Pflegestand von `fluent-bundle` und Verwandten (unkritisch), `cargo-workspace.md` und Diagramm `crate-zuschnitt.*` nachgezogen. Stolpersteine: `fluent-langneg` 0.14 passt nicht zu `fluent-bundle` 0.16 (0.13.1 gewählt), `sqlx::migrate!` baut bei neuer Migration nicht neu, rootless Docker ohne TCP-Port. Kein Vorschlag an `docs/`.
+
 ## [2026-12-04] ingest | #93 Operation team.create
 Operation `team.create` in `chronos_domain::teams`, neuer Rahmen-Fehlercode `validation_error` (`field`, `reason`), Tests und Snapshot, `schema.json` und generierte Frontend-Typen neu erzeugt (CI prüft das). `code/teams-und-mitgliedschaften.md` ergänzt. Lokaler Lauf nutzte wieder den Socket-Workaround.
