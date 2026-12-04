@@ -154,6 +154,15 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
         with:
           workspaces: .
+      # Schema und Typen neu erzeugen: veraltete eingecheckte Dateien lassen den Schritt scheitern.
+      - run: cargo run -q --locked -p chronos -- schema > frontend/packages/api/schema.json
+        working-directory: .
+        env:
+          SQLX_OFFLINE: "true"
+      - run: npm -w @chronos/api run generate
+      - run: git diff --exit-code -- .
+      - run: npm -w @chronos/api run typecheck
+      - run: npm -w @chronos/api test
       - run: npx playwright install --with-deps chromium
       - run: psql postgres://postgres:postgres@127.0.0.1:5432/chronos -v ON_ERROR_STOP=1 -f ../tools/db/init-roles.sql
       # Der Web-Prozess startet erst auf migriertem Schema; `query!` baut offline mit den .sqlx-Daten.
