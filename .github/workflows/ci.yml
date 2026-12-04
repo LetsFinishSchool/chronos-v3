@@ -153,6 +153,7 @@ jobs:
       - run: npm run i18n:keys && git diff --exit-code -- .
       - run: npm run check
       - run: npm run build
+      - run: npm run check:no-preview
       - run: npm run bundle-size
       - run: npm run test:unit
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
@@ -168,6 +169,9 @@ jobs:
       - run: npm -w @chronos/api run typecheck
       - run: npm -w @chronos/api test
       - run: npx playwright install --with-deps chromium
+      # Komponentenvorschau: eigener Build, braucht weder Binary noch Datenbank.
+      - run: npm run preview:build
+      - run: npx playwright test --project components
       - run: psql postgres://postgres:postgres@127.0.0.1:5432/chronos -v ON_ERROR_STOP=1 -f ../tools/db/init-roles.sql
       # Der Web-Prozess startet erst auf migriertem Schema; `query!` baut offline mit den .sqlx-Daten.
       - run: cargo run --locked -- migrate
