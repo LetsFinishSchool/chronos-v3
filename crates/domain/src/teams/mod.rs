@@ -1,12 +1,31 @@
 //! Fachbereich „Teams und Mitglieder“: Typen und Abfragen für `team` und `membership`
 //! (M-001, K-001). Die Funktionen laufen auf der Verbindung des Kontexts (`Context::db`).
 
-use chronos_core::PersonId;
+use chronos_core::{Error, ErrorCode, PersonId};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;
+
+/// Prüft einen Teamnamen und gibt ihn getrimmt zurück. Gezählt werden Unicode-Zeichen wie bei
+/// `char_length` in PostgreSQL.
+pub fn validate_name(name: &str) -> Result<&str, Error> {
+    let trimmed = name.trim();
+    if trimmed.is_empty() {
+        return Err(name_error("empty"));
+    }
+    if trimmed.chars().count() > TEAM_NAME_MAX_CHARS {
+        return Err(name_error("too_long").with("max", TEAM_NAME_MAX_CHARS.to_string()));
+    }
+    Ok(trimmed)
+}
+
+fn name_error(reason: &str) -> Error {
+    Error::new(ErrorCode::Validation)
+        .with("field", "name")
+        .with("reason", reason)
+}
 
 /// Identifier of a team.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -87,4 +106,47 @@ pub async fn members_of(
     .fetch_all(connection)
     .await?;
     Ok(rows.into_iter().map(PersonId::new).collect())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn reason(name: &str) -> String {
+        let error = validate_name(name).unwrap_err();
+        assert_eq!(error.code, ErrorCode::Validation);
+        assert_eq!(error.params["field"], "name");
+        error.params["reason"].clone()
+    }
+
+    #[test]
+    fn trims_surrounding_whitespace() {
+        assert_eq!(validate_name("  Jugendchor \t").unwrap(), "Jugendchor");
+    }
+
+    #[test]
+    fn rejects_empty_and_whitespace_only_names() {
+        assert_eq!(reason(""), "empty");
+        assert_eq!(reason(" \t\n "), "empty");
+    }
+
+    #[test]
+    fn rejects_33_characters() {
+        let error = validate_name(&"a".repeat(33)).unwrap_err();
+        assert_eq!(error.params["reason"], "too_long");
+        assert_eq!(error.params["max"], "32");
+    }
+
+    #[test]
+    fn accepts_32_characters_including_multibyte() {
+        assert!(validate_name(&"a".repeat(32)).is_ok());
+        assert!(validate_name(&"ä".repeat(32)).is_ok());
+        assert!(validate_name(&"😀".repeat(32)).is_ok());
+        assert_eq!(reason(&"😀".repeat(33)), "too_long");
+    }
+
+    #[test]
+    fn counts_characters_after_trimming() {
+        assert!(validate_name(&format!(" {} ", "a".repeat(32))).is_ok());
+    }
 }

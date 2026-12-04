@@ -13,6 +13,9 @@ pub enum ErrorCode {
     NotFound,
     UnknownOperation,
     InvalidParams,
+    /// Ein Parameter ist syntaktisch gültig, verletzt aber eine fachliche Regel. Die
+    /// Parameter `field` und `reason` benennen Feld und Regel.
+    Validation,
     /// Eine lesende Operation hat zu schreiben versucht.
     ReadOnly,
     TestPrincipalForbidden,
@@ -27,6 +30,7 @@ impl ErrorCode {
             Self::NotFound => "not_found",
             Self::UnknownOperation => "unknown_operation",
             Self::InvalidParams => "invalid_params",
+            Self::Validation => "validation",
             Self::ReadOnly => "read_only",
             Self::TestPrincipalForbidden => "test_principal_forbidden",
             Self::Database => "database",
@@ -86,5 +90,26 @@ impl From<sqlx::Error> for Error {
             Some(code) => Self::new(ErrorCode::Database).with("sqlstate", code),
             None => Self::new(ErrorCode::Database),
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn validation_error_serializes_with_stable_code_and_params() {
+        let error = Error::new(ErrorCode::Validation)
+            .with("field", "name")
+            .with("reason", "empty");
+
+        assert_eq!(error.code.as_str(), "validation");
+        assert_eq!(
+            serde_json::to_value(&error).unwrap(),
+            serde_json::json!({
+                "code": "validation",
+                "params": { "field": "name", "reason": "empty" }
+            })
+        );
     }
 }
