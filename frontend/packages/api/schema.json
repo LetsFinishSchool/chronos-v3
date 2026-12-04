@@ -42,6 +42,55 @@
         "title": "TeamCreated",
         "type": "object"
       }
+    },
+    {
+      "description": "Lists the teams the calling person or guest is a member of, sorted by name.",
+      "mode": "read",
+      "name": "team.list",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ListTeams",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamEntry": {
+            "properties": {
+              "id": {
+                "$ref": "#/$defs/TeamId"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name"
+            ],
+            "type": "object"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "teams": {
+            "description": "Teams of the calling person, sorted by name.",
+            "items": {
+              "$ref": "#/$defs/TeamEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "teams"
+        ],
+        "title": "TeamsListed",
+        "type": "object"
+      }
     }
   ]
 }
