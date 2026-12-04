@@ -6,8 +6,11 @@
   "scripts": {
     "build": "npm run build --workspace app",
     "check": "npm run check --workspace app",
+    "test:unit": "npm run test:unit --workspace app",
     "test:e2e": "playwright test",
-    "bundle-size": "node scripts/bundle-size.mjs"
+    "tokens:css": "npm run tokens:css --workspace app",
+    "bundle-size": "node scripts/bundle-size.mjs",
+    "i18n:keys": "node scripts/generate-message-keys.mjs"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",

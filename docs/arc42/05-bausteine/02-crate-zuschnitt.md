@@ -3,12 +3,12 @@ title: Crate-Zuschnitt des Cargo-Workspace
 status: freigegeben
 freigegeben-am: 2026-11-25
 freigegeben-von: Product Owner
-quellen: [ADR-002, ADR-005, ADR-006, ADR-008, ADR-009, ADR-012, ADR-013, K-003, K-005, Kapitel 5 Ebene 1, Gespräch mit dem Product Owner 2026-11-24, Gespräch zu #100 2026-11-25]
+quellen: [ADR-002, ADR-005, ADR-006, ADR-008, ADR-009, ADR-010, ADR-012, ADR-013, K-003, K-005, K-007, Kapitel 5 Ebene 1, Gespräch mit dem Product Owner 2026-11-24, Gespräch zu #100 2026-11-25, Gespräch zu #47 2026-12-04]
 ---
 
 # Kapitel 5: Crate-Zuschnitt
 
-Diese Seite legt fest, **welche Crates der Cargo-Workspace hat, wer von wem abhängen darf und wofür jedes Crate zuständig ist und wofür nicht**. Sie konkretisiert [ADR-009](../09-entscheidungen/ADR-009-teststrategie-und-architekturregeln.md) (ein Crate je Baustein) und die Abhängigkeitsregeln aus der [Bausteinsicht](01-bausteinsicht.md). Der Product Owner hat die Zusammenfassung der Adapter in ein Crate am 2026-11-24 im Gespräch entschieden und den Zuschnitt am selben Tag freigegeben.
+Diese Seite legt fest, **welche Crates der Cargo-Workspace hat, wer von wem abhängen darf und wofür jedes Crate zuständig ist und wofür nicht**. Sie konkretisiert [ADR-009](../09-entscheidungen/ADR-009-teststrategie-und-architekturregeln.md) (ein Crate je Baustein) und die Abhängigkeitsregeln aus der [Bausteinsicht](01-bausteinsicht.md). Der Product Owner hat die Zusammenfassung der Adapter in ein Crate am 2026-11-24 im Gespräch entschieden und den Zuschnitt am selben Tag freigegeben. Am 2026-12-04 hat er `chronos-i18n` als achtes Crate ergänzt (Übersetzungen mit Fluent im Server, [ADR-010](../09-entscheidungen/ADR-010-uebersetzungen-fluent.md)).
 
 ## Überblick
 
@@ -21,10 +21,13 @@ flowchart TB
   CHA[chronos-channels]
   ADA[chronos-adapters]
   COR[chronos-core]
-  CH --> WEB & WRK & DOM & CHA & ADA & COR
+  I18N[chronos-i18n]
+  CH --> WEB & WRK & DOM & CHA & ADA & COR & I18N
   WEB --> ADA
+  WEB --> I18N
   WRK --> CHA
   WRK --> ADA
+  WRK --> I18N
   WEB --> COR
   WRK --> COR
   DOM --> COR
@@ -41,18 +44,20 @@ flowchart TB
 | `chronos-domain` | `crates/domain` | `chronos-core` |
 | `chronos-channels` | `crates/channels` | `chronos-core` |
 | `chronos-adapters` | `crates/adapters` | `chronos-core` |
-| `chronos-web` | `crates/web` | `chronos-core`, `chronos-adapters` |
-| `chronos-worker` | `crates/worker` | `chronos-core`, `chronos-channels`, `chronos-adapters` |
+| `chronos-i18n` | `crates/i18n` | nichts im Workspace |
+| `chronos-web` | `crates/web` | `chronos-core`, `chronos-adapters`, `chronos-i18n` |
+| `chronos-worker` | `crates/worker` | `chronos-core`, `chronos-channels`, `chronos-adapters`, `chronos-i18n` |
 
 **Was die Kanten durchsetzen:**
 - `web` kennt `domain` nicht: Clients greifen nur über die Operationsschicht zu (Regel 1). Die Operationen werden über `inventory` in `core` registriert; `chronos` bindet `domain` mit `use chronos_domain as _;` ein, damit sie gelinkt sind.
 - `domain` kennt weder `channels` noch `adapters`: Fachbereiche erzeugen nur Ereignisse und erreichen keine Nachbarsysteme (Regel 2, [ADR-005](../09-entscheidungen/ADR-005-operationsschicht.md)).
 - `web` kennt `channels` nicht: Zustellung ist Sache des Workers.
-- Nichts hängt von `chronos` ab, und `core` hängt von nichts ab, damit Zyklen unmöglich sind.
+- `domain`, `channels` und `adapters` kennen `i18n` nicht: Fachbereiche erzeugen nur Ereignisse und keine Texte, die Kanäle versenden fertige Texte. Übersetzt wird erst beim Empfänger in `worker` (Benachrichtigungen) und `web` (Gastseite, falls sie in den Server wandert), in der Sprache der Person ([K-007](../08-konzepte/K-007-mehrsprachigkeit-und-zeitzonen.md)).
+- Nichts hängt von `chronos` ab, und `core` und `i18n` hängen von nichts ab, damit Zyklen unmöglich sind.
 
 **Sicherung:** Der Compiler verhindert Importe ohne Eintrag in der `Cargo.toml`. Er verhindert nicht, dass eine verbotene Kante in die `Cargo.toml` **eingetragen** wird. Deshalb prüft ein Test über `cargo metadata` die Kanten gegen die Positivliste, und `cargo-deny` (`bans` mit `wrappers`) beschränkt Bibliotheken je Crate ([ADR-013](../09-entscheidungen/ADR-013-build-ci-lieferkette.md)).
 
-Einordnungsregel: Entscheidet die Sache, **was fachlich gilt**, gehört sie nach `domain`. Entscheidet sie, **wie jede Operation abläuft** (Transaktion, Berechtigung, Verlauf, Ereignis), nach `core`. Spricht sie mit einem **Zustellkanal** (Push, E-Mail), nach `channels`, mit einem **anderen Nachbarsystem** (Identität, KI, Ferien, Backup), nach `adapters`. Nimmt sie **Anfragen von außen** an, nach `web`; läuft sie **ohne Anfrage im Hintergrund**, nach `worker`. Verdrahtet sie nur, nach `chronos`.
+Einordnungsregel: Entscheidet die Sache, **was fachlich gilt**, gehört sie nach `domain`. Entscheidet sie, **wie jede Operation abläuft** (Transaktion, Berechtigung, Verlauf, Ereignis), nach `core`. Spricht sie mit einem **Zustellkanal** (Push, E-Mail), nach `channels`, mit einem **anderen Nachbarsystem** (Identität, KI, Ferien, Backup), nach `adapters`. Nimmt sie **Anfragen von außen** an, nach `web`; läuft sie **ohne Anfrage im Hintergrund**, nach `worker`. Muss sie **einen Text in der Sprache der Person erzeugen**, nach `i18n`. Verdrahtet sie nur, nach `chronos`.
 
 ## chronos (Binary)
 
@@ -117,6 +122,22 @@ Ein Crate mit **einem Modul je Nachbarsystem**. Gebündelt statt je Adapter ein 
 - Fachlogik und Entscheidungen, wann ein Aufruf nötig ist (`domain`, `web`, `worker`).
 - Aufrufe aus `domain`: Fachbereiche kennen keine Adapter. Brauchen sie Daten aus einem Nachbarsystem, liegen sie als Daten in der Datenbank.
 - Abhängigkeiten zu `channels`, `web`, `worker`, `domain`.
+
+## chronos-i18n
+
+Ein eigenes Crate statt eines Moduls in `core`, damit Fluent nur hier gebaut wird und `cargo-deny` (`wrappers`) die Bibliothek auf dieses Crate beschränken kann, wie bei `lettre` in `channels` (Entscheidung Product Owner, 2026-12-04).
+
+**Zuständig**
+- Fluent-Kataloge aus `i18n/<sprache>/` (`notifications.ftl`, `guest.ftl`, [ADR-010](../09-entscheidungen/ADR-010-uebersetzungen-fluent.md)) in das Binary einbetten und Nachrichten je Sprache mit Argumenten formatieren.
+- Sprachen verwalten: welche Kataloge es gibt, Rückfall auf Deutsch, Aushandlung aus Browser- oder Kontosprache.
+- Prüfung, dass alle Sprachen dieselben Nachrichten mit denselben Variablen enthalten (Test, [ADR-010](../09-entscheidungen/ADR-010-uebersetzungen-fluent.md) Punkt 4).
+- Datum und Zahl in der Zeitzone des Termins oder der Person **vor** der Übergabe als Argument formatieren (ICU4X, [K-007](../08-konzepte/K-007-mehrsprachigkeit-und-zeitzonen.md)), sobald ein Verbraucher es braucht.
+
+**Nicht zuständig**
+- Entscheiden, wer wann welche Nachricht bekommt (`worker`), und die gewählte Sprache einer Person speichern oder lesen (Konto in `core` und `domain`); `i18n` bekommt die Sprache als Wert übergeben.
+- Oberflächentexte (`ui.ftl`): Sie liegen im selben Verzeichnis, werden aber nur vom Client gelesen.
+- Datenbank, Fachlogik, Versand.
+- Abhängigkeiten zu anderen Workspace-Crates.
 
 ## chronos-web
 

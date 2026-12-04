@@ -65,6 +65,8 @@ Daraus folgt: Die Risiken „Pflegestand“ und „Plattform“ sind für den St
 ## Festgelegte Werte (PO, 2026-11-24)
 Aufteilung (`ui.ftl`, `guest.ftl`, `notifications.ftl` je Sprache) und Datums- und Zahlenformatierung im Server vor der Übergabe (ICU4X) sind bestätigt (Punkte 2 und 3 der Entscheidung gelten als entschieden).
 
+Die Dateien liegen im Repository unter `i18n/<sprache>/` (Wurzelverzeichnis), damit Client und Server dieselbe Quelle lesen (PO, 2026-12-04). Die Server-Seite sitzt im eigenen Crate `chronos-i18n` ([Kapitel 5](../05-bausteine/02-crate-zuschnitt.md)). Die Sprache je Person steht als optionaler Wert (BCP-47-Tag) am Konto; gültige Werte prüft der Code gegen die vorhandenen Kataloge, nicht die Datenbank (PO, 2026-12-04).
+
 ## Wann überprüfen?
 - `fluent-rs` oder `@fluent/bundle` werden nicht mehr gepflegt, oder keine brauchbare Übersetzungsplattform unterstützt Fluent.
 - Übersetzende arbeiten mit Werkzeugen, die nur JSON oder PO können.

@@ -3,6 +3,7 @@
 //! Zuschnitt und erlaubte Abhängigkeiten: `docs/arc42/05-bausteine/02-crate-zuschnitt.md`.
 
 use std::future::Future;
+use std::io::Write;
 use std::net::SocketAddr;
 use std::num::NonZeroU32;
 use std::path::PathBuf;
@@ -10,7 +11,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use chronos_core::db::{self, SchemaError};
-use chronos_core::{ConsumerRegistry, Outbox};
+use chronos_core::{ConsumerRegistry, Frame, Outbox};
 use chronos_worker::{LogConsumer, WorkerConfig};
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -71,6 +72,8 @@ enum Command {
     Worker,
     /// Spielt die Datenbankmigrationen ein (Umgebung: DATABASE_URL).
     Migrate,
+    /// Schreibt die Beschreibung aller Operationen als JSON nach stdout (kein Datenbankzugriff).
+    Schema,
 }
 
 impl Command {
@@ -79,6 +82,7 @@ impl Command {
             Command::Serve => "serve",
             Command::Worker => "worker",
             Command::Migrate => "migrate",
+            Command::Schema => "schema",
         }
     }
 }
@@ -280,11 +284,21 @@ async fn worker() -> Result<(), Failure> {
     Ok(())
 }
 
+fn schema() -> Result<(), Failure> {
+    let mut document = serde_json::to_string_pretty(&Frame::schema_document())
+        .map_err(|error| Failure::Config(format!("schema is not valid JSON: {error}")))?;
+    document.push('\n');
+    std::io::stdout()
+        .write_all(document.as_bytes())
+        .map_err(Failure::Io)
+}
+
 async fn run(command: &Command) -> Result<u8, Failure> {
     match command {
         Command::Migrate => migrate().await.map(|()| 0),
         Command::Serve => serve().await.map(|()| 0),
         Command::Worker => worker().await.map(|()| 0),
+        Command::Schema => schema().map(|()| 0),
     }
 }
 

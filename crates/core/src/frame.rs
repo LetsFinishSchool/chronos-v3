@@ -175,4 +175,10 @@ impl Frame {
                 .collect(),
         )
     }
+
+    /// Dokument für `chronos schema`: [`Frame::describe`] unter dem Schlüssel `operations`,
+    /// damit die Datei um weitere Abschnitte wachsen kann.
+    pub fn schema_document() -> Value {
+        json!({ "operations": Self::describe() })
+    }
 }

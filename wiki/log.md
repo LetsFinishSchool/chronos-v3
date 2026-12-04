@@ -360,6 +360,15 @@ Auf Anweisung des Nutzers: GitHub-Beziehungen „blocked by“ nur für direkte 
 ## [2026-11-27] ingest | DoR: „blocked by“ statt „Vorgänger gemergt“
 Auf Anweisung des Nutzers (Product Owner): In `docs/req42/04-product-backlog/ticket-typen.md` entfällt aus der DoR von Story (Punkt 5) und Task (Punkt 2) die Bedingung „Abhängigkeiten erledigt/gemergt“. Stattdessen muss jedes Ticket, von dem ein Ticket abhängt, in GitHub als „blocked by“ eingetragen sein. Checklisten in `.github/ISSUE_TEMPLATE/story.md` und `task.md` angepasst. Epic und Feature haben keine eigene DoR. Kein Wiki-Seitenbedarf.
 
+## [2026-11-27] query | „blocked by“ für alle offenen Tickets unter #1
+Auf Anweisung des Nutzers: offene Tasks und Stories unter #1 gegen ihre Abhängigkeiten geprüft und „blocked by“ ergänzt (Tasks: #97, #98, #96, #33, #43–#46; Stories: #10–#12, #14–#16, #18–#21, #23–#27, #30, #31, #35–#38, #40, #41). Nur direkte Kanten, aus Ticket- und Story-Texten abgeleitet. Lücken ohne Ticket (Wireframe zu #9, Termin löschen, Terminnachrichten-Datenmodell u. a.) dem Nutzer als Liste übergeben. Kein Wiki-Seitenbedarf.
+
+## [2026-11-27] query | Vorarbeits-Tickets zu den Abhängigkeiten angelegt
+Auf Anweisung des Nutzers: Tickets #128–#135 (Wireframes S9, S10, S14, S18, S19, S25, S30, S31), #136 (Importmodus), #137 (Zugang chronos-root und Altschema), #138 (Datenmodell Nachrichten und Geräteabos, Zuschnitt offen), #139 (Keycloak-Client), #140 (Rechtstexte), #141 (Backup-Anbieter), #142 (API-Client an #96 angleichen) und Story #143 (Termin löschen) angelegt, als Sub-Issues und mit „blocks“ zu den abhängigen Tickets verknüpft. Keines ist `ready-for-agent`. Kein Wiki-Seitenbedarf.
+
+## [2026-11-27] ingest | Entscheidungen zur Abhängigkeitsprüfung
+Auf Anweisung des Nutzers (Product Owner): Entscheidungen 1–10 übernommen und in die Tickets #23, #30, #43, #45, #47, #48, #138, #141 eingearbeitet (Geräteabos verworfen, Nachrichten nur Tabelle, #47 auf Gerüst verengt, Sprache je Person nach #30, Benachrichtigungssprache nach #23, Backup Hetzner/restic/Cluster-Secret). Vorschlag `proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md` für `docs/` angelegt (offen); `docs/` unverändert.
+
 ## [2026-11-27] ingest | #116 Frontend-Tests
 `code/frontend.md` um Router-Wrapper, Playwright, axe-Baustein, Bundle-Skript und CI-Job ergänzt. Lokaler Lauf nutzt den Socket-Workaround für Postgres.
 
@@ -368,6 +377,30 @@ Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ing
 
 ## [2026-12-04] ingest | #144 Lockdatei: yanked Crates
 `cargo deny` scheiterte auf `main` an yanked `sha2 0.11.2` und `pin-project-lite 0.2.18`. Behoben mit `cargo update -p <crate>` (Patch-Updates), auf Wunsch des Nutzers im PR zu #144. Yanked-Meldungen nennen den Befehl selbst; nach dem Update erneut `cargo deny check`, weil danach die nächste yanked Crate auftauchen kann.
+
+## [2026-12-04] ingest | #92 Team-Datenmodell
+Neue Seite `code/teams-und-mitgliedschaften.md`: Migration, Namensregel (`char_length` 1 bis 32), Modul `chronos_domain::teams`, Tests. Review: eine Runde, keine Findings. Lokaler Lauf nutzte wieder den Socket-Workaround.
+
+## [2026-12-04] ingest | #117 API-Client aus Schemabeschreibung
+`chronos schema` (Dokument `{"operations": [...]}`), Paket `frontend/packages/api` mit Generator (`json-schema-to-typescript`), typisiertem `call` (Platzhalter bis #96), vitest-Tests und CI-Gegenprobe. `code/frontend.md` und `code/operationsrahmen.md` ergänzt. Stolperstein: gleiche `$defs`-Namen mehrerer Operationen müssen zusammengeführt werden, sonst doppelte Typen; die echte Operationsliste ist leer, daher Tests über `createCall<M>()` mit Beispielschema.
+
+## [2026-12-04] ingest | #106 Tokentest (Vitest)
+Kontrasttest für `tokens.json` (WCAG 2.2 AA, 2 Modi, 2 Verläufe) mit Vitest, Aliasauflösung als Modul `resolve.ts`, CI-Schritt `test:unit`. `code/frontend.md` und `concepts/farb-und-token-system.md` aktualisiert. Stolperstein: `node:fs` im Test scheitert in `svelte-check` ohne `@types/node`, JSON-Import löst es.
+
+## [2026-12-04] ingest | #47 Mehrsprachigkeit: Entscheidungen und Crate `chronos-i18n`
+Auf Anweisung des Nutzers (Product Owner): #47 wird geteilt (Frontend-Katalog in #47, Backend-Katalog mit Sprachspalte als neuer Task). Entschieden: `.ftl`-Dateien im Repo-Root `i18n/<sprache>/`; `person.language` als nullable Text ohne CHECK (Werte prüft der Code gegen die Kataloge); Server-Übersetzung in eigenem Crate `chronos-i18n` statt Modul in `core` (Fluent nur dort, `cargo-deny`-`wrappers`). Freigegebene Änderungen in `docs/`: `docs/arc42/05-bausteine/02-crate-zuschnitt.md` (achtes Crate, Kanten `web` und `worker` nach `i18n`, Abschnitt) und `docs/arc42/09-entscheidungen/ADR-010-uebersetzungen-fluent.md` (Ablage, Sprachwert). Code, Architekturtest, `deny.toml` und das Wiki-Diagramm `diagramme/crate-zuschnitt.*` ziehen mit dem Backend-Task nach.
+
+## [2026-12-04] ingest | #120 tokens.css aus tokens.json
+Generator `generate-css.ts` und Skript `tokens:css`, committete `tokens.css`, Einbindung im Wurzel-Layout, Tests (Vitest, Playwright hell/dunkel). `code/frontend.md` ergänzt. Stolpersteine: Vitest leert CSS auch bei `?raw` (Option `css.include`); `#lib/*` kannte keine `.css`-Dateien.
+
+## [2026-12-04] ingest | #47 Mehrsprachigkeit im Frontend
+Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter `MessageKey`, Vitest- und Playwright-Prüfungen, CI-Schritt, Dockerfile. `code/frontend.md` um Abschnitt „Mehrsprachigkeit“ ergänzt. Stolperstein: der Fluent-Laufzeit-Parser überspringt Syntaxfehler still.
+
+## [2026-12-04] query | #47 und #150 delegiert, Festlegungen für #96
+Auf Anweisung des Nutzers (Product Owner): #47 (Frontend) auf `ready-for-agent` gesetzt und delegiert, neuer Task #150 (Server-Übersetzungen, `chronos-i18n`, `person.language`) angelegt, als Sub-Issue von #1, blockiert #30 und #23, delegiert. In #96 festgelegt: Pfad `POST /api/v1/operations/{name}`, Fehler als `{code, params, correlation_id}`, Korrelations-ID nur vom Server, bis #29 nur fester Test-Principal ohne Kopf (Szenariotest „fremdes Team“ über den Rahmen angelegt); #142 verweist darauf. Kein Wiki-Seitenbedarf.
+
+## [2026-12-04] query | Story #29 in Tasks geschnitten
+Auf Anweisung des Nutzers (Product Owner): Anmeldung vorgezogen, damit das Team-Feature auf staging abnehmbar wird. Entscheidungen: alles in #29 (Anmeldung, Heartbeat, Back-Channel-Logout), Tests gegen Mock-Identitätsdienst, minimale Oberfläche mit Wireframe, Selbstregistrierung für jede Person des Realms. Tasks #155 (Wireframe S29), #156 (Sitzungs- und Kontospeicher in `core`, weil nur dort `sqlx` erlaubt ist), #157 (OIDC-Client und Mock im Adapter `identity`), #158 (Web: Anmelden, Abmelden, Principal-Quelle), #159 (Worker-Heartbeat), #160 (Back-Channel-Logout), #161 (Frontend), #162 (Helm). Als Sub-Issues von #29 und mit „blocked by“ verknüpft, alle `ready-for-agent`; #155, #156, #157 delegiert. #139 (Keycloak-Client) bleibt Betriebsarbeit und blockiert #29 und #162. Kein Wiki-Seitenbedarf.
 
 ## [2026-12-04] ingest | #128 Wireframe S9 Team anlegen und umbenennen
 `code/wireframes.md` um S9 ergänzt: Wiederverwendung der S105-Bausteine per `importlib`, elf Bildschirme je Rahmen, fehlende Komponenten (Listenzeile mit Aktion, Seitenkopf, Leerzustand mit Aktion, Dialog mit Formular), PO-Entscheidungen offen.
