@@ -3,6 +3,7 @@ title: Operationsrahmen (Minimalstand)
 type: code
 sources:
   - issue:#101
+  - issue:#117
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
@@ -12,7 +13,7 @@ sources:
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Operationsrahmen (Minimalstand)
@@ -29,6 +30,9 @@ Verbindlich ist ADR-005 (V2: der Rahmen trägt den Querschnitt). Diese Seite ist
 - **Schemaquelle:** gekapselt in `chronos_core::schema` (Re-Export von `schemars`). Fachcode leitet mit `#[schemars(crate = "chronos_core::schema::schemars")]` ab. `schemars` gegen `utoipa` ist weiter offen (E-005a, Product Owner).
 - **Test-Principal:** `Frame::test_principal()` und `Frame::test_actor(kind)` (weitere Akteure, etwa Fremde oder Gäste, für Tests) legen die Person mit fester Kennung (`Uuid::from_u128(1)`) an. `Environment::Production` lehnt ab (`test_principal_forbidden`). `Environment::from_env()` liest `CHRONOS_ENV`; **ohne Angabe gilt Produktion**, unbekannte Werte sind ein Fehler. Verdrahtung in `serve`/`worker` folgt mit deren Umsetzung.
 - **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `previous_state`, `correlation_id`, `bundle_id` bleibt `NULL`), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
+
+## Schemadatei (#117)
+`chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.
 
 ## Namen
 Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar); deutsch bleiben Kommentare, Doc-Kommentare außerhalb von Schema-Typen und die Hilfetexte von `clap` (nicht übersetzt). Das Ticket #101 wurde am 2026-11-27 auf englische Namen umgestellt (`actor`, `occurred_at`, `action`, `object`, `previous_state`, `correlation_id`, `bundle_id`). Abweichung: `object` ist als `object_kind` und `object_id` umgesetzt. Rust-Felder von `Change`: `previous_state`, `new_state`. Beispiel-Tabelle im Test: `example_note`.

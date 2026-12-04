@@ -345,6 +345,29 @@ mod operationsrahmen {
         insta::assert_json_snapshot!(Frame::describe());
     }
 
+    #[test]
+    fn schema_document_lists_operations_sorted_by_name() {
+        let document = Frame::schema_document();
+
+        let operations = document["operations"].as_array().unwrap();
+        let names: Vec<_> = operations
+            .iter()
+            .map(|operation| operation["name"].as_str().unwrap())
+            .collect();
+        let mut sorted = names.clone();
+        sorted.sort_unstable();
+        assert_eq!(names, sorted);
+        let create = operations
+            .iter()
+            .find(|operation| operation["name"] == "notes.create")
+            .unwrap();
+        assert_eq!(create["mode"], "write");
+        assert_eq!(create["params"]["title"], "CreateNote");
+        assert_eq!(create["result"]["title"], "NoteCreated");
+        assert!(create["description"].is_string());
+        assert_eq!(document.as_object().unwrap().len(), 1);
+    }
+
     #[sqlx::test]
     async fn test_principal_is_refused_in_production(pool: PgPool) {
         let production = Frame::new(pool.clone(), Environment::Production);
