@@ -1,0 +1,158 @@
+<script lang="ts">
+  import Alert from "#lib/components/Alert.svelte";
+  import Badge from "#lib/components/Badge.svelte";
+  import Button from "#lib/components/Button.svelte";
+  import Card from "#lib/components/Card.svelte";
+  import List from "#lib/components/List.svelte";
+
+  const variants = [
+    { variant: "primary", label: "Primär" },
+    { variant: "secondary", label: "Sekundär" },
+    { variant: "danger", label: "Gefahr" },
+  ] as const;
+
+  const badges = [
+    { variant: "neutral", text: "Entwurf" },
+    { variant: "brand", text: "Neu" },
+    { variant: "success", text: "Zugesagt" },
+    { variant: "warning", text: "Ausstehend" },
+    { variant: "danger", text: "Abgesagt" },
+  ] as const;
+
+  const alerts = [
+    { variant: "info", text: "Der Termin wurde verschoben." },
+    { variant: "success", text: "Die Rückmeldung ist gespeichert." },
+    { variant: "warning", text: "Es fehlen noch Rückmeldungen." },
+    { variant: "danger", text: "Die Rückmeldung konnte nicht gespeichert werden." },
+  ] as const;
+
+  const events = [
+    { title: "Probe am Samstag", when: "Sa, 5. Dezember, 10:00" },
+    { title: "Leitungsrunde", when: "Di, 8. Dezember, 19:30" },
+    { title: "Aufbau Sommerfest", when: "Fr, 11. Dezember, 17:00" },
+  ];
+
+  let clicks = $state(0);
+  let closed = $state(0);
+</script>
+
+<main>
+  <h1>Vorschau Basiskomponenten</h1>
+  <p>
+    Klicks: <output aria-label="Klicks">{clicks}</output>, geschlossen:
+    <output aria-label="Geschlossen">{closed}</output>
+  </p>
+
+  <section aria-labelledby="h-button">
+    <h2 id="h-button">Button</h2>
+    {#each variants as { variant, label }}
+      <div class="row">
+        <Button {variant} onclick={() => clicks++}>{label}</Button>
+        <Button {variant} disabled onclick={() => clicks++}>{label} deaktiviert</Button>
+        <Button {variant} loading onclick={() => clicks++}>{label} lädt …</Button>
+      </div>
+    {/each}
+  </section>
+
+  <section aria-labelledby="h-badge">
+    <h2 id="h-badge">Badge</h2>
+    <div class="row">
+      {#each badges as { variant, text }}
+        <Badge {variant}>{text}</Badge>
+      {/each}
+    </div>
+  </section>
+
+  <section aria-labelledby="h-alert">
+    <h2 id="h-alert">Alert</h2>
+    <div class="stack">
+      {#each alerts as { variant, text }}
+        <Alert {variant} onclose={() => closed++}>{text} (mit Schließen)</Alert>
+        <Alert {variant}>{text} (ohne Schließen)</Alert>
+      {/each}
+    </div>
+  </section>
+
+  <section aria-labelledby="h-card">
+    <h2 id="h-card">Karte</h2>
+    <div class="stack">
+      <Card title="Probe am Samstag">Beginn um 10:00 Uhr im Gemeindehaus. Bitte bis Donnerstag zu- oder absagen.</Card>
+      <Card title="Probe am Samstag mit Aktion">
+        Beginn um 10:00 Uhr im Gemeindehaus. Bitte bis Donnerstag zu- oder absagen.
+        {#snippet action()}
+          <Button variant="secondary" onclick={() => clicks++}>Abbrechen</Button>
+        {/snippet}
+      </Card>
+    </div>
+  </section>
+
+  <section aria-labelledby="h-list">
+    <h2 id="h-list">Liste</h2>
+    <div class="stack">
+      <List items={events} emptyText="Keine Einträge.">
+        {#snippet item(event)}
+          <div>{event.title}</div>
+          <div class="detail">{event.when}</div>
+        {/snippet}
+      </List>
+      <List items={[]} emptyText="Keine Einträge." >
+        {#snippet item()}{/snippet}
+      </List>
+      <List items={[]} emptyText="Keine Einträge." loading>
+        {#snippet item()}{/snippet}
+      </List>
+    </div>
+  </section>
+</main>
+
+<style>
+  :global(body) {
+    margin: 0;
+    background: var(--bg-page);
+    color: var(--text-primary);
+    font-family: var(--typography-family), sans-serif;
+    font-size: var(--typography-body-m-regular-font-size);
+    line-height: var(--typography-body-m-regular-line-height);
+  }
+
+  main {
+    box-sizing: border-box;
+    max-width: var(--size-text-max);
+    padding: var(--space-6) var(--space-4);
+  }
+
+  h1 {
+    margin: 0 0 var(--space-4);
+    font-size: var(--typography-heading-h1-font-size);
+    line-height: var(--typography-heading-h1-line-height);
+  }
+
+  h2 {
+    margin: var(--space-8) 0 var(--space-4);
+    font-size: var(--typography-heading-h2-font-size);
+    line-height: var(--typography-heading-h2-line-height);
+  }
+
+  p {
+    color: var(--text-secondary);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+  }
+
+  .detail {
+    color: var(--text-secondary);
+    font-size: var(--typography-body-s-regular-font-size);
+    line-height: var(--typography-body-s-regular-line-height);
+  }
+</style>
