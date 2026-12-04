@@ -19,7 +19,7 @@ last-verified: 2026-12-04
 |---|---|---|---|
 | `fluent-bundle` | 0.16.0 | 2025-05-22 | rund 27 Mio. Downloads |
 | `fluent-syntax` | 0.12.0 | 2025-05-22 | wie oben |
-| `fluent-langneg` | 0.14.2 | 2025-10-24 | eigenes Repo `fluent-langneg-rs`, nicht archiviert |
+| `fluent-langneg` | 0.13.1 (neuestes: 0.14.2, 2025-10-24) | 2024 | eigenes Repo `fluent-langneg-rs`, nicht archiviert; 0.14 nutzt ICU4X-Typen statt `unic-langid` und passt nicht zu `fluent-bundle` 0.16 (zwei `LanguageIdentifier`-Typen, doppelte Abhängigkeiten), deshalb 0.13.1 |
 | `unic-langid` | 0.9.6 | 2025-05-09 | |
 
 - Repo `projectfluent/fluent-rs`: nicht archiviert, letzter Commit 2026-09-27 (Lint-Pflege), 67 offene Issues. Die jüngste Veröffentlichung ist älter als ein Jahr, es gibt aber laufende Pflege; **kein Grund, den Task anzuhalten**. Beobachten: Fehlen weiterhin Veröffentlichungen, im Dependabot-Lauf auf Advisories achten.

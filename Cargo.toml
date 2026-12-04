@@ -28,7 +28,6 @@ chronos-adapters = { path = "crates/adapters" }
 chronos-channels = { path = "crates/channels" }
 chronos-core = { path = "crates/core" }
 chronos-domain = { path = "crates/domain" }
-chronos-i18n = { path = "crates/i18n" }
 chronos-web = { path = "crates/web" }
 chronos-worker = { path = "crates/worker" }
 
@@ -37,7 +36,7 @@ cargo_metadata = "0.23"
 clap = { version = "4.5", features = ["derive"] }
 insta = { version = "1", features = ["json"] }
 fluent-bundle = "=0.16.0"
-fluent-langneg = "=0.14.2"
+fluent-langneg = "=0.13.1"
 fluent-syntax = "=0.12.0"
 inventory = "0.3"
 schemars = { version = "1", features = ["uuid1"] }
