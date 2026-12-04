@@ -13,7 +13,7 @@ use ring::digest::{SHA256, digest};
 use ring::rand::{SecureRandom, SystemRandom};
 use serde::Deserialize;
 use serde_json::Value;
-use tokio::sync::RwLock;
+use tokio::sync::{Mutex, RwLock};
 use url::Url;
 
 use super::error::{IdentityError, RefreshError, TokenError};
@@ -32,7 +32,8 @@ pub struct OidcConfig {
     pub request_timeout: Duration,
     /// Tolerance for `exp` and `iat` against clock differences.
     pub leeway: Duration,
-    /// Minimum time between two JWKS downloads, so unknown `kid`s cannot force a download per request.
+    /// Minimum time between two JWKS download attempts, so unknown `kid`s cannot force one per
+    /// request. A key rotation right after a download is only picked up once it has passed.
     pub jwks_refresh_cooldown: Duration,
 }
 
@@ -58,17 +59,14 @@ struct Discovery {
     end_session_endpoint: Option<String>,
 }
 
-struct KeyCache {
-    keys: Vec<VerifyingKey>,
-    fetched_at: Instant,
-}
-
 pub struct OidcClient {
     config: OidcConfig,
     http: reqwest::Client,
     random: SystemRandom,
     discovery: RwLock<Option<Arc<Discovery>>>,
-    keys: RwLock<Option<KeyCache>>,
+    keys: RwLock<Vec<VerifyingKey>>,
+    /// Serializes JWKS reloads and remembers the last attempt, successful or not.
+    last_reload: Mutex<Option<Instant>>,
 }
 
 #[derive(Deserialize)]
@@ -125,7 +123,8 @@ impl OidcClient {
             config,
             random: SystemRandom::new(),
             discovery: RwLock::new(None),
-            keys: RwLock::new(None),
+            keys: RwLock::new(Vec::new()),
+            last_reload: Mutex::new(None),
         })
     }
 
@@ -173,26 +172,23 @@ impl OidcClient {
         Ok(document)
     }
 
-    /// Finds the key for `kid`; on a miss reloads the JWKS once (rotation), within the cooldown.
+    /// Finds the key for `kid`; on a miss reloads the JWKS (rotation), at most once per cooldown.
+    ///
+    /// Failed attempts count, too, so tokens with random `kid`s cannot make an outage worse.
+    /// Verification with known keys never waits for a download.
     async fn key_for(&self, kid: &str) -> Result<VerifyingKey, TokenError> {
-        let lookup = |cache: &Option<KeyCache>| {
-            cache
-                .as_ref()
-                .and_then(|cache| cache.keys.iter().find(|key| key.kid == kid).cloned())
-        };
-        if let Some(key) = lookup(&*self.keys.read().await) {
+        let lookup = |keys: &[VerifyingKey]| keys.iter().find(|key| key.kid == kid).cloned();
+        if let Some(key) = lookup(&self.keys.read().await) {
             return Ok(key);
         }
-        let mut cache = self.keys.write().await;
-        if let Some(key) = lookup(&cache) {
+        let mut last_reload = self.last_reload.lock().await;
+        if let Some(key) = lookup(&self.keys.read().await) {
             return Ok(key);
         }
-        let cooling_down = cache
-            .as_ref()
-            .is_some_and(|cache| cache.fetched_at.elapsed() < self.config.jwks_refresh_cooldown);
-        if cooling_down {
+        if last_reload.is_some_and(|at| at.elapsed() < self.config.jwks_refresh_cooldown) {
             return Err(TokenError::UnknownKey);
         }
+        *last_reload = Some(Instant::now());
         let discovery = self.discovery().await.map_err(|_| TokenError::UnknownKey)?;
         let document = self
             .get_json(&discovery.jwks_uri)
@@ -200,11 +196,9 @@ impl OidcClient {
             .map_err(|_| TokenError::UnknownKey)?;
         let keys = VerifyingKey::parse_set(&document).ok_or(TokenError::UnknownKey)?;
         tracing::debug!(keys = keys.len(), "identity signing keys reloaded");
-        *cache = Some(KeyCache {
-            keys,
-            fetched_at: Instant::now(),
-        });
-        lookup(&cache).ok_or(TokenError::UnknownKey)
+        let found = lookup(&keys).ok_or(TokenError::UnknownKey);
+        *self.keys.write().await = keys;
+        found
     }
 
     async fn verified_claims(&self, token: &str) -> Result<Value, TokenError> {
@@ -221,7 +215,12 @@ impl OidcClient {
         }
         let client_id = self.config.client_id.as_str();
         let audience_ok = match claims.get("aud") {
-            Some(Value::String(aud)) => aud == client_id,
+            Some(Value::String(aud)) => {
+                aud == client_id
+                    && claims
+                        .get("azp")
+                        .is_none_or(|azp| azp.as_str() == Some(client_id))
+            }
             Some(Value::Array(auds)) => {
                 auds.iter().any(|aud| aud.as_str() == Some(client_id))
                     && (auds.len() == 1
@@ -234,10 +233,10 @@ impl OidcClient {
         }
         let leeway = self.config.leeway.as_secs();
         let timestamp = |name: &str| claims.get(name).and_then(Value::as_u64);
-        if let Some(exp) = timestamp("exp")
-            && exp.saturating_add(leeway) < now()
-        {
-            return Err(TokenError::Expired);
+        match timestamp("exp") {
+            Some(exp) if exp.saturating_add(leeway) < now() => return Err(TokenError::Expired),
+            Some(_) => {}
+            None => return Err(TokenError::MissingExpiry),
         }
         match timestamp("iat") {
             Some(iat) if iat > now().saturating_add(leeway) => Err(TokenError::IssuedInFuture),
@@ -361,9 +360,6 @@ impl IdentityProvider for OidcClient {
             .refresh_token
             .ok_or(IdentityError::InvalidResponse("no refresh_token"))?;
         let claims = self.verified_claims(&id_token).await?;
-        if claims.get("exp").and_then(Value::as_u64).is_none() {
-            return Err(TokenError::Expired.into());
-        }
         if claims.get("nonce").and_then(Value::as_str) != Some(nonce) {
             return Err(TokenError::Nonce.into());
         }

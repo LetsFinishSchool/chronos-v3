@@ -1,7 +1,6 @@
 //! Mock identity service for tests (`test-support`): a small OIDC provider on a free local port.
 //!
-//! It replaces Keycloak in all tests (decision of the Product Owner, 2026-12-04) and is not part
-//! of the production binary. Tests of #158, #159 and #160 use it as well.
+//! It replaces Keycloak in all tests and is not part of the production binary.
 
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex};

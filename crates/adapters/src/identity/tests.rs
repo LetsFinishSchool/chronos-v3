@@ -706,3 +706,53 @@ async fn no_token_or_secret_reaches_logs_or_error_texts() {
         }
     }
 }
+
+#[tokio::test]
+async fn logout_token_needs_a_valid_expiry() {
+    let (mock, client) = setup().await;
+    let mut no_exp = mock.logout_token_claims("sid-9");
+    no_exp.as_object_mut().unwrap().remove("exp");
+    let mut expired = mock.logout_token_claims("sid-9");
+    expired["exp"] = json!(1_000);
+    expired["iat"] = json!(900);
+
+    assert_eq!(
+        logout_error(&mock, &client, no_exp).await,
+        invalid(TokenError::MissingExpiry)
+    );
+    assert_eq!(
+        logout_error(&mock, &client, expired).await,
+        invalid(TokenError::Expired)
+    );
+}
+
+#[tokio::test]
+async fn authorized_party_must_match_even_with_a_single_audience() {
+    let (mock, client) = setup().await;
+    mock.tweak_id_token(|claims| claims["azp"] = json!("other-client"));
+
+    assert_eq!(
+        login_error(&mock, &client).await,
+        invalid(TokenError::Audience)
+    );
+}
+
+#[tokio::test]
+async fn failed_key_downloads_also_count_against_the_cooldown() {
+    let mock = MockIdentityService::start().await;
+    let mut config = mock.config();
+    config.jwks_refresh_cooldown = Duration::from_secs(3600);
+    let client = OidcClient::new(config).unwrap();
+    mock.set_discovery_down(true);
+    let claims = mock.logout_token_claims("sid-9");
+
+    for kid in ["k1", "k2", "k3"] {
+        let token = mock.sign_with(MockKey::RsaA, KidMode::Fixed(kid.into()), &claims);
+        assert_eq!(
+            client.verify_logout_token(&token).await.unwrap_err(),
+            invalid(TokenError::UnknownKey)
+        );
+    }
+
+    assert_eq!(mock.discovery_requests(), 1);
+}

@@ -4,5 +4,5 @@
 
 pub mod identity;
 
-// Placeholder until code uses the dependency (`unused_crate_dependencies`).
+// Platzhalter, bis Code die Abhängigkeiten nutzt (`unused_crate_dependencies`).
 use chronos_core as _;
