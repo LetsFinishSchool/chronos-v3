@@ -1,0 +1,668 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="5444" viewBox="-40 -64 3934.9 5444">
+<rect x="-40" y="-64" width="3934.9" height="5444" fill="#ffffff"/>
+<rect x="0" y="316" width="320" height="4904" fill="none" stroke="#bbbbbb"/>
+<text x="0" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
+<rect x="832" y="316" width="768" height="5024" fill="none" stroke="#bbbbbb"/>
+<text x="832" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
+<rect x="2112" y="316" width="1280" height="5004" fill="none" stroke="#bbbbbb"/>
+<text x="2112" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S9 Team anlegen und umbenennen: Wireframe zu Ticket 9 (Task 128)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 9 „Team anlegen und umbenennen“ (Ticket 9). Zu sehen: Teamliste (Normal, Leer, Laden, Fehler), Dialoge „Team anlegen“ und „Team umbenennen“ mit Feldfehler (höchstens 32 Zeichen), Statusmeldung „Team umbenannt“. Nicht Teil: Unter-Teams, Löschen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus. Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Komponenten aus dem Wireframe S105 (Icons, Icon-Button und Bottom Sheet dort ergänzt).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="116.25">Für Story 9 im Design-System (Wireframe S105) ergänzt: Button mit Icon, Icon-Button, Bottom Sheet und gemeinsamer Overlay-Zeichner (Dialog und Sheet); Buttonbreite berücksichtigt die Schriftmessung.</tspan><tspan x="0" y="138.25">Weiter fehlend (Meldung für einen eigenen Design-System-Task):</tspan><tspan x="0" y="160.25">· Listenzeile mit Aktion: die Liste aus S105 kennt nur Titel und Angabe. Hier: Name links, Icon-Button rechts, Zeilenhöhe 56 px.</tspan><tspan x="0" y="182.25">· Seitenkopf mit Hauptaktion: h1 plus Button, kein eigener Baustein. Hier: nebeneinander, auf Mobil nur Symbol.</tspan><tspan x="0" y="204.25">· Leerzustand mit Aktion: die Liste zeigt nur einen Leertext. Hier: Rahmen {bg.surface} mit Text und Button.</tspan><tspan x="0" y="226.25">· Dialog mit Formular: der Dialog aus S105 zeigt Text und zwei Aktionen. Hier: Textfeld statt Text, Fokus beim Öffnen auf dem Feld statt auf dem ersten Button.</tspan><tspan x="0" y="248.25">· Symbolsatz und Größentoken für Symbole (hier Platzhalter aus Linien, 20 px), Abdunklung hinter Dialog und Sheet, Spinner, Zeichenzähler am Feld, Meldung, die von selbst verschwindet.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="347.6">Teamliste · Zustand Normal</tspan><tspan x="16" y="367.6">(gefüllt)</tspan></text>
+<rect x="0" y="384" width="320" height="294" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="445.5">Meine Teams</tspan></text>
+<rect x="264" y="415.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="278.0" y1="435.0" x2="290.0" y2="435.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="284.0" y1="429.0" x2="284.0" y2="441.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="16" y="478" width="288" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="511.6">Leitungsteam</tspan></text>
+<rect x="248" y="486" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="511.0" x2="274.0" y2="500.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="513.6" x2="268.0" y2="513.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="16" y1="534" x2="304" y2="534" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="567.6">Jugendkreis</tspan></text>
+<rect x="248" y="542" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="567.0" x2="274.0" y2="556.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="569.6" x2="268.0" y2="569.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="16" y1="590" x2="304" y2="590" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="623.6">Technik</tspan></text>
+<rect x="248" y="598" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="623.0" x2="274.0" y2="612.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="625.6" x2="268.0" y2="625.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="398.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="418.9">{space.4}</tspan><tspan x="344" y="438.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="344" y="458.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="344" y="478.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="344" y="498.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="344" y="518.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="344" y="538.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="344" y="558.9">· Liste: Fläche {bg.surface}, Rahmen {border.default},</tspan><tspan x="344" y="578.9">Ecken {radius.lg}, Trenner {border.default}; Zeilenhöhe</tspan><tspan x="344" y="598.9">56 px (Button 40 px + 2 × {space.2}), seitlich {space.4}.</tspan><tspan x="344" y="618.9">· Zeile: Teamname ({typography.style.body-m-regular},</tspan><tspan x="344" y="638.9">{text.primary}) links, rechts Icon-Button sekundär</tspan><tspan x="344" y="658.9">team.rename mit Stift (aria-label „Umbenennen“) auf allen</tspan><tspan x="344" y="678.9">Breiten. Die Zeile ist nicht anklickbar; nur der</tspan><tspan x="344" y="698.9">Icon-Button öffnet den Dialog.</tspan><tspan x="344" y="718.9">· Die Liste zeigt nur Teams, deren Mitglied die Person</tspan><tspan x="344" y="738.9">ist. Zeilen mit Aktion kennt die Basiskomponente Liste</tspan><tspan x="344" y="758.9">(S105) nicht (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="819.6">Teamliste · Zustand Normal (nach</tspan><tspan x="16" y="839.6">Umbenennen: Statusmeldung)</tspan></text>
+<rect x="0" y="856" width="320" height="374" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="917.5">Meine Teams</tspan></text>
+<rect x="264" y="887.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="278.0" y1="907.0" x2="290.0" y2="907.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="284.0" y1="901.0" x2="284.0" y2="913.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="16" y="950" width="288" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="44.0" cy="978.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<line x1="39.0" y1="978.0" x2="42.333333333333336" y2="981.3333333333334" stroke="#15803D" stroke-width="2"/>
+<line x1="42.333333333333336" y1="981.3333333333334" x2="49.0" y2="974.6666666666666" stroke="#15803D" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="983.6">Team umbenannt</tspan></text>
+<rect x="256" y="958" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="973.0" x2="281.0" y2="983.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="983.0" x2="281.0" y2="973.0" stroke="#374151" stroke-width="2"/>
+<rect x="16" y="1030" width="288" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="1063.6">Leitungsteam</tspan></text>
+<rect x="248" y="1038" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="1063.0" x2="274.0" y2="1052.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="1065.6" x2="268.0" y2="1065.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="16" y1="1086" x2="304" y2="1086" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="1119.6">Jugendkreis</tspan></text>
+<rect x="248" y="1094" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="1119.0" x2="274.0" y2="1108.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="1121.6" x2="268.0" y2="1121.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="16" y1="1142" x2="304" y2="1142" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="1175.6">Technik</tspan></text>
+<rect x="248" y="1150" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="263.0" y1="1175.0" x2="274.0" y2="1164.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="261.0" y1="1177.6" x2="268.0" y2="1177.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="870.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="890.9">{space.4}</tspan><tspan x="344" y="910.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="344" y="930.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="344" y="950.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="344" y="970.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="344" y="990.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="344" y="1010.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="344" y="1030.9">· Statusmeldung team.renamed „Team umbenannt“: Alert</tspan><tspan x="344" y="1050.9">Erfolg mit Schließen (S105), Fläche {bg.success-subtle},</tspan><tspan x="344" y="1070.9">Rahmen {border.success}, Symbol {text.success};</tspan><tspan x="344" y="1090.9">role=status, Abstand {space.6}.</tspan><tspan x="344" y="1110.9">· Der Dialog ist geschlossen, die Liste zeigt den neuen</tspan><tspan x="344" y="1130.9">Namen. Fokus zurück auf den Stift der Zeile. Ob die</tspan><tspan x="344" y="1150.9">Meldung von selbst verschwindet, legt das Wireframe nicht</tspan><tspan x="344" y="1170.9">fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1285.6">Teamliste · Zustand Leer</tspan></text>
+<rect x="0" y="1302" width="320" height="238" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="1363.5">Meine Teams</tspan></text>
+<rect x="264" y="1333.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="278.0" y1="1353.0" x2="290.0" y2="1353.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="284.0" y1="1347.0" x2="284.0" y2="1359.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="16" y="1396" width="288" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="32" y="1429.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="32" y="1452" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="52.0" y1="1472.0" x2="64.0" y2="1472.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="58.0" y1="1466.0" x2="58.0" y2="1478.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="76" y="1477.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1316.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="1336.9">{space.4}</tspan><tspan x="344" y="1356.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="344" y="1376.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="344" y="1396.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="344" y="1416.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="344" y="1436.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="344" y="1456.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="344" y="1476.9">· Leerzustand: Fläche {bg.surface}, Rahmen</tspan><tspan x="344" y="1496.9">{border.default}, Ecken {radius.lg}, Innenabstand</tspan><tspan x="344" y="1516.9">{space.4}; Text teams.empty.text „Du bist noch in keinem</tspan><tspan x="344" y="1536.9">Team.“ ({typography.style.body-m-regular}, {text.muted}),</tspan><tspan x="344" y="1556.9">darunter Button primär teams.empty.create „Erstes Team</tspan><tspan x="344" y="1576.9">anlegen“ mit Plus-Symbol.</tspan><tspan x="344" y="1596.9">· Beide Buttons öffnen denselben Dialog; der im Kopf</tspan><tspan x="344" y="1616.9">bleibt, damit die Kopfzeile in allen Zuständen gleich</tspan><tspan x="344" y="1636.9">ist.</tspan><tspan x="344" y="1656.9">· Die Basiskomponente Liste kennt nur einen Leertext ohne</tspan><tspan x="344" y="1676.9">Aktion (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1737.6">Teamliste · Zustand Laden</tspan></text>
+<rect x="0" y="1754" width="320" height="230" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="1815.5">Meine Teams</tspan></text>
+<rect x="264" y="1785.0" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="278.0" y1="1805.0" x2="290.0" y2="1805.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="284.0" y1="1799.0" x2="284.0" y2="1811.0" stroke="#4B5563" stroke-width="2"/>
+<rect x="16" y="1848" width="288" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="32" y="1878.9">Lädt …</tspan></text>
+<rect x="32" y="1892" width="179.2" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="32" y="1920" width="128.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1768.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="1788.9">{space.4}</tspan><tspan x="344" y="1808.9">· Liste laden (S105): teams.loading „Lädt …“</tspan><tspan x="344" y="1828.9">(role=status, {typography.style.body-s-regular},</tspan><tspan x="344" y="1848.9">{text.muted}) und Platzhalterbalken in {bg.muted}. Kein</tspan><tspan x="344" y="1868.9">Spinner.</tspan><tspan x="344" y="1888.9">· Der Button „Team anlegen“ im Kopf ist deaktiviert</tspan><tspan x="344" y="1908.9">({bg.muted}, {text.muted}, {border.default}), bis die</tspan><tspan x="344" y="1928.9">Liste da ist: erst dann steht fest, ob „Erstes Team</tspan><tspan x="344" y="1948.9">anlegen“ erscheint.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2039.6">Teamliste · Zustand Fehler</tspan><tspan x="16" y="2059.6">(Laden fehlgeschlagen)</tspan></text>
+<rect x="0" y="2076" width="320" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="2137.5">Meine Teams</tspan></text>
+<rect x="264" y="2107.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="278.0" y1="2127.0" x2="290.0" y2="2127.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="284.0" y1="2121.0" x2="284.0" y2="2133.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="16" y="2170" width="288" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="2198.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="2194.0" x2="48.0" y2="2202.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="2202.0" x2="48.0" y2="2194.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2203.6">Die Teams konnten nicht</tspan><tspan x="68" y="2227.6">geladen werden.</tspan></text>
+<rect x="16" y="2266" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="42.0" cy="2286.0" rx="6.0" ry="6.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<line x1="48.0" y1="2276.4" x2="48.0" y2="2283.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60" y="2291.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2090.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="2110.9">{space.4}</tspan><tspan x="344" y="2130.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="344" y="2150.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="344" y="2170.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="344" y="2190.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="344" y="2210.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="344" y="2230.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="344" y="2250.9">· Alert Fehler ohne Schließen (S105): teams.error „Die</tspan><tspan x="344" y="2270.9">Teams konnten nicht geladen werden.“, Fläche</tspan><tspan x="344" y="2290.9">{bg.danger-subtle}, Rahmen {border.danger}, Text</tspan><tspan x="344" y="2310.9">{text.danger}.</tspan><tspan x="344" y="2330.9">· Button sekundär teams.retry „Erneut versuchen“ mit</tspan><tspan x="344" y="2350.9">Symbol (Pfeil im Kreis) im Abstand {space.4} unter dem</tspan><tspan x="344" y="2370.9">Alert lädt die Liste neu; dabei erscheint wieder der</tspan><tspan x="344" y="2390.9">Zustand Laden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2451.6">Dialog Team anlegen · Zustand</tspan><tspan x="16" y="2471.6">Normal</tspan></text>
+<rect x="0" y="2488" width="320" height="300" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="2536" width="320" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="2544" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="2584.4">Team anlegen</tspan></text>
+<rect x="256" y="2560" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="2575.0" x2="281.0" y2="2585.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="2585.0" x2="281.0" y2="2575.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="2626.9">Name</tspan></text>
+<rect x="24" y="2636" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="21.0" y="2633.0" width="278.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="36" y="2661.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="2694.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="167.736" y="2724" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="187.736" y1="2744.0" x2="199.736" y2="2744.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="193.736" y1="2738.0" x2="193.736" y2="2750.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="211.736" y="2749.6">Anlegen</tspan></text>
+<rect x="39.96799999999999" y="2724" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="61.691999999999986" y="2749.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2502.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="2522.9">{space.4}</tspan><tspan x="344" y="2542.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="2562.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="2582.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="2602.9">S105 (Overlay).</tspan><tspan x="344" y="2622.9">· Titel team.create.title „Team anlegen“</tspan><tspan x="344" y="2642.9">({typography.style.heading-h2}), Schließen dialog.close.</tspan><tspan x="344" y="2662.9">Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="344" y="2682.9">team.name.hint „Höchstens 32 Zeichen.“</tspan><tspan x="344" y="2702.9">({text.secondary}); Fokus beim Öffnen auf dem Feld</tspan><tspan x="344" y="2722.9">({focus.ring}), nicht auf einem Button.</tspan><tspan x="344" y="2742.9">· Aktionen rechtsbündig, Abstand {space.2}: Button</tspan><tspan x="344" y="2762.9">sekundär button.cancel „Abbrechen“ (ohne Symbol, das</tspan><tspan x="344" y="2782.9">Kreuz gehört dem Schließen-Knopf) und Button primär</tspan><tspan x="344" y="2802.9">team.create.submit „Anlegen“ mit Plus. Danach ist die</tspan><tspan x="344" y="2822.9">Person Mitglied des neuen Teams.</tspan><tspan x="344" y="2842.9">· Fokus bleibt im Dialog gefangen, Escape schließt; die</tspan><tspan x="344" y="2862.9">Seite dahinter ist inaktiv (inert).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2923.6">Dialog Team anlegen · Zustand</tspan><tspan x="16" y="2943.6">Fehler (Feld)</tspan></text>
+<rect x="0" y="2960" width="320" height="320" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="3008" width="320" height="272" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="3016" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="3056.4">Team anlegen</tspan></text>
+<rect x="256" y="3032" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="3047.0" x2="281.0" y2="3057.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="3057.0" x2="281.0" y2="3047.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="3098.9">Name</tspan></text>
+<rect x="24" y="3108" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="3133.6">Leitungsteam der Gemeinde S…</tspan></text>
+<ellipse cx="32.0" cy="3162.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="29.0" y1="3159.0" x2="35.0" y2="3165.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="29.0" y1="3165.0" x2="35.0" y2="3159.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="48" y="3166.9">Der Name darf höchstens 32</tspan><tspan x="48" y="3186.9">Zeichen lang sein.</tspan></text>
+<rect x="167.736" y="3216" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="187.736" y1="3236.0" x2="199.736" y2="3236.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="193.736" y1="3230.0" x2="193.736" y2="3242.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="211.736" y="3241.6">Anlegen</tspan></text>
+<rect x="39.96799999999999" y="3216" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="61.691999999999986" y="3241.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2974.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="2994.9">{space.4}</tspan><tspan x="344" y="3014.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="3034.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="3054.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="3074.9">S105 (Overlay).</tspan><tspan x="344" y="3094.9">· Feldfehler: Rahmen {border.danger} 2 px, darunter</tspan><tspan x="344" y="3114.9">Symbol und Meldung team.name.error.too-long „Der Name</tspan><tspan x="344" y="3134.9">darf höchstens 32 Zeichen lang sein.“ in {text.danger};</tspan><tspan x="344" y="3154.9">per aria-describedby am Feld.</tspan><tspan x="344" y="3174.9">· Dasselbe Muster für einen leeren Namen:</tspan><tspan x="344" y="3194.9">team.name.error.required „Bitte einen Namen eingeben.“</tspan><tspan x="344" y="3214.9">· Der Dialog bleibt offen und das Feld behält den Wert</tspan><tspan x="344" y="3234.9">(hier 40 Zeichen; das Feld zeigt nur den Anfang). Geprüft</tspan><tspan x="344" y="3254.9">wird beim Absenden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3335.6">Dialog Team umbenennen · Zustand</tspan><tspan x="16" y="3355.6">Normal</tspan></text>
+<rect x="0" y="3372" width="320" height="300" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="3420" width="320" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="3428" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="3468.4">Team umbenennen</tspan></text>
+<rect x="256" y="3444" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="3459.0" x2="281.0" y2="3469.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="3469.0" x2="281.0" y2="3459.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="3510.9">Name</tspan></text>
+<rect x="24" y="3520" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="21.0" y="3517.0" width="278.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="3545.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="3578.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="148.232" y="3608" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="168.232" y1="3628.0" x2="172.232" y2="3632.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="172.232" y1="3632.0" x2="180.232" y2="3624.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="192.232" y="3633.6">Speichern</tspan></text>
+<rect x="20.464" y="3608" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="42.187999999999995" y="3633.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3386.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3406.9">{space.4}</tspan><tspan x="344" y="3426.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="3446.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="3466.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="3486.9">S105 (Overlay).</tspan><tspan x="344" y="3506.9">· Wie „Team anlegen“, aber Titel team.rename.title „Team</tspan><tspan x="344" y="3526.9">umbenennen“ und Aktion Button primär team.rename.submit</tspan><tspan x="344" y="3546.9">„Speichern“ mit Haken.</tspan><tspan x="344" y="3566.9">· Das Feld ist mit dem aktuellen Namen vorbelegt</tspan><tspan x="344" y="3586.9">({text.primary}, Fokus auf dem Feld).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3727.6">Dialog Team umbenennen · Zustand</tspan><tspan x="16" y="3747.6">Fehler (Feld)</tspan></text>
+<rect x="0" y="3764" width="320" height="320" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="3812" width="320" height="272" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="3820" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="3860.4">Team umbenennen</tspan></text>
+<rect x="256" y="3836" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="3851.0" x2="281.0" y2="3861.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="3861.0" x2="281.0" y2="3851.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="3902.9">Name</tspan></text>
+<rect x="24" y="3912" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="3937.6">Leitungsteam der Gemeinde S…</tspan></text>
+<ellipse cx="32.0" cy="3966.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="29.0" y1="3963.0" x2="35.0" y2="3969.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="29.0" y1="3969.0" x2="35.0" y2="3963.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="48" y="3970.9">Der Name darf höchstens 32</tspan><tspan x="48" y="3990.9">Zeichen lang sein.</tspan></text>
+<rect x="148.232" y="4020" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="168.232" y1="4040.0" x2="172.232" y2="4044.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="172.232" y1="4044.0" x2="180.232" y2="4036.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="192.232" y="4045.6">Speichern</tspan></text>
+<rect x="20.464" y="4020" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="42.187999999999995" y="4045.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3778.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3798.9">{space.4}</tspan><tspan x="344" y="3818.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="3838.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="3858.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="3878.9">S105 (Overlay).</tspan><tspan x="344" y="3898.9">· Feldfehler wie beim Anlegen: team.name.error.too-long,</tspan><tspan x="344" y="3918.9">Rahmen {border.danger} 2 px, Text {text.danger}.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4139.6">Dialog Team umbenennen · Zustand</tspan><tspan x="16" y="4159.6">Laden (Speichern läuft)</tspan></text>
+<rect x="0" y="4176" width="320" height="300" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="4224" width="320" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="4232" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="4272.4">Team umbenennen</tspan></text>
+<rect x="256" y="4248" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="271.0" y1="4263.0" x2="281.0" y2="4273.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="271.0" y1="4273.0" x2="281.0" y2="4263.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="24" y="4314.9">Name</tspan></text>
+<rect x="24" y="4324" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="36" y="4349.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="4382.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="205.488" y="4412" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="225.304" y="4437.6">Lädt …</tspan></text>
+<rect x="77.72" y="4412" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="99.44399999999999" y="4437.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4190.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4210.9">{space.4}</tspan><tspan x="344" y="4230.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="4250.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="4270.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="4290.9">S105 (Overlay).</tspan><tspan x="344" y="4310.9">· Haupt-Button zeigt button.loading „Lädt …“ (aria-busy)</tspan><tspan x="344" y="4330.9">ohne Symbol; Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="344" y="4350.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="344" y="4370.9">Escape und Wischen wirken nicht. Gilt ebenso beim</tspan><tspan x="344" y="4390.9">Anlegen.</tspan><tspan x="344" y="4410.9">· Die Seite dahinter ist inaktiv, die Buttons der Liste</tspan><tspan x="344" y="4430.9">sind damit ebenfalls nicht bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4531.6">Dialog Team umbenennen · Zustand</tspan><tspan x="16" y="4551.6">Fehler (Speichern</tspan><tspan x="16" y="4571.6">fehlgeschlagen)</tspan></text>
+<rect x="0" y="4588" width="320" height="420" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="4636" width="320" height="372" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="4644" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="4684.4">Team umbenennen</tspan></text>
+<rect x="256" y="4660" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="4675.0" x2="281.0" y2="4685.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="4685.0" x2="281.0" y2="4675.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="4726.9">Name</tspan></text>
+<rect x="24" y="4736" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="4761.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="4794.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="24" y="4816" width="272" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="52.0" cy="4844.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="48.0" y1="4840.0" x2="56.0" y2="4848.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="48.0" y1="4848.0" x2="56.0" y2="4840.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="76" y="4849.6">Das Team konnte nicht</tspan><tspan x="76" y="4873.6">gespeichert werden.</tspan><tspan x="76" y="4897.6">Bitte erneut versuchen.</tspan></text>
+<rect x="148.232" y="4944" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="168.232" y1="4964.0" x2="172.232" y2="4968.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="172.232" y1="4968.0" x2="180.232" y2="4960.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="192.232" y="4969.6">Speichern</tspan></text>
+<rect x="20.464" y="4944" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="42.187999999999995" y="4969.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4602.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4622.9">{space.4}</tspan><tspan x="344" y="4642.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="344" y="4662.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="344" y="4682.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="344" y="4702.9">S105 (Overlay).</tspan><tspan x="344" y="4722.9">· Alert Fehler ohne Schließen (S105) team.save.error im</tspan><tspan x="344" y="4742.9">Dialog über den Aktionen, Abstand {space.4}; alle</tspan><tspan x="344" y="4762.9">Bedienelemente sind wieder aktiv.</tspan><tspan x="344" y="4782.9">· Der Dialog bleibt offen, der Name bleibt stehen;</tspan><tspan x="344" y="4802.9">„Speichern“ versucht es erneut. Gilt ebenso beim Anlegen.</tspan></text>
+<rect x="8.0" y="5048" width="304" height="156" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="5070.9">Ohne Berechtigung: nicht zutreffend.</tspan><tspan x="16" y="5090.9">Alle Mitglieder eines Teams sind</tspan><tspan x="16" y="5110.9">gleichberechtigt (M-002), und die</tspan><tspan x="16" y="5130.9">Liste zeigt nur eigene Teams; jede</tspan><tspan x="16" y="5150.9">Person darf ein Team anlegen. Bis zur</tspan><tspan x="16" y="5170.9">Anmeldung (Ticket 29) gilt ein fester</tspan><tspan x="16" y="5190.9">Test-Principal.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="347.6">Teamliste · Zustand Normal (gefüllt)</tspan></text>
+<rect x="832" y="364" width="768" height="326" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="457.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="427.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1282.976" y1="447.0" x2="1294.976" y2="447.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1288.976" y1="441.0" x2="1288.976" y2="453.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="452.6">Team anlegen</tspan></text>
+<rect x="864" y="490" width="576" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="523.6">Leitungsteam</tspan></text>
+<rect x="1384" y="498" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="523.0" x2="1410.0" y2="512.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="525.6" x2="1404.0" y2="525.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="864" y1="546" x2="1440" y2="546" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="579.6">Jugendkreis</tspan></text>
+<rect x="1384" y="554" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="579.0" x2="1410.0" y2="568.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="581.6" x2="1404.0" y2="581.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="864" y1="602" x2="1440" y2="602" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="635.6">Technik</tspan></text>
+<rect x="1384" y="610" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="635.0" x2="1410.0" y2="624.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="637.6" x2="1404.0" y2="637.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="378.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="398.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="418.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="1624" y="438.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="1624" y="458.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="1624" y="478.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="1624" y="498.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="1624" y="518.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="1624" y="538.9">· Liste: Fläche {bg.surface}, Rahmen {border.default},</tspan><tspan x="1624" y="558.9">Ecken {radius.lg}, Trenner {border.default}; Zeilenhöhe</tspan><tspan x="1624" y="578.9">56 px (Button 40 px + 2 × {space.2}), seitlich {space.4}.</tspan><tspan x="1624" y="598.9">· Zeile: Teamname ({typography.style.body-m-regular},</tspan><tspan x="1624" y="618.9">{text.primary}) links, rechts Icon-Button sekundär</tspan><tspan x="1624" y="638.9">team.rename mit Stift (aria-label „Umbenennen“) auf allen</tspan><tspan x="1624" y="658.9">Breiten. Die Zeile ist nicht anklickbar; nur der</tspan><tspan x="1624" y="678.9">Icon-Button öffnet den Dialog.</tspan><tspan x="1624" y="698.9">· Die Liste zeigt nur Teams, deren Mitglied die Person</tspan><tspan x="1624" y="718.9">ist. Zeilen mit Aktion kennt die Basiskomponente Liste</tspan><tspan x="1624" y="738.9">(S105) nicht (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="799.6">Teamliste · Zustand Normal (nach Umbenennen: Statusmeldung)</tspan></text>
+<rect x="832" y="816" width="768" height="406" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="909.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="879.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1282.976" y1="899.0" x2="1294.976" y2="899.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1288.976" y1="893.0" x2="1288.976" y2="905.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="904.6">Team anlegen</tspan></text>
+<rect x="864" y="942" width="576" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="892.0" cy="970.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<line x1="887.0" y1="970.0" x2="890.3333333333334" y2="973.3333333333334" stroke="#15803D" stroke-width="2"/>
+<line x1="890.3333333333334" y1="973.3333333333334" x2="897.0" y2="966.6666666666666" stroke="#15803D" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="916" y="975.6">Team umbenannt</tspan></text>
+<rect x="1392" y="950" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1407.0" y1="965.0" x2="1417.0" y2="975.0" stroke="#374151" stroke-width="2"/>
+<line x1="1407.0" y1="975.0" x2="1417.0" y2="965.0" stroke="#374151" stroke-width="2"/>
+<rect x="864" y="1022" width="576" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="1055.6">Leitungsteam</tspan></text>
+<rect x="1384" y="1030" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="1055.0" x2="1410.0" y2="1044.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="1057.6" x2="1404.0" y2="1057.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="864" y1="1078" x2="1440" y2="1078" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="1111.6">Jugendkreis</tspan></text>
+<rect x="1384" y="1086" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="1111.0" x2="1410.0" y2="1100.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="1113.6" x2="1404.0" y2="1113.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="864" y1="1134" x2="1440" y2="1134" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="1167.6">Technik</tspan></text>
+<rect x="1384" y="1142" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1399.0" y1="1167.0" x2="1410.0" y2="1156.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1397.0" y1="1169.6" x2="1404.0" y2="1169.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="830.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="850.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="870.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="1624" y="890.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="1624" y="910.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="1624" y="930.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="1624" y="950.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="1624" y="970.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="1624" y="990.9">· Statusmeldung team.renamed „Team umbenannt“: Alert</tspan><tspan x="1624" y="1010.9">Erfolg mit Schließen (S105), Fläche {bg.success-subtle},</tspan><tspan x="1624" y="1030.9">Rahmen {border.success}, Symbol {text.success};</tspan><tspan x="1624" y="1050.9">role=status, Abstand {space.6}.</tspan><tspan x="1624" y="1070.9">· Der Dialog ist geschlossen, die Liste zeigt den neuen</tspan><tspan x="1624" y="1090.9">Namen. Fokus zurück auf den Stift der Zeile. Ob die</tspan><tspan x="1624" y="1110.9">Meldung von selbst verschwindet, legt das Wireframe nicht</tspan><tspan x="1624" y="1130.9">fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="1277.6">Teamliste · Zustand Leer</tspan></text>
+<rect x="832" y="1294" width="768" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="1387.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="1357.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1282.976" y1="1377.0" x2="1294.976" y2="1377.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1288.976" y1="1371.0" x2="1288.976" y2="1383.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="1382.6">Team anlegen</tspan></text>
+<rect x="864" y="1420" width="576" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="880" y="1453.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="880" y="1476" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="900.0" y1="1496.0" x2="912.0" y2="1496.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="906.0" y1="1490.0" x2="906.0" y2="1502.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="924" y="1501.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="1308.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="1328.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="1348.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="1624" y="1368.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="1624" y="1388.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="1624" y="1408.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="1624" y="1428.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="1624" y="1448.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="1624" y="1468.9">· Leerzustand: Fläche {bg.surface}, Rahmen</tspan><tspan x="1624" y="1488.9">{border.default}, Ecken {radius.lg}, Innenabstand</tspan><tspan x="1624" y="1508.9">{space.4}; Text teams.empty.text „Du bist noch in keinem</tspan><tspan x="1624" y="1528.9">Team.“ ({typography.style.body-m-regular}, {text.muted}),</tspan><tspan x="1624" y="1548.9">darunter Button primär teams.empty.create „Erstes Team</tspan><tspan x="1624" y="1568.9">anlegen“ mit Plus-Symbol.</tspan><tspan x="1624" y="1588.9">· Beide Buttons öffnen denselben Dialog; der im Kopf</tspan><tspan x="1624" y="1608.9">bleibt, damit die Kopfzeile in allen Zuständen gleich</tspan><tspan x="1624" y="1628.9">ist.</tspan><tspan x="1624" y="1648.9">· Die Basiskomponente Liste kennt nur einen Leertext ohne</tspan><tspan x="1624" y="1668.9">Aktion (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="1729.6">Teamliste · Zustand Laden</tspan></text>
+<rect x="832" y="1746" width="768" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="1839.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="1809.0" width="177.024" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="1282.976" y1="1829.0" x2="1294.976" y2="1829.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="1288.976" y1="1823.0" x2="1288.976" y2="1835.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1306.976" y="1834.6">Team anlegen</tspan></text>
+<rect x="864" y="1872" width="576" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="880" y="1902.9">Lädt …</tspan></text>
+<rect x="880" y="1916" width="380.79999999999995" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="880" y="1944" width="272.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="1760.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="1780.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="1800.9">· Liste laden (S105): teams.loading „Lädt …“</tspan><tspan x="1624" y="1820.9">(role=status, {typography.style.body-s-regular},</tspan><tspan x="1624" y="1840.9">{text.muted}) und Platzhalterbalken in {bg.muted}. Kein</tspan><tspan x="1624" y="1860.9">Spinner.</tspan><tspan x="1624" y="1880.9">· Der Button „Team anlegen“ im Kopf ist deaktiviert</tspan><tspan x="1624" y="1900.9">({bg.muted}, {text.muted}, {border.default}), bis die</tspan><tspan x="1624" y="1920.9">Liste da ist: erst dann steht fest, ob „Erstes Team</tspan><tspan x="1624" y="1940.9">anlegen“ erscheint.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2063.6">Teamliste · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="832" y="2080" width="768" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="2173.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="2143.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1282.976" y1="2163.0" x2="1294.976" y2="2163.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1288.976" y1="2157.0" x2="1288.976" y2="2169.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="2168.6">Team anlegen</tspan></text>
+<rect x="864" y="2206" width="576" height="56" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="892.0" cy="2234.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="888.0" y1="2230.0" x2="896.0" y2="2238.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="888.0" y1="2238.0" x2="896.0" y2="2230.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="916" y="2239.6">Die Teams konnten nicht geladen werden.</tspan></text>
+<rect x="864" y="2278" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="890.0" cy="2298.0" rx="6.0" ry="6.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<line x1="896.0" y1="2288.4" x2="896.0" y2="2295.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="908" y="2303.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2094.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2114.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2134.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="1624" y="2154.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="1624" y="2174.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="1624" y="2194.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="1624" y="2214.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="1624" y="2234.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="1624" y="2254.9">· Alert Fehler ohne Schließen (S105): teams.error „Die</tspan><tspan x="1624" y="2274.9">Teams konnten nicht geladen werden.“, Fläche</tspan><tspan x="1624" y="2294.9">{bg.danger-subtle}, Rahmen {border.danger}, Text</tspan><tspan x="1624" y="2314.9">{text.danger}.</tspan><tspan x="1624" y="2334.9">· Button sekundär teams.retry „Erneut versuchen“ mit</tspan><tspan x="1624" y="2354.9">Symbol (Pfeil im Kreis) im Abstand {space.4} unter dem</tspan><tspan x="1624" y="2374.9">Alert lädt die Liste neu; dabei erscheint wieder der</tspan><tspan x="1624" y="2394.9">Zustand Laden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2455.6">Dialog Team anlegen · Zustand Normal</tspan></text>
+<rect x="832" y="2472" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="2536" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="2584.4">Team anlegen</tspan></text>
+<rect x="1440.0" y="2560" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1455.0" y1="2575.0" x2="1465.0" y2="2585.0" stroke="#374151" stroke-width="2"/>
+<line x1="1455.0" y1="2585.0" x2="1465.0" y2="2575.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="2626.9">Name</tspan></text>
+<rect x="952.0" y="2636" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="949.0" y="2633.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="964.0" y="2661.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="2694.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="1351.7359999999999" y="2724" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1371.7359999999999" y1="2744.0" x2="1383.7359999999999" y2="2744.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1377.7359999999999" y1="2738.0" x2="1377.7359999999999" y2="2750.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1395.7359999999999" y="2749.6">Anlegen</tspan></text>
+<rect x="1223.9679999999998" y="2724" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1245.6919999999998" y="2749.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2486.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2506.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2526.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="2546.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="2566.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="2586.9">S105 (Overlay).</tspan><tspan x="1624" y="2606.9">· Titel team.create.title „Team anlegen“</tspan><tspan x="1624" y="2626.9">({typography.style.heading-h2}), Schließen dialog.close.</tspan><tspan x="1624" y="2646.9">Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="1624" y="2666.9">team.name.hint „Höchstens 32 Zeichen.“</tspan><tspan x="1624" y="2686.9">({text.secondary}); Fokus beim Öffnen auf dem Feld</tspan><tspan x="1624" y="2706.9">({focus.ring}), nicht auf einem Button.</tspan><tspan x="1624" y="2726.9">· Aktionen rechtsbündig, Abstand {space.2}: Button</tspan><tspan x="1624" y="2746.9">sekundär button.cancel „Abbrechen“ (ohne Symbol, das</tspan><tspan x="1624" y="2766.9">Kreuz gehört dem Schließen-Knopf) und Button primär</tspan><tspan x="1624" y="2786.9">team.create.submit „Anlegen“ mit Plus. Danach ist die</tspan><tspan x="1624" y="2806.9">Person Mitglied des neuen Teams.</tspan><tspan x="1624" y="2826.9">· Fokus bleibt im Dialog gefangen, Escape schließt; die</tspan><tspan x="1624" y="2846.9">Seite dahinter ist inaktiv (inert).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2907.6">Dialog Team anlegen · Zustand Fehler (Feld)</tspan></text>
+<rect x="832" y="2924" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="2988" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="3036.4">Team anlegen</tspan></text>
+<rect x="1440.0" y="3012" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1455.0" y1="3027.0" x2="1465.0" y2="3037.0" stroke="#374151" stroke-width="2"/>
+<line x1="1455.0" y1="3037.0" x2="1465.0" y2="3027.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="3078.9">Name</tspan></text>
+<rect x="952.0" y="3088" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="3113.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="960.0" cy="3142.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="957.0" y1="3139.0" x2="963.0" y2="3145.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="957.0" y1="3145.0" x2="963.0" y2="3139.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="976.0" y="3146.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="1351.7359999999999" y="3176" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1371.7359999999999" y1="3196.0" x2="1383.7359999999999" y2="3196.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1377.7359999999999" y1="3190.0" x2="1377.7359999999999" y2="3202.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1395.7359999999999" y="3201.6">Anlegen</tspan></text>
+<rect x="1223.9679999999998" y="3176" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1245.6919999999998" y="3201.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2938.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2958.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2978.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="2998.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="3018.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="3038.9">S105 (Overlay).</tspan><tspan x="1624" y="3058.9">· Feldfehler: Rahmen {border.danger} 2 px, darunter</tspan><tspan x="1624" y="3078.9">Symbol und Meldung team.name.error.too-long „Der Name</tspan><tspan x="1624" y="3098.9">darf höchstens 32 Zeichen lang sein.“ in {text.danger};</tspan><tspan x="1624" y="3118.9">per aria-describedby am Feld.</tspan><tspan x="1624" y="3138.9">· Dasselbe Muster für einen leeren Namen:</tspan><tspan x="1624" y="3158.9">team.name.error.required „Bitte einen Namen eingeben.“</tspan><tspan x="1624" y="3178.9">· Der Dialog bleibt offen und das Feld behält den Wert</tspan><tspan x="1624" y="3198.9">(hier 40 Zeichen; das Feld zeigt nur den Anfang). Geprüft</tspan><tspan x="1624" y="3218.9">wird beim Absenden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3359.6">Dialog Team umbenennen · Zustand Normal</tspan></text>
+<rect x="832" y="3376" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="3440" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="3488.4">Team umbenennen</tspan></text>
+<rect x="1440.0" y="3464" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1455.0" y1="3479.0" x2="1465.0" y2="3489.0" stroke="#374151" stroke-width="2"/>
+<line x1="1455.0" y1="3489.0" x2="1465.0" y2="3479.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="3530.9">Name</tspan></text>
+<rect x="952.0" y="3540" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="949.0" y="3537.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="3565.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="3598.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="1332.232" y="3628" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1352.232" y1="3648.0" x2="1356.232" y2="3652.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1356.232" y1="3652.0" x2="1364.232" y2="3644.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1376.232" y="3653.6">Speichern</tspan></text>
+<rect x="1204.464" y="3628" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1226.1879999999999" y="3653.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3390.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3410.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="3430.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="3450.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="3470.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="3490.9">S105 (Overlay).</tspan><tspan x="1624" y="3510.9">· Wie „Team anlegen“, aber Titel team.rename.title „Team</tspan><tspan x="1624" y="3530.9">umbenennen“ und Aktion Button primär team.rename.submit</tspan><tspan x="1624" y="3550.9">„Speichern“ mit Haken.</tspan><tspan x="1624" y="3570.9">· Das Feld ist mit dem aktuellen Namen vorbelegt</tspan><tspan x="1624" y="3590.9">({text.primary}, Fokus auf dem Feld).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3811.6">Dialog Team umbenennen · Zustand Fehler (Feld)</tspan></text>
+<rect x="832" y="3828" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="3892" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="3940.4">Team umbenennen</tspan></text>
+<rect x="1440.0" y="3916" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1455.0" y1="3931.0" x2="1465.0" y2="3941.0" stroke="#374151" stroke-width="2"/>
+<line x1="1455.0" y1="3941.0" x2="1465.0" y2="3931.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="3982.9">Name</tspan></text>
+<rect x="952.0" y="3992" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="4017.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="960.0" cy="4046.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="957.0" y1="4043.0" x2="963.0" y2="4049.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="957.0" y1="4049.0" x2="963.0" y2="4043.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="976.0" y="4050.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="1332.232" y="4080" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1352.232" y1="4100.0" x2="1356.232" y2="4104.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1356.232" y1="4104.0" x2="1364.232" y2="4096.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1376.232" y="4105.6">Speichern</tspan></text>
+<rect x="1204.464" y="4080" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1226.1879999999999" y="4105.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3842.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3862.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="3882.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="3902.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="3922.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="3942.9">S105 (Overlay).</tspan><tspan x="1624" y="3962.9">· Feldfehler wie beim Anlegen: team.name.error.too-long,</tspan><tspan x="1624" y="3982.9">Rahmen {border.danger} 2 px, Text {text.danger}.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4263.6">Dialog Team umbenennen · Zustand Laden (Speichern läuft)</tspan></text>
+<rect x="832" y="4280" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="4344" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="4392.4">Team umbenennen</tspan></text>
+<rect x="1440.0" y="4368" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="1455.0" y1="4383.0" x2="1465.0" y2="4393.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="1455.0" y1="4393.0" x2="1465.0" y2="4383.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="952.0" y="4434.9">Name</tspan></text>
+<rect x="952.0" y="4444" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="964.0" y="4469.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="4502.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="1389.488" y="4532" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1409.304" y="4557.6">Lädt …</tspan></text>
+<rect x="1261.72" y="4532" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1283.444" y="4557.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4294.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4314.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="4334.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="4354.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="4374.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="4394.9">S105 (Overlay).</tspan><tspan x="1624" y="4414.9">· Haupt-Button zeigt button.loading „Lädt …“ (aria-busy)</tspan><tspan x="1624" y="4434.9">ohne Symbol; Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="1624" y="4454.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="1624" y="4474.9">Escape und Wischen wirken nicht. Gilt ebenso beim</tspan><tspan x="1624" y="4494.9">Anlegen.</tspan><tspan x="1624" y="4514.9">· Die Seite dahinter ist inaktiv, die Buttons der Liste</tspan><tspan x="1624" y="4534.9">sind damit ebenfalls nicht bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4715.6">Dialog Team umbenennen · Zustand Fehler (Speichern fehlgeschlagen)</tspan></text>
+<rect x="832" y="4732" width="768" height="476" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="4796" width="576" height="348" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="4844.4">Team umbenennen</tspan></text>
+<rect x="1440.0" y="4820" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="1455.0" y1="4835.0" x2="1465.0" y2="4845.0" stroke="#374151" stroke-width="2"/>
+<line x1="1455.0" y1="4845.0" x2="1465.0" y2="4835.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="4886.9">Name</tspan></text>
+<rect x="952.0" y="4896" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="4921.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="4954.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="952.0" y="4976" width="528" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="980.0" cy="5004.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="976.0" y1="5000.0" x2="984.0" y2="5008.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="976.0" y1="5008.0" x2="984.0" y2="5000.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="1004.0" y="5009.6">Das Team konnte nicht gespeichert werden. Bitte</tspan><tspan x="1004.0" y="5033.6">erneut versuchen.</tspan></text>
+<rect x="1332.232" y="5080" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1352.232" y1="5100.0" x2="1356.232" y2="5104.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1356.232" y1="5104.0" x2="1364.232" y2="5096.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1376.232" y="5105.6">Speichern</tspan></text>
+<rect x="1204.464" y="5080" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1226.1879999999999" y="5105.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4746.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4766.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="4786.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="1624" y="4806.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="1624" y="4826.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="1624" y="4846.9">S105 (Overlay).</tspan><tspan x="1624" y="4866.9">· Alert Fehler ohne Schließen (S105) team.save.error im</tspan><tspan x="1624" y="4886.9">Dialog über den Aktionen, Abstand {space.4}; alle</tspan><tspan x="1624" y="4906.9">Bedienelemente sind wieder aktiv.</tspan><tspan x="1624" y="4926.9">· Der Dialog bleibt offen, der Name bleibt stehen;</tspan><tspan x="1624" y="4946.9">„Speichern“ versucht es erneut. Gilt ebenso beim Anlegen.</tspan></text>
+<rect x="840.0" y="5248" width="752" height="76" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="5270.9">Ohne Berechtigung: nicht zutreffend. Alle Mitglieder eines Teams sind gleichberechtigt (M-002),</tspan><tspan x="848" y="5290.9">und die Liste zeigt nur eigene Teams; jede Person darf ein Team anlegen. Bis zur Anmeldung</tspan><tspan x="848" y="5310.9">(Ticket 29) gilt ein fester Test-Principal.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="347.6">Teamliste · Zustand Normal (gefüllt)</tspan></text>
+<rect x="2112" y="364" width="1280" height="326" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="457.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="427.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2578.976" y1="447.0" x2="2590.976" y2="447.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2584.976" y1="441.0" x2="2584.976" y2="453.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="452.6">Team anlegen</tspan></text>
+<rect x="2160" y="490" width="576" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="523.6">Leitungsteam</tspan></text>
+<rect x="2680" y="498" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="523.0" x2="2706.0" y2="512.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="525.6" x2="2700.0" y2="525.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="2160" y1="546" x2="2736" y2="546" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="579.6">Jugendkreis</tspan></text>
+<rect x="2680" y="554" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="579.0" x2="2706.0" y2="568.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="581.6" x2="2700.0" y2="581.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="2160" y1="602" x2="2736" y2="602" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="635.6">Technik</tspan></text>
+<rect x="2680" y="610" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="635.0" x2="2706.0" y2="624.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="637.6" x2="2700.0" y2="637.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="378.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="398.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="418.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="3416" y="438.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="3416" y="458.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="3416" y="478.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="3416" y="498.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="3416" y="518.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="3416" y="538.9">· Liste: Fläche {bg.surface}, Rahmen {border.default},</tspan><tspan x="3416" y="558.9">Ecken {radius.lg}, Trenner {border.default}; Zeilenhöhe</tspan><tspan x="3416" y="578.9">56 px (Button 40 px + 2 × {space.2}), seitlich {space.4}.</tspan><tspan x="3416" y="598.9">· Zeile: Teamname ({typography.style.body-m-regular},</tspan><tspan x="3416" y="618.9">{text.primary}) links, rechts Icon-Button sekundär</tspan><tspan x="3416" y="638.9">team.rename mit Stift (aria-label „Umbenennen“) auf allen</tspan><tspan x="3416" y="658.9">Breiten. Die Zeile ist nicht anklickbar; nur der</tspan><tspan x="3416" y="678.9">Icon-Button öffnet den Dialog.</tspan><tspan x="3416" y="698.9">· Die Liste zeigt nur Teams, deren Mitglied die Person</tspan><tspan x="3416" y="718.9">ist. Zeilen mit Aktion kennt die Basiskomponente Liste</tspan><tspan x="3416" y="738.9">(S105) nicht (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="799.6">Teamliste · Zustand Normal (nach Umbenennen: Statusmeldung)</tspan></text>
+<rect x="2112" y="816" width="1280" height="406" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="909.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="879.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2578.976" y1="899.0" x2="2590.976" y2="899.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2584.976" y1="893.0" x2="2584.976" y2="905.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="904.6">Team anlegen</tspan></text>
+<rect x="2160" y="942" width="576" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="2188.0" cy="970.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<line x1="2183.0" y1="970.0" x2="2186.3333333333335" y2="973.3333333333334" stroke="#15803D" stroke-width="2"/>
+<line x1="2186.3333333333335" y1="973.3333333333334" x2="2193.0" y2="966.6666666666666" stroke="#15803D" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2212" y="975.6">Team umbenannt</tspan></text>
+<rect x="2688" y="950" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2703.0" y1="965.0" x2="2713.0" y2="975.0" stroke="#374151" stroke-width="2"/>
+<line x1="2703.0" y1="975.0" x2="2713.0" y2="965.0" stroke="#374151" stroke-width="2"/>
+<rect x="2160" y="1022" width="576" height="168" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="1055.6">Leitungsteam</tspan></text>
+<rect x="2680" y="1030" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="1055.0" x2="2706.0" y2="1044.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="1057.6" x2="2700.0" y2="1057.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="2160" y1="1078" x2="2736" y2="1078" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="1111.6">Jugendkreis</tspan></text>
+<rect x="2680" y="1086" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="1111.0" x2="2706.0" y2="1100.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="1113.6" x2="2700.0" y2="1113.6" stroke="#9333EA" stroke-width="2"/>
+<line x1="2160" y1="1134" x2="2736" y2="1134" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="1167.6">Technik</tspan></text>
+<rect x="2680" y="1142" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2695.0" y1="1167.0" x2="2706.0" y2="1156.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2693.0" y1="1169.6" x2="2700.0" y2="1169.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="830.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="850.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="870.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="3416" y="890.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="3416" y="910.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="3416" y="930.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="3416" y="950.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="3416" y="970.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="3416" y="990.9">· Statusmeldung team.renamed „Team umbenannt“: Alert</tspan><tspan x="3416" y="1010.9">Erfolg mit Schließen (S105), Fläche {bg.success-subtle},</tspan><tspan x="3416" y="1030.9">Rahmen {border.success}, Symbol {text.success};</tspan><tspan x="3416" y="1050.9">role=status, Abstand {space.6}.</tspan><tspan x="3416" y="1070.9">· Der Dialog ist geschlossen, die Liste zeigt den neuen</tspan><tspan x="3416" y="1090.9">Namen. Fokus zurück auf den Stift der Zeile. Ob die</tspan><tspan x="3416" y="1110.9">Meldung von selbst verschwindet, legt das Wireframe nicht</tspan><tspan x="3416" y="1130.9">fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1277.6">Teamliste · Zustand Leer</tspan></text>
+<rect x="2112" y="1294" width="1280" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="1387.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="1357.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2578.976" y1="1377.0" x2="2590.976" y2="1377.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2584.976" y1="1371.0" x2="2584.976" y2="1383.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="1382.6">Team anlegen</tspan></text>
+<rect x="2160" y="1420" width="576" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2176" y="1453.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="2176" y="1476" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2196.0" y1="1496.0" x2="2208.0" y2="1496.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2202.0" y1="1490.0" x2="2202.0" y2="1502.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2220" y="1501.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="1308.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="1328.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="1348.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="3416" y="1368.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="3416" y="1388.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="3416" y="1408.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="3416" y="1428.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="3416" y="1448.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="3416" y="1468.9">· Leerzustand: Fläche {bg.surface}, Rahmen</tspan><tspan x="3416" y="1488.9">{border.default}, Ecken {radius.lg}, Innenabstand</tspan><tspan x="3416" y="1508.9">{space.4}; Text teams.empty.text „Du bist noch in keinem</tspan><tspan x="3416" y="1528.9">Team.“ ({typography.style.body-m-regular}, {text.muted}),</tspan><tspan x="3416" y="1548.9">darunter Button primär teams.empty.create „Erstes Team</tspan><tspan x="3416" y="1568.9">anlegen“ mit Plus-Symbol.</tspan><tspan x="3416" y="1588.9">· Beide Buttons öffnen denselben Dialog; der im Kopf</tspan><tspan x="3416" y="1608.9">bleibt, damit die Kopfzeile in allen Zuständen gleich</tspan><tspan x="3416" y="1628.9">ist.</tspan><tspan x="3416" y="1648.9">· Die Basiskomponente Liste kennt nur einen Leertext ohne</tspan><tspan x="3416" y="1668.9">Aktion (siehe Anmerkungen oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1729.6">Teamliste · Zustand Laden</tspan></text>
+<rect x="2112" y="1746" width="1280" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="1839.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="1809.0" width="177.024" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="2578.976" y1="1829.0" x2="2590.976" y2="1829.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="2584.976" y1="1823.0" x2="2584.976" y2="1835.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2602.976" y="1834.6">Team anlegen</tspan></text>
+<rect x="2160" y="1872" width="576" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="2176" y="1902.9">Lädt …</tspan></text>
+<rect x="2176" y="1916" width="380.79999999999995" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="2176" y="1944" width="272.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="1760.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="1780.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="1800.9">· Liste laden (S105): teams.loading „Lädt …“</tspan><tspan x="3416" y="1820.9">(role=status, {typography.style.body-s-regular},</tspan><tspan x="3416" y="1840.9">{text.muted}) und Platzhalterbalken in {bg.muted}. Kein</tspan><tspan x="3416" y="1860.9">Spinner.</tspan><tspan x="3416" y="1880.9">· Der Button „Team anlegen“ im Kopf ist deaktiviert</tspan><tspan x="3416" y="1900.9">({bg.muted}, {text.muted}, {border.default}), bis die</tspan><tspan x="3416" y="1920.9">Liste da ist: erst dann steht fest, ob „Erstes Team</tspan><tspan x="3416" y="1940.9">anlegen“ erscheint.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2063.6">Teamliste · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="2112" y="2080" width="1280" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="2173.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="2143.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2578.976" y1="2163.0" x2="2590.976" y2="2163.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2584.976" y1="2157.0" x2="2584.976" y2="2169.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="2168.6">Team anlegen</tspan></text>
+<rect x="2160" y="2206" width="576" height="56" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2188.0" cy="2234.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2184.0" y1="2230.0" x2="2192.0" y2="2238.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2184.0" y1="2238.0" x2="2192.0" y2="2230.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2212" y="2239.6">Die Teams konnten nicht geladen werden.</tspan></text>
+<rect x="2160" y="2278" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="2186.0" cy="2298.0" rx="6.0" ry="6.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<line x1="2192.0" y1="2288.4" x2="2192.0" y2="2295.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2204" y="2303.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2094.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2114.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2134.9">· Seitenkopf: h1 teams.title „Meine Teams“</tspan><tspan x="3416" y="2154.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="3416" y="2174.9">daneben Button primär teams.create „Team anlegen“ mit</tspan><tspan x="3416" y="2194.9">Plus-Symbol. Auf Mobil nur das Symbol (Icon-Button 40 ×</tspan><tspan x="3416" y="2214.9">40 px, aria-label aus teams.create), ab Tablet Symbol und</tspan><tspan x="3416" y="2234.9">Text. Der Button steht in allen Zuständen der Liste.</tspan><tspan x="3416" y="2254.9">· Alert Fehler ohne Schließen (S105): teams.error „Die</tspan><tspan x="3416" y="2274.9">Teams konnten nicht geladen werden.“, Fläche</tspan><tspan x="3416" y="2294.9">{bg.danger-subtle}, Rahmen {border.danger}, Text</tspan><tspan x="3416" y="2314.9">{text.danger}.</tspan><tspan x="3416" y="2334.9">· Button sekundär teams.retry „Erneut versuchen“ mit</tspan><tspan x="3416" y="2354.9">Symbol (Pfeil im Kreis) im Abstand {space.4} unter dem</tspan><tspan x="3416" y="2374.9">Alert lädt die Liste neu; dabei erscheint wieder der</tspan><tspan x="3416" y="2394.9">Zustand Laden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2455.6">Dialog Team anlegen · Zustand Normal</tspan></text>
+<rect x="2112" y="2472" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="2536" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="2584.4">Team anlegen</tspan></text>
+<rect x="2976.0" y="2560" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2991.0" y1="2575.0" x2="3001.0" y2="2585.0" stroke="#374151" stroke-width="2"/>
+<line x1="2991.0" y1="2585.0" x2="3001.0" y2="2575.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="2626.9">Name</tspan></text>
+<rect x="2488.0" y="2636" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="2485.0" y="2633.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2500.0" y="2661.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="2694.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2887.736" y="2724" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2907.736" y1="2744.0" x2="2919.736" y2="2744.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2913.736" y1="2738.0" x2="2913.736" y2="2750.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2931.736" y="2749.6">Anlegen</tspan></text>
+<rect x="2759.968" y="2724" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2781.692" y="2749.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2486.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2506.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2526.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="2546.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="2566.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="2586.9">S105 (Overlay).</tspan><tspan x="3416" y="2606.9">· Titel team.create.title „Team anlegen“</tspan><tspan x="3416" y="2626.9">({typography.style.heading-h2}), Schließen dialog.close.</tspan><tspan x="3416" y="2646.9">Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="3416" y="2666.9">team.name.hint „Höchstens 32 Zeichen.“</tspan><tspan x="3416" y="2686.9">({text.secondary}); Fokus beim Öffnen auf dem Feld</tspan><tspan x="3416" y="2706.9">({focus.ring}), nicht auf einem Button.</tspan><tspan x="3416" y="2726.9">· Aktionen rechtsbündig, Abstand {space.2}: Button</tspan><tspan x="3416" y="2746.9">sekundär button.cancel „Abbrechen“ (ohne Symbol, das</tspan><tspan x="3416" y="2766.9">Kreuz gehört dem Schließen-Knopf) und Button primär</tspan><tspan x="3416" y="2786.9">team.create.submit „Anlegen“ mit Plus. Danach ist die</tspan><tspan x="3416" y="2806.9">Person Mitglied des neuen Teams.</tspan><tspan x="3416" y="2826.9">· Fokus bleibt im Dialog gefangen, Escape schließt; die</tspan><tspan x="3416" y="2846.9">Seite dahinter ist inaktiv (inert).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2907.6">Dialog Team anlegen · Zustand Fehler (Feld)</tspan></text>
+<rect x="2112" y="2924" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="2988" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3036.4">Team anlegen</tspan></text>
+<rect x="2976.0" y="3012" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2991.0" y1="3027.0" x2="3001.0" y2="3037.0" stroke="#374151" stroke-width="2"/>
+<line x1="2991.0" y1="3037.0" x2="3001.0" y2="3027.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3078.9">Name</tspan></text>
+<rect x="2488.0" y="3088" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="3113.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="2496.0" cy="3142.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2493.0" y1="3139.0" x2="2499.0" y2="3145.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2493.0" y1="3145.0" x2="2499.0" y2="3139.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="2512.0" y="3146.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="2887.736" y="3176" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2907.736" y1="3196.0" x2="2919.736" y2="3196.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2913.736" y1="3190.0" x2="2913.736" y2="3202.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2931.736" y="3201.6">Anlegen</tspan></text>
+<rect x="2759.968" y="3176" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2781.692" y="3201.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2938.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2958.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2978.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="2998.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="3018.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="3038.9">S105 (Overlay).</tspan><tspan x="3416" y="3058.9">· Feldfehler: Rahmen {border.danger} 2 px, darunter</tspan><tspan x="3416" y="3078.9">Symbol und Meldung team.name.error.too-long „Der Name</tspan><tspan x="3416" y="3098.9">darf höchstens 32 Zeichen lang sein.“ in {text.danger};</tspan><tspan x="3416" y="3118.9">per aria-describedby am Feld.</tspan><tspan x="3416" y="3138.9">· Dasselbe Muster für einen leeren Namen:</tspan><tspan x="3416" y="3158.9">team.name.error.required „Bitte einen Namen eingeben.“</tspan><tspan x="3416" y="3178.9">· Der Dialog bleibt offen und das Feld behält den Wert</tspan><tspan x="3416" y="3198.9">(hier 40 Zeichen; das Feld zeigt nur den Anfang). Geprüft</tspan><tspan x="3416" y="3218.9">wird beim Absenden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3359.6">Dialog Team umbenennen · Zustand Normal</tspan></text>
+<rect x="2112" y="3376" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="3440" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3488.4">Team umbenennen</tspan></text>
+<rect x="2976.0" y="3464" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2991.0" y1="3479.0" x2="3001.0" y2="3489.0" stroke="#374151" stroke-width="2"/>
+<line x1="2991.0" y1="3489.0" x2="3001.0" y2="3479.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3530.9">Name</tspan></text>
+<rect x="2488.0" y="3540" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="2485.0" y="3537.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="3565.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="3598.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2868.232" y="3628" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2888.232" y1="3648.0" x2="2892.232" y2="3652.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2892.232" y1="3652.0" x2="2900.232" y2="3644.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2912.232" y="3653.6">Speichern</tspan></text>
+<rect x="2740.464" y="3628" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2762.188" y="3653.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3390.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3410.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="3430.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="3450.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="3470.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="3490.9">S105 (Overlay).</tspan><tspan x="3416" y="3510.9">· Wie „Team anlegen“, aber Titel team.rename.title „Team</tspan><tspan x="3416" y="3530.9">umbenennen“ und Aktion Button primär team.rename.submit</tspan><tspan x="3416" y="3550.9">„Speichern“ mit Haken.</tspan><tspan x="3416" y="3570.9">· Das Feld ist mit dem aktuellen Namen vorbelegt</tspan><tspan x="3416" y="3590.9">({text.primary}, Fokus auf dem Feld).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3811.6">Dialog Team umbenennen · Zustand Fehler (Feld)</tspan></text>
+<rect x="2112" y="3828" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="3892" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3940.4">Team umbenennen</tspan></text>
+<rect x="2976.0" y="3916" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2991.0" y1="3931.0" x2="3001.0" y2="3941.0" stroke="#374151" stroke-width="2"/>
+<line x1="2991.0" y1="3941.0" x2="3001.0" y2="3931.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3982.9">Name</tspan></text>
+<rect x="2488.0" y="3992" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="4017.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="2496.0" cy="4046.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2493.0" y1="4043.0" x2="2499.0" y2="4049.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2493.0" y1="4049.0" x2="2499.0" y2="4043.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="2512.0" y="4050.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="2868.232" y="4080" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2888.232" y1="4100.0" x2="2892.232" y2="4104.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2892.232" y1="4104.0" x2="2900.232" y2="4096.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2912.232" y="4105.6">Speichern</tspan></text>
+<rect x="2740.464" y="4080" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2762.188" y="4105.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3842.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3862.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="3882.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="3902.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="3922.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="3942.9">S105 (Overlay).</tspan><tspan x="3416" y="3962.9">· Feldfehler wie beim Anlegen: team.name.error.too-long,</tspan><tspan x="3416" y="3982.9">Rahmen {border.danger} 2 px, Text {text.danger}.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4263.6">Dialog Team umbenennen · Zustand Laden (Speichern läuft)</tspan></text>
+<rect x="2112" y="4280" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="4344" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4392.4">Team umbenennen</tspan></text>
+<rect x="2976.0" y="4368" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="2991.0" y1="4383.0" x2="3001.0" y2="4393.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="2991.0" y1="4393.0" x2="3001.0" y2="4383.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="2488.0" y="4434.9">Name</tspan></text>
+<rect x="2488.0" y="4444" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2500.0" y="4469.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="4502.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2925.488" y="4532" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2945.3039999999996" y="4557.6">Lädt …</tspan></text>
+<rect x="2797.72" y="4532" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2819.444" y="4557.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4294.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4314.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="4334.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="4354.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="4374.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="4394.9">S105 (Overlay).</tspan><tspan x="3416" y="4414.9">· Haupt-Button zeigt button.loading „Lädt …“ (aria-busy)</tspan><tspan x="3416" y="4434.9">ohne Symbol; Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="3416" y="4454.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="3416" y="4474.9">Escape und Wischen wirken nicht. Gilt ebenso beim</tspan><tspan x="3416" y="4494.9">Anlegen.</tspan><tspan x="3416" y="4514.9">· Die Seite dahinter ist inaktiv, die Buttons der Liste</tspan><tspan x="3416" y="4534.9">sind damit ebenfalls nicht bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4715.6">Dialog Team umbenennen · Zustand Fehler (Speichern fehlgeschlagen)</tspan></text>
+<rect x="2112" y="4732" width="1280" height="476" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="4796" width="576" height="348" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4844.4">Team umbenennen</tspan></text>
+<rect x="2976.0" y="4820" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="2991.0" y1="4835.0" x2="3001.0" y2="4845.0" stroke="#374151" stroke-width="2"/>
+<line x1="2991.0" y1="4845.0" x2="3001.0" y2="4835.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4886.9">Name</tspan></text>
+<rect x="2488.0" y="4896" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="4921.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="4954.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2488.0" y="4976" width="528" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2516.0" cy="5004.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2512.0" y1="5000.0" x2="2520.0" y2="5008.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="2512.0" y1="5008.0" x2="2520.0" y2="5000.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2540.0" y="5009.6">Das Team konnte nicht gespeichert werden. Bitte</tspan><tspan x="2540.0" y="5033.6">erneut versuchen.</tspan></text>
+<rect x="2868.232" y="5080" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2888.232" y1="5100.0" x2="2892.232" y2="5104.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2892.232" y1="5104.0" x2="2900.232" y2="5096.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2912.232" y="5105.6">Speichern</tspan></text>
+<rect x="2740.464" y="5080" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2762.188" y="5105.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4746.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4766.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="4786.9">· Mobil: Bottom Sheet am unteren Rand (Griff, volle</tspan><tspan x="3416" y="4806.9">Breite, Innenabstand {space.6}). Ab Tablet: Dialog</tspan><tspan x="3416" y="4826.9">höchstens {size.text-max} breit in der Mitte. Beide aus</tspan><tspan x="3416" y="4846.9">S105 (Overlay).</tspan><tspan x="3416" y="4866.9">· Alert Fehler ohne Schließen (S105) team.save.error im</tspan><tspan x="3416" y="4886.9">Dialog über den Aktionen, Abstand {space.4}; alle</tspan><tspan x="3416" y="4906.9">Bedienelemente sind wieder aktiv.</tspan><tspan x="3416" y="4926.9">· Der Dialog bleibt offen, der Name bleibt stehen;</tspan><tspan x="3416" y="4946.9">„Speichern“ versucht es erneut. Gilt ebenso beim Anlegen.</tspan></text>
+<rect x="2120.0" y="5248" width="1264" height="56" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="5270.9">Ohne Berechtigung: nicht zutreffend. Alle Mitglieder eines Teams sind gleichberechtigt (M-002), und die Liste zeigt nur eigene Teams; jede Person darf ein Team</tspan><tspan x="2128" y="5290.9">anlegen. Bis zur Anmeldung (Ticket 29) gilt ein fester Test-Principal.</tspan></text>
+</svg>
