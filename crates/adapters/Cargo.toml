@@ -7,8 +7,30 @@ rust-version.workspace = true
 publish.workspace = true
 repository.workspace = true
 
+[features]
+# Mock identity service for tests of this and other crates; never part of the `chronos` binary.
+test-support = ["dep:axum", "dep:uuid"]
+
 [dependencies]
 chronos-core.workspace = true
+axum = { workspace = true, optional = true }
+base64.workspace = true
+reqwest.workspace = true
+ring.workspace = true
+rustls.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+url.workspace = true
+uuid = { workspace = true, optional = true }
+webpki-roots.workspace = true
+
+[dev-dependencies]
+# The mock is compiled for this crate's own tests without the feature.
+axum.workspace = true
+tracing-subscriber.workspace = true
+uuid.workspace = true
 
 [lints]
 workspace = true
