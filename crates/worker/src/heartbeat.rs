@@ -29,13 +29,11 @@ impl Clock for SystemClock {
 
 #[derive(Clone, Debug)]
 pub struct HeartbeatConfig {
-    /// Time from a successful renewal to the next one.
     pub refresh_interval: Duration,
     /// Waits after the first, second, ... failed attempt of a series.
     pub retry_delays: Vec<Duration>,
     /// Wait after every failure once `retry_delays` is used up.
     pub late_retry_delay: Duration,
-    /// Pause when no session is due.
     pub poll_interval: Duration,
     /// Upper bound for one call to the identity service. The row lock of the session is held
     /// during the call.
@@ -44,9 +42,7 @@ pub struct HeartbeatConfig {
     /// identity service has already rotated but we did not store would end the session at the
     /// next attempt.
     pub shutdown_grace: Duration,
-    /// Time without a successful renewal after which the alarm is logged.
     pub alarm_after: Duration,
-    /// Minimum time between two alarm entries.
     pub alarm_interval: Duration,
 }
 
@@ -87,7 +83,6 @@ impl HeartbeatConfig {
 /// Result of one [`refresh_next`] call.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Step {
-    /// No session is due.
     Idle,
     Renewed,
     /// The identity service refused the refresh token; the session was ended.
@@ -129,7 +124,10 @@ pub async fn refresh_next<I: IdentityProvider>(
                     refreshed.refresh_token.expose(),
                     now + config.refresh_interval,
                 )
-                .await?;
+                .await
+                .inspect_err(|_| {
+                    error!("rotated refresh token could not be stored, the session will end at the next attempt");
+                })?;
             Ok(Step::Renewed)
         }
         Err(reason @ (RefreshError::Rejected | RefreshError::Reused)) => {
@@ -255,7 +253,7 @@ pub async fn run_heartbeat<I: IdentityProvider, C: Clock>(
             error!(
                 alarm = ALARM_FIELD_VALUE,
                 failing_for_secs = failing_for.as_secs(),
-                "no session heartbeat has succeeded for at least an hour",
+                "no session heartbeat has succeeded for the alarm period",
             );
         }
         if pause {

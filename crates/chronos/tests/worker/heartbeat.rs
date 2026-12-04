@@ -616,3 +616,25 @@ async fn shutdown_lets_a_running_refresh_finish_so_the_rotated_token_is_kept(poo
     );
     assert_eq!(fixture.step(due + REFRESH_INTERVAL).await, Step::Renewed);
 }
+
+#[sqlx::test]
+async fn two_workers_renew_different_due_sessions_in_parallel(pool: PgPool) {
+    let call = Duration::from_secs(1);
+    let fixture = Fixture::with_delay(&pool, call).await;
+    fixture.session("kc-1", start()).await;
+    fixture.session("kc-2", start()).await;
+    let due = start() + REFRESH_INTERVAL;
+
+    // Without `SKIP LOCKED` the second worker waits for the row of the first and only then
+    // takes the other session: both are renewed, but one after the other.
+    let began = std::time::Instant::now();
+    let (first, second) = tokio::join!(fixture.step(due), fixture.step(due));
+
+    assert_eq!((first, second), (Step::Renewed, Step::Renewed));
+    assert_eq!(fixture.refresh_calls(), 2);
+    assert!(
+        began.elapsed() < call * 2 - Duration::from_millis(200),
+        "{:?}",
+        began.elapsed()
+    );
+}
