@@ -41,6 +41,8 @@ last-verified: 2026-11-27
 - Zwei Worker: ein blockierender Verbraucher hält Ereignis 1, ein zweiter Worker verarbeitet nur die übrigen. Ohne `SKIP LOCKED` hängt dieser Test (Gegenprobe gemacht).
 - `cli.rs` startet den echten Prozess, prüft mit der Rolle `chronos_app`, dass `UPDATE` auf `outbox` erlaubt ist, und sendet SIGTERM über `kill -TERM` (`unsafe` ist verboten). Es gibt **einen** Test für alles, weil alle Prozess-Worker dieselbe gemeinsame Datenbank abarbeiten und sich sonst gegenseitig die Ereignisse wegnehmen.
 
+- **Heartbeat (#159):** `chronos worker` startet neben der Outbox-Abarbeitung `run_heartbeat` mit demselben Stoppsignal (`tokio::join!`), wenn die Identität konfiguriert ist: [Sitzungs-Heartbeat](session-heartbeat.md).
+
 ## Stolpersteine
 - **Rootless Docker (pasta):** Port 54329 war nicht erreichbar. Postgres mit gemountetem Socket-Verzeichnis starten; der Pfad muss **kurz** sein (`SUN_LEN`, etwa 108 Zeichen), das Scratchpad-Verzeichnis war zu lang, `/tmp/pg102` ging. Mehr in `code/datenbank-und-migrationen.md`.
 - `cargo update -w` (ohne `--locked`) nach jeder neuen Abhängigkeit, sonst bricht schon `cargo nextest` ab.
