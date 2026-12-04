@@ -150,7 +150,7 @@ async fn invalid_names_fail_with_a_stable_validation_code(pool: PgPool) {
         let error = create(&frame, &caller, name, Run::Apply).await.unwrap_err();
         assert_eq!(
             error["code"],
-            ErrorCode::Validation.as_str(),
+            ErrorCode::ValidationError.as_str(),
             "name {name:?}"
         );
         assert_eq!(error["params"]["field"], "name", "name {name:?}");

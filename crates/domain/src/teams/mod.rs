@@ -28,7 +28,7 @@ pub fn validate_name(name: &str) -> Result<&str, Error> {
 }
 
 fn name_error(reason: &str) -> Error {
-    Error::new(ErrorCode::Validation)
+    Error::new(ErrorCode::ValidationError)
         .with("field", "name")
         .with("reason", reason)
 }
@@ -122,7 +122,7 @@ mod tests {
 
     fn reason(name: &str) -> String {
         let error = validate_name(name).unwrap_err();
-        assert_eq!(error.code, ErrorCode::Validation);
+        assert_eq!(error.code, ErrorCode::ValidationError);
         assert_eq!(error.params["field"], "name");
         error.params["reason"].clone()
     }
