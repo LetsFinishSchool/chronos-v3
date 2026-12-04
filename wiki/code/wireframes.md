@@ -10,8 +10,10 @@ sources:
   - designs/wireframes/generator/S105-basiskomponenten.py
   - issue:#119
   - designs/wireframes/generator/check.py
+  - issue:#155
+  - designs/wireframes/generator/S29-anmelden.py
 confidence: mittel
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Wireframe-Generator und Prüfung
@@ -44,3 +46,9 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Fehlende Tokens** (im Wireframe vermerkt, nicht erfunden): `bg.info-subtle`, `border.info`, `status.info` (Info-Alert nutzt `bg.brand-subtle`, `border.brand`, `text.info`; Kontrast ungeprüft), `border.warning`, ein Token für die Abdunklung hinter dem Dialog, Symbolsatz und Symbolgröße, Maßtokens für Bedienelementhöhe (40 px), Feldbreite (288 px) und Textbereich (96 px), kein Spinner. „Deaktiviert“ nutzt `bg.muted`, `text.muted`, `border.default`.
 - Schatten (`shadow.sm`, `shadow.lg`) stehen nur in der Anmerkung, die Zeichnung kennt keine Schatten.
 - Wie bei S103 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
+
+## S29 Anmelden und Abmelden (#155)
+`S29-anmelden.{excalidraw,svg}`, sieben Zustände je Rahmen: abgemeldet, angemeldet, Menü geöffnet, Weiterleitung (Laden), `/?login=failed` (Fehler), `/?login=denied` (Ohne Berechtigung), Sitzung beendet; „Leer“ nicht zutreffend. Das Skript lädt Button und Alert aus `S105-basiskomponenten.py` per `importlib` (Dateiname mit Bindestrich, nicht importierbar) und nutzt deren `Pen`, `draw_button`, `draw_alert`.
+- **Lücke, nicht erfunden:** Kopfzeile und Menü gibt es im Design-System nicht; sie sind Platzhalter aus Rechtecken, Meldung im Ticket 155 (Design-System-Task). Ebenso fehlen Info-/Warnungs-Tokens (Ersatz wie in S105).
+- **Zeilenhöhe:** Die Anmerkungen neben einem Zustand sind länger als 400 px; das Skript misst sie in einem Probelauf (`row_heights`) und vergrößert die Zeile, sonst überlappen sie.
+- Entscheidung PO 2026-12-04: minimale Oberfläche, die Anmeldemaske liefert Keycloak. Warnung-Alert für „abgelehnt“, Info-Alert für „Sitzung beendet“, Fehler-Alert für „fehlgeschlagen“ ist meine Wahl (im PR zu prüfen). Adresse der Ansicht „Sitzung beendet“ ist offen (Umsetzung).
