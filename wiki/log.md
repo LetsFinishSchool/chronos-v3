@@ -401,3 +401,6 @@ Auf Anweisung des Nutzers (Product Owner): #47 (Frontend) auf `ready-for-agent` 
 
 ## [2026-12-04] ingest | #121 Basiskomponenten und Vorschau
 Button, Badge, Alert, Card, List, Vorschau-Build und Playwright-Projekt `components`; `code/frontend.md` um Abschnitt ergänzt. Vorschlag zum Gefahr-Button im Dunkelmodus (Wireframe-Paar verfehlt 4,5 : 1). Stolperstein: Playwright startet alle `webServer` trotz `--project`.
+
+## [2026-12-04] ingest | #121 Token bg.danger
+PO nahm den Vorschlag zum Gefahr-Button an: neues Token `bg.danger` (hell red 600, dunkel red 500). Angepasst: `tokens.json`, `tokens.css`, Kontrasttest, `Button.svelte`, Wireframe S105 (neu erzeugt), K-012 Regel 8 (auf ausdrückliche Anweisung des PO), Vorschlag auf „angenommen“, Wiki-Seiten.

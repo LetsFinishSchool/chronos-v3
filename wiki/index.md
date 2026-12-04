@@ -26,7 +26,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Wissen nur im Wiki](lessons/wissen-nur-im-wiki.md): Kein Agenten-Gedächtnis, alles projektgebunden im Wiki
 
 ## Vorschläge an `docs/`
-- [Gefahr-Button im Dunkelmodus](proposals/2026-12-04-gefahr-button-dunkel.md): `status.danger` mit `text.on-brand` verfehlt dunkel den Kontrast; umgesetzt mit `border.danger` (offen)
+- [Gefahr-Button im Dunkelmodus](proposals/2026-12-04-gefahr-button-dunkel.md): `status.danger` mit `text.on-brand` verfehlt dunkel den Kontrast; angenommen: neues Token `bg.danger`, umgesetzt in #121
 - [Operationsnamen englisch](proposals/2026-11-27-operationsnamen-englisch.md): angenommen und in `docs/` umgesetzt: `area.verb` statt `bereich.verb`
 - [Image und Deployment-Form](proposals/2026-11-24-image-und-deployment-widerspruch.md): Kapitel 7 (kustomize) gegen ADR-011 (Helm-Hook); angenommen und in `docs/` umgesetzt: ein Image, Helm statt kustomize
 - [Hell/Dunkel nur System](proposals/2026-11-27-hell-dunkel-nur-system.md): K-012 „manuelle Umschaltung offen“ → nur `prefers-color-scheme`, kein Schalter; angenommen und in `docs/` umgesetzt

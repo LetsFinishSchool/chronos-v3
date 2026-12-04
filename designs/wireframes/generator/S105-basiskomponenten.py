@@ -165,7 +165,7 @@ BUTTON_VARIANTS = [
          text="text.on-brand"),
     dict(name="sekundär", key="button.cancel", sample="Abbrechen", fill="bg.surface", border="border.brand",
          text="text.brand"),
-    dict(name="Gefahr", key="button.delete", sample="Löschen", fill="status.danger", border=None,
+    dict(name="Gefahr", key="button.delete", sample="Löschen", fill="bg.danger", border=None,
          text="text.on-brand"),
 ]
 BUTTON_STATES = ["normal", "Fokus", "deaktiviert", "laden"]
@@ -208,7 +208,7 @@ def button_section():
         " Ecken {radius.md}; Zielgröße mindestens 24 × 24 px (K-012 Regel 6).",
         "primär button.save „Speichern“: Fläche {brand.primary}, Text {text.on-brand}.",
         "sekundär button.cancel „Abbrechen“: Fläche {bg.surface}, Rahmen {border.brand}, Text {text.brand}.",
-        "Gefahr button.delete „Löschen“: Fläche {status.danger}, Text {text.on-brand}.",
+        "Gefahr button.delete „Löschen“: Fläche {bg.danger}, Text {text.on-brand}.",
         "Fokus: 2 px Rahmen {focus.ring} im Abstand 2 px, nie verdeckt (K-012 Regel 4).",
         "deaktiviert: Fläche {bg.muted}, Text {text.muted}, Rahmen {border.default}; ohne Fokus, ohne Klick.",
         "laden button.loading „Lädt …“: Farben wie normal, Klick ohne Wirkung (aria-busy), kein Spinner.",

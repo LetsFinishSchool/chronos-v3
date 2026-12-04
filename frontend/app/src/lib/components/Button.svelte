@@ -42,9 +42,8 @@
     color: var(--text-brand);
   }
 
-  /* Bewusste Abweichung vom Wireframe: status.danger verfehlt im Dunkelmodus den Kontrast (wiki/proposals/2026-12-04-gefahr-button-dunkel.md). */
   .danger {
-    background: var(--border-danger);
+    background: var(--bg-danger);
     color: var(--text-on-brand);
   }
 
