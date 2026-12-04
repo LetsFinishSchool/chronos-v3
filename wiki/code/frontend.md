@@ -5,6 +5,9 @@ sources:
   - issue:#103
   - issue:#116
   - issue:#106
+  - issue:#120
+  - frontend/app/src/lib/tokens/generate-css.ts
+  - frontend/e2e/tokens.spec.ts
   - frontend/app/src/lib/tokens/contrast.test.ts
   - frontend/playwright.config.ts
   - frontend/e2e/support/axe.ts
@@ -17,7 +20,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Frontend-Gerüst (#103) und Tests (#116)
@@ -51,6 +54,13 @@ last-verified: 2026-11-27
 - `src/lib/tokens/resolve.ts`: Aliasauflösung (`{primitive.purple.600}`), Hex nach RGB, Farb-Token-Pfade; Wiederverwendung für die spätere CSS-Variablen-Erzeugung vorgesehen.
 - `contrast.test.ts` liest `designs/tokens/tokens.json` per JSON-Import (kein `@types/node` nötig; `node:fs` scheitert in `svelte-check`). Paarverzeichnis als Daten (`RULES`, Selektoren `group.*`, `!`-Ausschluss), `EXCEPTIONS` für `border.default`; ein Abdeckungstest scheitert bei einem Token ohne Regel. Verläufe: weiß auf jeder 1-%-Stelle (sRGB-Interpolation), Grenze 4,5. „tight“ = bis 0,15 über der Grenze, Ausgabe per `console.info` (Vitest zeigt sie bestandener Tests im Standardreporter nicht immer, mit `--reporter=verbose` sichtbar).
 - Gegenprobe (dunkel `text.danger` auf red 400): Test scheitert mit „FAIL text.danger on bg.muted (dark): 3.75 : 1, limit 4.5 : 1“ (und `bg.brand-subtle` 3.93). Heutige Datei: grün.
+
+## Tokens als CSS-Variablen (#120)
+- `npm run tokens:css` (in `frontend/` oder `frontend/app/`) führt `app/scripts/tokens-css.ts` mit Node-Bordmitteln aus (Type-Stripping, Node 22.18+; Importe daher mit `.ts`-Endung) und schreibt die committete `src/lib/tokens/tokens.css`. Die Umwandlung steckt in `generate-css.ts` (`generateCss`, nutzt `resolveColor` aus `resolve.ts`).
+- Ausgabe: `:root` mit `color-scheme: light dark`, `semantic.light` und den geteilten Gruppen (`space`, `radius`, `typography`, `shadow`, `gradient`, `overlay`, `size`); `@media (prefers-color-scheme: dark)` nur mit `semantic.dark`. Namen = Pfad mit `-` (`--bg-page`, `--typography-heading-h1-font-size`, `typography.style` ohne `style`). `primitive` und `breakpoint` fehlen. Verläufe als `linear-gradient(to right, …)`.
+- `tokens-css.test.ts` prüft Aktualität (Meldung „run npm run tokens:css“), Vollständigkeit beider Modi und den Dunkelblock. Die Datei kommt per `?raw`-Import; Vitest liefert CSS sonst leer, deshalb `test.css.include` in `vite.config.ts`. `#lib/*.css` steht in `imports` von `app/package.json`.
+- Das Wurzel-Layout importiert `tokens.css` und setzt `body`, `main` (max. `--size-text-max`), `h1`, `p`, `a` nur über Variablen. `e2e/tokens.spec.ts` emuliert hell und dunkel, vergleicht den `body`-Hintergrund mit dem aufgelösten `bg.page` und läuft axe.
+- Hex-Suche: außerhalb von `tokens.css` stehen Farbwerte nur noch in Testdaten (`*.test.ts`) und im Regex von `resolve.ts`, nicht in Komponenten, Styles oder `app.html`.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.
