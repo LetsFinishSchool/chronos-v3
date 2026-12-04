@@ -23,6 +23,19 @@ s105 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(s105)
 
 T = s105.T
+
+_button_size = s105.button_size
+LABEL_RENDER_FACTOR = 1.08
+
+
+def button_size(label):
+    """Die geschätzte Textbreite ist für „Umbenennen“ in der SVG zu knapp; der Button wächst um den Messfehler."""
+    w, h = _button_size(label)
+    padding = 2 * T.px("space.4")
+    return (w - padding) * LABEL_RENDER_FACTOR + padding, h
+
+
+s105.button_size = button_size
 Pen = s105.Pen
 BREAKPOINTS = [dict(bp, top="space.8" if bp["name"] == "Mobil" else "space.16") for bp in s105.BREAKPOINTS]
 
