@@ -2,6 +2,7 @@
 //!
 //! Layout and allowed dependencies: `docs/arc42/05-bausteine/02-crate-zuschnitt.md`.
 
+pub mod accounts;
 mod actor;
 mod consumer;
 mod context;
