@@ -7,8 +7,8 @@ SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen (sieh
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
   Die Symbole info, check, plus und x stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
-  Erlaubnis zur Nutzung, Kopie, Änderung und Weitergabe unter der Bedingung, dass der Urheberrechtsvermerk und
-  dieser Erlaubnistext in allen Kopien stehen; Bereitstellung ohne Gewähr (Volltext: lucide.dev/license).
+  Beide Lizenzen verlangen Urheberrechtsvermerk und Erlaubnistext in Kopien; der Wortlaut steht in
+  LICENSE-lucide.txt neben diesem Modul (unverändert aus lucide-static 1.87.0).
 """
 import math
 import re
@@ -74,6 +74,8 @@ def _arc(p0, rx, ry, rotation, large, sweep, p1):
     if (x0, y0) == (x1, y1):
         return []
     rx, ry = abs(rx), abs(ry)
+    if rx == 0 or ry == 0:
+        return [p1]
     phi = math.radians(rotation)
     cos, sin = math.cos(phi), math.sin(phi)
     dx, dy = (x0 - x1) / 2, (y0 - y1) / 2
@@ -135,6 +137,8 @@ def flatten(d):
         elif cmd in "Mm":
             cmd = "L" if cmd == "M" else "l"
         n = _ARGS[cmd.upper()]
+        if n == 0:
+            raise ValueError("Zahl nach Z in Pfad: %r" % d)
         args = tokens[i:i + n]
         i += n
         rel = cmd.islower()

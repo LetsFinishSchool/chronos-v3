@@ -17,12 +17,12 @@ Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Li
 
 ## Tokens
 - `size.icon-sm|md|lg` = 16 / 20 / 24 px in `designs/tokens/tokens.json`, als `--size-icon-*` in `tokens.css`. Fließtext/Badge/Feldfehler 16, Button 20, Alert/Icon-Button/Schließen 24.
-- **Keine neuen Farbtokens:** Symbole erben die Textfarbe (`currentColor`) und nutzen `text.primary|secondary|brand|info|success|warning|danger`. Der Tokentest hat dafür die Regel „icons on backgrounds“ (3 : 1 auf jedem `bg.*`, beide Modi; `ICON_COLORS` in `contrast.test.ts`); `text.muted` ist nur für Deaktiviertes und nicht enthalten.
+- **Keine neuen Farbtokens:** Symbole erben die Textfarbe (`currentColor`) und nutzen `text.primary|secondary|brand|info|success|warning|danger`. Der Tokentest hat dafür die Regel „icons on backgrounds“ (3 : 1 auf jedem `bg.*`, beide Modi; `ICON_COLORS` in `contrast.test.ts`; die Regel „text on backgrounds“ verlangt für dieselben Tokens ohnehin 4,5 : 1, die Icon-Regel hält die erlaubte Farbliste fest); `text.muted` ist nur für Deaktiviertes und nicht enthalten.
 
 ## Symbolliste
 `info`, `circle-check`, `triangle-alert`, `circle-x` (Alerts, Feldfehler), `x` (Schließen), `circle-user` (Konto-Menü für S29), `plus`, `check`, `pencil`, `refresh-cw`. Neue nur über ein Design-System-Ticket.
 
 ## Wireframes
-- `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk steht im Modul: `info`, `check`, `plus`, `x` stammen aus Feather (MIT), der Rest ist ISC.
+- `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x` stammen aus Feather (MIT), der Rest ist ISC.
 - **Stolperstein:** Lucide zeichnet Punkte (`M12 8h.01`) über die runde Linienkappe; Excalidraw hat keine Kappen, `icons.draw` zeichnet sie als gefüllten Kreis mit 2 px.
 - S105 zeigt die Symbole in Alert, Schließen-Buttons, Feldfehlern, Buttons und im Abschnitt „Symbole“; S9 nutzt dieselben Zeichner und wurde neu erzeugt.
