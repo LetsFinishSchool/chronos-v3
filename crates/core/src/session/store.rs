@@ -210,6 +210,10 @@ impl SessionStore {
     /// Beansprucht die Sitzung mit der ältesten fälligen Erneuerung (Heartbeat, #159). Die Zeile
     /// bleibt bis zum Ende des Anspruchs gesperrt, auch gegenüber anderen Instanzen; gesperrte
     /// Zeilen werden übersprungen. Im Leerlauf abgelaufene Sitzungen werden nie beansprucht.
+    ///
+    /// Die Sperre blockiert in dieser Zeit `resolve` (stündliches Fortschreiben), `end` und die
+    /// Logout-Funktionen für diese Sitzung und belegt eine Verbindung des Pools. Der Heartbeat
+    /// begrenzt deshalb die Dauer des Keycloak-Aufrufs (#159).
     pub async fn claim_due_for_refresh(
         &self,
         now: SystemTime,

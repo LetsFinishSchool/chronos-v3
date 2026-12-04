@@ -28,6 +28,9 @@ async fn oidc_subject_is_unique_but_optional(pool: PgPool) {
 
     insert_person(&pool, None).await.unwrap();
     insert_person(&pool, None).await.unwrap();
+
+    let empty = insert_person(&pool, Some("")).await.unwrap_err();
+    assert_eq!(sqlstate(&empty).as_deref(), Some(CHECK_VIOLATION));
 }
 
 #[sqlx::test]

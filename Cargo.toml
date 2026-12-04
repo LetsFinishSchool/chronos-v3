@@ -35,8 +35,8 @@ axum = "0.8"
 base64 = "0.22"
 cargo_metadata = "0.23"
 clap = { version = "4.5", features = ["derive"] }
-insta = { version = "1", features = ["json"] }
 getrandom = "0.4"
+insta = { version = "1", features = ["json"] }
 inventory = "0.3"
 schemars = { version = "1", features = ["uuid1"] }
 serde = { version = "1", features = ["derive"] }

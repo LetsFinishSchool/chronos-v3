@@ -1,7 +1,8 @@
 -- Sitzungen und Zuordnung zur Keycloak-Person (ADR-008 Abschnitt 1, #156).
 
--- Gäste haben keine Keycloak-Kennung; UNIQUE erlaubt mehrere NULL.
-ALTER TABLE person ADD COLUMN oidc_subject text UNIQUE;
+-- Gäste haben keine Keycloak-Kennung; UNIQUE erlaubt mehrere NULL. Ein leeres `sub` würde
+-- alle fehlerhaften Logins auf ein Konto abbilden.
+ALTER TABLE person ADD COLUMN oidc_subject text UNIQUE CHECK (oidc_subject <> '');
 
 CREATE TABLE session (
     -- SHA-256 des Cookie-Werts; der Klartext wird nie gespeichert.

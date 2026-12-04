@@ -39,3 +39,4 @@ Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in 
 ## Stolpersteine
 - **`aes-gcm` 0.11:** `Nonce` ist `Array<u8, U12>` (ohne Turbofish nutzen, `Nonce::<Aes256Gcm>` ist falsch), `Key::from_slice` ist veraltet (`&(*key).into()`).
 - **Rootless Docker (Port nicht erreichbar):** Ersatz wie in `code/datenbank-und-migrationen.md`: Postgres-Container mit gemountetem Socket-Verzeichnis (`/tmp/c156pg`) und `?host=`-URL; Migration vor dem ersten Bauen mit `sqlx migrate run --source crates/chronos/migrations`, weil `db.rs` ein `query_scalar!` enthält.
+- **Sperrdauer des Anspruchs (Hinweis für #159):** `RefreshClaim` hält Zeilensperre und Pool-Verbindung über den ganzen Keycloak-Aufruf. In der Zeit warten `resolve` (stündliches Schreiben), `end`, `end_by_*` auf dieselbe Sitzung. Der HTTP-Aufruf braucht ein Zeitlimit, der Pool genug Verbindungen.
