@@ -35,7 +35,7 @@ fn help_lists_all_subcommands() {
     let output = chronos(&["--help"]);
     assert!(output.status.success());
     let stdout = String::from_utf8_lossy(&output.stdout);
-    for subcommand in ["serve", "worker", "migrate"] {
+    for subcommand in ["serve", "worker", "migrate", "schema"] {
         assert!(
             stdout.contains(subcommand),
             "--help does not list `{subcommand}`:\n{stdout}"
@@ -315,4 +315,13 @@ fn usage_errors_are_distinguishable_from_not_implemented() {
             args.join(" ")
         );
     }
+}
+
+#[test]
+fn schema_without_registered_operations_prints_an_empty_list() {
+    let output = chronos(&["schema"]);
+    assert!(output.status.success());
+    let document: serde_json::Value =
+        serde_json::from_slice(&output.stdout).expect("stdout is one JSON document");
+    assert_eq!(document, serde_json::json!({ "operations": [] }));
 }
