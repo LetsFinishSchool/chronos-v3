@@ -77,6 +77,9 @@
   --gradient-landing: linear-gradient(to right, #9333EA 0%, #BE185D 50%, #C2410C 100%);
   --overlay-white-20: #FFFFFF33;
   --size-text-max: 576px;
+  --size-icon-sm: 16px;
+  --size-icon-md: 20px;
+  --size-icon-lg: 24px;
 }
 
 @media (prefers-color-scheme: dark) {
