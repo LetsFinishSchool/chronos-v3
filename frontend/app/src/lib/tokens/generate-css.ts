@@ -18,8 +18,10 @@ function leaves(node: TokenTree, path: string[]): [string[], Leaf][] {
   return out;
 }
 
+// `typography.style.<name>` heißt als Variable `typography-<name>`, ohne das Wort `style`.
 export function variableName(path: string[]): string {
-  return `--${path.join("-")}`;
+  const named = path[0] === "typography" && path[1] === "style" ? [path[0], ...path.slice(2)] : path;
+  return `--${named.join("-")}`;
 }
 
 function shadow(tree: TokenTree, layers: Record<string, string>[]): string {
@@ -51,7 +53,6 @@ function value(tree: TokenTree, leaf: Leaf): string {
   }
 }
 
-/** Je Typografiestil eine Variable pro Eigenschaft, z. B. `--typography-heading-h1-font-size`. */
 function typographyDeclarations(path: string[], leaf: Leaf): [string, string][] {
   const props: Record<string, string> = {
     fontSize: "font-size",
@@ -76,23 +77,17 @@ function block(selector: string, decls: [string, string][], indent: string): str
   return [`${indent}${selector} {`, ...lines, `${indent}}`].join("\n");
 }
 
-/** Erzeugt den Inhalt von `tokens.css` aus dem Token-Baum (DTCG). */
 export function generateCss(tree: TokenTree): string {
   const semantic = tree["semantic"] as TokenTree;
   const shared = Object.keys(tree).filter(
     (key) => !key.startsWith("$") && key !== "semantic" && !SKIPPED_GROUPS.includes(key),
   );
   const sharedDecls = shared.flatMap((key) => declarations(tree, tree[key] as TokenTree, [key]));
-  // `typography.style.<name>` wird zu `typography-<name>`, ohne das Wort `style`.
-  const sharedNamed = sharedDecls.map(([n, v]): [string, string] => [
-    n.replace("--typography-style-", "--typography-"),
-    v,
-  ]);
   const light = declarations(tree, semantic["light"] as TokenTree, []);
   const dark = declarations(tree, semantic["dark"] as TokenTree, []);
   return [
     "/* Erzeugt von `npm run tokens:css` aus designs/tokens/tokens.json. Nicht von Hand ändern. */",
-    block(":root", [["color-scheme", "light dark"], ...light, ...sharedNamed], ""),
+    block(":root", [["color-scheme", "light dark"], ...light, ...sharedDecls], ""),
     "",
     "@media (prefers-color-scheme: dark) {",
     block(":root", dark, "  "),
