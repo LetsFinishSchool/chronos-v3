@@ -7,6 +7,6 @@ export default defineConfig({
   // Die Kataloge liegen im Repo-Wurzelverzeichnis, außerhalb des Vite-Projekts (ADR-010).
   server: { fs: { allow: ["../.."] } },
   test: {
-    include: ["src/**/*.test.ts"],
+    include: ["src/**/*.test.ts", "src/**/*.test.svelte.ts"],
   },
 });
