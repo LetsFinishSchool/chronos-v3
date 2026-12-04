@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT team.name FROM team JOIN membership ON membership.team_id = team.id WHERE team.id = $1 AND membership.person_id = $2 FOR UPDATE OF team",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "name"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4f3df3db6c53d71fc8c00a0688e419eabc7a7f56ae61935b0d23d278f43ba938"
+}

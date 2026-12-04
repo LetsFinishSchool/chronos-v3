@@ -1,49 +1,47 @@
 ---
 source: crates/chronos/tests/team_create.rs
-expression: "Frame::describe()"
+expression: create
 ---
-[
-  {
-    "description": "Creates a root team and makes the calling person its first member.",
-    "mode": "write",
-    "name": "team.create",
-    "params": {
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "properties": {
-        "name": {
-          "description": "Team name, at most 32 characters after trimming.",
-          "type": "string"
-        }
-      },
-      "required": [
-        "name"
-      ],
-      "title": "CreateTeam",
-      "type": "object"
+{
+  "description": "Creates a root team and makes the calling person its first member.",
+  "mode": "write",
+  "name": "team.create",
+  "params": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "name": {
+        "description": "Team name, at most 32 characters after trimming.",
+        "type": "string"
+      }
     },
-    "result": {
-      "$defs": {
-        "TeamId": {
-          "description": "Identifier of a team.",
-          "format": "uuid",
-          "type": "string"
-        }
+    "required": [
+      "name"
+    ],
+    "title": "CreateTeam",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/TeamId"
       },
-      "$schema": "https://json-schema.org/draft/2020-12/schema",
-      "properties": {
-        "id": {
-          "$ref": "#/$defs/TeamId"
-        },
-        "name": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "id",
-        "name"
-      ],
-      "title": "TeamCreated",
-      "type": "object"
-    }
+      "name": {
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "name"
+    ],
+    "title": "TeamCreated",
+    "type": "object"
   }
-]
+}
