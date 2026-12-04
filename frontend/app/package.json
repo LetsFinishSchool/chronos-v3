@@ -23,6 +23,7 @@
   },
   "imports": {
     "#lib/*.svelte": "./src/lib/*.svelte",
+    "#lib/*.css": "./src/lib/*.css",
     "#lib/*": "./src/lib/*.ts"
   }
 }
