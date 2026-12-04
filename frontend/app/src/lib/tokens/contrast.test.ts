@@ -50,7 +50,7 @@ const RULES: Rule[] = [
 
 // Not checked on purpose:
 // - border.default is purely decorative (K-012), it never carries information.
-// - dark brand.primary on bg.muted (2.62) is not an allowed use, so no rule pairs them.
+// - dark brand.primary on bg.muted is not an allowed use, so no rule pairs them.
 const EXCEPTIONS = ["border.default"];
 
 const GRADIENTS = [
