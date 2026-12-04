@@ -41,6 +41,30 @@ test("Tab erreicht jeden aktiven Button und jeden Schließen-Button, aber keinen
   expect(names.filter((n) => /deaktiviert|lädt/.test(n))).toEqual([]);
 });
 
+test("fokussierte Bedienelemente haben einen 2-px-Fokusrahmen in focus.ring", async ({ page }) => {
+  await openPreview(page);
+  const ring = await page.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--focus-ring").trim());
+  const probe = await page.evaluate((value) => {
+    const el = document.createElement("span");
+    el.style.color = value;
+    document.body.append(el);
+    const rgb = getComputedStyle(el).color;
+    el.remove();
+    return rgb;
+  }, ring);
+
+  for (const name of ["Primär", "Schließen"]) {
+    await page.getByRole("button", { name, exact: true }).first().focus();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    const style = await page.evaluate(() => {
+      const s = getComputedStyle(document.activeElement!);
+      return { width: s.outlineWidth, style: s.outlineStyle, color: s.outlineColor };
+    });
+    expect(style).toEqual({ width: "2px", style: "solid", color: probe });
+  }
+});
+
 test("deaktivierte und ladende Buttons lösen nicht aus, aktive schon", async ({ page }) => {
   await openPreview(page);
   const clicks = page.getByRole("status", { name: "Klicks" });
