@@ -151,6 +151,7 @@ jobs:
         continue-on-error: true
       # Schlüsseltyp neu erzeugen: eine veraltete eingecheckte Datei lässt den Schritt scheitern.
       - run: npm run i18n:keys && git diff --exit-code -- .
+      - run: npm run check
       - run: npm run build
       - run: npm run bundle-size
       - run: npm run test:unit

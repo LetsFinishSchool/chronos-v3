@@ -1,7 +1,8 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import { language, setLanguage, t } from "#lib/i18n";
 
-afterEach(() => setLanguage("de"));
+// Die Startsprache folgt der Locale des Rechners, daher vor jedem Test festlegen.
+beforeEach(() => setLanguage("de"));
 
 describe("Sprachwechsel", () => {
   it("liefert nach setLanguage(\"en\") den englischen Text", () => {

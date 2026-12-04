@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createBundle, translate } from "#lib/catalog";
+import { createBundle, detectLanguage, translate } from "#lib/catalog";
 import { compareCatalogs, describeCatalog } from "#lib/catalog-check";
 import deUi from "../../../../i18n/de/ui.ftl?raw";
 import enUi from "../../../../i18n/en/ui.ftl?raw";
@@ -78,5 +78,19 @@ describe("translate", () => {
 
   it("lehnt einen Katalog mit doppelter Kennung ab", () => {
     expect(() => createBundle("de", "a = A\na = B")).toThrow(/Katalog de/);
+  });
+});
+
+describe("detectLanguage", () => {
+  const available = ["de", "en"];
+
+  it("wählt die erste vorhandene Sprache der Browserliste", () => {
+    expect(detectLanguage(["fr-FR", "en-GB", "de"], available, "de")).toBe("en");
+    expect(detectLanguage(["de-AT"], available, "de")).toBe("de");
+  });
+
+  it("fällt auf de zurück, wenn keine Sprache passt oder die Liste leer ist", () => {
+    expect(detectLanguage(["fr-FR"], available, "de")).toBe("de");
+    expect(detectLanguage([], available, "de")).toBe("de");
   });
 });

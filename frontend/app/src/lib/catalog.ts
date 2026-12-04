@@ -1,3 +1,4 @@
+import { negotiateLanguages } from "@fluent/langneg";
 import { FluentBundle, FluentResource, type FluentVariable } from "@fluent/bundle";
 
 export type MessageArgs = Record<string, FluentVariable>;
@@ -28,4 +29,8 @@ export function translate(
   }
   console.error(`Nachricht fehlt in allen Katalogen: ${key}`);
   return key;
+}
+
+export function detectLanguage(requested: readonly string[], available: readonly string[], fallback: string): string {
+  return negotiateLanguages(requested, available, { defaultLocale: fallback, strategy: "lookup" })[0];
 }

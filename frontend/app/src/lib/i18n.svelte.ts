@@ -1,5 +1,4 @@
-import { negotiateLanguages } from "@fluent/langneg";
-import { createBundle, translate, type MessageArgs } from "#lib/catalog";
+import { createBundle, detectLanguage, translate, type MessageArgs } from "#lib/catalog";
 import type { MessageKey } from "#lib/message-keys";
 import deUi from "../../../../i18n/de/ui.ftl?raw";
 import enUi from "../../../../i18n/en/ui.ftl?raw";
@@ -14,7 +13,7 @@ const available = [...bundles.keys()];
 
 function detect(): string {
   const requested = typeof navigator === "undefined" ? [] : navigator.languages;
-  return negotiateLanguages(requested, available, { defaultLocale: FALLBACK, strategy: "lookup" })[0];
+  return detectLanguage(requested, available, FALLBACK);
 }
 
 let current = $state(FALLBACK);
