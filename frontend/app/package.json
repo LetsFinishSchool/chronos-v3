@@ -8,7 +8,8 @@
   "scripts": {
     "build": "vite build",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "tokens:css": "node scripts/tokens-css.ts"
   },
   "devDependencies": {
     "@fluent/syntax": "0.19.0",
@@ -24,6 +25,7 @@
   "imports": {
     "#lib/i18n": "./src/lib/i18n.svelte.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
+    "#lib/*.css": "./src/lib/*.css",
     "#lib/*": "./src/lib/*.ts"
   },
   "dependencies": {

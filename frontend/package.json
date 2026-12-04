@@ -8,6 +8,7 @@
     "check": "npm run check --workspace app",
     "test:unit": "npm run test:unit --workspace app",
     "test:e2e": "playwright test",
+    "tokens:css": "npm run tokens:css --workspace app",
     "bundle-size": "node scripts/bundle-size.mjs",
     "i18n:keys": "node scripts/generate-message-keys.mjs"
   },

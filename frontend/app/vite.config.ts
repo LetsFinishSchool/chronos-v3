@@ -8,5 +8,7 @@ export default defineConfig({
   server: { fs: { allow: ["..", "../../i18n"] } },
   test: {
     include: ["src/**/*.test.ts", "src/**/*.test.svelte.ts"],
+    // Ohne dies liefert Vitest CSS auch bei ?raw als leeren Text (Aktualitätstest für tokens.css).
+    css: { include: [/tokens\.css/] },
   },
 });
