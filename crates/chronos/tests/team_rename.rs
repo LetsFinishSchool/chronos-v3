@@ -187,6 +187,9 @@ async fn non_member_and_guest_are_refused_and_nothing_changes(pool: PgPool) {
         .await
         .unwrap();
 
+    // Mitgliedschaft in einem anderen Team gibt kein Recht an diesem.
+    add_team(&pool, "Orchester", &[&stranger]).await;
+
     for caller in [&stranger, &guest] {
         let error = rename(&frame, caller, team, "Kammerchor", Run::Apply)
             .await
@@ -213,6 +216,39 @@ async fn unknown_team_looks_exactly_like_a_team_of_others(pool: PgPool) {
     assert_eq!(foreign["code"], ErrorCode::NotFound.as_str());
     assert_eq!(unknown, foreign);
     assert_no_history_or_events(&pool).await;
+}
+
+#[sqlx::test]
+async fn concurrent_renames_record_a_consistent_chain_of_previous_names(pool: PgPool) {
+    let Fixture {
+        frame,
+        team,
+        member,
+    } = fixture(&pool, "Jugendchor").await;
+
+    let (first, second) = tokio::join!(
+        rename(&frame, &member, team, "Kammerchor", Run::Apply),
+        rename(&frame, &member, team, "Kinderchor", Run::Apply),
+    );
+    first.unwrap();
+    second.unwrap();
+
+    let previous: Vec<Value> = sqlx::query_scalar("SELECT previous_state FROM history ORDER BY id")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    // Ohne Sperre lesen beide den Ausgangsnamen; mit Sperre baut der zweite Eintrag auf
+    // dem Ergebnis des ersten auf.
+    let final_name = team_name(&pool, team).await;
+    let loser = if final_name == "Kammerchor" {
+        "Kinderchor"
+    } else {
+        "Kammerchor"
+    };
+    assert_eq!(
+        previous,
+        [json!({ "name": "Jugendchor" }), json!({ "name": loser })]
+    );
 }
 
 #[sqlx::test]
