@@ -368,3 +368,6 @@ Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ing
 
 ## [2026-12-04] ingest | #144 Lockdatei: yanked Crates
 `cargo deny` scheiterte auf `main` an yanked `sha2 0.11.2` und `pin-project-lite 0.2.18`. Behoben mit `cargo update -p <crate>` (Patch-Updates), auf Wunsch des Nutzers im PR zu #144. Yanked-Meldungen nennen den Befehl selbst; nach dem Update erneut `cargo deny check`, weil danach die nächste yanked Crate auftauchen kann.
+
+## [2026-12-04] ingest | #128 Wireframe S9 Team anlegen und umbenennen
+`code/wireframes.md` um S9 ergänzt: Wiederverwendung der S105-Bausteine per `importlib`, elf Bildschirme je Rahmen, fehlende Komponenten (Listenzeile mit Aktion, Seitenkopf, Leerzustand mit Aktion, Dialog mit Formular), PO-Entscheidungen offen.

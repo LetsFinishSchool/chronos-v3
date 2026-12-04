@@ -10,8 +10,10 @@ sources:
   - designs/wireframes/generator/S105-basiskomponenten.py
   - issue:#119
   - designs/wireframes/generator/check.py
+  - issue:#128
+  - designs/wireframes/generator/S9-team-anlegen-umbenennen.py
 confidence: mittel
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
 # Wireframe-Generator und Prüfung
@@ -44,3 +46,10 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Fehlende Tokens** (im Wireframe vermerkt, nicht erfunden): `bg.info-subtle`, `border.info`, `status.info` (Info-Alert nutzt `bg.brand-subtle`, `border.brand`, `text.info`; Kontrast ungeprüft), `border.warning`, ein Token für die Abdunklung hinter dem Dialog, Symbolsatz und Symbolgröße, Maßtokens für Bedienelementhöhe (40 px), Feldbreite (288 px) und Textbereich (96 px), kein Spinner. „Deaktiviert“ nutzt `bg.muted`, `text.muted`, `border.default`.
 - Schatten (`shadow.sm`, `shadow.lg`) stehen nur in der Anmerkung, die Zeichnung kennt keine Schatten.
 - Wie bei S103 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
+
+## S9 Team anlegen und umbenennen (#128)
+`S9-team-anlegen-umbenennen.py` lädt `S105-basiskomponenten.py` per `importlib` (Dateiname mit Bindestrich, kein `import`) und nutzt `Pen`, `draw_button`, `draw_alert`, `draw_list("laden")`, `draw_control_box` und `draw_message` wieder; Dialog, Feld mit Wert, Listenzeile und Seitenkopf sind eigene Zeichner im Skript. Pro Rahmen elf Bildschirme (Teamliste: Normal, Normal mit Statusmeldung, Leer, Laden, Fehler; Dialoge Anlegen und Umbenennen: Normal, Feldfehler, Laden, Speichern fehlgeschlagen), die Höhe ergibt sich aus einem Messlauf mit `Pen()`. „Ohne Berechtigung“ ist nicht zutreffend (M-002: alle Mitglieder gleichberechtigt, nur eigene Teams in der Liste).
+- **Fehlt im Design-System** (als Anmerkung im Wireframe, Meldung im PR): Listenzeile mit Aktion, Seitenkopf mit Hauptaktion, Leerzustand mit Aktion, Dialog mit Formularfeld (Fokus aufs Feld statt auf den ersten Button).
+- **Gewählt, nicht vorgegeben** (vom PO zu prüfen): „Team anlegen“ im Seitenkopf nur im Zustand Normal; Statusmeldung als Alert Erfolg mit Schließen; Dialog auf Tablet und Desktop mittig.
+- Lange Eingabewerte im Feld werden mit „…“ gekürzt gezeichnet (`fit_one_line`), sonst läuft der Text in die Fehlermeldung.
+- Wie bei S103/S105 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
