@@ -160,7 +160,7 @@ jobs:
         env:
           SQLX_OFFLINE: "true"
       - run: npm -w @chronos/api run generate
-      - run: git diff --exit-code -- .
+      - run: git diff --exit-code -- . && test -z "$(git status --porcelain -- .)"
       - run: npm -w @chronos/api run typecheck
       - run: npm -w @chronos/api test
       - run: npx playwright install --with-deps chromium
