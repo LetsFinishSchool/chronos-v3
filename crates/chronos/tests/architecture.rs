@@ -18,6 +18,7 @@ const ALLOWED: &[(&str, &[&str])] = &[
             "chronos-channels",
             "chronos-core",
             "chronos-domain",
+            "chronos-i18n",
             "chronos-web",
             "chronos-worker",
         ],
@@ -26,10 +27,19 @@ const ALLOWED: &[(&str, &[&str])] = &[
     ("chronos-domain", &["chronos-core"]),
     ("chronos-channels", &["chronos-core"]),
     ("chronos-adapters", &["chronos-core"]),
-    ("chronos-web", &["chronos-core", "chronos-adapters"]),
+    ("chronos-i18n", &[]),
+    (
+        "chronos-web",
+        &["chronos-core", "chronos-adapters", "chronos-i18n"],
+    ),
     (
         "chronos-worker",
-        &["chronos-core", "chronos-channels", "chronos-adapters"],
+        &[
+            "chronos-core",
+            "chronos-channels",
+            "chronos-adapters",
+            "chronos-i18n",
+        ],
     ),
 ];
 

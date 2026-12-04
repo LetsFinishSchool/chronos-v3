@@ -1,0 +1,2 @@
+# [2026-11-25] ingest | #102 konkretisiert
+Auf Anweisung des Nutzers (Product Owner): Ticket #102 mit Prüfbefehlen, Fehlerverhalten der Verbraucher (Rollback, erneuter Versuch, bewusst kein Wiederholungslimit bis #23), Polling (2 s, Charge 50), Umfang des Worker-Gerüsts und zusätzlichen Tests ergänzt. Datenbankdienst, Compose und Schemaprüfung stammen aus #100. `ready-for-agent` noch nicht vergeben (Eltern ist Epic #1, #101 offen). `docs/` unverändert; kein weiterer Wiki-Bedarf.

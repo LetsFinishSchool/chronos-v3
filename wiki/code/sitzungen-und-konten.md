@@ -6,7 +6,7 @@ sources:
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - crates/core/src/session/
   - crates/core/src/accounts.rs
-  - crates/chronos/migrations/20261204010000_session.sql
+  - crates/chronos/migrations/20261204020000_session.sql
   - crates/chronos/tests/sessions.rs
 confidence: hoch
 last-verified: 2026-12-04
@@ -22,7 +22,7 @@ Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in 
 - **`SessionToken`**: 256 Bit aus `getrandom`, base64url ohne Auffüllung; `Debug` zeigt den Wert nicht. In der Datenbank steht nur `SHA-256` des Strings. Aus dem Cookie wird es mit `from_cookie_value` gebaut.
 - **`SessionKeys`**: Kennung → 32 Byte plus aktuelle Kennung; `Debug` zeigt nur Kennungen. Laden aus der Umgebung ist #158.
 - **`RefreshClaim`**: hält eine Transaktion mit `FOR UPDATE SKIP LOCKED`. Verwerfen (Drop) gibt die Zeile unverändert frei.
-- **Tabellen** (Migration `20261204010000_session.sql`): `person.oidc_subject` (`UNIQUE`, nullable) und `session`. `session.person_id` löscht mit der Person (`ON DELETE CASCADE`).
+- **Tabellen** (Migration `20261204020000_session.sql`): `person.oidc_subject` (`UNIQUE`, nullable) und `session`. `session.person_id` löscht mit der Person (`ON DELETE CASCADE`).
 
 ## Entscheidungen im Detail
 - **Verschlüsselung:** AES-256-GCM (`aes-gcm` 0.11), 12-Byte-Nonce aus dem Betriebssystem je Verschlüsselung. Als zugehörige Daten dient der Token-Hash, ein Chiffrat lässt sich also nicht in eine andere Sitzung kopieren (Test `ciphertext_copied_to_another_session_is_rejected`). `key_id` je Zeile; `store_refreshed` verschlüsselt mit dem aktuellen Schlüssel neu, so wandern Zeilen bei Rotation von selbst.

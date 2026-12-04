@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | C4-Diagramme zu arc42
+Auftrag (Ziel der Session): C4-Diagramme in Excalidraw zu den arc42-Sichten. Erzeugt in `wiki/diagramme/` (nicht in `docs/`, da dort Freigabe nötig): Systemkontext, Container, Komponenten (Bausteine und Operationsrahmen), Dynamik (L-1, L-2, L-4), Deployment; Generator `generate.py`/`c4lib.py`. Quellen: arc42 Kap. 3, 5, 6, 7 und ADR-002 bis ADR-013. Seite `concepts/c4-diagramme-arc42.md`. Keine Widersprüche zu `docs/` gefunden.

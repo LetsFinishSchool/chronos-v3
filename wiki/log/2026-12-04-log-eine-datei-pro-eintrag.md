@@ -1,0 +1,2 @@
+# [2026-12-04] ingest | Umstellung Wiki-Log auf eine Datei pro Eintrag
+Auf Anweisung des Nutzers: `wiki/log.md` verursachte bei fast jedem PR Merge-Konflikte. Die 155 Einträge wurden nach `wiki/log/YYYY-MM-DD-<slug>.md` aufgeteilt (Format: `wiki/log/README.md`), `log.md` entfernt, Verweise in `AGENTS.md`, `wiki/README.md`, den Skills `chronos-wiki` und `resolve-issue` sowie den opencode-Commands angepasst. Kein weiterer Wiki-Seitenbedarf.

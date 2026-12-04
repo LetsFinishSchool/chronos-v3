@@ -1,0 +1,2 @@
+# [2026-11-20] ingest | Session: Agenten in Vagrant-VM
+Vagrant-VM (VirtualBox, Ubuntu 24.04, 12 GB/8 CPU) unter spikes/e-002/vm gebaut: kein geteilter Ordner, Benutzer agent ohne sudo, Netzsperre für Host und Heimnetz, Docker/Node/Go/Rust/Claude Code, Arbeitsbereiche und K6-Schlüssel hineinkopiert. Modell claude-opus-5-5; Anmeldung von Claude Code durch den Product Owner in der VM. Erste Netzsperre brach SSH (Antwortpakete an Gateway blockiert) und wurde korrigiert.

@@ -1,0 +1,2 @@
+# [2026-11-20] ingest | Session: offene arc42-Fragen Runde 1
+Product Owner: ADR-001..003 freigegeben; E-006 Outbox, E-010 S3 austauschbar/Schlüssel beim Betreiber, E-011 generisches SMTP, E-012 Cluster-Bestand, E-013 materialisieren, E-014 vorausberechnen, E-015 occasion. E-007 zurückgestellt (Vorschlag FA-017 offen), E-008 zurückgestellt. Noch offen: E-004, E-005, E-009, E-016, E-017, Detailfragen in K-005/K-007/K-008/K-010, Kapitel 7.

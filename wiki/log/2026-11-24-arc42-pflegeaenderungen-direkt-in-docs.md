@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | arc42-Pflegeänderungen direkt in docs/
+Product Owner wies an, die Pflegeänderungen direkt in `docs/` vorzunehmen (kein Vorschlag nach `wiki/proposals/`). Veraltete „offen“/„Entwurf“-Aussagen angepasst in arc42 README, Kapitel 3 (technischer Kontext), 4 (Lösungsstrategie, Spalte „Entscheidung“), 5, 6, 7 sowie K-001, K-003, K-007, K-008, K-009, K-011 und Glossar; Inhalte nur nach dem Stand von Kapitel 9 und den ADRs, keine neuen Entscheidungen. Wiki-Seite `concepts/arc42-entwurf-stand.md` auf Stand 2026-11-24 gebracht.

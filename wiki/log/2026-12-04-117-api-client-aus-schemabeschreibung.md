@@ -1,0 +1,2 @@
+# [2026-12-04] ingest | #117 API-Client aus Schemabeschreibung
+`chronos schema` (Dokument `{"operations": [...]}`), Paket `frontend/packages/api` mit Generator (`json-schema-to-typescript`), typisiertem `call` (Platzhalter bis #96), vitest-Tests und CI-Gegenprobe. `code/frontend.md` und `code/operationsrahmen.md` ergänzt. Stolperstein: gleiche `$defs`-Namen mehrerer Operationen müssen zusammengeführt werden, sonst doppelte Typen; die echte Operationsliste ist leer, daher Tests über `createCall<M>()` mit Beispielschema.

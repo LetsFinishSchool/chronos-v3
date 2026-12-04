@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Spike-Ergebnisse E-002 ausgelagert
+Die vier Ergebnis-Repos (`spikes/e-002/ergebnisse/{go,python,rust,typescript}`, gitignored) liegen mit Historie im Orphan-Branch `spikes/e-002-ergebnisse` (je Sprachordner, ohne `node_modules`/`target`/`.stack`). Auschecken: `git worktree add ../chronos-spikes spikes/e-002-ergebnisse`. Werkzeuge und Referenz bleiben in `main` unter `spikes/e-002/`. Kein Widerspruch zu `docs/`.

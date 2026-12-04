@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #101 auf englische Code-Namen umgestellt
+Auf Anweisung des Nutzers: Tabellen, Spalten und Testdaten englisch (`history`, `actor_id`, `bundle_id`, `kind = 'guest'` usw.), Migration in `operation_frame.sql` umbenannt. Grundlage: `docs/README.md` Regel 4 („Code-Namen bleiben englisch“). Lehre: Ticket-Texte vor der Umsetzung gegen diese Regel prüfen. Vorschlag für Glossar-Einträge in `proposals/2026-11-27-code-namen-im-glossar.md`. Seite `code/operationsrahmen.md` angepasst.

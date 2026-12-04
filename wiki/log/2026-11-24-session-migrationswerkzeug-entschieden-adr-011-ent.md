@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Session: Migrationswerkzeug entschieden, ADR-011 Entwurf
+Product Owner entschied Option 2: sqlx-Migrationen, ausgeführt über den Unterbefehl `chronos migrate` als Job vor dem Rollout; Web und Worker prüfen nur die Schemaversion. Neu: ADR-011-migrationswerkzeug.md (Entwurf, Freigabe offen), Kapitel 9 (Zeile E-019, Stand), ADR-003 (Verweis). Als Vorschlag offen: getrennte Datenbankbenutzer für Migration und Anwendung.

@@ -1,0 +1,2 @@
+# [2026-11-20] ingest | Session: offene arc42-Fragen Runde 2
+Product Owner: K-005 Preise aus Anbieterantwort; K-007 UTC plus Terminzone; K-008 Backups im Zyklus, Offenlegung in Datenschutzerklärung; K-010 Termin je Team duplizieren; E-017 eigenes Import-Werkzeug über Operationsschicht; Kapitel 7: zwei Images, je Umgebung eigene PostgreSQL-Instanz. Noch offen: E-009, E-016, K-010 (Rolle→Label, Einstellungen), E-017 Probelauf, Rest Kap. 7, K-007 Übersetzungsformat, K-008 KI-Datenschutz, K-005 Rundung.

@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Alle Dokumente in req42 und arc42 freigegeben
+Product Owner nahm ausdrücklich alle Dokumente in docs/req42 und docs/arc42 an. 143 Dateien von `status: entwurf` auf `freigegeben` gesetzt (freigegeben-am 2026-11-24, freigegeben-von Product Owner). Ausgenommen: die Vorlage `_vorlage-adr.md` (bleibt Entwurf, Vorlage), `status: entfallen` (1), `status: angenommen` (3, ADR-001 bis ADR-003 und eine weitere). docs/vision/product-vision.md liegt außerhalb des genannten Umfangs und blieb unverändert (Entwurf).

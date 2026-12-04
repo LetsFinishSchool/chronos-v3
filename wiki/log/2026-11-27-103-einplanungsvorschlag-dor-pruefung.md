@@ -1,0 +1,2 @@
+# [2026-11-27] query | #103 Einplanungsvorschlag (DoR-Prüfung)
+Auf Anweisung des Nutzers: DoR von #103 geprüft, Vorschlag zur Aufteilung und Konkretisierung erstellt (nur im Gespräch, Ticket unverändert). Befund: `chronos serve` ist ein Platzhalter und `crates/web` enthält keinen HTTP-Server (kein axum); #99 hat nur den Workspace geliefert. Kein Ticket legt das HTTP-Grundgerüst an, und kein Ticket schreibt die Schemabeschreibung als Datei (ADR-007). Kein Wiki-Seitenbedarf.
