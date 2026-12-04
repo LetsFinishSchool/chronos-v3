@@ -750,9 +750,41 @@ async fn failed_key_downloads_also_count_against_the_cooldown() {
         let token = mock.sign_with(MockKey::RsaA, KidMode::Fixed(kid.into()), &claims);
         assert_eq!(
             client.verify_logout_token(&token).await.unwrap_err(),
-            invalid(TokenError::UnknownKey)
+            IdentityError::Unavailable
         );
     }
 
     assert_eq!(mock.discovery_requests(), 1);
+}
+
+#[tokio::test]
+async fn key_download_is_retried_soon_after_an_outage_and_keeps_old_keys_on_empty_sets() {
+    let mock = MockIdentityService::start().await;
+    let mut config = mock.config();
+    config.jwks_refresh_cooldown = Duration::ZERO;
+    let client = OidcClient::new(config).unwrap();
+    mock.set_discovery_down(true);
+    let token = mock.sign(&mock.logout_token_claims("sid-9"));
+    assert_eq!(
+        client.verify_logout_token(&token).await.unwrap_err(),
+        IdentityError::Unavailable
+    );
+
+    mock.set_discovery_down(false);
+    client
+        .verify_logout_token(&token)
+        .await
+        .expect("works once the service is back");
+
+    mock.publish_keys(&[]);
+    let unknown = mock.sign_with(
+        MockKey::RsaA,
+        KidMode::Fixed("new".into()),
+        &mock.logout_token_claims("sid-9"),
+    );
+    assert!(client.verify_logout_token(&unknown).await.is_err());
+    client
+        .verify_logout_token(&token)
+        .await
+        .expect("known keys survive an empty key set");
 }

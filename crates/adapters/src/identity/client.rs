@@ -59,6 +59,16 @@ struct Discovery {
     end_session_endpoint: Option<String>,
 }
 
+/// Last JWKS download attempt.
+#[derive(Clone, Copy)]
+struct Reload {
+    at: Instant,
+    succeeded: bool,
+}
+
+/// Retry delay after a failed download, so an outage is not hammered but recovers quickly.
+const FAILED_RELOAD_RETRY: Duration = Duration::from_secs(5);
+
 pub struct OidcClient {
     config: OidcConfig,
     http: reqwest::Client,
@@ -66,7 +76,7 @@ pub struct OidcClient {
     discovery: RwLock<Option<Arc<Discovery>>>,
     keys: RwLock<Vec<VerifyingKey>>,
     /// Serializes JWKS reloads and remembers the last attempt, successful or not.
-    last_reload: Mutex<Option<Instant>>,
+    last_reload: Mutex<Option<Reload>>,
 }
 
 #[derive(Deserialize)]
@@ -174,10 +184,12 @@ impl OidcClient {
 
     /// Finds the key for `kid`; on a miss reloads the JWKS (rotation), at most once per cooldown.
     ///
-    /// Failed attempts count, too, so tokens with random `kid`s cannot make an outage worse.
-    /// Verification with known keys never waits for a download.
-    async fn key_for(&self, kid: &str) -> Result<VerifyingKey, TokenError> {
+    /// Failed attempts count, too (with a shorter delay), so tokens with random `kid`s cannot make
+    /// an outage worse. A failed download is `Unavailable`, not a refused token (soft outage,
+    /// ADR-008). Known keys never wait for a download, unknown ones wait for a running reload.
+    async fn key_for(&self, kid: &str) -> Result<VerifyingKey, IdentityError> {
         let lookup = |keys: &[VerifyingKey]| keys.iter().find(|key| key.kid == kid).cloned();
+        let unknown = || IdentityError::InvalidToken(TokenError::UnknownKey);
         if let Some(key) = lookup(&self.keys.read().await) {
             return Ok(key);
         }
@@ -185,23 +197,42 @@ impl OidcClient {
         if let Some(key) = lookup(&self.keys.read().await) {
             return Ok(key);
         }
-        if last_reload.is_some_and(|at| at.elapsed() < self.config.jwks_refresh_cooldown) {
-            return Err(TokenError::UnknownKey);
+        if let Some(reload) = *last_reload {
+            let wait = if reload.succeeded {
+                self.config.jwks_refresh_cooldown
+            } else {
+                self.config.jwks_refresh_cooldown.min(FAILED_RELOAD_RETRY)
+            };
+            if reload.at.elapsed() < wait {
+                return Err(if reload.succeeded {
+                    unknown()
+                } else {
+                    IdentityError::Unavailable
+                });
+            }
         }
-        *last_reload = Some(Instant::now());
-        let discovery = self.discovery().await.map_err(|_| TokenError::UnknownKey)?;
-        let document = self
-            .get_json(&discovery.jwks_uri)
-            .await
-            .map_err(|_| TokenError::UnknownKey)?;
-        let keys = VerifyingKey::parse_set(&document).ok_or(TokenError::UnknownKey)?;
-        tracing::debug!(keys = keys.len(), "identity signing keys reloaded");
-        let found = lookup(&keys).ok_or(TokenError::UnknownKey);
+        let downloaded = self.download_keys().await;
+        *last_reload = Some(Reload {
+            at: Instant::now(),
+            succeeded: downloaded.is_ok(),
+        });
+        let keys = downloaded?;
+        let found = lookup(&keys).ok_or_else(unknown);
         *self.keys.write().await = keys;
         found
     }
 
-    async fn verified_claims(&self, token: &str) -> Result<Value, TokenError> {
+    async fn download_keys(&self) -> Result<Vec<VerifyingKey>, IdentityError> {
+        let discovery = self.discovery().await?;
+        let document = self.get_json(&discovery.jwks_uri).await?;
+        let keys = VerifyingKey::parse_set(&document)
+            .filter(|keys| !keys.is_empty())
+            .ok_or(IdentityError::InvalidResponse("signing keys"))?;
+        tracing::debug!(keys = keys.len(), "identity signing keys reloaded");
+        Ok(keys)
+    }
+
+    async fn verified_claims(&self, token: &str) -> Result<Value, IdentityError> {
         let unverified = UnverifiedToken::parse(token)?;
         let key = self.key_for(&unverified.kid).await?;
         let claims = unverified.verify(&key)?;
@@ -291,8 +322,8 @@ impl OidcClient {
         match serde_json::from_slice::<OAuthError>(&bytes) {
             Ok(error) if error.error == "invalid_grant" => {
                 let description = error.error_description.unwrap_or_default().to_lowercase();
-                // ▲ Keycloak's wording for a replayed refresh token is not verified against a real
-                // instance yet (manual test after #139).
+                // Keycloak's wording for a replayed refresh token is an assumption: no test ran
+                // against a real instance yet.
                 let reused = description.contains("reuse") || description.contains("already used");
                 Err(TokenFailure::InvalidGrant { reused })
             }
