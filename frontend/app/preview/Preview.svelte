@@ -52,6 +52,11 @@
         <Button {variant} loading onclick={() => clicks++}>{label} lädt …</Button>
       </div>
     {/each}
+    <div class="row focus-demo">
+      {#each variants as { variant, label }}
+        <Button {variant} onclick={() => clicks++}>{label} Fokus</Button>
+      {/each}
+    </div>
   </section>
 
   <section aria-labelledby="h-badge">
@@ -95,7 +100,7 @@
           <div class="detail">{event.when}</div>
         {/snippet}
       </List>
-      <List items={[]} emptyText="Keine Einträge." >
+      <List items={[]} emptyText="Keine Einträge.">
         {#snippet item()}{/snippet}
       </List>
       <List items={[]} emptyText="Keine Einträge." loading>
@@ -142,6 +147,12 @@
     flex-wrap: wrap;
     gap: var(--space-3);
     margin-bottom: var(--space-3);
+  }
+
+  /* Fokus lässt sich nicht statisch zeigen; dies spiegelt den Fokusrahmen der Komponente (Wireframe S105, Zustand „Fokus“). */
+  .focus-demo :global(button) {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .stack {

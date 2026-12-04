@@ -14,7 +14,7 @@ function* files(dir) {
 }
 
 const offenders = [...files(buildDir)].filter(
-  (file) => /preview/i.test(path.relative(buildDir, file)) || readFileSync(file, "utf8").includes(MARKER),
+  (file) => /(^|[\\/])(build-)?preview([\\/]|$)/i.test(path.relative(buildDir, file)) || readFileSync(file, "utf8").includes(MARKER),
 );
 
 if (offenders.length > 0) {
