@@ -17,8 +17,8 @@ RED = "#c92a2a"
 
 def build():
     d = Diagram("crate-zuschnitt", "Cargo-Workspace: Crates und erlaubte Abhängigkeiten",
-                "arc42 Kapitel 5, Crate-Zuschnitt (freigegeben 2026-11-24). Pfeil A → B: A darf von B abhängen. Rot gestrichelt: verbotene Kante.")
-    d.boundary("WS", 40, 100, 1640, 610, "Cargo-Workspace (crates/)")
+                "arc42 Kapitel 5, Crate-Zuschnitt (freigegeben 2026-11-24, i18n ergänzt 2026-12-04). Pfeil A → B: A darf von B abhängen. Rot gestrichelt: verbotene Kante.")
+    d.boundary("WS", 40, 100, 1970, 610, "Cargo-Workspace (crates/)")
 
     d.box("CH", 655, 150, 400, 110, "chronos", "system", tech="Binary, crates/chronos",
           desc="Unterbefehle serve, worker, migrate; einziger Ort, an dem alles zusammengesteckt wird")
@@ -34,6 +34,9 @@ def build():
           desc="Outbox, Benachrichtigung, Zeitauslöser")
     d.box("ADA", 1400, y, w, h, "chronos-adapters", "component", tech="crates/adapters",
           desc="Keycloak, KI-Gateway, Ferien-Quelle, Backup (ein Modul je Adapter)")
+
+    d.box("I18", 1730, y, w, h, "chronos-i18n", "component", tech="crates/i18n",
+          desc="Fluent-Kataloge, Sprachaushandlung, Rückfall de; hängt von nichts im Workspace ab")
 
     d.box("COR", 80, 580, 1550, 100, "chronos-core", "container", tech="crates/core",
           desc="Operationsschicht und Rahmen, Kontext, Fehler, Zeit, Kostenerfassung; hängt von nichts im Workspace ab")
@@ -53,6 +56,9 @@ def build():
     d.edge("WRK", "CHA", "stellt zu")
     d.edge("WRK", "ADA", "Heartbeat")
     d.edge("WEB", "ADA", via=[(195, 530), (1515, 530)])
+    d.edge("CH", "I18", via=[(1860, 205)])
+    d.edge("WRK", "I18", "Benachrichtigungstexte", via=[(1185, 300), (1845, 300)])
+    d.edge("WEB", "I18", via=[(195, 310), (1845, 310)])
 
     # verbotene Kanten
     d.edge("WEB", "DOM", "✗ Regel 1", dashed=True)
@@ -64,7 +70,7 @@ def build():
                "Gesichert durch: Positivliste der Kanten als Test über cargo metadata (schützt auch vor Änderungen an der Cargo.toml); "
                "der Compiler verhindert Importe ohne Eintrag; cargo-deny (bans, wrappers) beschränkt Bibliotheken je Crate.")
     d.add_legend([("system", "Binary"), ("component", "Crate"), ("container", "Kern"), ("node", "Hinweis")])
-    return d, {"e-14", "e-15"}
+    return d, {"e-17", "e-18"}
 
 
 def main():

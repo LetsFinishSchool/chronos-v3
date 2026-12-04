@@ -1,0 +1,2 @@
+# [2026-11-23] ingest | Session: Python-Spike und Experimente
+Python-Spike (FastAPI/Pydantic/SQLAlchemy/psycopg) gebaut, abgenommen und gemessen; Code-Prüfung mit drei Befunden; Python-Spalte in der Ergebnisseite; E-002a (jiff statt rrule) und E-002b (web-push-native) abgeschlossen. ADR-004 (Entwurf) um Python, E-002a und E-002b ergänzt. Python steht vorläufig bei höchstens 79 Punkten, Rust weiter vorn.

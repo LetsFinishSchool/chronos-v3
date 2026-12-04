@@ -1,0 +1,2 @@
+# [2026-11-27] query | „blocked by“ für alle offenen Tickets unter #1
+Auf Anweisung des Nutzers: offene Tasks und Stories unter #1 gegen ihre Abhängigkeiten geprüft und „blocked by“ ergänzt (Tasks: #97, #98, #96, #33, #43–#46; Stories: #10–#12, #14–#16, #18–#21, #23–#27, #30, #31, #35–#38, #40, #41). Nur direkte Kanten, aus Ticket- und Story-Texten abgeleitet. Lücken ohne Ticket (Wireframe zu #9, Termin löschen, Terminnachrichten-Datenmodell u. a.) dem Nutzer als Liste übergeben. Kein Wiki-Seitenbedarf.

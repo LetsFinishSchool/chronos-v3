@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Vorschlag neue DoD übernommen, area-Labels und Java-Bezüge entfernt
+Auf Anweisung des Nutzers: Vorschlag `2026-11-24-neue-definition-of-done.md` in `docs/req42/04-product-backlog/ticket-typen.md` (Abschnitt 3) übernommen und gelöscht. Alle `area:*`-Verweise und `./mvnw`/Java-Prüfbefehle aus `ticket-typen.md` und `.github/ISSUE_TEMPLATE/task.md` entfernt, `wiki/README.md` ohne Java. Unverändert: historische Vergleiche in ADR/E-002-Analyse und `docs/vision` (Quellenpfade des Altsystems).

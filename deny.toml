@@ -57,6 +57,7 @@ deny = [
     # Nur ein Crate darf die Bibliothek nutzen (ADR-009). Weitere Einträge
     # kommen mit der jeweiligen Abhängigkeit.
     { crate = "lettre", wrappers = ["chronos-channels"] },
+    { crate = "fluent-bundle", wrappers = ["chronos-i18n"] },
     { crate = "sqlx", wrappers = ["chronos-core", "chronos-domain", "chronos"] },
 ]
 

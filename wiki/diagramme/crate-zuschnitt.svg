@@ -1,9 +1,9 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1740" height="980" viewBox="0 0 1740 980" font-family="Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" width="2070" height="980" viewBox="0 0 2070 980" font-family="Helvetica, Arial, sans-serif">
 <defs><marker id="a" markerWidth="10" markerHeight="8" refX="9" refY="4" orient="auto-start-reverse"><path d="M0,0 L10,4 L0,8 z" fill="#555"/></marker></defs>
 <rect width="100%" height="100%" fill="#fff"/>
 <text x="40" y="44" font-size="24" font-weight="bold">Cargo-Workspace: Crates und erlaubte Abhängigkeiten</text>
-<text x="40" y="68" font-size="14" fill="#555">arc42 Kapitel 5, Crate-Zuschnitt (freigegeben 2026-11-24). Pfeil A → B: A darf von B abhängen. Rot gestrichelt: verbotene Kante.</text>
-<rect x="40" y="100" width="1640" height="610" rx="10" fill="none" stroke="#555" stroke-dasharray="8 6"/>
+<text x="40" y="68" font-size="14" fill="#555">arc42 Kapitel 5, Crate-Zuschnitt (freigegeben 2026-11-24, i18n ergänzt 2026-12-04). Pfeil A → B: A darf von B abhängen. Rot gestrichelt: verbotene Kante.</text>
+<rect x="40" y="100" width="1970" height="610" rx="10" fill="none" stroke="#555" stroke-dasharray="8 6"/>
 <text x="52" y="124" font-size="14" fill="#444">Cargo-Workspace (crates/)</text>
 <rect x="655" y="150" width="400" height="110" rx="8" fill="#1168bd" stroke="#0b4884" />
 <text x="855.0" y="181.0" font-size="14" text-anchor="middle" fill="#ffffff">chronos</text>
@@ -37,6 +37,13 @@
 <text x="1515.0" y="414.5" font-size="14" text-anchor="middle" fill="#0b1f33">Keycloak, KI-Gateway,</text>
 <text x="1515.0" y="433.5" font-size="14" text-anchor="middle" fill="#0b1f33">Ferien-Quelle, Backup (ein</text>
 <text x="1515.0" y="452.5" font-size="14" text-anchor="middle" fill="#0b1f33">Modul je Adapter)</text>
+<rect x="1730" y="340" width="230" height="140" rx="8" fill="#85bbf0" stroke="#5d82a8" />
+<text x="1845.0" y="367.0" font-size="14" text-anchor="middle" fill="#0b1f33">chronos-i18n</text>
+<text x="1845.0" y="386.0" font-size="14" text-anchor="middle" fill="#0b1f33">[crates/i18n]</text>
+<text x="1845.0" y="405.0" font-size="14" text-anchor="middle" fill="#0b1f33">Fluent-Kataloge,</text>
+<text x="1845.0" y="424.0" font-size="14" text-anchor="middle" fill="#0b1f33">Sprachaushandlung,</text>
+<text x="1845.0" y="443.0" font-size="14" text-anchor="middle" fill="#0b1f33">Rückfall de; hängt von</text>
+<text x="1845.0" y="462.0" font-size="14" text-anchor="middle" fill="#0b1f33">nichts im Workspace ab</text>
 <rect x="80" y="580" width="1550" height="100" rx="8" fill="#438dd5" stroke="#2e6295" />
 <text x="855.0" y="615.5" font-size="14" text-anchor="middle" fill="#ffffff">chronos-core</text>
 <text x="855.0" y="634.5" font-size="14" text-anchor="middle" fill="#ffffff">[crates/core]</text>
@@ -76,6 +83,11 @@
 <rect x="1313.24" y="400.5" width="73.52000000000001" height="19" fill="#fff" opacity="0.9"/>
 <text x="1350.0" y="414.5" font-size="13" text-anchor="middle" fill="#333">Heartbeat</text>
 <path d="M195.0,480.0 L195,530 L1515,530 L1515.0,480.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
+<path d="M1055.0,205.0 L1860,205 L1850.121951219512,340.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
+<path d="M1185.0,340.0 L1185,300 L1845,300 L1845.0,340.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
+<rect x="1430.92" y="290.5" width="168.16000000000003" height="19" fill="#fff" opacity="0.9"/>
+<text x="1515.0" y="304.5" font-size="13" text-anchor="middle" fill="#333">Benachrichtigungstexte</text>
+<path d="M195.0,340.0 L195,310 L1845,310 L1845.0,340.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
 <path d="M310.0,410.0 L410.0,410.0" fill="none" stroke="#c92a2a" stroke-width="1.5" stroke-dasharray="6 4" marker-end="url(#a)" />
 <rect x="323.24" y="400.5" width="73.52000000000001" height="19" fill="#fff" opacity="0.9"/>
 <text x="360.0" y="414.5" font-size="13" text-anchor="middle" fill="#333">✗ Regel 1</text>

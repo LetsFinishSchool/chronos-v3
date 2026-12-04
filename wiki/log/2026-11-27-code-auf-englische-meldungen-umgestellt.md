@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | Code auf englische Meldungen umgestellt
+Auf Anweisung des Nutzers: `crates/chronos/src/main.rs`, `crates/chronos/tests/cli.rs`, `deny.toml`, `tools/check-deny-expiry.sh` (Format `until YYYY-MM-DD`, Meldungen `ERROR`/`WARNING` englisch) und Wiki-Seiten zu Code angepasst; `cargo check --workspace --tests` grün, Skript mit Beispielen geprüft. Alle 107 Tickets (1 bis 107) per Skript auf die alten deutschen Muster durchsucht: keine Treffer. Vorschlag für ADR-005/E-005 unter `wiki/proposals/` (`docs/` unverändert).

@@ -1,0 +1,2 @@
+# [2026-11-23] query | E-005 Entscheidungsgrundlage
+Auf Wunsch des Nutzers Entwurf docs/arc42/09-entscheidungen/E-005-operationsschicht-analyse.md angelegt (neue Datei, Freigabe offen; Kapitel 9 nicht verlinkt). Befund aus dem Rust-Spike: Berechtigung in jeder Operation (require_member, 19 Stellen), Verlauf/Ereignis von Hand (commit_change), Bündel-ID je Eintrag, Vorschau bei 4 von 10 schreibenden Operationen, Freigabe nur im Client. Vorschlag V2: Rahmen trägt Querschnitt, Vorschau per Probelauf, Freigabe-Beleg im Server, Stapel atomar, RPC.

@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Session: Build und Lieferkette entschieden, ADR-013 Entwurf
+Product Owner entschied Option A (cargo-deny als harte CI-Prüfung) mit Ablaufdatum für jede Ausnahme, auch die dauerhaft gedachten (Standard 90 Tage als Vorschlag). Neu: ADR-013-build-ci-lieferkette.md (Entwurf, Freigabe offen), Kapitel 9 (Zeile E-021, Stand). Als Vorschlag offen: Toolchain-Datei, Build-Cache, cargo-chef, Renovate/Dependabot, Image-Basis.

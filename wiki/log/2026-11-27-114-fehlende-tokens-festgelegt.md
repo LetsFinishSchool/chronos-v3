@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #114 fehlende Tokens festgelegt
+Auf Anweisung des Nutzers (Product Owner), abweichend vom Ticket („Nicht Teil: neue Tokens“) im selben PR: `breakpoint.tablet` 768 und `breakpoint.desktop` 1280 px (min-width, Mobil Basis ab 320), `breakpoint.mobile-design`/`desktop-design` entfernt (Herkunft in `$description`), `size.text-max` 576 px. Wireframe S103 nutzt die Tokens. Seiten `concepts/farb-und-token-system.md` und `code/wireframes.md` aktualisiert; Vorschlag `proposals/2026-11-27-breakpoints-und-textbreite.md` für K-012 angelegt; `docs/` unverändert.

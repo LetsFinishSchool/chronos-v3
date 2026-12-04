@@ -16,7 +16,7 @@ Chronos hat zwei Wissensbereiche:
 Ablauf in jeder Session:
 
 1. **Vor der Aufgabe:** `wiki/index.md` lesen und passende Seiten laden; für fachliche Fragen außerdem `docs/` (Anforderungen `docs/req42/`, Architektur `docs/arc42/`). Ist eine Wiki-Aussage von Code abhängig und `last-verified` alt, gegen den Code prüfen.
-2. **Nach der Aufgabe:** Gelerntes im Wiki festhalten (Seite mit `sources`, `confidence`, `last-verified`), `wiki/index.md` ergänzen, Eintrag an `wiki/log.md` anhängen. Gibt es nichts zu lernen, Log-Eintrag „kein Wiki-Bedarf“.
+2. **Nach der Aufgabe:** Gelerntes im Wiki festhalten (Seite mit `sources`, `confidence`, `last-verified`), `wiki/index.md` ergänzen, neuen Eintrag als Datei in `wiki/log/` anlegen (Format: `wiki/log/README.md`). Gibt es nichts zu lernen, Log-Eintrag „kein Wiki-Bedarf“.
 3. **Widerspruch zu `docs/`** oder neue verbindliche Erkenntnis: Vorschlag nach `wiki/proposals/` (Vorlage `_vorlage.md`), `docs/` nicht ändern.
 4. Keine Geheimnisse, Tokens oder personenbezogenen Daten ins Wiki.
 5. **Kein Agenten-Gedächtnis.** Das maschinengebundene Gedächtnis (z. B. `~/.claude/projects/.../memory/`) wird in diesem Projekt nicht verwendet. Alles Wissen gehört ins `wiki/`, damit es am Projekt hängt und nicht an einer Maschine. Siehe `wiki/lessons/wissen-nur-im-wiki.md`.

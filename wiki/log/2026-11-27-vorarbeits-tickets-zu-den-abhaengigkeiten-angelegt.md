@@ -1,0 +1,2 @@
+# [2026-11-27] query | Vorarbeits-Tickets zu den Abhängigkeiten angelegt
+Auf Anweisung des Nutzers: Tickets #128–#135 (Wireframes S9, S10, S14, S18, S19, S25, S30, S31), #136 (Importmodus), #137 (Zugang chronos-root und Altschema), #138 (Datenmodell Nachrichten und Geräteabos, Zuschnitt offen), #139 (Keycloak-Client), #140 (Rechtstexte), #141 (Backup-Anbieter), #142 (API-Client an #96 angleichen) und Story #143 (Termin löschen) angelegt, als Sub-Issues und mit „blocks“ zu den abhängigen Tickets verknüpft. Keines ist `ready-for-agent`. Kein Wiki-Seitenbedarf.

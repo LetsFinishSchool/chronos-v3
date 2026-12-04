@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #102 Worker-Gerüst mit Outbox-Abarbeitung
+Umgesetzt: `Outbox::process_batch` und `Consumer`-Trait in `chronos-core`, `run`, `WorkerConfig`, `LogConsumer` in `chronos-worker`, `chronos worker` mit Logging und SIGTERM. Abweichung von Kapitel 5: Die SQL-Abarbeitung liegt in `core`, weil `sqlx` im Worker laut ADR-009/`deny.toml` verboten ist; Vorschlag in `proposals/2026-11-27-outbox-processing-in-core.md`. Neue Seite `code/worker-and-outbox.md`. Nicht geprüft: CI-Lauf auf GitHub; Postgres lokal nur über den Socket-Weg.

@@ -1,0 +1,2 @@
+# [2026-11-23] query | Folgeentscheidungen von E-002 unter Rust
+Zusammenstellung der offenen Entscheidungen, die an ADR-004 hängen (E-004, E-005, E-008, E-009, E-016, Migrationswerkzeug, K-007), plus zwei neue aus Rust (Zeitbibliothek, Build/Lieferkette), je mit Optionen, Vor-/Nachteilen und unverbindlichem Vorschlag. Geprüft gegen Rust-Spike-Code und Claude-Doku (weiterhin kein offizielles Rust-SDK; neue API-Version 2026-10-21, Spike sendet 2023-06-01). Wiki: concepts/e-002-folgeentscheidungen-rust.md. docs/ unverändert.
