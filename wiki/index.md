@@ -22,6 +22,8 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Operationsrahmen (Minimalstand)](code/operationsrahmen.md): `Frame`, `Operation`, `Context`, Geltungsbereich, Probelauf, Test-Principal, Tabellen `person`/`verlauf`/`outbox`, `chronos schema` (#117), Tests, Stolpersteine, Messwerte
 - [Image, Helm-Chart und Deployment](code/image-und-deployment.md): Dockerfile, Chart `deploy/helm/chronos`, Migrationsjob (Hook nur bei Upgrade), TLS über cert-manager (#144), Limits, CI-Jobs `chart`/`image`/`deploy`, offene Prüfungen
 
+- [Identity-Adapter](code/identity-adapter.md): OIDC-Client (ring + reqwest, kein openidconnect), Mock-Dienst `test-support`, Fehlerabbildung, Stolpersteine (#157)
+
 ## Lektionen
 - [Wissen nur im Wiki](lessons/wissen-nur-im-wiki.md): Kein Agenten-Gedächtnis, alles projektgebunden im Wiki
 

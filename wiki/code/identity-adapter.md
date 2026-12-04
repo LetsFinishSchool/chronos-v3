@@ -1,0 +1,28 @@
+---
+title: Identity-Adapter (OIDC-Client und Mock)
+type: code
+sources:
+  - issue:#157
+  - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
+  - docs/arc42/05-bausteine/02-crate-zuschnitt.md
+  - crates/adapters/src/identity/
+confidence: mittel
+last-verified: 2026-12-04
+---
+
+# Identity-Adapter (OIDC-Client und Mock)
+
+Modul `chronos_adapters::identity`, Trait `IdentityProvider` (`begin_login`, `complete_login`, `refresh`, `verify_logout_token`, `end_session_url`), Implementierung `OidcClient`. Genutzt später von #156/#158/#159/#160.
+
+**Bibliotheksentscheidung (#157):** eigener schmaler Client auf `reqwest` (Feature `rustls-no-provider`) und `ring`, kein `openidconnect`/`jsonwebtoken`. Gründe: `openidconnect` zieht `rsa` (RUSTSEC-2023-0071, vgl. [sqlx und rsa](../concepts/sqlx-und-rsa-advisory.md)) und `oauth2`; `jsonwebtoken` 12 braucht `aws_lc_rs` (C-Build) oder `rust_crypto` (ebenfalls `rsa`). Der Client prüft nur RS256 und ES256, der Algorithmus kommt aus dem Schlüssel (`alg: none` und Schlüsselverwechslung scheitern). `cargo deny check` bleibt grün, kein `aws-lc`, kein OpenSSL.
+
+**Stolpersteine**
+- `reqwest` mit `rustls-no-provider` braucht einen eigenen TLS-Stack: `rustls::ClientConfig` mit ring-Provider und `webpki-roots` über `use_preconfigured_tls` (`http_client` in `client.rs`). Jeder `reqwest::Client` im Crate muss so gebaut werden, sonst Panik „No rustls crypto provider“.
+- Nur `webpki-roots`, keine Systemzertifikate: ein Keycloak mit interner CA ist nicht erreichbar (Betrieb, #139, ggf. konfigurierbar machen).
+- `complete_login` hat zusätzlich `redirect_uri` (Keycloak vergleicht sie beim Code-Tausch); `code_from_callback(query, state)` prüft `state` und `error` im Callback (Abweichung vom Ticketvorschlag).
+- JWKS-Neuladen bei unbekannter `kid` höchstens einmal je `jwks_refresh_cooldown` (Standard 30 s, auch Fehlversuche zählen, wegen des unauthentifizierten Back-Channel-Endpunkts #160); der Mock setzt 0. Eine Rotation kurz nach einem Abruf wird daher bis zum Ablauf abgelehnt.
+- Fehlerabbildung beim Refresh: nur `invalid_grant` ist `Rejected`/`Reused`, alles andere (auch `invalid_client`, 429) ist `Unavailable`, damit keine Sitzung wegen Konfigurationsfehlern endet. „Reused“ wird am Text der Fehlerbeschreibung („reuse“, „already used“) erkannt, **nicht gegen echten Keycloak geprüft** (▲, manueller Test nach #139).
+- `exp` ist für jedes Token Pflicht; `azp` muss, wenn vorhanden, zur `client_id` passen.
+- Tracing-Test mit Log-Capture: parallele Tests brauchen einen globalen Subscriber, sonst cacht `tracing` „niemand hört zu“.
+
+**Mock** (`identity::mock`, Feature `test-support`, auch in den eigenen Tests des Crates): `MockIdentityService::start()` auf freiem Port, `config()`, `follow_login`, `set_fault`, `rotate_to`, `tweak_id_token`, `sign`/`sign_with`, `logout_token_claims`. Testschlüssel: zwei RSA-Schlüssel als DER in `crates/adapters/testdata/` (nur Testdaten) und ein erzeugter EC-Schlüssel. `chronos` aktiviert `test-support` nicht (`cargo tree -p chronos -f '{p} [{f}]'` zeigt `[]`).
