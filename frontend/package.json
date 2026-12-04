@@ -6,6 +6,7 @@
   "scripts": {
     "build": "npm run build --workspace app",
     "check": "npm run check --workspace app",
+    "test:unit": "npm run test:unit --workspace app",
     "test:e2e": "playwright test",
     "bundle-size": "node scripts/bundle-size.mjs"
   },
