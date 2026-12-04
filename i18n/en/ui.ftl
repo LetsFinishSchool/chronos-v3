@@ -7,3 +7,5 @@ error-not-found-text = This address does not exist in Chronos.
 error-not-found-home = Back to the start page
 error-generic-title = Something went wrong
 error-generic-text = The page could not be displayed. Please try again.
+alert-close = Close
+list-loading = Loading …
