@@ -192,6 +192,7 @@ BUTTON_STYLE = "body-m-semibold"
 
 
 ICON_SIZE = 20
+ICON_CELL_WIDTH = 96
 LABEL_RENDER_FACTOR = 1.15
 
 
@@ -222,9 +223,10 @@ def draw_button(variant, state):
         text = "text.muted" if disabled else variant["text"]
         pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=T.px("radius.md"))
         if icon_only:
-            pen.icon(icon, x + (w - ICON_SIZE) / 2, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
             if state == "laden":
                 pen.centered(x, y, w, h, "…", BUTTON_STYLE, text)
+            else:
+                pen.icon(icon, x + (w - ICON_SIZE) / 2, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
         else:
             left = x + T.px("space.4")
             if icon:
@@ -263,9 +265,15 @@ def icon_button_section():
     add = dict(BUTTON_VARIANTS[0], key="button.add", sample="Hinzufügen", icon="plus")
     add_only = dict(add, icon_only=True)
     edit_only = dict(BUTTON_VARIANTS[1], key="button.edit", sample="Bearbeiten", icon="pencil", icon_only=True)
-    specimens = [Specimen("Icon + Text · %s" % st, draw_button(add, st)) for st in BUTTON_STATES]
-    specimens += [Specimen("nur Icon primär · %s" % st, draw_button(add_only, st)) for st in BUTTON_STATES]
-    specimens += [Specimen("nur Icon sekundär · %s" % st, draw_button(edit_only, st)) for st in BUTTON_STATES]
+    def labelled(variant, state):
+        """Zeichnet den Button in eine Zelle, die breit genug für die Beschriftung darunter ist."""
+        def draw(pen, x, y):
+            _, h = draw_button(variant, state)(pen, x, y)
+            return max(draw_button(variant, state)(Pen(), 0, 0)[0], ICON_CELL_WIDTH), h
+        return draw
+    specimens = [Specimen("Icon + Text · %s" % st, labelled(add, st)) for st in BUTTON_STATES]
+    specimens += [Specimen("nur Icon primär · %s" % st, labelled(add_only, st)) for st in BUTTON_STATES]
+    specimens += [Specimen("nur Icon sekundär · %s" % st, labelled(edit_only, st)) for st in BUTTON_STATES]
     notes = [
         "Button mit Icon: Symbol %d px links vom Text, Abstand {space.2}, sonst wie Button. Das Symbol steht nie"
         " allein für eine Bedeutung, die der Text nicht trägt (K-012 Regel 2)." % ICON_SIZE,

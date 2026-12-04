@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="8822" viewBox="-40 -64 3934.9 8822">
-<rect x="-40" y="-64" width="3934.9" height="8822" fill="#ffffff"/>
-<rect x="0" y="360" width="320" height="8358" fill="none" stroke="#bbbbbb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="9038" viewBox="-40 -64 3934.9 9038">
+<rect x="-40" y="-64" width="3934.9" height="9038" fill="#ffffff"/>
+<rect x="0" y="360" width="320" height="8574" fill="none" stroke="#bbbbbb"/>
 <text x="0" y="352" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
 <rect x="832" y="360" width="768" height="6218" fill="none" stroke="#bbbbbb"/>
 <text x="832" y="352" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
@@ -53,7 +53,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="132.264" y="940.2">Gefahr ·</tspan><tspan x="132.264" y="956.2">laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="422.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="442.9">· Höhe 40 px = Zeile {typography.style.body-m-semibold} +</tspan><tspan x="344" y="462.9">2 × {space.2}, innen seitlich {space.4}, Ecken</tspan><tspan x="344" y="482.9">{radius.md}; Zielgröße mindestens 24 × 24 px (K-012 Regel</tspan><tspan x="344" y="502.9">6).</tspan><tspan x="344" y="522.9">· primär button.save „Speichern“: Fläche {brand.primary},</tspan><tspan x="344" y="542.9">Text {text.on-brand}.</tspan><tspan x="344" y="562.9">· sekundär button.cancel „Abbrechen“: Fläche</tspan><tspan x="344" y="582.9">{bg.surface}, Rahmen {border.brand}, Text {text.brand}.</tspan><tspan x="344" y="602.9">· Gefahr button.delete „Löschen“: Fläche {status.danger},</tspan><tspan x="344" y="622.9">Text {text.on-brand}.</tspan><tspan x="344" y="642.9">· Fokus: 2 px Rahmen {focus.ring} im Abstand 2 px, nie</tspan><tspan x="344" y="662.9">verdeckt (K-012 Regel 4).</tspan><tspan x="344" y="682.9">· deaktiviert: Fläche {bg.muted}, Text {text.muted},</tspan><tspan x="344" y="702.9">Rahmen {border.default}; ohne Fokus, ohne Klick.</tspan><tspan x="344" y="722.9">· laden button.loading „Lädt …“: Farben wie normal, Klick</tspan><tspan x="344" y="742.9">ohne Wirkung (aria-busy), kein Spinner.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1037.6">Button mit Icon und Icon-Button</tspan></text>
-<rect x="0" y="1048" width="320" height="540" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="1048" width="320" height="756" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
 <rect x="16" y="1072" width="157.52" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
 <line x1="36.0" y1="1092.0" x2="48.0" y2="1092.0" stroke="#FFFFFF" stroke-width="2"/>
 <line x1="42.0" y1="1086.0" x2="42.0" y2="1098.0" stroke="#FFFFFF" stroke-width="2"/>
@@ -77,337 +77,333 @@
 <line x1="30.0" y1="1360.0" x2="42.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
 <line x1="36.0" y1="1354.0" x2="36.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1396.2">nur Icon</tspan><tspan x="16" y="1412.2">primär ·</tspan><tspan x="16" y="1428.2">normal</tspan></text>
-<rect x="72" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="86.0" y1="1360.0" x2="98.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="92.0" y1="1354.0" x2="92.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
-<rect x="69.0" y="1337.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="72" y="1396.2">nur Icon</tspan><tspan x="72" y="1412.2">primär ·</tspan><tspan x="72" y="1428.2">Fokus</tspan></text>
-<rect x="128" y="1340" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="142.0" y1="1360.0" x2="154.0" y2="1360.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="148.0" y1="1354.0" x2="148.0" y2="1366.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1396.2">nur Icon</tspan><tspan x="128" y="1412.2">primär ·</tspan><tspan x="128" y="1428.2">deaktiviert</tspan></text>
-<rect x="184" y="1340" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="198.0" y1="1360.0" x2="210.0" y2="1360.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="204.0" y1="1354.0" x2="204.0" y2="1366.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="199.76" y="1365.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="184" y="1396.2">nur Icon</tspan><tspan x="184" y="1412.2">primär ·</tspan><tspan x="184" y="1428.2">laden</tspan></text>
-<rect x="240" y="1340" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="255.0" y1="1365.0" x2="266.0" y2="1354.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="253.0" y1="1367.6" x2="260.0" y2="1367.6" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="240" y="1396.2">nur Icon</tspan><tspan x="240" y="1412.2">sekundär</tspan><tspan x="240" y="1428.2">· normal</tspan></text>
-<rect x="16" y="1456" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="31.0" y1="1481.0" x2="42.0" y2="1470.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="29.0" y1="1483.6" x2="36.0" y2="1483.6" stroke="#9333EA" stroke-width="2"/>
-<rect x="13.0" y="1453.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1512.2">nur Icon</tspan><tspan x="16" y="1528.2">sekundär</tspan><tspan x="16" y="1544.2">· Fokus</tspan></text>
-<rect x="72" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="87.0" y1="1481.0" x2="98.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="85.0" y1="1483.6" x2="92.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="72" y="1512.2">nur Icon</tspan><tspan x="72" y="1528.2">sekundär</tspan><tspan x="72" y="1544.2">·</tspan><tspan x="72" y="1560.2">deaktiviert</tspan></text>
+<rect x="128" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="142.0" y1="1360.0" x2="154.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="148.0" y1="1354.0" x2="148.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="125.0" y="1337.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1396.2">nur Icon</tspan><tspan x="128" y="1412.2">primär · Fokus</tspan></text>
+<rect x="16" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="30.0" y1="1476.0" x2="42.0" y2="1476.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="36.0" y1="1470.0" x2="36.0" y2="1482.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1512.2">nur Icon</tspan><tspan x="16" y="1528.2">primär ·</tspan><tspan x="16" y="1544.2">deaktiviert</tspan></text>
 <rect x="128" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="143.0" y1="1481.0" x2="154.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="141.0" y1="1483.6" x2="148.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="143.76" y="1481.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1512.2">nur Icon</tspan><tspan x="128" y="1528.2">sekundär</tspan><tspan x="128" y="1544.2">· laden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1512.2">nur Icon</tspan><tspan x="128" y="1528.2">primär · laden</tspan></text>
+<rect x="16" y="1572" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="31.0" y1="1597.0" x2="42.0" y2="1586.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="29.0" y1="1599.6" x2="36.0" y2="1599.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1628.2">nur Icon</tspan><tspan x="16" y="1644.2">sekundär ·</tspan><tspan x="16" y="1660.2">normal</tspan></text>
+<rect x="128" y="1572" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="143.0" y1="1597.0" x2="154.0" y2="1586.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="141.0" y1="1599.6" x2="148.0" y2="1599.6" stroke="#9333EA" stroke-width="2"/>
+<rect x="125.0" y="1569.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1628.2">nur Icon</tspan><tspan x="128" y="1644.2">sekundär ·</tspan><tspan x="128" y="1660.2">Fokus</tspan></text>
+<rect x="16" y="1688" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="31.0" y1="1713.0" x2="42.0" y2="1702.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="29.0" y1="1715.6" x2="36.0" y2="1715.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1744.2">nur Icon</tspan><tspan x="16" y="1760.2">sekundär ·</tspan><tspan x="16" y="1776.2">deaktiviert</tspan></text>
+<rect x="128" y="1688" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="143.76" y="1713.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1744.2">nur Icon</tspan><tspan x="128" y="1760.2">sekundär ·</tspan><tspan x="128" y="1776.2">laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1062.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="1082.9">· Button mit Icon: Symbol 20 px links vom Text, Abstand</tspan><tspan x="344" y="1102.9">{space.2}, sonst wie Button. Das Symbol steht nie allein</tspan><tspan x="344" y="1122.9">für eine Bedeutung, die der Text nicht trägt (K-012 Regel</tspan><tspan x="344" y="1142.9">2).</tspan><tspan x="344" y="1162.9">· Icon-Button: quadratisch 40 × 40 px, nur das Symbol,</tspan><tspan x="344" y="1182.9">Farben je Variante wie Button. Der Text steht als</tspan><tspan x="344" y="1202.9">Schlüssel button.add „Hinzufügen“ bzw. button.edit</tspan><tspan x="344" y="1222.9">„Bearbeiten“ im aria-label und als Tooltip.</tspan><tspan x="344" y="1242.9">· Nur verwenden, wenn das Symbol eindeutig ist (Plus für</tspan><tspan x="344" y="1262.9">Hinzufügen, Stift für Bearbeiten, Kreuz für Schließen).</tspan><tspan x="344" y="1282.9">Auf Mobil darf ein Button mit eindeutigem Symbol auf das</tspan><tspan x="344" y="1302.9">Symbol schrumpfen, statt in eine neue Zeile zu rutschen;</tspan><tspan x="344" y="1322.9">ab Tablet steht Icon + Text.</tspan><tspan x="344" y="1342.9">· Zustände wie Button: Fokus 2 px {focus.ring};</tspan><tspan x="344" y="1362.9">deaktiviert {bg.muted}, {text.muted}, {border.default};</tspan><tspan x="344" y="1382.9">laden: Icon + Text zeigt button.loading „Lädt …“</tspan><tspan x="344" y="1402.9">(aria-busy) ohne Symbol, ein reiner Icon-Button zeigt „…“</tspan><tspan x="344" y="1422.9">in den Farben von deaktiviert.</tspan><tspan x="344" y="1442.9">· Symbole sind Platzhalter aus Linien (plus, check,</tspan><tspan x="344" y="1462.9">close, pencil, refresh); es gibt keinen Symbolsatz (siehe</tspan><tspan x="344" y="1482.9">Anmerkungen oben).</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1641.6">Badge</tspan></text>
-<rect x="0" y="1652" width="320" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="16" y="1676" width="75.94" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="28" y="1694.9">Entwurf</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1720.2">neutral</tspan></text>
-<rect x="107.94" y="1676" width="46.260000000000005" height="28" rx="9999" fill="#FAF5FF" stroke="#FAF5FF"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#9333EA" font-weight="bold"><tspan x="119.94" y="1694.9">Neu</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="107.94" y="1720.2">Marke</tspan></text>
-<rect x="170.2" y="1676" width="83.36" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#15803D" font-weight="bold"><tspan x="182.2" y="1694.9">Zugesagt</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="170.2" y="1720.2">Erfolg</tspan></text>
-<rect x="16" y="1748" width="98.2" height="28" rx="9999" fill="#FEFCE8" stroke="#FEFCE8"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="28" y="1766.9">Ausstehend</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1792.2">Warnung</tspan></text>
-<rect x="130.2" y="1748" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="142.2" y="1766.9">Abgesagt</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="130.2" y="1792.2">Gefahr</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1666.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="1686.9">· Rundung {radius.full}, innen {space.1} oben und unten,</tspan><tspan x="344" y="1706.9">{space.3} seitlich, Schrift</tspan><tspan x="344" y="1726.9">{typography.style.body-s-semibold}. Nicht bedienbar.</tspan><tspan x="344" y="1746.9">· Immer mit Text; die Farbe trägt nie allein die</tspan><tspan x="344" y="1766.9">Bedeutung (K-012 Regel 2).</tspan><tspan x="344" y="1786.9">· neutral badge.neutral „Entwurf“: Fläche {bg.muted},</tspan><tspan x="344" y="1806.9">Text {text.secondary}.</tspan><tspan x="344" y="1826.9">· Marke badge.brand „Neu“: Fläche {bg.brand-subtle}, Text</tspan><tspan x="344" y="1846.9">{text.brand}.</tspan><tspan x="344" y="1866.9">· Erfolg badge.success „Zugesagt“: Fläche</tspan><tspan x="344" y="1886.9">{bg.success-subtle}, Text {text.success}.</tspan><tspan x="344" y="1906.9">· Warnung badge.warning „Ausstehend“: Fläche</tspan><tspan x="344" y="1926.9">{bg.warning-subtle}, Text {text.warning}.</tspan><tspan x="344" y="1946.9">· Gefahr badge.danger „Abgesagt“: Fläche</tspan><tspan x="344" y="1966.9">{bg.danger-subtle}, Text {text.danger}.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2021.6">Alert</tspan></text>
-<rect x="0" y="2032" width="320" height="1064" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="16" y="2056" width="288" height="80" rx="8" fill="#FAF5FF" stroke="#9333EA"/>
-<ellipse cx="44.0" cy="2084.0" rx="12.0" ry="12.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#1D4ED8" font-weight="bold"><tspan x="40.29" y="2088.9">i</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2089.6">Der Termin wurde</tspan><tspan x="68" y="2113.6">verschoben.</tspan></text>
-<rect x="256" y="2064" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="2079.0" x2="281.0" y2="2089.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="2089.0" x2="281.0" y2="2079.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2152.2">Info · mit Schließen</tspan></text>
-<rect x="16" y="2180" width="288" height="80" rx="8" fill="#FAF5FF" stroke="#9333EA"/>
-<ellipse cx="44.0" cy="2208.0" rx="12.0" ry="12.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#1D4ED8" font-weight="bold"><tspan x="40.29" y="2212.9">i</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2213.6">Der Termin wurde</tspan><tspan x="68" y="2237.6">verschoben.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2276.2">Info · ohne Schließen</tspan></text>
-<rect x="16" y="2304" width="288" height="80" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
-<ellipse cx="44.0" cy="2332.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
-<line x1="39.0" y1="2332.0" x2="42.333333333333336" y2="2335.3333333333335" stroke="#15803D" stroke-width="2"/>
-<line x1="42.333333333333336" y1="2335.3333333333335" x2="49.0" y2="2328.6666666666665" stroke="#15803D" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2337.6">Die Rückmeldung ist</tspan><tspan x="68" y="2361.6">gespeichert.</tspan></text>
-<rect x="256" y="2312" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="2327.0" x2="281.0" y2="2337.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="2337.0" x2="281.0" y2="2327.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2400.2">Erfolg · mit Schließen</tspan></text>
-<rect x="16" y="2428" width="288" height="80" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
-<ellipse cx="44.0" cy="2456.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
-<line x1="39.0" y1="2456.0" x2="42.333333333333336" y2="2459.3333333333335" stroke="#15803D" stroke-width="2"/>
-<line x1="42.333333333333336" y1="2459.3333333333335" x2="49.0" y2="2452.6666666666665" stroke="#15803D" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2461.6">Die Rückmeldung ist</tspan><tspan x="68" y="2485.6">gespeichert.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2524.2">Erfolg · ohne Schließen</tspan></text>
-<rect x="16" y="2552" width="288" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
-<ellipse cx="44.0" cy="2580.0" rx="12.0" ry="12.0" fill="none" stroke="#B45309" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="40.29" y="2584.9">!</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2585.6">Es fehlen noch</tspan><tspan x="68" y="2609.6">Rückmeldungen.</tspan></text>
-<rect x="256" y="2560" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="2575.0" x2="281.0" y2="2585.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="2585.0" x2="281.0" y2="2575.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2648.2">Warnung · mit Schließen</tspan></text>
-<rect x="16" y="2676" width="288" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
-<ellipse cx="44.0" cy="2704.0" rx="12.0" ry="12.0" fill="none" stroke="#B45309" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="40.29" y="2708.9">!</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2709.6">Es fehlen noch</tspan><tspan x="68" y="2733.6">Rückmeldungen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2772.2">Warnung · ohne Schließen</tspan></text>
-<rect x="16" y="2800" width="288" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
-<ellipse cx="44.0" cy="2828.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="40.0" y1="2824.0" x2="48.0" y2="2832.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="40.0" y1="2832.0" x2="48.0" y2="2824.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2833.6">Die Rückmeldung</tspan><tspan x="68" y="2857.6">konnte nicht</tspan><tspan x="68" y="2881.6">gespeichert werden.</tspan></text>
-<rect x="256" y="2808" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="2823.0" x2="281.0" y2="2833.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="2833.0" x2="281.0" y2="2823.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2920.2">Fehler · mit Schließen</tspan></text>
-<rect x="16" y="2948" width="288" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
-<ellipse cx="44.0" cy="2976.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="40.0" y1="2972.0" x2="48.0" y2="2980.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="40.0" y1="2980.0" x2="48.0" y2="2972.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2981.6">Die Rückmeldung konnte</tspan><tspan x="68" y="3005.6">nicht gespeichert</tspan><tspan x="68" y="3029.6">werden.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3068.2">Fehler · ohne Schließen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2046.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="2066.9">· Breite höchstens {size.text-max}; Innenabstand</tspan><tspan x="344" y="2086.9">{space.4}, Abstand Symbol–Text {space.3}, Ecken</tspan><tspan x="344" y="2106.9">{radius.md}, Rahmen 1 px, Text</tspan><tspan x="344" y="2126.9">{typography.style.body-m-regular} in {text.primary}.</tspan><tspan x="344" y="2146.9">· Symbol und Text tragen die Bedeutung, nie die Farbe</tspan><tspan x="344" y="2166.9">allein (K-012 Regel 2). Das Symbol ist ein Platzhalter</tspan><tspan x="344" y="2186.9">(24 px); ein Symbolsatz ist nicht festgelegt.</tspan><tspan x="344" y="2206.9">· Info alert.info: Fläche {bg.brand-subtle}, Rahmen</tspan><tspan x="344" y="2226.9">{border.brand}, Symbol {text.info}. Es gibt kein</tspan><tspan x="344" y="2246.9">bg.info-subtle und kein border.info; die Fläche ist ein</tspan><tspan x="344" y="2266.9">Ersatz (siehe Anmerkungen oben).</tspan><tspan x="344" y="2286.9">· Erfolg alert.success: Fläche {bg.success-subtle},</tspan><tspan x="344" y="2306.9">Rahmen {border.success}, Symbol {text.success}.</tspan><tspan x="344" y="2326.9">· Warnung alert.warning: Fläche {bg.warning-subtle},</tspan><tspan x="344" y="2346.9">Rahmen {border.default}, Symbol {text.warning}. Es gibt</tspan><tspan x="344" y="2366.9">kein border.warning.</tspan><tspan x="344" y="2386.9">· Fehler alert.error: Fläche {bg.danger-subtle}, Rahmen</tspan><tspan x="344" y="2406.9">{border.danger}, Symbol {text.danger}.</tspan><tspan x="344" y="2426.9">· Schließen-Button alert.close „Schließen“ (Beschriftung</tspan><tspan x="344" y="2446.9">für Screenreader): 40 × 40 px ({space.10}), Rahmen</tspan><tspan x="344" y="2466.9">{border.control}, Kreuz {text.secondary}. Fokus wie beim</tspan><tspan x="344" y="2486.9">Button.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3149.6">Karte</tspan></text>
-<rect x="0" y="3160" width="320" height="446" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="16" y="3184" width="288" height="139" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#111827" font-weight="bold"><tspan x="32" y="3219.8">Probe am Samstag</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="32" y="3252.6">Beginn um 10:00 Uhr im</tspan><tspan x="32" y="3276.6">Gemeindehaus. Bitte bis</tspan><tspan x="32" y="3300.6">Donnerstag zu- oder absagen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3339.2">ohne Aktion</tspan></text>
-<rect x="16" y="3367" width="288" height="195" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#111827" font-weight="bold"><tspan x="32" y="3402.8">Probe am Samstag</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="32" y="3435.6">Beginn um 10:00 Uhr im</tspan><tspan x="32" y="3459.6">Gemeindehaus. Bitte bis</tspan><tspan x="32" y="3483.6">Donnerstag zu- oder absagen.</tspan></text>
-<rect x="32" y="3506" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="53.724" y="3531.6">Abbrechen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3578.2">mit Aktion</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3174.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="3194.9">· Breite höchstens {size.text-max}; Fläche {bg.surface},</tspan><tspan x="344" y="3214.9">Rahmen {border.default}, Ecken {radius.lg}, Innenabstand</tspan><tspan x="344" y="3234.9">{space.4}, Schatten {shadow.sm} (im Wireframe nicht</tspan><tspan x="344" y="3254.9">gezeichnet).</tspan><tspan x="344" y="3274.9">· Titel card.title „Probe am Samstag“:</tspan><tspan x="344" y="3294.9">{typography.style.heading-h3}, {text.primary}.</tspan><tspan x="344" y="3314.9">· Inhalt card.text: {typography.style.body-m-regular},</tspan><tspan x="344" y="3334.9">{text.secondary}; Abstand zum Titel {space.2}.</tspan><tspan x="344" y="3354.9">· Aktion (optional): Button sekundär, Abstand zum Inhalt</tspan><tspan x="344" y="3374.9">{space.4}. Die Karte selbst ist nicht anklickbar.</tspan><tspan x="344" y="3394.9">· Leer, laden, Fehler: nicht zutreffend, die Karte zeigt</tspan><tspan x="344" y="3414.9">den Inhalt, den die Seite ihr gibt.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3659.6">Liste</tspan></text>
-<rect x="0" y="3670" width="320" height="496" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="16" y="3694" width="288" height="180" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="3719.6">Probe am Samstag</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="3740.9">Sa, 5. Dezember, 10:00</tspan></text>
-<line x1="16" y1="3754" x2="304" y2="3754" stroke="#E5E7EB" stroke-width="1"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="3779.6">Leitungsrunde</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="3800.9">Di, 8. Dezember, 19:30</tspan></text>
-<line x1="16" y1="3814" x2="304" y2="3814" stroke="#E5E7EB" stroke-width="1"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="3839.6">Aufbau Sommerfest</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="3860.9">Fr, 11. Dezember, 17:00</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3890.2">normal</tspan></text>
-<rect x="16" y="3918" width="288" height="56" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="32" y="3951.6">Keine Einträge.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3990.2">leer</tspan></text>
-<rect x="16" y="4018" width="288" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="32" y="4048.9">Lädt …</tspan></text>
-<rect x="32" y="4062" width="179.2" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
-<rect x="32" y="4090" width="128.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4138.2">laden</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3684.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="3704.9">· Breite höchstens {size.text-max}; Fläche {bg.surface},</tspan><tspan x="344" y="3724.9">Rahmen {border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="344" y="3744.9">{border.default}, Zeilenabstand oben und unten {space.2},</tspan><tspan x="344" y="3764.9">seitlich {space.4}.</tspan><tspan x="344" y="3784.9">· normal: Zeile mit Titel</tspan><tspan x="344" y="3804.9">({typography.style.body-m-regular}, {text.primary}) und</tspan><tspan x="344" y="3824.9">Angabe ({typography.style.body-s-regular},</tspan><tspan x="344" y="3844.9">{text.secondary}).</tspan><tspan x="344" y="3864.9">· leer list.empty „Keine Einträge.“:</tspan><tspan x="344" y="3884.9">{typography.style.body-m-regular}, {text.muted}.</tspan><tspan x="344" y="3904.9">· laden list.loading „Lädt …“ (role=status):</tspan><tspan x="344" y="3924.9">{typography.style.body-s-regular}, {text.muted}; darunter</tspan><tspan x="344" y="3944.9">Platzhalterbalken in {bg.muted}. Kein Spinner.</tspan><tspan x="344" y="3964.9">· Fehler, ohne Berechtigung: nicht zutreffend; die Seite</tspan><tspan x="344" y="3984.9">zeigt dafür einen Alert statt der Liste.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4219.6">Eingabefelder</tspan></text>
-<rect x="0" y="4230" width="320" height="3124" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4268.9">Name</tspan></text>
-<rect x="16" y="4278" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4303.6">Vor- und Nachname</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4334.2">Textfeld · normal</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4376.9">Name</tspan></text>
-<rect x="16" y="4386" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4411.6">Vor- und Nachname</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="4444.9">Wird in der Teamliste angezeigt.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4466.2">Textfeld · mit Hinweistext</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4508.9">Name</tspan></text>
-<rect x="16" y="4518" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<rect x="13.0" y="4515.0" width="294.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4543.6">Vor- und Nachname</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4574.2">Textfeld · Fokus</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="4616.9">Name</tspan></text>
-<rect x="16" y="4626" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4651.6">Vor- und Nachname</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4682.2">Textfeld · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1857.6">Badge</tspan></text>
+<rect x="0" y="1868" width="320" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="16" y="1892" width="75.94" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="28" y="1910.9">Entwurf</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1936.2">neutral</tspan></text>
+<rect x="107.94" y="1892" width="46.260000000000005" height="28" rx="9999" fill="#FAF5FF" stroke="#FAF5FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#9333EA" font-weight="bold"><tspan x="119.94" y="1910.9">Neu</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="107.94" y="1936.2">Marke</tspan></text>
+<rect x="170.2" y="1892" width="83.36" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#15803D" font-weight="bold"><tspan x="182.2" y="1910.9">Zugesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="170.2" y="1936.2">Erfolg</tspan></text>
+<rect x="16" y="1964" width="98.2" height="28" rx="9999" fill="#FEFCE8" stroke="#FEFCE8"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="28" y="1982.9">Ausstehend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2008.2">Warnung</tspan></text>
+<rect x="130.2" y="1964" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="142.2" y="1982.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="130.2" y="2008.2">Gefahr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1882.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="1902.9">· Rundung {radius.full}, innen {space.1} oben und unten,</tspan><tspan x="344" y="1922.9">{space.3} seitlich, Schrift</tspan><tspan x="344" y="1942.9">{typography.style.body-s-semibold}. Nicht bedienbar.</tspan><tspan x="344" y="1962.9">· Immer mit Text; die Farbe trägt nie allein die</tspan><tspan x="344" y="1982.9">Bedeutung (K-012 Regel 2).</tspan><tspan x="344" y="2002.9">· neutral badge.neutral „Entwurf“: Fläche {bg.muted},</tspan><tspan x="344" y="2022.9">Text {text.secondary}.</tspan><tspan x="344" y="2042.9">· Marke badge.brand „Neu“: Fläche {bg.brand-subtle}, Text</tspan><tspan x="344" y="2062.9">{text.brand}.</tspan><tspan x="344" y="2082.9">· Erfolg badge.success „Zugesagt“: Fläche</tspan><tspan x="344" y="2102.9">{bg.success-subtle}, Text {text.success}.</tspan><tspan x="344" y="2122.9">· Warnung badge.warning „Ausstehend“: Fläche</tspan><tspan x="344" y="2142.9">{bg.warning-subtle}, Text {text.warning}.</tspan><tspan x="344" y="2162.9">· Gefahr badge.danger „Abgesagt“: Fläche</tspan><tspan x="344" y="2182.9">{bg.danger-subtle}, Text {text.danger}.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2237.6">Alert</tspan></text>
+<rect x="0" y="2248" width="320" height="1064" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="16" y="2272" width="288" height="80" rx="8" fill="#FAF5FF" stroke="#9333EA"/>
+<ellipse cx="44.0" cy="2300.0" rx="12.0" ry="12.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#1D4ED8" font-weight="bold"><tspan x="40.29" y="2304.9">i</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2305.6">Der Termin wurde</tspan><tspan x="68" y="2329.6">verschoben.</tspan></text>
+<rect x="256" y="2280" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="2295.0" x2="281.0" y2="2305.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="2305.0" x2="281.0" y2="2295.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2368.2">Info · mit Schließen</tspan></text>
+<rect x="16" y="2396" width="288" height="80" rx="8" fill="#FAF5FF" stroke="#9333EA"/>
+<ellipse cx="44.0" cy="2424.0" rx="12.0" ry="12.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#1D4ED8" font-weight="bold"><tspan x="40.29" y="2428.9">i</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2429.6">Der Termin wurde</tspan><tspan x="68" y="2453.6">verschoben.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2492.2">Info · ohne Schließen</tspan></text>
+<rect x="16" y="2520" width="288" height="80" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="44.0" cy="2548.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<line x1="39.0" y1="2548.0" x2="42.333333333333336" y2="2551.3333333333335" stroke="#15803D" stroke-width="2"/>
+<line x1="42.333333333333336" y1="2551.3333333333335" x2="49.0" y2="2544.6666666666665" stroke="#15803D" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2553.6">Die Rückmeldung ist</tspan><tspan x="68" y="2577.6">gespeichert.</tspan></text>
+<rect x="256" y="2528" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="2543.0" x2="281.0" y2="2553.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="2553.0" x2="281.0" y2="2543.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2616.2">Erfolg · mit Schließen</tspan></text>
+<rect x="16" y="2644" width="288" height="80" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="44.0" cy="2672.0" rx="12.0" ry="12.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<line x1="39.0" y1="2672.0" x2="42.333333333333336" y2="2675.3333333333335" stroke="#15803D" stroke-width="2"/>
+<line x1="42.333333333333336" y1="2675.3333333333335" x2="49.0" y2="2668.6666666666665" stroke="#15803D" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2677.6">Die Rückmeldung ist</tspan><tspan x="68" y="2701.6">gespeichert.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2740.2">Erfolg · ohne Schließen</tspan></text>
+<rect x="16" y="2768" width="288" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
+<ellipse cx="44.0" cy="2796.0" rx="12.0" ry="12.0" fill="none" stroke="#B45309" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="40.29" y="2800.9">!</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2801.6">Es fehlen noch</tspan><tspan x="68" y="2825.6">Rückmeldungen.</tspan></text>
+<rect x="256" y="2776" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="2791.0" x2="281.0" y2="2801.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="2801.0" x2="281.0" y2="2791.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2864.2">Warnung · mit Schließen</tspan></text>
+<rect x="16" y="2892" width="288" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
+<ellipse cx="44.0" cy="2920.0" rx="12.0" ry="12.0" fill="none" stroke="#B45309" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B45309" font-weight="bold"><tspan x="40.29" y="2924.9">!</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="2925.6">Es fehlen noch</tspan><tspan x="68" y="2949.6">Rückmeldungen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="2988.2">Warnung · ohne Schließen</tspan></text>
+<rect x="16" y="3016" width="288" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="3044.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="3040.0" x2="48.0" y2="3048.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="3048.0" x2="48.0" y2="3040.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="3049.6">Die Rückmeldung</tspan><tspan x="68" y="3073.6">konnte nicht</tspan><tspan x="68" y="3097.6">gespeichert werden.</tspan></text>
+<rect x="256" y="3024" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="3039.0" x2="281.0" y2="3049.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="3049.0" x2="281.0" y2="3039.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3136.2">Fehler · mit Schließen</tspan></text>
+<rect x="16" y="3164" width="288" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="3192.0" rx="12.0" ry="12.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="3188.0" x2="48.0" y2="3196.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="40.0" y1="3196.0" x2="48.0" y2="3188.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="3197.6">Die Rückmeldung konnte</tspan><tspan x="68" y="3221.6">nicht gespeichert</tspan><tspan x="68" y="3245.6">werden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3284.2">Fehler · ohne Schließen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2262.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="2282.9">· Breite höchstens {size.text-max}; Innenabstand</tspan><tspan x="344" y="2302.9">{space.4}, Abstand Symbol–Text {space.3}, Ecken</tspan><tspan x="344" y="2322.9">{radius.md}, Rahmen 1 px, Text</tspan><tspan x="344" y="2342.9">{typography.style.body-m-regular} in {text.primary}.</tspan><tspan x="344" y="2362.9">· Symbol und Text tragen die Bedeutung, nie die Farbe</tspan><tspan x="344" y="2382.9">allein (K-012 Regel 2). Das Symbol ist ein Platzhalter</tspan><tspan x="344" y="2402.9">(24 px); ein Symbolsatz ist nicht festgelegt.</tspan><tspan x="344" y="2422.9">· Info alert.info: Fläche {bg.brand-subtle}, Rahmen</tspan><tspan x="344" y="2442.9">{border.brand}, Symbol {text.info}. Es gibt kein</tspan><tspan x="344" y="2462.9">bg.info-subtle und kein border.info; die Fläche ist ein</tspan><tspan x="344" y="2482.9">Ersatz (siehe Anmerkungen oben).</tspan><tspan x="344" y="2502.9">· Erfolg alert.success: Fläche {bg.success-subtle},</tspan><tspan x="344" y="2522.9">Rahmen {border.success}, Symbol {text.success}.</tspan><tspan x="344" y="2542.9">· Warnung alert.warning: Fläche {bg.warning-subtle},</tspan><tspan x="344" y="2562.9">Rahmen {border.default}, Symbol {text.warning}. Es gibt</tspan><tspan x="344" y="2582.9">kein border.warning.</tspan><tspan x="344" y="2602.9">· Fehler alert.error: Fläche {bg.danger-subtle}, Rahmen</tspan><tspan x="344" y="2622.9">{border.danger}, Symbol {text.danger}.</tspan><tspan x="344" y="2642.9">· Schließen-Button alert.close „Schließen“ (Beschriftung</tspan><tspan x="344" y="2662.9">für Screenreader): 40 × 40 px ({space.10}), Rahmen</tspan><tspan x="344" y="2682.9">{border.control}, Kreuz {text.secondary}. Fokus wie beim</tspan><tspan x="344" y="2702.9">Button.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3365.6">Karte</tspan></text>
+<rect x="0" y="3376" width="320" height="446" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="16" y="3400" width="288" height="139" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#111827" font-weight="bold"><tspan x="32" y="3435.8">Probe am Samstag</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="32" y="3468.6">Beginn um 10:00 Uhr im</tspan><tspan x="32" y="3492.6">Gemeindehaus. Bitte bis</tspan><tspan x="32" y="3516.6">Donnerstag zu- oder absagen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3555.2">ohne Aktion</tspan></text>
+<rect x="16" y="3583" width="288" height="195" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#111827" font-weight="bold"><tspan x="32" y="3618.8">Probe am Samstag</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="32" y="3651.6">Beginn um 10:00 Uhr im</tspan><tspan x="32" y="3675.6">Gemeindehaus. Bitte bis</tspan><tspan x="32" y="3699.6">Donnerstag zu- oder absagen.</tspan></text>
+<rect x="32" y="3722" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="53.724" y="3747.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="3794.2">mit Aktion</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3390.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="3410.9">· Breite höchstens {size.text-max}; Fläche {bg.surface},</tspan><tspan x="344" y="3430.9">Rahmen {border.default}, Ecken {radius.lg}, Innenabstand</tspan><tspan x="344" y="3450.9">{space.4}, Schatten {shadow.sm} (im Wireframe nicht</tspan><tspan x="344" y="3470.9">gezeichnet).</tspan><tspan x="344" y="3490.9">· Titel card.title „Probe am Samstag“:</tspan><tspan x="344" y="3510.9">{typography.style.heading-h3}, {text.primary}.</tspan><tspan x="344" y="3530.9">· Inhalt card.text: {typography.style.body-m-regular},</tspan><tspan x="344" y="3550.9">{text.secondary}; Abstand zum Titel {space.2}.</tspan><tspan x="344" y="3570.9">· Aktion (optional): Button sekundär, Abstand zum Inhalt</tspan><tspan x="344" y="3590.9">{space.4}. Die Karte selbst ist nicht anklickbar.</tspan><tspan x="344" y="3610.9">· Leer, laden, Fehler: nicht zutreffend, die Karte zeigt</tspan><tspan x="344" y="3630.9">den Inhalt, den die Seite ihr gibt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3875.6">Liste</tspan></text>
+<rect x="0" y="3886" width="320" height="496" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="16" y="3910" width="288" height="180" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="3935.6">Probe am Samstag</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="3956.9">Sa, 5. Dezember, 10:00</tspan></text>
+<line x1="16" y1="3970" x2="304" y2="3970" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="3995.6">Leitungsrunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="4016.9">Di, 8. Dezember, 19:30</tspan></text>
+<line x1="16" y1="4030" x2="304" y2="4030" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="4055.6">Aufbau Sommerfest</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="32" y="4076.9">Fr, 11. Dezember, 17:00</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4106.2">normal</tspan></text>
+<rect x="16" y="4134" width="288" height="56" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="32" y="4167.6">Keine Einträge.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4206.2">leer</tspan></text>
+<rect x="16" y="4234" width="288" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="32" y="4264.9">Lädt …</tspan></text>
+<rect x="32" y="4278" width="179.2" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="32" y="4306" width="128.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4354.2">laden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3900.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="3920.9">· Breite höchstens {size.text-max}; Fläche {bg.surface},</tspan><tspan x="344" y="3940.9">Rahmen {border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="344" y="3960.9">{border.default}, Zeilenabstand oben und unten {space.2},</tspan><tspan x="344" y="3980.9">seitlich {space.4}.</tspan><tspan x="344" y="4000.9">· normal: Zeile mit Titel</tspan><tspan x="344" y="4020.9">({typography.style.body-m-regular}, {text.primary}) und</tspan><tspan x="344" y="4040.9">Angabe ({typography.style.body-s-regular},</tspan><tspan x="344" y="4060.9">{text.secondary}).</tspan><tspan x="344" y="4080.9">· leer list.empty „Keine Einträge.“:</tspan><tspan x="344" y="4100.9">{typography.style.body-m-regular}, {text.muted}.</tspan><tspan x="344" y="4120.9">· laden list.loading „Lädt …“ (role=status):</tspan><tspan x="344" y="4140.9">{typography.style.body-s-regular}, {text.muted}; darunter</tspan><tspan x="344" y="4160.9">Platzhalterbalken in {bg.muted}. Kein Spinner.</tspan><tspan x="344" y="4180.9">· Fehler, ohne Berechtigung: nicht zutreffend; die Seite</tspan><tspan x="344" y="4200.9">zeigt dafür einen Alert statt der Liste.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4435.6">Eingabefelder</tspan></text>
+<rect x="0" y="4446" width="320" height="3124" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4484.9">Name</tspan></text>
+<rect x="16" y="4494" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4519.6">Vor- und Nachname</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4550.2">Textfeld · normal</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4592.9">Name</tspan></text>
+<rect x="16" y="4602" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4627.6">Vor- und Nachname</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="4660.9">Wird in der Teamliste angezeigt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4682.2">Textfeld · mit Hinweistext</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4724.9">Name</tspan></text>
-<rect x="16" y="4734" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<rect x="16" y="4734" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="13.0" y="4731.0" width="294.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4759.6">Vor- und Nachname</tspan></text>
-<ellipse cx="24.0" cy="4788.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="4785.0" x2="27.0" y2="4791.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="4791.0" x2="27.0" y2="4785.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="4792.9">Bitte einen Namen eingeben.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4814.2">Textfeld · Fehler</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4856.9">Notiz</tspan></text>
-<rect x="16" y="4866" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4891.6">Notiz hinzufügen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4978.2">Textbereich · normal</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5020.9">Notiz</tspan></text>
-<rect x="16" y="5030" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5055.6">Notiz hinzufügen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="5144.9">Höchstens 500 Zeichen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5166.2">Textbereich · mit Hinweistext</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5208.9">Notiz</tspan></text>
-<rect x="16" y="5218" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<rect x="13.0" y="5215.0" width="294.0" height="102.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5243.6">Notiz hinzufügen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5330.2">Textbereich · Fokus</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="5372.9">Notiz</tspan></text>
-<rect x="16" y="5382" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5407.6">Notiz hinzufügen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5494.2">Textbereich · deaktiviert</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5536.9">Notiz</tspan></text>
-<rect x="16" y="5546" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5571.6">Notiz hinzufügen</tspan></text>
-<ellipse cx="24.0" cy="5656.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="5653.0" x2="27.0" y2="5659.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="5659.0" x2="27.0" y2="5653.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="5660.9">Die Notiz ist zu lang.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5682.2">Textbereich · Fehler</tspan></text>
-<rect x="16" y="5710" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="5727.6">Erinnerung per E-Mail</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5750.2">Checkbox · normal</tspan></text>
-<rect x="16" y="5778" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="5795.6">Erinnerung per E-Mail</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="5820.9">Einen Tag vor dem Termin.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5842.2">Checkbox · mit Hinweistext</tspan></text>
-<rect x="16" y="5870" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
-<rect x="13.0" y="5867.0" width="30.0" height="30.0" rx="7.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="5887.6">Erinnerung per E-Mail</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5910.2">Checkbox · Fokus</tspan></text>
-<rect x="16" y="5938" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="5955.6">Erinnerung per E-Mail</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5978.2">Checkbox · deaktiviert</tspan></text>
-<rect x="16" y="6006" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6023.6">Erinnerung per E-Mail</tspan></text>
-<ellipse cx="24.0" cy="6044.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="6041.0" x2="27.0" y2="6047.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="6047.0" x2="27.0" y2="6041.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="6048.9">Bitte bestätigen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6070.2">Checkbox · Fehler</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6112.9">Rückmeldung</tspan></text>
-<ellipse cx="28.0" cy="6134.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<ellipse cx="28.0" cy="6134.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6139.6">Zusagen</tspan></text>
-<ellipse cx="28.0" cy="6166.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6171.6">Absagen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6194.2">Radiogruppe · normal</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6236.9">Rückmeldung</tspan></text>
-<ellipse cx="28.0" cy="6258.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<ellipse cx="28.0" cy="6258.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6263.6">Zusagen</tspan></text>
-<ellipse cx="28.0" cy="6290.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6295.6">Absagen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="6320.9">Gilt für diesen Termin.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6342.2">Radiogruppe · mit Hinweistext</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6384.9">Rückmeldung</tspan></text>
-<ellipse cx="28.0" cy="6406.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<ellipse cx="28.0" cy="6406.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
-<ellipse cx="28.0" cy="6406.0" rx="15.0" ry="15.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6411.6">Zusagen</tspan></text>
-<ellipse cx="28.0" cy="6438.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
-<ellipse cx="28.0" cy="6438.0" rx="15.0" ry="15.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6443.6">Absagen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6466.2">Radiogruppe · Fokus</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="6508.9">Rückmeldung</tspan></text>
-<ellipse cx="28.0" cy="6530.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#E5E7EB"/>
-<ellipse cx="28.0" cy="6530.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="6535.6">Zusagen</tspan></text>
-<ellipse cx="28.0" cy="6562.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="6567.6">Absagen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6590.2">Radiogruppe · deaktiviert</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6632.9">Rückmeldung</tspan></text>
-<ellipse cx="28.0" cy="6654.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<ellipse cx="28.0" cy="6654.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6659.6">Zusagen</tspan></text>
-<ellipse cx="28.0" cy="6686.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6691.6">Absagen</tspan></text>
-<ellipse cx="24.0" cy="6712.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="6709.0" x2="27.0" y2="6715.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="6715.0" x2="27.0" y2="6709.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="6716.9">Bitte eine Antwort wählen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6738.2">Radiogruppe · Fehler</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6780.9">Gruppe</tspan></text>
-<rect x="16" y="6790" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="6815.6">Bitte wählen</tspan></text>
-<line x1="279" y1="6807.5" x2="284" y2="6812.5" stroke="#374151" stroke-width="2"/>
-<line x1="284" y1="6812.5" x2="289" y2="6807.5" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6846.2">Auswahl · normal</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6888.9">Gruppe</tspan></text>
-<rect x="16" y="6898" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="6923.6">Bitte wählen</tspan></text>
-<line x1="279" y1="6915.5" x2="284" y2="6920.5" stroke="#374151" stroke-width="2"/>
-<line x1="284" y1="6920.5" x2="289" y2="6915.5" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="6956.9">Bestimmt, wer den Termin sieht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6978.2">Auswahl · mit Hinweistext</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="7020.9">Gruppe</tspan></text>
-<rect x="16" y="7030" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
-<rect x="13.0" y="7027.0" width="294.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7055.6">Bitte wählen</tspan></text>
-<line x1="279" y1="7047.5" x2="284" y2="7052.5" stroke="#374151" stroke-width="2"/>
-<line x1="284" y1="7052.5" x2="289" y2="7047.5" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7086.2">Auswahl · Fokus</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="7128.9">Gruppe</tspan></text>
-<rect x="16" y="7138" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7163.6">Bitte wählen</tspan></text>
-<line x1="279" y1="7155.5" x2="284" y2="7160.5" stroke="#4B5563" stroke-width="2"/>
-<line x1="284" y1="7160.5" x2="289" y2="7155.5" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7194.2">Auswahl · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4790.2">Textfeld · Fokus</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="4832.9">Name</tspan></text>
+<rect x="16" y="4842" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4867.6">Vor- und Nachname</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="4898.2">Textfeld · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="4940.9">Name</tspan></text>
+<rect x="16" y="4950" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="4975.6">Vor- und Nachname</tspan></text>
+<ellipse cx="24.0" cy="5004.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="5001.0" x2="27.0" y2="5007.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="5007.0" x2="27.0" y2="5001.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="5008.9">Bitte einen Namen eingeben.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5030.2">Textfeld · Fehler</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5072.9">Notiz</tspan></text>
+<rect x="16" y="5082" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5107.6">Notiz hinzufügen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5194.2">Textbereich · normal</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5236.9">Notiz</tspan></text>
+<rect x="16" y="5246" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5271.6">Notiz hinzufügen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="5360.9">Höchstens 500 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5382.2">Textbereich · mit Hinweistext</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5424.9">Notiz</tspan></text>
+<rect x="16" y="5434" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="13.0" y="5431.0" width="294.0" height="102.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5459.6">Notiz hinzufügen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5546.2">Textbereich · Fokus</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="5588.9">Notiz</tspan></text>
+<rect x="16" y="5598" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5623.6">Notiz hinzufügen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5710.2">Textbereich · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="5752.9">Notiz</tspan></text>
+<rect x="16" y="5762" width="288" height="96" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="5787.6">Notiz hinzufügen</tspan></text>
+<ellipse cx="24.0" cy="5872.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="5869.0" x2="27.0" y2="5875.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="5875.0" x2="27.0" y2="5869.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="5876.9">Die Notiz ist zu lang.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5898.2">Textbereich · Fehler</tspan></text>
+<rect x="16" y="5926" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="5943.6">Erinnerung per E-Mail</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="5966.2">Checkbox · normal</tspan></text>
+<rect x="16" y="5994" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6011.6">Erinnerung per E-Mail</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="6036.9">Einen Tag vor dem Termin.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6058.2">Checkbox · mit Hinweistext</tspan></text>
+<rect x="16" y="6086" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#6B7280"/>
+<rect x="13.0" y="6083.0" width="30.0" height="30.0" rx="7.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6103.6">Erinnerung per E-Mail</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6126.2">Checkbox · Fokus</tspan></text>
+<rect x="16" y="6154" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="6171.6">Erinnerung per E-Mail</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6194.2">Checkbox · deaktiviert</tspan></text>
+<rect x="16" y="6222" width="24" height="24" rx="4.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6239.6">Erinnerung per E-Mail</tspan></text>
+<ellipse cx="24.0" cy="6260.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="6257.0" x2="27.0" y2="6263.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="6263.0" x2="27.0" y2="6257.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="6264.9">Bitte bestätigen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6286.2">Checkbox · Fehler</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6328.9">Rückmeldung</tspan></text>
+<ellipse cx="28.0" cy="6350.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<ellipse cx="28.0" cy="6350.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6355.6">Zusagen</tspan></text>
+<ellipse cx="28.0" cy="6382.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6387.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6410.2">Radiogruppe · normal</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6452.9">Rückmeldung</tspan></text>
+<ellipse cx="28.0" cy="6474.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<ellipse cx="28.0" cy="6474.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6479.6">Zusagen</tspan></text>
+<ellipse cx="28.0" cy="6506.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6511.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="6536.9">Gilt für diesen Termin.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6558.2">Radiogruppe · mit Hinweistext</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6600.9">Rückmeldung</tspan></text>
+<ellipse cx="28.0" cy="6622.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<ellipse cx="28.0" cy="6622.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
+<ellipse cx="28.0" cy="6622.0" rx="15.0" ry="15.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6627.6">Zusagen</tspan></text>
+<ellipse cx="28.0" cy="6654.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#6B7280"/>
+<ellipse cx="28.0" cy="6654.0" rx="15.0" ry="15.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6659.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6682.2">Radiogruppe · Fokus</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="6724.9">Rückmeldung</tspan></text>
+<ellipse cx="28.0" cy="6746.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#E5E7EB"/>
+<ellipse cx="28.0" cy="6746.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="6751.6">Zusagen</tspan></text>
+<ellipse cx="28.0" cy="6778.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="48" y="6783.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6806.2">Radiogruppe · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6848.9">Rückmeldung</tspan></text>
+<ellipse cx="28.0" cy="6870.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+<ellipse cx="28.0" cy="6870.0" rx="6.0" ry="6.0" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6875.6">Zusagen</tspan></text>
+<ellipse cx="28.0" cy="6902.0" rx="12.0" ry="12.0" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="6907.6">Absagen</tspan></text>
+<ellipse cx="24.0" cy="6928.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="6925.0" x2="27.0" y2="6931.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="6931.0" x2="27.0" y2="6925.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="6932.9">Bitte eine Antwort wählen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="6954.2">Radiogruppe · Fehler</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="6996.9">Gruppe</tspan></text>
+<rect x="16" y="7006" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7031.6">Bitte wählen</tspan></text>
+<line x1="279" y1="7023.5" x2="284" y2="7028.5" stroke="#374151" stroke-width="2"/>
+<line x1="284" y1="7028.5" x2="289" y2="7023.5" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7062.2">Auswahl · normal</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="7104.9">Gruppe</tspan></text>
+<rect x="16" y="7114" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7139.6">Bitte wählen</tspan></text>
+<line x1="279" y1="7131.5" x2="284" y2="7136.5" stroke="#374151" stroke-width="2"/>
+<line x1="284" y1="7136.5" x2="289" y2="7131.5" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="16" y="7172.9">Bestimmt, wer den Termin sieht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7194.2">Auswahl · mit Hinweistext</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="7236.9">Gruppe</tspan></text>
-<rect x="16" y="7246" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<rect x="16" y="7246" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="13.0" y="7243.0" width="294.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7271.6">Bitte wählen</tspan></text>
 <line x1="279" y1="7263.5" x2="284" y2="7268.5" stroke="#374151" stroke-width="2"/>
 <line x1="284" y1="7268.5" x2="289" y2="7263.5" stroke="#374151" stroke-width="2"/>
-<ellipse cx="24.0" cy="7300.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="7297.0" x2="27.0" y2="7303.0" stroke="#B91C1C" stroke-width="2"/>
-<line x1="21.0" y1="7303.0" x2="27.0" y2="7297.0" stroke="#B91C1C" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="7304.9">Bitte eine Gruppe wählen.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7326.2">Auswahl · Fehler</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4244.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="4264.9">· Feldbreite die Hälfte von {size.text-max} (288 px), auf</tspan><tspan x="344" y="4284.9">Mobil die volle Spaltenbreite. Kein Breitentoken</tspan><tspan x="344" y="4304.9">vorhanden.</tspan><tspan x="344" y="4324.9">· Feld: Fläche {bg.muted}, Rahmen {border.control}, Ecken</tspan><tspan x="344" y="4344.9">{radius.md}, Höhe 40 px ({space.10}). Beschriftung oben</tspan><tspan x="344" y="4364.9">({typography.style.body-s-semibold}, {text.primary}),</tspan><tspan x="344" y="4384.9">Abstand {space.1}; Platzhalter</tspan><tspan x="344" y="4404.9">{typography.style.body-m-regular} in {text.muted}.</tspan><tspan x="344" y="4424.9">· Textfeld field.text.label „Name“, Textbereich</tspan><tspan x="344" y="4444.9">field.textarea.label „Notiz“ (Höhe 96 px), Auswahl</tspan><tspan x="344" y="4464.9">field.select.label „Gruppe“ mit Pfeil {text.secondary}.</tspan><tspan x="344" y="4484.9">· Checkbox und Radio: 24 × 24 px, Fläche {bg.surface},</tspan><tspan x="344" y="4504.9">Rahmen {border.control}; gewählt: Punkt {brand.primary}.</tspan><tspan x="344" y="4524.9">Die Zeile ist inklusive Beschriftung klickbar.</tspan><tspan x="344" y="4544.9">· Hinweistext field.*.hint:</tspan><tspan x="344" y="4564.9">{typography.style.body-s-regular}, {text.secondary},</tspan><tspan x="344" y="4584.9">Abstand {space.1}.</tspan><tspan x="344" y="4604.9">· Fokus: 2 px Rahmen {focus.ring} im Abstand 2 px (K-012</tspan><tspan x="344" y="4624.9">Regel 4), Rahmen {border.control} bleibt.</tspan><tspan x="344" y="4644.9">· deaktiviert: Rahmen {border.default}, Beschriftung</tspan><tspan x="344" y="4664.9">{text.muted}; nicht fokussierbar.</tspan><tspan x="344" y="4684.9">· Fehler: Rahmen {border.danger} 2 px, darunter Symbol</tspan><tspan x="344" y="4704.9">und Fehlermeldung field.*.error in {text.danger}; Farbe</tspan><tspan x="344" y="4724.9">nie allein (K-012 Regel 2).</tspan><tspan x="344" y="4744.9">· Hinweistext und Fehlermeldung hängen per</tspan><tspan x="344" y="4764.9">aria-describedby am Feld. Schalter und Auswahlkacheln</tspan><tspan x="344" y="4784.9">sind nicht Teil dieses Wireframes.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="7407.6">Dialog</tspan></text>
-<rect x="0" y="7418" width="320" height="436" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="0" y="7434" width="320" height="236" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="7482.4">Termin absagen?</tspan></text>
-<rect x="256" y="7458" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="7473.0" x2="281.0" y2="7483.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="7483.0" x2="281.0" y2="7473.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="24" y="7527.6">Alle Eingeladenen erhalten</tspan><tspan x="24" y="7551.6">eine Nachricht. Das lässt sich</tspan><tspan x="24" y="7575.6">nicht rückgängig machen.</tspan></text>
-<rect x="195.736" y="7606" width="100.264" height="40" rx="8" fill="#DC2626" stroke="#DC2626"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="216.188" y="7631.6">Absagen</tspan></text>
-<rect x="67.96799999999999" y="7606" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="89.69199999999998" y="7631.6">Abbrechen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="0" y="7686.2">offen · volle Breite</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="7432.9">· Mobil: Seite {bg.page}</tspan><tspan x="344" y="7452.9">· Mobil: volle Breite des Rahmens, ohne seitlichen Rand.</tspan><tspan x="344" y="7472.9">· Fläche {bg.surface}, Rahmen {border.default}, Ecken</tspan><tspan x="344" y="7492.9">{radius.lg}, Innenabstand {space.6}, Schatten {shadow.lg}</tspan><tspan x="344" y="7512.9">(im Wireframe nicht gezeichnet).</tspan><tspan x="344" y="7532.9">· Titel dialog.title „Termin absagen?“:</tspan><tspan x="344" y="7552.9">{typography.style.heading-h2}, {text.primary}; Inhalt</tspan><tspan x="344" y="7572.9">dialog.text: {typography.style.body-m-regular},</tspan><tspan x="344" y="7592.9">{text.secondary}, Abstand {space.3}.</tspan><tspan x="344" y="7612.9">· Schließen-Button dialog.close „Schließen“: 40 × 40 px</tspan><tspan x="344" y="7632.9">({space.10}), Rahmen {border.control}, Kreuz</tspan><tspan x="344" y="7652.9">{text.secondary}; Escape schließt ebenfalls.</tspan><tspan x="344" y="7672.9">· Aktionen rechtsbündig, Abstand {space.2}: Button</tspan><tspan x="344" y="7692.9">sekundär dialog.cancel „Abbrechen“ und Button Gefahr</tspan><tspan x="344" y="7712.9">dialog.confirm „Absagen“.</tspan><tspan x="344" y="7732.9">· Fokus beim Öffnen auf das erste Bedienelement,</tspan><tspan x="344" y="7752.9">innerhalb des Dialogs gefangen, danach zurück zum</tspan><tspan x="344" y="7772.9">Auslöser; Fokusrahmen {focus.ring}. Die Seite dahinter</tspan><tspan x="344" y="7792.9">ist inaktiv (inert).</tspan><tspan x="344" y="7812.9">· Es gibt kein Token für die Abdunklung der Seite hinter</tspan><tspan x="344" y="7832.9">dem Dialog; sie ist nicht gezeichnet (siehe Anmerkungen</tspan><tspan x="344" y="7852.9">oben).</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="7907.6">Bottom Sheet</tspan></text>
-<rect x="0" y="7918" width="320" height="436" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
-<rect x="0" y="7934" width="320" height="236" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
-<rect x="140.0" y="7942" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="7982.4">Titel des Sheets</tspan></text>
-<rect x="256" y="7958" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
-<line x1="271.0" y1="7973.0" x2="281.0" y2="7983.0" stroke="#374151" stroke-width="2"/>
-<line x1="271.0" y1="7983.0" x2="281.0" y2="7973.0" stroke="#374151" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="24" y="8027.6">Das Sheet fasst eine kurze</tspan><tspan x="24" y="8051.6">Aufgabe zusammen, etwa ein</tspan><tspan x="24" y="8075.6">Formular.</tspan></text>
-<rect x="148.232" y="8106" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="168.232" y1="8126.0" x2="172.232" y2="8130.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="172.232" y1="8130.0" x2="180.232" y2="8122.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="192.232" y="8131.6">Speichern</tspan></text>
-<rect x="20.464" y="8106" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="42.187999999999995" y="8131.6">Abbrechen</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="0" y="8186.2">Bottom Sheet · Mobil, volle Breite</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="7932.9">· Mobil: Seite {bg.page}</tspan><tspan x="344" y="7952.9">· Nur auf Mobil. Ab Tablet ({breakpoint.tablet}) steht</tspan><tspan x="344" y="7972.9">stattdessen der Dialog. Das Sheet sitzt am unteren Rand</tspan><tspan x="344" y="7992.9">der Seite, volle Breite, Innenabstand {space.6}, Fläche</tspan><tspan x="344" y="8012.9">{bg.surface}, Rahmen {border.default}, Ecken {radius.lg};</tspan><tspan x="344" y="8032.9">unten bündig mit dem Seitenrand (im Wireframe sind alle</tspan><tspan x="344" y="8052.9">Ecken gerundet).</tspan><tspan x="344" y="8072.9">· Griff oben: 40 × 4 px ({space.10} breit), Fläche</tspan><tspan x="344" y="8092.9">{border.control}, Rundung {radius.full}. Wischen nach</tspan><tspan x="344" y="8112.9">unten schließt; der Griff ist nicht bedienbar, das</tspan><tspan x="344" y="8132.9">Schließen bleibt über den Schließen-Knopf dialog.close</tspan><tspan x="344" y="8152.9">und Escape erreichbar.</tspan><tspan x="344" y="8172.9">· Titel {typography.style.heading-h2}, Inhalt</tspan><tspan x="344" y="8192.9">{typography.style.body-m-regular}, Aktionen rechtsbündig,</tspan><tspan x="344" y="8212.9">Abstand {space.2}. Sonst Verhalten wie Dialog: Fokus</tspan><tspan x="344" y="8232.9">gefangen, Seite dahinter inaktiv, Fokus beim Öffnen auf</tspan><tspan x="344" y="8252.9">das erste Bedienelement (bei Formularen das Feld).</tspan><tspan x="344" y="8272.9">· Während eine Aktion läuft (Zustand busy): Haupt-Button</tspan><tspan x="344" y="8292.9">laden, übrige Bedienelemente und der Schließen-Knopf</tspan><tspan x="344" y="8312.9">deaktiviert; Escape und Wischen wirken nicht.</tspan><tspan x="344" y="8332.9">· Es gibt kein Token für die Abdunklung hinter dem Sheet</tspan><tspan x="344" y="8352.9">(siehe Anmerkungen oben).</tspan></text>
-<rect x="8.0" y="8386" width="304" height="316" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="8408.9">Normal: bei jeder Komponente</tspan><tspan x="16" y="8428.9">gezeichnet.</tspan><tspan x="16" y="8448.9">Laden: Button (laden) und Liste</tspan><tspan x="16" y="8468.9">(laden).</tspan><tspan x="16" y="8488.9">Fehler: Alert (Fehler) und</tspan><tspan x="16" y="8508.9">Eingabefelder (Fehler mit</tspan><tspan x="16" y="8528.9">Fehlermeldung).</tspan><tspan x="16" y="8548.9">Leer: Liste (leer mit Leertext);</tspan><tspan x="16" y="8568.9">sonst nicht zutreffend, die</tspan><tspan x="16" y="8588.9">Komponenten zeigen selbst keine</tspan><tspan x="16" y="8608.9">Daten.</tspan><tspan x="16" y="8628.9">Ohne Berechtigung: nicht zutreffend.</tspan><tspan x="16" y="8648.9">Basiskomponenten kennen keine</tspan><tspan x="16" y="8668.9">Berechtigung; die Seite entscheidet,</tspan><tspan x="16" y="8688.9">ob sie eine Komponente zeigt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7302.2">Auswahl · Fokus</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="16" y="7344.9">Gruppe</tspan></text>
+<rect x="16" y="7354" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7379.6">Bitte wählen</tspan></text>
+<line x1="279" y1="7371.5" x2="284" y2="7376.5" stroke="#4B5563" stroke-width="2"/>
+<line x1="284" y1="7376.5" x2="289" y2="7371.5" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7410.2">Auswahl · deaktiviert</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="16" y="7452.9">Gruppe</tspan></text>
+<rect x="16" y="7462" width="288" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="28" y="7487.6">Bitte wählen</tspan></text>
+<line x1="279" y1="7479.5" x2="284" y2="7484.5" stroke="#374151" stroke-width="2"/>
+<line x1="284" y1="7484.5" x2="289" y2="7479.5" stroke="#374151" stroke-width="2"/>
+<ellipse cx="24.0" cy="7516.0" rx="8.0" ry="8.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="7513.0" x2="27.0" y2="7519.0" stroke="#B91C1C" stroke-width="2"/>
+<line x1="21.0" y1="7519.0" x2="27.0" y2="7513.0" stroke="#B91C1C" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40" y="7520.9">Bitte eine Gruppe wählen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="7542.2">Auswahl · Fehler</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4460.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="4480.9">· Feldbreite die Hälfte von {size.text-max} (288 px), auf</tspan><tspan x="344" y="4500.9">Mobil die volle Spaltenbreite. Kein Breitentoken</tspan><tspan x="344" y="4520.9">vorhanden.</tspan><tspan x="344" y="4540.9">· Feld: Fläche {bg.muted}, Rahmen {border.control}, Ecken</tspan><tspan x="344" y="4560.9">{radius.md}, Höhe 40 px ({space.10}). Beschriftung oben</tspan><tspan x="344" y="4580.9">({typography.style.body-s-semibold}, {text.primary}),</tspan><tspan x="344" y="4600.9">Abstand {space.1}; Platzhalter</tspan><tspan x="344" y="4620.9">{typography.style.body-m-regular} in {text.muted}.</tspan><tspan x="344" y="4640.9">· Textfeld field.text.label „Name“, Textbereich</tspan><tspan x="344" y="4660.9">field.textarea.label „Notiz“ (Höhe 96 px), Auswahl</tspan><tspan x="344" y="4680.9">field.select.label „Gruppe“ mit Pfeil {text.secondary}.</tspan><tspan x="344" y="4700.9">· Checkbox und Radio: 24 × 24 px, Fläche {bg.surface},</tspan><tspan x="344" y="4720.9">Rahmen {border.control}; gewählt: Punkt {brand.primary}.</tspan><tspan x="344" y="4740.9">Die Zeile ist inklusive Beschriftung klickbar.</tspan><tspan x="344" y="4760.9">· Hinweistext field.*.hint:</tspan><tspan x="344" y="4780.9">{typography.style.body-s-regular}, {text.secondary},</tspan><tspan x="344" y="4800.9">Abstand {space.1}.</tspan><tspan x="344" y="4820.9">· Fokus: 2 px Rahmen {focus.ring} im Abstand 2 px (K-012</tspan><tspan x="344" y="4840.9">Regel 4), Rahmen {border.control} bleibt.</tspan><tspan x="344" y="4860.9">· deaktiviert: Rahmen {border.default}, Beschriftung</tspan><tspan x="344" y="4880.9">{text.muted}; nicht fokussierbar.</tspan><tspan x="344" y="4900.9">· Fehler: Rahmen {border.danger} 2 px, darunter Symbol</tspan><tspan x="344" y="4920.9">und Fehlermeldung field.*.error in {text.danger}; Farbe</tspan><tspan x="344" y="4940.9">nie allein (K-012 Regel 2).</tspan><tspan x="344" y="4960.9">· Hinweistext und Fehlermeldung hängen per</tspan><tspan x="344" y="4980.9">aria-describedby am Feld. Schalter und Auswahlkacheln</tspan><tspan x="344" y="5000.9">sind nicht Teil dieses Wireframes.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="7623.6">Dialog</tspan></text>
+<rect x="0" y="7634" width="320" height="436" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="7650" width="320" height="236" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="7698.4">Termin absagen?</tspan></text>
+<rect x="256" y="7674" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="7689.0" x2="281.0" y2="7699.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="7699.0" x2="281.0" y2="7689.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="24" y="7743.6">Alle Eingeladenen erhalten</tspan><tspan x="24" y="7767.6">eine Nachricht. Das lässt sich</tspan><tspan x="24" y="7791.6">nicht rückgängig machen.</tspan></text>
+<rect x="195.736" y="7822" width="100.264" height="40" rx="8" fill="#DC2626" stroke="#DC2626"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="216.188" y="7847.6">Absagen</tspan></text>
+<rect x="67.96799999999999" y="7822" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="89.69199999999998" y="7847.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="0" y="7902.2">offen · volle Breite</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="7648.9">· Mobil: Seite {bg.page}</tspan><tspan x="344" y="7668.9">· Mobil: volle Breite des Rahmens, ohne seitlichen Rand.</tspan><tspan x="344" y="7688.9">· Fläche {bg.surface}, Rahmen {border.default}, Ecken</tspan><tspan x="344" y="7708.9">{radius.lg}, Innenabstand {space.6}, Schatten {shadow.lg}</tspan><tspan x="344" y="7728.9">(im Wireframe nicht gezeichnet).</tspan><tspan x="344" y="7748.9">· Titel dialog.title „Termin absagen?“:</tspan><tspan x="344" y="7768.9">{typography.style.heading-h2}, {text.primary}; Inhalt</tspan><tspan x="344" y="7788.9">dialog.text: {typography.style.body-m-regular},</tspan><tspan x="344" y="7808.9">{text.secondary}, Abstand {space.3}.</tspan><tspan x="344" y="7828.9">· Schließen-Button dialog.close „Schließen“: 40 × 40 px</tspan><tspan x="344" y="7848.9">({space.10}), Rahmen {border.control}, Kreuz</tspan><tspan x="344" y="7868.9">{text.secondary}; Escape schließt ebenfalls.</tspan><tspan x="344" y="7888.9">· Aktionen rechtsbündig, Abstand {space.2}: Button</tspan><tspan x="344" y="7908.9">sekundär dialog.cancel „Abbrechen“ und Button Gefahr</tspan><tspan x="344" y="7928.9">dialog.confirm „Absagen“.</tspan><tspan x="344" y="7948.9">· Fokus beim Öffnen auf das erste Bedienelement,</tspan><tspan x="344" y="7968.9">innerhalb des Dialogs gefangen, danach zurück zum</tspan><tspan x="344" y="7988.9">Auslöser; Fokusrahmen {focus.ring}. Die Seite dahinter</tspan><tspan x="344" y="8008.9">ist inaktiv (inert).</tspan><tspan x="344" y="8028.9">· Es gibt kein Token für die Abdunklung der Seite hinter</tspan><tspan x="344" y="8048.9">dem Dialog; sie ist nicht gezeichnet (siehe Anmerkungen</tspan><tspan x="344" y="8068.9">oben).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="8123.6">Bottom Sheet</tspan></text>
+<rect x="0" y="8134" width="320" height="436" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="8150" width="320" height="236" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="8158" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="8198.4">Titel des Sheets</tspan></text>
+<rect x="256" y="8174" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<line x1="271.0" y1="8189.0" x2="281.0" y2="8199.0" stroke="#374151" stroke-width="2"/>
+<line x1="271.0" y1="8199.0" x2="281.0" y2="8189.0" stroke="#374151" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="24" y="8243.6">Das Sheet fasst eine kurze</tspan><tspan x="24" y="8267.6">Aufgabe zusammen, etwa ein</tspan><tspan x="24" y="8291.6">Formular.</tspan></text>
+<rect x="148.232" y="8322" width="147.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="168.232" y1="8342.0" x2="172.232" y2="8346.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="172.232" y1="8346.0" x2="180.232" y2="8338.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="192.232" y="8347.6">Speichern</tspan></text>
+<rect x="20.464" y="8322" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="42.187999999999995" y="8347.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="0" y="8402.2">Bottom Sheet · Mobil, volle Breite</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="8148.9">· Mobil: Seite {bg.page}</tspan><tspan x="344" y="8168.9">· Nur auf Mobil. Ab Tablet ({breakpoint.tablet}) steht</tspan><tspan x="344" y="8188.9">stattdessen der Dialog. Das Sheet sitzt am unteren Rand</tspan><tspan x="344" y="8208.9">der Seite, volle Breite, Innenabstand {space.6}, Fläche</tspan><tspan x="344" y="8228.9">{bg.surface}, Rahmen {border.default}, Ecken {radius.lg};</tspan><tspan x="344" y="8248.9">unten bündig mit dem Seitenrand (im Wireframe sind alle</tspan><tspan x="344" y="8268.9">Ecken gerundet).</tspan><tspan x="344" y="8288.9">· Griff oben: 40 × 4 px ({space.10} breit), Fläche</tspan><tspan x="344" y="8308.9">{border.control}, Rundung {radius.full}. Wischen nach</tspan><tspan x="344" y="8328.9">unten schließt; der Griff ist nicht bedienbar, das</tspan><tspan x="344" y="8348.9">Schließen bleibt über den Schließen-Knopf dialog.close</tspan><tspan x="344" y="8368.9">und Escape erreichbar.</tspan><tspan x="344" y="8388.9">· Titel {typography.style.heading-h2}, Inhalt</tspan><tspan x="344" y="8408.9">{typography.style.body-m-regular}, Aktionen rechtsbündig,</tspan><tspan x="344" y="8428.9">Abstand {space.2}. Sonst Verhalten wie Dialog: Fokus</tspan><tspan x="344" y="8448.9">gefangen, Seite dahinter inaktiv, Fokus beim Öffnen auf</tspan><tspan x="344" y="8468.9">das erste Bedienelement (bei Formularen das Feld).</tspan><tspan x="344" y="8488.9">· Während eine Aktion läuft (Zustand busy): Haupt-Button</tspan><tspan x="344" y="8508.9">laden, übrige Bedienelemente und der Schließen-Knopf</tspan><tspan x="344" y="8528.9">deaktiviert; Escape und Wischen wirken nicht.</tspan><tspan x="344" y="8548.9">· Es gibt kein Token für die Abdunklung hinter dem Sheet</tspan><tspan x="344" y="8568.9">(siehe Anmerkungen oben).</tspan></text>
+<rect x="8.0" y="8602" width="304" height="316" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="8624.9">Normal: bei jeder Komponente</tspan><tspan x="16" y="8644.9">gezeichnet.</tspan><tspan x="16" y="8664.9">Laden: Button (laden) und Liste</tspan><tspan x="16" y="8684.9">(laden).</tspan><tspan x="16" y="8704.9">Fehler: Alert (Fehler) und</tspan><tspan x="16" y="8724.9">Eingabefelder (Fehler mit</tspan><tspan x="16" y="8744.9">Fehlermeldung).</tspan><tspan x="16" y="8764.9">Leer: Liste (leer mit Leertext);</tspan><tspan x="16" y="8784.9">sonst nicht zutreffend, die</tspan><tspan x="16" y="8804.9">Komponenten zeigen selbst keine</tspan><tspan x="16" y="8824.9">Daten.</tspan><tspan x="16" y="8844.9">Ohne Berechtigung: nicht zutreffend.</tspan><tspan x="16" y="8864.9">Basiskomponenten kennen keine</tspan><tspan x="16" y="8884.9">Berechtigung; die Seite entscheidet,</tspan><tspan x="16" y="8904.9">ob sie eine Komponente zeigt.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="397.6">Button</tspan></text>
 <rect x="832" y="408" width="768" height="336" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
 <rect x="864" y="432" width="119.768" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
@@ -471,42 +467,38 @@
 <rect x="1384.56" y="832" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1404.376" y="857.6">Lädt …</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1384.56" y="888.2">Icon + Text ·</tspan><tspan x="1384.56" y="904.2">laden</tspan></text>
-<rect x="1491.0720000000001" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="1505.0720000000001" y1="852.0" x2="1517.0720000000001" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="1511.0720000000001" y1="846.0" x2="1511.0720000000001" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1491.0720000000001" y="888.2">nur Icon</tspan><tspan x="1491.0720000000001" y="904.2">primär ·</tspan><tspan x="1491.0720000000001" y="920.2">normal</tspan></text>
-<rect x="864" y="948" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="878.0" y1="968.0" x2="890.0" y2="968.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="884.0" y1="962.0" x2="884.0" y2="974.0" stroke="#FFFFFF" stroke-width="2"/>
-<rect x="861.0" y="945.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="864" y="1004.2">nur Icon</tspan><tspan x="864" y="1020.2">primär ·</tspan><tspan x="864" y="1036.2">Fokus</tspan></text>
-<rect x="920" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="934.0" y1="968.0" x2="946.0" y2="968.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="940.0" y1="962.0" x2="940.0" y2="974.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="920" y="1004.2">nur Icon</tspan><tspan x="920" y="1020.2">primär ·</tspan><tspan x="920" y="1036.2">deaktiviert</tspan></text>
-<rect x="976" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="990.0" y1="968.0" x2="1002.0" y2="968.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="996.0" y1="962.0" x2="996.0" y2="974.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="991.76" y="973.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="976" y="1004.2">nur Icon</tspan><tspan x="976" y="1020.2">primär ·</tspan><tspan x="976" y="1036.2">laden</tspan></text>
-<rect x="1032" y="948" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="1047.0" y1="973.0" x2="1058.0" y2="962.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="1045.0" y1="975.6" x2="1052.0" y2="975.6" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1032" y="1004.2">nur Icon</tspan><tspan x="1032" y="1020.2">sekundär</tspan><tspan x="1032" y="1036.2">· normal</tspan></text>
-<rect x="1088" y="948" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="1103.0" y1="973.0" x2="1114.0" y2="962.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="1101.0" y1="975.6" x2="1108.0" y2="975.6" stroke="#9333EA" stroke-width="2"/>
-<rect x="1085.0" y="945.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1088" y="1004.2">nur Icon</tspan><tspan x="1088" y="1020.2">sekundär</tspan><tspan x="1088" y="1036.2">· Fokus</tspan></text>
-<rect x="1144" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="1159.0" y1="973.0" x2="1170.0" y2="962.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="1157.0" y1="975.6" x2="1164.0" y2="975.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1144" y="1004.2">nur Icon</tspan><tspan x="1144" y="1020.2">sekundär</tspan><tspan x="1144" y="1036.2">·</tspan><tspan x="1144" y="1052.2">deaktiviert</tspan></text>
-<rect x="1200" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="1215.0" y1="973.0" x2="1226.0" y2="962.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="1213.0" y1="975.6" x2="1220.0" y2="975.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1215.76" y="973.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1200" y="1004.2">nur Icon</tspan><tspan x="1200" y="1020.2">sekundär</tspan><tspan x="1200" y="1036.2">· laden</tspan></text>
+<rect x="864" y="932" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="878.0" y1="952.0" x2="890.0" y2="952.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="884.0" y1="946.0" x2="884.0" y2="958.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="864" y="988.2">nur Icon</tspan><tspan x="864" y="1004.2">primär ·</tspan><tspan x="864" y="1020.2">normal</tspan></text>
+<rect x="976" y="932" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="990.0" y1="952.0" x2="1002.0" y2="952.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="996.0" y1="946.0" x2="996.0" y2="958.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="973.0" y="929.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="976" y="988.2">nur Icon</tspan><tspan x="976" y="1004.2">primär · Fokus</tspan></text>
+<rect x="1088" y="932" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="1102.0" y1="952.0" x2="1114.0" y2="952.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="1108.0" y1="946.0" x2="1108.0" y2="958.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1088" y="988.2">nur Icon</tspan><tspan x="1088" y="1004.2">primär ·</tspan><tspan x="1088" y="1020.2">deaktiviert</tspan></text>
+<rect x="1200" y="932" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1215.76" y="957.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1200" y="988.2">nur Icon</tspan><tspan x="1200" y="1004.2">primär · laden</tspan></text>
+<rect x="1312" y="932" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1327.0" y1="957.0" x2="1338.0" y2="946.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1325.0" y1="959.6" x2="1332.0" y2="959.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1312" y="988.2">nur Icon</tspan><tspan x="1312" y="1004.2">sekundär ·</tspan><tspan x="1312" y="1020.2">normal</tspan></text>
+<rect x="1424" y="932" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="1439.0" y1="957.0" x2="1450.0" y2="946.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="1437.0" y1="959.6" x2="1444.0" y2="959.6" stroke="#9333EA" stroke-width="2"/>
+<rect x="1421.0" y="929.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1424" y="988.2">nur Icon</tspan><tspan x="1424" y="1004.2">sekundär ·</tspan><tspan x="1424" y="1020.2">Fokus</tspan></text>
+<rect x="864" y="1048" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="879.0" y1="1073.0" x2="890.0" y2="1062.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="877.0" y1="1075.6" x2="884.0" y2="1075.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="864" y="1104.2">nur Icon</tspan><tspan x="864" y="1120.2">sekundär ·</tspan><tspan x="864" y="1136.2">deaktiviert</tspan></text>
+<rect x="976" y="1048" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="991.76" y="1073.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="976" y="1104.2">nur Icon</tspan><tspan x="976" y="1120.2">sekundär ·</tspan><tspan x="976" y="1136.2">laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="822.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page};</tspan><tspan x="1624" y="842.9">seitlicher Rand {space.8}</tspan><tspan x="1624" y="862.9">· Button mit Icon: Symbol 20 px links vom Text, Abstand</tspan><tspan x="1624" y="882.9">{space.2}, sonst wie Button. Das Symbol steht nie allein</tspan><tspan x="1624" y="902.9">für eine Bedeutung, die der Text nicht trägt (K-012 Regel</tspan><tspan x="1624" y="922.9">2).</tspan><tspan x="1624" y="942.9">· Icon-Button: quadratisch 40 × 40 px, nur das Symbol,</tspan><tspan x="1624" y="962.9">Farben je Variante wie Button. Der Text steht als</tspan><tspan x="1624" y="982.9">Schlüssel button.add „Hinzufügen“ bzw. button.edit</tspan><tspan x="1624" y="1002.9">„Bearbeiten“ im aria-label und als Tooltip.</tspan><tspan x="1624" y="1022.9">· Nur verwenden, wenn das Symbol eindeutig ist (Plus für</tspan><tspan x="1624" y="1042.9">Hinzufügen, Stift für Bearbeiten, Kreuz für Schließen).</tspan><tspan x="1624" y="1062.9">Auf Mobil darf ein Button mit eindeutigem Symbol auf das</tspan><tspan x="1624" y="1082.9">Symbol schrumpfen, statt in eine neue Zeile zu rutschen;</tspan><tspan x="1624" y="1102.9">ab Tablet steht Icon + Text.</tspan><tspan x="1624" y="1122.9">· Zustände wie Button: Fokus 2 px {focus.ring};</tspan><tspan x="1624" y="1142.9">deaktiviert {bg.muted}, {text.muted}, {border.default};</tspan><tspan x="1624" y="1162.9">laden: Icon + Text zeigt button.loading „Lädt …“</tspan><tspan x="1624" y="1182.9">(aria-busy) ohne Symbol, ein reiner Icon-Button zeigt „…“</tspan><tspan x="1624" y="1202.9">in den Farben von deaktiviert.</tspan><tspan x="1624" y="1222.9">· Symbole sind Platzhalter aus Linien (plus, check,</tspan><tspan x="1624" y="1242.9">close, pencil, refresh); es gibt keinen Symbolsatz (siehe</tspan><tspan x="1624" y="1262.9">Anmerkungen oben).</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="1297.6">Badge</tspan></text>
 <rect x="832" y="1308" width="768" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
@@ -869,42 +861,38 @@
 <rect x="2680.56" y="832" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2700.3759999999997" y="857.6">Lädt …</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2680.56" y="888.2">Icon + Text ·</tspan><tspan x="2680.56" y="904.2">laden</tspan></text>
-<rect x="2787.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="2801.072" y1="852.0" x2="2813.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="2807.072" y1="846.0" x2="2807.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2787.072" y="888.2">nur Icon</tspan><tspan x="2787.072" y="904.2">primär ·</tspan><tspan x="2787.072" y="920.2">normal</tspan></text>
-<rect x="2843.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="2857.072" y1="852.0" x2="2869.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="2863.072" y1="846.0" x2="2863.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<rect x="2840.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2843.072" y="888.2">nur Icon</tspan><tspan x="2843.072" y="904.2">primär ·</tspan><tspan x="2843.072" y="920.2">Fokus</tspan></text>
-<rect x="2899.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="2913.072" y1="852.0" x2="2925.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="2919.072" y1="846.0" x2="2919.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2899.072" y="888.2">nur Icon</tspan><tspan x="2899.072" y="904.2">primär ·</tspan><tspan x="2899.072" y="920.2">deaktiviert</tspan></text>
-<rect x="2955.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="2969.072" y1="852.0" x2="2981.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="2975.072" y1="846.0" x2="2975.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2970.8320000000003" y="857.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2955.072" y="888.2">nur Icon</tspan><tspan x="2955.072" y="904.2">primär ·</tspan><tspan x="2955.072" y="920.2">laden</tspan></text>
-<rect x="3011.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="3026.072" y1="857.0" x2="3037.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="3024.072" y1="859.6" x2="3031.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3011.072" y="888.2">nur Icon</tspan><tspan x="3011.072" y="904.2">sekundär</tspan><tspan x="3011.072" y="920.2">· normal</tspan></text>
-<rect x="3067.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="3082.072" y1="857.0" x2="3093.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="3080.072" y1="859.6" x2="3087.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
-<rect x="3064.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3067.072" y="888.2">nur Icon</tspan><tspan x="3067.072" y="904.2">sekundär</tspan><tspan x="3067.072" y="920.2">· Fokus</tspan></text>
-<rect x="3123.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="3138.072" y1="857.0" x2="3149.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="3136.072" y1="859.6" x2="3143.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3123.072" y="888.2">nur Icon</tspan><tspan x="3123.072" y="904.2">sekundär</tspan><tspan x="3123.072" y="920.2">·</tspan><tspan x="3123.072" y="936.2">deaktiviert</tspan></text>
-<rect x="3179.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="3194.072" y1="857.0" x2="3205.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="3192.072" y1="859.6" x2="3199.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="3194.8320000000003" y="857.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3179.072" y="888.2">nur Icon</tspan><tspan x="3179.072" y="904.2">sekundär</tspan><tspan x="3179.072" y="920.2">· laden</tspan></text>
+<rect x="2792.56" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2806.56" y1="852.0" x2="2818.56" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2812.56" y1="846.0" x2="2812.56" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2792.56" y="888.2">nur Icon</tspan><tspan x="2792.56" y="904.2">primär ·</tspan><tspan x="2792.56" y="920.2">normal</tspan></text>
+<rect x="2904.56" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2918.56" y1="852.0" x2="2930.56" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2924.56" y1="846.0" x2="2924.56" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="2901.56" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2904.56" y="888.2">nur Icon</tspan><tspan x="2904.56" y="904.2">primär · Fokus</tspan></text>
+<rect x="3016.56" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="3030.56" y1="852.0" x2="3042.56" y2="852.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="3036.56" y1="846.0" x2="3036.56" y2="858.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3016.56" y="888.2">nur Icon</tspan><tspan x="3016.56" y="904.2">primär ·</tspan><tspan x="3016.56" y="920.2">deaktiviert</tspan></text>
+<rect x="3128.56" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="3144.32" y="857.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3128.56" y="888.2">nur Icon</tspan><tspan x="3128.56" y="904.2">primär · laden</tspan></text>
+<rect x="3240.56" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="3255.56" y1="857.0" x2="3266.56" y2="846.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="3253.56" y1="859.6" x2="3260.56" y2="859.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3240.56" y="888.2">nur Icon</tspan><tspan x="3240.56" y="904.2">sekundär ·</tspan><tspan x="3240.56" y="920.2">normal</tspan></text>
+<rect x="2160" y="948" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="2175.0" y1="973.0" x2="2186.0" y2="962.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="2173.0" y1="975.6" x2="2180.0" y2="975.6" stroke="#9333EA" stroke-width="2"/>
+<rect x="2157.0" y="945.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2160" y="1004.2">nur Icon</tspan><tspan x="2160" y="1020.2">sekundär ·</tspan><tspan x="2160" y="1036.2">Fokus</tspan></text>
+<rect x="2272" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="2287.0" y1="973.0" x2="2298.0" y2="962.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="2285.0" y1="975.6" x2="2292.0" y2="975.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2272" y="1004.2">nur Icon</tspan><tspan x="2272" y="1020.2">sekundär ·</tspan><tspan x="2272" y="1036.2">deaktiviert</tspan></text>
+<rect x="2384" y="948" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2399.76" y="973.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2384" y="1004.2">nur Icon</tspan><tspan x="2384" y="1020.2">sekundär ·</tspan><tspan x="2384" y="1036.2">laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="822.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page};</tspan><tspan x="3416" y="842.9">seitlicher Rand {space.12}</tspan><tspan x="3416" y="862.9">· Button mit Icon: Symbol 20 px links vom Text, Abstand</tspan><tspan x="3416" y="882.9">{space.2}, sonst wie Button. Das Symbol steht nie allein</tspan><tspan x="3416" y="902.9">für eine Bedeutung, die der Text nicht trägt (K-012 Regel</tspan><tspan x="3416" y="922.9">2).</tspan><tspan x="3416" y="942.9">· Icon-Button: quadratisch 40 × 40 px, nur das Symbol,</tspan><tspan x="3416" y="962.9">Farben je Variante wie Button. Der Text steht als</tspan><tspan x="3416" y="982.9">Schlüssel button.add „Hinzufügen“ bzw. button.edit</tspan><tspan x="3416" y="1002.9">„Bearbeiten“ im aria-label und als Tooltip.</tspan><tspan x="3416" y="1022.9">· Nur verwenden, wenn das Symbol eindeutig ist (Plus für</tspan><tspan x="3416" y="1042.9">Hinzufügen, Stift für Bearbeiten, Kreuz für Schließen).</tspan><tspan x="3416" y="1062.9">Auf Mobil darf ein Button mit eindeutigem Symbol auf das</tspan><tspan x="3416" y="1082.9">Symbol schrumpfen, statt in eine neue Zeile zu rutschen;</tspan><tspan x="3416" y="1102.9">ab Tablet steht Icon + Text.</tspan><tspan x="3416" y="1122.9">· Zustände wie Button: Fokus 2 px {focus.ring};</tspan><tspan x="3416" y="1142.9">deaktiviert {bg.muted}, {text.muted}, {border.default};</tspan><tspan x="3416" y="1162.9">laden: Icon + Text zeigt button.loading „Lädt …“</tspan><tspan x="3416" y="1182.9">(aria-busy) ohne Symbol, ein reiner Icon-Button zeigt „…“</tspan><tspan x="3416" y="1202.9">in den Farben von deaktiviert.</tspan><tspan x="3416" y="1222.9">· Symbole sind Platzhalter aus Linien (plus, check,</tspan><tspan x="3416" y="1242.9">close, pencil, refresh); es gibt keinen Symbolsatz (siehe</tspan><tspan x="3416" y="1262.9">Anmerkungen oben).</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1297.6">Badge</tspan></text>
 <rect x="2112" y="1308" width="1280" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>

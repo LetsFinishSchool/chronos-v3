@@ -365,11 +365,22 @@ def screen_height(screen, bp):
     return screen["draw"](Pen(), 0, 0, bp)
 
 
+def notes_text(screen, bp):
+    first = "%s: Seite {bg.page}; Rand oben {%s}, seitlich {%s}" % (bp["range"], bp["top"], bp["side"])
+    return "\n".join("· " + n for n in [first] + screen["notes"])
+
+
+def notes_height(screen, bp):
+    return measure_text(notes_text(screen, bp), NOTE_SIZE, NOTE_LINE, ANNOTATION_WIDTH)[2]
+
+
 def draw_breakpoint(wf, bp, x, y):
     na_text = "\n".join(NOT_APPLICABLE)
     na_height = len(wrap(na_text, bp["width"] - 2 * FRAME_PADDING, NOTE_SIZE)) * NOTE_LINE + 2 * NOTE_PADDING
     heights = [screen_height(s, bp) for s in SCREENS]
-    frame_height = FRAME_PADDING + sum(caption_height(sc, bp) + h + ROW_GAP for sc, h in zip(SCREENS, heights)) + na_height + FRAME_PADDING
+    rows = [max(h, notes_height(sc, bp)) for sc, h in zip(SCREENS, heights)]
+    frame_height = FRAME_PADDING + sum(caption_height(sc, bp) + r + ROW_GAP for sc, r in zip(SCREENS, rows)) \
+        + na_height + FRAME_PADDING
     frame = wf.frame("%s %d px" % (bp["name"], bp["width"]), x, y, bp["width"], frame_height)
     pen = Pen(wf, frame)
     row_y = y + FRAME_PADDING
@@ -379,11 +390,10 @@ def draw_breakpoint(wf, bp, x, y):
         top = row_y + caption_height(screen, bp)
         wf.rect(x, top, bp["width"], height, fill=T.color("bg.page"), stroke=CHROME_STROKE, frame=frame)
         screen["draw"](pen, x, top, bp)
-        notes = ["%s: Seite {bg.page}; Rand oben {%s}, seitlich {%s}" % (bp["range"], bp["top"], bp["side"])]
-        text = "\n".join("· " + n for n in notes + screen["notes"])
+        text = notes_text(screen, bp)
         wf.text(x + bp["width"] + ANNOTATION_GAP, top, text, NOTE_SIZE, NOTE_LINE, ANNOTATION_TEXT,
                 width=ANNOTATION_WIDTH)
-        row_y = top + max(height, measure_text(text, NOTE_SIZE, NOTE_LINE, ANNOTATION_WIDTH)[2]) + ROW_GAP
+        row_y = top + max(height, notes_height(screen, bp)) + ROW_GAP
     wf.rect(x + FRAME_PADDING / 2, row_y, bp["width"] - FRAME_PADDING, na_height, dashed=True, frame=frame)
     wf.text(x + FRAME_PADDING, row_y + NOTE_PADDING, na_text, NOTE_SIZE, NOTE_LINE, CHROME_TEXT,
             width=bp["width"] - 2 * FRAME_PADDING, frame=frame)

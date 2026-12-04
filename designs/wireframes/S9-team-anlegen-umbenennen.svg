@@ -1,10 +1,10 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="5428" viewBox="-40 -64 3934.9 5428">
-<rect x="-40" y="-64" width="3934.9" height="5428" fill="#ffffff"/>
-<rect x="0" y="316" width="320" height="4538" fill="none" stroke="#bbbbbb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="5444" viewBox="-40 -64 3934.9 5444">
+<rect x="-40" y="-64" width="3934.9" height="5444" fill="#ffffff"/>
+<rect x="0" y="316" width="320" height="4904" fill="none" stroke="#bbbbbb"/>
 <text x="0" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
-<rect x="832" y="316" width="768" height="4810" fill="none" stroke="#bbbbbb"/>
+<rect x="832" y="316" width="768" height="5024" fill="none" stroke="#bbbbbb"/>
 <text x="832" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
-<rect x="2112" y="316" width="1280" height="4790" fill="none" stroke="#bbbbbb"/>
+<rect x="2112" y="316" width="1280" height="5004" fill="none" stroke="#bbbbbb"/>
 <text x="2112" y="308" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S9 Team anlegen und umbenennen: Wireframe zu Ticket 9 (Task 128)</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 9 „Team anlegen und umbenennen“ (Ticket 9). Zu sehen: Teamliste (Normal, Leer, Laden, Fehler), Dialoge „Team anlegen“ und „Team umbenennen“ mit Feldfehler (höchstens 32 Zeichen), Statusmeldung „Team umbenannt“. Nicht Teil: Unter-Teams, Löschen.</tspan></text>
