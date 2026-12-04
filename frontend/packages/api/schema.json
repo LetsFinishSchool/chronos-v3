@@ -42,6 +42,61 @@
         "title": "TeamCreated",
         "type": "object"
       }
+    },
+    {
+      "description": "Renames a team. Any member may rename; a no-op if the name stays the same.",
+      "mode": "write",
+      "name": "team.rename",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "name": {
+            "description": "New team name, at most 32 characters after trimming.",
+            "type": "string"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team to rename."
+          }
+        },
+        "required": [
+          "team_id",
+          "name"
+        ],
+        "title": "RenameTeam",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/TeamId"
+          },
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name"
+        ],
+        "title": "TeamRenamed",
+        "type": "object"
+      }
     }
   ]
 }
