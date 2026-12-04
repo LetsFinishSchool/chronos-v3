@@ -389,3 +389,6 @@ Kontrasttest für `tokens.json` (WCAG 2.2 AA, 2 Modi, 2 Verläufe) mit Vitest, A
 
 ## [2026-12-04] ingest | #47 Mehrsprachigkeit: Entscheidungen und Crate `chronos-i18n`
 Auf Anweisung des Nutzers (Product Owner): #47 wird geteilt (Frontend-Katalog in #47, Backend-Katalog mit Sprachspalte als neuer Task). Entschieden: `.ftl`-Dateien im Repo-Root `i18n/<sprache>/`; `person.language` als nullable Text ohne CHECK (Werte prüft der Code gegen die Kataloge); Server-Übersetzung in eigenem Crate `chronos-i18n` statt Modul in `core` (Fluent nur dort, `cargo-deny`-`wrappers`). Freigegebene Änderungen in `docs/`: `docs/arc42/05-bausteine/02-crate-zuschnitt.md` (achtes Crate, Kanten `web` und `worker` nach `i18n`, Abschnitt) und `docs/arc42/09-entscheidungen/ADR-010-uebersetzungen-fluent.md` (Ablage, Sprachwert). Code, Architekturtest, `deny.toml` und das Wiki-Diagramm `diagramme/crate-zuschnitt.*` ziehen mit dem Backend-Task nach.
+
+## [2026-12-04] ingest | #47 Mehrsprachigkeit im Frontend
+Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter `MessageKey`, Vitest- und Playwright-Prüfungen, CI-Schritt, Dockerfile. `code/frontend.md` um Abschnitt „Mehrsprachigkeit“ ergänzt. Stolperstein: der Fluent-Laufzeit-Parser überspringt Syntaxfehler still.

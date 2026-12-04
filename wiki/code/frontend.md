@@ -7,6 +7,10 @@ sources:
   - issue:#117
   - frontend/packages/api/scripts/generate.mjs
   - frontend/packages/api/src/client.ts
+  - issue:#47
+  - frontend/app/src/lib/i18n.svelte.ts
+  - frontend/app/src/lib/catalog.ts
+  - frontend/scripts/generate-message-keys.mjs
   - issue:#106
   - frontend/app/src/lib/tokens/contrast.test.ts
   - frontend/playwright.config.ts
@@ -28,7 +32,7 @@ last-verified: 2026-12-04
 ## Aufbau
 - `frontend/` ist npm-Workspace-Wurzel (`app`, `packages/*`), Anwendung in `frontend/app/`. Exakte Versionen (`.npmrc` `save-exact=true`), `package-lock.json` im Repo, Node 22.
 - SvelteKit nur für Routing und `adapter-static` (`fallback: "index.html"`); `ssr = false`, `prerender = false` in `+layout.ts`. Build nach `frontend/app/build`.
-- Texte nur über `t(key)` aus `src/lib/i18n.ts` (V-3); #47 ersetzt diese Datei durch den Fluent-Katalog.
+- Texte nur über `t(key, args?)` aus `#lib/i18n` (`src/lib/i18n.svelte.ts`), siehe Abschnitt „Mehrsprachigkeit (#47)“.
 - Ladehülle (Wireframe „Laden“, Text bewusst nicht aus `t()`, siehe Wireframe-Hinweis) steht statisch in `src/app.html`; `+layout.svelte` entfernt sie beim Mounten, sonst stünde sie als zweites `h1` neben der Seite (Svelte räumt das Ziel nicht).
 
 ## Auslieferung
@@ -62,6 +66,14 @@ last-verified: 2026-12-04
 - `src/lib/tokens/resolve.ts`: Aliasauflösung (`{primitive.purple.600}`), Hex nach RGB, Farb-Token-Pfade; Wiederverwendung für die spätere CSS-Variablen-Erzeugung vorgesehen.
 - `contrast.test.ts` liest `designs/tokens/tokens.json` per JSON-Import (kein `@types/node` nötig; `node:fs` scheitert in `svelte-check`). Paarverzeichnis als Daten (`RULES`, Selektoren `group.*`, `!`-Ausschluss), `EXCEPTIONS` für `border.default`; ein Abdeckungstest scheitert bei einem Token ohne Regel. Verläufe: weiß auf jeder 1-%-Stelle (sRGB-Interpolation), Grenze 4,5. „tight“ = bis 0,15 über der Grenze, Ausgabe per `console.info` (Vitest zeigt sie bestandener Tests im Standardreporter nicht immer, mit `--reporter=verbose` sichtbar).
 - Gegenprobe (dunkel `text.danger` auf red 400): Test scheitert mit „FAIL text.danger on bg.muted (dark): 3.75 : 1, limit 4.5 : 1“ (und `bg.brand-subtle` 3.93). Heutige Datei: grün.
+
+## Mehrsprachigkeit (#47)
+- Kataloge `i18n/de/ui.ftl` und `i18n/en/ui.ftl` im Repo-Wurzelverzeichnis (gemeinsame Quelle mit dem Server, ADR-010), per `?raw` importiert; Vite `server.fs.allow: ["../.."]`. Kennungen ohne Punkt (`error-not-found-title`), weil der Punkt Attribute trennt.
+- `catalog.ts` (reine Funktionen: `createBundle`, `translate` mit Rückfall `de`, dann Kennung plus `console.error`) und `i18n.svelte.ts` (Sprachtabelle `sources`, `$state` für die aktuelle Sprache, `setLanguage` lehnt unbekannte Tags ab und setzt `<html lang>`, Aushandlung mit `negotiateLanguages(..., strategy: "lookup")`, Standard `de`). `useIsolating: false` (LTR; sonst stören Steuerzeichen die Rollenabfragen).
+- Typ `MessageKey` in `message-keys.ts` wird aus `de/ui.ftl` erzeugt (`npm run i18n:keys`, eingecheckt); CI-Schritt im Job `frontend` erzeugt neu und prüft `git diff --exit-code`. Gegenprobe lokal: zusätzliche Nachricht in `de` → Exit 1; Tippfehler im `t()`-Aufruf → `npm run check` scheitert.
+- Tests: `catalog.test.ts` (Parität, Variablen, Syntax über `catalog-check.ts` mit `@fluent/syntax`, Fixtures für Rückfall und Plural), `i18n.test.svelte.ts` (Sprachwechsel, `$derived`); Playwright `e2e/i18n.spec.ts` (`en-GB`, `fr-FR`, axe in de und en).
+- Stolpersteine: Der Laufzeit-Parser von `@fluent/bundle` überspringt Syntaxfehler still (`Junk`), nur doppelte Kennungen melden Fehler; geprüft wird deshalb im Test. `*.svelte.ts` braucht in `imports` einen eigenen Eintrag (`#lib/i18n`), Vitest-`include` zusätzlich `*.test.svelte.ts` für Runes in Tests. `$derived` in Tests nur in Closure lesen (sonst Warnung `state_referenced_locally`). Dockerfile kopiert `i18n/` nach `/i18n`, damit der relative Importpfad stimmt. Ladehülle in `app.html` bleibt deutsch. Bundle danach 41,3 KB gzip (vorher etwa 36).
+- Lokale Playwright-Läufe: Postgres per Docker mit Socket-Verzeichnis, siehe `code/datenbank-und-migrationen.md`.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

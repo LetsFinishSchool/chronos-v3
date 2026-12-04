@@ -11,6 +11,8 @@ COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
 COPY frontend/app/package.json app/package.json
 RUN npm ci
 COPY frontend/app app
+# The catalogs are imported relative to app/src/lib (../../../../i18n).
+COPY i18n /i18n
 RUN npm run build
 
 FROM chef AS planner
