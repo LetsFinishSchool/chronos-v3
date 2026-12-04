@@ -395,3 +395,6 @@ Generator `generate-css.ts` und Skript `tokens:css`, committete `tokens.css`, Ei
 
 ## [2026-12-04] ingest | #47 Mehrsprachigkeit im Frontend
 Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter `MessageKey`, Vitest- und Playwright-Prüfungen, CI-Schritt, Dockerfile. `code/frontend.md` um Abschnitt „Mehrsprachigkeit“ ergänzt. Stolperstein: der Fluent-Laufzeit-Parser überspringt Syntaxfehler still.
+
+## [2026-12-04] ingest | #150 Übersetzungen im Server: Crate chronos-i18n und Sprache am Konto
+Neues Crate `crates/i18n` mit `Catalog`, `Language`, `Args`, Paritätstest und Fixtures, leere `i18n/{de,en}/notifications.ftl`, Migration `person.language`, Architekturtest und `deny.toml` (`wrappers`). Neue Seite `code/uebersetzungen-server.md` mit Pflegestand von `fluent-bundle` und Verwandten (unkritisch), `cargo-workspace.md` und Diagramm `crate-zuschnitt.*` nachgezogen. Stolpersteine: `fluent-langneg` 0.14 passt nicht zu `fluent-bundle` 0.16 (0.13.1 gewählt), `sqlx::migrate!` baut bei neuer Migration nicht neu, rootless Docker ohne TCP-Port. Kein Vorschlag an `docs/`.
