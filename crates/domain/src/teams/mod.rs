@@ -1,9 +1,15 @@
 //! Fachbereich „Teams und Mitglieder“: Typen und Abfragen für `team` und `membership`
 //! (M-001, K-001). Die Funktionen laufen auf der Verbindung des Kontexts (`Context::db`).
 
+use chronos_core::schema::JsonSchema;
 use chronos_core::{Error, ErrorCode, PersonId};
+use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
+
+mod create;
+
+pub use create::{CreateTeam, TeamCreate, TeamCreated};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;
@@ -28,7 +34,9 @@ fn name_error(reason: &str) -> Error {
 }
 
 /// Identifier of a team.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
+#[serde(transparent)]
+#[schemars(crate = "chronos_core::schema::schemars")]
 pub struct TeamId(Uuid);
 
 impl TeamId {

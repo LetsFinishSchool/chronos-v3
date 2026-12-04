@@ -318,10 +318,16 @@ fn usage_errors_are_distinguishable_from_not_implemented() {
 }
 
 #[test]
-fn schema_without_registered_operations_prints_an_empty_list() {
+fn schema_lists_the_registered_operations() {
     let output = chronos(&["schema"]);
     assert!(output.status.success());
     let document: serde_json::Value =
         serde_json::from_slice(&output.stdout).expect("stdout is one JSON document");
-    assert_eq!(document, serde_json::json!({ "operations": [] }));
+    let names: Vec<_> = document["operations"]
+        .as_array()
+        .expect("operations is a list")
+        .iter()
+        .map(|operation| operation["name"].as_str().expect("name is a string"))
+        .collect();
+    assert_eq!(names, ["team.create"]);
 }
