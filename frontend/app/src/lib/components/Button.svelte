@@ -42,8 +42,9 @@
     color: var(--text-brand);
   }
 
+  /* Wireframe S105 nennt status.danger; im Dunkelmodus erreicht dort die Schrift nur etwa 3,8 : 1. border.danger ist hell gleich und dunkel heller (siehe Vorschlag in wiki/proposals). */
   .danger {
-    background: var(--status-danger);
+    background: var(--border-danger);
     color: var(--text-on-brand);
   }
 

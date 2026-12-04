@@ -2,6 +2,7 @@ import path from "node:path";
 import { defineConfig, devices } from "@playwright/test";
 
 const port = 4318;
+const previewPort = 4319;
 const repoRoot = path.resolve(__dirname, "..");
 const buildDir = path.join(__dirname, "app", "build");
 
@@ -15,17 +16,47 @@ export default defineConfig({
     baseURL: `http://127.0.0.1:${port}`,
     locale: "de-DE",
   },
-  projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }],
-  // Das Binary braucht migrierte Datenbank und DATABASE_URL_APP aus der Umgebung des Aufrufers.
-  webServer: {
-    command: "cargo run --locked -p chronos -- serve",
-    cwd: repoRoot,
-    url: `http://127.0.0.1:${port}/healthz`,
-    reuseExistingServer: !process.env.CI,
-    timeout: 300_000,
-    env: {
-      CHRONOS_LISTEN: `127.0.0.1:${port}`,
-      CHRONOS_FRONTEND_DIR: buildDir,
+  projects: [
+    { name: "chromium", testIgnore: "components/**", use: { ...devices["Desktop Chrome"] } },
+    {
+      name: "components",
+      testMatch: "components/**/*.spec.ts",
+      use: { ...devices["Desktop Chrome"], baseURL: `http://127.0.0.1:${previewPort}` },
     },
-  },
+  ],
+  webServer: webServers(),
 });
+
+// Playwright startet alle webServer, auch bei `--project`. Die Komponententests sollen ohne Rust-Binary und Datenbank laufen,
+// deshalb wird nur gestartet, was die gewählten Projekte brauchen.
+function webServers() {
+  const argv = process.argv;
+  const selected = argv.flatMap((arg, i) => (arg === "--project" ? [argv[i + 1]] : arg.startsWith("--project=") ? [arg.slice(10)] : []));
+  const wants = (name: string) => selected.length === 0 || selected.includes(name);
+
+  const servers = [];
+  if (wants("chromium")) {
+    // Das Binary braucht migrierte Datenbank und DATABASE_URL_APP aus der Umgebung des Aufrufers.
+    servers.push({
+      command: "cargo run --locked -p chronos -- serve",
+      cwd: repoRoot,
+      url: `http://127.0.0.1:${port}/healthz`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 300_000,
+      env: {
+        CHRONOS_LISTEN: `127.0.0.1:${port}`,
+        CHRONOS_FRONTEND_DIR: buildDir,
+      },
+    });
+  }
+  if (wants("components")) {
+    servers.push({
+      command: "npx vite preview --config vite.preview.config.ts",
+      cwd: path.join(__dirname, "app"),
+      url: `http://127.0.0.1:${previewPort}/`,
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    });
+  }
+  return servers;
+}
