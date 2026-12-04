@@ -11,6 +11,7 @@ members = [
     "crates/channels",
     "crates/core",
     "crates/domain",
+    "crates/i18n",
     "crates/web",
     "crates/worker",
 ]
@@ -27,6 +28,7 @@ chronos-adapters = { path = "crates/adapters" }
 chronos-channels = { path = "crates/channels" }
 chronos-core = { path = "crates/core" }
 chronos-domain = { path = "crates/domain" }
+chronos-i18n = { path = "crates/i18n" }
 chronos-web = { path = "crates/web" }
 chronos-worker = { path = "crates/worker" }
 
@@ -34,6 +36,9 @@ axum = "0.8"
 cargo_metadata = "0.23"
 clap = { version = "4.5", features = ["derive"] }
 insta = { version = "1", features = ["json"] }
+fluent-bundle = "=0.16.0"
+fluent-langneg = "=0.14.2"
+fluent-syntax = "=0.12.0"
 inventory = "0.3"
 schemars = { version = "1", features = ["uuid1"] }
 serde = { version = "1", features = ["derive"] }
@@ -53,6 +58,7 @@ tower = { version = "0.5", default-features = false, features = ["util"] }
 tower-http = { version = "0.7", default-features = false, features = ["fs"] }
 tracing = "0.1"
 tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
+unic-langid = "=0.9.6"
 uuid = { version = "1", features = ["v4", "serde"] }
 
 [workspace.lints.rust]
