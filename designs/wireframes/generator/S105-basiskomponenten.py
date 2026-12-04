@@ -12,10 +12,15 @@ import sys
 # -I nimmt das Skriptverzeichnis nicht in sys.path auf.
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
+import icons  # noqa: E402
 from wirelib import (ANNOTATION_TEXT, CHROME_STROKE, CHROME_TEXT, Tokens, Wireframe,  # noqa: E402
                      measure_text)
 
 T = Tokens()
+
+ICON_SM = T.px("size.icon-sm")
+ICON_MD = T.px("size.icon-md")
+ICON_LG = T.px("size.icon-lg")
 
 MIN_TARGET = 24  # K-012 Regel 6
 FOCUS_RING_WIDTH = 2  # K-012 Regel 4
@@ -80,31 +85,10 @@ class Pen:
         tw, th = Pen().text(0, 0, text, style, color)
         return self.text(x + (w - tw) / 2, y + (h - th) / 2, text, style, color)
 
-    def cross(self, cx, cy, half, color, width=2):
-        self.line(cx - half, cy - half, cx + half, cy + half, color, width=width)
-        self.line(cx - half, cy + half, cx + half, cy - half, color, width=width)
-
-    def check(self, cx, cy, half, color, width=2):
-        self.line(cx - half, cy, cx - half / 3, cy + half * 2 / 3, color, width=width)
-        self.line(cx - half / 3, cy + half * 2 / 3, cx + half, cy - half * 2 / 3, color, width=width)
-
-    def icon(self, kind, x, y, size, color):
-        """Platzhalter-Symbole aus Linien; es gibt keinen Symbolsatz (siehe Anmerkungen)."""
-        c = T.color(color)
-        cx, cy, half = x + size / 2, y + size / 2, size * 0.3
-        if kind == "plus":
-            self.line(cx - half, cy, cx + half, cy, c, width=2)
-            self.line(cx, cy - half, cx, cy + half, c, width=2)
-        elif kind == "check":
-            self.check(cx, cy, half, c)
-        elif kind == "close":
-            self.cross(cx, cy, half * 0.8, c)
-        elif kind == "pencil":
-            self.line(x + size * 0.25, y + size * 0.75, x + size * 0.8, y + size * 0.2, c, width=3)
-            self.line(x + size * 0.15, y + size * 0.88, x + size * 0.5, y + size * 0.88, c, width=2)
-        elif kind == "refresh":
-            self.ellipse(cx - half, cy - half, 2 * half, 2 * half, stroke=c, stroke_width=2)
-            self.line(cx + half, cy - half * 1.6, cx + half, cy - half * 0.4, c, width=2)
+    def icon(self, name, x, y, size, color):
+        """Lucide-Symbol in das Quadrat (x, y, size); color ist ein semantischer Token-Name."""
+        if self.wf:
+            icons.draw(self.wf, name, x, y, size, T.color(color), self.frame)
 
     def chevron(self, cx, cy, half, color, width=2):
         self.line(cx - half, cy - half / 2, cx, cy + half / 2, color, width=width)
@@ -191,7 +175,6 @@ BUTTON_LOADING = ("button.loading", "Lädt …")
 BUTTON_STYLE = "body-m-semibold"
 
 
-ICON_SIZE = 20
 ICON_CELL_WIDTH = 96
 LABEL_RENDER_FACTOR = 1.15
 
@@ -206,7 +189,7 @@ def button_size(label, icon=None):
     w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
     w *= LABEL_RENDER_FACTOR
     if icon:
-        w += ICON_SIZE + T.px("space.2")
+        w += ICON_MD + T.px("space.2")
     return w + 2 * T.px("space.4"), h
 
 
@@ -226,12 +209,12 @@ def draw_button(variant, state):
             if state == "laden":
                 pen.centered(x, y, w, h, "…", BUTTON_STYLE, text)
             else:
-                pen.icon(icon, x + (w - ICON_SIZE) / 2, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
+                pen.icon(icon, x + (w - ICON_LG) / 2, y + (h - ICON_LG) / 2, ICON_LG, text)
         else:
             left = x + T.px("space.4")
             if icon:
-                pen.icon(icon, left, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
-                left += ICON_SIZE + T.px("space.2")
+                pen.icon(icon, left, y + (h - ICON_MD) / 2, ICON_MD, text)
+                left += ICON_MD + T.px("space.2")
                 pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, text)
             else:
                 pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
@@ -275,18 +258,20 @@ def icon_button_section():
     specimens += [Specimen("nur Icon primär · %s" % st, labelled(add_only, st)) for st in BUTTON_STATES]
     specimens += [Specimen("nur Icon sekundär · %s" % st, labelled(edit_only, st)) for st in BUTTON_STATES]
     notes = [
-        "Button mit Icon: Symbol %d px links vom Text, Abstand {space.2}, sonst wie Button. Das Symbol steht nie"
-        " allein für eine Bedeutung, die der Text nicht trägt (K-012 Regel 2)." % ICON_SIZE,
-        "Icon-Button: quadratisch 40 × 40 px, nur das Symbol, Farben je Variante wie Button. Der Text steht als"
-        " Schlüssel button.add „Hinzufügen“ bzw. button.edit „Bearbeiten“ im aria-label und als Tooltip.",
-        "Nur verwenden, wenn das Symbol eindeutig ist (Plus für Hinzufügen, Stift für Bearbeiten, Kreuz für"
+        "Button mit Icon: Symbol plus ({size.icon-md}, %d px) links vom Text, Abstand {space.2}, sonst wie"
+        " Button. Das Symbol ist dekorativ (aria-hidden) und steht nie allein für eine Bedeutung, die der Text"
+        " nicht trägt (K-012 Regel 2)." % ICON_MD,
+        "Icon-Button: quadratisch 40 × 40 px, nur das Symbol ({size.icon-lg}, %d px), Farben je Variante wie"
+        " Button. Der Text steht als Schlüssel button.add „Hinzufügen“ bzw. button.edit „Bearbeiten“ im"
+        " aria-label und als Tooltip; Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % ICON_LG,
+        "Nur verwenden, wenn das Symbol eindeutig ist (plus für Hinzufügen, pencil für Bearbeiten, x für"
         " Schließen). Auf Mobil darf ein Button mit eindeutigem Symbol auf das Symbol schrumpfen, statt in"
         " eine neue Zeile zu rutschen; ab Tablet steht Icon + Text.",
         "Zustände wie Button: Fokus 2 px {focus.ring}; deaktiviert {bg.muted}, {text.muted}, {border.default};"
         " laden: Icon + Text zeigt button.loading „Lädt …“ (aria-busy) ohne Symbol, ein reiner Icon-Button zeigt"
         " „…“ in den Farben von deaktiviert.",
-        "Symbole sind Platzhalter aus Linien (plus, check, close, pencil, refresh); es gibt keinen Symbolsatz"
-        " (siehe Anmerkungen oben).",
+        "Symbole: Lucide, Strichstärke 2 px, Farbe des Button-Textes (currentColor); Liste siehe Abschnitt"
+        " Symbole.",
     ]
     return Section("Button mit Icon und Icon-Button", specimens, notes)
 
@@ -332,16 +317,15 @@ def badge_section():
 
 # --- Alert ------------------------------------------------------------
 
-SYMBOL_SIZE = 24  # Platzhalter, es gibt keinen Symbolsatz
 ALERT_VARIANTS = [
     dict(name="Info", key="alert.info", sample="Der Termin wurde verschoben.", symbol="info",
          fill="bg.brand-subtle", border="border.brand", text="text.info"),
-    dict(name="Erfolg", key="alert.success", sample="Die Rückmeldung ist gespeichert.", symbol="check",
+    dict(name="Erfolg", key="alert.success", sample="Die Rückmeldung ist gespeichert.", symbol="circle-check",
          fill="bg.success-subtle", border="border.success", text="text.success"),
-    dict(name="Warnung", key="alert.warning", sample="Es fehlen noch Rückmeldungen.", symbol="warning",
+    dict(name="Warnung", key="alert.warning", sample="Es fehlen noch Rückmeldungen.", symbol="triangle-alert",
          fill="bg.warning-subtle", border="border.default", text="text.warning"),
     dict(name="Fehler", key="alert.error", sample="Die Rückmeldung konnte nicht gespeichert werden.",
-         symbol="error", fill="bg.danger-subtle", border="border.danger", text="text.danger"),
+         symbol="circle-x", fill="bg.danger-subtle", border="border.danger", text="text.danger"),
 ]
 CLOSE_KEY = ("alert.close", "Schließen")
 
@@ -350,16 +334,9 @@ def content_width(bp):
     return min(bp["width"] - 2 * T.px(bp["side"]), T.px("size.text-max"))
 
 
-def draw_symbol(pen, x, y, kind, color):
-    c = T.color(color)
-    pen.ellipse(x, y, SYMBOL_SIZE, SYMBOL_SIZE, stroke=c, stroke_width=2)
-    cx, cy = x + SYMBOL_SIZE / 2, y + SYMBOL_SIZE / 2
-    if kind == "check":
-        pen.check(cx, cy, 5, c)
-    elif kind == "error":
-        pen.cross(cx, cy, 4, c)
-    else:
-        pen.centered(x, y, SYMBOL_SIZE, SYMBOL_SIZE, "i" if kind == "info" else "!", "body-s-semibold", color)
+def draw_close_icon(pen, bx, by, close_size, color):
+    """Symbol x ({size.icon-lg}) mittig im Schließen-Button der Kantenlänge close_size."""
+    pen.icon("x", bx + (close_size - ICON_LG) / 2, by + (close_size - ICON_LG) / 2, ICON_LG, color)
 
 
 def draw_alert(variant, closable, width):
@@ -367,18 +344,18 @@ def draw_alert(variant, closable, width):
         pad, gap = T.px("space.4"), T.px("space.3")
         close_size = T.px("space.10")
         assert close_size >= MIN_TARGET
-        text_w = width - 2 * pad - SYMBOL_SIZE - gap - ((close_size + gap) if closable else 0)
+        text_w = width - 2 * pad - ICON_LG - gap - ((close_size + gap) if closable else 0)
         _, text_h = Pen().text(0, 0, variant["sample"], "body-m-regular", "text.primary", width=text_w)
         h = max(text_h + 2 * pad, close_size + 2 * T.px("space.2") if closable else 0)
         pen.rect(x, y, width, h, fill=T.color(variant["fill"]), stroke=T.color(variant["border"]),
                  radius=T.px("radius.md"))
-        draw_symbol(pen, x + pad, y + pad, variant["symbol"], variant["text"])
-        pen.text(x + pad + SYMBOL_SIZE + gap, y + pad, variant["sample"], "body-m-regular", "text.primary",
+        pen.icon(variant["symbol"], x + pad, y + pad, ICON_LG, variant["text"])
+        pen.text(x + pad + ICON_LG + gap, y + pad, variant["sample"], "body-m-regular", "text.primary",
                  width=text_w)
         if closable:
             bx, by = x + width - T.px("space.2") - close_size, y + T.px("space.2")
             pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
-            pen.cross(bx + close_size / 2, by + close_size / 2, 5, T.color("text.secondary"))
+            draw_close_icon(pen, bx, by, close_size, "text.secondary")
         return width, h
     return draw
 
@@ -390,8 +367,9 @@ def alert_section(bp):
     notes = [
         "Breite höchstens {size.text-max}; Innenabstand {space.4}, Abstand Symbol–Text {space.3},"
         " Ecken {radius.md}, Rahmen 1 px, Text {typography.style.body-m-regular} in {text.primary}.",
-        "Symbol und Text tragen die Bedeutung, nie die Farbe allein (K-012 Regel 2). Das Symbol ist ein"
-        " Platzhalter (24 px); ein Symbolsatz ist nicht festgelegt.",
+        "Symbol und Text tragen die Bedeutung, nie die Farbe allein (K-012 Regel 2). Symbol ({size.icon-lg},"
+        " %d px, Lucide) info, circle-check, triangle-alert, circle-x; dekorativ (aria-hidden), der Text sagt"
+        " dasselbe." % ICON_LG,
         "Info alert.info: Fläche {bg.brand-subtle}, Rahmen {border.brand}, Symbol {text.info}."
         " Es gibt kein bg.info-subtle und kein border.info; die Fläche ist ein Ersatz (siehe Anmerkungen oben).",
         "Erfolg alert.success: Fläche {bg.success-subtle}, Rahmen {border.success}, Symbol {text.success}.",
@@ -399,7 +377,7 @@ def alert_section(bp):
         " Es gibt kein border.warning.",
         "Fehler alert.error: Fläche {bg.danger-subtle}, Rahmen {border.danger}, Symbol {text.danger}.",
         "Schließen-Button alert.close „Schließen“ (Beschriftung für Screenreader): %d × %d px ({space.10}),"
-        " Rahmen {border.control}, Kreuz {text.secondary}. Fokus wie beim Button."
+        " Rahmen {border.control}, Symbol x {text.secondary} ({size.icon-lg}). Fokus wie beim Button."
         % (T.px("space.10"), T.px("space.10")),
     ]
     return Section("Alert", specimens, notes)
@@ -455,7 +433,6 @@ LIST_LOADING = ("list.loading", "Lädt …")
 
 BODY_M_LINE = T.type_style("body-m-regular")["line"]
 BODY_S_LINE = T.type_style("body-s-regular")["line"]
-MESSAGE_SYMBOL_SIZE = 16
 
 
 def draw_list(kind, width):
@@ -575,10 +552,9 @@ def draw_message(pen, x, y, width, spec, state):
     if state == "mit Hinweistext":
         return pen.text(x, y, spec["hint"], "body-s-regular", "text.secondary", width=width)[1]
     if state == "Fehler":
-        pen.ellipse(x, y + (BODY_S_LINE - MESSAGE_SYMBOL_SIZE) / 2, MESSAGE_SYMBOL_SIZE, MESSAGE_SYMBOL_SIZE, stroke=T.color("text.danger"), stroke_width=2)
-        pen.cross(x + MESSAGE_SYMBOL_SIZE / 2, y + BODY_S_LINE / 2, 3, T.color("text.danger"), width=2)
-        return pen.text(x + MESSAGE_SYMBOL_SIZE + T.px("space.2"), y, spec["error"], "body-s-regular", "text.danger",
-                        width=width - MESSAGE_SYMBOL_SIZE - T.px("space.2"))[1]
+        pen.icon("circle-x", x, y + (BODY_S_LINE - ICON_SM) / 2, ICON_SM, "text.danger")
+        return pen.text(x + ICON_SM + T.px("space.2"), y, spec["error"], "body-s-regular", "text.danger",
+                        width=width - ICON_SM - T.px("space.2"))[1]
     return 0
 
 
@@ -635,8 +611,8 @@ def field_section(bp):
         "Hinweistext field.*.hint: {typography.style.body-s-regular}, {text.secondary}, Abstand {space.1}.",
         "Fokus: 2 px Rahmen {focus.ring} im Abstand 2 px (K-012 Regel 4), Rahmen {border.control} bleibt.",
         "deaktiviert: Rahmen {border.default}, Beschriftung {text.muted}; nicht fokussierbar.",
-        "Fehler: Rahmen {border.danger} 2 px, darunter Symbol und Fehlermeldung field.*.error in"
-        " {text.danger}; Farbe nie allein (K-012 Regel 2).",
+        "Fehler: Rahmen {border.danger} 2 px, darunter Symbol circle-x ({size.icon-sm}, 16 px) und"
+        " Fehlermeldung field.*.error in {text.danger}; Farbe nie allein (K-012 Regel 2).",
         "Hinweistext und Fehlermeldung hängen per aria-describedby am Feld. Schalter und Auswahlkacheln"
         " sind nicht Teil dieses Wireframes.",
     ]
@@ -668,7 +644,7 @@ def draw_dialog(width):
         pen.text(x + pad, y + pad, DIALOG_TITLE[1], "heading-h2", "text.primary", width=title_w)
         bx, by = x + width - pad - close_size, y + pad
         pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
-        pen.cross(bx + close_size / 2, by + close_size / 2, 5, T.color("text.secondary"))
+        draw_close_icon(pen, bx, by, close_size, "text.secondary")
         ty = y + pad + head_h + T.px("space.3")
         pen.text(x + pad, ty, DIALOG_TEXT[1], "body-m-regular", "text.secondary", width=inner)
         right = x + width - pad
@@ -692,8 +668,8 @@ def dialog_section(bp):
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
         "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
-        "Schließen-Button dialog.close „Schließen“: 40 × 40 px ({space.10}), Rahmen {border.control}, Kreuz"
-        " {text.secondary}; Escape schließt ebenfalls.",
+        "Schließen-Button dialog.close „Schließen“: 40 × 40 px ({space.10}), Rahmen {border.control}, Symbol"
+        " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls.",
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
         " dialog.confirm „Absagen“.",
         "Fokus beim Öffnen auf das erste Bedienelement, innerhalb des Dialogs gefangen, danach zurück zum"
@@ -731,7 +707,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     bx, by = x + width - pad - close_size, y + pad
     pen.rect(bx, by, close_size, close_size, fill=T.color("bg.muted") if busy else "transparent",
              stroke=T.color("border.default" if busy else "border.control"), radius=T.px("radius.md"))
-    pen.cross(bx + close_size / 2, by + close_size / 2, 5, T.color("text.muted" if busy else "text.secondary"))
+    draw_close_icon(pen, bx, by, close_size, "text.muted" if busy else "text.secondary")
     body(pen, x + pad, y + body_dy, inner)
     right = x + width - pad
     for variant, state in reversed(buttons):
@@ -773,11 +749,61 @@ def sheet_section(bp):
     return Section("Bottom Sheet", specimens, notes, full_width=full)
 
 
+# --- Symbole ----------------------------------------------------------
+
+SYMBOL_CELL_WIDTH = 96
+# Lucide-Name, Verwendung, Farbtoken der Beispielzeichnung (Symbole in Buttons erben deren Textfarbe)
+SYMBOLS = [
+    ("info", "Alert Info", "text.info"),
+    ("circle-check", "Alert Erfolg", "text.success"),
+    ("triangle-alert", "Alert Warnung", "text.warning"),
+    ("circle-x", "Alert Fehler, Feldfehler", "text.danger"),
+    ("x", "Schließen", "text.secondary"),
+    ("circle-user", "Konto-Menü (S29, Ticket 155)", "text.primary"),
+    ("plus", "Hinzufügen", "text.primary"),
+    ("check", "Bestätigen, Speichern", "text.primary"),
+    ("pencil", "Bearbeiten", "text.primary"),
+    ("refresh-cw", "Neu laden", "text.primary"),
+]
+ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
+
+
+def draw_symbol_cell(name, size, color):
+    def draw(pen, x, y):
+        pen.icon(name, x, y, size, color)
+        return SYMBOL_CELL_WIDTH, ICON_LG
+    return draw
+
+
+def symbol_section():
+    specimens = [Specimen("%s · %s" % (name, use), draw_symbol_cell(name, ICON_LG, color))
+                 for name, use, color in SYMBOLS]
+    specimens += [Specimen("info · %s %d px" % (token, size), draw_symbol_cell("info", size, "text.info"))
+                  for token, size in ICON_STEPS]
+    notes = [
+        "Symbolsatz Lucide (lucide.dev, Lizenz ISC, Linienstil), im Frontend über das npm-Paket"
+        " @lucide/svelte; nur einzeln importierte Symbole. Vorschlag für K-012 in wiki/proposals.",
+        "Größen: {size.icon-sm} 16 px (Fließtext, Badge, Feldfehler), {size.icon-md} 20 px (Button),"
+        " {size.icon-lg} 24 px (Alert, Icon-Button, Schließen). Strichstärke fest 2 px, auch bei 16 px.",
+        "Farbe: currentColor, also die Textfarbe des Bauteils; eingefärbt nur mit {text.primary},"
+        " {text.secondary}, {text.brand}, {text.info}, {text.success}, {text.warning}, {text.danger}"
+        " ({text.on-brand} auf {brand.primary}). Der Tokentest prüft sie mit 3 : 1 auf jedem Hintergrund.",
+        "Ein Symbol trägt nie allein die Bedeutung (K-012 Regel 2). Neben Text ist es dekorativ"
+        " (aria-hidden). Ein reines Symbol-Bedienelement hat eine Textbeschriftung (aria-label, Fluent-Schlüssel)"
+        " und mindestens 24 × 24 px Zielgröße (K-012 Regel 6).",
+        "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
+        " circle-user ist für den Wireframe S29 (Ticket 155) gedacht, der es im Folgeschritt übernimmt.",
+        "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil und refresh-cw {text.primary}; im"
+        " (Icon-)Button gilt dessen Textfarbe.",
+    ]
+    return Section("Symbole", specimens, notes)
+
+
 # --- Gesamtbild -------------------------------------------------------
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            field_section(bp), dialog_section(bp), sheet_section(bp)]
+            field_section(bp), dialog_section(bp), sheet_section(bp), symbol_section()]
 
 
 STORY_STATES = [
@@ -798,8 +824,6 @@ MISSING_TOKENS = "\n".join([
     "· Deaktiviert: kein eigenes Token. Ersatz: {bg.muted}, {text.muted}, {border.default}.",
     "· Dialog: kein Token für die Abdunklung der Seite dahinter (overlay.white-20 ist ein Weißschleier);"
     " sie ist nicht gezeichnet.",
-    "· Symbole: kein Symbolsatz und kein Größentoken; 24 px (Alert) und 20 px (Button) und die Zeichen sind"
-    " Platzhalter aus Linien.",
     "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
     " Griffmaße 40 × 4 px haben kein Token.",
     "· Maße ohne Token: Höhe der Bedienelemente 40 px (= {space.10}), Feldbreite 288 px (Hälfte von"

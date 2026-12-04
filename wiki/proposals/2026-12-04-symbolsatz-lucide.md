@@ -32,10 +32,10 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Alert Warnung | `triangle-alert` | 24 px | `text.warning` |
 | Alert Fehler | `circle-x` | 24 px | `text.danger` |
 | Schließen (Alert, Dialog, Bottom Sheet) | `x` | 24 px | `text.secondary` |
-| Konto-Menü (S29, Ticket 155) | `circle-user` | 24 px (Icon-Button) | `text.secondary` |
+| Konto-Menü (S29, Ticket 155) | `circle-user` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
 | Hinzufügen | `plus` | 20 px (Button) | Textfarbe des Buttons |
 | Bestätigen, Speichern | `check` | 20 px (Button) | Textfarbe des Buttons |
-| Bearbeiten | `pencil` | 24 px (Icon-Button) | `text.secondary` |
+| Bearbeiten | `pencil` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
 | Neu laden | `refresh-cw` | 20 px (Button) | Textfarbe des Buttons |
 
 ## Wirkung
