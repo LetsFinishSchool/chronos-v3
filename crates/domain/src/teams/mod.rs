@@ -8,8 +8,10 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 mod create;
+mod rename;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
+pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;
