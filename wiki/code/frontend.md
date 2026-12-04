@@ -4,6 +4,9 @@ type: code
 sources:
   - issue:#103
   - issue:#116
+  - issue:#117
+  - frontend/packages/api/scripts/generate.mjs
+  - frontend/packages/api/src/client.ts
   - issue:#106
   - frontend/app/src/lib/tokens/contrast.test.ts
   - frontend/playwright.config.ts
@@ -17,10 +20,10 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-11-27
+last-verified: 2026-12-04
 ---
 
-# Frontend-Gerüst (#103) und Tests (#116)
+# Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117)
 
 ## Aufbau
 - `frontend/` ist npm-Workspace-Wurzel (`app`, `packages/*`), Anwendung in `frontend/app/`. Exakte Versionen (`.npmrc` `save-exact=true`), `package-lock.json` im Repo, Node 22.
@@ -45,6 +48,14 @@ last-verified: 2026-11-27
 - `scripts/bundle-size.mjs` (`npm run bundle-size`): gzip-Größe von JS/CSS je Datei und gesamt, auch in `$GITHUB_STEP_SUMMARY`; kein Budget (ADR-007, folgt mit Messwerten). Stand: etwa 36 KB gesamt.
 - CI-Job `frontend` in `ci.yml`: `npm ci`, `npm audit --audit-level=high --omit=dev` (`continue-on-error`, nur Hinweis), Build, Bundle-Größe, Playwright-Installation, Migration, Tests, Bericht als Artefakt bei Fehler. Nicht in `needs` von `deploy`.
 - Lokaler Lauf im Agenten-Setup: Postgres über Socket-Workaround (siehe `code/datenbank-und-migrationen.md`), `DATABASE_URL_APP=…?host=/tmp/…` und `SQLX_OFFLINE=true` exportieren.
+
+## API-Paket `@chronos/api` (#117)
+- Kette: `chronos schema` (Unterbefehl, stdout, ohne Datenbank; Dokument `{"operations": [...]}` aus `Frame::schema_document()`, sortiert nach Name) → `frontend/packages/api/schema.json` (eingecheckt) → `scripts/generate.mjs` (`npm -w @chronos/api run generate`) → `src/generated/types.ts` und `operations.ts` (eingecheckt, Kopf „Generated, do not edit“). Neu erzeugen: `cargo run -q -p chronos -- schema > frontend/packages/api/schema.json`, dann `generate`.
+- Generator: Typnamen aus dem Operationsnamen (`notes.create` → `NotesCreateParams`/`NotesCreateResult`); `$defs` aller Operationen werden zu einem Pool zusammengeführt (gleicher Name, anderer Inhalt → Fehler). Ohne Operationen entstehen gültige leere Dateien (`Operations {}`, `OperationName` = `never`).
+- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/<name>`, Fehler als `ApiError` (`code`, `status`; `network` und `invalid_response` für Nicht-Serverfehler). **Platzhalter bis #96** (Pfad, Fehlerformat). `createCall<M>()` erlaubt Tests mit Beispiel-Operationen, weil die echte Abbildung heute leer ist.
+- Tests (vitest): Generator-Snapshot gegen `test/fixtures/schema.json` (Dateisnapshots in `test/fixtures/generated/`, auch von `tsc` geprüft, Kopie des Beispielschemas aus dem Rahmen-Snapshot: bei Schemaänderung dort nachziehen), Typtests per `@ts-expect-error` (`npm run typecheck`), Fake-`fetch`, Test gegen `svelte`/`@sveltejs/*`-Importe (V-1, statt Lint-Regel).
+- CI: im Job `frontend` nach dem Rust-Cache Schema und Typen neu erzeugen, `git diff --exit-code -- .`, `typecheck`, `test`. Gegenprobe lokal gezeigt: veraltete eingecheckte Datei → Exit 1. Steht der Schritt vor `cargo run`, braucht er `SQLX_OFFLINE`.
+- Der Test `framework-frei` und `tsc` brauchen `@types/node` (22.x); `frontend/packages/*/node_modules` ist gitignoriert (Vite-Cache `.vite`).
 
 ## Unit-Tests und Tokentest (#106)
 - Vitest 5.1.2 (exakt) in `frontend/app`, Konfiguration im `test`-Block von `vite.config.ts` (`defineConfig` aus `vitest/config`, nur `src/**/*.test.ts`, damit `e2e/` nicht erfasst wird). Skript `test:unit` in `app` und als Weiterleitung in `frontend/package.json`; CI-Schritt im Job `frontend` vor Playwright. Vitest scheitert ohne Testdatei mit Exit 1.
