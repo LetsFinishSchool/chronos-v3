@@ -410,3 +410,6 @@ Auf Wunsch des Nutzers: Icon-Buttons, Bottom Sheet auf Mobil, Kopf-Button in all
 
 ## [2026-12-04] ingest | #150 Übersetzungen im Server: Crate chronos-i18n und Sprache am Konto
 Neues Crate `crates/i18n` mit `Catalog`, `Language`, `Args`, Paritätstest und Fixtures, leere `i18n/{de,en}/notifications.ftl`, Migration `person.language`, Architekturtest und `deny.toml` (`wrappers`). Neue Seite `code/uebersetzungen-server.md` mit Pflegestand von `fluent-bundle` und Verwandten (unkritisch), `cargo-workspace.md` und Diagramm `crate-zuschnitt.*` nachgezogen. Stolpersteine: `fluent-langneg` 0.14 passt nicht zu `fluent-bundle` 0.16 (0.13.1 gewählt), `sqlx::migrate!` baut bei neuer Migration nicht neu, rootless Docker ohne TCP-Port. Kein Vorschlag an `docs/`.
+
+## [2026-12-04] ingest | #93 Operation team.create
+Operation `team.create` in `chronos_domain::teams`, neuer Rahmen-Fehlercode `validation_error` (`field`, `reason`), Tests und Snapshot, `schema.json` und generierte Frontend-Typen neu erzeugt (CI prüft das). `code/teams-und-mitgliedschaften.md` ergänzt. Lokaler Lauf nutzte wieder den Socket-Workaround.
