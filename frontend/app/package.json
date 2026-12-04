@@ -11,6 +11,7 @@
     "test:unit": "vitest run"
   },
   "devDependencies": {
+    "@fluent/syntax": "0.19.0",
     "@sveltejs/adapter-static": "4.0.1",
     "@sveltejs/kit": "3.4.1",
     "@sveltejs/vite-plugin-svelte": "7.3.2",
@@ -21,7 +22,12 @@
     "vitest": "5.1.2"
   },
   "imports": {
+    "#lib/i18n": "./src/lib/i18n.svelte.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
     "#lib/*": "./src/lib/*.ts"
+  },
+  "dependencies": {
+    "@fluent/bundle": "0.19.1",
+    "@fluent/langneg": "0.7.0"
   }
 }

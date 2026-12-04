@@ -1,0 +1,9 @@
+app-name = Chronos
+app-loading = Loading …
+start-title = Chronos
+start-intro = Plan appointments with your leadership team and collect responses.
+error-not-found-title = Page not found
+error-not-found-text = This address does not exist in Chronos.
+error-not-found-home = Back to the start page
+error-generic-title = Something went wrong
+error-generic-text = The page could not be displayed. Please try again.

@@ -4,6 +4,8 @@ import { defineConfig } from "vitest/config";
 
 export default defineConfig({
   plugins: [sveltekit({ adapter: adapter({ fallback: "index.html" }) })],
+  // Die Kataloge liegen im Repo-Wurzelverzeichnis, außerhalb des Vite-Projekts (ADR-010).
+  server: { fs: { allow: ["../.."] } },
   test: {
     include: ["src/**/*.test.ts"],
   },

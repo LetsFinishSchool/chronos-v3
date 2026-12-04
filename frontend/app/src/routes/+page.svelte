@@ -3,10 +3,10 @@
 </script>
 
 <svelte:head>
-  <title>{t("start.title")}</title>
+  <title>{t("start-title")}</title>
 </svelte:head>
 
 <main>
-  <h1>{t("start.title")}</h1>
-  <p>{t("start.intro")}</p>
+  <h1>{t("start-title")}</h1>
+  <p>{t("start-intro")}</p>
 </main>
