@@ -398,3 +398,6 @@ Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter 
 
 ## [2026-12-04] query | #47 und #150 delegiert, Festlegungen für #96
 Auf Anweisung des Nutzers (Product Owner): #47 (Frontend) auf `ready-for-agent` gesetzt und delegiert, neuer Task #150 (Server-Übersetzungen, `chronos-i18n`, `person.language`) angelegt, als Sub-Issue von #1, blockiert #30 und #23, delegiert. In #96 festgelegt: Pfad `POST /api/v1/operations/{name}`, Fehler als `{code, params, correlation_id}`, Korrelations-ID nur vom Server, bis #29 nur fester Test-Principal ohne Kopf (Szenariotest „fremdes Team“ über den Rahmen angelegt); #142 verweist darauf. Kein Wiki-Seitenbedarf.
+
+## [2026-12-04] ingest | #121 Basiskomponenten und Vorschau
+Button, Badge, Alert, Card, List, Vorschau-Build und Playwright-Projekt `components`; `code/frontend.md` um Abschnitt ergänzt. Vorschlag zum Gefahr-Button im Dunkelmodus (Wireframe-Paar verfehlt 4,5 : 1). Stolperstein: Playwright startet alle `webServer` trotz `--project`.
