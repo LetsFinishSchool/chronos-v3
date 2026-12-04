@@ -1,5 +1,6 @@
 //! Session heartbeat (#159, ADR-008) against the mock identity service and real PostgreSQL.
 
+use std::sync::Mutex;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -12,10 +13,15 @@ use chronos_core::accounts::find_or_create_by_subject;
 use chronos_core::session::{
     IDLE_TIMEOUT, KEY_LEN, REFRESH_INTERVAL, SessionKeys, SessionStore, SessionToken,
 };
-use chronos_worker::{HeartbeatConfig, Step, refresh_next};
+use chronos_worker::{
+    ALARM_FIELD_VALUE, Clock, HeartbeatConfig, Step, refresh_next, run_heartbeat,
+};
 use sqlx::PgPool;
 use tokio::sync::Notify;
 use tokio_util::sync::CancellationToken;
+use tracing::instrument::WithSubscriber;
+
+use super::support::LogBuffer;
 
 const REDIRECT: &str = "https://chronos.test/auth/callback";
 const SECOND: Duration = Duration::from_secs(1);
@@ -326,4 +332,246 @@ async fn two_workers_renew_the_same_session_only_once(pool: PgPool) {
         fixture.next_refresh_at("kc-1").await,
         due + REFRESH_INTERVAL
     );
+}
+
+struct ManualClock(Mutex<SystemTime>);
+
+impl ManualClock {
+    fn at(time: SystemTime) -> Self {
+        Self(Mutex::new(time))
+    }
+
+    fn set(&self, time: SystemTime) {
+        *self.0.lock().unwrap() = time;
+    }
+}
+
+impl Clock for ManualClock {
+    fn now(&self) -> SystemTime {
+        *self.0.lock().unwrap()
+    }
+}
+
+fn loop_config() -> HeartbeatConfig {
+    HeartbeatConfig {
+        poll_interval: Duration::from_millis(5),
+        shutdown_grace: Duration::from_millis(100),
+        ..HeartbeatConfig::default()
+    }
+}
+
+async fn wait_until<F: Future<Output = bool>>(mut condition: impl FnMut() -> F) {
+    tokio::time::timeout(Duration::from_secs(10), async {
+        while !condition().await {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+    })
+    .await
+    .expect("the condition holds in time");
+}
+
+fn count_lines(log: &LogBuffer, matches: impl Fn(&serde_json::Value) -> bool) -> usize {
+    log.lines().iter().filter(|line| matches(line)).count()
+}
+
+fn is_retry_warning(line: &serde_json::Value) -> bool {
+    line["fields"]["message"]
+        .as_str()
+        .is_some_and(|message| message.starts_with("refresh failed"))
+}
+
+fn is_alarm(line: &serde_json::Value) -> bool {
+    line["level"] == "ERROR" && line["fields"]["alarm"] == ALARM_FIELD_VALUE
+}
+
+/// Runs the loop next to `driver` and fails if both do not finish within `limit`.
+async fn run_loop(
+    fixture: &Fixture,
+    clock: &ManualClock,
+    config: &HeartbeatConfig,
+    shutdown: &CancellationToken,
+    limit: Duration,
+    driver: impl Future<Output = ()>,
+) {
+    let looping = run_heartbeat(
+        &fixture.store,
+        &fixture.identity,
+        clock,
+        config,
+        shutdown.clone(),
+    );
+    tokio::time::timeout(limit, async { tokio::join!(looping, driver) })
+        .await
+        .expect("the loop and the test finish in time");
+}
+
+#[sqlx::test]
+async fn the_alarm_comes_once_per_hour_without_success_and_stops_after_one(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    fixture.session("kc-1", start()).await;
+    fixture.session("kc-2", start()).await;
+    fixture.mock.set_fault(Some(Fault::ServerError));
+    let first = start() + REFRESH_INTERVAL;
+    let clock = ManualClock::at(first);
+    let shutdown = CancellationToken::new();
+    let (log, subscriber) = LogBuffer::subscriber();
+
+    let driver = async {
+        // Failed attempts of both sessions at these minutes after the first one.
+        let planned = [(0, 0), (5, 0), (20, 0), (50, 0), (110, 1), (170, 2)];
+        for (round, (offset, alarms)) in planned.into_iter().enumerate() {
+            clock.set(first + minutes(offset));
+            wait_until(|| async { count_lines(&log, is_retry_warning) >= 2 * (round + 1) }).await;
+            // The alarm check follows the warning immediately; give it time to be wrong.
+            tokio::time::sleep(Duration::from_millis(50)).await;
+            assert_eq!(
+                count_lines(&log, is_alarm),
+                alarms,
+                "alarms at minute {offset}"
+            );
+        }
+
+        fixture.mock.set_fault(None);
+        let recovered = first + minutes(230);
+        clock.set(recovered);
+        wait_until(|| async {
+            fixture.next_refresh_at("kc-1").await > recovered
+                && fixture.next_refresh_at("kc-2").await > recovered
+        })
+        .await;
+        fixture.mock.set_fault(Some(Fault::ServerError));
+        clock.set(recovered + REFRESH_INTERVAL);
+        wait_until(|| async { count_lines(&log, is_retry_warning) >= 14 }).await;
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        assert_eq!(
+            count_lines(&log, is_alarm),
+            2,
+            "a new series starts its hour from the beginning"
+        );
+        shutdown.cancel();
+    };
+    run_loop(
+        &fixture,
+        &clock,
+        &loop_config(),
+        &shutdown,
+        Duration::from_secs(30),
+        driver,
+    )
+    .with_subscriber(subscriber)
+    .await;
+}
+
+#[sqlx::test]
+async fn the_loop_renews_every_due_session_and_waits_when_none_is_due(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    fixture.session("kc-1", start()).await;
+    fixture.session("kc-2", start()).await;
+    let due = start() + REFRESH_INTERVAL;
+    let clock = ManualClock::at(due);
+    let shutdown = CancellationToken::new();
+
+    let driver = async {
+        wait_until(|| async {
+            fixture.next_refresh_at("kc-1").await > due
+                && fixture.next_refresh_at("kc-2").await > due
+        })
+        .await;
+        shutdown.cancel();
+    };
+    run_loop(
+        &fixture,
+        &clock,
+        &loop_config(),
+        &shutdown,
+        Duration::from_secs(30),
+        driver,
+    )
+    .await;
+
+    assert_eq!(fixture.refresh_calls(), 2);
+}
+
+#[sqlx::test]
+async fn shutdown_interrupts_the_pause_without_due_sessions(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    let shutdown = CancellationToken::new();
+    let config = HeartbeatConfig {
+        poll_interval: Duration::from_secs(3600),
+        ..HeartbeatConfig::default()
+    };
+
+    let driver = async {
+        tokio::time::sleep(Duration::from_millis(50)).await;
+        shutdown.cancel();
+    };
+    run_loop(
+        &fixture,
+        &ManualClock::at(start()),
+        &config,
+        &shutdown,
+        Duration::from_secs(5),
+        driver,
+    )
+    .await;
+}
+
+#[sqlx::test]
+async fn shutdown_does_not_wait_for_a_hanging_refresh_and_leaves_the_session_untouched(
+    pool: PgPool,
+) {
+    let fixture = Fixture::with_delay(&pool, Duration::from_secs(3600)).await;
+    let token = fixture.session("kc-1", start()).await;
+    let due = start() + REFRESH_INTERVAL;
+    let shutdown = CancellationToken::new();
+
+    let driver = async {
+        fixture.identity.entered.notified().await;
+        shutdown.cancel();
+    };
+    run_loop(
+        &fixture,
+        &ManualClock::at(due),
+        &loop_config(),
+        &shutdown,
+        Duration::from_secs(5),
+        driver,
+    )
+    .await;
+
+    assert_eq!(fixture.next_refresh_at("kc-1").await, due);
+    assert_eq!(fixture.failed_since("kc-1").await, None);
+    assert!(fixture.store.resolve(&token, due).await.unwrap().is_some());
+}
+
+#[sqlx::test]
+async fn shutdown_lets_a_running_refresh_finish_so_the_rotated_token_is_kept(pool: PgPool) {
+    let fixture = Fixture::with_delay(&pool, Duration::from_millis(300)).await;
+    fixture.session("kc-1", start()).await;
+    let due = start() + REFRESH_INTERVAL;
+    let shutdown = CancellationToken::new();
+    let config = HeartbeatConfig {
+        shutdown_grace: Duration::from_secs(5),
+        ..loop_config()
+    };
+
+    let driver = async {
+        fixture.identity.entered.notified().await;
+        shutdown.cancel();
+    };
+    run_loop(
+        &fixture,
+        &ManualClock::at(due),
+        &config,
+        &shutdown,
+        Duration::from_secs(10),
+        driver,
+    )
+    .await;
+
+    assert_eq!(
+        fixture.next_refresh_at("kc-1").await,
+        due + REFRESH_INTERVAL
+    );
+    assert_eq!(fixture.step(due + REFRESH_INTERVAL).await, Step::Renewed);
 }
