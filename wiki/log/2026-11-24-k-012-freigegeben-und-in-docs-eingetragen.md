@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | K-012 freigegeben und in docs/ eingetragen
+Auf Anweisung des Nutzers (Product Owner): Vorschlag als `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` mit `status: freigegeben` übernommen und gelöscht. Kein Eintrag in `00-kapitelbeschreibung.md`: Das ist die unveränderte arc42-Vorlage, und kein anderes Konzept (K-001 bis K-011) wird dort oder sonst wo aufgelistet; die Angabe im Vorschlag war falsch. Commit auf Branch `docs/k-012-design-system`, nur diese Datei.

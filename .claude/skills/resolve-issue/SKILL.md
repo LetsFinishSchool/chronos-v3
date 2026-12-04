@@ -71,7 +71,7 @@ Bei jedem Behobenen Finding gilt wieder: Tests grün, bevor committet wird.
 ## 5. Abschluss und PR
 
 1. Vollständige Prüfung einmal über alles (`fmt`, `clippy`, Tests, gegebenenfalls `cargo sqlx prepare --check`, `cargo deny check` wie in der CI). Rot: beheben, nicht pushen.
-2. Wiki ist nachgezogen (`wiki/index.md`, `wiki/log.md`); gab es nichts zu lernen, Log-Eintrag „kein Wiki-Bedarf“.
+2. Wiki ist nachgezogen (`wiki/index.md`, neuer Eintrag in `wiki/log/`); gab es nichts zu lernen, Log-Eintrag „kein Wiki-Bedarf“.
 3. `git push -u origin issue/<N>`.
 4. PR gegen `main` mit `gh pr create`:
    - Titel: `Resolve #<N>: <Titel des Issues>`

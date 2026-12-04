@@ -1,0 +1,2 @@
+# [2026-11-20] ingest | Session: V-6 und Arbeitsbereiche
+Anthropic-Schlüssel vom Product Owner in .env (git-ignoriert) bereitgestellt; Zeile nach ~/.config/chronos-spike/anthropic.env kopiert (Modus 600), .env auf 600 gesetzt. K6 gegen die Attrappe bestanden. Arbeitsbereiche typescript/go/rust unter ~/spikes/e-002 angelegt. Offen: Ausgabenlimit in der Konsole bestätigen, K3 manuell, Start der Agenten.

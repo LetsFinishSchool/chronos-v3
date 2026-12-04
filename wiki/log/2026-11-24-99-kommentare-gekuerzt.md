@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | #99 Kommentare gekürzt
+Auf Anweisung des Nutzers: Kommentar-Review des PR. Crate-Kopfkommentare auf Zweck plus Verweis gekürzt (Zuständigkeitslisten doppelten `docs/` ohne Absicherung), `use … as _`-Kommentare vereinheitlicht, Funktions-Docs im Architekturtest entfernt, die den Namen wiederholten. Lehre: Kommentare, die `docs/` oder einen Test doppeln, nicht schreiben; ein Verweis genügt. Kein Widerspruch zu `docs/`.

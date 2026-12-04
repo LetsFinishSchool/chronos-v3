@@ -1,0 +1,2 @@
+# [2026-12-04] ingest | #157 OIDC-Client und Mock-Identitätsdienst
+Neue Seite `code/identity-adapter.md`. Entscheidung: eigener Client auf `reqwest` (rustls-no-provider, ring) statt `openidconnect` (zieht `rsa`) oder `jsonwebtoken` (aws-lc oder `rsa`). Abweichungen vom Ticketvorschlag: `redirect_uri` in `complete_login`, `code_from_callback`. Offen: Reuse-Erkennung gegen echten Keycloak prüfen, Systemzertifikate.

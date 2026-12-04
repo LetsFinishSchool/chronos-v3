@@ -17,7 +17,7 @@ Das Wiki ist **nicht verbindlich**. Was gilt, steht in [docs/](../docs/README.md
 | Pfad | Inhalt |
 |---|---|
 | `index.md` | Katalog aller Seiten mit je einer Zeile. Agenten lesen **zuerst** diese Datei. |
-| `log.md` | Chronologisch, nur anhängen: Was wurde wann aus welcher Quelle gelernt? |
+| `log/` | Chronologisches Log, ein Eintrag pro Datei (konfliktfrei, siehe [log/README.md](log/README.md)): Was wurde wann aus welcher Quelle gelernt? |
 | `concepts/` | Fachliche und technische Begriffe, Domänenmodell, Glossar |
 | `code/` | Landkarte des Codes: Modul → Zweck, Einstiegspunkte, Stolperstellen (Rust, Frontend) |
 | `decisions/` | Detail-Entscheidungen und Begründungen (Herkunft: bisherige `kb/adr/`) |
@@ -46,7 +46,7 @@ Regeln für Inhalte: kurz, verlinkt (`[[concepts/appointment]]`-artig als relati
 
 ## Arbeitsabläufe
 
-1. **Ingest.** Neue Quelle (gemergtes Ticket, Session, Code-Änderung): relevante Seiten aktualisieren oder anlegen, `index.md` ergänzen, einen Eintrag in `log.md` anhängen.
+1. **Ingest.** Neue Quelle (gemergtes Ticket, Session, Code-Änderung): relevante Seiten aktualisieren oder anlegen, `index.md` ergänzen, einen neuen Eintrag als Datei in `log/` anlegen.
 2. **Query.** Vor einer Aufgabe `index.md` lesen, passende Seiten laden, **gegen den Code prüfen**, wenn die Aufgabe davon abhängt (`last-verified` ist alt oder `confidence` niedrig). Hat die Antwort bleibenden Wert, als Seite zurückschreiben.
 3. **Lint.** Regelmäßig (Steward/Nightly): tote Links, Seiten ohne `sources`, veraltetes `last-verified`, Widersprüche zu `docs/`, verwaiste Seiten. Ergebnis in `status/`.
 4. **Promote.** Ein Agent hält etwas für verbindlich (Anforderung, Architekturänderung, Widerspruch zu `docs/`)? Er schreibt einen Vorschlag nach `proposals/` ([Vorlage](proposals/_vorlage.md)) und ändert `docs/` **nicht**.
@@ -57,4 +57,4 @@ Regeln für Inhalte: kurz, verlinkt (`[[concepts/appointment]]`-artig als relati
 - **Kein Agenten-Gedächtnis.** Projektwissen steht ausschließlich im Wiki, nie im maschinengebundenen Gedächtnis eines Agenten ([Begründung](lessons/wissen-nur-im-wiki.md)).
 - Keine Geheimnisse, Tokens, personenbezogenen Daten oder Session-Rohverläufe ins Wiki.
 - Keine Kopien von Code oder `docs/`; verlinken und zusammenfassen.
-- Löschen nur mit Eintrag in `log.md`; veraltete Seiten erhalten `status: veraltet` statt stillem Verschwinden.
+- Löschen nur mit Eintrag in `log/`; veraltete Seiten erhalten `status: veraltet` statt stillem Verschwinden.

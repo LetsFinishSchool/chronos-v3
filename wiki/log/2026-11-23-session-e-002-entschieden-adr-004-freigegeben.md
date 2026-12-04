@@ -1,0 +1,2 @@
+# [2026-11-23] ingest | Session: E-002 entschieden, ADR-004 freigegeben
+Product Owner entschied E-002 (Rust, rrule behalten und isolieren, web-push-native nach bestandenem K3, Pipeline-Prüfung der Sicherheitsmeldungen, Python ausgeschieden, kein Opus-Wiederholungslauf) und gab ADR-004 frei. K3 für web-push-native in Firefox und Chrome bestanden. Offen: Differenztest RRULE (Umsetzung), VAPID-Schlüssel-Endpunkt in FA ergänzen (E-004), nächste Entscheidung E-005.

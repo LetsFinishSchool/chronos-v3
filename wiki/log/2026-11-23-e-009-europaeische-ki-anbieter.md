@@ -1,0 +1,2 @@
+# [2026-11-23] query | E-009: Europäische KI-Anbieter
+Preise und Bedingungen von Mistral (Small 4 0,15/0,60 USD, Large 4 0,70/2,10 USD, EU-Endpunkt +10 %, Caching 10 %, ZDR auf Antrag), IONOS (nur DE, keine Speicherung, kein Training, offene Modelle, z. B. gpt-oss-120b 0,15/0,65 EUR netto, LiteLLM nur über custom_openai) und STACKIT (Preise, sonst kaum belegbar) in die E-009-Analyse übernommen, mit Kosten je Aufgabe. Scaleway und OVHcloud blockieren automatische Abrufe (403 bzw. Weiterleitungsschleife); nur LiteLLM-Unterstützung belegt. Wiederholung lohnt nicht ohne Browser.

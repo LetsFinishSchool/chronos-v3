@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #102 Review umgesetzt (Runde 1)
+Panic im Verbraucher zählt wie ein Fehler (eigene Task, Subscriber per `with_current_subscriber` weitergereicht); `CHRONOS_WORKER_POLL_MS=0` wird abgelehnt; Test-`Worker` mit `Drop` und `join` statt `sleep`; Abbruch-Test ehrlich als Rollback beim Drop beschrieben. Bewusst nicht geändert: `LogConsumer` bleibt im Prozess unverdrahtet (keine Fachereignisse), SIGTERM-Handler erst nach der Schemaprüfung (Wartezeit nicht abbrechbar, Kubernetes beendet sonst per Default-Aktion).

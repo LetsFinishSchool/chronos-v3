@@ -88,6 +88,24 @@ class Pen:
         self.line(cx - half, cy, cx - half / 3, cy + half * 2 / 3, color, width=width)
         self.line(cx - half / 3, cy + half * 2 / 3, cx + half, cy - half * 2 / 3, color, width=width)
 
+    def icon(self, kind, x, y, size, color):
+        """Platzhalter-Symbole aus Linien; es gibt keinen Symbolsatz (siehe Anmerkungen)."""
+        c = T.color(color)
+        cx, cy, half = x + size / 2, y + size / 2, size * 0.3
+        if kind == "plus":
+            self.line(cx - half, cy, cx + half, cy, c, width=2)
+            self.line(cx, cy - half, cx, cy + half, c, width=2)
+        elif kind == "check":
+            self.check(cx, cy, half, c)
+        elif kind == "close":
+            self.cross(cx, cy, half * 0.8, c)
+        elif kind == "pencil":
+            self.line(x + size * 0.25, y + size * 0.75, x + size * 0.8, y + size * 0.2, c, width=3)
+            self.line(x + size * 0.15, y + size * 0.88, x + size * 0.5, y + size * 0.88, c, width=2)
+        elif kind == "refresh":
+            self.ellipse(cx - half, cy - half, 2 * half, 2 * half, stroke=c, stroke_width=2)
+            self.line(cx + half, cy - half * 1.6, cx + half, cy - half * 0.4, c, width=2)
+
     def chevron(self, cx, cy, half, color, width=2):
         self.line(cx - half, cy - half / 2, cx, cy + half / 2, color, width=width)
         self.line(cx, cy + half / 2, cx + half, cy - half / 2, color, width=width)
@@ -173,25 +191,50 @@ BUTTON_LOADING = ("button.loading", "Lädt …")
 BUTTON_STYLE = "body-m-semibold"
 
 
-def button_size(label):
+ICON_SIZE = 20
+ICON_CELL_WIDTH = 96
+LABEL_RENDER_FACTOR = 1.15
+
+
+def button_size(label, icon=None):
+    """Breite und Höhe; label None ergibt einen quadratischen Icon-Button."""
     style = T.type_style(BUTTON_STYLE)
-    w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
     h = style["line"] + 2 * T.px("space.2")
     assert h >= MIN_TARGET
+    if label is None:
+        return h, h
+    w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
+    w *= LABEL_RENDER_FACTOR
+    if icon:
+        w += ICON_SIZE + T.px("space.2")
     return w + 2 * T.px("space.4"), h
 
 
 def draw_button(variant, state):
-    label = BUTTON_LOADING[1] if state == "laden" else variant["sample"]
+    icon_only = variant.get("icon_only")
+    icon = variant.get("icon") if icon_only or state != "laden" else None
+    label = None if icon_only else (BUTTON_LOADING[1] if state == "laden" else variant["sample"])
 
     def draw(pen, x, y):
-        w, h = button_size(label)
-        disabled = state == "deaktiviert"
+        w, h = button_size(label, icon)
+        disabled = state in ("deaktiviert", "laden") and (icon_only or state == "deaktiviert")
         fill = "bg.muted" if disabled else variant["fill"]
         border = "border.default" if disabled else variant["border"]
         text = "text.muted" if disabled else variant["text"]
         pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=T.px("radius.md"))
-        pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
+        if icon_only:
+            if state == "laden":
+                pen.centered(x, y, w, h, "…", BUTTON_STYLE, text)
+            else:
+                pen.icon(icon, x + (w - ICON_SIZE) / 2, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
+        else:
+            left = x + T.px("space.4")
+            if icon:
+                pen.icon(icon, left, y + (h - ICON_SIZE) / 2, ICON_SIZE, text)
+                left += ICON_SIZE + T.px("space.2")
+                pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, text)
+            else:
+                pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
         if state == "Fokus":
             ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
             pen.rect(x - ring, y - ring, w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
@@ -214,6 +257,38 @@ def button_section():
         "laden button.loading „Lädt …“: Farben wie normal, Klick ohne Wirkung (aria-busy), kein Spinner.",
     ]
     return Section("Button", specimens, notes)
+
+
+# --- Button mit Icon und Icon-Button ----------------------------------
+
+def icon_button_section():
+    add = dict(BUTTON_VARIANTS[0], key="button.add", sample="Hinzufügen", icon="plus")
+    add_only = dict(add, icon_only=True)
+    edit_only = dict(BUTTON_VARIANTS[1], key="button.edit", sample="Bearbeiten", icon="pencil", icon_only=True)
+    def labelled(variant, state):
+        """Zeichnet den Button in eine Zelle, die breit genug für die Beschriftung darunter ist."""
+        def draw(pen, x, y):
+            _, h = draw_button(variant, state)(pen, x, y)
+            return max(draw_button(variant, state)(Pen(), 0, 0)[0], ICON_CELL_WIDTH), h
+        return draw
+    specimens = [Specimen("Icon + Text · %s" % st, labelled(add, st)) for st in BUTTON_STATES]
+    specimens += [Specimen("nur Icon primär · %s" % st, labelled(add_only, st)) for st in BUTTON_STATES]
+    specimens += [Specimen("nur Icon sekundär · %s" % st, labelled(edit_only, st)) for st in BUTTON_STATES]
+    notes = [
+        "Button mit Icon: Symbol %d px links vom Text, Abstand {space.2}, sonst wie Button. Das Symbol steht nie"
+        " allein für eine Bedeutung, die der Text nicht trägt (K-012 Regel 2)." % ICON_SIZE,
+        "Icon-Button: quadratisch 40 × 40 px, nur das Symbol, Farben je Variante wie Button. Der Text steht als"
+        " Schlüssel button.add „Hinzufügen“ bzw. button.edit „Bearbeiten“ im aria-label und als Tooltip.",
+        "Nur verwenden, wenn das Symbol eindeutig ist (Plus für Hinzufügen, Stift für Bearbeiten, Kreuz für"
+        " Schließen). Auf Mobil darf ein Button mit eindeutigem Symbol auf das Symbol schrumpfen, statt in"
+        " eine neue Zeile zu rutschen; ab Tablet steht Icon + Text.",
+        "Zustände wie Button: Fokus 2 px {focus.ring}; deaktiviert {bg.muted}, {text.muted}, {border.default};"
+        " laden: Icon + Text zeigt button.loading „Lädt …“ (aria-busy) ohne Symbol, ein reiner Icon-Button zeigt"
+        " „…“ in den Farben von deaktiviert.",
+        "Symbole sind Platzhalter aus Linien (plus, check, close, pencil, refresh); es gibt keinen Symbolsatz"
+        " (siehe Anmerkungen oben).",
+    ]
+    return Section("Button mit Icon und Icon-Button", specimens, notes)
 
 
 # --- Badge ------------------------------------------------------------
@@ -629,11 +704,80 @@ def dialog_section(bp):
     return Section("Dialog", specimens, notes, full_width=full)
 
 
+def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False):
+    """Dialog oder (sheet) Bottom Sheet mit Titel, Schließen-Knopf, Inhalt und rechtsbündigen Aktionen.
+
+    body(pen, x, y, breite) zeichnet den Inhalt und gibt die Höhe zurück; buttons sind (Variante, Zustand).
+    busy: Speichern läuft, der Schließen-Knopf ist deaktiviert. Gibt (Breite, Höhe) zurück.
+    """
+    pad = T.px("space.6")
+    close_size = T.px("space.10")
+    handle_h = T.px("space.1") if sheet else 0
+    inner = width - 2 * pad
+    title_w = inner - close_size - T.px("space.2")
+    _, title_h = Pen().text(0, 0, title, "heading-h2", "text.primary", width=title_w)
+    head_h = max(title_h, close_size)
+    body_dy = pad + head_h + T.px("space.3")
+    body_h = body(Pen(), 0, 0, inner)
+    button_h = button_size("X")[1]
+    h = body_dy + body_h + T.px("space.6") + button_h + pad
+    pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.lg"))
+    if sheet:
+        grip_w = T.px("space.10")
+        pen.rect(x + (width - grip_w) / 2, y + T.px("space.2"), grip_w, handle_h, fill=T.color("border.control"),
+                 stroke=T.color("border.control"), radius=T.px("radius.full"))
+    pen.text(x + pad, y + pad, title, "heading-h2", "text.primary", width=title_w)
+    bx, by = x + width - pad - close_size, y + pad
+    pen.rect(bx, by, close_size, close_size, fill=T.color("bg.muted") if busy else "transparent",
+             stroke=T.color("border.default" if busy else "border.control"), radius=T.px("radius.md"))
+    pen.cross(bx + close_size / 2, by + close_size / 2, 5, T.color("text.muted" if busy else "text.secondary"))
+    body(pen, x + pad, y + body_dy, inner)
+    right = x + width - pad
+    for variant, state in reversed(buttons):
+        bw = draw_button(variant, state)(Pen(), 0, 0)[0]
+        right -= bw
+        draw_button(variant, state)(pen, right, y + body_dy + body_h + T.px("space.6"))
+        right -= T.px("space.2")
+    return width, h
+
+
+def sheet_section(bp):
+    full = bp["name"] == "Mobil"
+    width = bp["width"] if full else content_width(bp)
+    sheet_buttons = [(dict(BUTTON_VARIANTS[1], key="sheet.cancel", sample="Abbrechen"), "normal"),
+                     (dict(BUTTON_VARIANTS[0], key="sheet.confirm", sample="Speichern", icon="check"), "normal")]
+
+    def body(pen, x, y, w):
+        return pen.text(x, y, "Das Sheet fasst eine kurze Aufgabe zusammen, etwa ein Formular.", "body-m-regular",
+                        "text.secondary", width=w)[1]
+
+    def draw(pen, x, y):
+        return draw_overlay(pen, x, y, width, "Titel des Sheets", body, sheet_buttons, sheet=True)
+    specimens = [Specimen("Bottom Sheet" + (" · Mobil, volle Breite" if full else " · nur Mobil, hier zur Ansicht"),
+                          draw)]
+    notes = [
+        "Nur auf Mobil. Ab Tablet ({breakpoint.tablet}) steht stattdessen der Dialog. Das Sheet sitzt am unteren"
+        " Rand der Seite, volle Breite, Innenabstand {space.6}, Fläche {bg.surface}, Rahmen {border.default},"
+        " Ecken {radius.lg}; unten bündig mit dem Seitenrand (im Wireframe sind alle Ecken gerundet).",
+        "Griff oben: 40 × 4 px ({space.10} breit), Fläche {border.control}, Rundung {radius.full}. Wischen nach"
+        " unten schließt; der Griff ist nicht bedienbar, das Schließen bleibt über den Schließen-Knopf"
+        " dialog.close und Escape erreichbar.",
+        "Titel {typography.style.heading-h2}, Inhalt {typography.style.body-m-regular}, Aktionen rechtsbündig,"
+        " Abstand {space.2}. Sonst Verhalten wie Dialog: Fokus gefangen, Seite dahinter inaktiv, Fokus beim"
+        " Öffnen auf das erste Bedienelement (bei Formularen das Feld).",
+        "Während eine Aktion läuft (Zustand busy): Haupt-Button laden, übrige Bedienelemente und der"
+        " Schließen-Knopf deaktiviert; Escape und Wischen wirken nicht.",
+        "Es gibt kein Token für die Abdunklung hinter dem Sheet (siehe Anmerkungen oben).",
+    ]
+    return Section("Bottom Sheet", specimens, notes, full_width=full)
+
+
 # --- Gesamtbild -------------------------------------------------------
 
 def sections(bp):
-    return [button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            field_section(bp), dialog_section(bp)]
+    return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
+            field_section(bp), dialog_section(bp), sheet_section(bp)]
 
 
 STORY_STATES = [
@@ -654,7 +798,10 @@ MISSING_TOKENS = "\n".join([
     "· Deaktiviert: kein eigenes Token. Ersatz: {bg.muted}, {text.muted}, {border.default}.",
     "· Dialog: kein Token für die Abdunklung der Seite dahinter (overlay.white-20 ist ein Weißschleier);"
     " sie ist nicht gezeichnet.",
-    "· Symbole: kein Symbolsatz und kein Größentoken; 24 px und die Zeichen sind Platzhalter.",
+    "· Symbole: kein Symbolsatz und kein Größentoken; 24 px (Alert) und 20 px (Button) und die Zeichen sind"
+    " Platzhalter aus Linien.",
+    "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
+    " Griffmaße 40 × 4 px haben kein Token.",
     "· Maße ohne Token: Höhe der Bedienelemente 40 px (= {space.10}), Feldbreite 288 px (Hälfte von"
     " {size.text-max}), Höhe des Textbereichs 96 px.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",

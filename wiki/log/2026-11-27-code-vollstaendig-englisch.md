@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | Code vollständig englisch
+Auf Anweisung des Nutzers (Product Owner): Kommentare, CLI-Hilfetexte, Fehlermeldungen, Testmeldungen, Testdaten und Paketbeschreibungen im Code ins Englische übersetzt (`crates/`, `tools/`, `deny.toml`, `compose.yaml`, `rust-toolchain.toml`, `.github/workflows/ci.yml`, `.envrc.example`). Ticket-Vorlagen und `docs/` bleiben deutsch. Geprüft: `cargo fmt --check`, `clippy -D warnings`, 23 Tests gegen echtes PostgreSQL grün (Unix-Socket-Notlösung wegen rootless Docker), `tools/check-deny-expiry.sh` Exit 0.

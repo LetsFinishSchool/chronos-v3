@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | Story #9 in Tasks zerlegt
+Auf Anweisung des Nutzers: Tasks #92 bis #98 (Datenmodell, `team.create`, `team.rename`, `team.list`, HTTP-Endpunkte, Frontend Anlegen, Frontend Umbenennen) unter Story #9 angelegt, als Sub-Issues verknüpft, Task-Liste in #9 ergänzt. Keiner ist `ready-for-agent`: Voraussetzungen fehlen (Walking Skeleton ohne Ticket, Verlaufsmechanismus #34, Anmeldung #29, Personen-Tabelle ungeklärt). Kein neues Wiki-Wissen außer diesem Eintrag.

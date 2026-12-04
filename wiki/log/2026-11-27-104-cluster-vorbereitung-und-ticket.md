@@ -1,0 +1,2 @@
+# [2026-11-27] ingest | #104 Cluster-Vorbereitung und Ticket
+Auf Anweisung des Nutzers: im Namespace `chronos-staging` (vom Nutzer geleert, Vorgängersystem abgebaut) Secret `chronos-db`, ServiceAccount/Role/RoleBinding `chronos-deployer` und Token-Secret angelegt; Kubeconfig als Secret `KUBECONFIG` im GitHub-Environment `staging`. Ticket #104 angepasst (Secret-Schlüssel, Rollen legt das Chart an, Helm braucht Schreibrechte auf Secrets, Host `staging.chronos-live.de`). Offen: Pull-Zugriff auf ghcr.io, HTTP-Grundgerüst. Keine Geheimnisse im Wiki.

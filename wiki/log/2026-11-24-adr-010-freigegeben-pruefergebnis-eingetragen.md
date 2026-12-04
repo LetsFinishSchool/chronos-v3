@@ -1,0 +1,2 @@
+# [2026-11-24] ingest | ADR-010 freigegeben, Prüfergebnis eingetragen
+Product Owner gab ADR-010 (Übersetzungen mit Fluent) am 2026-11-24 frei. In docs/arc42/09-entscheidungen/ADR-010 Status und Freigabe gesetzt, neuer Abschnitt „Prüfergebnis“ (Pflegestand, DATETIME, Weblate), ▲-Markierungen aufgelöst, CI-Prüfung als Eigencode unter Risiken ergänzt; Kapitel 9 (Stand, E-018) nachgezogen. Quelle der Befunde: concepts/fluent-pflegestand-und-datetime.md.
