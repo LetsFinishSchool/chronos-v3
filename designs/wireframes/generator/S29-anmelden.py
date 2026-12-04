@@ -95,7 +95,7 @@ STATES = [
     ], notes=[
         "Menü unter dem Button, rechtsbündig, Breite %d px ohne Token. Einziger Eintrag auth-logout „Abmelden“"
         " beendet die Sitzung in Chronos und in Keycloak und führt zur Ansicht „Sitzung beendet“." % MENU_WIDTH,
-        "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.md}. Ein Schatten ({shadow.md}) wäre"
+        "Das Menü überlagert den Inhalt. Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.md}. Ein Schatten ({shadow.md}) wäre"
         " denkbar, ist nicht gezeichnet. Fokus auf dem ersten Eintrag mit {focus.ring}.",
     ]),
     dict(caption="Zustand: Laden, Weiterleitung zur Anmeldung", header=None, content=[
@@ -104,7 +104,7 @@ STATES = [
         dict(kind="text", key="auth-redirecting", sample="Weiterleitung zur Anmeldung …", style="body-s-regular",
              color="text.muted", extra="role=status"),
     ], notes=[
-        "Wird nur kurz gesehen: nach Klick auf „Anmelden“ und wenn eine Seite ohne Sitzung geöffnet wird."
+        "Wird nur kurz gesehen: nach Klick auf „Anmelden“. Weitere Auslöser (Seite ohne Sitzung) legt Ticket 161 fest."
         " Kein Spinner, kein Button (es gibt kein Symbol und keine Ladekomponente, siehe S105).",
     ]),
     dict(caption="Zustand: Fehler, Anmeldung fehlgeschlagen", header=None, address="/?login=failed", content=[
@@ -130,7 +130,7 @@ STATES = [
         alert(SIGNED_OUT, "auth-signed-out", "Info-Alert ohne Schließen"), gap("space.4"),
         button(RELOGIN, "Klick startet die Anmeldung neu"),
     ], notes=[
-        "Nach „Abmelden“ und wenn Keycloak die Sitzung beendet hat (Sperrung, Heartbeat, Back-Channel-Logout)."
+        "Nach „Abmelden“ und wenn Keycloak die Sitzung beendet hat."
         " Die Adresse legt die Umsetzung fest.",
         "Info-Alert aus S105 (Ersatz-Token siehe Anmerkungen dort).",
     ]),
