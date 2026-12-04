@@ -42,6 +42,6 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 - Ein Folgetask bindet `@lucide/svelte` in `frontend/` ein (Abhängigkeitsprüfung, `npm audit`, Bundle-Größe, Prüfung von `absoluteStrokeWidth`) und ersetzt vorhandene Symbole in Komponenten.
 - Der Wireframe S29 nennt das Konto-Symbol (`circle-user`) im Folgeschritt von Ticket 155.
 - Die Prüfung der Wireframes (`check.py`) kennt `size.icon-*` als Token-Namen; `tokens.css` enthält `--size-icon-sm|md|lg`.
-- Lucide steht unter ISC (permissiv, der Lizenztext liegt dem Paket bei). `deny.toml` betrifft nur Cargo; für npm gilt die Abhängigkeitsprüfung im Folgetask.
+- Lucide steht unter ISC (permissiv, der Lizenztext liegt dem Paket bei); einzelne Symbole (`info`, `check`, `plus`, `x`) stammen aus Feather und stehen unter MIT. Beide Lizenzen verlangen nur den Urheberrechtsvermerk in Kopien. `deny.toml` betrifft nur Cargo; für npm gilt die Abhängigkeitsprüfung im Folgetask.
 
 ## Entscheidung (Mensch)
