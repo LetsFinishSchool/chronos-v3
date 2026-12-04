@@ -401,3 +401,6 @@ Auf Anweisung des Nutzers (Product Owner): #47 (Frontend) auf `ready-for-agent` 
 
 ## [2026-12-04] ingest | #156 Sitzungs- und Kontospeicher
 Neue Seite `code/sitzungen-und-konten.md`: Migration `session`, `SessionStore`, Verschlüsselung, `RefreshClaim`, `accounts`. Abweichung vom Ticket: `mark_failed` bekommt den nächsten Versuchszeitpunkt (sonst sofort wieder fällig). Zeit ohne Zeitbibliothek als Mikrosekunden.
+
+## [2026-12-04] query | Story #29 in Tasks geschnitten
+Auf Anweisung des Nutzers (Product Owner): Anmeldung vorgezogen, damit das Team-Feature auf staging abnehmbar wird. Entscheidungen: alles in #29 (Anmeldung, Heartbeat, Back-Channel-Logout), Tests gegen Mock-Identitätsdienst, minimale Oberfläche mit Wireframe, Selbstregistrierung für jede Person des Realms. Tasks #155 (Wireframe S29), #156 (Sitzungs- und Kontospeicher in `core`, weil nur dort `sqlx` erlaubt ist), #157 (OIDC-Client und Mock im Adapter `identity`), #158 (Web: Anmelden, Abmelden, Principal-Quelle), #159 (Worker-Heartbeat), #160 (Back-Channel-Logout), #161 (Frontend), #162 (Helm). Als Sub-Issues von #29 und mit „blocked by“ verknüpft, alle `ready-for-agent`; #155, #156, #157 delegiert. #139 (Keycloak-Client) bleibt Betriebsarbeit und blockiert #29 und #162. Kein Wiki-Seitenbedarf.
