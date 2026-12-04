@@ -378,6 +378,12 @@ Ursache für „staging.chronos-live.de nicht erreichbar“ (Firefox, HSTS): Ing
 ## [2026-12-04] ingest | #144 Lockdatei: yanked Crates
 `cargo deny` scheiterte auf `main` an yanked `sha2 0.11.2` und `pin-project-lite 0.2.18`. Behoben mit `cargo update -p <crate>` (Patch-Updates), auf Wunsch des Nutzers im PR zu #144. Yanked-Meldungen nennen den Befehl selbst; nach dem Update erneut `cargo deny check`, weil danach die nächste yanked Crate auftauchen kann.
 
+## [2026-12-04] ingest | #92 Team-Datenmodell
+Neue Seite `code/teams-und-mitgliedschaften.md`: Migration, Namensregel (`char_length` 1 bis 32), Modul `chronos_domain::teams`, Tests. Review: eine Runde, keine Findings. Lokaler Lauf nutzte wieder den Socket-Workaround.
+
+## [2026-12-04] ingest | #117 API-Client aus Schemabeschreibung
+`chronos schema` (Dokument `{"operations": [...]}`), Paket `frontend/packages/api` mit Generator (`json-schema-to-typescript`), typisiertem `call` (Platzhalter bis #96), vitest-Tests und CI-Gegenprobe. `code/frontend.md` und `code/operationsrahmen.md` ergänzt. Stolperstein: gleiche `$defs`-Namen mehrerer Operationen müssen zusammengeführt werden, sonst doppelte Typen; die echte Operationsliste ist leer, daher Tests über `createCall<M>()` mit Beispielschema.
+
 ## [2026-12-04] ingest | #106 Tokentest (Vitest)
 Kontrasttest für `tokens.json` (WCAG 2.2 AA, 2 Modi, 2 Verläufe) mit Vitest, Aliasauflösung als Modul `resolve.ts`, CI-Schritt `test:unit`. `code/frontend.md` und `concepts/farb-und-token-system.md` aktualisiert. Stolperstein: `node:fs` im Test scheitert in `svelte-check` ohne `@types/node`, JSON-Import löst es.
 
@@ -386,3 +392,6 @@ Auf Anweisung des Nutzers (Product Owner): #47 wird geteilt (Frontend-Katalog in
 
 ## [2026-12-04] ingest | #120 tokens.css aus tokens.json
 Generator `generate-css.ts` und Skript `tokens:css`, committete `tokens.css`, Einbindung im Wurzel-Layout, Tests (Vitest, Playwright hell/dunkel). `code/frontend.md` ergänzt. Stolpersteine: Vitest leert CSS auch bei `?raw` (Option `css.include`); `#lib/*` kannte keine `.css`-Dateien.
+
+## [2026-12-04] ingest | #47 Mehrsprachigkeit im Frontend
+Fluent-Kataloge `i18n/{de,en}/ui.ftl`, `i18n.svelte.ts` mit `$state`, erzeugter `MessageKey`, Vitest- und Playwright-Prüfungen, CI-Schritt, Dockerfile. `code/frontend.md` um Abschnitt „Mehrsprachigkeit“ ergänzt. Stolperstein: der Fluent-Laufzeit-Parser überspringt Syntaxfehler still.

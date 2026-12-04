@@ -4,6 +4,13 @@ type: code
 sources:
   - issue:#103
   - issue:#116
+  - issue:#117
+  - frontend/packages/api/scripts/generate.mjs
+  - frontend/packages/api/src/client.ts
+  - issue:#47
+  - frontend/app/src/lib/i18n.svelte.ts
+  - frontend/app/src/lib/catalog.ts
+  - frontend/scripts/generate-message-keys.mjs
   - issue:#106
   - issue:#120
   - frontend/app/src/lib/tokens/generate-css.ts
@@ -23,12 +30,12 @@ confidence: hoch
 last-verified: 2026-12-04
 ---
 
-# Frontend-Gerüst (#103) und Tests (#116)
+# Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117)
 
 ## Aufbau
 - `frontend/` ist npm-Workspace-Wurzel (`app`, `packages/*`), Anwendung in `frontend/app/`. Exakte Versionen (`.npmrc` `save-exact=true`), `package-lock.json` im Repo, Node 22.
 - SvelteKit nur für Routing und `adapter-static` (`fallback: "index.html"`); `ssr = false`, `prerender = false` in `+layout.ts`. Build nach `frontend/app/build`.
-- Texte nur über `t(key)` aus `src/lib/i18n.ts` (V-3); #47 ersetzt diese Datei durch den Fluent-Katalog.
+- Texte nur über `t(key, args?)` aus `#lib/i18n` (`src/lib/i18n.svelte.ts`), siehe Abschnitt „Mehrsprachigkeit (#47)“.
 - Ladehülle (Wireframe „Laden“, Text bewusst nicht aus `t()`, siehe Wireframe-Hinweis) steht statisch in `src/app.html`; `+layout.svelte` entfernt sie beim Mounten, sonst stünde sie als zweites `h1` neben der Seite (Svelte räumt das Ziel nicht).
 
 ## Auslieferung
@@ -49,11 +56,27 @@ last-verified: 2026-12-04
 - CI-Job `frontend` in `ci.yml`: `npm ci`, `npm audit --audit-level=high --omit=dev` (`continue-on-error`, nur Hinweis), Build, Bundle-Größe, Playwright-Installation, Migration, Tests, Bericht als Artefakt bei Fehler. Nicht in `needs` von `deploy`.
 - Lokaler Lauf im Agenten-Setup: Postgres über Socket-Workaround (siehe `code/datenbank-und-migrationen.md`), `DATABASE_URL_APP=…?host=/tmp/…` und `SQLX_OFFLINE=true` exportieren.
 
+## API-Paket `@chronos/api` (#117)
+- Kette: `chronos schema` (Unterbefehl, stdout, ohne Datenbank; Dokument `{"operations": [...]}` aus `Frame::schema_document()`, sortiert nach Name) → `frontend/packages/api/schema.json` (eingecheckt) → `scripts/generate.mjs` (`npm -w @chronos/api run generate`) → `src/generated/types.ts` und `operations.ts` (eingecheckt, Kopf „Generated, do not edit“). Neu erzeugen: `cargo run -q -p chronos -- schema > frontend/packages/api/schema.json`, dann `generate`.
+- Generator: Typnamen aus dem Operationsnamen (`notes.create` → `NotesCreateParams`/`NotesCreateResult`); `$defs` aller Operationen werden zu einem Pool zusammengeführt (gleicher Name, anderer Inhalt → Fehler). Ohne Operationen entstehen gültige leere Dateien (`Operations {}`, `OperationName` = `never`).
+- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/<name>`, Fehler als `ApiError` (`code`, `status`; `network` und `invalid_response` für Nicht-Serverfehler). **Platzhalter bis #96** (Pfad, Fehlerformat). `createCall<M>()` erlaubt Tests mit Beispiel-Operationen, weil die echte Abbildung heute leer ist.
+- Tests (vitest): Generator-Snapshot gegen `test/fixtures/schema.json` (Dateisnapshots in `test/fixtures/generated/`, auch von `tsc` geprüft, Kopie des Beispielschemas aus dem Rahmen-Snapshot: bei Schemaänderung dort nachziehen), Typtests per `@ts-expect-error` (`npm run typecheck`), Fake-`fetch`, Test gegen `svelte`/`@sveltejs/*`-Importe (V-1, statt Lint-Regel).
+- CI: im Job `frontend` nach dem Rust-Cache Schema und Typen neu erzeugen, `git diff --exit-code -- .`, `typecheck`, `test`. Gegenprobe lokal gezeigt: veraltete eingecheckte Datei → Exit 1. Steht der Schritt vor `cargo run`, braucht er `SQLX_OFFLINE`.
+- Der Test `framework-frei` und `tsc` brauchen `@types/node` (22.x); `frontend/packages/*/node_modules` ist gitignoriert (Vite-Cache `.vite`).
+
 ## Unit-Tests und Tokentest (#106)
 - Vitest 5.1.2 (exakt) in `frontend/app`, Konfiguration im `test`-Block von `vite.config.ts` (`defineConfig` aus `vitest/config`, nur `src/**/*.test.ts`, damit `e2e/` nicht erfasst wird). Skript `test:unit` in `app` und als Weiterleitung in `frontend/package.json`; CI-Schritt im Job `frontend` vor Playwright. Vitest scheitert ohne Testdatei mit Exit 1.
 - `src/lib/tokens/resolve.ts`: Aliasauflösung (`{primitive.purple.600}`), Hex nach RGB, Farb-Token-Pfade; Wiederverwendung für die spätere CSS-Variablen-Erzeugung vorgesehen.
 - `contrast.test.ts` liest `designs/tokens/tokens.json` per JSON-Import (kein `@types/node` nötig; `node:fs` scheitert in `svelte-check`). Paarverzeichnis als Daten (`RULES`, Selektoren `group.*`, `!`-Ausschluss), `EXCEPTIONS` für `border.default`; ein Abdeckungstest scheitert bei einem Token ohne Regel. Verläufe: weiß auf jeder 1-%-Stelle (sRGB-Interpolation), Grenze 4,5. „tight“ = bis 0,15 über der Grenze, Ausgabe per `console.info` (Vitest zeigt sie bestandener Tests im Standardreporter nicht immer, mit `--reporter=verbose` sichtbar).
 - Gegenprobe (dunkel `text.danger` auf red 400): Test scheitert mit „FAIL text.danger on bg.muted (dark): 3.75 : 1, limit 4.5 : 1“ (und `bg.brand-subtle` 3.93). Heutige Datei: grün.
+
+## Mehrsprachigkeit (#47)
+- Kataloge `i18n/de/ui.ftl` und `i18n/en/ui.ftl` im Repo-Wurzelverzeichnis (gemeinsame Quelle mit dem Server, ADR-010), per `?raw` importiert; Vite `server.fs.allow: ["../.."]`. Kennungen ohne Punkt (`error-not-found-title`), weil der Punkt Attribute trennt.
+- `catalog.ts` (reine Funktionen: `createBundle`, `translate` mit Rückfall `de`, dann Kennung plus `console.error`) und `i18n.svelte.ts` (Sprachtabelle `sources`, `$state` für die aktuelle Sprache, `setLanguage` lehnt unbekannte Tags ab und setzt `<html lang>`, Aushandlung mit `negotiateLanguages(..., strategy: "lookup")`, Standard `de`). `useIsolating: false` (LTR; sonst stören Steuerzeichen die Rollenabfragen).
+- Typ `MessageKey` in `message-keys.ts` wird aus `de/ui.ftl` erzeugt (`npm run i18n:keys`, eingecheckt); CI-Schritt im Job `frontend` erzeugt neu und prüft `git diff --exit-code`. Gegenprobe lokal: zusätzliche Nachricht in `de` → Exit 1; Tippfehler im `t()`-Aufruf → `npm run check` scheitert.
+- Tests: `catalog.test.ts` (Parität, Variablen, Syntax über `catalog-check.ts` mit `@fluent/syntax`, Fixtures für Rückfall und Plural), `i18n.test.svelte.ts` (Sprachwechsel, `$derived`); Playwright `e2e/i18n.spec.ts` (`en-GB`, `fr-FR`, axe in de und en).
+- Stolpersteine: Der Laufzeit-Parser von `@fluent/bundle` überspringt Syntaxfehler still (`Junk`), nur doppelte Kennungen melden Fehler; geprüft wird deshalb im Test. `*.svelte.ts` braucht in `imports` einen eigenen Eintrag (`#lib/i18n`), Vitest-`include` zusätzlich `*.test.svelte.ts` für Runes in Tests. `$derived` in Tests nur in Closure lesen (sonst Warnung `state_referenced_locally`). Dockerfile kopiert `i18n/` nach `/i18n`, damit der relative Importpfad stimmt. Ladehülle in `app.html` bleibt deutsch. Bundle danach 41,3 KB gzip (vorher etwa 36).
+- Lokale Playwright-Läufe: Postgres per Docker mit Socket-Verzeichnis, siehe `code/datenbank-und-migrationen.md`.
 
 ## Tokens als CSS-Variablen (#120)
 - `npm run tokens:css` (in `frontend/` oder `frontend/app/`) führt `app/scripts/tokens-css.ts` mit Node-Bordmitteln aus (Type-Stripping, Node 22.18+; Importe daher mit `.ts`-Endung) und schreibt die committete `src/lib/tokens/tokens.css`. Die Umwandlung steckt in `generate-css.ts` (`generateCss`, nutzt `resolveColor` aus `resolve.ts`).
