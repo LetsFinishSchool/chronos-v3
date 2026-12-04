@@ -12,6 +12,8 @@ sources:
   - designs/wireframes/generator/check.py
   - issue:#128
   - designs/wireframes/generator/S9-team-anlegen-umbenennen.py
+  - issue:#167
+  - designs/wireframes/generator/icons.py
 confidence: mittel
 last-verified: 2026-12-04
 ---
@@ -43,7 +45,8 @@ Variante „schlicht“ vom Product Owner gewählt (Textspalte oben links, keine
 ## S105 Basiskomponenten (#119)
 Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S105-basiskomponenten.{excalidraw,svg}`. Aufbau im Skript: `Pen` zeichnet oder misst nur (ohne Wireframe), `Specimen` ist ein Beispiel mit Beschriftung, `Section` eine Komponente je Rahmen mit Anmerkungsspalte rechts neben dem Rahmen, `flow` bricht Beispiele zeilenweise um. Maße wie Buttonhöhe 40 px (Zeile + 2 × `space.2`) werden aus Tokens abgeleitet.
 - **Stolperstein:** Messen mit dem echten `pen` statt `Pen()` legt Text bei (0, 0) ab; `check.py` merkt das nicht. Messaufrufe immer mit `Pen()`.
-- **Fehlende Tokens** (im Wireframe vermerkt, nicht erfunden): `bg.info-subtle`, `border.info`, `status.info` (Info-Alert nutzt `bg.brand-subtle`, `border.brand`, `text.info`; Kontrast ungeprüft), `border.warning`, ein Token für die Abdunklung hinter dem Dialog, Symbolsatz und Symbolgröße, Maßtokens für Bedienelementhöhe (40 px), Feldbreite (288 px) und Textbereich (96 px), kein Spinner. „Deaktiviert“ nutzt `bg.muted`, `text.muted`, `border.default`.
+- **Fehlende Tokens** (im Wireframe vermerkt, nicht erfunden): `bg.info-subtle`, `border.info`, `status.info` (Info-Alert nutzt `bg.brand-subtle`, `border.brand`, `text.info`; Kontrast ungeprüft), `border.warning`, ein Token für die Abdunklung hinter dem Dialog, Maßtokens für Bedienelementhöhe (40 px), Feldbreite (288 px) und Textbereich (96 px), kein Spinner. „Deaktiviert“ nutzt `bg.muted`, `text.muted`, `border.default`.
+- Symbole: seit #167 Lucide statt Platzhalter, siehe [Symbolsatz](../concepts/symbolsatz.md); `Pen.icon(name, x, y, size, token)` ruft `icons.draw`, Größen aus `size.icon-*`, neuer Abschnitt „Symbole“.
 - Schatten (`shadow.sm`, `shadow.lg`) stehen nur in der Anmerkung, die Zeichnung kennt keine Schatten.
 - Wie bei S103 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
 
@@ -51,6 +54,6 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 `S9-team-anlegen-umbenennen.py` lädt `S105-basiskomponenten.py` per `importlib` (Dateiname mit Bindestrich, kein `import`) und nutzt dessen Zeichner (`draw_button`, `draw_alert`, `draw_list("laden")`, `draw_control_box`, `draw_message`, `draw_overlay`); Listenzeile, Seitenkopf und Feld mit Wert sind eigene Zeichner im Skript. Pro Rahmen elf Bildschirme (Teamliste: Normal, Normal mit Statusmeldung, Leer, Laden, Fehler; Dialoge Anlegen und Umbenennen: Normal, Feldfehler, Laden, Speichern fehlgeschlagen); die Höhe ergibt sich aus einem Messlauf mit `Pen()`. „Ohne Berechtigung“ ist nicht zutreffend (M-002: alle Mitglieder gleichberechtigt, nur eigene Teams in der Liste).
 - **Auf Wunsch des Nutzers in S105 ergänzt** (obwohl das Ticket neue Komponenten ausschloss): Button mit Icon, Icon-Button (quadratisch 40 px, Text als aria-label), Bottom Sheet (nur Mobil, ab Tablet Dialog), `draw_overlay` für beide, Platzhalter-Symbole (plus, check, close, pencil, refresh) aus Linien. Buttonbreite rechnet die Schriftmessung mit `LABEL_RENDER_FACTOR` 1.15 im Baustein selbst, weil die geschätzte Textbreite sonst Labels über den Rand laufen lässt.
 - **Entscheidungen** (vom PO zu prüfen): „Team anlegen“ im Kopf in allen Zuständen (im Laden deaktiviert; Mobil nur Plus); „Umbenennen“ nur als Stift; während Speichern sind Abbrechen, Feld und Schließen-Knopf deaktiviert, der Haupt-Button zeigt „Lädt …“ ohne Symbol; Abbrechen ohne Symbol; Dialog auf Mobil als Bottom Sheet.
-- **Weiter fehlend im Design-System:** Listenzeile mit Aktion, Seitenkopf mit Hauptaktion, Leerzustand mit Aktion, Dialog mit Formularfeld, echter Symbolsatz samt Größentoken.
+- **Weiter fehlend im Design-System:** Listenzeile mit Aktion, Seitenkopf mit Hauptaktion, Leerzustand mit Aktion, Dialog mit Formularfeld (der Symbolsatz kam mit #167).
 - Lange Eingabewerte im Feld werden mit „…“ gekürzt gezeichnet (`fit_one_line`), sonst läuft der Text in die Fehlermeldung.
 - Wie bei S103/S105 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
