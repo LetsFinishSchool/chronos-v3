@@ -18,6 +18,19 @@ type Rule = { name: string; limit: number; foreground: string[]; background: str
 const TEXT_TOKENS = ["text.*"];
 const ALL_BACKGROUNDS = ["bg.*"];
 
+// Icons inherit the text color (currentColor), so only these text tokens may color them (K-012, icon rules).
+// text.muted is left out: it marks disabled controls, which are exempt from contrast.
+// The 3 : 1 rule is looser than "text on backgrounds" (4.5 : 1) and only pins the allowed list.
+const ICON_COLORS = [
+  "text.primary",
+  "text.secondary",
+  "text.brand",
+  "text.info",
+  "text.success",
+  "text.warning",
+  "text.danger",
+];
+
 const RULES: Rule[] = [
   {
     name: "text on backgrounds",
@@ -39,6 +52,12 @@ const RULES: Rule[] = [
       "border.danger",
     ],
     background: ["bg.surface", "bg.page"],
+  },
+  {
+    name: "icons on backgrounds",
+    limit: NON_TEXT_LIMIT,
+    foreground: ICON_COLORS,
+    background: ALL_BACKGROUNDS,
   },
   {
     name: "focus ring and control border on muted and brand-subtle",
