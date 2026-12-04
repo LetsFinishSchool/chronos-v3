@@ -210,7 +210,8 @@ def button_size(label, icon=None):
 
 
 def draw_button(variant, state):
-    icon, icon_only = variant.get("icon"), variant.get("icon_only")
+    icon_only = variant.get("icon_only")
+    icon = variant.get("icon") if icon_only or state != "laden" else None
     label = None if icon_only else (BUTTON_LOADING[1] if state == "laden" else variant["sample"])
 
     def draw(pen, x, y):
@@ -726,7 +727,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     body(pen, x + pad, y + body_dy, inner)
     right = x + width - pad
     for variant, state in reversed(buttons):
-        bw = button_size(None if variant.get("icon_only") else variant["sample"], variant.get("icon"))[0]
+        bw = draw_button(variant, state)(Pen(), 0, 0)[0]
         right -= bw
         draw_button(variant, state)(pen, right, y + body_dy + body_h + T.px("space.6"))
         right -= T.px("space.2")

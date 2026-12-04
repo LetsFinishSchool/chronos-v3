@@ -70,47 +70,45 @@
 <line x1="42.0" y1="1254.0" x2="42.0" y2="1266.0" stroke="#4B5563" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="60" y="1265.6">Hinzufügen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1296.2">Icon + Text ·</tspan><tspan x="16" y="1312.2">deaktiviert</tspan></text>
-<rect x="16" y="1340" width="118.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="36.0" y1="1360.0" x2="48.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="42.0" y1="1354.0" x2="42.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="60" y="1365.6">Lädt …</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1396.2">Icon + Text ·</tspan><tspan x="16" y="1412.2">laden</tspan></text>
-<rect x="150.512" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="164.512" y1="1360.0" x2="176.512" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="170.512" y1="1354.0" x2="170.512" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="150.512" y="1396.2">nur Icon</tspan><tspan x="150.512" y="1412.2">primär ·</tspan><tspan x="150.512" y="1428.2">normal</tspan></text>
-<rect x="206.512" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="220.512" y1="1360.0" x2="232.512" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="226.512" y1="1354.0" x2="226.512" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
-<rect x="203.512" y="1337.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="206.512" y="1396.2">nur Icon</tspan><tspan x="206.512" y="1412.2">primär ·</tspan><tspan x="206.512" y="1428.2">Fokus</tspan></text>
-<rect x="262.512" y="1340" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="276.512" y1="1360.0" x2="288.512" y2="1360.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="282.512" y1="1354.0" x2="282.512" y2="1366.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="262.512" y="1396.2">nur Icon</tspan><tspan x="262.512" y="1412.2">primär ·</tspan><tspan x="262.512" y="1428.2">deaktiviert</tspan></text>
-<rect x="16" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="30.0" y1="1476.0" x2="42.0" y2="1476.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="36.0" y1="1470.0" x2="36.0" y2="1482.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="31.759999999999998" y="1481.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1512.2">nur Icon</tspan><tspan x="16" y="1528.2">primär ·</tspan><tspan x="16" y="1544.2">laden</tspan></text>
-<rect x="72" y="1456" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="87.0" y1="1481.0" x2="98.0" y2="1470.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="85.0" y1="1483.6" x2="92.0" y2="1483.6" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="72" y="1512.2">nur Icon</tspan><tspan x="72" y="1528.2">sekundär</tspan><tspan x="72" y="1544.2">· normal</tspan></text>
-<rect x="128" y="1456" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="143.0" y1="1481.0" x2="154.0" y2="1470.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="141.0" y1="1483.6" x2="148.0" y2="1483.6" stroke="#9333EA" stroke-width="2"/>
-<rect x="125.0" y="1453.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1512.2">nur Icon</tspan><tspan x="128" y="1528.2">sekundär</tspan><tspan x="128" y="1544.2">· Fokus</tspan></text>
-<rect x="184" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="199.0" y1="1481.0" x2="210.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="197.0" y1="1483.6" x2="204.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="184" y="1512.2">nur Icon</tspan><tspan x="184" y="1528.2">sekundär</tspan><tspan x="184" y="1544.2">·</tspan><tspan x="184" y="1560.2">deaktiviert</tspan></text>
-<rect x="240" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="255.0" y1="1481.0" x2="266.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="253.0" y1="1483.6" x2="260.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="255.76" y="1481.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="240" y="1512.2">nur Icon</tspan><tspan x="240" y="1528.2">sekundär</tspan><tspan x="240" y="1544.2">· laden</tspan></text>
+<rect x="189.52" y="1240" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="209.336" y="1265.6">Lädt …</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="189.52" y="1296.2">Icon + Text ·</tspan><tspan x="189.52" y="1312.2">laden</tspan></text>
+<rect x="16" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="30.0" y1="1360.0" x2="42.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="36.0" y1="1354.0" x2="36.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1396.2">nur Icon</tspan><tspan x="16" y="1412.2">primär ·</tspan><tspan x="16" y="1428.2">normal</tspan></text>
+<rect x="72" y="1340" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="86.0" y1="1360.0" x2="98.0" y2="1360.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="92.0" y1="1354.0" x2="92.0" y2="1366.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="69.0" y="1337.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="72" y="1396.2">nur Icon</tspan><tspan x="72" y="1412.2">primär ·</tspan><tspan x="72" y="1428.2">Fokus</tspan></text>
+<rect x="128" y="1340" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="142.0" y1="1360.0" x2="154.0" y2="1360.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="148.0" y1="1354.0" x2="148.0" y2="1366.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1396.2">nur Icon</tspan><tspan x="128" y="1412.2">primär ·</tspan><tspan x="128" y="1428.2">deaktiviert</tspan></text>
+<rect x="184" y="1340" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="198.0" y1="1360.0" x2="210.0" y2="1360.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="204.0" y1="1354.0" x2="204.0" y2="1366.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="199.76" y="1365.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="184" y="1396.2">nur Icon</tspan><tspan x="184" y="1412.2">primär ·</tspan><tspan x="184" y="1428.2">laden</tspan></text>
+<rect x="240" y="1340" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="255.0" y1="1365.0" x2="266.0" y2="1354.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="253.0" y1="1367.6" x2="260.0" y2="1367.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="240" y="1396.2">nur Icon</tspan><tspan x="240" y="1412.2">sekundär</tspan><tspan x="240" y="1428.2">· normal</tspan></text>
+<rect x="16" y="1456" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="31.0" y1="1481.0" x2="42.0" y2="1470.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="29.0" y1="1483.6" x2="36.0" y2="1483.6" stroke="#9333EA" stroke-width="2"/>
+<rect x="13.0" y="1453.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="16" y="1512.2">nur Icon</tspan><tspan x="16" y="1528.2">sekundär</tspan><tspan x="16" y="1544.2">· Fokus</tspan></text>
+<rect x="72" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="87.0" y1="1481.0" x2="98.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="85.0" y1="1483.6" x2="92.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="72" y="1512.2">nur Icon</tspan><tspan x="72" y="1528.2">sekundär</tspan><tspan x="72" y="1544.2">·</tspan><tspan x="72" y="1560.2">deaktiviert</tspan></text>
+<rect x="128" y="1456" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="143.0" y1="1481.0" x2="154.0" y2="1470.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="141.0" y1="1483.6" x2="148.0" y2="1483.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="143.76" y="1481.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="128" y="1512.2">nur Icon</tspan><tspan x="128" y="1528.2">sekundär</tspan><tspan x="128" y="1544.2">· laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1062.9">· Mobil: Seite {bg.page}; seitlicher Rand {space.4}</tspan><tspan x="344" y="1082.9">· Button mit Icon: Symbol 20 px links vom Text, Abstand</tspan><tspan x="344" y="1102.9">{space.2}, sonst wie Button. Das Symbol steht nie allein</tspan><tspan x="344" y="1122.9">für eine Bedeutung, die der Text nicht trägt (K-012 Regel</tspan><tspan x="344" y="1142.9">2).</tspan><tspan x="344" y="1162.9">· Icon-Button: quadratisch 40 × 40 px, nur das Symbol,</tspan><tspan x="344" y="1182.9">Farben je Variante wie Button. Der Text steht als</tspan><tspan x="344" y="1202.9">Schlüssel button.add „Hinzufügen“ bzw. button.edit</tspan><tspan x="344" y="1222.9">„Bearbeiten“ im aria-label und als Tooltip.</tspan><tspan x="344" y="1242.9">· Nur verwenden, wenn das Symbol eindeutig ist (Plus für</tspan><tspan x="344" y="1262.9">Hinzufügen, Stift für Bearbeiten, Kreuz für Schließen).</tspan><tspan x="344" y="1282.9">Auf Mobil darf ein Button mit eindeutigem Symbol auf das</tspan><tspan x="344" y="1302.9">Symbol schrumpfen, statt in eine neue Zeile zu rutschen;</tspan><tspan x="344" y="1322.9">ab Tablet steht Icon + Text.</tspan><tspan x="344" y="1342.9">· Zustände wie Button: Fokus 2 px {focus.ring};</tspan><tspan x="344" y="1362.9">deaktiviert {bg.muted}, {text.muted}, {border.default};</tspan><tspan x="344" y="1382.9">laden: Icon + Text zeigt button.loading „Lädt …“</tspan><tspan x="344" y="1402.9">(aria-busy) ohne Symbol, ein reiner Icon-Button zeigt „…“</tspan><tspan x="344" y="1422.9">in den Farben von deaktiviert.</tspan><tspan x="344" y="1442.9">· Symbole sind Platzhalter aus Linien (plus, check,</tspan><tspan x="344" y="1462.9">close, pencil, refresh); es gibt keinen Symbolsatz (siehe</tspan><tspan x="344" y="1482.9">Anmerkungen oben).</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1641.6">Badge</tspan></text>
 <rect x="0" y="1652" width="320" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
@@ -470,15 +468,13 @@
 <line x1="1237.04" y1="846.0" x2="1237.04" y2="858.0" stroke="#4B5563" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1255.04" y="857.6">Hinzufügen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1211.04" y="888.2">Icon + Text ·</tspan><tspan x="1211.04" y="904.2">deaktiviert</tspan></text>
-<rect x="1384.56" y="832" width="118.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="1404.56" y1="852.0" x2="1416.56" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="1410.56" y1="846.0" x2="1410.56" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1428.56" y="857.6">Lädt …</tspan></text>
+<rect x="1384.56" y="832" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1404.376" y="857.6">Lädt …</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1384.56" y="888.2">Icon + Text ·</tspan><tspan x="1384.56" y="904.2">laden</tspan></text>
-<rect x="1519.0720000000001" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="1533.0720000000001" y1="852.0" x2="1545.0720000000001" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="1539.0720000000001" y1="846.0" x2="1539.0720000000001" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1519.0720000000001" y="888.2">nur Icon</tspan><tspan x="1519.0720000000001" y="904.2">primär ·</tspan><tspan x="1519.0720000000001" y="920.2">normal</tspan></text>
+<rect x="1491.0720000000001" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="1505.0720000000001" y1="852.0" x2="1517.0720000000001" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="1511.0720000000001" y1="846.0" x2="1511.0720000000001" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="1491.0720000000001" y="888.2">nur Icon</tspan><tspan x="1491.0720000000001" y="904.2">primär ·</tspan><tspan x="1491.0720000000001" y="920.2">normal</tspan></text>
 <rect x="864" y="948" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
 <line x1="878.0" y1="968.0" x2="890.0" y2="968.0" stroke="#FFFFFF" stroke-width="2"/>
 <line x1="884.0" y1="962.0" x2="884.0" y2="974.0" stroke="#FFFFFF" stroke-width="2"/>
@@ -870,47 +866,45 @@
 <line x1="2533.04" y1="846.0" x2="2533.04" y2="858.0" stroke="#4B5563" stroke-width="2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2551.04" y="857.6">Hinzufügen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2507.04" y="888.2">Icon + Text ·</tspan><tspan x="2507.04" y="904.2">deaktiviert</tspan></text>
-<rect x="2680.56" y="832" width="118.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="2700.56" y1="852.0" x2="2712.56" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="2706.56" y1="846.0" x2="2706.56" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2724.56" y="857.6">Lädt …</tspan></text>
+<rect x="2680.56" y="832" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2700.3759999999997" y="857.6">Lädt …</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2680.56" y="888.2">Icon + Text ·</tspan><tspan x="2680.56" y="904.2">laden</tspan></text>
-<rect x="2815.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="2829.072" y1="852.0" x2="2841.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="2835.072" y1="846.0" x2="2835.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2815.072" y="888.2">nur Icon</tspan><tspan x="2815.072" y="904.2">primär ·</tspan><tspan x="2815.072" y="920.2">normal</tspan></text>
-<rect x="2871.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
-<line x1="2885.072" y1="852.0" x2="2897.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
-<line x1="2891.072" y1="846.0" x2="2891.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
-<rect x="2868.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2871.072" y="888.2">nur Icon</tspan><tspan x="2871.072" y="904.2">primär ·</tspan><tspan x="2871.072" y="920.2">Fokus</tspan></text>
-<rect x="2927.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="2941.072" y1="852.0" x2="2953.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="2947.072" y1="846.0" x2="2947.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2927.072" y="888.2">nur Icon</tspan><tspan x="2927.072" y="904.2">primär ·</tspan><tspan x="2927.072" y="920.2">deaktiviert</tspan></text>
-<rect x="2983.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="2997.072" y1="852.0" x2="3009.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
-<line x1="3003.072" y1="846.0" x2="3003.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2998.8320000000003" y="857.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2983.072" y="888.2">nur Icon</tspan><tspan x="2983.072" y="904.2">primär ·</tspan><tspan x="2983.072" y="920.2">laden</tspan></text>
-<rect x="3039.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="3054.072" y1="857.0" x2="3065.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="3052.072" y1="859.6" x2="3059.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3039.072" y="888.2">nur Icon</tspan><tspan x="3039.072" y="904.2">sekundär</tspan><tspan x="3039.072" y="920.2">· normal</tspan></text>
-<rect x="3095.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
-<line x1="3110.072" y1="857.0" x2="3121.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
-<line x1="3108.072" y1="859.6" x2="3115.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
-<rect x="3092.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3095.072" y="888.2">nur Icon</tspan><tspan x="3095.072" y="904.2">sekundär</tspan><tspan x="3095.072" y="920.2">· Fokus</tspan></text>
-<rect x="3151.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="3166.072" y1="857.0" x2="3177.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="3164.072" y1="859.6" x2="3171.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3151.072" y="888.2">nur Icon</tspan><tspan x="3151.072" y="904.2">sekundär</tspan><tspan x="3151.072" y="920.2">·</tspan><tspan x="3151.072" y="936.2">deaktiviert</tspan></text>
-<rect x="3207.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
-<line x1="3222.072" y1="857.0" x2="3233.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
-<line x1="3220.072" y1="859.6" x2="3227.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="3222.8320000000003" y="857.6">…</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3207.072" y="888.2">nur Icon</tspan><tspan x="3207.072" y="904.2">sekundär</tspan><tspan x="3207.072" y="920.2">· laden</tspan></text>
+<rect x="2787.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2801.072" y1="852.0" x2="2813.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2807.072" y1="846.0" x2="2807.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2787.072" y="888.2">nur Icon</tspan><tspan x="2787.072" y="904.2">primär ·</tspan><tspan x="2787.072" y="920.2">normal</tspan></text>
+<rect x="2843.072" y="832" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<line x1="2857.072" y1="852.0" x2="2869.072" y2="852.0" stroke="#FFFFFF" stroke-width="2"/>
+<line x1="2863.072" y1="846.0" x2="2863.072" y2="858.0" stroke="#FFFFFF" stroke-width="2"/>
+<rect x="2840.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2843.072" y="888.2">nur Icon</tspan><tspan x="2843.072" y="904.2">primär ·</tspan><tspan x="2843.072" y="920.2">Fokus</tspan></text>
+<rect x="2899.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="2913.072" y1="852.0" x2="2925.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="2919.072" y1="846.0" x2="2919.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2899.072" y="888.2">nur Icon</tspan><tspan x="2899.072" y="904.2">primär ·</tspan><tspan x="2899.072" y="920.2">deaktiviert</tspan></text>
+<rect x="2955.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="2969.072" y1="852.0" x2="2981.072" y2="852.0" stroke="#4B5563" stroke-width="2"/>
+<line x1="2975.072" y1="846.0" x2="2975.072" y2="858.0" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2970.8320000000003" y="857.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="2955.072" y="888.2">nur Icon</tspan><tspan x="2955.072" y="904.2">primär ·</tspan><tspan x="2955.072" y="920.2">laden</tspan></text>
+<rect x="3011.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="3026.072" y1="857.0" x2="3037.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="3024.072" y1="859.6" x2="3031.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3011.072" y="888.2">nur Icon</tspan><tspan x="3011.072" y="904.2">sekundär</tspan><tspan x="3011.072" y="920.2">· normal</tspan></text>
+<rect x="3067.072" y="832" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<line x1="3082.072" y1="857.0" x2="3093.072" y2="846.0" stroke="#9333EA" stroke-width="3"/>
+<line x1="3080.072" y1="859.6" x2="3087.072" y2="859.6" stroke="#9333EA" stroke-width="2"/>
+<rect x="3064.072" y="829.0" width="46.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3067.072" y="888.2">nur Icon</tspan><tspan x="3067.072" y="904.2">sekundär</tspan><tspan x="3067.072" y="920.2">· Fokus</tspan></text>
+<rect x="3123.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="3138.072" y1="857.0" x2="3149.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="3136.072" y1="859.6" x2="3143.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3123.072" y="888.2">nur Icon</tspan><tspan x="3123.072" y="904.2">sekundär</tspan><tspan x="3123.072" y="920.2">·</tspan><tspan x="3123.072" y="936.2">deaktiviert</tspan></text>
+<rect x="3179.072" y="832" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<line x1="3194.072" y1="857.0" x2="3205.072" y2="846.0" stroke="#4B5563" stroke-width="3"/>
+<line x1="3192.072" y1="859.6" x2="3199.072" y2="859.6" stroke="#4B5563" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="3194.8320000000003" y="857.6">…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#4b5563"><tspan x="3179.072" y="888.2">nur Icon</tspan><tspan x="3179.072" y="904.2">sekundär</tspan><tspan x="3179.072" y="920.2">· laden</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="822.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page};</tspan><tspan x="3416" y="842.9">seitlicher Rand {space.12}</tspan><tspan x="3416" y="862.9">· Button mit Icon: Symbol 20 px links vom Text, Abstand</tspan><tspan x="3416" y="882.9">{space.2}, sonst wie Button. Das Symbol steht nie allein</tspan><tspan x="3416" y="902.9">für eine Bedeutung, die der Text nicht trägt (K-012 Regel</tspan><tspan x="3416" y="922.9">2).</tspan><tspan x="3416" y="942.9">· Icon-Button: quadratisch 40 × 40 px, nur das Symbol,</tspan><tspan x="3416" y="962.9">Farben je Variante wie Button. Der Text steht als</tspan><tspan x="3416" y="982.9">Schlüssel button.add „Hinzufügen“ bzw. button.edit</tspan><tspan x="3416" y="1002.9">„Bearbeiten“ im aria-label und als Tooltip.</tspan><tspan x="3416" y="1022.9">· Nur verwenden, wenn das Symbol eindeutig ist (Plus für</tspan><tspan x="3416" y="1042.9">Hinzufügen, Stift für Bearbeiten, Kreuz für Schließen).</tspan><tspan x="3416" y="1062.9">Auf Mobil darf ein Button mit eindeutigem Symbol auf das</tspan><tspan x="3416" y="1082.9">Symbol schrumpfen, statt in eine neue Zeile zu rutschen;</tspan><tspan x="3416" y="1102.9">ab Tablet steht Icon + Text.</tspan><tspan x="3416" y="1122.9">· Zustände wie Button: Fokus 2 px {focus.ring};</tspan><tspan x="3416" y="1142.9">deaktiviert {bg.muted}, {text.muted}, {border.default};</tspan><tspan x="3416" y="1162.9">laden: Icon + Text zeigt button.loading „Lädt …“</tspan><tspan x="3416" y="1182.9">(aria-busy) ohne Symbol, ein reiner Icon-Button zeigt „…“</tspan><tspan x="3416" y="1202.9">in den Farben von deaktiviert.</tspan><tspan x="3416" y="1222.9">· Symbole sind Platzhalter aus Linien (plus, check,</tspan><tspan x="3416" y="1242.9">close, pencil, refresh); es gibt keinen Symbolsatz (siehe</tspan><tspan x="3416" y="1262.9">Anmerkungen oben).</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1297.6">Badge</tspan></text>
 <rect x="2112" y="1308" width="1280" height="316" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
