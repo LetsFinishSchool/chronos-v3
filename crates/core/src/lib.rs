@@ -2,6 +2,7 @@
 //!
 //! Layout and allowed dependencies: `docs/arc42/05-bausteine/02-crate-zuschnitt.md`.
 
+pub mod accounts;
 mod actor;
 mod consumer;
 mod context;
@@ -13,6 +14,7 @@ mod operation;
 mod outbox;
 pub mod schema;
 mod scope;
+pub mod session;
 
 pub use actor::{ActorKind, PersonId, Principal};
 pub use consumer::{Consumer, ConsumerError, ConsumerFuture, ConsumerRegistry, OutboxEvent};
