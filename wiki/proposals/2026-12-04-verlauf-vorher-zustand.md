@@ -3,7 +3,7 @@ title: Vorher-Zustand im Änderungsverlauf
 datum: 2026-12-04
 betrifft: docs/arc42/08-konzepte/K-004-aenderungsverlauf-und-rueckgaengig.md
 art: widerspruch
-status: offen
+status: angenommen
 ---
 
 ## Beobachtung
@@ -18,3 +18,4 @@ K-004 anpassen: Der Verlauf hält den Zustand vor der Änderung (`previous_state
 Ohne Änderung widersprechen Ticket und Rahmen dem Konzepttext. Ein Nachher-Zustand bräuchte eine Migration und Anpassung von `Frame` und `Change` (eigener Task).
 
 ## Entscheidung (Mensch)
+2026-12-06 (Product Owner): K-004 und Ticket #94 angepasst, der Verlauf speichert keinen Vorher-Zustand; Spalte `history.previous_state` entfernt (#173). Der Nachher-Zustand wird ebenfalls nicht gespeichert.
