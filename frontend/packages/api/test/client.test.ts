@@ -10,7 +10,7 @@ function json(body: unknown, status = 200): Response {
 }
 
 describe("call", () => {
-  it("sendet POST /api/<name> mit den Parametern als JSON und liefert das Ergebnis", async () => {
+  it("sendet POST /api/v1/operations/<name> mit den Parametern als JSON und liefert das Ergebnis", async () => {
     const fetch = vi.fn().mockResolvedValue(json({ id: "n1" }));
 
     const result = await call("notes.create", { owner, text: "Hallo" }, { fetch });
@@ -18,7 +18,7 @@ describe("call", () => {
     expect(result).toEqual({ id: "n1" });
     expect(fetch).toHaveBeenCalledOnce();
     const [url, init] = fetch.mock.calls[0]!;
-    expect(url).toBe("/api/notes.create");
+    expect(url).toBe("/api/v1/operations/notes.create");
     expect(init.method).toBe("POST");
     expect(init.headers["content-type"]).toBe("application/json");
     expect(JSON.parse(init.body)).toEqual({ owner, text: "Hallo" });
@@ -27,7 +27,7 @@ describe("call", () => {
   it("setzt baseUrl vor den Pfad", async () => {
     const fetch = vi.fn().mockResolvedValue(json({ text: "x" }));
     await call("notes.read", { id: "n1", owner }, { fetch, baseUrl: "https://example.test" });
-    expect(fetch.mock.calls[0]![0]).toBe("https://example.test/api/notes.read");
+    expect(fetch.mock.calls[0]![0]).toBe("https://example.test/api/v1/operations/notes.read");
   });
 
   it("bildet eine Fehlerantwort auf ApiError mit Code und Status ab", async () => {
