@@ -10,4 +10,5 @@ export type MessageKey =
   | "error-generic-title"
   | "error-generic-text"
   | "alert-close"
-  | "list-loading";
+  | "list-loading"
+  | "dialog-close";
