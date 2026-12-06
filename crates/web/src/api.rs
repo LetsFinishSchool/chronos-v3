@@ -37,7 +37,7 @@ async fn call_operation(
         Ok(result) => answer(StatusCode::OK, result, correlation_id),
         Err(error) => {
             if hides_details(error.code) {
-                tracing::error!(%correlation_id, operation = %name, %error, "operation failed");
+                tracing::error!(%correlation_id, operation = ?name, %error, "operation failed");
             }
             answer(
                 status_of(error.code),

@@ -5,6 +5,8 @@ sources:
   - issue:#101
   - issue:#117
   - issue:#173
+  - issue:#96
+  - crates/core/src/error.rs
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
