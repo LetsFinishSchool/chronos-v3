@@ -3,7 +3,7 @@ title: Symbolsatz Lucide in K-012
 datum: 2026-12-04
 betrifft: docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md
 art: änderung
-status: offen
+status: angenommen
 ---
 
 ## Beobachtung
@@ -45,3 +45,4 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 - Lucide steht unter ISC (permissiv, der Lizenztext liegt dem Paket bei); einzelne Symbole (`info`, `check`, `plus`, `x`, `triangle-alert`, `circle-x`) stammen aus Feather und stehen unter MIT. Beide Lizenzen verlangen nur den Urheberrechtsvermerk in Kopien. `deny.toml` betrifft nur Cargo; für npm gilt die Abhängigkeitsprüfung im Folgetask.
 
 ## Entscheidung (Mensch)
+Angenommen am 2026-12-06 (Freigabe in der Session zu Ticket 167) und in K-012 umgesetzt: Abschnitt 1 (Symbole, Symbolgrößen, Symbolfarbe), Regel 8 in Abschnitt 2 und die Symbolliste als neuer Abschnitt 5.
