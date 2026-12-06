@@ -187,7 +187,7 @@ def d05():
     d.box("KO", 870, 680, 250, 100, "Kostenerfassung", "component")
     d.edge("M", "OP", "1 Termin verschieben")
     d.edge("OP", "TE", "2 ändern")
-    d.edge("TE", "VL", "3 Eintrag mit Akteur, Vorher-Zustand")
+    d.edge("TE", "VL", "3 Eintrag mit Akteur und Aktion")
     d.edge("TE", "EV", "4 Ereignis „Termin geändert“, Auslöser, Korrelations-ID")
     d.edge("EV", "NB", "5 festhalten, Empfänger bestimmen")
     d.edge("NB", "PU", "6 zustellen: fehlgeschlagen")
