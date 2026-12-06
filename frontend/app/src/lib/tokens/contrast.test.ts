@@ -36,14 +36,15 @@ const RULES: Rule[] = [
     name: "text on backgrounds",
     limit: TEXT_LIMIT,
     foreground: [...TEXT_TOKENS, "!text.on-brand"],
-    background: ALL_BACKGROUNDS,
+    background: [...ALL_BACKGROUNDS, "!bg.danger"],
   },
-  { name: "text on brand", limit: TEXT_LIMIT, foreground: ["text.on-brand"], background: ["brand.primary"] },
+  { name: "text on brand", limit: TEXT_LIMIT, foreground: ["text.on-brand"], background: ["brand.primary", "bg.danger"] },
   {
     name: "non-text on surface and page",
     limit: NON_TEXT_LIMIT,
     foreground: [
       "brand.primary",
+      "bg.danger",
       "status.*",
       "focus.ring",
       "border.control",
@@ -57,7 +58,7 @@ const RULES: Rule[] = [
     name: "icons on backgrounds",
     limit: NON_TEXT_LIMIT,
     foreground: ICON_COLORS,
-    background: ALL_BACKGROUNDS,
+    background: [...ALL_BACKGROUNDS, "!bg.danger"],
   },
   {
     name: "focus ring and control border on muted and brand-subtle",

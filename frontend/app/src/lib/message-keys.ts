@@ -8,4 +8,6 @@ export type MessageKey =
   | "error-not-found-text"
   | "error-not-found-home"
   | "error-generic-title"
-  | "error-generic-text";
+  | "error-generic-text"
+  | "alert-close"
+  | "list-loading";

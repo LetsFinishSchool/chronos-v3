@@ -115,14 +115,13 @@ impl Frame {
         // der echte Aufruf (etwa einen fehlenden Akteur).
         for change in &changes {
             sqlx::query(
-                "INSERT INTO history (actor, action, object_kind, object_id, previous_state, correlation_id) \
-                 VALUES ($1, $2, $3, $4, $5, $6)",
+                "INSERT INTO history (actor, action, object_kind, object_id, correlation_id) \
+                 VALUES ($1, $2, $3, $4, $5)",
             )
             .bind(principal.id().uuid())
             .bind(&change.action)
             .bind(&change.object_kind)
             .bind(change.object_id)
-            .bind(&change.previous_state)
             .bind(correlation_id)
             .execute(&mut *transaction)
             .await?;

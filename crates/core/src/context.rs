@@ -16,7 +16,8 @@ pub struct Change {
     pub action: String,
     pub object_kind: String,
     pub object_id: Uuid,
-    /// Zustand vor der Änderung; `None` bei neuen Objekten.
+    /// Zustand vor der Änderung; `None` bei neuen Objekten. Nur für die Vorschau, der
+    /// Verlauf speichert ihn nicht (K-004).
     pub previous_state: Option<Value>,
     /// Zustand danach; `None` bei gelöschten Objekten. Nur für die Vorschau, der
     /// Verlauf speichert ihn nicht.

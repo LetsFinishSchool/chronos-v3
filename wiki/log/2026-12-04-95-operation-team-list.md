@@ -1,0 +1,2 @@
+# [2026-12-04] ingest | #95 Operation team.list
+Lesende Operation `team.list` (Scope `Public`, damit Gäste durchkommen) und Abfrage `teams_of` als Erweiterungspunkt für #11; Tests, Snapshot, `schema.json` und generierte Typen neu erzeugt. `code/teams-und-mitgliedschaften.md` und Index ergänzt. Lokaler Lauf wieder mit Socket-Workaround; Socket-Pfad im Scratchpad ist zu lang (`SUN_LEN`), kurzer Pfad nötig.

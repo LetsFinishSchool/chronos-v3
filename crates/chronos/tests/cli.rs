@@ -329,5 +329,5 @@ fn schema_lists_the_registered_operations() {
         .iter()
         .map(|operation| operation["name"].as_str().expect("name is a string"))
         .collect();
-    assert_eq!(names, ["team.create"]);
+    assert_eq!(names, ["team.create", "team.list", "team.rename"]);
 }
