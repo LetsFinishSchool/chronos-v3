@@ -17,7 +17,7 @@ sources:
   - issue:#155
   - designs/wireframes/generator/S29-anmelden.py
 confidence: mittel
-last-verified: 2026-12-04
+last-verified: 2026-12-06
 ---
 
 # Wireframe-Generator und Prüfung
@@ -65,3 +65,4 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Lücke, nicht erfunden:** Kopfzeile und Menü gibt es im Design-System nicht; sie sind Platzhalter aus Rechtecken, Meldung im Ticket 155 (Design-System-Task). Ebenso fehlen Info-/Warnungs-Tokens (Ersatz wie in S105).
 - **Zeilenhöhe:** Die Anmerkungen neben einem Zustand sind länger als 400 px; das Skript misst sie in einem Probelauf (`row_heights`) und vergrößert die Zeile, sonst überlappen sie.
 - Entscheidung PO 2026-12-04: minimale Oberfläche, die Anmeldemaske liefert Keycloak. Warnung-Alert für „abgelehnt“, Info-Alert für „Sitzung beendet“, Fehler-Alert für „fehlgeschlagen“ ist meine Wahl (im PR zu prüfen). Adresse der Ansicht „Sitzung beendet“ ist offen (Umsetzung).
+- **Stolperstein Abhängigkeit:** Weil S29 die Zeichner aus S105 lädt, ändert jede Änderung an S105 (zuletzt Lucide-Symbole aus #167, Buttonbreite mit `LABEL_RENDER_FACTOR`) die Ausgabe von S29. Nach einem Rebase auf `main` das Skript neu laufen lassen und `git diff designs/wireframes` prüfen; `check.py` merkt veraltete Ausgabe nicht.
