@@ -6,7 +6,7 @@
 use axum::{
     Json, Router,
     body::Bytes,
-    extract::{DefaultBodyLimit, Path, Request, State},
+    extract::{DefaultBodyLimit, Path, Request, State, rejection::PathRejection},
     http::{StatusCode, header::ALLOW},
     middleware::{self, Next},
     response::{IntoResponse, Response},
@@ -34,6 +34,17 @@ pub(crate) fn routes(frame: Frame) -> Router {
         .with_state(frame)
 }
 
+/// Antwort für jeden Pfad unter `/api`, den kein Endpunkt bedient.
+pub(crate) async fn route_not_found() -> Response {
+    let correlation_id = Uuid::new_v4();
+    let error = Error::new(ErrorCode::UnknownRoute);
+    answer(
+        status_of(error.code),
+        error_body(&error, correlation_id),
+        correlation_id,
+    )
+}
+
 /// Methodenprüfung und Bodygrenze beantwortet axum, bevor der Handler läuft. Der Layer ersetzt
 /// diese Antworten durch das Fehlerformat; der Handler selbst liefert diese Status nie.
 async fn framework_rejections_as_errors(request: Request, next: Next) -> Response {
@@ -57,11 +68,13 @@ async fn framework_rejections_as_errors(request: Request, next: Next) -> Respons
 
 async fn call_operation(
     State(frame): State<Frame>,
-    Path(name): Path<String>,
+    name: Result<Path<String>, PathRejection>,
     body: Bytes,
 ) -> Response {
     let correlation_id = Uuid::new_v4();
-    match execute(&frame, &name, &body, correlation_id).await {
+    // Ein nicht dekodierbarer Name ist nie registriert, also eine unbekannte Operation.
+    let name = name.ok().map(|Path(name)| name);
+    match execute(&frame, name.as_deref(), &body, correlation_id).await {
         Ok(result) => answer(StatusCode::OK, result, correlation_id),
         Err(error) => {
             if hides_details(error.code) {
@@ -78,11 +91,12 @@ async fn call_operation(
 
 async fn execute(
     frame: &Frame,
-    name: &str,
+    name: Option<&str>,
     body: &[u8],
     correlation_id: Uuid,
 ) -> Result<Value, Error> {
     let principal = principal(frame).await?;
+    let name = name.ok_or_else(|| Error::new(ErrorCode::UnknownOperation))?;
     let params = serde_json::from_slice(body).map_err(|_| malformed_body(name))?;
     let outcome = frame
         .execute(&principal, name, params, correlation_id, Run::Apply)
@@ -118,7 +132,9 @@ const fn status_of(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::Unauthenticated => StatusCode::UNAUTHORIZED,
         ErrorCode::TestPrincipalForbidden => StatusCode::FORBIDDEN,
-        ErrorCode::NotFound | ErrorCode::UnknownOperation => StatusCode::NOT_FOUND,
+        ErrorCode::NotFound | ErrorCode::UnknownOperation | ErrorCode::UnknownRoute => {
+            StatusCode::NOT_FOUND
+        }
         ErrorCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
         ErrorCode::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         ErrorCode::InvalidParams | ErrorCode::ValidationError => StatusCode::UNPROCESSABLE_ENTITY,
@@ -186,6 +202,7 @@ mod tests {
             (ErrorCode::TestPrincipalForbidden, 403),
             (ErrorCode::NotFound, 404),
             (ErrorCode::UnknownOperation, 404),
+            (ErrorCode::UnknownRoute, 404),
             (ErrorCode::MethodNotAllowed, 405),
             (ErrorCode::PayloadTooLarge, 413),
             (ErrorCode::InvalidParams, 422),

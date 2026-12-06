@@ -236,3 +236,33 @@ async fn unreadable_body_or_wrong_parameter_type_is_422_invalid_params(pool: PgP
         assert_eq!(reply.body["code"], "invalid_params");
     }
 }
+
+#[sqlx::test]
+async fn undecodable_operation_name_is_404_unknown_operation(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+
+    let reply = call_raw(&app, "%FF", "{}").await;
+
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+    assert_eq!(reply.body["code"], "unknown_operation");
+    assert_eq!(
+        reply.body["correlation_id"],
+        reply.correlation_id().to_string()
+    );
+}
+
+#[sqlx::test]
+async fn unknown_path_under_api_is_404_unknown_route(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+    let request = Request::builder()
+        .uri("/api/v1/nichts")
+        .body(Body::empty())
+        .unwrap();
+
+    let response = app.oneshot(request).await.unwrap();
+
+    assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    let body: Value = serde_json::from_slice(&body).unwrap();
+    assert_eq!(body["code"], "unknown_route");
+}

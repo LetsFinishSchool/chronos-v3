@@ -39,9 +39,9 @@ pub fn router(frontend_dir: &Path, frame: Frame) -> Router {
     Router::new()
         .route("/healthz", get(healthz))
         .merge(api::routes(frame))
-        .route(API_PREFIX, any(api_not_found))
-        .route("/api/", any(api_not_found))
-        .route("/api/{*path}", any(api_not_found))
+        .route(API_PREFIX, any(api::route_not_found))
+        .route("/api/", any(api::route_not_found))
+        .route("/api/{*path}", any(api::route_not_found))
         .fallback_service(frontend)
         .layer(middleware::from_fn(cache_control))
 }
@@ -150,7 +150,10 @@ fn is_asset_path(path: &str) -> bool {
 
 async fn shell_or_not_found(State(index): State<Arc<PathBuf>>, request: Request) -> Response {
     let path = decode_path(request.uri().path());
-    if is_asset_path(&path) || is_api_path(&path) {
+    if is_api_path(&path) {
+        return api::route_not_found().await;
+    }
+    if is_asset_path(&path) {
         return StatusCode::NOT_FOUND.into_response();
     }
     match ServeFile::new(index.as_path()).try_call(request).await {
@@ -165,10 +168,6 @@ async fn shell_or_not_found(State(index): State<Arc<PathBuf>>, request: Request)
             StatusCode::INTERNAL_SERVER_ERROR.into_response()
         }
     }
-}
-
-async fn api_not_found() -> StatusCode {
-    StatusCode::NOT_FOUND
 }
 
 /// Liveness only; the schema check happens at startup.
@@ -239,6 +238,12 @@ mod tests {
         Frame::new(pool, Environment::Production)
     }
 
+    fn unknown_route_code(body: &[u8]) -> String {
+        let body: serde_json::Value = serde_json::from_slice(body).expect("JSON error body");
+        assert!(body["correlation_id"].is_string());
+        body["code"].as_str().unwrap().to_owned()
+    }
+
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
         let response = router(frontend.path(), frame())
             .oneshot(
@@ -305,8 +310,9 @@ mod tests {
     async fn encoded_api_paths_never_get_the_shell() {
         let frontend = Frontend::new("api-encoded");
         for path in ["/%61pi/events", "/api%2Fevents"] {
-            let (status, _) = get(&frontend, path).await;
+            let (status, body) = get(&frontend, path).await;
             assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
+            assert_eq!(unknown_route_code(&body), "unknown_route", "{path}");
         }
     }
 
@@ -383,6 +389,13 @@ mod tests {
                 let (status, body) = request(&frontend, method.clone(), path).await;
                 assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
                 assert!(!body.starts_with(b"<h1>"), "{method} {path}");
+                if method != Method::HEAD {
+                    assert_eq!(
+                        unknown_route_code(&body),
+                        "unknown_route",
+                        "{method} {path}"
+                    );
+                }
             }
         }
     }
@@ -422,6 +435,14 @@ mod tests {
         let header = headers["x-correlation-id"].to_str().unwrap();
         assert!(uuid::Uuid::parse_str(header).is_ok(), "{header}");
         assert_eq!(body["correlation_id"], header);
+    }
+
+    #[tokio::test]
+    async fn undecodable_operation_name_gets_the_error_format() {
+        let (status, headers, body) = post_operation("%FF", "{}", &[]).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(body["code"], "unauthenticated");
+        assert!(headers.contains_key("x-correlation-id"));
     }
 
     #[tokio::test]

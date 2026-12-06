@@ -14,6 +14,9 @@ pub enum ErrorCode {
     /// Die Anfrage gehört zu keiner Sitzung und läuft auch nicht im Testmodus.
     Unauthenticated,
     UnknownOperation,
+    /// Der Pfad gehört zu keinem Endpunkt der API. Anders als `NotFound` meint er keinen
+    /// fehlenden Gegenstand, sondern einen Fehler des Clients.
+    UnknownRoute,
     /// Die Anfrage nutzt eine HTTP-Methode, die der Endpunkt nicht kennt.
     MethodNotAllowed,
     /// Der Anfragekörper überschreitet die Grenze des Web-Prozesses.
@@ -36,6 +39,7 @@ impl ErrorCode {
             Self::NotFound => "not_found",
             Self::Unauthenticated => "unauthenticated",
             Self::UnknownOperation => "unknown_operation",
+            Self::UnknownRoute => "unknown_route",
             Self::MethodNotAllowed => "method_not_allowed",
             Self::PayloadTooLarge => "payload_too_large",
             Self::InvalidParams => "invalid_params",
@@ -108,6 +112,7 @@ mod tests {
 
     #[test]
     fn http_level_errors_have_stable_codes() {
+        assert_eq!(ErrorCode::UnknownRoute.as_str(), "unknown_route");
         assert_eq!(ErrorCode::MethodNotAllowed.as_str(), "method_not_allowed");
         assert_eq!(ErrorCode::PayloadTooLarge.as_str(), "payload_too_large");
         assert_eq!(
