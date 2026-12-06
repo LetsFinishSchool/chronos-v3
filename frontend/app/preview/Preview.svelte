@@ -3,7 +3,13 @@
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
   import Card from "#lib/components/Card.svelte";
+  import Checkbox from "#lib/components/Checkbox.svelte";
+  import Dialog from "#lib/components/Dialog.svelte";
   import List from "#lib/components/List.svelte";
+  import RadioGroup from "#lib/components/RadioGroup.svelte";
+  import Select from "#lib/components/Select.svelte";
+  import TextArea from "#lib/components/TextArea.svelte";
+  import TextField from "#lib/components/TextField.svelte";
 
   const variants = [
     { variant: "primary", label: "Primär" },
@@ -32,6 +38,23 @@
     { title: "Aufbau Sommerfest", when: "Fr, 11. Dezember, 17:00" },
   ];
 
+  const groups = [
+    { value: "leitung", label: "Leitung" },
+    { value: "team", label: "Team" },
+    { value: "alle", label: "Alle" },
+  ];
+
+  const answers = [
+    { value: "yes", label: "Zusagen" },
+    { value: "no", label: "Absagen" },
+  ];
+
+  let dialogOpen = $state(false);
+  let reminder = $state(false);
+  let answer = $state<string | undefined>(undefined);
+  let name = $state("");
+  let note = $state("");
+  let group = $state("");
   let clicks = $state(0);
   let closed = $state(0);
 </script>
@@ -108,6 +131,55 @@
       </List>
     </div>
   </section>
+
+  <section aria-labelledby="h-fields">
+    <h2 id="h-fields">Eingabefelder</h2>
+    <div class="fields">
+      <TextField label="Name" bind:value={name} placeholder="Vor- und Nachname" autocomplete="name" required />
+      <TextField label="Name mit Hinweis" value="Anna" hint="Wird in der Teamliste angezeigt." />
+      <TextField label="Name deaktiviert" value="Anna" disabled />
+      <TextField label="Name mit Fehler" value="" error="Bitte einen Namen eingeben." required />
+
+      <TextArea label="Notiz" bind:value={note} />
+      <TextArea label="Notiz mit Hinweis" hint="Höchstens 500 Zeichen." />
+      <TextArea label="Notiz deaktiviert" value="Keine Änderung möglich." disabled />
+      <TextArea label="Notiz mit Fehler" value="Zu lang" error="Die Notiz ist zu lang." />
+
+      <Checkbox label="Erinnerung per E-Mail" bind:checked={reminder} />
+      <Checkbox label="Erinnerung mit Hinweis" hint="Einen Tag vor dem Termin." checked />
+      <Checkbox label="Erinnerung deaktiviert" disabled />
+      <Checkbox label="Erinnerung deaktiviert und gewählt" disabled checked />
+      <Checkbox label="Erinnerung mit Fehler" error="Bitte bestätigen." required />
+
+      <RadioGroup label="Rückmeldung" options={answers} bind:value={answer} required />
+      <RadioGroup label="Rückmeldung mit Hinweis" options={answers} hint="Gilt für diesen Termin." value="yes" />
+      <RadioGroup label="Rückmeldung deaktiviert" options={answers} disabled value="no" />
+      <RadioGroup label="Rückmeldung mit Fehler" options={answers} error="Bitte eine Antwort wählen." required />
+
+      <Select label="Gruppe" options={groups} placeholder="Bitte wählen" bind:value={group} />
+      <Select label="Gruppe mit Hinweis" options={groups} placeholder="Bitte wählen" hint="Bestimmt, wer den Termin sieht." />
+      <Select label="Gruppe deaktiviert" options={groups} value="team" disabled />
+      <Select label="Gruppe mit Fehler" options={groups} placeholder="Bitte wählen" error="Bitte eine Gruppe wählen." required />
+    </div>
+  </section>
+
+  <section aria-labelledby="h-dialog">
+    <h2 id="h-dialog">Dialog</h2>
+    <Button variant="secondary" onclick={() => (dialogOpen = true)}>Dialog öffnen</Button>
+    <Dialog bind:open={dialogOpen} title="Termin absagen?">
+      Alle Eingeladenen erhalten eine Nachricht. Das lässt sich nicht rückgängig machen.
+      {#snippet actions()}
+        <Button variant="secondary" onclick={() => (dialogOpen = false)}>Abbrechen</Button>
+        <Button
+          variant="danger"
+          onclick={() => {
+            clicks++;
+            dialogOpen = false;
+          }}>Absagen</Button
+        >
+      {/snippet}
+    </Dialog>
+  </section>
 </main>
 
 <style>
@@ -153,6 +225,12 @@
   .focus-demo :global(button) {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  .fields {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
   }
 
   .stack {

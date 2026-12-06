@@ -9,3 +9,4 @@ error-generic-title = Something went wrong
 error-generic-text = The page could not be displayed. Please try again.
 alert-close = Close
 list-loading = Loading …
+dialog-close = Close

@@ -11,13 +11,22 @@ test.describe("Vorschau: Barrierefreiheit", () => {
         await openPreview(page);
         await expectNoA11yViolations(page);
       });
+
+      test(`keine axe-Verstöße mit geöffnetem Dialog bei ${width} px, ${scheme}`, async ({ page }) => {
+        await page.setViewportSize({ width, height: 900 });
+        await page.emulateMedia({ colorScheme: scheme });
+        await openPreview(page);
+        await page.getByRole("button", { name: "Dialog öffnen" }).click();
+        await expect(page.getByRole("dialog", { name: "Termin absagen?" })).toBeVisible();
+        await expectNoA11yViolations(page);
+      });
     }
   }
 });
 
 test("jede Komponente hat in der Vorschau eine Überschrift", async ({ page }) => {
   await openPreview(page);
-  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste"]) {
+  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste", "Eingabefelder", "Dialog"]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
 });
@@ -26,8 +35,8 @@ test("Tab erreicht jeden aktiven Button und jeden Schließen-Button, aber keinen
   await openPreview(page);
 
   const names: string[] = [];
-  const enabled = await page.getByRole("button", { disabled: false }).count();
-  for (let i = 0; i < enabled; i++) {
+  const tabStops = await page.locator("button:enabled, input:enabled, textarea:enabled, select:enabled").count();
+  for (let i = 0; i < tabStops; i++) {
     await page.keyboard.press("Tab");
     names.push(
       await page.evaluate(() => {
