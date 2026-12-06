@@ -11,7 +11,7 @@ use axum::{
     response::{IntoResponse, Response},
     routing::post,
 };
-use chronos_core::{Error, ErrorCode, Frame, Principal, Run};
+use chronos_core::{Error, ErrorCode, Frame, Principal, Registration, Run};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
@@ -55,12 +55,22 @@ async fn execute(
     correlation_id: Uuid,
 ) -> Result<Value, Error> {
     let principal = principal(frame).await?;
-    let params = serde_json::from_slice(body)
-        .map_err(|_| Error::new(ErrorCode::InvalidParams).with("operation", name))?;
+    let params = serde_json::from_slice(body).map_err(|_| malformed_body(name))?;
     let outcome = frame
         .execute(&principal, name, params, correlation_id, Run::Apply)
         .await?;
     Ok(outcome.result)
+}
+
+/// Eine unbekannte Operation bleibt `unknown_operation`, auch wenn der Body nicht lesbar ist:
+/// Der Rahmen würde sie sonst gar nicht erst erreichen und der Client bekäme den falschen Grund.
+fn malformed_body(name: &str) -> Error {
+    let code = if Registration::find(name).is_some() {
+        ErrorCode::InvalidParams
+    } else {
+        ErrorCode::UnknownOperation
+    };
+    Error::new(code).with("operation", name)
 }
 
 /// Bis die Sitzung steht (#29), gibt es nur den Test-Principal; der Rahmen verweigert ihn in

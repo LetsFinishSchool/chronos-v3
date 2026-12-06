@@ -115,6 +115,8 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
 struct Server {
     child: Child,
     address: String,
+    /// Stays open: with the read end gone, a later write to stderr would fail with EPIPE.
+    _stderr: BufReader<std::process::ChildStderr>,
 }
 
 impl Drop for Server {
@@ -155,7 +157,11 @@ impl Server {
             .next()
             .expect("the line ends with the address")
             .to_owned();
-        Self { child, address }
+        Self {
+            child,
+            address,
+            _stderr: stderr,
+        }
     }
 
     /// Raw HTTP response (status line, headers, body) to `POST /api/v1/operations/{name}`.

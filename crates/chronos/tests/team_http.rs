@@ -5,6 +5,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode};
 use chronos_core::{ActorKind, Environment, Frame, Run};
+// Bindet `chronos-domain` ein, damit die Team-Operationen im Verzeichnis der Operationen stehen.
 use chronos_domain as _;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -38,6 +39,14 @@ async fn call(app: &Router, name: &str, params: Value) -> Reply {
 }
 
 async fn call_with(app: &Router, name: &str, params: Value, headers: &[(&str, &str)]) -> Reply {
+    send(app, name, &params.to_string(), headers).await
+}
+
+async fn call_raw(app: &Router, name: &str, body: &str) -> Reply {
+    send(app, name, body, &[]).await
+}
+
+async fn send(app: &Router, name: &str, body: &str, headers: &[(&str, &str)]) -> Reply {
     let mut request = Request::builder()
         .method(Method::POST)
         .uri(format!("/api/v1/operations/{name}"))
@@ -45,7 +54,7 @@ async fn call_with(app: &Router, name: &str, params: Value, headers: &[(&str, &s
     for (key, value) in headers {
         request = request.header(*key, *value);
     }
-    let request = request.body(Body::from(params.to_string())).unwrap();
+    let request = request.body(Body::from(body.to_owned())).unwrap();
     let response = app.clone().oneshot(request).await.unwrap();
     let (parts, body) = response.into_parts();
     let body = to_bytes(body, usize::MAX).await.unwrap();
@@ -200,4 +209,30 @@ async fn every_request_gets_its_own_correlation_id_also_in_the_error_body(pool: 
         first.correlation_id().to_string()
     );
     assert_ne!(first.correlation_id(), second.correlation_id());
+}
+
+#[sqlx::test]
+async fn unknown_operation_is_404_even_with_an_unreadable_body(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+
+    for body in ["", "kein json"] {
+        let reply = call_raw(&app, "gibt.es.nicht", body).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "body {body:?}");
+        assert_eq!(reply.body["code"], "unknown_operation");
+    }
+}
+
+#[sqlx::test]
+async fn unreadable_body_or_wrong_parameter_type_is_422_invalid_params(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+
+    for body in ["", "kein json", r#"{ "name": 1 }"#] {
+        let reply = call_raw(&app, "team.create", body).await;
+        assert_eq!(
+            reply.status,
+            StatusCode::UNPROCESSABLE_ENTITY,
+            "body {body:?}"
+        );
+        assert_eq!(reply.body["code"], "invalid_params");
+    }
 }

@@ -191,6 +191,7 @@ pub async fn serve(
 #[cfg(test)]
 mod tests {
     use std::path::{Path, PathBuf};
+    use std::sync::atomic::{AtomicUsize, Ordering};
 
     use axum::{
         body::{Body, to_bytes},
@@ -391,7 +392,8 @@ mod tests {
         body: &str,
         headers: &[(&str, &str)],
     ) -> (StatusCode, axum::http::HeaderMap, serde_json::Value) {
-        let frontend = Frontend::new(&format!("op-{}", name.replace('.', "-")));
+        static CALLS: AtomicUsize = AtomicUsize::new(0);
+        let frontend = Frontend::new(&format!("op-{}", CALLS.fetch_add(1, Ordering::Relaxed)));
         let mut builder = Request::builder()
             .method(Method::POST)
             .uri(format!("/api/v1/operations/{name}"));
