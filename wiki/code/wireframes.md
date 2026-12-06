@@ -14,8 +14,10 @@ sources:
   - designs/wireframes/generator/S9-team-anlegen-umbenennen.py
   - issue:#167
   - designs/wireframes/generator/icons.py
+  - issue:#155
+  - designs/wireframes/generator/S29-anmelden.py
 confidence: mittel
-last-verified: 2026-12-04
+last-verified: 2026-12-06
 ---
 
 # Wireframe-Generator und Prüfung
@@ -47,6 +49,7 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Stolperstein:** Messen mit dem echten `pen` statt `Pen()` legt Text bei (0, 0) ab; `check.py` merkt das nicht. Messaufrufe immer mit `Pen()`.
 - **Fehlende Tokens** (im Wireframe vermerkt, nicht erfunden): `bg.info-subtle`, `border.info`, `status.info` (Info-Alert nutzt `bg.brand-subtle`, `border.brand`, `text.info`; Kontrast ungeprüft), `border.warning`, ein Token für die Abdunklung hinter dem Dialog, Maßtokens für Bedienelementhöhe (40 px), Feldbreite (288 px) und Textbereich (96 px), kein Spinner. „Deaktiviert“ nutzt `bg.muted`, `text.muted`, `border.default`.
 - Symbole: seit #167 Lucide statt Platzhalter, siehe [Symbolsatz](../concepts/symbolsatz.md); `Pen.icon(name, x, y, size, token)` ruft `icons.draw`, Größen aus `size.icon-*`, neuer Abschnitt „Symbole“.
+- **Menüleiste** (Task 155, Story 29) ist als Komponente ergänzt: App-Icon-Platzhalter, Name, Menü-Button (Mobil Icon-Button), Menü; Exemplare geschlossen/geöffnet. Details beim Abschnitt S29.
 - Schatten (`shadow.sm`, `shadow.lg`) stehen nur in der Anmerkung, die Zeichnung kennt keine Schatten.
 - Wie bei S103 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
 
@@ -57,3 +60,11 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Weiter fehlend im Design-System:** Listenzeile mit Aktion, Seitenkopf mit Hauptaktion, Leerzustand mit Aktion, Dialog mit Formularfeld (der Symbolsatz kam mit #167).
 - Lange Eingabewerte im Feld werden mit „…“ gekürzt gezeichnet (`fit_one_line`), sonst läuft der Text in die Fehlermeldung.
 - Wie bei S103/S105 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py` und die mit `rsvg-convert` gerenderte SVG.
+
+## S29 Anmelden und Abmelden (#155)
+`S29-anmelden.{excalidraw,svg}`, sieben Zustände je Rahmen: abgemeldet, angemeldet, Menü geöffnet, Weiterleitung (Laden), `/?login=failed` (Fehler), `/?login=denied` (Ohne Berechtigung), Sitzung beendet; „Leer“ nicht zutreffend. Das Skript lädt Button und Alert aus `S105-basiskomponenten.py` per `importlib` (Dateiname mit Bindestrich, nicht importierbar) und nutzt deren `Pen`, `draw_button`, `draw_alert`.
+- **Menüleiste ist Komponente in S105** (Wunsch des Nutzers 2026-12-06, vorher Platzhalter in S29): `draw_app_bar(width, side, menu_open, items)` und Abschnitt „Menüleiste“ (geschlossen/geöffnet, je Rahmen) in `S105-basiskomponenten.py`; S29 ruft sie nur auf. Es fehlen weiter Info-/Warnungs-Tokens (Ersatz wie in S105), Menübreite 160 px hat kein Token.
+- **Menüleiste im Detail:** Unter `breakpoint.tablet` ist der Menü-Button ein Icon-Button aus S105 mit `circle-user` (Name „Konto“ als aria-label), ab Tablet bleibt der Text „Konto“. Links vom Namen „Chronos“ steht ein gestrichelter 24-px-Platzhalter als App-Icon: Der Symbolsatz hat kein App-Symbol, neue Symbole gibt es nur über ein Design-System-Ticket, das Logo ist offen.
+- **Zeilenhöhe:** Die Anmerkungen neben einem Zustand sind länger als 400 px; das Skript misst sie in einem Probelauf (`row_heights`) und vergrößert die Zeile, sonst überlappen sie.
+- Entscheidung PO 2026-12-04: minimale Oberfläche, die Anmeldemaske liefert Keycloak. Warnung-Alert für „abgelehnt“, Info-Alert für „Sitzung beendet“, Fehler-Alert für „fehlgeschlagen“ ist meine Wahl (im PR zu prüfen). Adresse der Ansicht „Sitzung beendet“ ist offen (Umsetzung).
+- **Stolperstein Abhängigkeit:** Weil S29 die Zeichner aus S105 lädt, ändert jede Änderung an S105 (zuletzt Lucide-Symbole aus #167, Buttonbreite mit `LABEL_RENDER_FACTOR`) die Ausgabe von S29. Nach einem Rebase auf `main` das Skript neu laufen lassen und `git diff designs/wireframes` prüfen; `check.py` merkt veraltete Ausgabe nicht.
