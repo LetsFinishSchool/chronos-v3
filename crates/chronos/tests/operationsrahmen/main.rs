@@ -57,16 +57,8 @@ mod operationsrahmen {
         let note_id: Uuid = serde_json::from_value(outcome.result["id"].clone()).unwrap();
         assert_eq!(count(&pool, "example_note").await, 1);
 
-        let history: (
-            Uuid,
-            String,
-            String,
-            Uuid,
-            Option<Value>,
-            Uuid,
-            Option<Uuid>,
-        ) = sqlx::query_as(
-            "SELECT actor, action, object_kind, object_id, previous_state, correlation_id, bundle_id \
+        let history: (Uuid, String, String, Uuid, Uuid, Option<Uuid>) = sqlx::query_as(
+            "SELECT actor, action, object_kind, object_id, correlation_id, bundle_id \
                  FROM history",
         )
         .fetch_one(&pool)
@@ -79,7 +71,6 @@ mod operationsrahmen {
                 "notes.create".to_owned(),
                 "note".to_owned(),
                 note_id,
-                None,
                 correlation_id,
                 None,
             )
@@ -98,6 +89,23 @@ mod operationsrahmen {
                 principal.id().uuid(),
                 correlation_id,
             )
+        );
+    }
+
+    #[sqlx::test]
+    async fn history_stores_no_previous_state(pool: PgPool) {
+        let columns: Vec<String> = sqlx::query_scalar(
+            "SELECT column_name::text FROM information_schema.columns \
+             WHERE table_schema = current_schema() AND table_name = 'history'",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+
+        assert!(!columns.is_empty(), "table history not found");
+        assert!(
+            !columns.iter().any(|name| name == "previous_state"),
+            "history still has previous_state: {columns:?}"
         );
     }
 

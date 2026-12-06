@@ -19,7 +19,7 @@ Die **Fachbegriffe** stehen maßgeblich im [req42-Glossar](../../req42/08-termin
 | Auslöser | Person, Assistent im Auftrag einer Person, Regel oder Zeitauslöser, der ein Ereignis verursacht. |
 | Zeitauslöser | Zeitgesteuerter Auslöser ohne Benutzeraktion (Erinnerung, Frist, Ablauf, Löschung nach 30 Tagen). |
 | Bündel | Zusammengehörige Änderungen (Bulk, Assistent, Regel) mit gemeinsamer Bündel-ID im Verlauf; gebündelte Löschungen sind als Ganzes wiederherstellbar. |
-| Änderungsverlauf | Protokoll aller Änderungen mit Akteur, Aktion, Vorher-Zustand, Zeitpunkt und Bündel-ID. |
+| Änderungsverlauf | Protokoll aller Änderungen mit Akteur, Aktion, Zeitpunkt und Bündel-ID. Ein Vorher-Zustand wird nicht gespeichert ([K-004](../08-konzepte/K-004-aenderungsverlauf-und-rueckgaengig.md)). |
 | Korrelations-ID | Kennung, die eine Anfrage oder einen Zeitauslöser durch Operation, Ereignis, Zustellung und Kostenposten verfolgt. |
 | Kanal-Abstraktion | Einheitliche Schnittstelle der Zustellkanäle (Push, E-Mail, Messenger); neue Kanäle ohne Änderung der Ereignislogik. |
 | Benachrichtigungsbudget | Standardgrenze von 2 × Termine der Woche je Person; wird geplant, nicht erzwungen. |

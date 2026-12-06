@@ -13,6 +13,11 @@ sources:
   - frontend/scripts/generate-message-keys.mjs
   - issue:#106
   - issue:#120
+  - issue:#121
+  - frontend/app/src/lib/components/
+  - frontend/app/preview/Preview.svelte
+  - frontend/app/vite.preview.config.ts
+  - frontend/e2e/components/preview.spec.ts
   - frontend/app/src/lib/tokens/generate-css.ts
   - frontend/e2e/tokens.spec.ts
   - frontend/app/src/lib/tokens/contrast.test.ts
@@ -84,6 +89,14 @@ last-verified: 2026-12-04
 - `tokens-css.test.ts` prüft Aktualität (Meldung „run npm run tokens:css“), Vollständigkeit beider Modi und den Dunkelblock. Die Datei kommt per `?raw`-Import; Vitest liefert CSS sonst leer, deshalb `test.css.include` in `vite.config.ts`. `#lib/*.css` steht in `imports` von `app/package.json`.
 - Das Wurzel-Layout importiert `tokens.css` und setzt `body`, `main` (max. `--size-text-max`), `h1`, `p`, `a` nur über Variablen. `e2e/tokens.spec.ts` emuliert hell und dunkel, vergleicht den `body`-Hintergrund mit dem aufgelösten `bg.page` und läuft axe.
 - Hex-Suche: außerhalb von `tokens.css` stehen Farbwerte nur noch in Testdaten (`*.test.ts`) und im Regex von `resolve.ts`, nicht in Komponenten, Styles oder `app.html`.
+
+## Basiskomponenten und Vorschau (#121)
+- `src/lib/components/`: `Button` (`variant`, `disabled`, `loading` → `disabled` + `aria-busy`, Standardtyp `button`), `Badge`, `Alert` (Rolle `alert` für warning/danger, sonst `status`; Schließen-Button nur mit `onclose`, Name aus `alert-close`), `Card` (`title`, `level`, Snippets `children`/`action`), `List` (generisch: `items`, Snippet `item`, `emptyText`, `loading`; immer `<ul>`, Zustände als `<li>`, Statustext aus `list-loading`). Nur Variablen aus `tokens.css`; `no-literal-colors.test.ts` verbietet Hex-, `rgb()`- und `hsl()`-Werte (per `import.meta.glob ?raw`, `node:fs` scheitert in `svelte-check`).
+- Vorschau: `frontend/app/preview/` (`index.html`, `main.ts`, `Preview.svelte`), Build mit `vite.preview.config.ts` (nur `@sveltejs/vite-plugin-svelte`, kein SvelteKit) nach `app/build-preview` (gitignoriert), `npm run preview:build`; `vite preview` auf Port 4319. `npm run check:no-preview` (`scripts/check-no-preview.mjs`) prüft den Produktions-Build auf Dateien mit „preview“ im Pfad oder dem Titel der Vorschau; läuft in der CI nach dem Build.
+- Playwright: Projekt `components` (`e2e/components/`, baseURL 4319). Playwright startet alle `webServer` auch bei `--project`; `playwright.config.ts` wählt sie deshalb nach `--project` in `process.argv` aus, damit `--project components` ohne Binary und Datenbank läuft. Das Projekt `chromium` ignoriert `components/**`.
+- Fokus lässt sich nicht statisch zeigen; die Vorschau spiegelt den Fokusrahmen per Klasse `focus-demo` (axe prüft ihn mit), der Tastaturtest prüft die Erreichbarkeit.
+- Gefahr-Button: Fläche `bg.danger` (hell red 600, dunkel red 500), nicht `status.danger` wie im ursprünglichen Wireframe; dunkel hätte das Paar mit `text.on-brand` axe nicht bestanden (etwa 3,7 : 1). Entscheidung PO 2026-12-04, `proposals/2026-12-04-gefahr-button-dunkel.md`; der Tokentest deckt das Paar jetzt ab (`bg.danger` ist aus der Regel „text on backgrounds“ ausgenommen).
+- Info-Alert nutzt `bg.brand-subtle` und `text.info` für das Symbol; der Kontrast ist durch axe in beiden Modi geprüft (grün).
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

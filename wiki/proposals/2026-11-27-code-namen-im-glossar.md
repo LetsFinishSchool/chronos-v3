@@ -3,7 +3,7 @@ title: Englische Code-Namen im Glossar ergänzen
 datum: 2026-11-27
 betrifft: docs/req42/08-terminologie/glossar.md
 art: änderung
-status: offen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
+status: abgelehnt   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
 ---
 
 ## Beobachtung
@@ -34,3 +34,4 @@ Außerdem Regel 4 in `docs/README.md` um einen Satz ergänzen: „Das gilt für 
 Nur Dokumentation. Geprüft wurden alle Tickets auf deutsche Code-Namen in Backticks; außer #101 (bereits angepasst) gab es keine. #34 (Verlauf) nennt keine Spaltennamen und sollte bei der Konkretisierung die englischen aus #101 übernehmen.
 
 ## Entscheidung (Mensch)
+- 2026-12-06 (Product Owner): abgelehnt, da veraltet. Der Verlauf speichert keinen Vorher-Zustand mehr (K-004, #173); `previous_state` ist keine Spalte von `history` mehr, und die Tabelle im Vorschlag ist damit nicht mehr zutreffend. Ein neuer Vorschlag wäre nur nötig, wenn die übrigen Code-Namen ins Glossar sollen.

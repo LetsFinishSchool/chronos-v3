@@ -28,3 +28,17 @@ export interface TeamEntry {
 id: TeamId
 name: string
 }
+export interface TeamRenameParams {
+/**
+ * New team name, at most 32 characters after trimming.
+ */
+name: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamRenameResult {
+id: TeamId
+name: string
+}

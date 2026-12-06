@@ -19,7 +19,7 @@ Chronos ist eine Web-Anwendung für **ehrenamtliche Leitungsteams von Jugendverb
 | Teilnahme | Rückmeldung Zusage/Absage/Zeitweise, automatische Erinnerung ([F-005](https://github.com/LetsFinishSchool/chronos-v3/issues/17)) |
 | Kommunikation | Benachrichtigungen (Web Push, E-Mail, optional Messenger), Kalender-Feed, Terminnachrichten ([F-008](https://github.com/LetsFinishSchool/chronos-v3/issues/22), [F-009](https://github.com/LetsFinishSchool/chronos-v3/issues/69), [F-010](https://github.com/LetsFinishSchool/chronos-v3/issues/72)) |
 | Zugang und Recht | Anmeldung über Keycloak, Zugang ohne Konto per Link, rechtliche Seiten ([F-011](https://github.com/LetsFinishSchool/chronos-v3/issues/28), [F-013](https://github.com/LetsFinishSchool/chronos-v3/issues/31)) |
-| Querschnitt | Änderungsverlauf mit Rückgängig, Kostenerfassung, KI-Assistent, Datenübernahme ([F-017](https://github.com/LetsFinishSchool/chronos-v3/issues/32), [F-018](https://github.com/LetsFinishSchool/chronos-v3/issues/39), [F-015](https://github.com/LetsFinishSchool/chronos-v3/issues/80), [F-012](https://github.com/LetsFinishSchool/chronos-v3/issues/1)) |
+| Querschnitt | Änderungsverlauf mit Wiederherstellung gelöschter Objekte, Kostenerfassung, KI-Assistent, Datenübernahme ([F-017](https://github.com/LetsFinishSchool/chronos-v3/issues/32), [F-018](https://github.com/LetsFinishSchool/chronos-v3/issues/39), [F-015](https://github.com/LetsFinishSchool/chronos-v3/issues/80), [F-012](https://github.com/LetsFinishSchool/chronos-v3/issues/1)) |
 
 ## Warum der Neuanfang (architekturtreibend)
 

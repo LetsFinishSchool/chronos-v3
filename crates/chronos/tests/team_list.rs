@@ -134,3 +134,15 @@ async fn a_parameter_naming_another_person_does_not_widen_the_result(pool: PgPoo
 
     assert_eq!(outcome.result, json!({ "teams": [] }));
 }
+
+#[test]
+fn operation_schema_snapshot() {
+    let operations = Frame::describe();
+    let list = operations
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|operation| operation["name"] == "team.list")
+        .unwrap();
+    insta::assert_json_snapshot!(list);
+}

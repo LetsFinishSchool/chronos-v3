@@ -83,12 +83,11 @@ async fn creates_team_membership_history_and_event_in_one_transaction(pool: PgPo
             .unwrap();
     assert_eq!(members, [caller.id().uuid()]);
 
-    let history: (Uuid, String, String, Uuid, Option<Value>, Uuid) = sqlx::query_as(
-        "SELECT actor, action, object_kind, object_id, previous_state, correlation_id FROM history",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
+    let history: (Uuid, String, String, Uuid, Uuid) =
+        sqlx::query_as("SELECT actor, action, object_kind, object_id, correlation_id FROM history")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
     assert_eq!(
         history,
         (
@@ -96,7 +95,6 @@ async fn creates_team_membership_history_and_event_in_one_transaction(pool: PgPo
             "team.create".to_owned(),
             "team".to_owned(),
             team_id,
-            None,
             correlation_id,
         )
     );
@@ -214,5 +212,12 @@ async fn dry_run_returns_the_result_without_writing(pool: PgPool) {
 
 #[test]
 fn operation_schema_snapshot() {
-    insta::assert_json_snapshot!(Frame::describe());
+    let operations = Frame::describe();
+    let create = operations
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|operation| operation["name"] == "team.create")
+        .unwrap();
+    insta::assert_json_snapshot!(create);
 }

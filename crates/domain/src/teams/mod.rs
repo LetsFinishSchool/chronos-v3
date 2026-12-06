@@ -9,9 +9,11 @@ use uuid::Uuid;
 
 mod create;
 mod list;
+mod rename;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;

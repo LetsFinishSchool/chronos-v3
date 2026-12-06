@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#101
   - issue:#117
+  - issue:#173
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
@@ -13,7 +14,7 @@ sources:
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-12-04
+last-verified: 2026-12-06
 ---
 
 # Operationsrahmen (Minimalstand)
@@ -29,17 +30,18 @@ Verbindlich ist ADR-005 (V2: der Rahmen trägt den Querschnitt). Diese Seite ist
 - **Fehler:** `Error { code, params }`, nur Codes (`not_found`, `unknown_operation`, `invalid_params`, `read_only`, `test_principal_forbidden`, `database` mit `sqlstate`, `internal` für Fehler im Rahmen selbst). `From<sqlx::Error>` bildet SQLSTATE `25006` auf `read_only` ab.
 - **Schemaquelle:** gekapselt in `chronos_core::schema` (Re-Export von `schemars`). Fachcode leitet mit `#[schemars(crate = "chronos_core::schema::schemars")]` ab. `schemars` gegen `utoipa` ist weiter offen (E-005a, Product Owner).
 - **Test-Principal:** `Frame::test_principal()` und `Frame::test_actor(kind)` (weitere Akteure, etwa Fremde oder Gäste, für Tests) legen die Person mit fester Kennung (`Uuid::from_u128(1)`) an. `Environment::Production` lehnt ab (`test_principal_forbidden`). `Environment::from_env()` liest `CHRONOS_ENV`; **ohne Angabe gilt Produktion**, unbekannte Werte sind ein Fehler. Verdrahtung in `serve`/`worker` folgt mit deren Umsetzung.
-- **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `previous_state`, `correlation_id`, `bundle_id` bleibt `NULL`), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
+- **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `correlation_id`, `bundle_id` bleibt `NULL`; ohne Vorher-Zustand, die Spalte `previous_state` entfiel mit Migration `20261206000000_history_drop_previous_state.sql`, K-004), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
 
 ## Schemadatei (#117)
 `chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.
 
 ## Namen
-Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar); deutsch bleiben Kommentare, Doc-Kommentare außerhalb von Schema-Typen und die Hilfetexte von `clap` (nicht übersetzt). Das Ticket #101 wurde am 2026-11-27 auf englische Namen umgestellt (`actor`, `occurred_at`, `action`, `object`, `previous_state`, `correlation_id`, `bundle_id`). Abweichung: `object` ist als `object_kind` und `object_id` umgesetzt. Rust-Felder von `Change`: `previous_state`, `new_state`. Beispiel-Tabelle im Test: `example_note`.
+Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar); deutsch bleiben Kommentare, Doc-Kommentare außerhalb von Schema-Typen und die Hilfetexte von `clap` (nicht übersetzt). Das Ticket #101 wurde am 2026-11-27 auf englische Namen umgestellt (`actor`, `occurred_at`, `action`, `object`, `previous_state`, `correlation_id`, `bundle_id`; `previous_state` ist seit #173 keine Verlaufsspalte mehr). Abweichung: `object` ist als `object_kind` und `object_id` umgesetzt. Rust-Felder von `Change`: `previous_state`, `new_state`; beide nur für die Vorschau des Probelaufs, der Verlauf speichert keines von beiden (`Frame` schreibt `history` ohne sie). Beispiel-Tabelle im Test: `example_note`.
 
 ## Tests
 - `crates/chronos/tests/operationsrahmen/` (`main.rs`, `beispiel.rs`; Dateiname deutsch, Inhalt englisch): Beispieloperationen im Test, `#[sqlx::test]`; Snapshot mit `insta` in `snapshots/`. Gezielt: `cargo nextest run -E 'test(operationsrahmen)'`.
 - `architecture.rs`: `domain_does_not_reach_adapters` (Kanten) und `domain_gets_no_database_connection_without_the_frame` (sucht in `crates/domain/src` Bausteine wie `PgPool`, `.begin(`, `chronos_core::db`, `Context::new`; reine Textsuche, ein Kommentar mit diesen Wörtern schlägt auch an).
+- `history_stores_no_previous_state` (im Rahmen-Testbinary) fragt `information_schema.columns` ab und belegt, dass `history.previous_state` fehlt (#173).
 - Gegenprobe in #101: absichtlich `PgPool` in `domain` und eine Kante zu `chronos-adapters` eingebaut, beide Tests schlugen fehl.
 - Schemaänderung bewusst übernehmen: `cargo insta review` (oder `INSTA_UPDATE=always`). CI: `cargo insta test --check --workspace`.
 
@@ -58,4 +60,4 @@ Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar)
 - **CI:** `cargo insta test --check --workspace --test-runner nextest --unreferenced=reject` ersetzt `cargo nextest run`, meldet offene und verwaiste Snapshots, die Suite läuft einmal. Lokal geprüft, Gegenprobe mit veraltetem Snapshot schlug fehl.
 
 ## Offen
-Wie Gäste ihre `person`-Zeile bekommen (Gast-Feature, E-008): Der Rahmen legt sie nicht an, ohne Zeile scheitert jeder schreibende Aufruf am Fremdschlüssel. Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), voller Verlaufsmechanismus mit Architekturtest (#34), Bündel-ID-Vergabe, Schemaquelle `schemars`/`utoipa` (E-005a).
+Wie Gäste ihre `person`-Zeile bekommen (Gast-Feature, E-008): Der Rahmen legt sie nicht an, ohne Zeile scheitert jeder schreibende Aufruf am Fremdschlüssel. Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), voller Verlaufsmechanismus mit Architekturtest (#34; `previous_state` entfällt in `history`, siehe K-004), Bündel-ID-Vergabe, Schemaquelle `schemars`/`utoipa` (E-005a).
