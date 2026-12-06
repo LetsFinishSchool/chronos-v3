@@ -111,6 +111,105 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
     assert_eq!(child.wait().unwrap().code(), Some(0));
 }
 
+/// A running `chronos serve` against the shared, migrated database.
+struct Server {
+    child: Child,
+    address: String,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Server {
+    /// `environment` is the value of `CHRONOS_ENV`; `None` leaves the variable unset.
+    fn start(environment: Option<&str>) -> Self {
+        let url = std::env::var("DATABASE_URL_APP").expect("DATABASE_URL_APP is set for the test");
+        let migrate_url = std::env::var("DATABASE_URL").expect("DATABASE_URL is set for the test");
+        let migrated = chronos_with_env(&["migrate"], &[("DATABASE_URL", &migrate_url)]);
+        assert!(migrated.status.success());
+
+        let mut command = Command::new(env!("CARGO_BIN_EXE_chronos"));
+        command
+            .arg("serve")
+            .env("DATABASE_URL_APP", &url)
+            .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+            .env("CHRONOS_LISTEN", "127.0.0.1:0")
+            .env_remove("CHRONOS_ENV")
+            .stderr(Stdio::piped());
+        if let Some(value) = environment {
+            command.env("CHRONOS_ENV", value);
+        }
+        let mut child = command.spawn().expect("the chronos binary starts");
+        let mut stderr = BufReader::new(child.stderr.take().expect("stderr is piped"));
+        let mut line = String::new();
+        stderr
+            .read_line(&mut line)
+            .expect("serve reports its address");
+        let address = line
+            .trim()
+            .rsplit(' ')
+            .next()
+            .expect("the line ends with the address")
+            .to_owned();
+        Self { child, address }
+    }
+
+    /// Raw HTTP response (status line, headers, body) to `POST /api/v1/operations/{name}`.
+    fn post_operation(&self, name: &str, body: &str) -> String {
+        let mut stream = TcpStream::connect(&self.address).expect("serve accepts connections");
+        let request = format!(
+            "POST /api/v1/operations/{name} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\
+             Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        stream.write_all(request.as_bytes()).unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        response
+    }
+}
+
+#[test]
+fn serve_without_chronos_env_does_not_enable_the_test_principal() {
+    let server = Server::start(None);
+
+    let response = server.post_operation("team.list", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 401"), "{response}");
+    assert!(
+        response.contains("\"code\":\"unauthenticated\""),
+        "{response}"
+    );
+}
+
+#[test]
+fn serve_with_chronos_env_test_answers_operations_as_the_test_principal() {
+    let server = Server::start(Some("test"));
+
+    let response = server.post_operation("team.list", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    assert!(response.contains("\"teams\""), "{response}");
+}
+
+#[test]
+fn serve_with_unknown_chronos_env_fails_with_config_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env("CHRONOS_ENV", "staging")
+        .env_remove("DATABASE_URL_APP")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("unknown_environment"), "stderr: {stderr}");
+}
+
 const WAIT_LIMIT: Duration = Duration::from_secs(20);
 
 /// A running `chronos worker` against the shared, migrated database.
