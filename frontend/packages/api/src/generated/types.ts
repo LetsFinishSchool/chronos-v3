@@ -15,6 +15,19 @@ export interface TeamCreateResult {
 id: TeamId
 name: string
 }
+export interface TeamListParams {
+
+}
+export interface TeamListResult {
+/**
+ * Teams of the calling person, sorted by name.
+ */
+teams: TeamEntry[]
+}
+export interface TeamEntry {
+id: TeamId
+name: string
+}
 export interface TeamRenameParams {
 /**
  * New team name, at most 32 characters after trimming.
