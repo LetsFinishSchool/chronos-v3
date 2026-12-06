@@ -3,7 +3,7 @@
 
 use axum::Router;
 use axum::body::{Body, to_bytes};
-use axum::http::{Method, Request, StatusCode};
+use axum::http::{HeaderMap, Method, Request, StatusCode};
 use chronos_core::{ActorKind, Environment, Frame, Run};
 use chronos_domain as _;
 use serde_json::{Value, json};
@@ -23,21 +23,35 @@ fn app(pool: &PgPool, environment: Environment) -> Router {
 
 struct Reply {
     status: StatusCode,
+    headers: HeaderMap,
     body: Value,
 }
 
+impl Reply {
+    fn correlation_id(&self) -> Uuid {
+        Uuid::parse_str(self.headers["x-correlation-id"].to_str().unwrap()).unwrap()
+    }
+}
+
 async fn call(app: &Router, name: &str, params: Value) -> Reply {
-    let request = Request::builder()
+    call_with(app, name, params, &[]).await
+}
+
+async fn call_with(app: &Router, name: &str, params: Value, headers: &[(&str, &str)]) -> Reply {
+    let mut request = Request::builder()
         .method(Method::POST)
         .uri(format!("/api/v1/operations/{name}"))
-        .header("content-type", "application/json")
-        .body(Body::from(params.to_string()))
-        .unwrap();
+        .header("content-type", "application/json");
+    for (key, value) in headers {
+        request = request.header(*key, *value);
+    }
+    let request = request.body(Body::from(params.to_string())).unwrap();
     let response = app.clone().oneshot(request).await.unwrap();
     let (parts, body) = response.into_parts();
     let body = to_bytes(body, usize::MAX).await.unwrap();
     Reply {
         status: parts.status,
+        headers: parts.headers,
         body: serde_json::from_slice(&body).unwrap(),
     }
 }
@@ -143,4 +157,47 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
         other => panic!("unknown table {other}"),
     };
     sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
+}
+
+#[sqlx::test]
+async fn correlation_id_comes_from_the_server_and_reaches_history_and_event(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+    let sent = Uuid::new_v4();
+
+    let reply = call_with(
+        &app,
+        "team.create",
+        json!({ "name": "Chor" }),
+        &[("x-correlation-id", &sent.to_string())],
+    )
+    .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    let correlation_id = reply.correlation_id();
+    assert_ne!(correlation_id, sent, "the header of the client is ignored");
+    let history: Vec<Uuid> = sqlx::query_scalar("SELECT correlation_id FROM history")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(history, vec![correlation_id]);
+    let outbox: Vec<Uuid> = sqlx::query_scalar("SELECT correlation_id FROM outbox")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(outbox, vec![correlation_id]);
+}
+
+#[sqlx::test]
+async fn every_request_gets_its_own_correlation_id_also_in_the_error_body(pool: PgPool) {
+    let app = app(&pool, Environment::Test);
+
+    let first = call(&app, "team.create", json!({ "name": "" })).await;
+    let second = call(&app, "team.create", json!({ "name": "" })).await;
+
+    assert_eq!(first.status, StatusCode::UNPROCESSABLE_ENTITY);
+    assert_eq!(
+        first.body["correlation_id"],
+        first.correlation_id().to_string()
+    );
+    assert_ne!(first.correlation_id(), second.correlation_id());
 }
