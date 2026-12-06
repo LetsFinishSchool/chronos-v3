@@ -4,6 +4,7 @@
   import Button from "#lib/components/Button.svelte";
   import Card from "#lib/components/Card.svelte";
   import Checkbox from "#lib/components/Checkbox.svelte";
+  import Dialog from "#lib/components/Dialog.svelte";
   import List from "#lib/components/List.svelte";
   import RadioGroup from "#lib/components/RadioGroup.svelte";
   import Select from "#lib/components/Select.svelte";
@@ -48,6 +49,7 @@
     { value: "no", label: "Absagen" },
   ];
 
+  let dialogOpen = $state(false);
   let reminder = $state(false);
   let answer = $state<string | undefined>(undefined);
   let name = $state("Vor- und Nachname");
@@ -159,6 +161,24 @@
       <Select label="Gruppe deaktiviert" options={groups} value="team" disabled />
       <Select label="Gruppe mit Fehler" options={groups} placeholder="Bitte wählen" error="Bitte eine Gruppe wählen." required />
     </div>
+  </section>
+
+  <section aria-labelledby="h-dialog">
+    <h2 id="h-dialog">Dialog</h2>
+    <Button variant="secondary" onclick={() => (dialogOpen = true)}>Dialog öffnen</Button>
+    <Dialog bind:open={dialogOpen} title="Termin absagen?">
+      Alle Eingeladenen erhalten eine Nachricht. Das lässt sich nicht rückgängig machen.
+      {#snippet actions()}
+        <Button variant="secondary" onclick={() => (dialogOpen = false)}>Abbrechen</Button>
+        <Button
+          variant="danger"
+          onclick={() => {
+            clicks++;
+            dialogOpen = false;
+          }}>Absagen</Button
+        >
+      {/snippet}
+    </Dialog>
   </section>
 </main>
 
