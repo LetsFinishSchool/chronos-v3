@@ -46,6 +46,8 @@ MENU_ITEM_HEIGHT = T.px("space.10")
 LOGIN = dict(PRIMARY, key="auth-login", sample="Anmelden")
 RELOGIN = dict(PRIMARY, key="auth-relogin", sample="Erneut anmelden")
 MENU_TRIGGER = dict(SECONDARY, key="auth-menu", sample="Konto")
+MENU_TRIGGER_ICON = dict(MENU_TRIGGER, icon="circle-user", icon_only=True)
+APP_ICON_SIZE = T.px("size.icon-lg")
 FAILED = dict(ALERT_ERROR, sample="Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.")
 DENIED = dict(ALERT_WARNING, sample="Die Anmeldung wurde abgelehnt. Du hast keinen Zugang zu Chronos.")
 SIGNED_OUT = dict(ALERT_INFO, sample="Du wurdest abgemeldet.")
@@ -87,7 +89,7 @@ STATES = [
         "Startseite mit Sitzung. Kopfzeile mit Menü-Button; der Anzeigename gehört zu Ticket 30 und fehlt hier,"
         " der Menü-Button trägt daher nur die feste Beschriftung auth-menu.",
         "Kopfzeile und Menü sind keine Komponenten des Design-Systems (Wireframe S105). Gezeichnet ist ein"
-        " Platzhalter aus Rechtecken und Text; ein eigener Design-System-Task muss sie liefern (Meldung im"
+        " Platzhalter aus Rechtecken, Text und Symbol; ein eigener Design-System-Task muss sie liefern (Meldung im"
         " Ticket 155).",
     ]),
     dict(caption="Zustand: Normal, angemeldet, Menü geöffnet", header="open", content=[
@@ -199,16 +201,24 @@ def draw_content(wf, frame, x, y, width, content):
     return notes
 
 
+def is_compact(width):
+    return width < T.px("breakpoint.tablet")
+
+
 def draw_header(wf, frame, x, y, width, side, menu_open):
     """Platzhalter für Kopfzeile und Menü; es gibt dafür keine Komponente."""
     pen = S105.Pen(wf, frame)
     wf.rect(x, y, width, HEADER_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"), frame=frame)
+    icon_y = y + (HEADER_HEIGHT - APP_ICON_SIZE) / 2
+    wf.rect(x + side, icon_y, APP_ICON_SIZE, APP_ICON_SIZE, stroke=T.color("text.secondary"),
+            radius=T.px("radius.md"), dashed=True, frame=frame)
     style = T.type_style("heading-h3")
-    wf.text(x + side, y + (HEADER_HEIGHT - style["line"]) / 2, "Chronos", style["size"], style["line"],
-            T.color("text.primary"), bold=style["bold"], frame=frame)
-    bw, bh = S105.button_size(MENU_TRIGGER["sample"])
+    wf.text(x + side + APP_ICON_SIZE + T.px("space.2"), y + (HEADER_HEIGHT - style["line"]) / 2, "Chronos",
+            style["size"], style["line"], T.color("text.primary"), bold=style["bold"], frame=frame)
+    trigger = MENU_TRIGGER_ICON if is_compact(width) else MENU_TRIGGER
+    bw, bh = S105.button_size(None if trigger.get("icon_only") else trigger["sample"])
     bx, by = x + width - side - bw, y + (HEADER_HEIGHT - bh) / 2
-    S105.draw_button(MENU_TRIGGER, "normal")(pen, bx, by)
+    S105.draw_button(trigger, "normal")(pen, bx, by)
     if menu_open:
         mx, my = bx + bw - MENU_WIDTH, y + HEADER_HEIGHT + T.px("space.1")
         wf.rect(mx, my, MENU_WIDTH, MENU_ITEM_HEIGHT + 2 * T.px("space.1"), fill=T.color("bg.surface"),
@@ -221,12 +231,20 @@ def draw_header(wf, frame, x, y, width, side, menu_open):
     return HEADER_HEIGHT
 
 
-def header_notes():
+def header_notes(width):
+    trigger_note = (
+        "Menü-Button auth-menu auf kleinen Bildschirmen (unter {breakpoint.tablet}) als Icon-Button aus S105,"
+        " sekundär: Symbol circle-user ({size.icon-lg}), quadratisch 40 × 40 px, ohne Text. Der Name „Konto“"
+        " steht als aria-label." if is_compact(width) else
+        "Menü-Button auth-menu „Konto“, sekundär: Fläche {bg.surface}, Rahmen {border.brand},"
+        " Text {text.brand}, rechtsbündig. Unter {breakpoint.tablet} wird daraus ein Icon-Button mit circle-user.")
     return ["Kopfzeile Höhe %d px ({space.12}), Fläche {bg.surface}, unten Rand {border.default};"
-             " Name „Chronos“ in {typography.style.heading-h3}, {text.primary}, seitlich eingerückt."
-             % HEADER_HEIGHT,
-             "Menü-Button auth-menu „Konto“, sekundär: Fläche {bg.surface}, Rahmen {border.brand},"
-             " Text {text.brand}, rechtsbündig."]
+            " links App-Icon, daneben der Name „Chronos“ in {typography.style.heading-h3}, {text.primary},"
+            " seitlich eingerückt." % HEADER_HEIGHT,
+            "App-Icon: Platzhalter (gestrichelt, %d px = {size.icon-lg}). Der Symbolsatz enthält kein App-Symbol"
+            " und es gibt kein Logo; welches Symbol oder Logo hier steht, muss ein Design-System-Task klären."
+            % APP_ICON_SIZE,
+            trigger_note]
 
 
 def draw_screen(wf, frame, bp, state, x, screen_y):
@@ -240,7 +258,7 @@ def draw_screen(wf, frame, bp, state, x, screen_y):
     content_y = screen_y + top
     if state["header"]:
         content_y = screen_y + draw_header(wf, frame, x, screen_y, width, side, state["header"] == "open") + top
-        notes += header_notes()
+        notes += header_notes(width)
     notes += draw_content(wf, frame, x + side, content_y, min(width - 2 * side, text_max), state["content"])
     if width - 2 * side > text_max:
         guide_x = x + side + text_max
