@@ -34,7 +34,7 @@ ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
 BTN_CREATE = dict(PRIMARY, key="teams.create", sample="Team anlegen", icon="plus")
 BTN_CREATE_FIRST = dict(PRIMARY, key="teams.empty.create", sample="Erstes Team anlegen", icon="plus")
 BTN_RENAME = dict(SECONDARY, key="team.rename", sample="Umbenennen", icon="pencil", icon_only=True)
-BTN_RETRY = dict(SECONDARY, key="teams.retry", sample="Erneut versuchen", icon="refresh")
+BTN_RETRY = dict(SECONDARY, key="teams.retry", sample="Erneut versuchen", icon="refresh-cw")
 BTN_CANCEL = SECONDARY
 BTN_SUBMIT_CREATE = dict(PRIMARY, key="team.create.submit", sample="Anlegen", icon="plus")
 BTN_SUBMIT_RENAME = dict(PRIMARY, key="team.rename.submit", sample="Speichern", icon="check")
@@ -278,7 +278,7 @@ SCREENS = [
         "Titel team.create.title „Team anlegen“ ({typography.style.heading-h2}), Schließen dialog.close."
         " Textfeld team.name.label „Name“ mit Hinweistext team.name.hint „Höchstens 32 Zeichen.“"
         " ({text.secondary}); Fokus beim Öffnen auf dem Feld ({focus.ring}), nicht auf einem Button.",
-        "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär button.cancel „Abbrechen“ (ohne Symbol, das Kreuz gehört dem Schließen-Knopf) und"
+        "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär button.cancel „Abbrechen“ (ohne Symbol, das Symbol x gehört dem Schließen-Knopf) und"
         " Button primär team.create.submit „Anlegen“ mit Plus. Danach ist die Person Mitglied des neuen Teams.",
         "Fokus bleibt im Dialog gefangen, Escape schließt; die Seite dahinter ist inaktiv (inert).",
     ]),
@@ -340,8 +340,7 @@ MISSING = "\n".join([
     "· Leerzustand mit Aktion: die Liste zeigt nur einen Leertext. Hier: Rahmen {bg.surface} mit Text und Button.",
     "· Dialog mit Formular: der Dialog aus S105 zeigt Text und zwei Aktionen. Hier: Textfeld statt Text,"
     " Fokus beim Öffnen auf dem Feld statt auf dem ersten Button.",
-    "· Symbolsatz und Größentoken für Symbole (hier Platzhalter aus Linien, 20 px), Abdunklung hinter Dialog und"
-    " Sheet, Spinner, Zeichenzähler am Feld, Meldung, die von selbst verschwindet.",
+    "· Abdunklung hinter Dialog und Sheet, Spinner, Zeichenzähler am Feld, Meldung, die von selbst verschwindet.",
 ])
 
 CANVAS_NOTES = [
