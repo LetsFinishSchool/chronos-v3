@@ -434,10 +434,42 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn operations_endpoint_answers_only_post() {
+    async fn other_methods_on_the_operations_path_get_the_error_format() {
         let frontend = Frontend::new("op-get");
-        let (status, _) = get(&frontend, "/api/v1/operations/team.list").await;
-        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+        let response = router(frontend.path(), frame())
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/operations/team.list")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let (parts, body) = response.into_parts();
+        let body: serde_json::Value =
+            serde_json::from_slice(&to_bytes(body, usize::MAX).await.unwrap()).unwrap();
+
+        assert_eq!(parts.status, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(parts.headers["allow"], "POST");
+        assert_eq!(body["code"], "method_not_allowed");
+        assert_eq!(
+            body["correlation_id"],
+            parts.headers["x-correlation-id"].to_str().unwrap()
+        );
+    }
+
+    #[tokio::test]
+    async fn oversized_body_gets_the_error_format() {
+        let body = "x".repeat(crate::api::MAX_BODY_BYTES + 1);
+        let (status, headers, body) = post_operation("team.create", &body, &[]).await;
+
+        assert_eq!(status, StatusCode::PAYLOAD_TOO_LARGE);
+        assert_eq!(body["code"], "payload_too_large");
+        assert_eq!(body["params"], serde_json::json!({}));
+        assert_eq!(
+            body["correlation_id"],
+            headers["x-correlation-id"].to_str().unwrap()
+        );
     }
 
     #[tokio::test]

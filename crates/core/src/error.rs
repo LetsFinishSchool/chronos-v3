@@ -14,6 +14,10 @@ pub enum ErrorCode {
     /// Die Anfrage gehört zu keiner Sitzung und läuft auch nicht im Testmodus.
     Unauthenticated,
     UnknownOperation,
+    /// Die Anfrage nutzt eine HTTP-Methode, die der Endpunkt nicht kennt.
+    MethodNotAllowed,
+    /// Der Anfragekörper überschreitet die Grenze des Web-Prozesses.
+    PayloadTooLarge,
     InvalidParams,
     /// Ein Parameter ist syntaktisch gültig, verletzt aber eine fachliche Regel. Die
     /// Parameter `field` und `reason` benennen Feld und Regel.
@@ -32,6 +36,8 @@ impl ErrorCode {
             Self::NotFound => "not_found",
             Self::Unauthenticated => "unauthenticated",
             Self::UnknownOperation => "unknown_operation",
+            Self::MethodNotAllowed => "method_not_allowed",
+            Self::PayloadTooLarge => "payload_too_large",
             Self::InvalidParams => "invalid_params",
             Self::ValidationError => "validation_error",
             Self::ReadOnly => "read_only",
@@ -99,6 +105,16 @@ impl From<sqlx::Error> for Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn http_level_errors_have_stable_codes() {
+        assert_eq!(ErrorCode::MethodNotAllowed.as_str(), "method_not_allowed");
+        assert_eq!(ErrorCode::PayloadTooLarge.as_str(), "payload_too_large");
+        assert_eq!(
+            serde_json::to_value(ErrorCode::PayloadTooLarge).unwrap(),
+            serde_json::json!("payload_too_large")
+        );
+    }
 
     #[test]
     fn unauthenticated_has_a_stable_code() {

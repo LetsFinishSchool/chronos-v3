@@ -6,8 +6,9 @@
 use axum::{
     Json, Router,
     body::Bytes,
-    extract::{Path, State},
-    http::StatusCode,
+    extract::{DefaultBodyLimit, Path, Request, State},
+    http::{StatusCode, header::ALLOW},
+    middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::post,
 };
@@ -21,10 +22,36 @@ const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
 /// Die ID steht im Verlauf (QA-002), der Client soll sie nicht wählen können.
 const CORRELATION_HEADER: &str = "x-correlation-id";
 
+/// Gleich dem Standard von axum; explizit, damit Tests die Grenze kennen.
+pub(crate) const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
+
 pub(crate) fn routes(frame: Frame) -> Router {
     Router::new()
         .route(OPERATIONS_PATH, post(call_operation))
+        .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
+        .layer(middleware::from_fn(framework_rejections_as_errors))
         .with_state(frame)
+}
+
+/// Methodenprüfung und Bodygrenze beantwortet axum, bevor der Handler läuft. Der Layer ersetzt
+/// diese Antworten durch das Fehlerformat; der Handler selbst liefert diese Status nie.
+async fn framework_rejections_as_errors(request: Request, next: Next) -> Response {
+    let response = next.run(request).await;
+    let code = match response.status() {
+        StatusCode::METHOD_NOT_ALLOWED => ErrorCode::MethodNotAllowed,
+        StatusCode::PAYLOAD_TOO_LARGE => ErrorCode::PayloadTooLarge,
+        _ => return response,
+    };
+    let correlation_id = Uuid::new_v4();
+    let mut replacement = answer(
+        status_of(code),
+        error_body(&Error::new(code), correlation_id),
+        correlation_id,
+    );
+    if let Some(allowed) = response.headers().get(ALLOW) {
+        replacement.headers_mut().insert(ALLOW, allowed.clone());
+    }
+    replacement
 }
 
 async fn call_operation(
@@ -91,6 +118,8 @@ const fn status_of(code: ErrorCode) -> StatusCode {
         ErrorCode::Unauthenticated => StatusCode::UNAUTHORIZED,
         ErrorCode::TestPrincipalForbidden => StatusCode::FORBIDDEN,
         ErrorCode::NotFound | ErrorCode::UnknownOperation => StatusCode::NOT_FOUND,
+        ErrorCode::MethodNotAllowed => StatusCode::METHOD_NOT_ALLOWED,
+        ErrorCode::PayloadTooLarge => StatusCode::PAYLOAD_TOO_LARGE,
         ErrorCode::InvalidParams | ErrorCode::ValidationError => StatusCode::UNPROCESSABLE_ENTITY,
         ErrorCode::ReadOnly => StatusCode::SERVICE_UNAVAILABLE,
         ErrorCode::Database | ErrorCode::Internal => StatusCode::INTERNAL_SERVER_ERROR,
@@ -156,6 +185,8 @@ mod tests {
             (ErrorCode::TestPrincipalForbidden, 403),
             (ErrorCode::NotFound, 404),
             (ErrorCode::UnknownOperation, 404),
+            (ErrorCode::MethodNotAllowed, 405),
+            (ErrorCode::PayloadTooLarge, 413),
             (ErrorCode::InvalidParams, 422),
             (ErrorCode::ValidationError, 422),
             (ErrorCode::ReadOnly, 503),
