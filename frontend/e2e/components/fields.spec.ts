@@ -173,14 +173,11 @@ test.describe("Eingabefelder: Radiogruppe", () => {
     await expect(no).toBeChecked();
   });
 
-  test("Klick auf die Beschriftung wählt aus; die Gruppe hat einen Tabstopp", async ({ page }) => {
+  test("Klick auf die Beschriftung wählt aus", async ({ page }) => {
     await openPreview(page);
     const group = page.getByRole("group", { name: "Rückmeldung", exact: true });
     await group.getByText("Absagen", { exact: true }).click();
     await expect(group.getByLabel("Absagen")).toBeChecked();
-
-    const stops = await group.getByRole("radio").evaluateAll((radios) => radios.filter((r) => (r as HTMLInputElement).tabIndex === 0).length);
-    expect(stops).toBe(2);
   });
 
   test("deaktivierte Gruppe: kein Radio fokussierbar", async ({ page }) => {

@@ -52,7 +52,7 @@
   let dialogOpen = $state(false);
   let reminder = $state(false);
   let answer = $state<string | undefined>(undefined);
-  let name = $state("Vor- und Nachname");
+  let name = $state("");
   let note = $state("");
   let group = $state("");
   let clicks = $state(0);
@@ -135,7 +135,7 @@
   <section aria-labelledby="h-fields">
     <h2 id="h-fields">Eingabefelder</h2>
     <div class="fields">
-      <TextField label="Name" bind:value={name} autocomplete="name" required />
+      <TextField label="Name" bind:value={name} placeholder="Vor- und Nachname" autocomplete="name" required />
       <TextField label="Name mit Hinweis" value="Anna" hint="Wird in der Teamliste angezeigt." />
       <TextField label="Name deaktiviert" value="Anna" disabled />
       <TextField label="Name mit Fehler" value="" error="Bitte einen Namen eingeben." required />
