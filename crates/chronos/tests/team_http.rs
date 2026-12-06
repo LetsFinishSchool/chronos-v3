@@ -262,7 +262,12 @@ async fn unknown_path_under_api_is_404_unknown_route(pool: PgPool) {
     let response = app.oneshot(request).await.unwrap();
 
     assert_eq!(response.status(), StatusCode::NOT_FOUND);
+    let header = response.headers()["x-correlation-id"]
+        .to_str()
+        .unwrap()
+        .to_owned();
     let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
     let body: Value = serde_json::from_slice(&body).unwrap();
     assert_eq!(body["code"], "unknown_route");
+    assert_eq!(body["correlation_id"], header);
 }

@@ -34,7 +34,10 @@ const API_PREFIX: &str = "/api";
 /// not receive HTML.
 pub fn router(frontend_dir: &Path, frame: Frame) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
+    // Ohne den Schalter antwortet `ServeDir` auf andere Methoden als GET und HEAD selbst mit einem
+    // leeren 405 und erreicht den Fallback nie; kodierte `/api`-Pfade bekämen dann kein Fehlerformat.
     let frontend = ServeDir::new(frontend_dir)
+        .call_fallback_on_method_not_allowed(true)
         .fallback(axum::routing::any(shell_or_not_found).with_state(index));
     Router::new()
         .route("/healthz", get(healthz))
@@ -310,9 +313,15 @@ mod tests {
     async fn encoded_api_paths_never_get_the_shell() {
         let frontend = Frontend::new("api-encoded");
         for path in ["/%61pi/events", "/api%2Fevents"] {
-            let (status, body) = get(&frontend, path).await;
-            assert_eq!(status, StatusCode::NOT_FOUND, "{path}");
-            assert_eq!(unknown_route_code(&body), "unknown_route", "{path}");
+            for method in [Method::GET, Method::POST, Method::DELETE] {
+                let (status, body) = request(&frontend, method.clone(), path).await;
+                assert_eq!(status, StatusCode::NOT_FOUND, "{method} {path}");
+                assert_eq!(
+                    unknown_route_code(&body),
+                    "unknown_route",
+                    "{method} {path}"
+                );
+            }
         }
     }
 
