@@ -22,7 +22,8 @@ const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
 /// Die ID steht im Verlauf (QA-002), der Client soll sie nicht wählen können.
 const CORRELATION_HEADER: &str = "x-correlation-id";
 
-/// Gleich dem Standard von axum; explizit, damit Tests die Grenze kennen.
+/// Gleich dem Standard von axum; explizit, damit die Grenze dokumentiert und nicht an die
+/// axum-Version gekoppelt ist.
 pub(crate) const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 
 pub(crate) fn routes(frame: Frame) -> Router {

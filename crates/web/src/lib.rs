@@ -459,6 +459,15 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn body_of_exactly_the_limit_still_reaches_the_handler() {
+        let body = "x".repeat(crate::api::MAX_BODY_BYTES);
+        let (status, _, body) = post_operation("team.create", &body, &[]).await;
+
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(body["code"], "unauthenticated");
+    }
+
+    #[tokio::test]
     async fn oversized_body_gets_the_error_format() {
         let body = "x".repeat(crate::api::MAX_BODY_BYTES + 1);
         let (status, headers, body) = post_operation("team.create", &body, &[]).await;
