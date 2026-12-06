@@ -1,6 +1,3 @@
-// Platzhalter bis #96: Pfad `/api/<name>` und Fehlerformat (`{ "code": ... }`) sind Annahmen.
-// #96 legt beides fest; dann wird dieser Client angeglichen.
-
 import type { Operations } from "./generated/operations.js";
 
 /** Form der erzeugten `Operations`-Abbildung; Tests setzen eigene Beispiele ein. */
@@ -57,7 +54,7 @@ export function createCall<M extends OperationMap<M>>() {
     const doFetch: Fetch = options.fetch ?? ((input, init) => fetch(input, init));
     let response: Response;
     try {
-      response = await doFetch(`${options.baseUrl ?? ""}/api/${name}`, {
+      response = await doFetch(`${options.baseUrl ?? ""}/api/v1/operations/${name}`, {
         method: "POST",
         headers: { "content-type": "application/json", accept: "application/json" },
         body: JSON.stringify(params),
