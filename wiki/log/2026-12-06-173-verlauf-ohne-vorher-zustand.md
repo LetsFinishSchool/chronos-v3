@@ -1,0 +1,2 @@
+# [2026-12-06] ingest | Issue #173: Spalte history.previous_state entfernt
+Neue Migration `20261206000000_history_drop_previous_state.sql`, `Frame` schreibt den Verlauf ohne `previous_state`, `Change.previous_state` bleibt für die Vorschau. `wiki/code/operationsrahmen.md` nachgezogen. Lokaler Testlauf: Postgres 19 per Docker mit Socket-Verzeichnis in kurzem Pfad (`/tmp/pg…`), sonst scheitert `query!` mit „path must be shorter than SUN_LEN“; vor dem ersten Bauen mit `DATABASE_URL` zuerst `SQLX_OFFLINE=true cargo run -p chronos -- migrate`.
