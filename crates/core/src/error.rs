@@ -11,6 +11,8 @@ pub enum ErrorCode {
     /// Objekt fehlt **oder** liegt außerhalb des Geltungsbereichs; beides sieht gleich aus,
     /// damit die Antwort die Existenz nicht verrät.
     NotFound,
+    /// Die Anfrage gehört zu keiner Sitzung und läuft auch nicht im Testmodus.
+    Unauthenticated,
     UnknownOperation,
     InvalidParams,
     /// Ein Parameter ist syntaktisch gültig, verletzt aber eine fachliche Regel. Die
@@ -28,6 +30,7 @@ impl ErrorCode {
     pub const fn as_str(self) -> &'static str {
         match self {
             Self::NotFound => "not_found",
+            Self::Unauthenticated => "unauthenticated",
             Self::UnknownOperation => "unknown_operation",
             Self::InvalidParams => "invalid_params",
             Self::ValidationError => "validation_error",
@@ -96,6 +99,15 @@ impl From<sqlx::Error> for Error {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn unauthenticated_has_a_stable_code() {
+        assert_eq!(ErrorCode::Unauthenticated.as_str(), "unauthenticated");
+        assert_eq!(
+            serde_json::to_value(Error::new(ErrorCode::Unauthenticated)).unwrap(),
+            serde_json::json!({ "code": "unauthenticated", "params": {} })
+        );
+    }
 
     #[test]
     fn validation_error_serializes_with_stable_code_and_params() {
