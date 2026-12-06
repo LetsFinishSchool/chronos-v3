@@ -105,7 +105,7 @@ STATES = [
              color="text.muted", extra="role=status"),
     ], notes=[
         "Wird nur kurz gesehen: nach Klick auf „Anmelden“. Weitere Auslöser (Seite ohne Sitzung) legt Ticket 161 fest."
-        " Kein Spinner, kein Button (es gibt kein Symbol und keine Ladekomponente, siehe S105).",
+        " Kein Spinner, kein Button (der Symbolsatz hat kein Ladesymbol, eine Ladekomponente gibt es nicht, siehe S105).",
     ]),
     dict(caption="Zustand: Fehler, Anmeldung fehlgeschlagen", header=None, address="/?login=failed", content=[
         title(), gap("space.4"),
