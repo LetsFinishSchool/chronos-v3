@@ -14,27 +14,31 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{any, get},
 };
+use chronos_core::Frame;
 use tokio::net::TcpListener;
 use tower_http::services::{ServeDir, ServeFile};
 
-// Platzhalter, bis Code die Abhängigkeiten nutzt (`unused_crate_dependencies`).
-use chronos_adapters as _;
-use chronos_core as _;
+mod api;
 
-/// Prefix reserved for the API (#96); it never falls back to the SPA shell.
+// Platzhalter, bis Code die Abhängigkeit nutzt (`unused_crate_dependencies`).
+use chronos_adapters as _;
+
+/// Prefix reserved for the API; it never falls back to the SPA shell.
 const API_PREFIX: &str = "/api";
 
 /// All routes of the web process; the built frontend in `frontend_dir` answers everything else.
+/// Operations run through `frame` (see [`api`]).
 ///
 /// Unknown page paths get `index.html` with status 200 so the SPA can render its own "not found"
 /// page. Missing assets get a real 404: a stale `index.html` asking for an old hashed script must
 /// not receive HTML.
-pub fn router(frontend_dir: &Path) -> Router {
+pub fn router(frontend_dir: &Path, frame: Frame) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
     let frontend = ServeDir::new(frontend_dir)
         .fallback(axum::routing::any(shell_or_not_found).with_state(index));
     Router::new()
         .route("/healthz", get(healthz))
+        .merge(api::routes(frame))
         .route(API_PREFIX, any(api_not_found))
         .route("/api/", any(api_not_found))
         .route("/api/{*path}", any(api_not_found))
@@ -176,9 +180,10 @@ async fn healthz() -> &'static str {
 pub async fn serve(
     listener: TcpListener,
     frontend_dir: &Path,
+    frame: Frame,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(frontend_dir))
+    axum::serve(listener, router(frontend_dir, frame))
         .with_graceful_shutdown(shutdown)
         .await
 }
@@ -191,6 +196,7 @@ mod tests {
         body::{Body, to_bytes},
         http::{Method, Request, StatusCode},
     };
+    use chronos_core::{Environment, Frame, db};
     use tokio::{
         io::{AsyncReadExt, AsyncWriteExt},
         net::{TcpListener, TcpStream},
@@ -226,8 +232,14 @@ mod tests {
         }
     }
 
+    /// A frame whose pool never connects: these tests do not reach the database.
+    fn frame() -> Frame {
+        let pool = db::connect_lazy("postgres://unused@localhost/unused").unwrap();
+        Frame::new(pool, Environment::Production)
+    }
+
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(frontend.path())
+        let response = router(frontend.path(), frame())
             .oneshot(
                 Request::builder()
                     .method(method)
@@ -333,7 +345,7 @@ mod tests {
         std::fs::create_dir_all(frontend.path().join("_app/immutable")).unwrap();
         std::fs::write(frontend.path().join("_app/immutable/a.js"), ASSET).unwrap();
         let cache = |path: &'static str| {
-            let app = router(frontend.path());
+            let app = router(frontend.path(), frame());
             async move {
                 let response = app
                     .oneshot(Request::get(path).body(Body::empty()).unwrap())
@@ -374,6 +386,58 @@ mod tests {
         }
     }
 
+    async fn post_operation(
+        name: &str,
+        body: &str,
+        headers: &[(&str, &str)],
+    ) -> (StatusCode, axum::http::HeaderMap, serde_json::Value) {
+        let frontend = Frontend::new(&format!("op-{}", name.replace('.', "-")));
+        let mut builder = Request::builder()
+            .method(Method::POST)
+            .uri(format!("/api/v1/operations/{name}"));
+        for (key, value) in headers {
+            builder = builder.header(*key, *value);
+        }
+        let response = router(frontend.path(), frame())
+            .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
+            .await
+            .unwrap();
+        let (parts, body) = response.into_parts();
+        let body = to_bytes(body, usize::MAX).await.unwrap();
+        (
+            parts.status,
+            parts.headers,
+            serde_json::from_slice(&body).unwrap(),
+        )
+    }
+
+    #[tokio::test]
+    async fn operations_endpoint_without_login_is_401_with_a_correlation_id() {
+        let (status, headers, body) = post_operation("team.list", "{}", &[]).await;
+        assert_eq!(status, StatusCode::UNAUTHORIZED);
+        assert_eq!(body["code"], "unauthenticated");
+        assert_eq!(body["params"], serde_json::json!({}));
+        let header = headers["x-correlation-id"].to_str().unwrap();
+        assert!(uuid::Uuid::parse_str(header).is_ok(), "{header}");
+        assert_eq!(body["correlation_id"], header);
+    }
+
+    #[tokio::test]
+    async fn operations_endpoint_ignores_a_correlation_id_sent_by_the_client() {
+        let sent = "11111111-1111-4111-8111-111111111111";
+        let (_, headers, body) =
+            post_operation("team.list", "{}", &[("x-correlation-id", sent)]).await;
+        assert_ne!(headers["x-correlation-id"], sent);
+        assert_ne!(body["correlation_id"], sent);
+    }
+
+    #[tokio::test]
+    async fn operations_endpoint_answers_only_post() {
+        let frontend = Frontend::new("op-get");
+        let (status, _) = get(&frontend, "/api/v1/operations/team.list").await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+    }
+
     #[tokio::test]
     async fn serve_answers_over_tcp_and_stops_on_shutdown() {
         let frontend = Frontend::new("tcp");
@@ -382,7 +446,7 @@ mod tests {
         let (stop, stopped) = oneshot::channel::<()>();
         let dir = frontend.path().to_owned();
         let server = tokio::spawn(async move {
-            serve(listener, &dir, async {
+            serve(listener, &dir, frame(), async {
                 let _ = stopped.await;
             })
             .await

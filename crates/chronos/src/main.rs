@@ -11,7 +11,7 @@ use std::process::ExitCode;
 use std::time::Duration;
 
 use chronos_core::db::{self, SchemaError};
-use chronos_core::{ConsumerRegistry, Frame, Outbox};
+use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_worker::{LogConsumer, WorkerConfig};
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -184,12 +184,14 @@ fn shutdown_signal() -> Result<impl Future<Output = ()> + Send + 'static, Failur
 async fn serve() -> Result<(), Failure> {
     let address = listen_address()?;
     let frontend = frontend_dir()?;
-    ensure_schema().await?;
+    let environment =
+        Environment::from_env().map_err(|error| Failure::Config(error.to_string()))?;
+    let pool = ensure_schema().await?;
     let listener = TcpListener::bind(address).await.map_err(Failure::Io)?;
     let bound = listener.local_addr().map_err(Failure::Io)?;
     let shutdown = shutdown_signal()?;
     eprintln!("chronos serve: listening on {bound}");
-    chronos_web::serve(listener, &frontend, shutdown)
+    chronos_web::serve(listener, &frontend, Frame::new(pool, environment), shutdown)
         .await
         .map_err(Failure::Io)
 }
