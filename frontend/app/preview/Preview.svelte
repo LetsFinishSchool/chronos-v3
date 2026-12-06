@@ -3,7 +3,9 @@
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
   import Card from "#lib/components/Card.svelte";
+  import Checkbox from "#lib/components/Checkbox.svelte";
   import List from "#lib/components/List.svelte";
+  import RadioGroup from "#lib/components/RadioGroup.svelte";
   import Select from "#lib/components/Select.svelte";
   import TextArea from "#lib/components/TextArea.svelte";
   import TextField from "#lib/components/TextField.svelte";
@@ -41,6 +43,13 @@
     { value: "alle", label: "Alle" },
   ];
 
+  const answers = [
+    { value: "yes", label: "Zusagen" },
+    { value: "no", label: "Absagen" },
+  ];
+
+  let reminder = $state(false);
+  let answer = $state<string | undefined>(undefined);
   let name = $state("Vor- und Nachname");
   let note = $state("");
   let group = $state("");
@@ -133,6 +142,17 @@
       <TextArea label="Notiz mit Hinweis" hint="Höchstens 500 Zeichen." />
       <TextArea label="Notiz deaktiviert" value="Keine Änderung möglich." disabled />
       <TextArea label="Notiz mit Fehler" value="Zu lang" error="Die Notiz ist zu lang." />
+
+      <Checkbox label="Erinnerung per E-Mail" bind:checked={reminder} />
+      <Checkbox label="Erinnerung mit Hinweis" hint="Einen Tag vor dem Termin." checked />
+      <Checkbox label="Erinnerung deaktiviert" disabled />
+      <Checkbox label="Erinnerung deaktiviert und gewählt" disabled checked />
+      <Checkbox label="Erinnerung mit Fehler" error="Bitte bestätigen." required />
+
+      <RadioGroup label="Rückmeldung" options={answers} bind:value={answer} required />
+      <RadioGroup label="Rückmeldung mit Hinweis" options={answers} hint="Gilt für diesen Termin." value="yes" />
+      <RadioGroup label="Rückmeldung deaktiviert" options={answers} disabled value="no" />
+      <RadioGroup label="Rückmeldung mit Fehler" options={answers} error="Bitte eine Antwort wählen." required />
 
       <Select label="Gruppe" options={groups} placeholder="Bitte wählen" bind:value={group} />
       <Select label="Gruppe mit Hinweis" options={groups} placeholder="Bitte wählen" hint="Bestimmt, wer den Termin sieht." />
