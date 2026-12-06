@@ -39,15 +39,8 @@ PRIMARY = S105.BUTTON_VARIANTS[0]
 SECONDARY = S105.BUTTON_VARIANTS[1]
 ALERT_INFO, ALERT_WARNING, ALERT_ERROR = (S105.ALERT_VARIANTS[i] for i in (0, 2, 3))
 
-HEADER_HEIGHT = T.px("space.12")
-MENU_WIDTH = 160
-MENU_ITEM_HEIGHT = T.px("space.10")
-
 LOGIN = dict(PRIMARY, key="auth-login", sample="Anmelden")
 RELOGIN = dict(PRIMARY, key="auth-relogin", sample="Erneut anmelden")
-MENU_TRIGGER = dict(SECONDARY, key="auth-menu", sample="Konto")
-MENU_TRIGGER_ICON = dict(MENU_TRIGGER, icon="circle-user", icon_only=True)
-APP_ICON_SIZE = T.px("size.icon-lg")
 FAILED = dict(ALERT_ERROR, sample="Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.")
 DENIED = dict(ALERT_WARNING, sample="Die Anmeldung wurde abgelehnt. Du hast keinen Zugang zu Chronos.")
 SIGNED_OUT = dict(ALERT_INFO, sample="Du wurdest abgemeldet.")
@@ -81,24 +74,19 @@ STATES = [
     ], notes=[
         "Startseite ohne Sitzung. Der Button ist das Einzige, was die Seite anbietet; die Anmeldemaske liefert"
         " Keycloak (Entscheidung Product Owner 2026-12-04).",
-        "Keine Kopfzeile: ohne Sitzung gibt es kein Menü.",
+        "Keine Menüleiste: ohne Sitzung gibt es kein Menü.",
     ]),
     dict(caption="Zustand: Normal, angemeldet", header="closed", content=[
         title(), gap("space.2"), intro(),
     ], notes=[
-        "Startseite mit Sitzung. Kopfzeile mit Menü-Button; der Anzeigename gehört zu Ticket 30 und fehlt hier,"
+        "Startseite mit Sitzung. Menüleiste mit Menü-Button; der Anzeigename gehört zu Ticket 30 und fehlt hier,"
         " der Menü-Button trägt daher nur die feste Beschriftung auth-menu.",
-        "Kopfzeile und Menü sind keine Komponenten des Design-Systems (Wireframe S105). Gezeichnet ist ein"
-        " Platzhalter aus Rechtecken, Text und Symbol; ein eigener Design-System-Task muss sie liefern (Meldung im"
-        " Ticket 155).",
     ]),
     dict(caption="Zustand: Normal, angemeldet, Menü geöffnet", header="open", content=[
         title(), gap("space.2"), intro(),
     ], notes=[
-        "Menü unter dem Button, rechtsbündig, Breite %d px ohne Token. Einziger Eintrag auth-logout „Abmelden“"
-        " beendet die Sitzung in Chronos und in Keycloak und führt zur Ansicht „Sitzung beendet“." % MENU_WIDTH,
-        "Das Menü überlagert den Inhalt. Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.md}. Ein Schatten ({shadow.md}) wäre"
-        " denkbar, ist nicht gezeichnet. Fokus auf dem ersten Eintrag mit {focus.ring}.",
+        "Menü der Menüleiste (S105), überlagert den Inhalt. Einziger Eintrag auth-logout „Abmelden“"
+        " beendet die Sitzung in Chronos und in Keycloak und führt zur Ansicht „Sitzung beendet“.",
     ]),
     dict(caption="Zustand: Laden, Weiterleitung zur Anmeldung", header=None, content=[
         dict(kind="text", key="app-name", sample="Chronos", style="heading-h1", color="text.primary"),
@@ -146,11 +134,11 @@ NOT_APPLICABLE = [
 CANVAS_NOTES = [
     "Farben, Abstände und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern."
     " Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus;"
-    " der dunkle nutzt dieselben Namen. Button und Alert sind die Komponenten aus S105.",
+    " der dunkle nutzt dieselben Namen. Button, Alert und Menüleiste sind die Komponenten aus S105.",
     "Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
     " Die Textspalte ist höchstens {size.text-max} breit (gestrichelte Linie).",
-    "Minimale Oberfläche: die Anmeldemaske selbst liefert Keycloak. Fehlende Komponenten (Kopfzeile, Menü)"
-    " sind nicht erfunden, sondern als Platzhalter markiert und im Ticket 155 gemeldet.",
+    "Minimale Oberfläche: die Anmeldemaske selbst liefert Keycloak. Die Menüleiste ist eine neue"
+    " Komponente, festgelegt in S105 (Task 155); ihr App-Icon ist ein Platzhalter.",
 ]
 
 SCREEN_HEIGHT = 400
@@ -201,50 +189,16 @@ def draw_content(wf, frame, x, y, width, content):
     return notes
 
 
-def is_compact(width):
-    return width < T.px("breakpoint.tablet")
-
-
 def draw_header(wf, frame, x, y, width, side, menu_open):
-    """Platzhalter für Kopfzeile und Menü; es gibt dafür keine Komponente."""
-    pen = S105.Pen(wf, frame)
-    wf.rect(x, y, width, HEADER_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"), frame=frame)
-    icon_y = y + (HEADER_HEIGHT - APP_ICON_SIZE) / 2
-    wf.rect(x + side, icon_y, APP_ICON_SIZE, APP_ICON_SIZE, stroke=T.color("text.secondary"),
-            radius=T.px("radius.md"), dashed=True, frame=frame)
-    style = T.type_style("heading-h3")
-    wf.text(x + side + APP_ICON_SIZE + T.px("space.2"), y + (HEADER_HEIGHT - style["line"]) / 2, "Chronos",
-            style["size"], style["line"], T.color("text.primary"), bold=style["bold"], frame=frame)
-    trigger = MENU_TRIGGER_ICON if is_compact(width) else MENU_TRIGGER
-    bw, bh = S105.button_size(None if trigger.get("icon_only") else trigger["sample"])
-    bx, by = x + width - side - bw, y + (HEADER_HEIGHT - bh) / 2
-    S105.draw_button(trigger, "normal")(pen, bx, by)
-    if menu_open:
-        mx, my = bx + bw - MENU_WIDTH, y + HEADER_HEIGHT + T.px("space.1")
-        wf.rect(mx, my, MENU_WIDTH, MENU_ITEM_HEIGHT + 2 * T.px("space.1"), fill=T.color("bg.surface"),
-                stroke=T.color("border.default"), radius=T.px("radius.md"), frame=frame)
-        ring = T.px("space.1")
-        wf.rect(mx + ring, my + ring, MENU_WIDTH - 2 * ring, MENU_ITEM_HEIGHT, stroke=T.color("focus.ring"),
-                radius=T.px("radius.md"), frame=frame, stroke_width=S105.FOCUS_RING_WIDTH)
-        pen.text(mx + T.px("space.4"), my + ring + (MENU_ITEM_HEIGHT - T.type_style("body-m-regular")["line"]) / 2,
-                 "Abmelden", "body-m-regular", "text.primary")
-    return HEADER_HEIGHT
+    S105.draw_app_bar(width, side, menu_open)(S105.Pen(wf, frame), x, y)
+    return S105.APP_BAR_HEIGHT
 
 
 def header_notes(width):
-    trigger_note = (
-        "Menü-Button auth-menu auf kleinen Bildschirmen (unter {breakpoint.tablet}) als Icon-Button aus S105,"
-        " sekundär: Symbol circle-user ({size.icon-lg}), quadratisch 40 × 40 px, ohne Text. Der Name „Konto“"
-        " steht als aria-label." if is_compact(width) else
-        "Menü-Button auth-menu „Konto“, sekundär: Fläche {bg.surface}, Rahmen {border.brand},"
-        " Text {text.brand}, rechtsbündig. Unter {breakpoint.tablet} wird daraus ein Icon-Button mit circle-user.")
-    return ["Kopfzeile Höhe %d px ({space.12}), Fläche {bg.surface}, unten Rand {border.default};"
-            " links App-Icon, daneben der Name „Chronos“ in {typography.style.heading-h3}, {text.primary},"
-            " seitlich eingerückt." % HEADER_HEIGHT,
-            "App-Icon: Platzhalter (gestrichelt, %d px = {size.icon-lg}). Der Symbolsatz enthält kein App-Symbol"
-            " und es gibt kein Logo; welches Symbol oder Logo hier steht, muss ein Design-System-Task klären."
-            % APP_ICON_SIZE,
-            trigger_note]
+    trigger = ("Icon-Button mit circle-user, „Konto“ als aria-label" if S105.app_bar_compact(width)
+               else "Button „Konto“")
+    return ["Menüleiste aus S105 (Komponente), Höhe %d px ({space.12}). Menü-Button auth-menu: %s. Das App-Icon"
+            " links vom Namen ist ein Platzhalter." % (S105.APP_BAR_HEIGHT, trigger)]
 
 
 def draw_screen(wf, frame, bp, state, x, screen_y):

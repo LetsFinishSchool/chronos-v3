@@ -53,10 +53,10 @@ class Pen:
     def __init__(self, wf=None, frame=None):
         self.wf, self.frame = wf, frame
 
-    def rect(self, x, y, w, h, fill="transparent", stroke=CHROME_STROKE, radius=0, stroke_width=1):
+    def rect(self, x, y, w, h, fill="transparent", stroke=CHROME_STROKE, radius=0, stroke_width=1, dashed=False):
         if self.wf:
             self.wf.rect(x, y, w, h, fill=fill, stroke=stroke, radius=radius, frame=self.frame,
-                         stroke_width=stroke_width)
+                         stroke_width=stroke_width, dashed=dashed)
 
     def ellipse(self, x, y, w, h, fill="transparent", stroke=CHROME_STROKE, stroke_width=1):
         if self.wf:
@@ -749,6 +749,83 @@ def sheet_section(bp):
     return Section("Bottom Sheet", specimens, notes, full_width=full)
 
 
+# --- Menüleiste -------------------------------------------------------
+
+APP_BAR_HEIGHT = T.px("space.12")
+APP_BAR_MENU_WIDTH = 160
+APP_BAR_ITEM_HEIGHT = T.px("space.10")
+APP_BAR_NAME = "Chronos"
+APP_BAR_TRIGGER = dict(BUTTON_VARIANTS[1], key="app-bar.menu", sample="Konto", icon="circle-user")
+
+
+def app_bar_compact(width):
+    return width < T.px("breakpoint.tablet")
+
+
+def draw_app_bar(width, side, menu_open=False, items=("Abmelden",)):
+    """Menüleiste über die Seitenbreite; das offene Menü überlagert den Inhalt darunter, Höhe ist nur die Leiste."""
+    def draw(pen, x, y):
+        pen.rect(x, y, width, APP_BAR_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"))
+        pen.rect(x + side, y + (APP_BAR_HEIGHT - ICON_LG) / 2, ICON_LG, ICON_LG, stroke=T.color("text.secondary"),
+                 radius=T.px("radius.md"), dashed=True)
+        style = T.type_style("heading-h3")
+        pen.text(x + side + ICON_LG + T.px("space.2"), y + (APP_BAR_HEIGHT - style["line"]) / 2, APP_BAR_NAME,
+                 "heading-h3", "text.primary")
+        trigger = dict(APP_BAR_TRIGGER, icon_only=True) if app_bar_compact(width) else dict(APP_BAR_TRIGGER,
+                                                                                            icon=None)
+        bw, bh = button_size(None if trigger.get("icon_only") else trigger["sample"])
+        bx, by = x + width - side - bw, y + (APP_BAR_HEIGHT - bh) / 2
+        draw_button(trigger, "normal")(pen, bx, by)
+        if menu_open:
+            ring = T.px("space.1")
+            mx, my = bx + bw - APP_BAR_MENU_WIDTH, y + APP_BAR_HEIGHT + ring
+            pen.rect(mx, my, APP_BAR_MENU_WIDTH, len(items) * APP_BAR_ITEM_HEIGHT + 2 * ring,
+                     fill=T.color("bg.surface"), stroke=T.color("border.default"), radius=T.px("radius.md"))
+            for i, item in enumerate(items):
+                iy = my + ring + i * APP_BAR_ITEM_HEIGHT
+                if i == 0:
+                    pen.rect(mx + ring, iy, APP_BAR_MENU_WIDTH - 2 * ring, APP_BAR_ITEM_HEIGHT,
+                             stroke=T.color("focus.ring"), radius=T.px("radius.md"), stroke_width=FOCUS_RING_WIDTH)
+                pen.text(mx + T.px("space.4"), iy + (APP_BAR_ITEM_HEIGHT - T.type_style("body-m-regular")["line"]) / 2,
+                         item, "body-m-regular", "text.primary")
+        return width, APP_BAR_HEIGHT
+    return draw
+
+
+def app_bar_section(bp):
+    width, side = bp["width"], T.px(bp["side"])
+    menu_h = APP_BAR_ITEM_HEIGHT + 3 * T.px("space.1")
+
+    def with_menu_room(draw):
+        def padded(pen, x, y):
+            w, h = draw(pen, x, y)
+            return w, h + menu_h
+        return padded
+    specimens = [Specimen("Menüleiste · Menü geschlossen", draw_app_bar(width, side)),
+                 Specimen("Menüleiste · Menü geöffnet", with_menu_room(draw_app_bar(width, side, True)))]
+    compact = app_bar_compact(width)
+    notes = [
+        "Neue Komponente aus Task 155 (Story 29), hier festgelegt, nicht im Ticket 105. Über die volle Seitenbreite,"
+        " Höhe %d px ({space.12}), Fläche {bg.surface}, Rand {border.default}, Inhalt seitlich um {%s} eingerückt."
+        % (APP_BAR_HEIGHT, bp["side"]),
+        "Links App-Icon (%d px, {size.icon-lg}) und Name „Chronos“ in {typography.style.heading-h3}, {text.primary},"
+        " Abstand {space.2}. Das App-Icon ist ein Platzhalter (gestrichelt): der Symbolsatz hat kein App-Symbol,"
+        " ein Logo gibt es nicht; es entscheidet ein Design-System-Task." % ICON_LG,
+        ("Rechts der Menü-Button app-bar.menu: auf Mobil (unter {breakpoint.tablet}) ein sekundärer Icon-Button mit"
+         " circle-user, 40 × 40 px; „Konto“ steht als aria-label."
+         if compact else
+         "Rechts der Menü-Button app-bar.menu „Konto“, sekundär ({border.brand}, {text.brand}). Unter"
+         " {breakpoint.tablet} wird daraus ein Icon-Button mit circle-user."),
+        "Menü: öffnet unter dem Button, rechtsbündig, Breite %d px (kein Token), Fläche {bg.surface}, Rahmen"
+        " {border.default}, Ecken {radius.md}, überlagert den Inhalt, Einträge je {space.10} hoch. Fokus beim"
+        " Öffnen auf dem ersten Eintrag ({focus.ring}). Schließen mit Escape oder Klick daneben; der Fokus kehrt"
+        " zum Button zurück. Ein Schatten ({shadow.md}) ist denkbar, nicht gezeichnet." % APP_BAR_MENU_WIDTH,
+        "Der Menü-Button trägt aria-haspopup und aria-expanded; das Menü role=menu, die Einträge role=menuitem."
+        " Die Einträge liefert die Seite (S29: ein Eintrag „Abmelden“).",
+    ]
+    return Section("Menüleiste", specimens, notes, full_width=True)
+
+
 # --- Symbole ----------------------------------------------------------
 
 SYMBOL_CELL_WIDTH = 96
@@ -793,7 +870,7 @@ def symbol_section():
         " (aria-hidden). Ein reines Symbol-Bedienelement hat eine Textbeschriftung (aria-label, Fluent-Schlüssel)"
         " und mindestens 24 × 24 px Zielgröße (K-012 Regel 6).",
         "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
-        " circle-user ist für den Wireframe S29 (Ticket 155) gedacht, der es im Folgeschritt übernimmt.",
+        " circle-user steht im Menü-Button der Menüleiste (S29, Ticket 155).",
         "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil und refresh-cw {text.primary}; im"
         " (Icon-)Button gilt dessen Textfarbe.",
     ]
@@ -804,7 +881,7 @@ def symbol_section():
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            field_section(bp), dialog_section(bp), sheet_section(bp), symbol_section()]
+            field_section(bp), dialog_section(bp), sheet_section(bp), app_bar_section(bp), symbol_section()]
 
 
 STORY_STATES = [
@@ -827,6 +904,8 @@ MISSING_TOKENS = "\n".join([
     " sie ist nicht gezeichnet.",
     "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
     " Griffmaße 40 × 4 px haben kein Token.",
+    "· Menüleiste: neue Komponente aus Task 155 (Story 29), hier festgelegt; Menübreite 160 px hat kein Token,"
+    " das App-Icon ist ein Platzhalter (kein Symbol, kein Logo).",
     "· Maße ohne Token: Höhe der Bedienelemente 40 px (= {space.10}), Feldbreite 288 px (Hälfte von"
     " {size.text-max}), Höhe des Textbereichs 96 px.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",
