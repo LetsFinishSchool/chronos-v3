@@ -39,4 +39,3 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Code-Namen im Glossar](proposals/2026-11-27-code-namen-im-glossar.md): englische Code-Namen für Verlauf, Akteur, Ereignis u. a.; Ticket #101 nannte deutsche Namen; abgelehnt als veraltet (Vorher-Zustand entfällt, #173)
 - [Outbox-Abarbeitung liegt in core](proposals/2026-11-27-outbox-processing-in-core.md): Kapitel 5 nennt sie beim Worker, ADR-009 erlaubt `sqlx` dort nicht (offen)
 - [Entscheidungen Abhängigkeitsprüfung RM-001](proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md): Backup-Anbieter, Geräteabos verwerfen, Nachrichten-Zuschnitt, Externe ohne Konto, Termin löschen (offen)
-- [Vorher-Zustand im Verlauf](proposals/2026-12-04-verlauf-vorher-zustand.md): angenommen und in `docs/` umgesetzt (K-004, #173): kein Vorher-Zustand im Verlauf
