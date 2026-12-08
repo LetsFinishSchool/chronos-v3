@@ -13,25 +13,28 @@ use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use axum::{
     Router,
     body::Body,
-    extract::{RawQuery, State},
+    extract::{RawQuery, Request, State},
     http::{
         HeaderMap, HeaderValue, StatusCode,
         header::{CACHE_CONTROL, LOCATION, SET_COOKIE},
     },
+    middleware::{self, Next},
     response::Response,
-    routing::get,
+    routing::{get, post},
 };
 use chronos_adapters::identity::{
     IdentityError, IdentityProvider, OidcClient, Secret, code_from_callback,
 };
-use chronos_core::Principal;
 use chronos_core::session::{SessionError, SessionKeys, SessionStore, SessionToken};
+use chronos_core::{ErrorCode, Principal};
 use serde::{Deserialize, Serialize};
 
-use guard::{HOME, origin_of, safe_return_to};
+use crate::api;
+use guard::{HOME, origin_matches, origin_of, safe_return_to};
 
 const LOGIN_PATH: &str = "/auth/login";
 const CALLBACK_PATH: &str = "/auth/callback";
+const LOGOUT_PATH: &str = "/auth/logout";
 
 /// Wie lange der Browser für die Anmeldung beim Identitätsdienst brauchen darf.
 const LOGIN_STATE_TTL: Duration = Duration::from_secs(10 * 60);
@@ -111,6 +114,11 @@ impl Auth {
         })
     }
 
+    /// CSRF-Schutz: Schreibende Anfragen müssen von der öffentlichen Adresse kommen.
+    pub(crate) fn allows_origin(&self, headers: &HeaderMap) -> bool {
+        origin_matches(headers, &self.origin)
+    }
+
     fn callback_url(&self) -> String {
         format!("{}{CALLBACK_PATH}", self.origin)
     }
@@ -128,6 +136,11 @@ pub(crate) fn routes(auth: Arc<Auth>) -> Router {
     Router::new()
         .route(LOGIN_PATH, get(login))
         .route(CALLBACK_PATH, get(callback))
+        .route(LOGOUT_PATH, post(logout))
+        .layer(middleware::from_fn_with_state(
+            Arc::clone(&auth),
+            require_origin,
+        ))
         .with_state(auth)
 }
 
@@ -312,4 +325,42 @@ async fn finish_login(
         .await
         .map_err(|error| (Failure::Failed, error.to_string()))?;
     Ok((token, saved.return_to))
+}
+
+/// Schreibende Anfragen (alles außer `GET`, `HEAD`, `OPTIONS`, `TRACE`) ohne den `Origin` der
+/// öffentlichen Adresse antwortet der Server mit 403, bevor er irgendetwas liest oder ändert.
+pub(crate) async fn require_origin(
+    State(auth): State<Arc<Auth>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    if !request.method().is_safe() && !auth.allows_origin(request.headers()) {
+        return api::error_response(ErrorCode::InvalidOrigin);
+    }
+    next.run(request).await
+}
+
+async fn logout(State(auth): State<Arc<Auth>>, headers: HeaderMap) -> Response {
+    if let Some(value) = cookie::read(&headers, cookie::SESSION)
+        && let Err(error) = auth
+            .sessions
+            .end(&SessionToken::from_cookie_value(value))
+            .await
+    {
+        // Das Cookie bleibt: Die Sitzung gilt weiter, und die Person soll es merken.
+        tracing::error!(%error, "session could not be ended");
+        return api::error_response(ErrorCode::Internal);
+    }
+    let location = match auth
+        .oidc
+        .end_session_url(&format!("{}{HOME}", auth.origin))
+        .await
+    {
+        Ok(url) => url,
+        Err(error) => {
+            tracing::warn!(%error, "identity service session could not be ended");
+            HOME.to_owned()
+        }
+    };
+    redirect(&location, [cookie::clear(cookie::SESSION)])
 }

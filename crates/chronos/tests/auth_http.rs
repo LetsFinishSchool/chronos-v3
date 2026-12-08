@@ -186,12 +186,23 @@ impl Browser {
 
     /// Ruft eine Operation auf, mit dem `Origin` der öffentlichen Adresse.
     async fn call(&mut self, name: &str, params: Value) -> Reply {
-        let request = Request::builder()
+        self.post(
+            &format!("/api/v1/operations/{name}"),
+            Some(PUBLIC_URL),
+            &params.to_string(),
+        )
+        .await
+    }
+
+    async fn post(&mut self, path: &str, origin: Option<&str>, body: &str) -> Reply {
+        let mut request = Request::builder()
             .method(Method::POST)
-            .uri(format!("/api/v1/operations/{name}"))
-            .header(header::CONTENT_TYPE, "application/json")
-            .header(header::ORIGIN, PUBLIC_URL);
-        self.send(request, Body::from(params.to_string())).await
+            .uri(path)
+            .header(header::CONTENT_TYPE, "application/json");
+        if let Some(origin) = origin {
+            request = request.header(header::ORIGIN, origin);
+        }
+        self.send(request, Body::from(body.to_owned())).await
     }
 
     async fn send(&mut self, mut request: axum::http::request::Builder, body: Body) -> Reply {
@@ -583,4 +594,133 @@ async fn session_endpoint_answers_200_with_the_right_value_for_both_states(pool:
     let expired = browser.get("/api/v1/session").await;
     assert_eq!(expired.status, StatusCode::OK);
     assert_eq!(expired.json(), json!({ "authenticated": false }));
+}
+
+#[sqlx::test]
+async fn logout_ends_the_session_and_leads_to_the_identity_service(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+    let old_cookie = browser.cookies[SESSION_COOKIE].clone();
+
+    let reply = browser.post("/auth/logout", Some(PUBLIC_URL), "").await;
+
+    assert_eq!(reply.status, StatusCode::SEE_OTHER);
+    let target = url::Url::parse(reply.location()).unwrap();
+    assert!(
+        target.as_str().starts_with(&format!(
+            "{}/protocol/openid-connect/logout",
+            world.mock.issuer()
+        )),
+        "{target}"
+    );
+    let query: BTreeMap<_, _> = target.query_pairs().into_owned().collect();
+    assert_eq!(query["post_logout_redirect_uri"], format!("{PUBLIC_URL}/"));
+    assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+    let cleared = reply.set_cookie(SESSION_COOKIE).expect("cookie is cleared");
+    assert!(
+        cleared.starts_with(&format!("{SESSION_COOKIE}=;")),
+        "{cleared}"
+    );
+    assert!(cleared.contains("Max-Age=0"));
+    assert_host_cookie_attributes(&cleared);
+    assert_eq!(world.sessions().await, 0);
+
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    let mut replay = world.browser();
+    replay.cookies.insert(SESSION_COOKIE.to_owned(), old_cookie);
+    assert_eq!(
+        replay.call("team.list", json!({})).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        replay.get("/api/v1/session").await.json(),
+        json!({ "authenticated": false })
+    );
+}
+
+#[sqlx::test]
+async fn logout_without_a_session_still_clears_the_cookie_and_redirects(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world
+        .browser()
+        .post("/auth/logout", Some(PUBLIC_URL), "")
+        .await;
+
+    assert_eq!(reply.status, StatusCode::SEE_OTHER);
+    assert!(reply.location().starts_with(world.mock.issuer()));
+    assert!(reply.set_cookie(SESSION_COOKIE).is_some());
+}
+
+#[sqlx::test]
+async fn post_without_or_with_a_wrong_origin_is_403_and_changes_nothing(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let body = json!({ "name": "Jugendchor" }).to_string();
+
+    for origin in [
+        None,
+        Some("https://evil.example"),
+        Some("http://chronos.test"),
+        Some("https://chronos.test:8443"),
+        Some("null"),
+    ] {
+        let reply = browser
+            .post("/api/v1/operations/team.create", origin, &body)
+            .await;
+        assert_eq!(reply.status, StatusCode::FORBIDDEN, "{origin:?}");
+        assert_eq!(reply.json()["code"], "invalid_origin", "{origin:?}");
+        assert!(reply.json()["correlation_id"].is_string());
+
+        let reply = browser.post("/auth/logout", origin, "").await;
+        assert_eq!(reply.status, StatusCode::FORBIDDEN, "{origin:?}");
+        assert_eq!(reply.json()["code"], "invalid_origin", "{origin:?}");
+    }
+
+    let teams: i64 = sqlx::query_scalar("SELECT count(*) FROM team")
+        .fetch_one(&world.pool)
+        .await
+        .unwrap();
+    assert_eq!(teams, 0);
+    assert_eq!(
+        world.sessions().await,
+        1,
+        "the failed logout kept the session"
+    );
+    assert!(browser.cookies.contains_key(SESSION_COOKIE));
+    let created = browser
+        .post("/api/v1/operations/team.create", Some(PUBLIC_URL), &body)
+        .await;
+    assert_eq!(created.status, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn origin_is_checked_before_the_session_and_the_operation_name(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world
+        .browser()
+        .post("/api/v1/operations/nope", None, "not json")
+        .await;
+
+    assert_eq!(reply.status, StatusCode::FORBIDDEN);
+    assert_eq!(reply.json()["code"], "invalid_origin");
+}
+
+#[sqlx::test]
+async fn reading_requests_need_no_origin(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world.browser().get("/api/v1/session").await;
+
+    assert_eq!(reply.status, StatusCode::OK);
 }

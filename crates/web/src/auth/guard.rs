@@ -1,5 +1,6 @@
 //! Prüfungen an der Grenze zum Browser: wohin zurückgeleitet wird und welche Adresse gilt.
 
+use axum::http::{HeaderMap, header::ORIGIN};
 use url::Url;
 
 /// Ziel nach der Anmeldung, wenn `return_to` fehlt oder nicht zulässig ist.
@@ -29,8 +30,19 @@ pub(super) fn origin_of(public_url: &str) -> Option<String> {
     supported.then(|| url.origin().ascii_serialization())
 }
 
+/// Der `Origin`-Kopf muss genau die Herkunft der öffentlichen Adresse nennen. Fehlt er, passt
+/// auch ein `null` oder eine fremde Herkunft nicht.
+pub(super) fn origin_matches(headers: &HeaderMap, allowed: &str) -> bool {
+    headers
+        .get(ORIGIN)
+        .and_then(|value| value.to_str().ok())
+        .is_some_and(|origin| origin == allowed)
+}
+
 #[cfg(test)]
 mod tests {
+    use axum::http::HeaderValue;
+
     use super::*;
 
     #[test]
@@ -76,5 +88,27 @@ mod tests {
         for invalid in ["", "chronos.example", "ftp://chronos.example", "https://"] {
             assert_eq!(origin_of(invalid), None, "{invalid}");
         }
+    }
+
+    #[test]
+    fn origin_must_equal_the_allowed_one() {
+        let allowed = "https://chronos.example";
+        let with = |origin: &'static str| {
+            let mut headers = HeaderMap::new();
+            headers.insert(ORIGIN, HeaderValue::from_static(origin));
+            headers
+        };
+        assert!(origin_matches(&with(allowed), allowed));
+        for origin in [
+            "https://evil.example",
+            "http://chronos.example",
+            "https://chronos.example:8443",
+            "https://chronos.example.evil.example",
+            "null",
+            "",
+        ] {
+            assert!(!origin_matches(&with(origin), allowed), "{origin}");
+        }
+        assert!(!origin_matches(&HeaderMap::new(), allowed));
     }
 }

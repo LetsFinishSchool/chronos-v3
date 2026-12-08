@@ -21,7 +21,7 @@ use chronos_core::{Error, ErrorCode, Frame, Principal, Registration, Run};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::auth::{Auth, NO_STORE, SessionLookup};
+use crate::auth::{Auth, NO_STORE, SessionLookup, require_origin};
 
 const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
 const SESSION_PATH: &str = "/api/v1/session";
@@ -42,23 +42,33 @@ struct ApiState {
 }
 
 pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>) -> Router {
-    Router::new()
+    let mut routes = Router::new()
         .route(OPERATIONS_PATH, post(call_operation))
         .route(SESSION_PATH, get(session_state))
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
-        .layer(middleware::from_fn(framework_rejections_as_errors))
-        .with_state(ApiState { frame, auth })
+        .layer(middleware::from_fn(framework_rejections_as_errors));
+    if let Some(auth) = &auth {
+        routes = routes.layer(middleware::from_fn_with_state(
+            Arc::clone(auth),
+            require_origin,
+        ));
+    }
+    routes.with_state(ApiState { frame, auth })
+}
+
+/// Antwort im Fehlerformat für einen Fehler, den ein Layer vor dem Handler erkennt.
+pub(crate) fn error_response(code: ErrorCode) -> Response {
+    let correlation_id = Uuid::new_v4();
+    answer(
+        status_of(code),
+        error_body(&Error::new(code), correlation_id),
+        correlation_id,
+    )
 }
 
 /// Antwort für jeden Pfad unter `/api`, den kein Endpunkt bedient.
 pub(crate) async fn route_not_found() -> Response {
-    let correlation_id = Uuid::new_v4();
-    let error = Error::new(ErrorCode::UnknownRoute);
-    answer(
-        status_of(error.code),
-        error_body(&error, correlation_id),
-        correlation_id,
-    )
+    error_response(ErrorCode::UnknownRoute)
 }
 
 /// Methodenprüfung und Bodygrenze beantwortet axum, bevor der Handler läuft. Der Layer ersetzt
