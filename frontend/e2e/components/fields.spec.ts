@@ -94,7 +94,9 @@ test.describe("Eingabefelder: Textfeld, Textbereich, Auswahl", () => {
   test("Fehlermeldung hat ein Symbol, das Screenreader auslässt", async ({ page }) => {
     await openPreview(page);
     const message = page.getByText("Bitte einen Namen eingeben.", { exact: true }).locator("..");
-    await expect(message.locator("[aria-hidden='true']")).toHaveText("!");
+    const symbol = message.locator("svg[aria-hidden='true']");
+    await expect(symbol).toHaveCount(1);
+    expect(await symbol.boundingBox()).toMatchObject({ width: 16, height: 16 });
   });
 });
 

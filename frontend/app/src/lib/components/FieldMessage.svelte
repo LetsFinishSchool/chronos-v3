@@ -1,4 +1,7 @@
 <script lang="ts">
+  import { CircleX } from "@lucide/svelte";
+  import Icon from "./Icon.svelte";
+
   type Props = {
     id: string;
     hint?: string;
@@ -10,7 +13,7 @@
 
 <p {id} class="message" class:error={!!error}>
   {#if error}
-    <span class="symbol" aria-hidden="true">!</span>
+    <span class="symbol"><Icon icon={CircleX} size="sm" /></span>
   {/if}
   <span>{error || hint}</span>
 </p>
@@ -33,15 +36,7 @@
   /* Farbe nie allein (K-012 Regel 2): Symbol und Text. */
   .symbol {
     flex: none;
-    box-sizing: border-box;
-    width: var(--space-4);
-    height: var(--space-4);
-    margin-top: calc((var(--typography-body-s-regular-line-height) - var(--space-4)) / 2);
-    border: 2px solid var(--text-danger);
-    border-radius: var(--radius-full);
-    font-size: var(--typography-caption-font-size);
-    line-height: calc(var(--space-4) - 4px);
-    font-weight: var(--typography-body-s-semibold-font-weight);
-    text-align: center;
+    display: flex;
+    margin-top: calc((var(--typography-body-s-regular-line-height) - var(--size-icon-sm)) / 2);
   }
 </style>

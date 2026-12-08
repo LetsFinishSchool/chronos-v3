@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { CircleCheck, CircleX, Info, TriangleAlert, X } from "@lucide/svelte";
+  import type { LucideIcon } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { t } from "#lib/i18n";
+  import Icon from "./Icon.svelte";
 
   type Variant = "info" | "success" | "warning" | "danger";
 
@@ -12,17 +15,16 @@
 
   let { variant = "info", onclose, children }: Props = $props();
 
-  // Platzhalter, bis ein Symbolsatz festgelegt ist (Wireframe S105).
-  const symbols: Record<Variant, string> = { info: "i", success: "✓", warning: "!", danger: "!" };
+  const symbols: Record<Variant, LucideIcon> = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX };
   const urgent = $derived(variant === "warning" || variant === "danger");
 </script>
 
 <div class="alert {variant}" role={urgent ? "alert" : "status"}>
-  <span class="symbol" aria-hidden="true">{symbols[variant]}</span>
+  <span class="symbol"><Icon icon={symbols[variant]} size="lg" /></span>
   <div class="text">{@render children()}</div>
   {#if onclose}
     <button type="button" class="close" onclick={onclose} aria-label={t("alert-close")}>
-      <span aria-hidden="true">×</span>
+      <Icon icon={X} size="lg" />
     </button>
   {/if}
 </div>
@@ -44,10 +46,7 @@
 
   .symbol {
     flex: none;
-    width: var(--space-6);
-    height: var(--space-6);
-    text-align: center;
-    font-weight: var(--typography-body-m-semibold-font-weight);
+    display: flex;
   }
 
   .text {
@@ -100,9 +99,10 @@
     border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-secondary);
-    font-family: inherit;
-    font-size: var(--typography-heading-h3-font-size);
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     cursor: pointer;
   }
 

@@ -1,6 +1,8 @@
 <script lang="ts">
+  import { X } from "@lucide/svelte";
   import type { Snippet } from "svelte";
   import { t } from "#lib/i18n";
+  import Icon from "./Icon.svelte";
 
   type Props = {
     open?: boolean;
@@ -33,7 +35,7 @@
   <div class="head">
     <h2 id={titleId}>{title}</h2>
     <button type="button" class="close" onclick={() => dialog?.close()} aria-label={t("dialog-close")}>
-      <span aria-hidden="true">×</span>
+      <Icon icon={X} size="lg" />
     </button>
   </div>
   <div class="body">{@render children()}</div>
@@ -91,9 +93,10 @@
     border-radius: var(--radius-md);
     background: transparent;
     color: var(--text-secondary);
-    font-family: inherit;
-    font-size: var(--typography-heading-h3-font-size);
-    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
     cursor: pointer;
   }
 
