@@ -19,29 +19,32 @@ use tokio::net::TcpListener;
 use tower_http::services::{ServeDir, ServeFile};
 
 mod api;
+mod auth;
 
-// Platzhalter, bis Code die Abhängigkeit nutzt (`unused_crate_dependencies`).
-use chronos_adapters as _;
+pub use auth::{Auth, InvalidPublicUrl};
 
 /// Prefix reserved for the API; it never falls back to the SPA shell.
 const API_PREFIX: &str = "/api";
 
 /// All routes of the web process; the built frontend in `frontend_dir` answers everything else.
-/// Operations run through `frame` (see [`api`]).
+/// Operations run through `frame` (see [`api`]). With `auth` the login endpoints exist
+/// (see [`auth`]); without it (outside production only) nobody can sign in.
 ///
 /// Unknown page paths get `index.html` with status 200 so the SPA can render its own "not found"
 /// page. Missing assets get a real 404: a stale `index.html` asking for an old hashed script must
 /// not receive HTML.
-pub fn router(frontend_dir: &Path, frame: Frame) -> Router {
+pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
     // Ohne den Schalter antwortet `ServeDir` auf andere Methoden als GET und HEAD selbst mit einem
     // leeren 405 und erreicht den Fallback nie; kodierte `/api`-Pfade bekämen dann kein Fehlerformat.
     let frontend = ServeDir::new(frontend_dir)
         .call_fallback_on_method_not_allowed(true)
         .fallback(axum::routing::any(shell_or_not_found).with_state(index));
-    Router::new()
-        .route("/healthz", get(healthz))
-        .merge(api::routes(frame))
+    let mut app = Router::new().route("/healthz", get(healthz));
+    if let Some(auth) = auth {
+        app = app.merge(auth::routes(Arc::new(auth)));
+    }
+    app.merge(api::routes(frame))
         .route(API_PREFIX, any(api::route_not_found))
         .route("/api/", any(api::route_not_found))
         .route("/api/{*path}", any(api::route_not_found))
@@ -64,9 +67,11 @@ async fn cache_control(request: Request, next: Next) -> Response {
     } else {
         CACHE_REVALIDATE
     };
+    // Antworten mit Sitzungsbezug setzen ihren Wert selbst (`no-store`) und behalten ihn.
     response
         .headers_mut()
-        .insert(CACHE_CONTROL, HeaderValue::from_static(value));
+        .entry(CACHE_CONTROL)
+        .or_insert(HeaderValue::from_static(value));
     response
 }
 
@@ -183,9 +188,10 @@ pub async fn serve(
     listener: TcpListener,
     frontend_dir: &Path,
     frame: Frame,
+    auth: Option<Auth>,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(frontend_dir, frame))
+    axum::serve(listener, router(frontend_dir, frame, auth))
         .with_graceful_shutdown(shutdown)
         .await
 }
@@ -248,7 +254,7 @@ mod tests {
     }
 
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(frontend.path(), frame())
+        let response = router(frontend.path(), frame(), None)
             .oneshot(
                 Request::builder()
                     .method(method)
@@ -361,7 +367,7 @@ mod tests {
         std::fs::create_dir_all(frontend.path().join("_app/immutable")).unwrap();
         std::fs::write(frontend.path().join("_app/immutable/a.js"), ASSET).unwrap();
         let cache = |path: &'static str| {
-            let app = router(frontend.path(), frame());
+            let app = router(frontend.path(), frame(), None);
             async move {
                 let response = app
                     .oneshot(Request::get(path).body(Body::empty()).unwrap())
@@ -422,7 +428,7 @@ mod tests {
         for (key, value) in headers {
             builder = builder.header(*key, *value);
         }
-        let response = router(frontend.path(), frame())
+        let response = router(frontend.path(), frame(), None)
             .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
             .await
             .unwrap();
@@ -466,7 +472,7 @@ mod tests {
     #[tokio::test]
     async fn other_methods_on_the_operations_path_get_the_error_format() {
         let frontend = Frontend::new("op-get");
-        let response = router(frontend.path(), frame())
+        let response = router(frontend.path(), frame(), None)
             .oneshot(
                 Request::builder()
                     .uri("/api/v1/operations/team.list")
@@ -519,7 +525,7 @@ mod tests {
         let (stop, stopped) = oneshot::channel::<()>();
         let dir = frontend.path().to_owned();
         let server = tokio::spawn(async move {
-            serve(listener, &dir, frame(), async {
+            serve(listener, &dir, frame(), None, async {
                 let _ = stopped.await;
             })
             .await

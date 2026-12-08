@@ -1,0 +1,293 @@
+//! Anmeldung über OIDC und Sitzung als Cookie (ADR-008 Abschnitt 1, QA-007).
+//!
+//! Die Endpunkte hier gehören zum Rand des Web-Prozesses und sind keine Operationen: Sie
+//! sprechen mit dem Browser (Weiterleitungen, Cookies) und dem Identitätsdienst. Konten und
+//! Sitzungen liegen in `chronos_core::session`, das Protokoll im Adapter `identity`.
+
+mod cookie;
+mod guard;
+
+use std::sync::Arc;
+use std::time::{Duration, SystemTime, UNIX_EPOCH};
+
+use axum::{
+    Router,
+    body::Body,
+    extract::{RawQuery, State},
+    http::{
+        HeaderMap, HeaderValue, StatusCode,
+        header::{CACHE_CONTROL, LOCATION, SET_COOKIE},
+    },
+    response::Response,
+    routing::get,
+};
+use chronos_adapters::identity::{
+    IdentityError, IdentityProvider, OidcClient, Secret, code_from_callback,
+};
+use chronos_core::session::{SessionKeys, SessionStore, SessionToken};
+use serde::{Deserialize, Serialize};
+
+use guard::{HOME, origin_of, safe_return_to};
+
+const LOGIN_PATH: &str = "/auth/login";
+const CALLBACK_PATH: &str = "/auth/callback";
+
+/// Wie lange der Browser für die Anmeldung beim Identitätsdienst brauchen darf.
+const LOGIN_STATE_TTL: Duration = Duration::from_secs(10 * 60);
+
+/// Der Browser behält das Cookie länger, als eine Sitzung im Leerlauf lebt (30 Tage): Über das
+/// Ende der Sitzung entscheidet allein der Server, das Cookie läuft nie früher ab. 400 Tage ist
+/// die Obergrenze, die Browser ohnehin durchsetzen.
+const SESSION_COOKIE_MAX_AGE: Duration = Duration::from_secs(400 * 24 * 60 * 60);
+
+/// Zweck für die Verschlüsselung des Anmeldezustands (`SessionKeys::seal_text`).
+const LOGIN_STATE_PURPOSE: &str = "chronos-login-state";
+
+/// Quelle der Zeit; Tests setzen sie, damit sie nicht warten müssen.
+type Clock = Arc<dyn Fn() -> SystemTime + Send + Sync>;
+
+/// Die öffentliche Adresse ist keine `http(s)`-Adresse mit Rechnernamen.
+#[derive(Debug, PartialEq, Eq)]
+pub struct InvalidPublicUrl;
+
+impl std::fmt::Display for InvalidPublicUrl {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        f.write_str("public URL must be an http or https URL with a host")
+    }
+}
+
+impl std::error::Error for InvalidPublicUrl {}
+
+/// Alles, was der Web-Prozess für Anmeldung und Sitzung braucht. Ohne `Auth` (nur außerhalb
+/// der Produktion) gibt es weder `/auth/*` noch Sitzungen.
+pub struct Auth {
+    oidc: OidcClient,
+    sessions: SessionStore,
+    keys: SessionKeys,
+    /// Herkunft der öffentlichen Adresse, `https://host[:port]`, ohne Pfad.
+    origin: String,
+    clock: Clock,
+}
+
+impl Auth {
+    /// `public_url` ist die Adresse, unter der Browser Chronos erreichen; daraus entstehen die
+    /// Rücksprungadresse beim Identitätsdienst und der erlaubte `Origin`.
+    pub fn new(
+        public_url: &str,
+        oidc: OidcClient,
+        sessions: SessionStore,
+        keys: SessionKeys,
+    ) -> Result<Self, InvalidPublicUrl> {
+        Ok(Self {
+            oidc,
+            sessions,
+            keys,
+            origin: origin_of(public_url).ok_or(InvalidPublicUrl)?,
+            clock: Arc::new(SystemTime::now),
+        })
+    }
+
+    #[must_use]
+    pub fn with_clock(mut self, clock: impl Fn() -> SystemTime + Send + Sync + 'static) -> Self {
+        self.clock = Arc::new(clock);
+        self
+    }
+
+    fn now(&self) -> SystemTime {
+        (self.clock)()
+    }
+
+    fn callback_url(&self) -> String {
+        format!("{}{CALLBACK_PATH}", self.origin)
+    }
+}
+
+pub(crate) fn routes(auth: Arc<Auth>) -> Router {
+    Router::new()
+        .route(LOGIN_PATH, get(login))
+        .route(CALLBACK_PATH, get(callback))
+        .with_state(auth)
+}
+
+/// Was der Browser zwischen Weiterleitung und Rückkehr bei sich trägt, verschlüsselt im Cookie.
+/// Die Felder sind Geheimnisse (der Verifier ersetzt PKCE nur, solange niemand ihn kennt), und
+/// deshalb gibt es kein `Debug`.
+#[derive(Serialize, Deserialize)]
+struct LoginState {
+    state: String,
+    nonce: String,
+    pkce_verifier: String,
+    return_to: String,
+    /// Sekunden seit der Unix-Epoche; das Cookie-Alter allein genügt nicht, es steuert der Client.
+    expires_at: u64,
+}
+
+fn unix_seconds(time: SystemTime) -> u64 {
+    time.duration_since(UNIX_EPOCH)
+        .map_or(0, |elapsed| elapsed.as_secs())
+}
+
+/// Antworten mit Sitzungsbezug dürfen nirgends zwischengespeichert werden.
+pub(crate) const NO_STORE: HeaderValue = HeaderValue::from_static("no-store");
+
+fn redirect(location: &str, cookies: impl IntoIterator<Item = HeaderValue>) -> Response {
+    let mut response = Response::new(Body::empty());
+    *response.status_mut() = StatusCode::SEE_OTHER;
+    let headers = response.headers_mut();
+    headers.insert(
+        LOCATION,
+        HeaderValue::from_str(location).unwrap_or(HeaderValue::from_static(HOME)),
+    );
+    headers.insert(CACHE_CONTROL, NO_STORE);
+    for cookie in cookies {
+        headers.append(SET_COOKIE, cookie);
+    }
+    response
+}
+
+/// Zielseiten für Fehler der Anmeldung. Die Ursache steht im Log, nie in der Adresse.
+#[derive(Clone, Copy)]
+enum Failure {
+    /// Der Dienst war nicht erreichbar oder antwortete unbrauchbar, oder die Anfrage ist
+    /// ungültig (fremder `state`, fehlender Anmeldezustand).
+    Failed,
+    /// Der Dienst hat die Anmeldung abgelehnt.
+    Denied,
+}
+
+impl Failure {
+    const fn location(self) -> &'static str {
+        match self {
+            Self::Failed => "/?login=failed",
+            Self::Denied => "/?login=denied",
+        }
+    }
+}
+
+async fn login(State(auth): State<Arc<Auth>>, RawQuery(query): RawQuery) -> Response {
+    let requested = query.as_deref().and_then(|query| {
+        url::form_urlencoded::parse(query.as_bytes())
+            .find(|(key, _)| key == "return_to")
+            .map(|(_, value)| value.into_owned())
+    });
+    let return_to = safe_return_to(requested.as_deref()).to_owned();
+    match start_login(&auth, return_to).await {
+        Ok((location, state_cookie)) => redirect(&location, [state_cookie]),
+        Err(cause) => {
+            tracing::warn!(%cause, "login could not be started");
+            redirect(Failure::Failed.location(), [])
+        }
+    }
+}
+
+async fn start_login(auth: &Auth, return_to: String) -> Result<(String, HeaderValue), String> {
+    let request = auth
+        .oidc
+        .begin_login(&auth.callback_url())
+        .await
+        .map_err(|error| error.to_string())?;
+    let state = LoginState {
+        state: request.state,
+        nonce: request.nonce,
+        pkce_verifier: request.pkce_verifier.expose().to_owned(),
+        return_to,
+        expires_at: unix_seconds(auth.now() + LOGIN_STATE_TTL),
+    };
+    let json = serde_json::to_vec(&state).map_err(|error| error.to_string())?;
+    let sealed = auth
+        .keys
+        .seal_text(&json, LOGIN_STATE_PURPOSE)
+        .map_err(|error| error.to_string())?;
+    let cookie = cookie::set(cookie::LOGIN_STATE, &sealed, LOGIN_STATE_TTL)
+        .ok_or("login state is not a valid cookie value")?;
+    Ok((request.url, cookie))
+}
+
+async fn callback(
+    State(auth): State<Arc<Auth>>,
+    headers: HeaderMap,
+    RawQuery(query): RawQuery,
+) -> Response {
+    // Der Anmeldezustand gilt für genau einen Versuch, gleich wie er endet.
+    let clear_state = cookie::clear(cookie::LOGIN_STATE);
+    match finish_login(&auth, &headers, query.as_deref().unwrap_or_default()).await {
+        Ok((token, return_to)) => {
+            match cookie::set(cookie::SESSION, token.as_str(), SESSION_COOKIE_MAX_AGE) {
+                Some(session) => redirect(&return_to, [clear_state, session]),
+                None => {
+                    tracing::error!("session token is not a valid cookie value");
+                    redirect(Failure::Failed.location(), [clear_state])
+                }
+            }
+        }
+        Err((failure, cause)) => {
+            tracing::warn!(%cause, "login failed");
+            redirect(failure.location(), [clear_state])
+        }
+    }
+}
+
+async fn finish_login(
+    auth: &Auth,
+    headers: &HeaderMap,
+    query: &str,
+) -> Result<(SessionToken, String), (Failure, String)> {
+    let failed = |cause: &str| (Failure::Failed, cause.to_owned());
+    let sealed =
+        cookie::read(headers, cookie::LOGIN_STATE).ok_or_else(|| failed("no login state"))?;
+    let plain = auth
+        .keys
+        .open_text(&sealed, LOGIN_STATE_PURPOSE)
+        .map_err(|error| (Failure::Failed, format!("login state unreadable: {error}")))?;
+    let saved: LoginState =
+        serde_json::from_slice(&plain).map_err(|_| failed("login state malformed"))?;
+    if unix_seconds(auth.now()) > saved.expires_at {
+        return Err(failed("login state expired"));
+    }
+
+    let mut returned_state = None;
+    let mut service_error = false;
+    for (key, value) in url::form_urlencoded::parse(query.as_bytes()) {
+        match key.as_ref() {
+            "state" => returned_state = Some(value.into_owned()),
+            "error" => service_error = true,
+            _ => {}
+        }
+    }
+    if returned_state.as_deref() != Some(saved.state.as_str()) {
+        return Err(failed("state does not match"));
+    }
+    if service_error {
+        return Err((Failure::Denied, "identity service refused the login".into()));
+    }
+    let code = code_from_callback(query, &saved.state)
+        .map_err(|error| (Failure::Failed, error.to_string()))?;
+
+    let login = auth
+        .oidc
+        .complete_login(
+            &code,
+            &Secret::new(saved.pkce_verifier),
+            &saved.nonce,
+            &auth.callback_url(),
+        )
+        .await
+        .map_err(|error| {
+            let failure = match error {
+                IdentityError::Rejected(_) => Failure::Denied,
+                _ => Failure::Failed,
+            };
+            (failure, error.to_string())
+        })?;
+    let token = auth
+        .sessions
+        .sign_in(
+            &login.subject,
+            Some(&login.session_id),
+            login.refresh_token.expose(),
+            auth.now(),
+        )
+        .await
+        .map_err(|error| (Failure::Failed, error.to_string()))?;
+    Ok((token, saved.return_to))
+}

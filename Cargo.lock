@@ -305,6 +305,7 @@ dependencies = [
  "tower",
  "tracing",
  "tracing-subscriber",
+ "url",
  "uuid",
 ]
 
@@ -381,11 +382,13 @@ dependencies = [
  "axum",
  "chronos-adapters",
  "chronos-core",
+ "serde",
  "serde_json",
  "tokio",
  "tower",
  "tower-http 0.7.1",
  "tracing",
+ "url",
  "uuid",
 ]
 

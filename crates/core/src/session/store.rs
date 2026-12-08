@@ -13,6 +13,7 @@ use uuid::Uuid;
 use super::keys::{CryptoError, SessionKeys};
 use super::refresh::RefreshClaim;
 use super::token::SessionToken;
+use crate::accounts::find_or_create_by_subject;
 use crate::actor::{PersonId, Principal};
 
 /// Leerlauf, nach dem eine Sitzung abläuft. Eine Höchstdauer gibt es nicht (ADR-008).
@@ -122,6 +123,24 @@ impl SessionStore {
         .execute(&self.pool)
         .await?;
         Ok(token)
+    }
+
+    /// Beendet die Anmeldung beim Identitätsdienst: ordnet `subject` seiner Person zu (legt sie
+    /// beim ersten Mal an) und beginnt deren Sitzung. Eine zweite Anmeldung derselben Kennung
+    /// ergibt dieselbe Person mit einer weiteren Sitzung.
+    pub async fn sign_in(
+        &self,
+        subject: &str,
+        oidc_session_id: Option<&str>,
+        refresh_token: &str,
+        now: SystemTime,
+    ) -> Result<SessionToken, SessionError> {
+        let person = {
+            let mut conn = self.pool.acquire().await?;
+            find_or_create_by_subject(&mut conn, subject).await?
+        };
+        self.create(person, oidc_session_id, refresh_token, now)
+            .await
     }
 
     /// Liefert den Principal zur Sitzung. Unbekannte, beendete und im Leerlauf abgelaufene

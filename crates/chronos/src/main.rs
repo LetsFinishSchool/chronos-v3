@@ -191,9 +191,15 @@ async fn serve() -> Result<(), Failure> {
     let bound = listener.local_addr().map_err(Failure::Io)?;
     let shutdown = shutdown_signal()?;
     eprintln!("chronos serve: listening on {bound}");
-    chronos_web::serve(listener, &frontend, Frame::new(pool, environment), shutdown)
-        .await
-        .map_err(Failure::Io)
+    chronos_web::serve(
+        listener,
+        &frontend,
+        Frame::new(pool, environment),
+        None,
+        shutdown,
+    )
+    .await
+    .map_err(Failure::Io)
 }
 
 async fn migrate() -> Result<(), Failure> {
