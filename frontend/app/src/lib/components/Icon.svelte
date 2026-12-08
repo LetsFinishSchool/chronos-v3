@@ -11,16 +11,8 @@
 
 <!-- Größe über das Token statt über das Attribut `size`: Variablen gelten in SVG-Attributen nicht. -->
 <Glyph
-  class="icon"
-  style="width: var(--size-icon-{size}); height: var(--size-icon-{size});"
+  style="display: block; flex: none; width: var(--size-icon-{size}); height: var(--size-icon-{size});"
   strokeWidth={2}
   nonScalingStroke
   aria-hidden="true"
 />
-
-<style>
-  :global(.icon) {
-    flex: none;
-    display: block;
-  }
-</style>
