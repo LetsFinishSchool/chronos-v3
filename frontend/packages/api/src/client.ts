@@ -81,7 +81,7 @@ function stringParams(value: unknown): Record<string, string> {
 }
 
 /** Liest den Fehlerkörper `{ code, params, correlation_id }`; ohne `code` bleibt nur der Status. */
-async function apiError(response: Response): Promise<ApiError> {
+export async function apiError(response: Response): Promise<ApiError> {
   try {
     const body: unknown = await response.json();
     if (isRecord(body) && typeof body.code === "string") {
@@ -94,6 +94,19 @@ async function apiError(response: Response): Promise<ApiError> {
     // Antwort ohne JSON: der Statuscode bleibt als einzige Angabe.
   }
   return new ApiError(CLIENT_ERROR_CODES.invalidResponse, response.status);
+}
+
+export type UnauthenticatedHandler = (error: ApiError) => void;
+
+let unauthenticatedHandler: UnauthenticatedHandler | undefined;
+
+/**
+ * Meldet jeden Operationsaufruf, den der Server mit `unauthenticated` beantwortet, an `handler`
+ * (die Oberfläche leitet dann zur Anmeldung). Der Aufruf wirft den Fehler trotzdem. Ohne Argument
+ * wird der Handler entfernt. Das Paket bleibt ohne Browser- und Svelte-Bezug (V-1).
+ */
+export function setUnauthenticatedHandler(handler: UnauthenticatedHandler | undefined): void {
+  unauthenticatedHandler = handler;
 }
 
 export function createCall<M extends OperationMap<M>>() {
@@ -114,7 +127,9 @@ export function createCall<M extends OperationMap<M>>() {
       throw new ApiError(CLIENT_ERROR_CODES.network);
     }
     if (!response.ok) {
-      throw await apiError(response);
+      const error = await apiError(response);
+      if (error.code === "unauthenticated") unauthenticatedHandler?.(error);
+      throw error;
     }
     try {
       return (await response.json()) as M[N]["result"];
