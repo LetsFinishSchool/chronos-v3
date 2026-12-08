@@ -41,4 +41,5 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Breakpoints und Textbreite](proposals/2026-11-27-breakpoints-und-textbreite.md): angenommen und in K-012 umgesetzt: `breakpoint.tablet`/`desktop` und `size.text-max`
 - [Code-Namen im Glossar](proposals/2026-11-27-code-namen-im-glossar.md): englische Code-Namen für Verlauf, Akteur, Ereignis u. a.; Ticket #101 nannte deutsche Namen; abgelehnt als veraltet (Vorher-Zustand entfällt, #173)
 - [Outbox-Abarbeitung liegt in core](proposals/2026-11-27-outbox-processing-in-core.md): Kapitel 5 nennt sie beim Worker, ADR-009 erlaubt `sqlx` dort nicht (offen)
+- [Story-Freigabe durch Merge](proposals/2026-12-08-story-freigabe-durch-merge.md): Merge des Wireframe-PRs gilt als PO-Bestätigung der Story (DoR Punkt 8); angenommen und in `docs/` umgesetzt
 - [Entscheidungen Abhängigkeitsprüfung RM-001](proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md): Backup-Anbieter, Geräteabos verwerfen, Nachrichten-Zuschnitt, Externe ohne Konto, Termin löschen (offen)

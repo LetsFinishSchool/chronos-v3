@@ -3,7 +3,7 @@ title: Story-Freigabe durch Merge des Wireframe-PRs
 datum: 2026-12-08
 betrifft: docs/req42/04-product-backlog/ticket-typen.md
 art: änderung
-status: offen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
+status: angenommen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
 ---
 
 ## Beobachtung
@@ -20,3 +20,4 @@ Offen für den Product Owner: Soll das auch für Stories ohne UI gelten (dann w�
 Task-DoR Punkt 2 („Eltern-Story bereit“) gilt für UI-Stories, sobald der Wireframe-PR gemergt ist. Agenten dürfen dann Tasks starten, ohne auf ein Label zu warten. Keine Auswirkung auf Code oder Tests.
 
 ## Entscheidung (Mensch)
+Angenommen vom Product Owner am 2026-12-08 und in `docs/req42/04-product-backlog/ticket-typen.md` (Story-DoR, Punkt 8) übernommen. Die offene Frage zu Stories ohne UI bleibt wie im Vorschlag: dort gilt weiter Kommentar oder Label.

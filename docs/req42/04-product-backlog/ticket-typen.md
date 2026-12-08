@@ -167,7 +167,7 @@ Eine Story ist bereit, wenn:
 5. Abhängigkeiten (Stories, Tasks, Dienste, Entscheidungen) benannt sind und jedes Ticket, von dem die Story abhängt, in GitHub als „blocked by“ eingetragen ist.
 6. Berührte Modelle und Qualitätsszenarien (M-, RB-, QA-nnn) genannt sind; es gibt keine offene Frage an den Product Owner.
 7. Die Story in einem Sprint fertigzustellen ist, sonst wird sie geteilt.
-8. Der Product Owner sie bestätigt hat (Kommentar oder Label `ready`).
+8. Der Product Owner sie bestätigt hat (Kommentar oder Label `ready`). Hat die Story sichtbare UI, gilt das Mergen des Wireframe-PRs (Punkt 4) durch den Product Owner als Bestätigung; eine zusätzliche Freigabe entfällt. Stories ohne UI behalten Kommentar oder Label.
 
 Ein Task ist bereit, wenn:
 1. „Ziel“, „Umsetzung“ und „Fertig, wenn“ ausgefüllt sind und der Agent ohne Rückfrage starten kann.
