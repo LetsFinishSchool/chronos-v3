@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use chronos_adapters::identity::mock::{Fault, MockIdentityService};
+use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, MockKey};
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use chronos_core::{Environment, Frame};
@@ -855,4 +855,159 @@ async fn logout_token_for_an_unknown_session_or_person_is_200(pool: PgPool) {
         assert_eq!(reply.status, StatusCode::OK);
     }
     assert_eq!(world.sessions().await, 1);
+}
+
+#[sqlx::test]
+async fn invalid_logout_tokens_are_400_and_end_no_session(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let valid = || world.mock.logout_token_claims("sid-1");
+    let mut wrong_audience = valid();
+    wrong_audience["aud"] = json!("another-client");
+    let mut with_nonce = valid();
+    with_nonce["nonce"] = json!("n");
+    let mut without_events = valid();
+    without_events.as_object_mut().unwrap().remove("events");
+    let mut without_target = valid();
+    without_target.as_object_mut().unwrap().remove("sid");
+    let wrong_signature = world.mock.sign_with(
+        MockKey::RsaB,
+        KidMode::Fixed(MockKey::RsaA.kid().to_owned()),
+        &valid(),
+    );
+    let tokens = [
+        ("wrong signature", wrong_signature),
+        ("wrong audience", world.mock.sign(&wrong_audience)),
+        ("nonce present", world.mock.sign(&with_nonce)),
+        ("events missing", world.mock.sign(&without_events)),
+        ("sid and sub missing", world.mock.sign(&without_target)),
+        ("not a token", "garbage".to_owned()),
+        ("empty", String::new()),
+    ];
+
+    for (label, token) in &tokens {
+        let reply = world
+            .browser()
+            .backchannel_logout(&logout_form(token))
+            .await;
+
+        assert_eq!(reply.status, StatusCode::BAD_REQUEST, "{label}");
+        assert!(reply.body.is_empty(), "{label}");
+        assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store", "{label}");
+        assert_eq!(world.sessions().await, 1, "{label}");
+    }
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test]
+async fn malformed_logout_requests_are_400_and_end_no_session(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+    let field = logout_form(&token);
+
+    let missing = world.browser().backchannel_logout("").await;
+    let other_field = world
+        .browser()
+        .backchannel_logout(&format!("token={token}"))
+        .await;
+    let repeated = world
+        .browser()
+        .backchannel_logout(&format!("{field}&{field}"))
+        .await;
+    let too_large = world
+        .browser()
+        .backchannel_logout(&format!("logout_token={}", "a".repeat(64 * 1024)))
+        .await;
+    let json_body = world
+        .browser()
+        .post(
+            BACKCHANNEL_LOGOUT,
+            None,
+            &json!({ "logout_token": token }).to_string(),
+        )
+        .await;
+    let no_content_type = world
+        .browser()
+        .send(
+            Request::builder()
+                .method(Method::POST)
+                .uri(BACKCHANNEL_LOGOUT),
+            Body::from(field.clone()),
+        )
+        .await;
+
+    for (label, reply) in [
+        ("missing", missing),
+        ("other field", other_field),
+        ("repeated", repeated),
+        ("too large", too_large),
+        ("json body", json_body),
+        ("no content type", no_content_type),
+    ] {
+        assert_eq!(reply.status, StatusCode::BAD_REQUEST, "{label}");
+        assert!(reply.body.is_empty(), "{label}");
+        assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store", "{label}");
+    }
+    assert_eq!(world.sessions().await, 1);
+}
+
+#[sqlx::test]
+async fn logout_answer_is_no_store_and_carries_no_token_content(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+    assert!(reply.body.is_empty());
+    assert!(reply.set_cookies().is_empty());
+    let headers = format!("{:?}", reply.headers);
+    assert!(
+        !headers.contains(&token) && !headers.contains("sid-1"),
+        "{headers}"
+    );
+}
+
+#[sqlx::test]
+async fn logout_endpoint_ignores_a_foreign_origin_and_needs_no_cookie(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+    let request = || {
+        Request::builder()
+            .method(Method::POST)
+            .uri(BACKCHANNEL_LOGOUT)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .header(header::ORIGIN, "https://evil.example")
+    };
+
+    let foreign_origin = world
+        .browser()
+        .send(request(), Body::from(logout_form(&token)))
+        .await;
+
+    assert_eq!(foreign_origin.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 0);
+}
+
+#[sqlx::test]
+async fn logout_only_accepts_post(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world.browser().get(BACKCHANNEL_LOGOUT).await;
+
+    assert_eq!(reply.status, StatusCode::METHOD_NOT_ALLOWED);
 }
