@@ -47,4 +47,4 @@ Middleware `require_origin`: Jede Anfrage mit unsicherer Methode (nicht GET/HEAD
 - **`serve` in Produktion braucht die Konfiguration.** Tests und `frontend/playwright.config.ts`, die `serve` ohne `CHRONOS_ENV` starten, bekommen Wegwerfwerte; mit Konfiguration verlangen POSTs einen `Origin` (die `cli.rs`-Hilfe sendet ihn).
 - **Staging bis #162:** Das Helm-Chart setzt die Variablen noch nicht; `serve` bricht dort mit Exit 1 ab, der Deploy (`--atomic`) rollt zurück, bis #162 gemergt ist.
 - Der Test mit dem Anmeldezustands-Cookie prüft Ablauf mit der Uhr des `Auth`, der Mock prüft Token gegen die echte Zeit.
-- `cargo deny check` meldete beim Bau RUSTSEC-2026-0649 für `serde_json 1.0.154` (schon vor #158 in `Cargo.lock`).
+- `cargo deny check` verlangte `serde_json` ab 1.0.157 (RUSTSEC-2026-0649 und -0650, kein Code betroffen); `cargo update -p serde_json` hat es behoben, `Cargo.lock` ist die einzige Änderung.
