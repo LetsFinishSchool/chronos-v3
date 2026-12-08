@@ -8,14 +8,15 @@ use std::sync::{Arc, Mutex};
 use std::time::{Duration, SystemTime};
 
 use axum::Router;
-use axum::body::Body;
-use axum::http::{HeaderMap, Request, StatusCode, header};
+use axum::body::{Body, to_bytes};
+use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use chronos_adapters::identity::mock::{Fault, MockIdentityService};
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use chronos_core::{Environment, Frame};
 // Bindet `chronos-domain` ein, damit die Team-Operationen im Verzeichnis der Operationen stehen.
 use chronos_domain as _;
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
 
@@ -136,9 +137,22 @@ fn login_path(return_to: Option<&str>) -> String {
 struct Reply {
     status: StatusCode,
     headers: HeaderMap,
+    body: Vec<u8>,
 }
 
 impl Reply {
+    fn json(&self) -> Value {
+        serde_json::from_slice(&self.body).unwrap()
+    }
+
+    /// Der Fehlerkörper ohne die Korrelations-ID, die je Anfrage neu ist.
+    fn without_correlation(&self) -> (StatusCode, Value) {
+        let mut body = self.json();
+        assert!(body["correlation_id"].is_string());
+        body.as_object_mut().unwrap().remove("correlation_id");
+        (self.status, body)
+    }
+
     fn location(&self) -> &str {
         self.headers[header::LOCATION].to_str().unwrap()
     }
@@ -170,6 +184,16 @@ impl Browser {
         self.send(Request::builder().uri(path), Body::empty()).await
     }
 
+    /// Ruft eine Operation auf, mit dem `Origin` der öffentlichen Adresse.
+    async fn call(&mut self, name: &str, params: Value) -> Reply {
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(format!("/api/v1/operations/{name}"))
+            .header(header::CONTENT_TYPE, "application/json")
+            .header(header::ORIGIN, PUBLIC_URL);
+        self.send(request, Body::from(params.to_string())).await
+    }
+
     async fn send(&mut self, mut request: axum::http::request::Builder, body: Body) -> Reply {
         if !self.cookies.is_empty() {
             let cookie = self
@@ -186,9 +210,11 @@ impl Browser {
             .oneshot(request.body(body).unwrap())
             .await
             .unwrap();
+        let (parts, body) = response.into_parts();
         let reply = Reply {
-            status: response.status(),
-            headers: response.headers().clone(),
+            status: parts.status,
+            headers: parts.headers,
+            body: to_bytes(body, usize::MAX).await.unwrap().to_vec(),
         };
         for cookie in reply.set_cookies() {
             let (pair, attributes) = cookie.split_once(';').unwrap();
@@ -420,4 +446,141 @@ async fn return_to_outside_this_site_becomes_the_start_page(pool: PgPool) {
     }
     let reply = world.sign_in(&mut world.browser(), None).await;
     assert_eq!(reply.location(), "/");
+}
+
+const DAY: Duration = Duration::from_secs(24 * 60 * 60);
+
+#[sqlx::test]
+async fn operation_runs_as_the_signed_in_person(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut first = world.browser();
+    world.sign_in(&mut first, None).await;
+    world.mock.set_user("user-2", "sid-2");
+    let mut second = world.browser();
+    world.sign_in(&mut second, None).await;
+
+    let created = first
+        .call("team.create", json!({ "name": "Jugendchor" }))
+        .await;
+
+    assert_eq!(created.status, StatusCode::OK, "{:?}", created.json());
+    let actor: uuid::Uuid = sqlx::query_scalar("SELECT actor FROM history")
+        .fetch_one(&world.pool)
+        .await
+        .unwrap();
+    let owner: uuid::Uuid =
+        sqlx::query_scalar("SELECT id FROM person WHERE oidc_subject = 'user-1'")
+            .fetch_one(&world.pool)
+            .await
+            .unwrap();
+    assert_eq!(actor, owner);
+    let mine = first.call("team.list", json!({})).await;
+    assert_eq!(mine.json()["teams"].as_array().unwrap().len(), 1);
+    let theirs = second.call("team.list", json!({})).await;
+    assert_eq!(theirs.json(), json!({ "teams": [] }));
+    assert_eq!(mine.headers[header::CACHE_CONTROL], "no-store");
+}
+
+#[sqlx::test]
+async fn request_without_a_session_is_401_in_production(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world.browser().call("team.list", json!({})).await;
+
+    assert_eq!(reply.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(reply.json()["code"], "unauthenticated");
+    assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+}
+
+#[sqlx::test]
+async fn expired_session_is_401_and_looks_like_an_unknown_one(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+
+    // Die Sitzung gleitet: jede Nutzung verschiebt das Ende, aber nur höchstens stündlich.
+    world.clock.advance(29 * DAY);
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+    world.clock.advance(29 * DAY);
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+
+    world.clock.advance(30 * DAY + Duration::from_secs(1));
+    let expired = browser.call("team.list", json!({})).await;
+    let mut forged = world.browser();
+    forged
+        .cookies
+        .insert(SESSION_COOKIE.to_owned(), "never-issued".to_owned());
+    let unknown = forged.call("team.list", json!({})).await;
+    let none = world.browser().call("team.list", json!({})).await;
+
+    assert_eq!(expired.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(expired.without_correlation(), unknown.without_correlation());
+    assert_eq!(expired.without_correlation(), none.without_correlation());
+    assert!(expired.set_cookies().is_empty() && unknown.set_cookies().is_empty());
+}
+
+#[sqlx::test]
+async fn test_mode_is_a_second_source_and_never_mixed_with_a_session(pool: PgPool) {
+    let world = World::with_environment(pool, Environment::Test).await;
+
+    let without_cookie = world.browser().call("team.list", json!({})).await;
+    assert_eq!(without_cookie.status, StatusCode::OK);
+
+    let mut forged = world.browser();
+    forged
+        .cookies
+        .insert(SESSION_COOKIE.to_owned(), "never-issued".to_owned());
+    let invalid = forged.call("team.list", json!({})).await;
+    assert_eq!(invalid.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(invalid.json()["code"], "unauthenticated");
+
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    browser
+        .call("team.create", json!({ "name": "Kinderchor" }))
+        .await;
+    let own = browser.call("team.list", json!({})).await;
+    assert_eq!(own.json()["teams"].as_array().unwrap().len(), 1);
+    let test_principal = world.browser().call("team.list", json!({})).await;
+    assert_eq!(test_principal.json(), json!({ "teams": [] }));
+}
+
+#[sqlx::test]
+async fn session_endpoint_answers_200_with_the_right_value_for_both_states(pool: PgPool) {
+    let world = World::with_environment(pool, Environment::Test).await;
+
+    let mut browser = world.browser();
+    let anonymous = browser.get("/api/v1/session").await;
+    assert_eq!(anonymous.status, StatusCode::OK);
+    assert_eq!(anonymous.json(), json!({ "authenticated": false }));
+    assert_eq!(anonymous.headers[header::CACHE_CONTROL], "no-store");
+
+    world.sign_in(&mut browser, None).await;
+    let signed_in = browser.get("/api/v1/session").await;
+    assert_eq!(signed_in.status, StatusCode::OK);
+    assert_eq!(signed_in.json(), json!({ "authenticated": true }));
+    assert_eq!(signed_in.headers[header::CACHE_CONTROL], "no-store");
+
+    let mut forged = world.browser();
+    forged
+        .cookies
+        .insert(SESSION_COOKIE.to_owned(), "never-issued".to_owned());
+    let invalid = forged.get("/api/v1/session").await;
+    assert_eq!(invalid.status, StatusCode::OK);
+    assert_eq!(invalid.json(), json!({ "authenticated": false }));
+
+    world.clock.advance(31 * DAY);
+    let expired = browser.get("/api/v1/session").await;
+    assert_eq!(expired.status, StatusCode::OK);
+    assert_eq!(expired.json(), json!({ "authenticated": false }));
 }

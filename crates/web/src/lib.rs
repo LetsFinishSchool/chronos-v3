@@ -40,11 +40,12 @@ pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>) -> Router {
     let frontend = ServeDir::new(frontend_dir)
         .call_fallback_on_method_not_allowed(true)
         .fallback(axum::routing::any(shell_or_not_found).with_state(index));
+    let auth = auth.map(Arc::new);
     let mut app = Router::new().route("/healthz", get(healthz));
-    if let Some(auth) = auth {
-        app = app.merge(auth::routes(Arc::new(auth)));
+    if let Some(auth) = &auth {
+        app = app.merge(auth::routes(Arc::clone(auth)));
     }
-    app.merge(api::routes(frame))
+    app.merge(api::routes(frame, auth))
         .route(API_PREFIX, any(api::route_not_found))
         .route("/api/", any(api::route_not_found))
         .route("/api/{*path}", any(api::route_not_found))

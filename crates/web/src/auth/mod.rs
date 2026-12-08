@@ -24,7 +24,8 @@ use axum::{
 use chronos_adapters::identity::{
     IdentityError, IdentityProvider, OidcClient, Secret, code_from_callback,
 };
-use chronos_core::session::{SessionKeys, SessionStore, SessionToken};
+use chronos_core::Principal;
+use chronos_core::session::{SessionError, SessionKeys, SessionStore, SessionToken};
 use serde::{Deserialize, Serialize};
 
 use guard::{HOME, origin_of, safe_return_to};
@@ -97,9 +98,30 @@ impl Auth {
         (self.clock)()
     }
 
+    /// Löst das Sitzungs-Cookie der Anfrage auf. Unbekannte, beendete und abgelaufene Sitzungen
+    /// sehen gleich aus ([`SessionLookup::Unknown`]).
+    pub(crate) async fn lookup(&self, headers: &HeaderMap) -> Result<SessionLookup, SessionError> {
+        let Some(value) = cookie::read(headers, cookie::SESSION) else {
+            return Ok(SessionLookup::NoCookie);
+        };
+        let token = SessionToken::from_cookie_value(value);
+        Ok(match self.sessions.resolve(&token, self.now()).await? {
+            Some(principal) => SessionLookup::Found(principal),
+            None => SessionLookup::Unknown,
+        })
+    }
+
     fn callback_url(&self) -> String {
         format!("{}{CALLBACK_PATH}", self.origin)
     }
+}
+
+pub(crate) enum SessionLookup {
+    /// Die Anfrage trägt kein Sitzungs-Cookie.
+    NoCookie,
+    /// Das Cookie gehört zu keiner gültigen Sitzung.
+    Unknown,
+    Found(Principal),
 }
 
 pub(crate) fn routes(auth: Arc<Auth>) -> Router {
