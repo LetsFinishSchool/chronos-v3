@@ -131,7 +131,7 @@ async fn principal(frame: &Frame) -> Result<Principal, Error> {
 const fn status_of(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::Unauthenticated => StatusCode::UNAUTHORIZED,
-        ErrorCode::TestPrincipalForbidden => StatusCode::FORBIDDEN,
+        ErrorCode::TestPrincipalForbidden | ErrorCode::InvalidOrigin => StatusCode::FORBIDDEN,
         ErrorCode::NotFound | ErrorCode::UnknownOperation | ErrorCode::UnknownRoute => {
             StatusCode::NOT_FOUND
         }
@@ -200,6 +200,7 @@ mod tests {
         let expected = [
             (ErrorCode::Unauthenticated, 401),
             (ErrorCode::TestPrincipalForbidden, 403),
+            (ErrorCode::InvalidOrigin, 403),
             (ErrorCode::NotFound, 404),
             (ErrorCode::UnknownOperation, 404),
             (ErrorCode::UnknownRoute, 404),

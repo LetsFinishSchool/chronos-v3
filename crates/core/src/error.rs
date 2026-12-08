@@ -14,6 +14,9 @@ pub enum ErrorCode {
     /// Die Anfrage gehört zu keiner Sitzung und läuft auch nicht im Testmodus.
     Unauthenticated,
     UnknownOperation,
+    /// Eine schreibende Anfrage trägt keinen `Origin`-Kopf der öffentlichen Adresse (CSRF-Schutz,
+    /// ADR-008).
+    InvalidOrigin,
     /// Der Pfad gehört zu keinem Endpunkt der API. Anders als `NotFound` meint er keinen
     /// fehlenden Gegenstand, sondern einen Fehler des Clients.
     UnknownRoute,
@@ -39,6 +42,7 @@ impl ErrorCode {
             Self::NotFound => "not_found",
             Self::Unauthenticated => "unauthenticated",
             Self::UnknownOperation => "unknown_operation",
+            Self::InvalidOrigin => "invalid_origin",
             Self::UnknownRoute => "unknown_route",
             Self::MethodNotAllowed => "method_not_allowed",
             Self::PayloadTooLarge => "payload_too_large",
