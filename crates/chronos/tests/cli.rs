@@ -7,8 +7,12 @@ use std::net::TcpStream;
 use std::process::{Child, Command, Output, Stdio};
 use std::sync::{Arc, Mutex};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{Duration, Instant, SystemTime};
 
+use chronos_adapters::identity::mock::{CLIENT_ID, CLIENT_SECRET, MockIdentityService};
+use chronos_adapters::identity::{IdentityProvider, OidcClient, code_from_callback};
+use chronos_core::accounts::find_or_create_by_subject;
+use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use sqlx::{PgPool, postgres::PgPoolOptions};
 
 const EXIT_USAGE_ERROR: i32 = 2;
@@ -369,12 +373,17 @@ impl Worker {
         let migrate_url = std::env::var("DATABASE_URL").expect("DATABASE_URL is set for the test");
         let migrated = chronos_with_env(&["migrate"], &[("DATABASE_URL", &migrate_url)]);
         assert!(migrated.status.success());
+        Self::spawn(&url, &[("CHRONOS_WORKER_LOG_EVENTS", "cli.test")])
+    }
 
+    /// Starts the worker against `url` with the given extra environment and waits until the
+    /// outbox processing runs.
+    fn spawn(url: &str, env: &[(&str, &str)]) -> Self {
         let mut child = Command::new(env!("CARGO_BIN_EXE_chronos"))
             .arg("worker")
             .env("DATABASE_URL_APP", url)
             .env("CHRONOS_WORKER_POLL_MS", "50")
-            .env("CHRONOS_WORKER_LOG_EVENTS", "cli.test")
+            .envs(env.iter().copied())
             .stderr(Stdio::piped())
             .spawn()
             .expect("the chronos binary starts");
@@ -565,4 +574,94 @@ fn schema_lists_the_registered_operations() {
         .map(|operation| operation["name"].as_str().expect("name is a string"))
         .collect();
     assert_eq!(names, ["team.create", "team.list", "team.rename"]);
+}
+
+/// The database `#[sqlx::test]` created for `pool`, as a URL for the child process.
+fn url_of(pool: &PgPool) -> String {
+    let mut url = url::Url::parse(&std::env::var("DATABASE_URL").expect("DATABASE_URL is set"))
+        .expect("DATABASE_URL is a URL");
+    url.set_path(pool.connect_options().get_database().expect("a database"));
+    url.into()
+}
+
+/// Base64 of `[7; 32]`, the key of the session store in the test below.
+const SESSION_KEY: &str = "BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=";
+
+/// Has its own database (and the migration user, which the test database knows), so it does
+/// not interfere with the test above, which shares one.
+#[sqlx::test]
+async fn worker_process_renews_a_due_session_and_stops_on_sigterm(pool: PgPool) {
+    const REDIRECT: &str = "https://chronos.test/auth/callback";
+    let mock = MockIdentityService::start().await;
+    let client = OidcClient::new(mock.config()).unwrap();
+    mock.set_user("kc-1", "sid-1");
+    let request = client.begin_login(REDIRECT).await.unwrap();
+    let callback = mock.follow_login(&request).await;
+    let code = code_from_callback(&callback, &request.state).unwrap();
+    let login = client
+        .complete_login(&code, &request.pkce_verifier, &request.nonce, REDIRECT)
+        .await
+        .unwrap();
+    let person = find_or_create_by_subject(&mut pool.acquire().await.unwrap(), "kc-1")
+        .await
+        .unwrap();
+    let keys = SessionKeys::new("k1", [("k1".to_owned(), [7; KEY_LEN])]).unwrap();
+    // Created seven hours ago, so the first renewal was due an hour ago.
+    SessionStore::new(pool.clone(), keys)
+        .create(
+            person,
+            Some("sid-1"),
+            login.refresh_token.expose(),
+            SystemTime::now() - Duration::from_secs(7 * 3600),
+        )
+        .await
+        .unwrap();
+
+    let worker = Worker::spawn(
+        &url_of(&pool),
+        &[
+            ("CHRONOS_OIDC_ISSUER", mock.issuer()),
+            ("CHRONOS_OIDC_CLIENT_ID", CLIENT_ID),
+            ("CHRONOS_OIDC_CLIENT_SECRET", CLIENT_SECRET),
+            ("CHRONOS_SESSION_KEYS", &format!("k1:{SESSION_KEY}")),
+        ],
+    );
+
+    let started = Instant::now();
+    while !sqlx::query_scalar::<_, bool>("SELECT next_refresh_at > now() FROM session")
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+    {
+        assert!(
+            started.elapsed() < WAIT_LIMIT,
+            "the worker did not renew the session:\n{}",
+            worker.log()
+        );
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+
+    let (status, log) = tokio::task::spawn_blocking(move || worker.terminate())
+        .await
+        .unwrap();
+    assert_eq!(status.code(), Some(0), "log:\n{log}");
+    assert!(log.contains("heartbeat started"), "log:\n{log}");
+    assert!(log.contains("heartbeat stopped"), "log:\n{log}");
+    assert!(!log.contains(login.refresh_token.expose()), "log:\n{log}");
+}
+
+#[test]
+fn worker_with_a_half_configured_identity_service_fails_with_a_config_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("worker")
+        .env("DATABASE_URL_APP", "postgres://unused@localhost/unused")
+        .env("CHRONOS_OIDC_ISSUER", "https://id.example/realms/chronos")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("CHRONOS_OIDC_CLIENT_ID is missing"),
+        "{stderr}"
+    );
 }

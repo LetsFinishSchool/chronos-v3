@@ -25,10 +25,83 @@ pub(crate) struct Sources<'a> {
 
 pub(crate) struct AuthSettings {
     public_url: String,
+    identity: IdentitySettings,
+}
+
+/// Was `serve` und `worker` gemeinsam für den Identitätsdienst brauchen.
+pub(crate) struct IdentitySettings {
     issuer: String,
     client_id: String,
     client_secret: Secret,
-    session_keys: SessionKeys,
+    pub(crate) session_keys: SessionKeys,
+}
+
+/// Die Variablen des Identitätsdienstes, noch ungeprüft.
+struct IdentityVariables {
+    issuer: Option<String>,
+    client_id: Option<String>,
+    secret_variable: Option<String>,
+    secret_file: Option<String>,
+    session_keys: Option<String>,
+}
+
+impl IdentityVariables {
+    fn read(sources: &Sources<'_>) -> Self {
+        Self {
+            issuer: (sources.variable)(ENV_ISSUER),
+            client_id: (sources.variable)(ENV_CLIENT_ID),
+            secret_variable: (sources.variable)(ENV_CLIENT_SECRET),
+            secret_file: (sources.variable)(ENV_CLIENT_SECRET_FILE),
+            session_keys: (sources.variable)(ENV_SESSION_KEYS),
+        }
+    }
+
+    fn is_unset(&self) -> bool {
+        [
+            &self.issuer,
+            &self.client_id,
+            &self.secret_variable,
+            &self.secret_file,
+            &self.session_keys,
+        ]
+        .iter()
+        .all(|value| value.is_none())
+    }
+
+    fn parse(self, sources: &Sources<'_>) -> Result<IdentitySettings, String> {
+        let issuer = required(ENV_ISSUER, self.issuer)?;
+        let client_id = required(ENV_CLIENT_ID, self.client_id)?;
+        let client_secret = match (self.secret_variable, self.secret_file) {
+            (Some(_), Some(_)) => {
+                return Err(format!(
+                    "set only one of {ENV_CLIENT_SECRET} and {ENV_CLIENT_SECRET_FILE}"
+                ));
+            }
+            (Some(value), None) => required(ENV_CLIENT_SECRET, Some(value))?,
+            (None, Some(path)) => {
+                let content = (sources.file)(&path).map_err(|error| {
+                    format!("cannot read {ENV_CLIENT_SECRET_FILE}: {}", error.kind())
+                })?;
+                required(
+                    ENV_CLIENT_SECRET_FILE,
+                    Some(content.trim_end_matches(['\r', '\n']).to_owned()),
+                )?
+            }
+            (None, None) => {
+                return Err(format!(
+                    "environment variable {ENV_CLIENT_SECRET} (or {ENV_CLIENT_SECRET_FILE}) is missing"
+                ));
+            }
+        };
+        let session_keys = SessionKeys::from_spec(&required(ENV_SESSION_KEYS, self.session_keys)?)
+            .map_err(|error| format!("{ENV_SESSION_KEYS}: {error}"))?;
+        Ok(IdentitySettings {
+            issuer,
+            client_id,
+            client_secret: Secret::new(client_secret),
+            session_keys,
+        })
+    }
 }
 
 /// Produktion verlangt die ganze Konfiguration. Sonst darf sie ganz fehlen (Testmodus, dann gibt
@@ -38,61 +111,25 @@ pub(crate) fn load(
     sources: &Sources<'_>,
 ) -> Result<Option<AuthSettings>, String> {
     let public_url = (sources.variable)(ENV_PUBLIC_URL);
-    let issuer = (sources.variable)(ENV_ISSUER);
-    let client_id = (sources.variable)(ENV_CLIENT_ID);
-    let secret_variable = (sources.variable)(ENV_CLIENT_SECRET);
-    let secret_file = (sources.variable)(ENV_CLIENT_SECRET_FILE);
-    let session_keys = (sources.variable)(ENV_SESSION_KEYS);
-
-    let nothing_configured = [
-        &public_url,
-        &issuer,
-        &client_id,
-        &secret_variable,
-        &secret_file,
-        &session_keys,
-    ]
-    .iter()
-    .all(|value| value.is_none());
-    if nothing_configured && environment.allows_test_principal() {
+    let identity = IdentityVariables::read(sources);
+    if public_url.is_none() && identity.is_unset() && environment.allows_test_principal() {
         return Ok(None);
     }
-
     let public_url = required(ENV_PUBLIC_URL, public_url)?;
-    let issuer = required(ENV_ISSUER, issuer)?;
-    let client_id = required(ENV_CLIENT_ID, client_id)?;
-    let client_secret = match (secret_variable, secret_file) {
-        (Some(_), Some(_)) => {
-            return Err(format!(
-                "set only one of {ENV_CLIENT_SECRET} and {ENV_CLIENT_SECRET_FILE}"
-            ));
-        }
-        (Some(value), None) => required(ENV_CLIENT_SECRET, Some(value))?,
-        (None, Some(path)) => {
-            let content = (sources.file)(&path).map_err(|error| {
-                format!("cannot read {ENV_CLIENT_SECRET_FILE}: {}", error.kind())
-            })?;
-            required(
-                ENV_CLIENT_SECRET_FILE,
-                Some(content.trim_end_matches(['\r', '\n']).to_owned()),
-            )?
-        }
-        (None, None) => {
-            return Err(format!(
-                "environment variable {ENV_CLIENT_SECRET} (or {ENV_CLIENT_SECRET_FILE}) is missing"
-            ));
-        }
-    };
-    let session_keys = SessionKeys::from_spec(&required(ENV_SESSION_KEYS, session_keys)?)
-        .map_err(|error| format!("{ENV_SESSION_KEYS}: {error}"))?;
-
     Ok(Some(AuthSettings {
         public_url,
-        issuer,
-        client_id,
-        client_secret: Secret::new(client_secret),
-        session_keys,
+        identity: identity.parse(sources)?,
     }))
+}
+
+/// Für den Worker: Ohne jede Angabe gibt es nichts zu erneuern (`None`), eine halbe
+/// Konfiguration ist ein Fehler. Anders als bei [`load`] zwingt die Umgebung nichts auf.
+pub(crate) fn load_identity(sources: &Sources<'_>) -> Result<Option<IdentitySettings>, String> {
+    let identity = IdentityVariables::read(sources);
+    if identity.is_unset() {
+        return Ok(None);
+    }
+    identity.parse(sources).map(Some)
 }
 
 fn required(name: &str, value: Option<String>) -> Result<String, String> {
@@ -105,18 +142,18 @@ fn required(name: &str, value: Option<String>) -> Result<String, String> {
 
 /// Der Identitätsdienst wird erst bei der ersten Anmeldung abgefragt: Ist er beim Start nicht
 /// erreichbar, läuft `serve` trotzdem (ADR-008, Keycloak-Ausfall meldet niemanden ab).
+pub(crate) fn oidc_client(identity: &IdentitySettings) -> Result<OidcClient, String> {
+    let mut oidc = OidcConfig::new(&identity.issuer, &identity.client_id);
+    oidc.client_secret = Some(identity.client_secret.clone());
+    OidcClient::new(oidc).map_err(|error| format!("{ENV_ISSUER}: {error}"))
+}
+
 pub(crate) fn build(settings: AuthSettings, pool: PgPool) -> Result<Auth, String> {
-    let mut oidc = OidcConfig::new(settings.issuer, settings.client_id);
-    oidc.client_secret = Some(settings.client_secret);
-    let client = OidcClient::new(oidc).map_err(|error| format!("{ENV_ISSUER}: {error}"))?;
-    let sessions = SessionStore::new(pool, settings.session_keys.clone());
-    Auth::new(
-        &settings.public_url,
-        client,
-        sessions,
-        settings.session_keys,
-    )
-    .map_err(|error| format!("{ENV_PUBLIC_URL}: {error}"))
+    let client = oidc_client(&settings.identity)?;
+    let session_keys = settings.identity.session_keys;
+    let sessions = SessionStore::new(pool, session_keys.clone());
+    Auth::new(&settings.public_url, client, sessions, session_keys)
+        .map_err(|error| format!("{ENV_PUBLIC_URL}: {error}"))
 }
 
 #[cfg(test)]
@@ -222,7 +259,7 @@ mod tests {
             .unwrap()
             .unwrap();
 
-        assert_eq!(settings.client_secret.expose(), "from-file");
+        assert_eq!(settings.identity.client_secret.expose(), "from-file");
     }
 
     #[test]
@@ -259,6 +296,54 @@ mod tests {
 
         assert!(error.contains(ENV_SESSION_KEYS), "{error}");
         assert!(!error.contains("c2hvcnQ"), "{error}");
+    }
+
+    fn run_identity(
+        variables: &BTreeMap<&'static str, String>,
+    ) -> Result<Option<IdentitySettings>, String> {
+        load_identity(&Sources {
+            variable: &|name| variables.get(name).cloned(),
+            file: &|_| Err(io::Error::from(io::ErrorKind::NotFound)),
+        })
+    }
+
+    #[test]
+    fn the_worker_needs_no_public_url_and_may_have_no_identity_at_all() {
+        let mut variables = valid();
+        variables.remove(ENV_PUBLIC_URL);
+        assert!(run_identity(&variables).unwrap().is_some());
+        assert!(run_identity(&BTreeMap::new()).unwrap().is_none());
+    }
+
+    #[test]
+    fn a_partial_identity_configuration_is_an_error_for_the_worker_too() {
+        for missing in [
+            ENV_ISSUER,
+            ENV_CLIENT_ID,
+            ENV_CLIENT_SECRET,
+            ENV_SESSION_KEYS,
+        ] {
+            let mut variables = valid();
+            variables.remove(ENV_PUBLIC_URL);
+            variables.remove(missing);
+            let error = run_identity(&variables).err().unwrap();
+            assert!(error.contains(missing), "{missing}: {error}");
+        }
+    }
+
+    #[test]
+    fn the_first_session_key_is_the_current_one_for_the_worker_as_well() {
+        let mut variables = valid();
+        let keys = format!(
+            "new:{},old:{}",
+            STANDARD.encode([1; 32]),
+            STANDARD.encode([2; 32])
+        );
+        variables.insert(ENV_SESSION_KEYS, keys);
+        assert!(run_identity(&variables).unwrap().is_some());
+        variables.insert(ENV_SESSION_KEYS, format!("k1={}", STANDARD.encode([1; 32])));
+        let error = run_identity(&variables).err().unwrap();
+        assert!(error.contains(ENV_SESSION_KEYS), "{error}");
     }
 
     #[test]

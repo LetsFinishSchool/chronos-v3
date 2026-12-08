@@ -28,6 +28,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Image, Helm-Chart und Deployment](code/image-und-deployment.md): Dockerfile, Chart `deploy/helm/chronos`, Migrationsjob (Hook nur bei Upgrade), TLS über cert-manager (#144), Limits, CI-Jobs `chart`/`image`/`deploy`, offene Prüfungen
 
 - [Identity-Adapter](code/identity-adapter.md): OIDC-Client (ring + reqwest, kein openidconnect), Mock-Dienst `test-support`, Fehlerabbildung, Stolpersteine (#157)
+- [Sitzungs-Heartbeat im Worker](code/session-heartbeat.md): `refresh_next`/`run_heartbeat`, Wartezeiten aus der Zeit seit `refresh_failed_since`, Stopp mit Gnadenfrist, Alarm, Konfiguration (Annahme, mit #158 abzugleichen), Tests (#159)
 
 ## Lektionen
 - [Wissen nur im Wiki](lessons/wissen-nur-im-wiki.md): Kein Agenten-Gedächtnis, alles projektgebunden im Wiki
