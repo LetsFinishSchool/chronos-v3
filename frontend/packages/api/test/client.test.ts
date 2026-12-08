@@ -41,6 +41,7 @@ describe("call", () => {
       { kategorie: "Parameter", status: 422, body: { code: "invalid_params", params: {} } },
       { kategorie: "Berechtigung (nicht angemeldet)", status: 401, body: { code: "unauthenticated", params: {} } },
       { kategorie: "Berechtigung (Test-Principal)", status: 403, body: { code: "test_principal_forbidden", params: {} } },
+      { kategorie: "Berechtigung (falsche Herkunft)", status: 403, body: { code: "invalid_origin", params: {} } },
       { kategorie: "nicht gefunden", status: 404, body: { code: "not_found", params: {} } },
       // Der Server kennt heute keinen Konflikt-Code (409); ein späterer Code muss ohne Änderung am Client ankommen.
       { kategorie: "Konflikt", status: 409, body: { code: "conflict", params: { field: "name" } } },

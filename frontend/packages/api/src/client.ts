@@ -21,6 +21,7 @@ export const SERVER_ERROR_CODES = [
   "not_found",
   "unauthenticated",
   "unknown_operation",
+  "invalid_origin",
   "unknown_route",
   "method_not_allowed",
   "payload_too_large",
