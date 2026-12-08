@@ -46,6 +46,13 @@ function webServers() {
       env: {
         CHRONOS_LISTEN: `127.0.0.1:${port}`,
         CHRONOS_FRONTEND_DIR: buildDir,
+        // Ohne Testmodus verlangt `serve` die Anmeldung. Die Werte sind Wegwerfwerte: Der
+        // Identitätsdienst wird nie gefragt, die Tests melden niemanden an.
+        CHRONOS_PUBLIC_URL: `http://127.0.0.1:${port}`,
+        CHRONOS_OIDC_ISSUER: "http://127.0.0.1:9/realms/chronos",
+        CHRONOS_OIDC_CLIENT_ID: "chronos-e2e",
+        CHRONOS_OIDC_CLIENT_SECRET: "e2e-not-a-secret",
+        CHRONOS_SESSION_KEYS: "e2e:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=",
       },
     });
   }

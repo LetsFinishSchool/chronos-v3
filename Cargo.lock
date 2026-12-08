@@ -288,6 +288,7 @@ name = "chronos"
 version = "0.1.0"
 dependencies = [
  "axum",
+ "base64 0.22.1",
  "cargo_metadata",
  "chronos-adapters",
  "chronos-channels",
