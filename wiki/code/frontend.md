@@ -13,6 +13,14 @@ sources:
   - frontend/scripts/generate-message-keys.mjs
   - issue:#106
   - issue:#120
+  - issue:#121
+  - issue:#122
+  - frontend/app/src/lib/components/
+  - frontend/app/preview/Preview.svelte
+  - frontend/app/vite.preview.config.ts
+  - frontend/e2e/components/preview.spec.ts
+  - frontend/e2e/components/fields.spec.ts
+  - frontend/e2e/components/dialog.spec.ts
   - frontend/app/src/lib/tokens/generate-css.ts
   - frontend/e2e/tokens.spec.ts
   - frontend/app/src/lib/tokens/contrast.test.ts
@@ -27,7 +35,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-04
+last-verified: 2026-12-06
 ---
 
 # Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117)
@@ -39,7 +47,7 @@ last-verified: 2026-12-04
 - Ladehülle (Wireframe „Laden“, Text bewusst nicht aus `t()`, siehe Wireframe-Hinweis) steht statisch in `src/app.html`; `+layout.svelte` entfernt sie beim Mounten, sonst stünde sie als zweites `h1` neben der Seite (Svelte räumt das Ziel nicht).
 
 ## Auslieferung
-- `chronos_web::router(frontend_dir)`: `/healthz`, `/api` und `/api/…` (alle Methoden) → 404, alles andere `ServeDir` mit Fallback `index.html` (Status 200, GET und HEAD). Assets (`/_app/…` und bekannte Dateiendungen) ohne Treffer liefern 404 statt Shell, sonst bekäme ein alter Browser-Cache HTML als Skript; Seitenpfade mit Punkt (`/x/ab.cd`) bleiben Shell. `Cache-Control`: `no-cache` für Shell und sonstige Antworten, `immutable` für `/_app/immutable/…`.
+- `chronos_web::router(frontend_dir, frame)`: `/healthz`, `/api` und `/api/…` (alle Methoden) → 404, alles andere `ServeDir` mit Fallback `index.html` (Status 200, GET und HEAD). Assets (`/_app/…` und bekannte Dateiendungen) ohne Treffer liefern 404 statt Shell, sonst bekäme ein alter Browser-Cache HTML als Skript; Seitenpfade mit Punkt (`/x/ab.cd`) bleiben Shell. `Cache-Control`: `no-cache` für Shell und sonstige Antworten, `immutable` für `/_app/immutable/…`.
 - `chronos serve` liest `CHRONOS_FRONTEND_DIR` (Standard `frontend/app/build`, relativ zum Arbeitsverzeichnis) und prüft, dass `index.html` existiert; sonst `Failure::Config`, Exit 1, **vor** dem Datenbankzugriff. Tests, die `serve` starten, setzen die Variable auf `crates/chronos/tests/fixtures/frontend`.
 
 ## Image
@@ -59,7 +67,7 @@ last-verified: 2026-12-04
 ## API-Paket `@chronos/api` (#117)
 - Kette: `chronos schema` (Unterbefehl, stdout, ohne Datenbank; Dokument `{"operations": [...]}` aus `Frame::schema_document()`, sortiert nach Name) → `frontend/packages/api/schema.json` (eingecheckt) → `scripts/generate.mjs` (`npm -w @chronos/api run generate`) → `src/generated/types.ts` und `operations.ts` (eingecheckt, Kopf „Generated, do not edit“). Neu erzeugen: `cargo run -q -p chronos -- schema > frontend/packages/api/schema.json`, dann `generate`.
 - Generator: Typnamen aus dem Operationsnamen (`notes.create` → `NotesCreateParams`/`NotesCreateResult`); `$defs` aller Operationen werden zu einem Pool zusammengeführt (gleicher Name, anderer Inhalt → Fehler). Ohne Operationen entstehen gültige leere Dateien (`Operations {}`, `OperationName` = `never`).
-- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/<name>`, Fehler als `ApiError` (`code`, `status`; `network` und `invalid_response` für Nicht-Serverfehler). **Platzhalter bis #96** (Pfad, Fehlerformat). `createCall<M>()` erlaubt Tests mit Beispiel-Operationen, weil die echte Abbildung heute leer ist.
+- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/v1/operations/<name>` (seit #96, Server siehe [HTTP-Endpunkt](http-endpunkt-operationen.md)), Fehler als `ApiError` (`code`, `status`; `network` und `invalid_response` für Nicht-Serverfehler); der Fehlerkörper des Servers hat `code`, `params` und `correlation_id`, der Client liest nur `code`. `createCall<M>()` erlaubt Tests mit Beispiel-Operationen, weil die echte Abbildung heute leer ist.
 - Tests (vitest): Generator-Snapshot gegen `test/fixtures/schema.json` (Dateisnapshots in `test/fixtures/generated/`, auch von `tsc` geprüft, Kopie des Beispielschemas aus dem Rahmen-Snapshot: bei Schemaänderung dort nachziehen), Typtests per `@ts-expect-error` (`npm run typecheck`), Fake-`fetch`, Test gegen `svelte`/`@sveltejs/*`-Importe (V-1, statt Lint-Regel).
 - CI: im Job `frontend` nach dem Rust-Cache Schema und Typen neu erzeugen, `git diff --exit-code -- .`, `typecheck`, `test`. Gegenprobe lokal gezeigt: veraltete eingecheckte Datei → Exit 1. Steht der Schritt vor `cargo run`, braucht er `SQLX_OFFLINE`.
 - Der Test `framework-frei` und `tsc` brauchen `@types/node` (22.x); `frontend/packages/*/node_modules` ist gitignoriert (Vite-Cache `.vite`).
@@ -84,6 +92,23 @@ last-verified: 2026-12-04
 - `tokens-css.test.ts` prüft Aktualität (Meldung „run npm run tokens:css“), Vollständigkeit beider Modi und den Dunkelblock. Die Datei kommt per `?raw`-Import; Vitest liefert CSS sonst leer, deshalb `test.css.include` in `vite.config.ts`. `#lib/*.css` steht in `imports` von `app/package.json`.
 - Das Wurzel-Layout importiert `tokens.css` und setzt `body`, `main` (max. `--size-text-max`), `h1`, `p`, `a` nur über Variablen. `e2e/tokens.spec.ts` emuliert hell und dunkel, vergleicht den `body`-Hintergrund mit dem aufgelösten `bg.page` und läuft axe.
 - Hex-Suche: außerhalb von `tokens.css` stehen Farbwerte nur noch in Testdaten (`*.test.ts`) und im Regex von `resolve.ts`, nicht in Komponenten, Styles oder `app.html`.
+
+## Basiskomponenten und Vorschau (#121)
+- `src/lib/components/`: `Button` (`variant`, `disabled`, `loading` → `disabled` + `aria-busy`, Standardtyp `button`), `Badge`, `Alert` (Rolle `alert` für warning/danger, sonst `status`; Schließen-Button nur mit `onclose`, Name aus `alert-close`), `Card` (`title`, `level`, Snippets `children`/`action`), `List` (generisch: `items`, Snippet `item`, `emptyText`, `loading`; immer `<ul>`, Zustände als `<li>`, Statustext aus `list-loading`). Nur Variablen aus `tokens.css`; `no-literal-colors.test.ts` verbietet Hex-, `rgb()`- und `hsl()`-Werte (per `import.meta.glob ?raw`, `node:fs` scheitert in `svelte-check`).
+- Vorschau: `frontend/app/preview/` (`index.html`, `main.ts`, `Preview.svelte`), Build mit `vite.preview.config.ts` (nur `@sveltejs/vite-plugin-svelte`, kein SvelteKit) nach `app/build-preview` (gitignoriert), `npm run preview:build`; `vite preview` auf Port 4319. `npm run check:no-preview` (`scripts/check-no-preview.mjs`) prüft den Produktions-Build auf Dateien mit „preview“ im Pfad oder dem Titel der Vorschau; läuft in der CI nach dem Build.
+- Playwright: Projekt `components` (`e2e/components/`, baseURL 4319). Playwright startet alle `webServer` auch bei `--project`; `playwright.config.ts` wählt sie deshalb nach `--project` in `process.argv` aus, damit `--project components` ohne Binary und Datenbank läuft. Das Projekt `chromium` ignoriert `components/**`.
+- Fokus lässt sich nicht statisch zeigen; die Vorschau spiegelt den Fokusrahmen per Klasse `focus-demo` (axe prüft ihn mit), der Tastaturtest prüft die Erreichbarkeit.
+- Gefahr-Button: Fläche `bg.danger` (hell red 600, dunkel red 500), nicht `status.danger` wie im ursprünglichen Wireframe; dunkel hätte das Paar mit `text.on-brand` axe nicht bestanden (etwa 3,7 : 1). Entscheidung PO 2026-12-04, `proposals/2026-12-04-gefahr-button-dunkel.md`; der Tokentest deckt das Paar jetzt ab (`bg.danger` ist aus der Regel „text on backgrounds“ ausgenommen).
+- Info-Alert nutzt `bg.brand-subtle` und `text.info` für das Symbol; der Kontrast ist durch axe in beiden Modi geprüft (grün).
+
+## Eingabefelder und Dialog (#122)
+- `TextField`, `TextArea`, `Select`, `Checkbox`, `RadioGroup` (native Elemente, `bind:value`/`bind:checked`/`bind:group`, keine Validierung, V-1) und `Dialog`. Gemeinsam: `Field.svelte` (Beschriftung `label for`, Hinweis/Fehler, Rahmen `border-control`, Fokusring) und `FieldMessage.svelte` (Fehler mit Symbol `!` plus Text, Symbol `aria-hidden`); beide intern. Ids kommen aus `$props.id()`; das muss als eigene Variablendeklaration am Anfang stehen (nicht im Template-String).
+- Der Fehlertext **ersetzt** den Hinweistext (wie im Wireframe, ein Zustand je Bild); `aria-describedby` zeigt auf die eine Meldung. Fehlermeldungen haben keine Live-Rolle (`alert` bliebe sonst in der Vorschau-Zählung); Ansagen sind Sache des V-1-Pakets.
+- **`aria-invalid`** steht an Textfeld, Textbereich, Auswahl und Checkbox. An `RadioGroup` fehlt es bewusst: an `fieldset` (Rolle `group`) und `input type="radio"` ist es nicht erlaubt (Svelte-Warnung `a11y_role_supports_aria_props_implicit`); der Fehler kommt über die Beschreibung der Gruppe. Mit `role="radiogroup"` wäre `getByRole('group')` nicht mehr auffindbar.
+- `Field` stylt das Steuerelement aus dem Snippet per `.field :global(.control)`; Mindesthöhen stehen deshalb in den Komponenten selbst (die Globalregel hätte höhere Spezifität). Checkbox und Radio sind `appearance: none` mit Haken/Punkt über `::before` (24 × 24 px), `Select` behält den nativen Pfeil. `required` wird nur an das native Element gereicht, ein sichtbares Pflichtzeichen gibt es nicht (der Wireframe zeigt keins).
+- `Dialog`: `<dialog>` mit `showModal()` in einem `$effect` (`open` ist `$bindable`, `onclose` feuert bei jedem Schließen). Fokus beim Öffnen und die Rückgabe an den Auslöser leistet das native Verhalten; erstes bedienbares Element ist der Schließen-Button (`dialog-close`). Mobil volle Breite, ab 768 px `size.text-max` (die Zahl steht in der Media Query, Variablen gelten dort nicht). Die Abdunklung ist der Browser-Standard (`::backdrop`), es gibt kein Token dafür.
+- Tests (`e2e/components/fields.spec.ts`, `dialog.spec.ts`, axe-Matrix in `preview.spec.ts` auch mit offenem Dialog). Gegenprobe: `show()` statt `showModal()` lässt die Tests zu Inertheit und Escape scheitern.
+- Stolpersteine: `npm run preview:build` muss **vor** den Playwright-Läufen laufen (vite preview liefert den alten Build, ein laufender Preview-Server wird wiederverwendet). Playwright-Rollenlocator behandeln `inert` nicht als verborgen; Inertheit wird über einen erzwungenen Klick auf den Hintergrund und `:modal` geprüft. `toBeRequired` gibt es in dieser Playwright-Version nicht (`toHaveJSProperty("required", true)`). Tab vom letzten Element im modalen Dialog geht an die Browseroberfläche (`body` aktiv), nicht zurück an den Anfang. Der Tab-Test der Vorschau zählt alle Tabstopps (Buttons, Felder), nicht nur Buttons.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

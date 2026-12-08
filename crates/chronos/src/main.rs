@@ -10,10 +10,9 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
-use chronos_adapters::identity::OidcClient;
 use chronos_core::db::{self, SchemaError};
 use chronos_core::session::SessionStore;
-use chronos_core::{ConsumerRegistry, Frame, Outbox};
+use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_worker::{LogConsumer, SystemClock, WorkerConfig, run_heartbeat};
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -34,6 +33,8 @@ use chronos_domain as _;
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
 use chronos_channels as _;
 use chronos_core as _;
+
+mod auth_config;
 
 /// Alle Migrationen, eingebettet aus `crates/chronos/migrations/` (ADR-011).
 static MIGRATOR: Migrator = sqlx::migrate!();
@@ -185,16 +186,37 @@ fn shutdown_signal() -> Result<impl Future<Output = ()> + Send + 'static, Failur
 }
 
 async fn serve() -> Result<(), Failure> {
+    init_logging();
     let address = listen_address()?;
     let frontend = frontend_dir()?;
-    ensure_schema().await?;
+    let environment =
+        Environment::from_env().map_err(|error| Failure::Config(error.to_string()))?;
+    let auth_settings = auth_config::load(
+        environment,
+        &auth_config::Sources {
+            variable: &|name| std::env::var(name).ok(),
+            file: &|path| std::fs::read_to_string(path),
+        },
+    )
+    .map_err(Failure::Config)?;
+    let pool = ensure_schema().await?;
+    let auth = auth_settings
+        .map(|settings| auth_config::build(settings, pool.clone()))
+        .transpose()
+        .map_err(Failure::Config)?;
     let listener = TcpListener::bind(address).await.map_err(Failure::Io)?;
     let bound = listener.local_addr().map_err(Failure::Io)?;
     let shutdown = shutdown_signal()?;
     eprintln!("chronos serve: listening on {bound}");
-    chronos_web::serve(listener, &frontend, shutdown)
-        .await
-        .map_err(Failure::Io)
+    chronos_web::serve(
+        listener,
+        &frontend,
+        Frame::new(pool, environment),
+        auth,
+        shutdown,
+    )
+    .await
+    .map_err(Failure::Io)
 }
 
 async fn migrate() -> Result<(), Failure> {
@@ -275,6 +297,11 @@ async fn worker() -> Result<(), Failure> {
         std::env::var(ENV_WORKER_POLL_MS).ok().as_deref(),
         std::env::var(ENV_WORKER_BATCH_SIZE).ok().as_deref(),
     )?;
+    let identity = auth_config::load_identity(&auth_config::Sources {
+        variable: &|name| std::env::var(name).ok(),
+        file: &|path| std::fs::read_to_string(path),
+    })
+    .map_err(Failure::Config)?;
     let heartbeat =
         heartbeat_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let pool = ensure_schema().await?;
@@ -287,23 +314,16 @@ async fn worker() -> Result<(), Failure> {
     }
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
-    let Some(heartbeat) = heartbeat else {
+    let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
         processing.await;
         return Ok(());
     };
-    let identity = OidcClient::new(heartbeat.oidc)
-        .map_err(|error| Failure::Config(format!("identity service configuration: {error}")))?;
-    let store = SessionStore::new(pool, heartbeat.keys);
+    let client = auth_config::oidc_client(&identity).map_err(Failure::Config)?;
+    let store = SessionStore::new(pool, identity.session_keys);
     tokio::join!(
         processing,
-        run_heartbeat(
-            &store,
-            &identity,
-            &SystemClock,
-            &heartbeat.heartbeat,
-            shutdown
-        )
+        run_heartbeat(&store, &client, &SystemClock, &heartbeat, shutdown)
     );
     Ok(())
 }

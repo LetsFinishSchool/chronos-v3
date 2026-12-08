@@ -17,6 +17,22 @@ use sqlx::{PgPool, postgres::PgPoolOptions};
 
 const EXIT_USAGE_ERROR: i32 = 2;
 const FRONTEND_FIXTURE: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/frontend");
+/// 32 Byte Base64 (`k1:` + 0x01 × 32); nur für diese Tests.
+const SESSION_KEYS: &str = "k1:AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE=";
+
+/// Die Anmeldung für Prozesse in Produktion. Der Identitätsdienst wird erst bei der ersten
+/// Anmeldung abgefragt, die Adresse muss beim Start also nicht erreichbar sein.
+fn oidc_env(issuer: &str) -> [(&'static str, String); 5] {
+    [
+        ("CHRONOS_PUBLIC_URL", "https://chronos.test".to_owned()),
+        ("CHRONOS_OIDC_ISSUER", issuer.to_owned()),
+        ("CHRONOS_OIDC_CLIENT_ID", "chronos".to_owned()),
+        ("CHRONOS_OIDC_CLIENT_SECRET", "client-secret".to_owned()),
+        ("CHRONOS_SESSION_KEYS", SESSION_KEYS.to_owned()),
+    ]
+}
+
+const UNREACHABLE_ISSUER: &str = "http://127.0.0.1:9/realms/chronos";
 
 fn chronos(args: &[&str]) -> Output {
     Command::new(env!("CARGO_BIN_EXE_chronos"))
@@ -84,6 +100,7 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .env("DATABASE_URL_APP", &url)
         .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
         .env("CHRONOS_LISTEN", "127.0.0.1:0")
+        .envs(oidc_env(UNREACHABLE_ISSUER))
         .stderr(Stdio::piped())
         .spawn()
         .expect("the chronos binary starts");
@@ -113,6 +130,223 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .expect("kill runs");
     assert!(killed.success());
     assert_eq!(child.wait().unwrap().code(), Some(0));
+}
+
+/// A running `chronos serve` against the shared, migrated database.
+struct Server {
+    child: Child,
+    address: String,
+    /// Stays open: with the read end gone, a later write to stderr would fail with EPIPE.
+    _stderr: BufReader<std::process::ChildStderr>,
+}
+
+impl Drop for Server {
+    fn drop(&mut self) {
+        let _ = self.child.kill();
+        let _ = self.child.wait();
+    }
+}
+
+impl Server {
+    /// `environment` is the value of `CHRONOS_ENV`; `None` leaves the variable unset.
+    fn start(environment: Option<&str>) -> Self {
+        Self::start_with(environment, &[])
+    }
+
+    /// Like [`Self::start`] with more environment variables.
+    fn start_with(environment: Option<&str>, extra: &[(&str, String)]) -> Self {
+        let url = std::env::var("DATABASE_URL_APP").expect("DATABASE_URL_APP is set for the test");
+        let migrate_url = std::env::var("DATABASE_URL").expect("DATABASE_URL is set for the test");
+        let migrated = chronos_with_env(&["migrate"], &[("DATABASE_URL", &migrate_url)]);
+        assert!(migrated.status.success());
+
+        let mut command = Command::new(env!("CARGO_BIN_EXE_chronos"));
+        command
+            .arg("serve")
+            .env("DATABASE_URL_APP", &url)
+            .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+            .env("CHRONOS_LISTEN", "127.0.0.1:0")
+            .env_remove("CHRONOS_ENV")
+            .stderr(Stdio::piped());
+        if let Some(value) = environment {
+            command.env("CHRONOS_ENV", value);
+        }
+        // Ohne Testmodus verlangt `serve` die Anmeldung.
+        if environment.is_none() {
+            command.envs(oidc_env(UNREACHABLE_ISSUER));
+        }
+        command.envs(extra.iter().map(|(name, value)| (*name, value)));
+        let mut child = command.spawn().expect("the chronos binary starts");
+        let mut stderr = BufReader::new(child.stderr.take().expect("stderr is piped"));
+        let mut line = String::new();
+        stderr
+            .read_line(&mut line)
+            .expect("serve reports its address");
+        let address = line
+            .trim()
+            .rsplit(' ')
+            .next()
+            .expect("the line ends with the address")
+            .to_owned();
+        Self {
+            child,
+            address,
+            _stderr: stderr,
+        }
+    }
+
+    /// Raw HTTP response to a `GET`.
+    fn get(&self, path: &str) -> String {
+        let mut stream = TcpStream::connect(&self.address).expect("serve accepts connections");
+        let request = format!("GET {path} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n");
+        stream.write_all(request.as_bytes()).unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        response
+    }
+
+    /// Raw HTTP response (status line, headers, body) to `POST /api/v1/operations/{name}`.
+    fn post_operation(&self, name: &str, body: &str) -> String {
+        let mut stream = TcpStream::connect(&self.address).expect("serve accepts connections");
+        let request = format!(
+            "POST /api/v1/operations/{name} HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\
+             Origin: https://chronos.test\r\n\
+             Content-Type: application/json\r\nContent-Length: {}\r\n\r\n{body}",
+            body.len()
+        );
+        stream.write_all(request.as_bytes()).unwrap();
+        let mut response = String::new();
+        stream.read_to_string(&mut response).unwrap();
+        response
+    }
+}
+
+#[test]
+fn serve_without_chronos_env_does_not_enable_the_test_principal() {
+    let server = Server::start(None);
+
+    let response = server.post_operation("team.list", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 401"), "{response}");
+    assert!(
+        response.contains("\"code\":\"unauthenticated\""),
+        "{response}"
+    );
+}
+
+#[test]
+fn serve_with_chronos_env_test_answers_operations_as_the_test_principal() {
+    let server = Server::start(Some("test"));
+
+    let response = server.post_operation("team.list", "{}");
+
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    assert!(response.contains("\"teams\""), "{response}");
+}
+
+#[test]
+fn serve_in_test_mode_starts_without_the_login_configuration_and_has_no_login() {
+    let server = Server::start(Some("test"));
+
+    let login = server.get("/auth/login");
+    let session = server.get("/api/v1/session");
+
+    // Ohne Anmeldung gibt es keine /auth-Routen: die Seite der Oberfläche antwortet.
+    assert!(!login.starts_with("HTTP/1.1 303"), "{login}");
+    assert!(session.starts_with("HTTP/1.1 200"), "{session}");
+    assert!(session.contains("{\"authenticated\":false}"), "{session}");
+}
+
+#[tokio::test(flavor = "multi_thread")]
+async fn serve_with_the_login_configuration_redirects_to_the_identity_service() {
+    use chronos_adapters::identity::mock::MockIdentityService;
+
+    let mock = MockIdentityService::start().await;
+    let config = mock.config();
+    let issuer = mock.issuer().to_owned();
+    let secret = config.client_secret.unwrap().expose().to_owned();
+    let (login, session) = tokio::task::spawn_blocking(move || {
+        let server = Server::start_with(
+            None,
+            &[
+                ("CHRONOS_OIDC_ISSUER", issuer),
+                ("CHRONOS_OIDC_CLIENT_ID", config.client_id),
+                ("CHRONOS_OIDC_CLIENT_SECRET", secret),
+            ],
+        );
+        (server.get("/auth/login"), server.get("/api/v1/session"))
+    })
+    .await
+    .unwrap();
+
+    assert!(login.starts_with("HTTP/1.1 303"), "{login}");
+    assert!(
+        login
+            .to_lowercase()
+            .contains(&format!("location: {}", mock.issuer().to_lowercase())),
+        "{login}"
+    );
+    assert!(
+        login.contains("set-cookie: __Host-chronos_login="),
+        "{login}"
+    );
+    assert!(session.contains("{\"authenticated\":false}"), "{session}");
+}
+
+#[test]
+fn serve_in_production_without_the_login_configuration_fails_without_printing_secrets() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env_remove("CHRONOS_ENV")
+        .env_remove("CHRONOS_PUBLIC_URL")
+        .env_remove("CHRONOS_OIDC_ISSUER")
+        .env_remove("CHRONOS_OIDC_CLIENT_ID")
+        .env("CHRONOS_OIDC_CLIENT_SECRET", "top-secret-client-secret")
+        .env("CHRONOS_SESSION_KEYS", "k1:top-secret-key-material")
+        .env_remove("DATABASE_URL_APP")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("CHRONOS_PUBLIC_URL"), "stderr: {stderr}");
+    for secret in ["top-secret-client-secret", "top-secret-key-material"] {
+        assert!(!stderr.contains(secret), "stderr: {stderr}");
+    }
+}
+
+#[test]
+fn serve_with_unusable_session_keys_fails_without_printing_them() {
+    let mut command = Command::new(env!("CARGO_BIN_EXE_chronos"));
+    command
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env_remove("CHRONOS_ENV")
+        .env_remove("DATABASE_URL_APP")
+        .envs(oidc_env(UNREACHABLE_ISSUER))
+        .env("CHRONOS_SESSION_KEYS", "k1:top-secret-key-material");
+    let output = command.output().expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("CHRONOS_SESSION_KEYS"), "stderr: {stderr}");
+    assert!(
+        !stderr.contains("top-secret-key-material"),
+        "stderr: {stderr}"
+    );
+}
+
+#[test]
+fn serve_with_unknown_chronos_env_fails_with_config_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env("CHRONOS_ENV", "staging")
+        .env_remove("DATABASE_URL_APP")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("unknown_environment"), "stderr: {stderr}");
 }
 
 const WAIT_LIMIT: Duration = Duration::from_secs(20);
@@ -275,6 +509,7 @@ fn serve_without_database_url_fails_with_config_error() {
     let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
         .arg("serve")
         .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .envs(oidc_env(UNREACHABLE_ISSUER))
         .env_remove("DATABASE_URL_APP")
         .output()
         .expect("the chronos binary starts");
@@ -338,7 +573,7 @@ fn schema_lists_the_registered_operations() {
         .iter()
         .map(|operation| operation["name"].as_str().expect("name is a string"))
         .collect();
-    assert_eq!(names, ["team.create"]);
+    assert_eq!(names, ["team.create", "team.list", "team.rename"]);
 }
 
 /// The database `#[sqlx::test]` created for `pool`, as a URL for the child process.
@@ -388,8 +623,7 @@ async fn worker_process_renews_a_due_session_and_stops_on_sigterm(pool: PgPool) 
             ("CHRONOS_OIDC_ISSUER", mock.issuer()),
             ("CHRONOS_OIDC_CLIENT_ID", CLIENT_ID),
             ("CHRONOS_OIDC_CLIENT_SECRET", CLIENT_SECRET),
-            ("CHRONOS_SESSION_KEYS", &format!("k1={SESSION_KEY}")),
-            ("CHRONOS_SESSION_KEY_CURRENT", "k1"),
+            ("CHRONOS_SESSION_KEYS", &format!("k1:{SESSION_KEY}")),
         ],
     );
 

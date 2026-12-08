@@ -1,0 +1,2 @@
+# [2026-12-06] ingest | Vorher-Zustand: Tickets, Diagramme, Vorschlag
+Tickets #94 (team.rename), #34 (Mechanismus) und #101 (Hinweis) ohne Vorher-/Nachher-Zustand im Verlauf angepasst. C4-Diagramm L-2 (`c4-dynamisch-l2-termin-aendern`) und `generate.py` angeglichen; Vorschlag `code-namen-im-glossar` vom Product Owner als veraltet abgelehnt. Korrektur zu `2026-12-06-vorher-zustand-entfaellt`: das geänderte Laufzeitszenario in Kapitel 6 ist L-2, nicht L-3.

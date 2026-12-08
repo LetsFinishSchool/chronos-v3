@@ -1,0 +1,2 @@
+# [2026-12-08] ingest | issue:#159 an #158 angepasst
+#158 ist gemergt und legt `CHRONOS_SESSION_KEYS` als `kennung:base64,…` fest (erster Eintrag aktuell, `SessionKeys::from_spec`). Der Worker nutzt jetzt `auth_config::load_identity` (aus #158 herausgelöst, `_FILE` für das Secret inklusive) statt eines eigenen Parsers; `CHRONOS_SESSION_KEY_CURRENT` entfällt. Wiki-Seite `code/session-heartbeat.md` angepasst.

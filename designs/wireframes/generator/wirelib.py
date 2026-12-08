@@ -133,6 +133,15 @@ class Wireframe:
         self.items.append(dict(kind="line", id=self._id("line"), x=x1, y=y1, dx=x2 - x1, dy=y2 - y1,
                                stroke=stroke, dashed=dashed, width=width, frame=frame))
 
+    def polyline(self, points, stroke, width=1, frame=None):
+        """Linienzug durch absolute Punkte; Enden und Ecken sind in der SVG rund (wie bei Lucide)."""
+        xs, ys = [p[0] for p in points], [p[1] for p in points]
+        self.items.append(dict(kind="polyline", id=self._id("line"), x=points[0][0], y=points[0][1],
+                               points=[[round(px - points[0][0], 3), round(py - points[0][1], 3)]
+                                       for px, py in points],
+                               bbox=(min(xs), min(ys), max(xs) - min(xs), max(ys) - min(ys)),
+                               stroke=stroke, width=width, frame=frame))
+
     def text(self, x, y, text, size, line, color, width=None, bold=False, family="sans", frame=None):
         """Legt Text an (bei width umbrochen) und gibt Breite und Höhe zurück."""
         lines, w, h = measure_text(text, size, line, width, bold, family)
@@ -170,6 +179,11 @@ class Wireframe:
                               points=[[0, 0], [it["dx"], it["dy"]]], lastCommittedPoint=None,
                               startBinding=None, endBinding=None, startArrowhead=None, endArrowhead=None,
                               frameId=it["frame"])
+        if it["kind"] == "polyline":
+            return self._base(it["id"], "line", it["x"], it["y"], it["bbox"][2], it["bbox"][3],
+                              strokeColor=it["stroke"], strokeWidth=it["width"], points=it["points"],
+                              lastCommittedPoint=None, startBinding=None, endBinding=None,
+                              startArrowhead=None, endArrowhead=None, frameId=it["frame"])
         text = "\n".join(it["lines"])
         return self._base(it["id"], "text", it["x"], it["y"], it["w"], it["h"], strokeColor=it["color"],
                           text=text, originalText=text, fontSize=it["size"],
@@ -190,7 +204,8 @@ class Wireframe:
     # --- SVG --------------------------------------------------------
     def _extent(self):
         boxes = [(f["x"], f["y"], f["w"], f["h"]) for f in self.frames]
-        boxes += [(it["x"], it["y"], it.get("w", abs(it.get("dx", 0))), it.get("h", abs(it.get("dy", 0))))
+        boxes += [it["bbox"] if it["kind"] == "polyline"
+                  else (it["x"], it["y"], it.get("w", abs(it.get("dx", 0))), it.get("h", abs(it.get("dy", 0))))
                   for it in self.items]
         return (min(b[0] for b in boxes), min(b[1] for b in boxes),
                 max(b[0] + b[2] for b in boxes), max(b[1] + b[3] for b in boxes))
@@ -210,6 +225,11 @@ class Wireframe:
             return '<line x1="%s" y1="%s" x2="%s" y2="%s" stroke="%s" stroke-width="%s"%s/>' % (
                 it["x"], it["y"], it["x"] + it["dx"], it["y"] + it["dy"], it["stroke"], it["width"],
                 ' stroke-dasharray="8 6"' if it["dashed"] else "")
+        if it["kind"] == "polyline":
+            return ('<polyline points="%s" fill="none" stroke="%s" stroke-width="%s" stroke-linecap="round"'
+                    ' stroke-linejoin="round"/>' % (
+                        " ".join("%s,%s" % (round(it["x"] + px, 3), round(it["y"] + py, 3))
+                                 for px, py in it["points"]), it["stroke"], it["width"]))
         out = ['<text font-family="%s" font-size="%s" fill="%s"%s>' % (
             SVG_FONT[it["family"]], it["size"], it["color"], ' font-weight="bold"' if it["bold"] else "")]
         for k, l in enumerate(it["lines"]):

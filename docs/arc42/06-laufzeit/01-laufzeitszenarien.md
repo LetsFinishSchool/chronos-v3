@@ -45,7 +45,7 @@ sequenceDiagram
   participant KO as Kostenerfassung
   M->>OP: Termin verschieben
   OP->>TE: ändern
-  TE->>VL: Eintrag mit Akteur, Vorher-Zustand
+  TE->>VL: Eintrag mit Akteur und Aktion
   TE->>EV: Ereignis "Termin geändert", Auslöser Mitglied, Korrelations-ID
   EV->>NB: festhalten, Empfänger bestimmen (Antwort ≠ abgesagt)
   NB->>KA: zustellen (höchstens einmal je Empfänger und Kanal)

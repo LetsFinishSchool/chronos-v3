@@ -58,4 +58,10 @@ describe("tokens.css", () => {
       expect(css).toContain(expected);
     }
   });
+
+  it("legt die Symbolgrößen auf 16, 20 und 24 px fest", () => {
+    for (const expected of ["--size-icon-sm: 16px;", "--size-icon-md: 20px;", "--size-icon-lg: 24px;"]) {
+      expect(css).toContain(expected);
+    }
+  });
 });

@@ -37,9 +37,9 @@
 <rect x="746.88" y="210.5" width="66.24000000000001" height="19" fill="#fff" opacity="0.9"/>
 <text x="780.0" y="224.5" font-size="13" text-anchor="middle" fill="#333">2 ändern</text>
 <path d="M1120.0,220.0 L1300.0,220.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
-<rect x="1129.56" y="201.0" width="160.88000000000002" height="38" fill="#fff" opacity="0.9"/>
-<text x="1210.0" y="215.0" font-size="13" text-anchor="middle" fill="#333">3 Eintrag mit Akteur,</text>
-<text x="1210.0" y="234.0" font-size="13" text-anchor="middle" fill="#333">Vorher-Zustand</text>
+<rect x="1133.2" y="201.0" width="153.60000000000002" height="38" fill="#fff" opacity="0.9"/>
+<text x="1210.0" y="215.0" font-size="13" text-anchor="middle" fill="#333">3 Eintrag mit Akteur</text>
+<text x="1210.0" y="234.0" font-size="13" text-anchor="middle" fill="#333">und Aktion</text>
 <path d="M995.0,270.0 L995.0,420.0" fill="none" stroke="#555" stroke-width="1.5"  marker-end="url(#a)" />
 <rect x="918.2" y="316.5" width="153.60000000000002" height="57" fill="#fff" opacity="0.9"/>
 <text x="995.0" y="330.5" font-size="13" text-anchor="middle" fill="#333">4 Ereignis „Termin</text>

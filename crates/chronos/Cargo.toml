@@ -8,7 +8,6 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
-base64.workspace = true
 chronos-adapters.workspace = true
 chronos-channels.workspace = true
 chronos-core.workspace = true
@@ -24,14 +23,19 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
-# Mock-Identitätsdienst für die Heartbeat-Tests (tests/worker/heartbeat.rs).
+# Für die Szenariotests über HTTP (tests/team_http.rs, tests/auth_http.rs); der Mock des
+# Identitätsdienstes gehört nie in das Binary, deshalb nur hier.
+axum.workspace = true
+# Für die Prüfung der Konfiguration der Anmeldung (src/auth_config.rs).
+base64.workspace = true
 chronos-adapters = { workspace = true, features = ["test-support"] }
+tower.workspace = true
+url.workspace = true
 # Für den Architekturtest (tests/architecture.rs).
 cargo_metadata.workspace = true
 # Für die Tests des Operationsrahmens (tests/operationsrahmen).
 insta.workspace = true
 serde.workspace = true
-url.workspace = true
 uuid.workspace = true
 
 [lints]

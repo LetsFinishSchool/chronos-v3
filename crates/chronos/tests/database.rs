@@ -134,6 +134,8 @@ async fn serve_exits_with_75_when_schema_is_outdated(pool: PgPool) {
             concat!(env!("CARGO_MANIFEST_DIR"), "/tests/fixtures/frontend"),
         )
         .env("CHRONOS_SCHEMA_WAIT_SECS", "1")
+        // Ohne Testmodus verlangt `serve` zuerst die Konfiguration der Anmeldung.
+        .env("CHRONOS_ENV", "test")
         .output()
         .unwrap();
     assert_eq!(output.status.code(), Some(75));

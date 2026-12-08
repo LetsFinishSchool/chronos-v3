@@ -7,3 +7,6 @@ error-not-found-text = Diese Adresse gibt es in Chronos nicht.
 error-not-found-home = Zur Startseite
 error-generic-title = Etwas ist schiefgegangen
 error-generic-text = Die Seite konnte nicht angezeigt werden. Bitte versuche es erneut.
+alert-close = Schließen
+list-loading = Lädt …
+dialog-close = Schließen

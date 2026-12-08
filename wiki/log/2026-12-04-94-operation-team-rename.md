@@ -1,0 +1,2 @@
+# [2026-12-04] ingest | #94 Operation team.rename
+Operation `team.rename` in `chronos_domain::teams`: Mitgliedschaftsprüfung in `run` mit `not_found` für Nichtmitglieder und unbekannte Teams, Verlaufseintrag ohne Vorher-/Nachher-Zustand (K-004, #173), Ereignis `team.renamed` mit `previous_name`. Schema-Snapshots pinnen je Operation nur noch die eigene. Lokaler Lauf wieder mit Socket-Workaround (Port von `docker compose` nicht erreichbar).

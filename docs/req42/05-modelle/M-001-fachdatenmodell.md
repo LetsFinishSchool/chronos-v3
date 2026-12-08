@@ -53,7 +53,7 @@ erDiagram
 | Ferienzeitraum | Team, Name, Von, Bis; Ausnahme für Serien |
 | Zeitraumsregel | Team, Zeitraum, Aktion (absagen); wirkt auf bestehende und später angelegte Termine ([F-016](https://github.com/LetsFinishSchool/chronos-v3/issues/88)) |
 | Kostenposten | Benutzer oder Team, Auslöser, Anbieter, Zeitpunkt, Menge, Betrag ([RB-010](../07-randbedingungen/RB-010-kostenzuordnung.md)) |
-| Änderungsverlauf | Akteur (Person oder Assistent im Auftrag einer Person), Aktion, Vorher-Zustand zur Wiederherstellung, Zeitpunkt, Bündel-ID; für Teams, Mitgliedschaften, Termine, Veranstaltungen |
+| Änderungsverlauf | Akteur (Person oder Assistent im Auftrag einer Person), Aktion, Zeitpunkt, Bündel-ID (kein Vorher-Zustand); für Teams, Mitgliedschaften, Termine, Veranstaltungen |
 | Benachrichtigung | Ereignis, **Auslöser**, Empfänger, Kanal, Ergebnis, Zeitpunkt ([QA-002](../06-qualitaet/QA-002-nachvollziehbarkeit.md)) |
 
 Begriffe: [Glossar](../08-terminologie/glossar.md). Migration: [M-005](M-005-migrationsabbildung.md).
