@@ -1,0 +1,2 @@
+# [2026-12-08] ingest | issue:#158 Web: Anmeldung, Abmeldung und Sitzung
+Neue Seite `code/anmeldung-und-sitzung-web.md` (Endpunkte, Cookies, Principal-Quelle, Origin-Prüfung, Konfiguration, Stolpersteine); `sitzungen-und-konten.md` und `http-endpunkt-operationen.md` ergänzt. Entscheidungen ohne Vorgabe im Issue: erster Eintrag in `CHRONOS_SESSION_KEYS` ist der aktuelle; Konfiguration ganz oder gar nicht; `/api/v1/session` zeigt nie den Test-Principal. Kein Widerspruch zu `docs/`.
