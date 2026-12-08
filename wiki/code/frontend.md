@@ -15,6 +15,9 @@ sources:
   - issue:#120
   - issue:#121
   - issue:#122
+  - issue:#168
+  - frontend/app/src/lib/components/Icon.svelte
+  - frontend/app/src/lib/components/Icon.test.ts
   - frontend/app/src/lib/components/
   - frontend/app/preview/Preview.svelte
   - frontend/app/vite.preview.config.ts
@@ -35,7 +38,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-06
+last-verified: 2026-12-08
 ---
 
 # Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117)
@@ -109,6 +112,13 @@ last-verified: 2026-12-06
 - `Dialog`: `<dialog>` mit `showModal()` in einem `$effect` (`open` ist `$bindable`, `onclose` feuert bei jedem Schließen). Fokus beim Öffnen und die Rückgabe an den Auslöser leistet das native Verhalten; erstes bedienbares Element ist der Schließen-Button (`dialog-close`). Mobil volle Breite, ab 768 px `size.text-max` (die Zahl steht in der Media Query, Variablen gelten dort nicht). Die Abdunklung ist der Browser-Standard (`::backdrop`), es gibt kein Token dafür.
 - Tests (`e2e/components/fields.spec.ts`, `dialog.spec.ts`, axe-Matrix in `preview.spec.ts` auch mit offenem Dialog). Gegenprobe: `show()` statt `showModal()` lässt die Tests zu Inertheit und Escape scheitern.
 - Stolpersteine: `npm run preview:build` muss **vor** den Playwright-Läufen laufen (vite preview liefert den alten Build, ein laufender Preview-Server wird wiederverwendet). Playwright-Rollenlocator behandeln `inert` nicht als verborgen; Inertheit wird über einen erzwungenen Klick auf den Hintergrund und `:modal` geprüft. `toBeRequired` gibt es in dieser Playwright-Version nicht (`toHaveJSProperty("required", true)`). Tab vom letzten Element im modalen Dialog geht an die Browseroberfläche (`body` aktiv), nicht zurück an den Anfang. Der Tab-Test der Vorschau zählt alle Tabstopps (Buttons, Felder), nicht nur Buttons.
+
+## Symbole: `Icon` (#168)
+- `@lucide/svelte` 1.89.0 (exakt, ISC, `sideEffects: false`, Peer `svelte ^5`) in `app/package.json`. Dadurch verliert `svelte` in `package-lock.json` das Flag `dev`; `npm audit --audit-level=high --omit=dev` bleibt ohne Funde. npm 10.9.9 normalisiert die Lockdatei beim Installieren sonst nebenbei (`peer`-Flags, `libc`), das Rauschen wurde für den Commit herausgehalten (Unterschied Lucide-Lockdatei gegen reine Normalisierung per `diff`/`patch` auf die alte Lockdatei).
+- `components/Icon.svelte`: `icon` (ein importiertes Lucide-Symbol, Typ `LucideIcon`) und `size` `sm|md|lg` (Standard `md`). Größe per `style="width: var(--size-icon-…)"`, weil Variablen in SVG-Attributen nicht gelten; Strich `strokeWidth={2}` mit `nonScalingStroke` (bleibt 2 px bei jeder Größe; `absoluteStrokeWidth` ist in Lucide veraltet), `stroke="currentColor"`, `aria-hidden="true"`. Das Symbol selbst importiert der Aufrufer namentlich: `import { CircleX } from "@lucide/svelte"` (Barrel mit `sideEffects: false`, Rollup schüttelt den Rest weg; die Vorschau enthält nur die sechs benutzten Symbole).
+- Einsatz: `Alert` (Info/`CircleCheck`/`TriangleAlert`/`CircleX`, `lg`), Schließen-Buttons in `Alert` und `Dialog` (`X`, `lg`, Button bleibt 40 px mit Fluent-Namen), Feldfehler in `FieldMessage` (`CircleX`, `sm`; ersetzt das Platzhalter-`!`).
+- Tests: `Icon.test.ts` (Vitest, `render` aus `svelte/server`, braucht kein DOM; prüft `aria-hidden`, `currentColor`, Strich, Token je Größe gegen `tokens.css`); E2E in `preview.spec.ts` (SVG, `aria-hidden`, 24 px, Schließen-Button 40 px) und `fields.spec.ts` (16 px); axe-Matrix unverändert grün.
+- Das Produktions-Bundle bleibt bei 42,47 KB gzip, weil noch keine Seite Komponenten einbindet; die Vorschau wächst nur um die sechs Symbole.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

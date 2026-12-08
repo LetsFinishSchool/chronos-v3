@@ -31,6 +31,7 @@
   },
   "dependencies": {
     "@fluent/bundle": "0.19.1",
-    "@fluent/langneg": "0.7.0"
+    "@fluent/langneg": "0.7.0",
+    "@lucide/svelte": "1.89.0"
   }
 }

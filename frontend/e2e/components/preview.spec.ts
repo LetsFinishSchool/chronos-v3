@@ -147,3 +147,18 @@ test("Bedienelemente sind mindestens 24 × 24 px groß", async ({ page }) => {
     expect(box!.height).toBeGreaterThanOrEqual(24);
   }
 });
+
+test("Alert-Symbole und Schließen-Kreuz sind SVG, verborgen für Screenreader, 24 px; Schließen-Button bleibt 40 px", async ({ page }) => {
+  await openPreview(page);
+  const alerts = page.getByRole("alert").or(page.getByRole("status")).filter({ hasText: "(mit Schließen)" });
+  await expect(alerts).toHaveCount(4);
+  for (const alert of await alerts.all()) {
+    const icons = alert.locator("svg");
+    await expect(icons).toHaveCount(2);
+    for (const icon of await icons.all()) {
+      await expect(icon).toHaveAttribute("aria-hidden", "true");
+      expect(await icon.boundingBox()).toMatchObject({ width: 24, height: 24 });
+    }
+    expect(await alert.getByRole("button", { name: "Schließen" }).boundingBox()).toMatchObject({ width: 40, height: 40 });
+  }
+});

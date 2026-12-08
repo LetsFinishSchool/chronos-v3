@@ -8,13 +8,15 @@ sources:
   - designs/tokens/tokens.json
   - designs/wireframes/generator/icons.py
   - frontend/app/src/lib/tokens/contrast.test.ts
+  - issue:#168
+  - frontend/app/src/lib/components/Icon.svelte
 confidence: mittel
-last-verified: 2026-12-04
+last-verified: 2026-12-08
 ---
 
 # Symbolsatz (Lucide)
 
-Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Linienstil), im Frontend über `@lucide/svelte` mit nur namentlich importierten Symbolen. Freigegeben am 2026-12-06 und in `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` umgesetzt (Abschnitte 1, 2 Regel 8 und 5); Vorschlag: [Symbolsatz Lucide in K-012](../proposals/2026-12-04-symbolsatz-lucide.md). Die Einbindung in `frontend/` ist ein eigener Folgetask; dort `absoluteStrokeWidth` (Strich 2 px unabhängig von der Größe) und `npm audit` prüfen, hier nicht geprüft.
+Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Linienstil), im Frontend über `@lucide/svelte` mit nur namentlich importierten Symbolen. Freigegeben am 2026-12-06 und in `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` umgesetzt (Abschnitte 1, 2 Regel 8 und 5); Vorschlag: [Symbolsatz Lucide in K-012](../proposals/2026-12-04-symbolsatz-lucide.md). Eingebunden in `frontend/` seit #168: Komponente `Icon`, Strich 2 px über `nonScalingStroke`, `npm audit` ohne Funde; Einzelheiten in [Frontend-Gerüst](../code/frontend.md).
 
 ## Tokens
 - `size.icon-sm|md|lg` = 16 / 20 / 24 px in `designs/tokens/tokens.json`, als `--size-icon-*` in `tokens.css`. Fließtext/Badge/Feldfehler 16, Button 20, Alert/Icon-Button/Schließen 24.
