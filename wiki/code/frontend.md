@@ -5,6 +5,10 @@ sources:
   - issue:#103
   - issue:#116
   - issue:#117
+  - issue:#142
+  - frontend/packages/api/test/error-codes.test.ts
+  - frontend/packages/api/test/team-endpunkte.test.ts
+  - crates/core/src/error.rs
   - frontend/packages/api/scripts/generate.mjs
   - frontend/packages/api/src/client.ts
   - issue:#47
@@ -41,7 +45,7 @@ confidence: hoch
 last-verified: 2026-12-08
 ---
 
-# Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117)
+# Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117, #142)
 
 ## Aufbau
 - `frontend/` ist npm-Workspace-Wurzel (`app`, `packages/*`), Anwendung in `frontend/app/`. Exakte Versionen (`.npmrc` `save-exact=true`), `package-lock.json` im Repo, Node 22.
@@ -70,7 +74,9 @@ last-verified: 2026-12-08
 ## API-Paket `@chronos/api` (#117)
 - Kette: `chronos schema` (Unterbefehl, stdout, ohne Datenbank; Dokument `{"operations": [...]}` aus `Frame::schema_document()`, sortiert nach Name) → `frontend/packages/api/schema.json` (eingecheckt) → `scripts/generate.mjs` (`npm -w @chronos/api run generate`) → `src/generated/types.ts` und `operations.ts` (eingecheckt, Kopf „Generated, do not edit“). Neu erzeugen: `cargo run -q -p chronos -- schema > frontend/packages/api/schema.json`, dann `generate`.
 - Generator: Typnamen aus dem Operationsnamen (`notes.create` → `NotesCreateParams`/`NotesCreateResult`); `$defs` aller Operationen werden zu einem Pool zusammengeführt (gleicher Name, anderer Inhalt → Fehler). Ohne Operationen entstehen gültige leere Dateien (`Operations {}`, `OperationName` = `never`).
-- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/v1/operations/<name>` (seit #96, Server siehe [HTTP-Endpunkt](http-endpunkt-operationen.md)), Fehler als `ApiError` (`code`, `status`; `network` und `invalid_response` für Nicht-Serverfehler); der Fehlerkörper des Servers hat `code`, `params` und `correlation_id`, der Client liest nur `code`. `createCall<M>()` erlaubt Tests mit Beispiel-Operationen, weil die echte Abbildung heute leer ist.
+- `call(name, params, { fetch?, baseUrl? })` in `src/client.ts`: `POST /api/v1/operations/<name>` (seit #96, Server siehe [HTTP-Endpunkt](http-endpunkt-operationen.md)); Operationen ohne Parameter bekommen `{}`. `createCall<M>()` erlaubt Tests mit Beispiel-Operationen.
+- Fehler (#142): `ApiError` mit `code`, `status`, `params` (nur Textwerte, sonst `{}`) und `correlationId` aus dem Körper `{ code, params, correlation_id }`. Ein Körper ohne `code` (HTML, Proxy-Fehler) ist `invalid_response` mit Status, ein Netzfehler `network`. `SERVER_ERROR_CODES` listet die Server-Codes; der Test `error-codes.test.ts` liest `ErrorCode::as_str` in `crates/core/src/error.rs` und scheitert bei jeder Abweichung (ein neuer Code im Server zwingt zur Ergänzung im Client). `ApiErrorCode` ist bewusst offen (`… | (string & {})`): Der Server kennt für Berechtigung (403) und Konflikt (409) keinen eigenen Code, ein späterer soll ohne Clientänderung ankommen; der Client wertet den Status nicht aus. Berechtigung heißt heute `unauthenticated` (401) oder `test_principal_forbidden`, nicht gefunden `not_found` (404, auch für fremde Teams), Validierung `validation_error` (422, `params.field`/`params.reason`).
+- Der Platzhalterhinweis im Kopf von `client.ts` und der Platzhalterpfad `/api/<name>` waren schon mit #96 weg; #142 hat nur noch die Fehlerabbildung und die Tests im Format von #96 ergänzt (`team-endpunkte.test.ts` mit den echten, erzeugten `team.*`-Operationen). Der Client sendet keinen `X-Correlation-Id` (der Server ignoriert ihn).
 - Tests (vitest): Generator-Snapshot gegen `test/fixtures/schema.json` (Dateisnapshots in `test/fixtures/generated/`, auch von `tsc` geprüft, Kopie des Beispielschemas aus dem Rahmen-Snapshot: bei Schemaänderung dort nachziehen), Typtests per `@ts-expect-error` (`npm run typecheck`), Fake-`fetch`, Test gegen `svelte`/`@sveltejs/*`-Importe (V-1, statt Lint-Regel).
 - CI: im Job `frontend` nach dem Rust-Cache Schema und Typen neu erzeugen, `git diff --exit-code -- .`, `typecheck`, `test`. Gegenprobe lokal gezeigt: veraltete eingecheckte Datei → Exit 1. Steht der Schritt vor `cargo run`, braucht er `SQLX_OFFLINE`.
 - Der Test `framework-frei` und `tsc` brauchen `@types/node` (22.x); `frontend/packages/*/node_modules` ist gitignoriert (Vite-Cache `.vite`).

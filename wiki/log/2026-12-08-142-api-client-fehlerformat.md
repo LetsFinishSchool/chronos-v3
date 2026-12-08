@@ -1,0 +1,2 @@
+# [2026-12-08] ingest | Issue #142 API-Client an HTTP-Format von #96
+Pfad und Platzhalterhinweis hatte #96 schon erledigt; `ApiError` trägt jetzt `params` und `correlationId`, `SERVER_ERROR_CODES` wird gegen `crates/core/src/error.rs` getestet, Tests mit den echten `team.*`-Operationen. Annahme: Server hat keinen Code für 403/409, der Client reicht Codes unverändert durch (siehe `wiki/code/frontend.md`).
