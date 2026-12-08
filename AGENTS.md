@@ -8,7 +8,7 @@ Chronos hat zwei Wissensbereiche:
 
 | Bereich | Wer | Regel |
 |---|---|---|
-| `docs/` (Produktvision, req42, arc42) | Menschen und Agenten gemeinsam | **Nie ohne menschliche Freigabe ändern.** Siehe `docs/README.md`. |
+| `docs/` (Produktvision, req42, arc42) | Menschen und Agenten gemeinsam | **Nie ohne menschliche Freigabe ändern.** Siehe `docs/README.md`. Ausnahme: Beauftragt der Product Owner ausdrücklich, etwas in `docs/` zu schreiben, gilt der Auftrag als Freigabe dieser Änderung (PO, 2026-12-08); eigene Änderungen vorschlagen (`wiki/proposals/`), nicht von sich aus schreiben. |
 | `wiki/` (LLM-Wiki) | Agenten | Lesen **vor**, pflegen **nach** jeder Aufgabe. Siehe `wiki/README.md`. |
 
 **Verweisrichtung:** `docs/` darf **niemals** auf `wiki/` verweisen (keine Links, Pfade oder Quellenangaben). Es steht für sich allein. Das Wiki darf auf `docs/` verweisen, nie umgekehrt. Braucht `docs/` Wissen aus dem Wiki, wird es als Vorschlag nach `docs/` übernommen und das Wiki verlinkt danach darauf.
