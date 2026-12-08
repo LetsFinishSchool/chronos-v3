@@ -30,11 +30,53 @@ describe("call", () => {
     expect(fetch.mock.calls[0]![0]).toBe("https://example.test/api/v1/operations/notes.read");
   });
 
-  it("bildet eine Fehlerantwort auf ApiError mit Code und Status ab", async () => {
-    const fetch = vi.fn().mockResolvedValue(json({ code: "forbidden" }, 403));
-    const error = await call("notes.read", { id: "n1", owner }, { fetch }).catch((e: unknown) => e);
-    expect(error).toBeInstanceOf(ApiError);
-    expect(error).toMatchObject({ code: "forbidden", status: 403 });
+  describe("Fehlerabbildung im Format von #96", () => {
+    const correlationId = "0190a1b2-0000-7000-8000-0000000000c1";
+    const cases = [
+      {
+        kategorie: "Validierung",
+        status: 422,
+        body: { code: "validation_error", params: { field: "name", reason: "empty" } },
+      },
+      { kategorie: "Parameter", status: 422, body: { code: "invalid_params", params: {} } },
+      { kategorie: "Berechtigung (nicht angemeldet)", status: 401, body: { code: "unauthenticated", params: {} } },
+      { kategorie: "Berechtigung (Test-Principal)", status: 403, body: { code: "test_principal_forbidden", params: {} } },
+      { kategorie: "Berechtigung (falsche Herkunft)", status: 403, body: { code: "invalid_origin", params: {} } },
+      { kategorie: "nicht gefunden", status: 404, body: { code: "not_found", params: {} } },
+      // Der Server kennt heute keinen Konflikt-Code (409); ein späterer Code muss ohne Änderung am Client ankommen.
+      { kategorie: "Konflikt", status: 409, body: { code: "conflict", params: { field: "name" } } },
+      { kategorie: "Serverfehler", status: 500, body: { code: "internal", params: {} } },
+    ];
+
+    it.each(cases)("bildet $kategorie ($status) auf ApiError mit Code, Parametern und Korrelations-ID ab", async ({ status, body }) => {
+      const fetch = vi.fn().mockResolvedValue(json({ ...body, correlation_id: correlationId }, status));
+
+      const error = await call("notes.read", { id: "n1", owner }, { fetch }).catch((e: unknown) => e);
+
+      expect(error).toBeInstanceOf(ApiError);
+      expect(error).toMatchObject({ code: body.code, status, params: body.params, correlationId });
+    });
+
+    it("lässt params und correlationId weg, wenn der Körper sie nicht liefert", async () => {
+      const fetch = vi.fn().mockResolvedValue(json({ code: "not_found" }, 404));
+      const error = await call("notes.read", { id: "n1", owner }, { fetch }).catch((e: unknown) => e);
+      expect(error).toMatchObject({ code: "not_found", status: 404, params: {} });
+      expect((error as ApiError).correlationId).toBeUndefined();
+    });
+
+    it("übernimmt nur Textwerte als params", async () => {
+      const fetch = vi.fn().mockResolvedValue(json({ code: "validation_error", params: { field: "name", n: 3 } }, 422));
+      const error = await call("notes.read", { id: "n1", owner }, { fetch }).catch((e: unknown) => e);
+      expect((error as ApiError).params).toEqual({ field: "name" });
+    });
+
+    it("meldet einen JSON-Körper ohne code als invalid_response", async () => {
+      const fetch = vi.fn().mockResolvedValue(json({ message: "kaputt" }, 500));
+      await expect(call("notes.read", { id: "n1", owner }, { fetch })).rejects.toMatchObject({
+        code: "invalid_response",
+        status: 500,
+      });
+    });
   });
 
   it("meldet eine Fehlerantwort ohne lesbaren Code als invalid_response", async () => {
