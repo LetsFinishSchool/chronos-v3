@@ -1,0 +1,50 @@
+---
+title: Anmeldung, Abmeldung und Sitzung im Web-Prozess
+type: code
+sources:
+  - issue:#158
+  - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
+  - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
+  - crates/web/src/auth/
+  - crates/web/src/api.rs
+  - crates/chronos/src/auth_config.rs
+  - crates/chronos/tests/auth_http.rs
+  - crates/core/src/session/keys.rs
+confidence: hoch
+last-verified: 2026-12-08
+---
+
+# Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158)
+
+Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte des Codes. Speicher: [Sitzungs- und Kontospeicher](sitzungen-und-konten.md), Protokoll: [Identity-Adapter](identity-adapter.md), Operationsendpunkt: [HTTP-Endpunkt](http-endpunkt-operationen.md).
+
+## Endpunkte (Rand des BFF, keine Operationen)
+- `GET /auth/login?return_to=`: `begin_login`, Anmeldezustand verschlüsselt ins Cookie `__Host-chronos_login` (10 Minuten), 303 zum Identitätsdienst. `return_to` nur ein Pfad mit `/` am Anfang, nicht `//`; zusätzlich verboten: `\` und Steuerzeichen (Browser lesen `/\evil.example` als `//evil.example`). Sonst `/`.
+- `GET /auth/callback`: prüft den Anmeldezustand (Cookie vorhanden, entschlüsselbar, nicht abgelaufen) und `state`, tauscht den Code, `SessionStore::sign_in` (Konto anlegen oder finden, Sitzung erzeugen), setzt `__Host-chronos_session`, 303 nach `return_to`. Das Anmeldezustands-Cookie wird in **jedem** Ausgang gelöscht (ein Versuch).
+- **Fehlerabbildung** (Ursache nur im Log): `/?login=denied` bei `error` im Callback und bei `IdentityError::Rejected` (Code verweigert); `/?login=failed` bei allem anderen (fremder oder fehlender `state`, fehlendes oder abgelaufenes Cookie, Dienst nicht erreichbar, ungültige Antwort, Datenbankfehler).
+- `POST /auth/logout`: löscht die Sitzung (schlägt das fehl: Fehler 500, Cookie bleibt), löscht das Cookie, 303 zum End-Session-Endpunkt mit Rückkehr nach `/`. Ist der Dienst dort nicht erreichbar, geht es nach `/`. Ohne Sitzung gleicher Ablauf.
+- `GET /api/v1/session` → `{"authenticated": bool}`, immer 200 (Datenbankfehler: 500 im Fehlerformat). Zeigt nur die **Sitzung**, nie den Test-Principal.
+
+## Cookies
+`__Host-chronos_session` (Wert = `SessionToken`) und `__Host-chronos_login`; beide `Secure; HttpOnly; SameSite=Lax; Path=/`, kein `Domain`. Sitzungs-Cookie `Max-Age` 400 Tage: Über das Ende entscheidet der Server (30 Tage Leerlauf), das Cookie darf nie früher ablaufen. Der Anmeldezustand (`state`, `nonce`, PKCE-Verifier, Ziel, Ablaufzeit) ist JSON, verschlüsselt mit `SessionKeys::seal_text` (AES-256-GCM wie das Refresh-Token, Zweck `chronos-login-state` als zugehörige Daten, Format `nonce.chiffrat.kennung`, nur `A–Z a–z 0–9 - _ .`). Die Ablaufzeit steckt zusätzlich im Inhalt, `Max-Age` steuert nur der Client. Cookies werden von Hand gelesen und geschrieben (`auth/cookie.rs`), keine Cookie-Bibliothek.
+
+## Principal-Quelle und Testmodus
+`api::principal`: Sitzungs-Cookie vorhanden → nur die Sitzung zählt; unbekannt, beendet oder abgelaufen ergibt dieselbe Antwort (401 `unauthenticated`), ein ungültiges Cookie fällt **nie** auf den Test-Principal zurück. Ohne Cookie gilt der Testmodus (`CHRONOS_ENV` ungleich Produktion), sonst 401. Alle Antworten unter `/api` und alle `/auth`-Antworten tragen `Cache-Control: no-store`; die Seitenregel in `lib.rs` überschreibt einen gesetzten Wert nicht mehr.
+
+## CSRF
+Middleware `require_origin`: Jede Anfrage mit unsicherer Methode (nicht GET/HEAD/OPTIONS/TRACE) auf `/api/v1/…` und `/auth/…` muss `Origin` gleich der Herkunft von `CHRONOS_PUBLIC_URL` tragen, sonst 403 `invalid_origin` (Fehlerformat, vor allem anderen). **Ohne `Auth` (Testmodus ohne Konfiguration) gibt es keine Prüfung und keine `/auth`-Routen.**
+
+## Konfiguration (`crates/chronos/src/auth_config.rs`)
+`CHRONOS_PUBLIC_URL`, `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID`, `CHRONOS_OIDC_CLIENT_SECRET` (oder `…_FILE`, nur eines von beiden; ein Zeilenende am Ende fällt weg), `CHRONOS_SESSION_KEYS`. Format der Schlüssel: `kennung:base64,kennung2:base64`, je 32 Byte (`openssl rand -base64 32`), Kennung aus `A–Z a–z 0–9 - _`; der **erste** Eintrag ist der aktuelle (Rotation: neuen vorn eintragen, alten dahinter lassen). Produktion verlangt alles, sonst darf alles fehlen (dann keine Anmeldung); eine halbe Konfiguration ist Exit 1. Meldungen nennen nie einen Wert. Die Konfiguration wird vor der Datenbank geprüft. `OidcClient::new` fragt den Dienst nicht ab: Ein Ausfall beim Start hindert `serve` nicht. `serve` richtet seit #158 das Logging ein (JSON, stderr), vorher gab es dort keinen Subscriber.
+
+## Aufbau
+`chronos_web::router(frontend_dir, frame, Option<Auth>)` und `serve(…, auth, …)`. `Auth::new(public_url, OidcClient, SessionStore, SessionKeys)`, `with_clock` für Tests. `web` darf `sqlx` nicht nutzen (`deny.toml`), deshalb baut `chronos` den `SessionStore`; `SessionStore::sign_in` in `core` bündelt Konto und Sitzung. `IdentityProvider` ist nicht dyn-tauglich (`impl Future`), `Auth` nutzt daher den konkreten `OidcClient`.
+
+## Tests
+`crates/chronos/tests/auth_http.rs` (`#[sqlx::test]`, Mock-Dienst, Cookie-Behälter, geteilte Uhr), Unit-Tests in `crates/web/src/auth/`, `crates/chronos/src/auth_config.rs`, `core::session::keys`, `cli.rs` (Exit 1, Testmodus, echtes `serve` gegen den Mock). `chronos` bindet den Mock nur als Dev-Abhängigkeit (`test-support`).
+
+## Stolpersteine
+- **`serve` in Produktion braucht die Konfiguration.** Tests und `frontend/playwright.config.ts`, die `serve` ohne `CHRONOS_ENV` starten, bekommen Wegwerfwerte; mit Konfiguration verlangen POSTs einen `Origin` (die `cli.rs`-Hilfe sendet ihn).
+- **Staging bis #162:** Das Helm-Chart setzt die Variablen noch nicht; `serve` bricht dort mit Exit 1 ab, der Deploy (`--atomic`) rollt zurück, bis #162 gemergt ist.
+- Der Test mit dem Anmeldezustands-Cookie prüft Ablauf mit der Uhr des `Auth`, der Mock prüft Token gegen die echte Zeit.
+- `cargo deny check` verlangte `serde_json` ab 1.0.157 (RUSTSEC-2026-0649 und -0650, kein Code betroffen); `cargo update -p serde_json` hat es behoben, `Cargo.lock` ist die einzige Änderung.

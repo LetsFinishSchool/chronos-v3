@@ -5,23 +5,32 @@ use std::fmt;
 
 use aes_gcm::aead::{Aead, KeyInit, Payload};
 use aes_gcm::{Aes256Gcm, Nonce};
+use base64::Engine;
+use base64::engine::general_purpose::{STANDARD, URL_SAFE_NO_PAD};
 
 pub const KEY_LEN: usize = 32;
 pub(crate) const NONCE_LEN: usize = 12;
 
 /// Konfiguration der Sitzungsschlüssel: Kennung → 32 Byte, dazu die aktuelle Kennung.
 /// Neue Tokens nutzen die aktuelle Kennung, ältere Kennungen entschlüsseln weiter (Rotation).
-/// Das Laden aus der Umgebung gehört zu #158.
 #[derive(Clone)]
 pub struct SessionKeys {
     current: String,
     keys: BTreeMap<String, [u8; KEY_LEN]>,
 }
 
-#[derive(Debug, PartialEq, Eq)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub enum SessionKeysError {
     /// Die aktuelle Kennung steht nicht unter den Schlüsseln.
     UnknownCurrentKey(String),
+    /// Die Angabe enthält keinen Schlüssel.
+    NoKeys,
+    /// Eintrag `position` (ab 1) hat nicht die Form `kennung:schlüssel` mit einer Kennung aus
+    /// Buchstaben, Ziffern, `-` und `_` und einem Base64-Schlüssel von 32 Byte. Der Wert selbst
+    /// steht nie in der Meldung.
+    InvalidEntry { position: usize },
+    /// Zwei Einträge tragen dieselbe Kennung.
+    DuplicateKeyId(String),
 }
 
 impl fmt::Display for SessionKeysError {
@@ -30,6 +39,12 @@ impl fmt::Display for SessionKeysError {
             Self::UnknownCurrentKey(id) => {
                 write!(f, "current session key id `{id}` is not configured")
             }
+            Self::NoKeys => f.write_str("no session key is configured"),
+            Self::InvalidEntry { position } => write!(
+                f,
+                "session key entry {position} must be `id:base64` with a 32 byte key"
+            ),
+            Self::DuplicateKeyId(id) => write!(f, "session key id `{id}` is configured twice"),
         }
     }
 }
@@ -78,6 +93,42 @@ impl SessionKeys {
         Ok(Self { current, keys })
     }
 
+    /// Liest die Angabe aus der Umgebung: `kennung:schlüssel,kennung:schlüssel`, Schlüssel als
+    /// Base64 von 32 Byte. Der **erste** Eintrag ist der aktuelle; alle weiteren entschlüsseln
+    /// nur noch (Rotation: neuen Schlüssel vorn eintragen, den alten dahinter lassen).
+    pub fn from_spec(spec: &str) -> Result<Self, SessionKeysError> {
+        if spec.trim().is_empty() {
+            return Err(SessionKeysError::NoKeys);
+        }
+        let mut current = None;
+        let mut keys = BTreeMap::new();
+        for (index, entry) in spec.split(',').enumerate() {
+            let invalid = SessionKeysError::InvalidEntry {
+                position: index + 1,
+            };
+            let (id, encoded) = entry
+                .trim()
+                .split_once(':')
+                .ok_or_else(|| invalid.clone())?;
+            let valid_id = !id.is_empty()
+                && id
+                    .bytes()
+                    .all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+            let key: [u8; KEY_LEN] = STANDARD
+                .decode(encoded)
+                .ok()
+                .and_then(|bytes| bytes.try_into().ok())
+                .filter(|_| valid_id)
+                .ok_or(invalid)?;
+            if keys.insert(id.to_owned(), key).is_some() {
+                return Err(SessionKeysError::DuplicateKeyId(id.to_owned()));
+            }
+            current.get_or_insert_with(|| id.to_owned());
+        }
+        let current = current.ok_or(SessionKeysError::NoKeys)?;
+        Ok(Self { current, keys })
+    }
+
     fn cipher(&self, key_id: &str) -> Result<Aes256Gcm, CryptoError> {
         let key = self
             .keys
@@ -110,6 +161,39 @@ impl SessionKeys {
             nonce,
             key_id: self.current.clone(),
         })
+    }
+
+    /// Verschlüsselt `plaintext` für einen Wert, der beim Browser liegt (Cookie): mit dem
+    /// aktuellen Schlüssel und demselben Verfahren wie das Refresh-Token. Das Ergebnis besteht
+    /// nur aus `A–Z a–z 0–9 - _ .` und ist damit ohne Kodierung als Cookie-Wert zulässig.
+    /// `purpose` bindet das Chiffrat an seinen Zweck, ein Wert lässt sich nicht für einen
+    /// anderen Cookie wiederverwenden.
+    pub fn seal_text(&self, plaintext: &[u8], purpose: &str) -> Result<String, CryptoError> {
+        let sealed = self.seal(plaintext, purpose.as_bytes())?;
+        Ok(format!(
+            "{}.{}.{}",
+            URL_SAFE_NO_PAD.encode(sealed.nonce),
+            URL_SAFE_NO_PAD.encode(sealed.ciphertext),
+            sealed.key_id
+        ))
+    }
+
+    /// Gegenstück zu [`Self::seal_text`]; jede Abweichung (Form, Schlüssel, Zweck, Inhalt) ist
+    /// `Rejected` oder `UnknownKey`.
+    pub fn open_text(&self, value: &str, purpose: &str) -> Result<Vec<u8>, CryptoError> {
+        let mut parts = value.splitn(3, '.');
+        let (Some(nonce), Some(ciphertext), Some(key_id)) =
+            (parts.next(), parts.next(), parts.next())
+        else {
+            return Err(CryptoError::Rejected);
+        };
+        let nonce = URL_SAFE_NO_PAD
+            .decode(nonce)
+            .map_err(|_| CryptoError::Rejected)?;
+        let ciphertext = URL_SAFE_NO_PAD
+            .decode(ciphertext)
+            .map_err(|_| CryptoError::Rejected)?;
+        self.open(key_id, &nonce, &ciphertext, purpose.as_bytes())
     }
 
     pub(crate) fn open(
@@ -211,6 +295,106 @@ mod tests {
         assert_eq!(
             result.unwrap_err(),
             SessionKeysError::UnknownCurrentKey("missing".to_owned())
+        );
+    }
+
+    fn spec_key(byte: u8) -> String {
+        STANDARD.encode([byte; KEY_LEN])
+    }
+
+    #[test]
+    fn spec_takes_the_first_entry_as_current_and_keeps_the_others() {
+        let spec = format!("new:{},old_1:{}", spec_key(2), spec_key(1));
+        let keys = SessionKeys::from_spec(&spec).unwrap();
+        assert_eq!(keys.seal(b"x", b"row").unwrap().key_id, "new");
+        let old = SessionKeys::from_spec(&format!("old_1:{}", spec_key(1)))
+            .unwrap()
+            .seal(b"x", b"row")
+            .unwrap();
+        assert_eq!(
+            keys.open("old_1", &old.nonce, &old.ciphertext, b"row")
+                .unwrap(),
+            b"x"
+        );
+    }
+
+    #[test]
+    fn spec_rejects_bad_entries_without_echoing_them() {
+        let secret = "c2VjcmV0LXNlY3JldC1zZWNyZXQ=";
+        for spec in [
+            "".to_owned(),
+            "   ".to_owned(),
+            format!("k1:{}", spec_key(1)) + ",",
+            "no-colon".to_owned(),
+            ":".to_owned(),
+            format!(":{}", spec_key(1)),
+            format!("bad id:{}", spec_key(1)),
+            format!("k.1:{}", spec_key(1)),
+            format!("k1:{secret}"),
+            format!("k1:{}", STANDARD.encode([1; 31])),
+            format!("k1:{}", STANDARD.encode([1; 33])),
+            "k1:***".to_owned(),
+            format!("k1:{},k1:{}", spec_key(1), spec_key(2)),
+        ] {
+            let error = SessionKeys::from_spec(&spec).unwrap_err();
+            let message = error.to_string();
+            assert!(!message.contains(secret), "{spec}: {message}");
+            assert!(!message.contains(&spec_key(1)), "{spec}: {message}");
+        }
+        assert_eq!(
+            SessionKeys::from_spec("").unwrap_err(),
+            SessionKeysError::NoKeys
+        );
+        assert_eq!(
+            SessionKeys::from_spec(&format!("a:{},b:short", spec_key(1))).unwrap_err(),
+            SessionKeysError::InvalidEntry { position: 2 }
+        );
+        assert_eq!(
+            SessionKeys::from_spec(&format!("k1:{},k1:{}", spec_key(1), spec_key(2))).unwrap_err(),
+            SessionKeysError::DuplicateKeyId("k1".to_owned())
+        );
+    }
+
+    #[test]
+    fn sealed_text_is_cookie_safe_and_round_trips() {
+        let keys = keys("k1", &["k1"]);
+        let value = keys.seal_text(b"state=abc; nonce=\"x\"", "login").unwrap();
+        assert!(
+            value
+                .bytes()
+                .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.')),
+            "{value}"
+        );
+        assert!(!value.contains("state"));
+        assert_eq!(
+            keys.open_text(&value, "login").unwrap(),
+            b"state=abc; nonce=\"x\""
+        );
+    }
+
+    #[test]
+    fn sealed_text_is_bound_to_its_purpose_and_rejects_tampering() {
+        let keys = keys("k1", &["k1"]);
+        let value = keys.seal_text(b"payload", "login").unwrap();
+        assert_eq!(keys.open_text(&value, "other"), Err(CryptoError::Rejected));
+        let (head, tail) = value.split_at(value.find('.').unwrap() + 2);
+        let flipped = if tail.starts_with('A') { 'B' } else { 'A' };
+        let tampered = format!("{head}{flipped}{}", &tail[1..]);
+        assert_eq!(
+            keys.open_text(&tampered, "login"),
+            Err(CryptoError::Rejected)
+        );
+        for malformed in ["", "a", "a.b", "!!.!!.k1", "AAAA.AAAA.k1"] {
+            assert!(keys.open_text(malformed, "login").is_err(), "{malformed}");
+        }
+    }
+
+    #[test]
+    fn sealed_text_of_a_removed_key_is_reported_by_id() {
+        let value = keys("k1", &["k1"]).seal_text(b"x", "login").unwrap();
+        assert_eq!(
+            keys("k2", &["k2"]).open_text(&value, "login"),
+            Err(CryptoError::UnknownKey("k1".to_owned()))
         );
     }
 

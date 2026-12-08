@@ -32,6 +32,8 @@ use chronos_adapters as _;
 use chronos_channels as _;
 use chronos_core as _;
 
+mod auth_config;
+
 /// Alle Migrationen, eingebettet aus `crates/chronos/migrations/` (ADR-011).
 static MIGRATOR: Migrator = sqlx::migrate!();
 
@@ -182,18 +184,37 @@ fn shutdown_signal() -> Result<impl Future<Output = ()> + Send + 'static, Failur
 }
 
 async fn serve() -> Result<(), Failure> {
+    init_logging();
     let address = listen_address()?;
     let frontend = frontend_dir()?;
     let environment =
         Environment::from_env().map_err(|error| Failure::Config(error.to_string()))?;
+    let auth_settings = auth_config::load(
+        environment,
+        &auth_config::Sources {
+            variable: &|name| std::env::var(name).ok(),
+            file: &|path| std::fs::read_to_string(path),
+        },
+    )
+    .map_err(Failure::Config)?;
     let pool = ensure_schema().await?;
+    let auth = auth_settings
+        .map(|settings| auth_config::build(settings, pool.clone()))
+        .transpose()
+        .map_err(Failure::Config)?;
     let listener = TcpListener::bind(address).await.map_err(Failure::Io)?;
     let bound = listener.local_addr().map_err(Failure::Io)?;
     let shutdown = shutdown_signal()?;
     eprintln!("chronos serve: listening on {bound}");
-    chronos_web::serve(listener, &frontend, Frame::new(pool, environment), shutdown)
-        .await
-        .map_err(Failure::Io)
+    chronos_web::serve(
+        listener,
+        &frontend,
+        Frame::new(pool, environment),
+        auth,
+        shutdown,
+    )
+    .await
+    .map_err(Failure::Io)
 }
 
 async fn migrate() -> Result<(), Failure> {

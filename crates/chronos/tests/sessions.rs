@@ -428,3 +428,29 @@ async fn claim_end_removes_the_session(pool: PgPool) {
     assert!(store.resolve(&token, start()).await.unwrap().is_none());
     assert_eq!(session_count(&pool).await, 0);
 }
+
+#[sqlx::test]
+async fn sign_in_creates_the_person_once_and_a_session_each_time(pool: PgPool) {
+    let store = store(&pool);
+
+    let first = store
+        .sign_in("kc-1", Some("sid-1"), "refresh-1", start())
+        .await
+        .unwrap();
+    let second = store
+        .sign_in("kc-1", Some("sid-2"), "refresh-2", start())
+        .await
+        .unwrap();
+
+    assert_ne!(first, second);
+    let persons: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM person WHERE oidc_subject = 'kc-1'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(persons, 1);
+    assert_eq!(session_count(&pool).await, 2);
+    let a = store.resolve(&first, start()).await.unwrap().unwrap();
+    let b = store.resolve(&second, start()).await.unwrap().unwrap();
+    assert_eq!(a.id(), b.id());
+}

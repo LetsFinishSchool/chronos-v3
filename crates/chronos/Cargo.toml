@@ -23,9 +23,14 @@ tracing.workspace = true
 tracing-subscriber.workspace = true
 
 [dev-dependencies]
-# Für die Szenariotests über HTTP (tests/team_http.rs).
+# Für die Szenariotests über HTTP (tests/team_http.rs, tests/auth_http.rs); der Mock des
+# Identitätsdienstes gehört nie in das Binary, deshalb nur hier.
 axum.workspace = true
+# Für die Prüfung der Konfiguration der Anmeldung (src/auth_config.rs).
+base64.workspace = true
+chronos-adapters = { workspace = true, features = ["test-support"] }
 tower.workspace = true
+url.workspace = true
 # Für den Architekturtest (tests/architecture.rs).
 cargo_metadata.workspace = true
 # Für die Tests des Operationsrahmens (tests/operationsrahmen).
