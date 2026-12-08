@@ -2,6 +2,7 @@
 title: HTTP-Endpunkt für Operationen
 type: code
 sources:
+  - issue:#158
   - issue:#96
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/req42/06-qualitaet/QA-002-nachvollziehbarkeit.md
@@ -11,7 +12,7 @@ sources:
   - crates/chronos/tests/team_http.rs
   - crates/chronos/tests/cli.rs
 confidence: hoch
-last-verified: 2026-12-06
+last-verified: 2026-12-08
 ---
 
 # HTTP-Endpunkt für Operationen (#96)

@@ -6,6 +6,10 @@ use url::Url;
 /// Ziel nach der Anmeldung, wenn `return_to` fehlt oder nicht zulässig ist.
 pub(super) const HOME: &str = "/";
 
+/// `return_to` landet im Cookie des Anmeldezustands; Browser verwerfen Cookies über etwa 4 KB.
+/// Ein längeres Ziel würde die Anmeldung scheitern lassen, deshalb fällt es auf `/` zurück.
+const MAX_RETURN_TO_BYTES: usize = 512;
+
 /// Nur ein Pfad auf dieser Seite ist ein zulässiges Ziel: Er beginnt mit `/`, aber nicht mit
 /// `//`. Ein Backslash und Steuerzeichen (Tabulator, Zeilenumbruch) sind ebenfalls verboten,
 /// weil Browser sie ignorieren oder wie `/` lesen und aus `/\evil.example` so ein fremdes Ziel
@@ -13,7 +17,8 @@ pub(super) const HOME: &str = "/";
 pub(super) fn safe_return_to(requested: Option<&str>) -> &str {
     match requested {
         Some(path)
-            if path.starts_with('/')
+            if path.len() <= MAX_RETURN_TO_BYTES
+                && path.starts_with('/')
                 && !path.starts_with("//")
                 && !path.bytes().any(|b| b == b'\\' || b.is_ascii_control()) =>
         {
@@ -50,6 +55,14 @@ mod tests {
         for path in ["/", "/teams", "/teams/1?tab=a#x", "/a//b", "/%2F%2Fevil"] {
             assert_eq!(safe_return_to(Some(path)), path);
         }
+    }
+
+    #[test]
+    fn overlong_targets_become_the_start_page() {
+        let at_limit = format!("/{}", "a".repeat(MAX_RETURN_TO_BYTES - 1));
+        assert_eq!(safe_return_to(Some(&at_limit)), at_limit);
+        let over = format!("{at_limit}a");
+        assert_eq!(safe_return_to(Some(&over)), HOME);
     }
 
     #[test]

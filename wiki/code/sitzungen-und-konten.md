@@ -2,6 +2,7 @@
 title: Sitzungs- und Kontospeicher
 type: code
 sources:
+  - issue:#158
   - issue:#156
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - crates/core/src/session/
@@ -9,7 +10,7 @@ sources:
   - crates/chronos/migrations/20261204020000_session.sql
   - crates/chronos/tests/sessions.rs
 confidence: hoch
-last-verified: 2026-12-04
+last-verified: 2026-12-08
 ---
 
 # Sitzungs- und Kontospeicher

@@ -36,7 +36,6 @@ const LOGIN_PATH: &str = "/auth/login";
 const CALLBACK_PATH: &str = "/auth/callback";
 const LOGOUT_PATH: &str = "/auth/logout";
 
-/// Wie lange der Browser für die Anmeldung beim Identitätsdienst brauchen darf.
 const LOGIN_STATE_TTL: Duration = Duration::from_secs(10 * 60);
 
 /// Der Browser behält das Cookie länger, als eine Sitzung im Leerlauf lebt (30 Tage): Über das
@@ -162,7 +161,6 @@ fn unix_seconds(time: SystemTime) -> u64 {
         .map_or(0, |elapsed| elapsed.as_secs())
 }
 
-/// Antworten mit Sitzungsbezug dürfen nirgends zwischengespeichert werden.
 pub(crate) const NO_STORE: HeaderValue = HeaderValue::from_static("no-store");
 
 fn redirect(location: &str, cookies: impl IntoIterator<Item = HeaderValue>) -> Response {
