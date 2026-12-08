@@ -16,7 +16,7 @@ use axum::{
     extract::{RawQuery, Request, State},
     http::{
         HeaderMap, HeaderValue, StatusCode,
-        header::{CACHE_CONTROL, LOCATION, SET_COOKIE},
+        header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, SET_COOKIE},
     },
     middleware::{self, Next},
     response::Response,
@@ -35,6 +35,12 @@ use guard::{HOME, origin_matches, origin_of, safe_return_to};
 const LOGIN_PATH: &str = "/auth/login";
 const CALLBACK_PATH: &str = "/auth/callback";
 const LOGOUT_PATH: &str = "/auth/logout";
+const BACKCHANNEL_LOGOUT_PATH: &str = "/auth/backchannel-logout";
+
+/// Ein Logout-Token ist ein kleines JWT; der Endpunkt ist unauthentifiziert und liest deshalb nur
+/// begrenzt.
+const BACKCHANNEL_BODY_LIMIT: usize = 16 * 1024;
+const FORM_CONTENT_TYPE: &str = "application/x-www-form-urlencoded";
 
 const LOGIN_STATE_TTL: Duration = Duration::from_secs(10 * 60);
 
@@ -132,15 +138,18 @@ pub(crate) enum SessionLookup {
 }
 
 pub(crate) fn routes(auth: Arc<Auth>) -> Router {
-    Router::new()
+    let browser = Router::new()
         .route(LOGIN_PATH, get(login))
         .route(CALLBACK_PATH, get(callback))
         .route(LOGOUT_PATH, post(logout))
         .layer(middleware::from_fn_with_state(
             Arc::clone(&auth),
             require_origin,
-        ))
-        .with_state(auth)
+        ));
+    // Der Identitätsdienst ruft diesen Endpunkt auf, nicht der Browser: weder Cookie noch `Origin`.
+    // Er steht deshalb bewusst außerhalb der Origin-Prüfung; das Token ist der Nachweis.
+    let identity_service = Router::new().route(BACKCHANNEL_LOGOUT_PATH, post(backchannel_logout));
+    browser.merge(identity_service).with_state(auth)
 }
 
 /// Was der Browser zwischen Weiterleitung und Rückkehr bei sich trägt, verschlüsselt im Cookie.
@@ -361,4 +370,66 @@ async fn logout(State(auth): State<Arc<Auth>>, headers: HeaderMap) -> Response {
         }
     };
     redirect(&location, [cookie::clear(cookie::SESSION)])
+}
+
+/// OIDC Back-Channel Logout 1.0: Der Identitätsdienst beendet Sitzungen sofort. Die Antwort nennt
+/// nie den Grund und nie Token-Inhalte; die Ursache steht im Log.
+async fn backchannel_logout(State(auth): State<Arc<Auth>>, request: Request) -> Response {
+    let (parts, body) = request.into_parts();
+    let is_form = parts
+        .headers
+        .get(CONTENT_TYPE)
+        .and_then(|value| value.to_str().ok())
+        .and_then(|value| value.split(';').next())
+        .is_some_and(|media_type| media_type.trim().eq_ignore_ascii_case(FORM_CONTENT_TYPE));
+    if !is_form {
+        tracing::warn!("back-channel logout refused: not a form body");
+        return backchannel_reply(StatusCode::BAD_REQUEST);
+    }
+    let Ok(body) = axum::body::to_bytes(body, BACKCHANNEL_BODY_LIMIT).await else {
+        tracing::warn!("back-channel logout refused: body unreadable or too large");
+        return backchannel_reply(StatusCode::BAD_REQUEST);
+    };
+    let mut tokens = url::form_urlencoded::parse(&body)
+        .filter(|(key, _)| key == "logout_token")
+        .map(|(_, value)| value.into_owned());
+    let (Some(token), None) = (tokens.next(), tokens.next()) else {
+        tracing::warn!("back-channel logout refused: `logout_token` missing or repeated");
+        return backchannel_reply(StatusCode::BAD_REQUEST);
+    };
+
+    let target = match auth.oidc.verify_logout_token(&token).await {
+        Ok(target) => target,
+        Err(IdentityError::Unavailable) => {
+            tracing::warn!("back-channel logout failed: identity service unavailable");
+            return backchannel_reply(StatusCode::INTERNAL_SERVER_ERROR);
+        }
+        Err(cause) => {
+            tracing::warn!(%cause, "back-channel logout refused: invalid logout token");
+            return backchannel_reply(StatusCode::BAD_REQUEST);
+        }
+    };
+    // `sid` nennt genau die Sitzung beim Identitätsdienst; nur ohne `sid` gilt es für die Person.
+    let ended = match (&target.session_id, &target.subject) {
+        (Some(session_id), _) => auth.sessions.end_by_oidc_session(session_id).await,
+        (None, Some(subject)) => auth.sessions.end_by_subject(subject).await,
+        (None, None) => Ok(0),
+    };
+    match ended {
+        Ok(count) => {
+            tracing::info!(count, "back-channel logout ended sessions");
+            backchannel_reply(StatusCode::OK)
+        }
+        Err(error) => {
+            tracing::error!(%error, "back-channel logout could not end sessions");
+            backchannel_reply(StatusCode::INTERNAL_SERVER_ERROR)
+        }
+    }
+}
+
+fn backchannel_reply(status: StatusCode) -> Response {
+    let mut response = Response::new(Body::empty());
+    *response.status_mut() = status;
+    response.headers_mut().insert(CACHE_CONTROL, NO_STORE);
+    response
 }

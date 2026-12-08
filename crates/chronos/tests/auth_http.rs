@@ -724,3 +724,135 @@ async fn reading_requests_need_no_origin(pool: PgPool) {
 
     assert_eq!(reply.status, StatusCode::OK);
 }
+
+const BACKCHANNEL_LOGOUT: &str = "/auth/backchannel-logout";
+
+impl Browser {
+    /// Ruft den Back-Channel-Logout so auf, wie es der Identitätsdienst tut: ohne Cookie und
+    /// ohne `Origin`.
+    async fn backchannel_logout(&mut self, body: &str) -> Reply {
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(BACKCHANNEL_LOGOUT)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded");
+        self.send(request, Body::from(body.to_owned())).await
+    }
+}
+
+fn logout_form(token: &str) -> String {
+    format!(
+        "logout_token={}",
+        url::form_urlencoded::byte_serialize(token.as_bytes()).collect::<String>()
+    )
+}
+
+/// Ein Logout-Token für die Person `subject`, ohne `sid`.
+fn subject_logout_token(mock: &MockIdentityService, subject: &str) -> String {
+    let mut claims = mock.logout_token_claims("unused");
+    let object = claims.as_object_mut().unwrap();
+    object.remove("sid");
+    object.insert("sub".into(), json!(subject));
+    mock.sign(&claims)
+}
+
+#[sqlx::test]
+async fn logout_token_with_sid_ends_that_session_only(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut phone = world.browser();
+    world.sign_in(&mut phone, None).await;
+    world.mock.set_user("user-1", "sid-laptop");
+    let mut laptop = world.browser();
+    world.sign_in(&mut laptop, None).await;
+    assert_eq!(world.sessions().await, 2);
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 1);
+    assert_eq!(
+        phone.call("team.list", json!({})).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        phone.get("/api/v1/session").await.json(),
+        json!({ "authenticated": false })
+    );
+    assert_eq!(
+        laptop.call("team.list", json!({})).await.status,
+        StatusCode::OK,
+        "the other session of the same person stays"
+    );
+}
+
+#[sqlx::test]
+async fn logout_token_with_only_sub_ends_all_sessions_of_the_person(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut phone = world.browser();
+    world.sign_in(&mut phone, None).await;
+    world.mock.set_user("user-1", "sid-laptop");
+    let mut laptop = world.browser();
+    world.sign_in(&mut laptop, None).await;
+    world.mock.set_user("user-2", "sid-2");
+    let mut other = world.browser();
+    world.sign_in(&mut other, None).await;
+    let token = subject_logout_token(&world.mock, "user-1");
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 1);
+    for browser in [&mut phone, &mut laptop] {
+        assert_eq!(
+            browser.call("team.list", json!({})).await.status,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    assert_eq!(
+        other.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test]
+async fn the_same_logout_token_twice_answers_200_twice(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let body = logout_form(&world.mock.sign(&world.mock.logout_token_claims("sid-1")));
+
+    let first = world.browser().backchannel_logout(&body).await;
+    let second = world.browser().backchannel_logout(&body).await;
+
+    assert_eq!(first.status, StatusCode::OK);
+    assert_eq!(second.status, StatusCode::OK);
+    assert!(first.body.is_empty() && second.body.is_empty());
+    assert_eq!(world.sessions().await, 0);
+}
+
+#[sqlx::test]
+async fn logout_token_for_an_unknown_session_or_person_is_200(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+
+    for token in [
+        world
+            .mock
+            .sign(&world.mock.logout_token_claims("sid-unknown")),
+        subject_logout_token(&world.mock, "user-unknown"),
+    ] {
+        let reply = world
+            .browser()
+            .backchannel_logout(&logout_form(&token))
+            .await;
+        assert_eq!(reply.status, StatusCode::OK);
+    }
+    assert_eq!(world.sessions().await, 1);
+}
