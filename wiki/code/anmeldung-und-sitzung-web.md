@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#158
   - issue:#160
+  - issue:#162
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
@@ -13,7 +14,7 @@ sources:
   - https://openid.net/specs/openid-connect-backchannel-1_0.html
   - crates/core/src/session/keys.rs
 confidence: hoch
-last-verified: 2026-12-08
+last-verified: 2026-12-10
 ---
 
 # Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158, #160)
@@ -48,7 +49,7 @@ Middleware `require_origin` (gilt für die Browser-Routen, **nicht** für den Ba
 
 ## Stolpersteine
 - **`serve` in Produktion braucht die Konfiguration.** Tests und `frontend/playwright.config.ts`, die `serve` ohne `CHRONOS_ENV` starten, bekommen Wegwerfwerte; mit Konfiguration verlangen POSTs einen `Origin` (die `cli.rs`-Hilfe sendet ihn).
-- **Staging bis #162:** Das Helm-Chart setzt die Variablen noch nicht; `serve` bricht dort mit Exit 1 ab, der Deploy (`--atomic`) rollt zurück, bis #162 gemergt ist.
+- **Staging:** Das Helm-Chart setzt die Variablen seit #162 (Secret `chronos-oidc` von Hand, siehe [Image und Deployment](image-und-deployment.md)). Fehlt das Secret im Cluster, startet der Pod nicht und der Deploy (`--atomic`) rollt zurück.
 - Der Test mit dem Anmeldezustands-Cookie prüft Ablauf mit der Uhr des `Auth`, der Mock prüft Token gegen die echte Zeit.
 - `cargo deny check` verlangte `serde_json` ab 1.0.157 (RUSTSEC-2026-0649 und -0650, kein Code betroffen); `cargo update -p serde_json` hat es behoben, `Cargo.lock` ist die einzige Änderung.
 - **Back-Channel-Logout in Tests:** Der Mock signiert Tokens (`logout_token_claims`, `sign`, `sign_with`); mehrere Sitzungen derselben Person entstehen mit `mock.set_user(sub, sid)` vor dem nächsten `sign_in`. Gegen echten Keycloak noch nicht geprüft (Logout-URL im Client: #139); Keycloak sendet `sid` und `sub` zusammen, dann gilt nur `sid`.

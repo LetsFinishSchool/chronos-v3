@@ -1,3 +1,9 @@
 ingress:
   host: staging.chronos-live.de
   clusterIssuer: letsencrypt-prod
+
+oidc:
+  issuer: https://auth.chronos-live.de/realms/chronos
+  clientId: chronos-v3-staging
+  publicUrl: https://staging.chronos-live.de
+  existingSecret: chronos-oidc
