@@ -50,6 +50,8 @@
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
     if (target?.isConnected) (target as HTMLElement).focus();
+    // Schlug das Neuladen fehl, zeigt die Seite den Fehlerzustand und der Auslöser ist verschwunden.
+    else head?.querySelector("button")?.focus();
   }
 
   function openRename(event: MouseEvent, team: Team) {

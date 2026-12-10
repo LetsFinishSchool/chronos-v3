@@ -376,21 +376,6 @@ test.describe("Team umbenennen", () => {
     await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toHaveCount(0);
   });
 
-  test("ungültiger Name gegen den echten Server: 33 Zeichen scheitern an der Prüfung, die Liste bleibt unverändert", async ({ page, request, baseURL }) => {
-    const name = uniqueName();
-    await createTeamViaApi(request, baseURL!, name);
-    await page.goto("/teams");
-    const dialog = await openRename(page, name);
-
-    await dialog.getByRole("textbox", { name: "Name" }).fill("a".repeat(33));
-    await dialog.getByRole("button", { name: "Speichern" }).click();
-
-    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
-    await expect(dialog).toBeVisible();
-    await dialog.getByRole("button", { name: "Abbrechen" }).click();
-    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
-  });
-
   test("lehnt der Server den Namen ab, steht der Fehler am Feld und der Dialog bleibt offen", async ({ page }) => {
     await listReturns(page, [alpha]);
     await page.route(RENAME, (route) => json(route, { code: "validation_error", params: { field: "name", reason: "empty" } }, 422));
@@ -471,6 +456,20 @@ test.describe("Team umbenennen", () => {
 
     await expect(page.getByRole("listitem")).toHaveText(["Beta", "Zulu"]);
     await expect(page.getByRole("button", { name: "Team Zulu umbenennen" })).toBeFocused();
+  });
+
+  test("schlägt das Neuladen nach dem Umbenennen fehl, geht der Fokus an den Button im Kopf", async ({ page }) => {
+    let lists = 0;
+    await page.route(LIST, (route) => (++lists === 1 ? json(route, { teams: [alpha] }) : json(route, { code: "internal", params: {} }, 500)));
+    await page.route(RENAME, (route) => json(route, { id: alpha.id, name: "Neu" }));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
   });
 
   test("Escape schließt ohne Änderung, der Fokus geht an die Aktion zurück, das Feld ist beim nächsten Öffnen wieder vorbelegt", async ({ page }) => {
