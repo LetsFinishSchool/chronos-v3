@@ -11,4 +11,12 @@ export type MessageKey =
   | "error-generic-text"
   | "alert-close"
   | "list-loading"
-  | "dialog-close";
+  | "dialog-close"
+  | "auth-login"
+  | "auth-relogin"
+  | "auth-logout"
+  | "auth-menu"
+  | "auth-redirecting"
+  | "auth-failed"
+  | "auth-denied"
+  | "auth-signed-out";

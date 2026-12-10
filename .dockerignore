@@ -14,5 +14,6 @@ deploy
 # Build output and dependencies are produced inside the image build.
 frontend/node_modules
 frontend/app/node_modules
+frontend/packages/*/node_modules
 frontend/app/build
 frontend/app/.svelte-kit

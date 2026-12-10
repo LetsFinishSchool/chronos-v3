@@ -25,11 +25,13 @@
   },
   "imports": {
     "#lib/i18n": "./src/lib/i18n.svelte.ts",
+    "#lib/session": "./src/lib/session.svelte.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
     "#lib/*.css": "./src/lib/*.css",
     "#lib/*": "./src/lib/*.ts"
   },
   "dependencies": {
+    "@chronos/api": "*",
     "@fluent/bundle": "0.19.1",
     "@fluent/langneg": "0.7.0",
     "@lucide/svelte": "1.89.0"

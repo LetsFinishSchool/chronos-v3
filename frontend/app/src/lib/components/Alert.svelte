@@ -10,16 +10,18 @@
   type Props = {
     variant?: Variant;
     onclose?: () => void;
+    /** Das Element der Meldung, damit eine Seite den Fokus darauf setzen kann (z. B. nach einer Weiterleitung). */
+    ref?: HTMLElement;
     children: Snippet;
   };
 
-  let { variant = "info", onclose, children }: Props = $props();
+  let { variant = "info", onclose, ref = $bindable(), children }: Props = $props();
 
   const symbols: Record<Variant, LucideIcon> = { info: Info, success: CircleCheck, warning: TriangleAlert, danger: CircleX };
   const urgent = $derived(variant === "warning" || variant === "danger");
 </script>
 
-<div class="alert {variant}" role={urgent ? "alert" : "status"}>
+<div bind:this={ref} tabindex="-1" class="alert {variant}" role={urgent ? "alert" : "status"}>
   <span class="symbol"><Icon icon={symbols[variant]} size="lg" /></span>
   <div class="text">{@render children()}</div>
   {#if onclose}
@@ -42,6 +44,11 @@
     color: var(--text-primary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
+  }
+
+  .alert:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .symbol {

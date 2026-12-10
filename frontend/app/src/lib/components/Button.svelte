@@ -1,24 +1,33 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
-  import type { HTMLButtonAttributes } from "svelte/elements";
+  import type { HTMLAnchorAttributes, HTMLButtonAttributes } from "svelte/elements";
 
-  type Props = Omit<HTMLButtonAttributes, "children" | "disabled" | "class"> & {
-    variant?: "primary" | "secondary" | "danger";
-    disabled?: boolean;
-    loading?: boolean;
-    children: Snippet;
-  };
+  type Common = { variant?: "primary" | "secondary" | "danger"; children: Snippet };
+  type ButtonProps = Common &
+    Omit<HTMLButtonAttributes, "children" | "disabled" | "class"> & { href?: undefined; disabled?: boolean; loading?: boolean };
+  // Eine Navigation ist ein Link: Er sieht aus wie ein Button, bleibt aber für Tastatur und Hilfstechnik ein Link.
+  type LinkProps = Common & Omit<HTMLAnchorAttributes, "children" | "class" | "href"> & { href: string };
+  type Props = ButtonProps | LinkProps;
 
-  let { variant = "primary", disabled = false, loading = false, type = "button", children, ...rest }: Props = $props();
+  let { variant = "primary", children, ...rest }: Props = $props();
 </script>
 
-<button {...rest} {type} class={variant} disabled={disabled || loading} aria-busy={loading ? "true" : undefined}>
-  {@render children()}
-</button>
+{#if rest.href !== undefined}
+  {@const { href, ...anchor } = rest as Omit<LinkProps, keyof Common>}
+  <a {...anchor} {href} class="button {variant}">{@render children()}</a>
+{:else}
+  {@const { disabled = false, loading = false, type = "button", ...attributes } = rest as Omit<ButtonProps, keyof Common>}
+  <button {...attributes} {type} class="button {variant}" disabled={disabled || loading} aria-busy={loading ? "true" : undefined}>
+    {@render children()}
+  </button>
+{/if}
 
 <style>
-  button {
+  .button {
     box-sizing: border-box;
+    display: inline-block;
+    text-align: center;
+    text-decoration: none;
     min-height: var(--space-10);
     min-width: var(--space-10);
     padding: var(--space-2) var(--space-4);
@@ -29,6 +38,13 @@
     line-height: var(--typography-body-m-semibold-line-height);
     font-weight: var(--typography-body-m-semibold-font-weight);
     cursor: pointer;
+  }
+
+  /* Ein Link zentriert seinen Text nicht von selbst wie ein button; min-height braucht dafür Flex. */
+  a.button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
   }
 
   .primary {
@@ -47,7 +63,7 @@
     color: var(--text-on-brand);
   }
 
-  button:focus-visible {
+  .button:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
   }
