@@ -4,7 +4,6 @@ import type { NameError } from "#lib/teams/name";
 
 export type Team = TeamEntry;
 
-/** Alle Zugriffe der Teamseiten auf den Server; die Oberfläche ruft nirgends `fetch` selbst auf. */
 export async function listTeams(options?: CallOptions): Promise<Team[]> {
   const { teams } = await call("team.list", {}, options);
   return teams;
@@ -12,7 +11,6 @@ export async function listTeams(options?: CallOptions): Promise<Team[]> {
 
 export type CreateTeamResult =
   | { kind: "created"; team: Team }
-  /** Der Server hat den Namen abgelehnt (`validation_error` für das Feld `name`). */
   | { kind: "invalid-name"; error: NameError }
   | { kind: "failed" };
 

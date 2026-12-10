@@ -130,6 +130,7 @@ test.describe("Team anlegen", () => {
     await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
     await page.keyboard.press("Enter");
     await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
 
     dialog = await openDialog(page);
     await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
@@ -198,6 +199,7 @@ test.describe("Team anlegen", () => {
     await dialog.getByRole("button", { name: "Anlegen" }).click();
 
     await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
     await expect(dialog.getByRole("alert")).toHaveCount(0);
   });
 
@@ -214,6 +216,7 @@ test.describe("Team anlegen", () => {
 
     await expect(dialog.getByRole("alert")).toContainText("Das Team konnte nicht angelegt werden.");
     await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(name);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
     await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeEnabled();
 
     await dialog.getByRole("button", { name: "Anlegen" }).click();
@@ -221,7 +224,7 @@ test.describe("Team anlegen", () => {
     await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
   });
 
-  test("während des Speicherns ist alles gesperrt und der Button zeigt den Ladezustand", async ({ page }) => {
+  test("während des Speicherns sind Feld, Abbrechen und Button gesperrt, der Button zeigt den Ladezustand", async ({ page }) => {
     await listReturns(page, [technik]);
     let release!: () => void;
     const gate = new Promise<void>((resolve) => (release = resolve));

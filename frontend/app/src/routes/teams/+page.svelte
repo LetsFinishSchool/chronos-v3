@@ -16,17 +16,24 @@
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
 
+  let latest = 0;
+
   async function load(options: { silent?: boolean } = {}) {
+    // Überlappende Aufrufe: nur die jüngste Antwort zählt.
+    const mine = ++latest;
     if (!options.silent) view = { kind: "loading" };
+    let next: View;
     try {
-      view = { kind: "ready", teams: await listTeams() };
+      next = { kind: "ready", teams: await listTeams() };
     } catch {
-      view = { kind: "error" };
+      next = { kind: "error" };
     }
+    if (mine === latest) view = next;
   }
 
-  function openCreate() {
-    trigger = document.activeElement;
+  // `currentTarget` statt `activeElement`: Safari fokussiert Buttons beim Klick nicht.
+  function openCreate(event: MouseEvent) {
+    trigger = event.currentTarget as Element;
     createOpen = true;
   }
 

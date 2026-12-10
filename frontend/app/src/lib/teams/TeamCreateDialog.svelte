@@ -26,6 +26,8 @@
   let nameError = $state<NameError>();
   let saveFailed = $state(false);
   let busy = $state(false);
+  // Schließt der Nutzer den Dialog während des Speicherns, gehört die späte Antwort zu einem früheren Öffnen.
+  let session = 0;
 
   const errorText = $derived(
     nameError === "required"
@@ -40,6 +42,8 @@
     name = "";
     nameError = undefined;
     saveFailed = false;
+    busy = false;
+    session += 1;
     // Das Dialog-Element öffnet sich in seinem eigenen Effekt; erst danach ist das Feld fokussierbar.
     void tick().then(focusName);
   });
@@ -56,17 +60,21 @@
     if (nameError) return focusName();
 
     busy = true;
+    const mine = session;
     const result = await createTeam(name);
+    if (result.kind === "created") oncreated();
+    if (mine !== session) return;
+
     busy = false;
     if (result.kind === "created") {
       open = false;
-      oncreated();
-    } else if (result.kind === "invalid-name") {
-      nameError = result.error;
-      focusName();
-    } else {
-      saveFailed = true;
+      return;
     }
+    if (result.kind === "invalid-name") nameError = result.error;
+    else saveFailed = true;
+    // Das Feld ist erst nach dem nächsten Rendern wieder aktiv; vorher ignoriert focus() es.
+    await tick();
+    focusName();
   }
 </script>
 
