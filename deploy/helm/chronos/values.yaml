@@ -10,6 +10,16 @@ image:
 # Keys: postgres-password, migrate-password, app-password, DATABASE_URL, DATABASE_URL_APP.
 databaseSecret: chronos-db
 
+# Sign-in against Keycloak (ADR-008) for web and worker; the variable names are those of
+# `chronos serve`. All four values are required: rendering fails instead of the pod.
+oidc:
+  issuer: ""
+  clientId: ""
+  # Origin under which browsers reach Chronos; sign-in redirects and the Origin check use it.
+  publicUrl: ""
+  # Secret with the keys `client-secret` and `session-keys`. The chart never creates it (RB-008).
+  existingSecret: ""
+
 # Limits per environment: 1 vCPU and 1 GiB in total (chapter 7). The split between
 # the three components is provisional until the load test (QA-001).
 web:

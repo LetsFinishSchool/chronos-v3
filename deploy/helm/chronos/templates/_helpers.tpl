@@ -57,3 +57,26 @@ template:
           limits: {cpu: 200m, memory: 128Mi}
         {{- include "chronos.containerSecurity" . | nindent 8 }}
 {{- end }}
+
+{{- define "chronos.oidcEnv" -}}
+{{- /* Set explicitly so that a changed default can never switch the test principal on. */ -}}
+- name: CHRONOS_ENV
+  value: production
+- name: CHRONOS_PUBLIC_URL
+  value: {{ required "oidc.publicUrl is required" .Values.oidc.publicUrl | quote }}
+- name: CHRONOS_OIDC_ISSUER
+  value: {{ required "oidc.issuer is required" .Values.oidc.issuer | quote }}
+- name: CHRONOS_OIDC_CLIENT_ID
+  value: {{ required "oidc.clientId is required" .Values.oidc.clientId | quote }}
+{{- $secret := required "oidc.existingSecret is required (Secret with client-secret and session-keys, created by hand)" .Values.oidc.existingSecret }}
+- name: CHRONOS_OIDC_CLIENT_SECRET
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret }}
+      key: client-secret
+- name: CHRONOS_SESSION_KEYS
+  valueFrom:
+    secretKeyRef:
+      name: {{ $secret }}
+      key: session-keys
+{{- end }}

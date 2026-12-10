@@ -30,6 +30,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.databaseSecret }}
                   key: DATABASE_URL_APP
+            {{- include "chronos.oidcEnv" . | nindent 12 }}
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
           {{- include "chronos.containerSecurity" . | nindent 10 }}

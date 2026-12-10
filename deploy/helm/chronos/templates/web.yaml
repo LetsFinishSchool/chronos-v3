@@ -36,6 +36,7 @@ spec:
                 secretKeyRef:
                   name: {{ .Values.databaseSecret }}
                   key: DATABASE_URL_APP
+            {{- include "chronos.oidcEnv" . | nindent 12 }}
           # The port opens only after the schema wait (up to 60 s); liveness must not kill
           # the pod meanwhile.
           startupProbe:
