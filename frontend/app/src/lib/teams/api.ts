@@ -14,7 +14,10 @@ export type CreateTeamResult =
   | { kind: "invalid-name"; error: NameError }
   | { kind: "failed" };
 
-const SERVER_REASONS: Record<string, NameError> = { empty: "required", too_long: "too-long" };
+const SERVER_REASONS = new Map<string, NameError>([
+  ["empty", "required"],
+  ["too_long", "too-long"],
+]);
 
 export async function createTeam(name: string, options?: CallOptions): Promise<CreateTeamResult> {
   try {
@@ -22,7 +25,7 @@ export async function createTeam(name: string, options?: CallOptions): Promise<C
     return { kind: "created", team };
   } catch (error) {
     if (error instanceof ApiError && error.code === "validation_error" && error.params.field === "name") {
-      const reason = SERVER_REASONS[error.params.reason ?? ""];
+      const reason = SERVER_REASONS.get(error.params.reason ?? "");
       if (reason) return { kind: "invalid-name", error: reason };
     }
     return { kind: "failed" };

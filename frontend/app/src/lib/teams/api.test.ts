@@ -38,6 +38,7 @@ describe("createTeam", () => {
   it.each([
     ["Serverfehler", () => reply({ code: "internal", params: {} }, 500)],
     ["unbekannter Grund", () => reply({ code: "validation_error", params: { field: "name", reason: "neu" } }, 422)],
+    ["Grund aus dem Prototyp", () => reply({ code: "validation_error", params: { field: "name", reason: "constructor" } }, 422)],
     ["anderes Feld", () => reply({ code: "validation_error", params: { field: "id", reason: "empty" } }, 422)],
     ["HTML statt JSON", () => new Response("<html>", { status: 502 })],
   ])("meldet bei %s einen allgemeinen Fehler", async (_name, response) => {

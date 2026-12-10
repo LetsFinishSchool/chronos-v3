@@ -156,6 +156,7 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Enter");
 
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 });
 

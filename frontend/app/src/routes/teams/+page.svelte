@@ -49,6 +49,15 @@
     if (!trigger?.isConnected) head?.querySelector("button")?.focus();
   }
 
+  // Der Ladezustand entfernt den „Erneut versuchen“-Button; ohne Ziel fiele der Fokus auf body.
+  async function retry() {
+    await load();
+    await tick();
+    const heading = head?.querySelector("h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus();
+  }
+
   onMount(() => void load());
 </script>
 
@@ -71,7 +80,7 @@
     <div class="stack">
       <Alert variant="danger">{t("teams-error")}</Alert>
       <div>
-        <Button variant="secondary" onclick={() => load()}>
+        <Button variant="secondary" onclick={retry}>
           <span class="create"><Icon icon={RefreshCw} /><span>{t("teams-retry")}</span></span>
         </Button>
       </div>
