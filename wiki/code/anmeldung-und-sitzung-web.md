@@ -3,18 +3,20 @@ title: Anmeldung, Abmeldung und Sitzung im Web-Prozess
 type: code
 sources:
   - issue:#158
+  - issue:#160
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
   - crates/web/src/api.rs
   - crates/chronos/src/auth_config.rs
   - crates/chronos/tests/auth_http.rs
+  - https://openid.net/specs/openid-connect-backchannel-1_0.html
   - crates/core/src/session/keys.rs
 confidence: hoch
 last-verified: 2026-12-08
 ---
 
-# Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158)
+# Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158, #160)
 
 Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte des Codes. Speicher: [Sitzungs- und Kontospeicher](sitzungen-und-konten.md), Protokoll: [Identity-Adapter](identity-adapter.md), Operationsendpunkt: [HTTP-Endpunkt](http-endpunkt-operationen.md).
 
@@ -23,6 +25,7 @@ Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte d
 - `GET /auth/callback`: prüft den Anmeldezustand (Cookie vorhanden, entschlüsselbar, nicht abgelaufen) und `state`, tauscht den Code, `SessionStore::sign_in` (Konto anlegen oder finden, Sitzung erzeugen), setzt `__Host-chronos_session`, 303 nach `return_to`. Das Anmeldezustands-Cookie wird in **jedem** Ausgang gelöscht (ein Versuch).
 - **Fehlerabbildung** (Ursache nur im Log): `/?login=denied` bei `error` im Callback und bei `IdentityError::Rejected` (Code verweigert); `/?login=failed` bei allem anderen (fremder oder fehlender `state`, fehlendes oder abgelaufenes Cookie, Dienst nicht erreichbar, ungültige Antwort, Datenbankfehler).
 - `POST /auth/logout`: löscht die Sitzung (schlägt das fehl: Fehler 500, Cookie bleibt), löscht das Cookie, 303 zum End-Session-Endpunkt mit Rückkehr nach `/`. Ist der Dienst dort nicht erreichbar, geht es nach `/`. Ohne Sitzung gleicher Ablauf.
+- `POST /auth/backchannel-logout` (#160, OIDC Back-Channel Logout 1.0): ruft **Keycloak** auf, nicht der Browser. Kein Cookie, **keine Origin-Prüfung** (Route steht in `auth::routes` bewusst außerhalb der `require_origin`-Schicht; das signierte Token ist der Nachweis). Körper `application/x-www-form-urlencoded` mit genau einem Feld `logout_token` (höchstens 16 KiB). `IdentityProvider::verify_logout_token` prüft; mit `sid` endet `end_by_oidc_session` (nur diese Sitzungen), nur mit `sub` `end_by_subject` (alle der Person); sind beide da, gilt `sid`. Antworten, alle mit `Cache-Control: no-store` und leerem Körper: 200 (auch für Unbekanntes, idempotent), 400 für alles Ungültige (falscher Inhaltstyp, Feld fehlt oder doppelt, Körper zu groß, Token ungültig), 500 bei Datenbankfehler und wenn der Identitätsdienst für die Schlüssel nicht erreichbar ist (`IdentityError::Unavailable`, Keycloak darf wiederholen). Die Ursache steht nur im Log, nie ein Token. Chronos wiederholt nichts; Sicherheitsnetz ist der Heartbeat ([Sitzungs-Heartbeat](session-heartbeat.md)).
 - `GET /api/v1/session` → `{"authenticated": bool}`, immer 200 (Datenbankfehler: 500 im Fehlerformat). Zeigt nur die **Sitzung**, nie den Test-Principal.
 
 ## Cookies
@@ -32,7 +35,7 @@ Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte d
 `api::principal`: Sitzungs-Cookie vorhanden → nur die Sitzung zählt; unbekannt, beendet oder abgelaufen ergibt dieselbe Antwort (401 `unauthenticated`), ein ungültiges Cookie fällt **nie** auf den Test-Principal zurück. Ohne Cookie gilt der Testmodus (`CHRONOS_ENV` ungleich Produktion), sonst 401. Alle Antworten unter `/api` und alle `/auth`-Antworten tragen `Cache-Control: no-store`; die Seitenregel in `lib.rs` überschreibt einen gesetzten Wert nicht mehr.
 
 ## CSRF
-Middleware `require_origin`: Jede Anfrage mit unsicherer Methode (nicht GET/HEAD/OPTIONS/TRACE) auf `/api/v1/…` und `/auth/…` muss `Origin` gleich der Herkunft von `CHRONOS_PUBLIC_URL` tragen, sonst 403 `invalid_origin` (Fehlerformat, vor allem anderen). **Ohne `Auth` (Testmodus ohne Konfiguration) gibt es keine Prüfung und keine `/auth`-Routen.**
+Middleware `require_origin` (gilt für die Browser-Routen, **nicht** für den Back-Channel-Logout): Jede Anfrage mit unsicherer Methode (nicht GET/HEAD/OPTIONS/TRACE) auf `/api/v1/…` und `/auth/…` muss `Origin` gleich der Herkunft von `CHRONOS_PUBLIC_URL` tragen, sonst 403 `invalid_origin` (Fehlerformat, vor allem anderen). **Ohne `Auth` (Testmodus ohne Konfiguration) gibt es keine Prüfung und keine `/auth`-Routen.**
 
 ## Konfiguration (`crates/chronos/src/auth_config.rs`)
 `CHRONOS_PUBLIC_URL`, `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID`, `CHRONOS_OIDC_CLIENT_SECRET` (oder `…_FILE`, nur eines von beiden; ein Zeilenende am Ende fällt weg), `CHRONOS_SESSION_KEYS`. Format der Schlüssel: `kennung:base64,kennung2:base64`, je 32 Byte (`openssl rand -base64 32`), Kennung aus `A–Z a–z 0–9 - _`; der **erste** Eintrag ist der aktuelle (Rotation: neuen vorn eintragen, alten dahinter lassen). Produktion verlangt alles, sonst darf alles fehlen (dann keine Anmeldung); eine halbe Konfiguration ist Exit 1. Meldungen nennen nie einen Wert. Die Konfiguration wird vor der Datenbank geprüft. `OidcClient::new` fragt den Dienst nicht ab: Ein Ausfall beim Start hindert `serve` nicht. `serve` richtet seit #158 das Logging ein (JSON, stderr), vorher gab es dort keinen Subscriber.
@@ -48,3 +51,4 @@ Middleware `require_origin`: Jede Anfrage mit unsicherer Methode (nicht GET/HEAD
 - **Staging bis #162:** Das Helm-Chart setzt die Variablen noch nicht; `serve` bricht dort mit Exit 1 ab, der Deploy (`--atomic`) rollt zurück, bis #162 gemergt ist.
 - Der Test mit dem Anmeldezustands-Cookie prüft Ablauf mit der Uhr des `Auth`, der Mock prüft Token gegen die echte Zeit.
 - `cargo deny check` verlangte `serde_json` ab 1.0.157 (RUSTSEC-2026-0649 und -0650, kein Code betroffen); `cargo update -p serde_json` hat es behoben, `Cargo.lock` ist die einzige Änderung.
+- **Back-Channel-Logout in Tests:** Der Mock signiert Tokens (`logout_token_claims`, `sign`, `sign_with`); mehrere Sitzungen derselben Person entstehen mit `mock.set_user(sub, sid)` vor dem nächsten `sign_in`. Gegen echten Keycloak noch nicht geprüft (Logout-URL im Client: #139); Keycloak sendet `sid` und `sub` zusammen, dann gilt nur `sid`.

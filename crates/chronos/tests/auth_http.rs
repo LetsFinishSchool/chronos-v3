@@ -10,7 +10,7 @@ use std::time::{Duration, SystemTime};
 use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
-use chronos_adapters::identity::mock::{Fault, MockIdentityService};
+use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, MockKey};
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use chronos_core::{Environment, Frame};
@@ -723,4 +723,291 @@ async fn reading_requests_need_no_origin(pool: PgPool) {
     let reply = world.browser().get("/api/v1/session").await;
 
     assert_eq!(reply.status, StatusCode::OK);
+}
+
+const BACKCHANNEL_LOGOUT: &str = "/auth/backchannel-logout";
+
+impl Browser {
+    /// Ruft den Back-Channel-Logout so auf, wie es der Identitätsdienst tut: ohne Cookie und
+    /// ohne `Origin`.
+    async fn backchannel_logout(&mut self, body: &str) -> Reply {
+        let request = Request::builder()
+            .method(Method::POST)
+            .uri(BACKCHANNEL_LOGOUT)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded");
+        self.send(request, Body::from(body.to_owned())).await
+    }
+}
+
+fn logout_form(token: &str) -> String {
+    format!(
+        "logout_token={}",
+        url::form_urlencoded::byte_serialize(token.as_bytes()).collect::<String>()
+    )
+}
+
+/// Ein Logout-Token für die Person `subject`, ohne `sid`.
+fn subject_logout_token(mock: &MockIdentityService, subject: &str) -> String {
+    let mut claims = mock.logout_token_claims("unused");
+    let object = claims.as_object_mut().unwrap();
+    object.remove("sid");
+    object.insert("sub".into(), json!(subject));
+    mock.sign(&claims)
+}
+
+#[sqlx::test]
+async fn logout_token_with_sid_ends_that_session_only(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut phone = world.browser();
+    world.sign_in(&mut phone, None).await;
+    world.mock.set_user("user-1", "sid-laptop");
+    let mut laptop = world.browser();
+    world.sign_in(&mut laptop, None).await;
+    assert_eq!(world.sessions().await, 2);
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 1);
+    assert_eq!(
+        phone.call("team.list", json!({})).await.status,
+        StatusCode::UNAUTHORIZED
+    );
+    assert_eq!(
+        phone.get("/api/v1/session").await.json(),
+        json!({ "authenticated": false })
+    );
+    assert_eq!(
+        laptop.call("team.list", json!({})).await.status,
+        StatusCode::OK,
+        "the other session of the same person stays"
+    );
+}
+
+#[sqlx::test]
+async fn logout_token_with_only_sub_ends_all_sessions_of_the_person(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut phone = world.browser();
+    world.sign_in(&mut phone, None).await;
+    world.mock.set_user("user-1", "sid-laptop");
+    let mut laptop = world.browser();
+    world.sign_in(&mut laptop, None).await;
+    world.mock.set_user("user-2", "sid-2");
+    let mut other = world.browser();
+    world.sign_in(&mut other, None).await;
+    let token = subject_logout_token(&world.mock, "user-1");
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 1);
+    for browser in [&mut phone, &mut laptop] {
+        assert_eq!(
+            browser.call("team.list", json!({})).await.status,
+            StatusCode::UNAUTHORIZED
+        );
+    }
+    assert_eq!(
+        other.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test]
+async fn the_same_logout_token_twice_answers_200_twice(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let body = logout_form(&world.mock.sign(&world.mock.logout_token_claims("sid-1")));
+
+    let first = world.browser().backchannel_logout(&body).await;
+    let second = world.browser().backchannel_logout(&body).await;
+
+    assert_eq!(first.status, StatusCode::OK);
+    assert_eq!(second.status, StatusCode::OK);
+    assert!(first.body.is_empty() && second.body.is_empty());
+    assert_eq!(world.sessions().await, 0);
+}
+
+#[sqlx::test]
+async fn logout_token_for_an_unknown_session_or_person_is_200(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+
+    for token in [
+        world
+            .mock
+            .sign(&world.mock.logout_token_claims("sid-unknown")),
+        subject_logout_token(&world.mock, "user-unknown"),
+    ] {
+        let reply = world
+            .browser()
+            .backchannel_logout(&logout_form(&token))
+            .await;
+        assert_eq!(reply.status, StatusCode::OK);
+    }
+    assert_eq!(world.sessions().await, 1);
+}
+
+#[sqlx::test]
+async fn invalid_logout_tokens_are_400_and_end_no_session(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let valid = || world.mock.logout_token_claims("sid-1");
+    let mut wrong_audience = valid();
+    wrong_audience["aud"] = json!("another-client");
+    let mut with_nonce = valid();
+    with_nonce["nonce"] = json!("n");
+    let mut without_events = valid();
+    without_events.as_object_mut().unwrap().remove("events");
+    let mut without_target = valid();
+    without_target.as_object_mut().unwrap().remove("sid");
+    let wrong_signature = world.mock.sign_with(
+        MockKey::RsaB,
+        KidMode::Fixed(MockKey::RsaA.kid().to_owned()),
+        &valid(),
+    );
+    let tokens = [
+        ("wrong signature", wrong_signature),
+        ("wrong audience", world.mock.sign(&wrong_audience)),
+        ("nonce present", world.mock.sign(&with_nonce)),
+        ("events missing", world.mock.sign(&without_events)),
+        ("sid and sub missing", world.mock.sign(&without_target)),
+        ("not a token", "garbage".to_owned()),
+        ("empty", String::new()),
+    ];
+
+    for (label, token) in &tokens {
+        let reply = world
+            .browser()
+            .backchannel_logout(&logout_form(token))
+            .await;
+
+        assert_eq!(reply.status, StatusCode::BAD_REQUEST, "{label}");
+        assert!(reply.body.is_empty(), "{label}");
+        assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store", "{label}");
+        assert_eq!(world.sessions().await, 1, "{label}");
+    }
+    assert_eq!(
+        browser.call("team.list", json!({})).await.status,
+        StatusCode::OK
+    );
+}
+
+#[sqlx::test]
+async fn malformed_logout_requests_are_400_and_end_no_session(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+    let field = logout_form(&token);
+
+    let missing = world.browser().backchannel_logout("").await;
+    let other_field = world
+        .browser()
+        .backchannel_logout(&format!("token={token}"))
+        .await;
+    let repeated = world
+        .browser()
+        .backchannel_logout(&format!("{field}&{field}"))
+        .await;
+    let too_large = world
+        .browser()
+        .backchannel_logout(&format!("logout_token={}", "a".repeat(64 * 1024)))
+        .await;
+    let json_body = world
+        .browser()
+        .post(
+            BACKCHANNEL_LOGOUT,
+            None,
+            &json!({ "logout_token": token }).to_string(),
+        )
+        .await;
+    let no_content_type = world
+        .browser()
+        .send(
+            Request::builder()
+                .method(Method::POST)
+                .uri(BACKCHANNEL_LOGOUT),
+            Body::from(field.clone()),
+        )
+        .await;
+
+    for (label, reply) in [
+        ("missing", missing),
+        ("other field", other_field),
+        ("repeated", repeated),
+        ("too large", too_large),
+        ("json body", json_body),
+        ("no content type", no_content_type),
+    ] {
+        assert_eq!(reply.status, StatusCode::BAD_REQUEST, "{label}");
+        assert!(reply.body.is_empty(), "{label}");
+        assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store", "{label}");
+    }
+    assert_eq!(world.sessions().await, 1);
+}
+
+#[sqlx::test]
+async fn logout_answer_is_no_store_and_carries_no_token_content(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+
+    let reply = world
+        .browser()
+        .backchannel_logout(&logout_form(&token))
+        .await;
+
+    assert_eq!(reply.status, StatusCode::OK);
+    assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+    assert!(reply.body.is_empty());
+    assert!(reply.set_cookies().is_empty());
+    let headers = format!("{:?}", reply.headers);
+    assert!(
+        !headers.contains(&token) && !headers.contains("sid-1"),
+        "{headers}"
+    );
+}
+
+#[sqlx::test]
+async fn logout_endpoint_ignores_a_foreign_origin_and_needs_no_cookie(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let token = world.mock.sign(&world.mock.logout_token_claims("sid-1"));
+    let request = || {
+        Request::builder()
+            .method(Method::POST)
+            .uri(BACKCHANNEL_LOGOUT)
+            .header(header::CONTENT_TYPE, "application/x-www-form-urlencoded")
+            .header(header::ORIGIN, "https://evil.example")
+    };
+
+    let foreign_origin = world
+        .browser()
+        .send(request(), Body::from(logout_form(&token)))
+        .await;
+
+    assert_eq!(foreign_origin.status, StatusCode::OK);
+    assert_eq!(world.sessions().await, 0);
+}
+
+#[sqlx::test]
+async fn logout_only_accepts_post(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = world.browser().get(BACKCHANNEL_LOGOUT).await;
+
+    assert_eq!(reply.status, StatusCode::METHOD_NOT_ALLOWED);
 }
