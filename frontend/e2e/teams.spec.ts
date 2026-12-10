@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { createTeamViaApi, uniqueName } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
 const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" };
@@ -85,11 +86,6 @@ test.describe("Teamliste", () => {
 });
 
 const CREATE = "**/api/v1/operations/team.create";
-
-function uniqueName(length = 12): string {
-  const random = Math.random().toString(36).slice(2, 6);
-  return `T${random}${Date.now().toString(36)}`.padEnd(length, "x").slice(0, length);
-}
 
 /** Die erste Liste ist leer, danach antwortet der echte Server. */
 async function emptyFirstList(page: Page) {
@@ -306,5 +302,231 @@ test.describe("Team anlegen", () => {
     await expect(dialog).toBeVisible();
     await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Zweites");
     await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeEnabled();
+  });
+});
+
+const RENAME = "**/api/v1/operations/team.rename";
+const alpha = { id: "0190a1b2-0000-7000-8000-000000000071", name: "Alpha" };
+const beta = { id: "0190a1b2-0000-7000-8000-000000000072", name: "Beta" };
+
+async function openRename(page: Page, teamName: string) {
+  await page.getByRole("button", { name: `Team ${teamName} umbenennen` }).click();
+  const dialog = page.getByRole("dialog", { name: "Team umbenennen" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.describe("Team umbenennen", () => {
+  test("gegen den echten Server: Dialog ist vorbelegt, Liste zeigt den neuen Namen, Statusmeldung, Fokus auf der Aktion", async ({ page, request, baseURL }) => {
+    const oldName = uniqueName();
+    const newName = uniqueName();
+    await createTeamViaApi(request, baseURL!, oldName);
+    await page.goto("/teams");
+
+    await page.getByRole("button", { name: `Team ${oldName} umbenennen` }).click();
+    const dialog = page.getByRole("dialog", { name: "Team umbenennen" });
+    const field = dialog.getByRole("textbox", { name: "Name" });
+    await expect(field).toHaveValue(oldName);
+    await expect(field).toBeFocused();
+
+    await field.fill(newName);
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: newName })).toBeVisible();
+    await expect(page.getByRole("listitem").filter({ hasText: oldName })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: `Team ${newName} umbenennen` })).toBeFocused();
+  });
+
+  test("der Name der Aktion nennt das Team, jede Zeile hat eine eigene Aktion", async ({ page }) => {
+    await listReturns(page, [alpha, beta]);
+    await page.goto("/teams");
+
+    await expect(page.getByRole("button", { name: /umbenennen$/ })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Team Alpha umbenennen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team Beta umbenennen" })).toBeVisible();
+    // Die sichtbare Beschriftung der Zeile bleibt der Teamname; die Aktion hat kein eigenes sichtbares Textlabel.
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha", "Beta"]);
+  });
+
+  test("ungültiger Name: Feldfehler, Dialog bleibt offen, nichts wird gesendet", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    let posts = 0;
+    await page.route(RENAME, (route) => {
+      posts += 1;
+      return route.abort();
+    });
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+    const field = dialog.getByRole("textbox", { name: "Name" });
+
+    await field.fill("   ");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Bitte einen Namen eingeben.");
+    await expect(field).toBeFocused();
+    await expect(dialog).toBeVisible();
+
+    await field.fill("a".repeat(33));
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(field).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(dialog).toBeVisible();
+    expect(posts).toBe(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toHaveCount(0);
+  });
+
+  test("lehnt der Server den Namen ab, steht der Fehler am Feld und der Dialog bleibt offen", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    await page.route(RENAME, (route) => json(route, { code: "validation_error", params: { field: "name", reason: "empty" } }, 422));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Gültig");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Bitte einen Namen eingeben.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("fehlende Berechtigung erscheint im Dialog, der Dialog bleibt offen", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    await page.route(RENAME, (route) => json(route, { code: "not_found", params: {} }, 404));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Du bist nicht Mitglied dieses Teams");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Neu");
+    await expect(dialog.getByRole("button", { name: "Speichern" })).toBeEnabled();
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toHaveCount(0);
+  });
+
+  test("Serverfehler erscheint im Dialog, Name bleibt, zweiter Versuch gelingt", async ({ page }) => {
+    let lists = 0;
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [{ ...alpha, name: "Neu" }, beta] }));
+    let calls = 0;
+    await page.route(RENAME, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, { id: alpha.id, name: "Neu" })));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Das Team konnte nicht gespeichert werden.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Neu");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Neu", "Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toBeVisible();
+  });
+
+  test("der Server bekommt Team und getrimmten Namen", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    let body: unknown;
+    await page.route(RENAME, (route) => {
+      body = route.request().postDataJSON();
+      return json(route, { id: alpha.id, name: "Neu" });
+    });
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("  Neu  ");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(body).toEqual({ team_id: alpha.id, name: "Neu" });
+  });
+
+  test("ändert sich die Reihenfolge, geht der Fokus an die Aktion des umbenannten Teams", async ({ page }) => {
+    let lists = 0;
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [beta, { ...alpha, name: "Zulu" }] }));
+    await page.route(RENAME, (route) => json(route, { id: alpha.id, name: "Zulu" }));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Zulu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("listitem")).toHaveText(["Beta", "Zulu"]);
+    await expect(page.getByRole("button", { name: "Team Zulu umbenennen" })).toBeFocused();
+  });
+
+  test("schlägt das Neuladen nach dem Umbenennen fehl, geht der Fokus an den Button im Kopf", async ({ page }) => {
+    let lists = 0;
+    await page.route(LIST, (route) => (++lists === 1 ? json(route, { teams: [alpha] }) : json(route, { code: "internal", params: {} }, 500)));
+    await page.route(RENAME, (route) => json(route, { id: alpha.id, name: "Neu" }));
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+  });
+
+  test("Escape schließt ohne Änderung, der Fokus geht an die Aktion zurück, das Feld ist beim nächsten Öffnen wieder vorbelegt", async ({ page }) => {
+    await listReturns(page, [alpha, beta]);
+    await page.goto("/teams");
+    const trigger = page.getByRole("button", { name: "Team Beta umbenennen" });
+
+    let dialog = await openRename(page, "Beta");
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Verworfen");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha", "Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toHaveCount(0);
+
+    dialog = await openRename(page, "Beta");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Beta");
+  });
+
+  test("die Statusmeldung lässt sich schließen und verschwindet beim nächsten Umbenennen", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    await page.route(RENAME, (route) => json(route, { id: alpha.id, name: "Alpha" }));
+    await page.goto("/teams");
+    const notice = page.getByRole("status").filter({ hasText: "Team umbenannt" });
+
+    let dialog = await openRename(page, "Alpha");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(notice).toBeVisible();
+
+    await notice.getByRole("button", { name: "Schließen" }).click();
+    await expect(notice).toHaveCount(0);
+
+    dialog = await openRename(page, "Alpha");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(notice).toBeVisible();
+    await openRename(page, "Alpha");
+    await expect(notice).toHaveCount(0);
+  });
+
+  test("während des Speicherns sind Feld und Button gesperrt", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(RENAME, async (route) => {
+      await gate;
+      await json(route, { id: alpha.id, name: "Neu" });
+    });
+    await page.goto("/teams");
+    const dialog = await openRename(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeDisabled();
+
+    release();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });

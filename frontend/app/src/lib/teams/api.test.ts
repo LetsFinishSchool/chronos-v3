@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createTeam, listTeams } from "#lib/teams/api";
+import { createTeam, listTeams, renameTeam } from "#lib/teams/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -49,5 +49,43 @@ describe("createTeam", () => {
   it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
     expect(await createTeam("x", { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("renameTeam", () => {
+  it("sendet Kennung und getrimmten Namen und liefert das Team", async () => {
+    const renamed = { id: team.id, name: "Neu" };
+    const fetch = vi.fn().mockResolvedValue(reply(renamed));
+    expect(await renameTeam(team.id, "  Neu ", { fetch })).toEqual({ kind: "renamed", team: renamed });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.rename");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id, name: "Neu" });
+  });
+
+  it.each([
+    ["empty", "required"],
+    ["too_long", "too-long"],
+  ])("bildet validation_error/%s auf den Feldfehler %s ab", async (reason, error) => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "name", reason } }, 422));
+    expect(await renameTeam(team.id, "x", { fetch })).toEqual({ kind: "invalid-name", error });
+  });
+
+  it("meldet not_found (Nichtmitglied oder unbekanntes Team) als fehlende Berechtigung", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await renameTeam(team.id, "x", { fetch })).toEqual({ kind: "not-permitted" });
+  });
+
+  it.each([
+    ["Serverfehler", () => reply({ code: "internal", params: {} }, 500)],
+    ["unbekannter Grund", () => reply({ code: "validation_error", params: { field: "name", reason: "neu" } }, 422)],
+    ["anderes Feld", () => reply({ code: "validation_error", params: { field: "team_id", reason: "empty" } }, 422)],
+    ["HTML statt JSON", () => new Response("<html>", { status: 502 })],
+  ])("meldet bei %s einen allgemeinen Fehler", async (_name, response) => {
+    const fetch = vi.fn().mockResolvedValue(response());
+    expect(await renameTeam(team.id, "x", { fetch })).toEqual({ kind: "failed" });
+  });
+
+  it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
+    expect(await renameTeam(team.id, "x", { fetch })).toEqual({ kind: "failed" });
   });
 });

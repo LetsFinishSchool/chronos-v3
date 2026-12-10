@@ -3,6 +3,7 @@ import { expectNoA11yViolations } from "./support/axe";
 
 const LIST = "**/api/v1/operations/team.list";
 const CREATE = "**/api/v1/operations/team.create";
+const RENAME = "**/api/v1/operations/team.rename";
 const TEAMS = [
   { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" },
   { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32) },
@@ -63,6 +64,12 @@ const LANGUAGES = [
     tooLong: "Der Name darf höchstens 32 Zeichen lang sein.",
     saveError: "Das Team konnte nicht angelegt werden.",
     submit: "Anlegen",
+    renameAction: "Team Technik umbenennen",
+    renameTitle: "Team umbenennen",
+    renameSubmit: "Speichern",
+    renameSaveError: "Das Team konnte nicht gespeichert werden.",
+    renameNotPermitted: "Du bist nicht Mitglied dieses Teams",
+    renamed: "Team umbenannt",
   },
   {
     locale: "en-GB",
@@ -71,6 +78,12 @@ const LANGUAGES = [
     tooLong: "The name must be at most 32 characters long.",
     saveError: "The team could not be created.",
     submit: "Create",
+    renameAction: "Rename team Technik",
+    renameTitle: "Rename team",
+    renameSubmit: "Save",
+    renameSaveError: "The team could not be saved.",
+    renameNotPermitted: "You are not a member of this team",
+    renamed: "Team renamed",
   },
 ];
 
@@ -107,6 +120,41 @@ for (const language of LANGUAGES) {
       await expect(dialog.getByRole("alert")).toContainText(language.saveError);
       await expectNoA11yViolations(page);
     });
+
+    test("Umbenennen: geöffneter Dialog, Feldfehler, Fehler im Dialog und Statusmeldung: axe ohne Verstöße", async ({ page }) => {
+      let renames = 0;
+      await page.route(RENAME, (route) => {
+        renames += 1;
+        if (renames === 1) return json(route, { code: "internal", params: {} }, 500);
+        if (renames === 2) return json(route, { code: "not_found", params: {} }, 404);
+        return json(route, { id: TEAMS[0]!.id, name: "Neuer Name" });
+      });
+      await showList(page, "filled");
+      await page.getByRole("button", { name: language.renameAction }).click();
+      const dialog = page.getByRole("dialog", { name: language.renameTitle });
+      await expect(dialog).toBeVisible();
+      await expect(dialog.getByRole("textbox")).toHaveValue("Technik");
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("textbox").fill("a".repeat(33));
+      await dialog.getByRole("button", { name: language.renameSubmit }).click();
+      await expect(dialog.getByRole("textbox")).toHaveAccessibleDescription(language.tooLong);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("textbox").fill("Neuer Name");
+      await dialog.getByRole("button", { name: language.renameSubmit }).click();
+      await expect(dialog.getByRole("alert")).toContainText(language.renameSaveError);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("button", { name: language.renameSubmit }).click();
+      await expect(dialog.getByRole("alert")).toContainText(language.renameNotPermitted);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("button", { name: language.renameSubmit }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("status").filter({ hasText: language.renamed })).toBeVisible();
+      await expectNoA11yViolations(page);
+    });
   });
 }
 
@@ -119,6 +167,18 @@ test.describe("Dunkelmodus", () => {
       await expectNoA11yViolations(page);
     });
   }
+
+  test("Umbenennen-Dialog und Statusmeldung: axe ohne Verstöße", async ({ page }) => {
+    await page.route(RENAME, (route) => json(route, { id: TEAMS[0]!.id, name: "Technik" }));
+    await showList(page, "filled");
+    await page.getByRole("button", { name: "Team Technik umbenennen" }).click();
+    await expect(page.getByRole("dialog", { name: "Team umbenennen" })).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await page.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
 });
 
 test.describe("Tastatur", () => {
@@ -142,6 +202,37 @@ test.describe("Tastatur", () => {
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+  });
+
+  test("Team umbenennen allein mit der Tastatur", async ({ page }) => {
+    await page.route(RENAME, (route) => json(route, { id: TEAMS[0]!.id, name: "Neu" }));
+    await showList(page, "filled");
+    await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: `Team ${TEAMS[1]!.name} umbenennen` })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Team umbenennen" });
+    const field = dialog.getByRole("textbox", { name: "Name" });
+    await expect(field).toBeFocused();
+    await expect(field).toHaveValue("Technik");
+    await page.keyboard.press("Control+A");
+    await page.keyboard.type("Neu");
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Speichern" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team umbenannt" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
   });
 
   test("Erneut versuchen allein mit der Tastatur", async ({ page }) => {
@@ -170,6 +261,29 @@ test.describe("320 px Breite", () => {
       await noHorizontalScroll(page);
     });
   }
+
+  test("Teamliste mit 32 Zeichen ohne Leerzeichen und Umbenennen-Dialog: kein horizontales Scrollen, Aktion erreichbar", async ({ page }) => {
+    await page.route(RENAME, (route) => json(route, { code: "internal", params: {} }, 500));
+    await showList(page, "filled");
+    await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
+    const action = page.getByRole("button", { name: `Team ${"W".repeat(32)} umbenennen` });
+    await expect(action).toBeInViewport();
+    await noHorizontalScroll(page);
+
+    await action.click();
+    const dialog = page.getByRole("dialog", { name: "Team umbenennen" });
+    await expect(dialog.getByRole("textbox")).toHaveValue("W".repeat(32));
+    await dialog.getByRole("textbox").fill("W".repeat(33));
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(dialog.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+    await noHorizontalScroll(page);
+
+    await dialog.getByRole("textbox").fill("W".repeat(32));
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await noHorizontalScroll(page);
+    await expect(dialog.getByRole("button", { name: "Speichern" })).toBeInViewport();
+  });
 
   test("Dialog mit Feldfehler und Speicherfehler: kein horizontales Scrollen, Buttons erreichbar", async ({ page }) => {
     await page.route(CREATE, (route) => json(route, { code: "internal", params: {} }, 500));
