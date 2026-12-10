@@ -87,7 +87,8 @@ test.describe("Teamliste", () => {
 const CREATE = "**/api/v1/operations/team.create";
 
 function uniqueName(length = 12): string {
-  return `T${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`.padEnd(length, "x").slice(0, length);
+  const random = Math.random().toString(36).slice(2, 6);
+  return `T${random}${Date.now().toString(36)}`.padEnd(length, "x").slice(0, length);
 }
 
 /** Die erste Liste ist leer, danach antwortet der echte Server. */
@@ -262,5 +263,48 @@ test.describe("Team anlegen", () => {
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(trigger).toBeFocused();
     await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+  });
+
+  test("Tab und Shift+Tab bleiben im Dialog", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+    // Am Ende der Reihenfolge verlässt der Fokus die Seite (Browseroberfläche), dann ist body aktiv; ein Element der Seite dahinter wird nie erreicht.
+    const inDialog = () => dialog.evaluate((el) => el.contains(document.activeElement) || document.activeElement === document.body);
+
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      expect(await inDialog()).toBe(true);
+    }
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Shift+Tab");
+      expect(await inDialog()).toBe(true);
+    }
+  });
+
+  test("schließt der Nutzer den Dialog während des Speicherns, legt der Server an und die Liste lädt neu", async ({ page }) => {
+    let calls = 0;
+    await page.route(LIST, (route) => (++calls === 1 ? json(route, { teams: [] }) : json(route, { teams: [technik] })));
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CREATE, async (route) => {
+      await gate;
+      await json(route, { id: technik.id, name: technik.name });
+    });
+    await page.goto("/teams");
+    let dialog = await openDialog(page);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Technik");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+
+    await dialog.getByRole("button", { name: "Schließen" }).click();
+    dialog = await openDialog(page);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Zweites");
+    release();
+
+    await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Zweites");
+    await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeEnabled();
   });
 });

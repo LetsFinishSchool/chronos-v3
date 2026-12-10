@@ -37,6 +37,11 @@
     createOpen = true;
   }
 
+  // Die native Rückgabe des Fokus greift nur, wenn der Browser den Button beim Klick fokussiert hat (Safari tut es nicht).
+  function closed() {
+    if (trigger?.isConnected) (trigger as HTMLElement).focus();
+  }
+
   // Ohne Ladezustand bleibt der Kopf-Button bedienbar. Verschwindet der Auslöser (der Button des Leerzustands), bekommt der Kopf-Button den Fokus.
   async function created() {
     await load({ silent: true });
@@ -85,7 +90,7 @@
   {/if}
 </main>
 
-<TeamCreateDialog bind:open={createOpen} oncreated={created} />
+<TeamCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
 
 <style>
   .head {

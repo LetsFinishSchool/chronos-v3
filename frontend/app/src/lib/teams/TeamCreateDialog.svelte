@@ -13,9 +13,10 @@
   type Props = {
     open?: boolean;
     oncreated: () => void;
+    onclose?: () => void;
   };
 
-  let { open = $bindable(false), oncreated }: Props = $props();
+  let { open = $bindable(false), oncreated, onclose }: Props = $props();
 
   // `maxlength` zählt UTF-16-Einheiten: 32 Zeichen belegen bis zu 64. Die Grenze hier hält nur Unsinn fern, geprüft wird in validateTeamName.
   const INPUT_MAX_UTF16 = TEAM_NAME_MAX_CHARS * 2;
@@ -78,7 +79,7 @@
   }
 </script>
 
-<Dialog bind:open title={t("team-create-title")}>
+<Dialog bind:open title={t("team-create-title")} {onclose}>
   <form id={formId} bind:this={form} onsubmit={submit} novalidate>
     <TextField
       label={t("team-name-label")}

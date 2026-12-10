@@ -9,7 +9,9 @@ FROM node:22.21.1-trixie-slim AS frontend
 WORKDIR /frontend
 COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
 COPY frontend/app/package.json app/package.json
+COPY frontend/packages/api/package.json packages/api/package.json
 RUN npm ci
+COPY frontend/packages packages
 COPY frontend/app app
 # The catalogs are imported relative to app/src/lib (../../../../i18n).
 COPY i18n /i18n
