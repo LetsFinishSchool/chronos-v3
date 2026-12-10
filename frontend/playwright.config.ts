@@ -46,6 +46,8 @@ function webServers() {
       env: {
         CHRONOS_LISTEN: `127.0.0.1:${port}`,
         CHRONOS_FRONTEND_DIR: buildDir,
+        // Ohne Sitzung gilt im Testmodus der feste Test-Principal; Produktion lehnt die Anfragen mit 401 ab.
+        CHRONOS_ENV: "test",
         // Ohne Testmodus verlangt `serve` die Anmeldung. Die Werte sind Wegwerfwerte: Der
         // Identitätsdienst wird nie gefragt, die Tests melden niemanden an.
         CHRONOS_PUBLIC_URL: `http://127.0.0.1:${port}`,
