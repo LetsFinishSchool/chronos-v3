@@ -1,0 +1,2 @@
+# [2026-12-10] ingest | Skills verify-story und trial-feature, Vorlage bug.md
+Zwei Schichten der Abnahme (PO, 2026-12-10): `verify-story` prüft automatisch auf staging mit Playwright, ob nach Spezifikation gebaut wurde; `trial-feature` begleitet die Erprobung durch den PO und führt Rückmeldungen („falsch spezifiziert“) in Akzeptanzkriterien und Delta-Tasks nach. Neu: Vorlage `.github/ISSUE_TEMPLATE/bug.md`, Label `follow-up`. Testzugang über Umgebungsvariablen `CHRONOS_STAGING_*` aus `.envrc`, nie im Repository.

@@ -67,7 +67,7 @@ Der PO prüft und mergt PRs und meldet sich. Bei jeder Rückmeldung:
 2. Neu freigewordene Tasks delegieren (Schritt 4). Mehrere gleichzeitig, jeder in eigenem Worktree.
 3. Entscheidungen, die jetzt anstehen, vorlegen; was nur beim PO liegt (Betrieb, Prüfung, Schließen von Tickets), klar als offen benennen.
 4. Merkt ein Agent beim Arbeiten, dass eine Voraussetzung fehlt (zum Beispiel ein Design-System-Task), legt er ein neues Ticket an und hält an. Dann den PO fragen und das Ticket nach Entscheidung bereit machen.
-5. Wenn alle Tasks einer Story gemergt sind: der PO nimmt die Story ab (Akzeptanzkriterien auf staging durchgehen). Auf Wunsch eine Abnahme-Checkliste aus den Akzeptanzkriterien schreiben. Stories und Features schließt der PO.
+5. Wenn alle Tasks einer Story gemergt sind: zuerst `verify-story` (automatische Prüfung gegen die Akzeptanzkriterien auf staging), danach `trial-feature` (der PO erprobt das Feature, Rückmeldung wird in Spezifikation und Delta-Tasks übersetzt). Stories und Features schließt der PO.
 
 Auf Wunsch einen Abhängigkeitsgraphen zeichnen (Artifact oder Mermaid): Knoten nach Status (gemergt, Agent arbeitet, wartet, manuell), transitive Kanten weglassen.
 
