@@ -1,4 +1,5 @@
 import { getSession, setUnauthenticatedHandler } from "@chronos/api";
+import { loginUrl, returnPath } from "#lib/auth";
 import { createSessionController, type SessionStatus } from "#lib/session-controller";
 
 export type { SessionStatus };
@@ -28,8 +29,22 @@ const controller = createSessionController({
   status: () => session.status,
 });
 
-export const startLogin = controller.startLogin;
 export const startLogout = controller.startLogout;
+
+/** Anmelde-Adresse mit Rückkehr zur aktuellen Seite (ohne `login`-Meldung). */
+export function loginHref(): string {
+  return loginUrl(returnPath(new URL(window.location.href)));
+}
+
+/**
+ * Für den Link „Anmelden“: Beim einfachen Klick zeigt die Oberfläche „Weiterleitung …“, bis die Anmeldeseite kommt.
+ * Der Zustand wechselt erst nach dem Klick, denn ein Link, der noch im Klick aus dem Dokument verschwindet, löst
+ * die Navigation nicht in jedem Browser aus.
+ */
+export function handleLoginClick(event: MouseEvent): void {
+  const plain = event.button === 0 && !event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey;
+  if (plain) setTimeout(controller.startLogin, 0);
+}
 
 /** Einmal im Wurzel-Layout: fragt die Sitzung ab und leitet bei `unauthenticated` zur Anmeldung. Gibt die Abmeldung des Handlers zurück. */
 export function initSession(): () => void {

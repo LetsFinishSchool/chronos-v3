@@ -1,6 +1,7 @@
 <script lang="ts">
   import { onMount } from "svelte";
   import Router from "#lib/router/Router.svelte";
+  import AuthShell from "#lib/shell/AuthShell.svelte";
   import "#lib/tokens/tokens.css";
 
   let { children } = $props();
@@ -10,7 +11,7 @@
 </script>
 
 <Router />
-{@render children()}
+<AuthShell>{@render children()}</AuthShell>
 
 <style>
   :global(body) {
@@ -25,7 +26,20 @@
   :global(main) {
     box-sizing: border-box;
     max-width: var(--size-text-max);
-    padding: var(--space-6) var(--space-4);
+    padding: var(--space-8) var(--space-4);
+  }
+
+  /* 768 px ist breakpoint.tablet, 1280 px breakpoint.desktop; Variablen gelten in Media Queries nicht. */
+  @media (min-width: 768px) {
+    :global(main) {
+      padding: var(--space-12) var(--space-8);
+    }
+  }
+
+  @media (min-width: 1280px) {
+    :global(main) {
+      padding: var(--space-12);
+    }
   }
 
   :global(h1) {
