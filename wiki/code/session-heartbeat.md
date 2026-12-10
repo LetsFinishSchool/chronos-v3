@@ -3,6 +3,7 @@ title: Sitzungs-Heartbeat im Worker
 type: code
 sources:
   - issue:#159
+  - issue:#162
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
   - crates/worker/src/heartbeat.rs@835be13
@@ -11,7 +12,7 @@ sources:
   - crates/chronos/tests/worker/heartbeat.rs@835be13
   - crates/chronos/tests/cli.rs@835be13
 confidence: hoch
-last-verified: 2026-12-04
+last-verified: 2026-12-10
 ---
 
 # Sitzungs-Heartbeat im Worker
@@ -35,9 +36,9 @@ Verbindlich ist ADR-008 Abschnitt 1 („Heartbeat“, „Weicher Ausfall“, „
 - **Logs ohne Tokens:** `Secret` zeigt sich redigiert, Meldungen nennen nur Grund und Wartezeit (Test im Prozess prüft, dass das Refresh-Token nicht im Log steht).
 
 ## Konfiguration
-- **Zeiten** (`crates/chronos/src/heartbeat_config.rs`, nur `chronos worker`): `CHRONOS_HEARTBEAT_INTERVAL_SECS` (21600), `CHRONOS_HEARTBEAT_RETRY_SECS` (`300,900,1800`; leer heißt keine frühen Wiederholungen, nur `LATE_RETRY`), `CHRONOS_HEARTBEAT_LATE_RETRY_SECS` (3600). Poll-Takt, Zeitlimits, Alarm-Zeiten sind Standardwerte in `HeartbeatConfig`, nicht per Umgebung einstellbar. **Das Intervall wirkt nur auf Erneuerungen:** der erste Termin einer neuen Sitzung kommt aus der Konstante `REFRESH_INTERVAL` in `SessionStore::create` (#156); wer das Intervall senkt, sieht den ersten Heartbeat trotzdem nach 6 h. Das Helm-Chart setzt die Variablen nicht (#162).
-- **Identität und Schlüssel** liest der Worker mit demselben Code wie `serve` (`auth_config::load_identity`, siehe [Anmeldung im Web](anmeldung-und-sitzung-web.md)): `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID`, `CHRONOS_OIDC_CLIENT_SECRET` oder `_FILE` (Pflicht, der Client ist vertraulich) und `CHRONOS_SESSION_KEYS` im Format `kennung:base64,kennung:base64` (je 32 Byte, **der erste Eintrag ist der aktuelle**, `SessionKeys::from_spec`). Eine Variable `CHRONOS_SESSION_KEY_CURRENT` gibt es nicht. Die Public-URL braucht der Worker nicht.
-- **Ohne jede Identitätsvariable bleibt der Heartbeat aus** (Info-Log), in jeder Umgebung; anders als `serve` erzwingt `CHRONOS_ENV=production` hier nichts (sonst bräche jeder Worker ohne Identität ab, bevor #162 das Chart verdrahtet). Sobald eine gesetzt ist, ist die halbe Konfiguration ein Fehler (Exit 1, Meldungen nennen nur Variablennamen).
+- **Zeiten** (`crates/chronos/src/heartbeat_config.rs`, nur `chronos worker`): `CHRONOS_HEARTBEAT_INTERVAL_SECS` (21600), `CHRONOS_HEARTBEAT_RETRY_SECS` (`300,900,1800`; leer heißt keine frühen Wiederholungen, nur `LATE_RETRY`), `CHRONOS_HEARTBEAT_LATE_RETRY_SECS` (3600). Poll-Takt, Zeitlimits, Alarm-Zeiten sind Standardwerte in `HeartbeatConfig`, nicht per Umgebung einstellbar. **Das Intervall wirkt nur auf Erneuerungen:** der erste Termin einer neuen Sitzung kommt aus der Konstante `REFRESH_INTERVAL` in `SessionStore::create` (#156); wer das Intervall senkt, sieht den ersten Heartbeat trotzdem nach 6 h. Das Helm-Chart setzt diese Variablen nicht; die Standardwerte gelten.
+- **Identität und Schlüssel** liest der Worker mit demselben Code wie `serve` (`auth_config::load_identity`, siehe [Anmeldung im Web](anmeldung-und-sitzung-web.md)): `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID`, `CHRONOS_OIDC_CLIENT_SECRET` oder `_FILE` (Pflicht, der Client ist vertraulich) und `CHRONOS_SESSION_KEYS` im Format `kennung:base64,kennung:base64` (je 32 Byte, **der erste Eintrag ist der aktuelle**, `SessionKeys::from_spec`). Eine Variable `CHRONOS_SESSION_KEY_CURRENT` gibt es nicht. Die Public-URL braucht der Worker nicht; das Chart setzt sie seit #162 trotzdem, zusammen mit den übrigen Variablen (siehe [Image und Deployment](image-und-deployment.md)).
+- **Ohne jede Identitätsvariable bleibt der Heartbeat aus** (Info-Log), in jeder Umgebung; anders als `serve` erzwingt `CHRONOS_ENV=production` hier nichts (sonst bräche jeder Worker ohne Identität ab, etwa lokal). Sobald eine gesetzt ist, ist die halbe Konfiguration ein Fehler (Exit 1, Meldungen nennen nur Variablennamen).
 
 ## Tests
 - Unit (`heartbeat.rs`): Wartezeiten, Alarmfolge nach der Uhr, Verfall einer Serie.
