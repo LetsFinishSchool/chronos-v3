@@ -23,7 +23,7 @@
     /** Meldung im Dialog, wenn der Server die Aktion für diese Person ablehnt; ohne Angabe gilt `failedText`. */
     notPermittedText?: string;
     save: (name: string) => Promise<SaveResult>;
-    onsaved: () => void;
+    onsaved?: () => void;
     onclose?: () => void;
   };
 
@@ -86,7 +86,7 @@
     busy = true;
     const mine = session;
     const result = await save(name);
-    if (result.kind === "saved") onsaved();
+    if (result.kind === "saved") onsaved?.();
     if (mine !== session) return;
 
     busy = false;
