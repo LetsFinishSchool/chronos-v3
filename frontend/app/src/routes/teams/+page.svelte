@@ -1,19 +1,23 @@
 <script lang="ts">
   import { Plus, RefreshCw } from "@lucide/svelte";
-  import { onMount } from "svelte";
+  import { onMount, tick } from "svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import List from "#lib/components/List.svelte";
   import { t } from "#lib/i18n";
   import { listTeams, type Team } from "#lib/teams/api";
+  import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
 
   type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: Team[] };
 
   let view = $state<View>({ kind: "loading" });
+  let createOpen = $state(false);
+  let head = $state<HTMLElement>();
+  let trigger: Element | null = null;
 
-  async function load() {
-    view = { kind: "loading" };
+  async function load(options: { silent?: boolean } = {}) {
+    if (!options.silent) view = { kind: "loading" };
     try {
       view = { kind: "ready", teams: await listTeams() };
     } catch {
@@ -21,7 +25,19 @@
     }
   }
 
-  onMount(load);
+  function openCreate() {
+    trigger = document.activeElement;
+    createOpen = true;
+  }
+
+  // Ohne Ladezustand bleibt der Kopf-Button bedienbar. Verschwindet der Auslöser (der Button des Leerzustands), bekommt der Kopf-Button den Fokus.
+  async function created() {
+    await load({ silent: true });
+    await tick();
+    if (!trigger?.isConnected) head?.querySelector("button")?.focus();
+  }
+
+  onMount(() => void load());
 </script>
 
 <svelte:head>
@@ -29,10 +45,10 @@
 </svelte:head>
 
 <main>
-  <div class="head">
+  <div class="head" bind:this={head}>
     <h1>{t("teams-title")}</h1>
     <!-- Auf schmalen Bildschirmen bleibt nur das Symbol; der Text bleibt als Name erhalten (QA-005). -->
-    <Button disabled={view.kind === "loading"}>
+    <Button disabled={view.kind === "loading"} onclick={openCreate}>
       <span class="create"><Icon icon={Plus} /><span class="label">{t("teams-create")}</span></span>
     </Button>
   </div>
@@ -43,7 +59,7 @@
     <div class="stack">
       <Alert variant="danger">{t("teams-error")}</Alert>
       <div>
-        <Button variant="secondary" onclick={load}>
+        <Button variant="secondary" onclick={() => load()}>
           <span class="create"><Icon icon={RefreshCw} /><span>{t("teams-retry")}</span></span>
         </Button>
       </div>
@@ -51,7 +67,7 @@
   {:else if view.teams.length === 0}
     <section class="empty">
       <p>{t("teams-empty-text")}</p>
-      <Button>
+      <Button onclick={openCreate}>
         <span class="create"><Icon icon={Plus} /><span>{t("teams-empty-create")}</span></span>
       </Button>
     </section>
@@ -61,6 +77,8 @@
     </List>
   {/if}
 </main>
+
+<TeamCreateDialog bind:open={createOpen} oncreated={created} />
 
 <style>
   .head {
