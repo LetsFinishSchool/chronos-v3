@@ -26,4 +26,12 @@ export type MessageKey =
   | "team-name-label"
   | "team-name-hint"
   | "team-name-error-required"
-  | "team-name-error-too-long";
+  | "team-name-error-too-long"
+  | "auth-login"
+  | "auth-relogin"
+  | "auth-logout"
+  | "auth-menu"
+  | "auth-redirecting"
+  | "auth-failed"
+  | "auth-denied"
+  | "auth-signed-out";

@@ -25,6 +25,7 @@
   },
   "imports": {
     "#lib/i18n": "./src/lib/i18n.svelte.ts",
+    "#lib/session": "./src/lib/session.svelte.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
     "#lib/*.css": "./src/lib/*.css",
     "#lib/*": "./src/lib/*.ts"

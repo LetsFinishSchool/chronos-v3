@@ -25,6 +25,16 @@ sources:
   - frontend/app/src/lib/teams/
   - frontend/e2e/teams.spec.ts
   - frontend/e2e/teams-a11y.spec.ts
+  - issue:#161
+  - frontend/app/src/lib/session-controller.ts
+  - frontend/app/src/lib/session.svelte.ts
+  - frontend/app/src/lib/auth.ts
+  - frontend/app/src/lib/shell/
+  - frontend/app/src/routes/+page.svelte
+  - frontend/app/preview/SessionPreview.svelte
+  - frontend/e2e/auth.spec.ts
+  - frontend/e2e/components/session.spec.ts
+  - frontend/packages/api/src/session.ts
   - frontend/app/src/lib/components/Icon.svelte
   - frontend/app/src/lib/components/Icon.test.ts
   - frontend/app/src/lib/components/
@@ -139,6 +149,17 @@ last-verified: 2026-12-10
 - Tests: `e2e/teams.spec.ts` (Zustände, Anlegen gegen den echten Server, 32/33 Zeichen, 32 Zeichen mit Emoji, Serverfehler am Feld und als Meldung, Ladezustand, Escape/Fokus), `e2e/teams-a11y.spec.ts` (axe de/en in allen vier Zuständen und im Dialog, Dunkelmodus, Tastatur, 320 px), `name.test.ts`, `api.test.ts`. Listenzustände werden mit `page.route` auf `team.list` erzeugt; „Anlegen“ läuft gegen den echten Server.
 - Das `Dockerfile` (Stage `frontend`) kopiert seit #97 auch `frontend/packages` (`package.json` von `packages/api` vor `npm ci`): Die App importiert `@chronos/api`, die Lockdatei führt es als Workspace; im CI-Job `frontend` fällt das nicht auf, weil dort das ganze Repo liegt. Der Fokus geht beim Schließen per `onclose` explizit an den Auslöser (`event.currentTarget`), weil Safari Buttons beim Klick nicht fokussiert und die native Rückgabe dann ins Leere geht.
 - Stolpersteine: Der Playwright-Server braucht `CHRONOS_ENV=test`, sonst gilt Produktion und `team.list` antwortet 401 (der Test-Principal ist dann verboten); das ist jetzt in `playwright.config.ts` gesetzt. `Router` hat eine eigene Live-Region (`role=status`), Rollenabfragen auf `status` brauchen deshalb einen Textfilter. Die Datenbank wächst bei jedem Lauf: Namen in Tests eindeutig wählen (sonst Strict-Mode-Fehler bei wiederholten Läufen). `getByRole("button", { name: "Anlegen" })` trifft auch „Team anlegen“ (Teilstring), im Dialog suchen oder `exact`. Ein 320-px-Test muss den Zustand abwarten, sonst misst er den Ladezustand. `--project chromium <datei>` schlägt fehl, `--project=chromium` verwenden. `npm install --package-lock-only` verändert die Lockdatei über die gewünschte Zeile hinaus (peer-Flags); nur die Zeile von Hand ergänzen.
+
+## Anmelden, Abmelden, Weiterleitung (#161)
+Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `designs/wireframes/S29-anmelden.*`.
+- **API-Paket:** `getSession()` (`src/session.ts`, `GET /api/v1/session` → `{authenticated}`, Fehler wie `call`) und `setUnauthenticatedHandler(fn)` in `client.ts`: `call` ruft den Handler bei Code `unauthenticated` auf und wirft trotzdem. Das Paket bleibt ohne Svelte und ohne `window` (V-1); die Weiterleitung gehört der App.
+- **Logik der App:** `lib/auth.ts` (reine Funktionen: `loginUrl`, `returnPath` ohne `login`-Parameter, Anmeldeversuch und Abmeldehinweis im `sessionStorage`, jeder Zugriff in `try/catch`), `lib/session-controller.ts` (`createSessionController(env)` mit austauschbarem Speicher, Zeit, Adresse, Navigation; Vitest ohne Browser), `lib/session.svelte.ts` (Runen-Zustand `session.status` = `loading|signed-out|signed-in|redirecting|ended`, Alias `#lib/session`).
+- **Schleifenschutz:** Ein Anmeldeversuch (Klick auf „Anmelden“/„Erneut anmelden“ oder die 401-Weiterleitung) wird 10 Minuten gemerkt (= Lebensdauer des Anmeldezustands-Cookies); wird er erst beim Laden mit authentifizierter Sitzung gelöscht. Ein 401 innerhalb dieser Zeit führt zu `ended` („Du wurdest abgemeldet.“ mit „Erneut anmelden“), sonst zur einen Weiterleitung. Lässt sich der Versuch nicht merken (Speicher gesperrt), wird nicht weitergeleitet. Nach „Abmelden“ merkt das Formular (`onsubmit`) einen Hinweis, damit die Startseite nach der Rückkehr „Sitzung beendet“ zeigt; der Server leitet nur nach `/` zurück.
+- **Oberfläche:** `lib/shell/AuthShell.svelte` im Wurzel-Layout (registriert den Handler beim Erzeugen, nicht in `onMount`: Kind-`onMount` läuft vor dem der Hülle), `AppBar.svelte` (Menüleiste; Menü als Disclosure-Muster mit `aria-expanded`, Escape gibt den Fokus zurück, Klick außerhalb schließt, bewusst kein `focusout`, sonst schließt Safari das Menü vor dem Klick), `RedirectingView`, `EndedView`. `<svelte:head>` darf nicht in einem Block stehen, daher eigene Komponenten. Startseite `+page.svelte`: `?login=failed|denied` als Alert (Gefahr/Warnung) mit Fokus und „Erneut anmelden“. „Abmelden“ ist ein `<form method="post" action="/auth/logout">` (der Browser setzt `Origin`).
+- **`Button` mit `href`** rendert einen Link im Button-Stil; `Alert` hat `bind:ref` und `tabindex="-1"` für den Fokus. Beim einfachen Klick auf „Anmelden“ wechselt der Zustand erst per `setTimeout(0)` auf „Weiterleitung“, damit der Link nicht noch im Klick aus dem DOM verschwindet.
+- **Seitenränder** (`main`) folgen dem Wireframe: oben `space.8`/`space.12`, seitlich `space.4`/`space.8`/`space.12` je Breite.
+- **Tests:** Vitest (`auth.test.ts`, `session-controller.test.ts`, `Button.test.ts`, `packages/api/test/session.test.ts`); Playwright `e2e/auth.spec.ts` (echter Web-Prozess, `page.route` für Sitzung und `/auth/*`; Zustände je de/en mit axe und bei 320 px, Tastatur, Zielgröße) und `e2e/components/session.spec.ts` (Projekt `components`). Das 401-Verhalten braucht einen Operationsaufruf, den es im Produktionsbuild noch nicht gibt: `preview/session.html` (nur Vorschau-Build, zweiter Eintrag in `vite.preview.config.ts`) bindet die echte Hülle ein und ruft `team.list`; die Tests beantworten das mit 401.
+- **Stolpersteine:** Eine angehaltene Navigation (Route nie beantwortet) blockiert `page.evaluate` und Locators; deshalb beantwortet der Test `/auth/login` mit 204, dann bleibt das Dokument stehen. Nach `goto` erst auf die Menüleiste warten, bevor Tab gedrückt wird (Sitzung kommt asynchron). `npm install` normalisiert `package-lock.json` (`peer`-Flags); für `@chronos/api` als Abhängigkeit der App wurde nur die eine Zeile von Hand ergänzt. Das Dockerfile kopiert jetzt `frontend/packages` (die App importiert das Paket als TypeScript-Quelle). Gegenproben: fehlender en-Text → Katalogtest scheitert; ohne Schleifenschutz scheitert „bei erneutem 401“.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

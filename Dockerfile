@@ -11,8 +11,9 @@ COPY frontend/package.json frontend/package-lock.json frontend/.npmrc ./
 COPY frontend/app/package.json app/package.json
 COPY frontend/packages/api/package.json packages/api/package.json
 RUN npm ci
-COPY frontend/packages packages
 COPY frontend/app app
+# The app imports @chronos/api from its TypeScript sources.
+COPY frontend/packages packages
 # The catalogs are imported relative to app/src/lib (../../../../i18n).
 COPY i18n /i18n
 RUN npm run build
