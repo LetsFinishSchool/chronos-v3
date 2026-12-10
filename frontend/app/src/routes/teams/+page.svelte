@@ -73,7 +73,7 @@
     </section>
   {:else}
     <List items={view.teams} emptyText="">
-      {#snippet item(team)}{team.name}{/snippet}
+      {#snippet item(team)}<span class="name">{team.name}</span>{/snippet}
     </List>
   {/if}
 </main>
@@ -121,6 +121,11 @@
       clip-path: none;
       white-space: normal;
     }
+  }
+
+  /* 32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
+  .name {
+    overflow-wrap: anywhere;
   }
 
   .stack {
