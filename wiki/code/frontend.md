@@ -20,6 +20,11 @@ sources:
   - issue:#121
   - issue:#122
   - issue:#168
+  - issue:#97
+  - frontend/app/src/routes/teams/+page.svelte
+  - frontend/app/src/lib/teams/
+  - frontend/e2e/teams.spec.ts
+  - frontend/e2e/teams-a11y.spec.ts
   - issue:#161
   - frontend/app/src/lib/session-controller.ts
   - frontend/app/src/lib/session.svelte.ts
@@ -55,7 +60,7 @@ confidence: hoch
 last-verified: 2026-12-10
 ---
 
-# Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117, #142)
+# Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
 
 ## Aufbau
 - `frontend/` ist npm-Workspace-Wurzel (`app`, `packages/*`), Anwendung in `frontend/app/`. Exakte Versionen (`.npmrc` `save-exact=true`), `package-lock.json` im Repo, Node 22.
@@ -134,7 +139,16 @@ last-verified: 2026-12-10
 - `components/Icon.svelte`: `icon` (ein importiertes Lucide-Symbol, Typ `LucideIcon`) und `size` `sm|md|lg` (Standard `md`). Größe per `style="width: var(--size-icon-…)"`, weil Variablen in SVG-Attributen nicht gelten; Strich `strokeWidth={2}` mit `nonScalingStroke` (bleibt 2 px bei jeder Größe; `absoluteStrokeWidth` ist in Lucide veraltet), `stroke="currentColor"`, `aria-hidden="true"`. Das Symbol selbst importiert der Aufrufer namentlich: `import { CircleX } from "@lucide/svelte"` (Barrel mit `sideEffects: false`, Rollup schüttelt den Rest weg; die Vorschau enthält nur die sechs benutzten Symbole).
 - Einsatz: `Alert` (Info/`CircleCheck`/`TriangleAlert`/`CircleX`, `lg`), Schließen-Buttons in `Alert` und `Dialog` (`X`, `lg`, Button bleibt 40 px mit Fluent-Namen), Feldfehler in `FieldMessage` (`CircleX`, `sm`; ersetzt das Platzhalter-`!`).
 - Tests: `Icon.test.ts` (Vitest, `render` aus `svelte/server`, braucht kein DOM; prüft `aria-hidden`, `currentColor`, Strich, Token je Größe gegen `tokens.css`); E2E in `preview.spec.ts` (SVG, `aria-hidden`, 24 px, Schließen-Button 40 px) und `fields.spec.ts` (16 px); axe-Matrix unverändert grün.
-- Das Produktions-Bundle bleibt bei 42,47 KB gzip, weil noch keine Seite Komponenten einbindet; die Vorschau wächst nur um die sechs Symbole.
+- Das Produktions-Bundle blieb mit #168 bei 42,47 KB gzip, weil noch keine Seite Komponenten einband; die Vorschau wuchs nur um die sechs Symbole. Mit #97 bindet `/teams` Komponenten ein: etwa 56,9 KB gzip gesamt.
+
+## Teamliste und Team anlegen (#97)
+- Route `/teams` (`routes/teams/+page.svelte`, Überschrift „Meine Teams“), Link von der Startseite. Zustände als `$state`-Union `loading | error | ready`; leere Liste ist der Leerzustand mit „Erstes Team anlegen“. Der Button im Kopf ist nur im Ladezustand deaktiviert; auf Mobil zeigt er nur das Symbol, der Text bleibt per visuell verborgenem `span` als Name erhalten. Namen brechen mit `overflow-wrap: anywhere` um (32 Zeichen ohne Leerzeichen liefen bei 320 px über, der Test hat es aufgedeckt).
+- Client-Schicht `src/lib/teams/api.ts` (`listTeams`, `createTeam` → `created | invalid-name | failed`) über `@chronos/api`; `validation_error` mit `field=name` wird auf `required`/`too-long` abgebildet, alles andere ist ein allgemeiner Fehler. `name.ts`: `validateTeamName` trimmt und zählt Unicode-Zeichen (`[...name].length`), `TEAM_NAME_MAX_CHARS = 32` spiegelt den Server, ohne Gleichlauftest (der Server prüft ohnehin erneut).
+- `TeamCreateDialog.svelte`: `Dialog` mit `<form>` (Submit-Button außerhalb des Formulars über das Attribut `form`), Fokus beim Öffnen per `tick()` auf das Feld, bei Feldfehlern zurück auf das Feld. `maxlength` ist `2 × 32` UTF-16-Einheiten, damit auch 32 Emoji eingebbar sind; die echte Grenze setzt die Prüfung beim Absenden. Während des Speicherns sind Feld und „Abbrechen“ gesperrt, der Button zeigt „Lädt …“ (`aria-busy`). Der Schließen-Knopf des `Dialog` bleibt dabei bedienbar (die Komponente kennt keinen Sperrzustand); das Ergebnis läuft dann ohne Dialog weiter; ein Fehler dieser späten Antwort bleibt ohne Meldung (bewusst). Schlägt das stille Neuladen nach dem Anlegen fehl, zeigt die Seite den Fehlerzustand, obwohl das Team existiert; „Erneut versuchen“ führt zur Liste. Nach „Erneut versuchen“ bekommt die Überschrift den Fokus (der Button verschwindet mit dem Ladezustand).
+- Nach dem Anlegen lädt die Liste still neu (kein Ladezustand, sonst würde der Auslöser deaktiviert). Verschwindet der Auslöser (Button des Leerzustands), bekommt der Kopf-Button den Fokus.
+- Tests: `e2e/teams.spec.ts` (Zustände, Anlegen gegen den echten Server, 32/33 Zeichen, 32 Zeichen mit Emoji, Serverfehler am Feld und als Meldung, Ladezustand, Escape/Fokus), `e2e/teams-a11y.spec.ts` (axe de/en in allen vier Zuständen und im Dialog, Dunkelmodus, Tastatur, 320 px), `name.test.ts`, `api.test.ts`. Listenzustände werden mit `page.route` auf `team.list` erzeugt; „Anlegen“ läuft gegen den echten Server.
+- Das `Dockerfile` (Stage `frontend`) kopiert seit #97 auch `frontend/packages` (`package.json` von `packages/api` vor `npm ci`): Die App importiert `@chronos/api`, die Lockdatei führt es als Workspace; im CI-Job `frontend` fällt das nicht auf, weil dort das ganze Repo liegt. Der Fokus geht beim Schließen per `onclose` explizit an den Auslöser (`event.currentTarget`), weil Safari Buttons beim Klick nicht fokussiert und die native Rückgabe dann ins Leere geht.
+- Stolpersteine: Der Playwright-Server braucht `CHRONOS_ENV=test`, sonst gilt Produktion und `team.list` antwortet 401 (der Test-Principal ist dann verboten); das ist jetzt in `playwright.config.ts` gesetzt. `Router` hat eine eigene Live-Region (`role=status`), Rollenabfragen auf `status` brauchen deshalb einen Textfilter. Die Datenbank wächst bei jedem Lauf: Namen in Tests eindeutig wählen (sonst Strict-Mode-Fehler bei wiederholten Läufen). `getByRole("button", { name: "Anlegen" })` trifft auch „Team anlegen“ (Teilstring), im Dialog suchen oder `exact`. Ein 320-px-Test muss den Zustand abwarten, sonst misst er den Ladezustand. `--project chromium <datei>` schlägt fehl, `--project=chromium` verwenden. `npm install --package-lock-only` verändert die Lockdatei über die gewünschte Zeile hinaus (peer-Flags); nur die Zeile von Hand ergänzen.
 
 ## Anmelden, Abmelden, Weiterleitung (#161)
 Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `designs/wireframes/S29-anmelden.*`.

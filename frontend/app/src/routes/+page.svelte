@@ -33,6 +33,7 @@
     <Button href={loginHref()} onclick={handleLoginClick}>{t("auth-relogin")}</Button>
   {:else}
     <p>{t("start-intro")}</p>
+    <p><a href="/teams">{t("teams-title")}</a></p>
     {#if session.status === "signed-out"}
       <Button href={loginHref()} onclick={handleLoginClick}>{t("auth-login")}</Button>
     {/if}

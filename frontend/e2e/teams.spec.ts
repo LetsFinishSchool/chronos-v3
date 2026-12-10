@@ -1,0 +1,310 @@
+import { expect, test, type Page, type Route } from "@playwright/test";
+
+const LIST = "**/api/v1/operations/team.list";
+const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" };
+
+function json(route: Route, body: unknown, status = 200) {
+  return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
+}
+
+async function listReturns(page: Page, teams: unknown[]) {
+  await page.route(LIST, (route) => json(route, { teams }));
+}
+
+test.describe("Teamliste", () => {
+  test("leerer Zustand fordert zum ersten Team auf", async ({ page }) => {
+    await listReturns(page, []);
+    await page.goto("/teams");
+
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeVisible();
+    await expect(page.getByText("Du bist noch in keinem Team.")).toBeVisible();
+    await expect(page.getByRole("button", { name: "Erstes Team anlegen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("gefüllter Zustand zeigt die Teams", async ({ page }) => {
+    await listReturns(page, [technik, { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis" }]);
+    await page.goto("/teams");
+
+    await expect(page.getByRole("listitem")).toHaveText(["Technik", "Jugendkreis"]);
+    await expect(page.getByRole("button", { name: "Erstes Team anlegen" })).toHaveCount(0);
+  });
+
+  test("Ladezustand ist ein Status, der Button zum Anlegen ist bis dahin deaktiviert", async ({ page }) => {
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(LIST, async (route) => {
+      await gate;
+      await json(route, { teams: [technik] });
+    });
+    await page.goto("/teams");
+
+    await expect(page.getByRole("status").filter({ hasText: "Lädt …" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeDisabled();
+
+    release();
+    await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeEnabled();
+  });
+
+  test("Serverfehler zeigt den Fehlerzustand, „Erneut versuchen“ lädt neu", async ({ page }) => {
+    let calls = 0;
+    await page.route(LIST, (route) => {
+      calls += 1;
+      return calls === 1 ? json(route, { code: "internal", params: {}, correlation_id: "c1" }, 500) : json(route, { teams: [technik] });
+    });
+    await page.goto("/teams");
+
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+    await expect(page.getByRole("listitem")).toHaveCount(0);
+
+    await page.getByRole("button", { name: "Erneut versuchen" }).click();
+
+    await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+    await expect(page.getByRole("alert")).toHaveCount(0);
+    expect(calls).toBe(2);
+  });
+
+  test("Netzfehler zeigt ebenfalls den Fehlerzustand", async ({ page }) => {
+    await page.route(LIST, (route) => route.abort());
+    await page.goto("/teams");
+
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+  });
+
+  test("lädt gegen den echten Server ohne Fehler und ist von der Startseite erreichbar", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Meine Teams" }).click();
+
+    await expect(page).toHaveURL(/\/teams$/);
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeEnabled();
+    await expect(page.getByRole("alert")).toHaveCount(0);
+  });
+});
+
+const CREATE = "**/api/v1/operations/team.create";
+
+function uniqueName(length = 12): string {
+  const random = Math.random().toString(36).slice(2, 6);
+  return `T${random}${Date.now().toString(36)}`.padEnd(length, "x").slice(0, length);
+}
+
+/** Die erste Liste ist leer, danach antwortet der echte Server. */
+async function emptyFirstList(page: Page) {
+  let calls = 0;
+  await page.route(LIST, (route) => (++calls === 1 ? json(route, { teams: [] }) : route.continue()));
+}
+
+async function openDialog(page: Page) {
+  await page.getByRole("button", { name: "Team anlegen", exact: true }).click();
+  const dialog = page.getByRole("dialog", { name: "Team anlegen" });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.describe("Team anlegen", () => {
+  test("aus dem leeren Zustand: Team erscheint in der Liste, Fokus bleibt auf einem sichtbaren Button", async ({ page }) => {
+    await emptyFirstList(page);
+    await page.goto("/teams");
+    await page.getByRole("button", { name: "Erstes Team anlegen" }).click();
+
+    const dialog = page.getByRole("dialog", { name: "Team anlegen" });
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    const name = uniqueName();
+    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+    await expect(page.getByText("Du bist noch in keinem Team.")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+  });
+
+  test("Enter im Feld sendet das Formular, das Feld ist beim zweiten Öffnen leer", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.route(CREATE, (route) => json(route, { id: "0190a1b2-0000-7000-8000-000000000050", name: "Neu" }));
+    await page.goto("/teams");
+
+    let dialog = await openDialog(page);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+
+    dialog = await openDialog(page);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
+  });
+
+  test("33 Zeichen zeigen den Feldfehler mit Grenze und senden nichts", async ({ page }) => {
+    await listReturns(page, [technik]);
+    let posts = 0;
+    await page.route(CREATE, (route) => {
+      posts += 1;
+      return route.abort();
+    });
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+    const field = dialog.getByRole("textbox", { name: "Name" });
+
+    await expect(field).toHaveAccessibleDescription("Höchstens 32 Zeichen.");
+    await field.fill("a".repeat(33));
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(field).toBeFocused();
+    await expect(dialog).toBeVisible();
+    expect(posts).toBe(0);
+
+    await field.fill("a".repeat(34));
+    await field.fill("a".repeat(32));
+    await expect(field).not.toHaveAttribute("aria-invalid", "true");
+  });
+
+  test("32 Zeichen werden vom echten Server angenommen, auch mit Emoji", async ({ page }) => {
+    await emptyFirstList(page);
+    await page.goto("/teams");
+    const plain = uniqueName(32);
+    // Mit Kennung, damit wiederholte Läufe gegen dieselbe Datenbank eindeutig bleiben; 8 + 24 Emoji = 32 Zeichen, aber 56 UTF-16-Einheiten.
+    const emoji = uniqueName(8) + "😀".repeat(24);
+
+    for (const name of [plain, emoji]) {
+      const dialog = await openDialog(page);
+      await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+      await dialog.getByRole("button", { name: "Anlegen" }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+    }
+  });
+
+  test("leerer Name zeigt den Pflichtfehler", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("   ");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Bitte einen Namen eingeben.");
+  });
+
+  test("lehnt der Server den Namen ab, steht der Fehler am Feld", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.route(CREATE, (route) => json(route, { code: "validation_error", params: { field: "name", reason: "too_long", max: "32" } }, 422));
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Ein gültiger Name");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("Serverfehler beim Anlegen: Meldung im Dialog, Name bleibt, zweiter Versuch gelingt", async ({ page }) => {
+    await emptyFirstList(page);
+    let calls = 0;
+    await page.route(CREATE, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : route.continue()));
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+    const name = uniqueName();
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill(name);
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Das Team konnte nicht angelegt werden.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue(name);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeEnabled();
+
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem").filter({ hasText: name })).toBeVisible();
+  });
+
+  test("während des Speicherns sind Feld, Abbrechen und Button gesperrt, der Button zeigt den Ladezustand", async ({ page }) => {
+    await listReturns(page, [technik]);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CREATE, async (route) => {
+      await gate;
+      await json(route, { id: "0190a1b2-0000-7000-8000-000000000051", name: "Neu" });
+    });
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toHaveAttribute("aria-busy", "true");
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeDisabled();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeDisabled();
+
+    release();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+
+  test("Escape und Abbrechen schließen ohne Anlegen, der Fokus geht an den Auslöser zurück", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.goto("/teams");
+    const trigger = page.getByRole("button", { name: "Team anlegen", exact: true });
+
+    await openDialog(page);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+
+    const dialog = await openDialog(page);
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+  });
+
+  test("Tab und Shift+Tab bleiben im Dialog", async ({ page }) => {
+    await listReturns(page, [technik]);
+    await page.goto("/teams");
+    const dialog = await openDialog(page);
+    // Am Ende der Reihenfolge verlässt der Fokus die Seite (Browseroberfläche), dann ist body aktiv; ein Element der Seite dahinter wird nie erreicht.
+    const inDialog = () => dialog.evaluate((el) => el.contains(document.activeElement) || document.activeElement === document.body);
+
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Tab");
+      expect(await inDialog()).toBe(true);
+    }
+    for (let i = 0; i < 6; i++) {
+      await page.keyboard.press("Shift+Tab");
+      expect(await inDialog()).toBe(true);
+    }
+  });
+
+  test("schließt der Nutzer den Dialog während des Speicherns, legt der Server an und die Liste lädt neu", async ({ page }) => {
+    let calls = 0;
+    await page.route(LIST, (route) => (++calls === 1 ? json(route, { teams: [] }) : json(route, { teams: [technik] })));
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CREATE, async (route) => {
+      await gate;
+      await json(route, { id: technik.id, name: technik.name });
+    });
+    await page.goto("/teams");
+    let dialog = await openDialog(page);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Technik");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+
+    await dialog.getByRole("button", { name: "Schließen" }).click();
+    dialog = await openDialog(page);
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Zweites");
+    release();
+
+    await expect(page.getByRole("listitem")).toHaveText(["Technik"]);
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Zweites");
+    await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeEnabled();
+  });
+});
