@@ -4,6 +4,8 @@ type: code
 sources:
   - issue:#104
   - issue:#144
+  - issue:#162
+  - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/09-entscheidungen/ADR-013-build-ci-lieferkette.md
   - docs/arc42/09-entscheidungen/ADR-011-migrationswerkzeug.md
   - docs/arc42/07-verteilung/01-verteilungssicht.md
@@ -11,7 +13,7 @@ sources:
   - deploy/helm/chronos/
   - .github/workflows/ci.yml
 confidence: mittel
-last-verified: 2026-12-04
+last-verified: 2026-12-10
 ---
 
 # Image, Helm-Chart und Deployment auf staging
@@ -23,6 +25,12 @@ last-verified: 2026-12-04
 - **Rollen:** Init-Skript des PostgreSQL-Containers (`/docker-entrypoint-initdb.d`, läuft nur bei leerem Datenverzeichnis) legt `chronos_migrate` und `chronos_app` mit Passwörtern aus dem Secret an, über `psql -v` und `:'var'` (kein Quoting-Problem bei Sonderzeichen; lokal mit `'`, `$`, Leerzeichen getestet). Spätere Passwortwechsel im Secret wirken **nicht** auf eine bestehende Datenbank.
 - **Limits:** Summe 1 vCPU / 1 GiB je Umgebung: Web 400m/384Mi, Worker 200m/128Mi, PostgreSQL 400m/512Mi. Aufteilung vorläufig, bis der Lasttest sie belegt (Kapitel 7: „zu bestimmen“).
 - **Startup-Probe** im Web: der Port öffnet erst nach dem Schema-Warten (bis 60 s), die Liveness-Probe allein würde den Pod dabei töten. Der Workflow bricht nur bei Pull Requests ältere Läufe ab, sonst bliebe ein abgebrochenes `helm upgrade` als `pending-upgrade` hängen. Limit-Spitzen beim Rolling Update und Migrationsjob liegen kurz über 1 vCPU/1 GiB; im PR-Messwert erwähnen.
-- **Worker** hat keine Probes (kein HTTP-Port). `CHRONOS_ENV` ist nicht gesetzt (Standard Produktion, sicher; „staging“ ist kein gültiger Wert).
+- **Worker** hat keine Probes (kein HTTP-Port). „staging“ ist kein gültiger Wert für `CHRONOS_ENV`; die Umgebung heißt Produktion (siehe Anmeldung).
 - **CI:** Jobs `chart` (lint und `template` im Install- und Upgrade-Modus), `image` (PR: nur bauen; `main`: push nach `ghcr.io/letsfinishschool/chronos-v3:<sha>`), `deploy` (nur Push auf `main`, Environment `staging`, `concurrency` ohne Abbruch, `helm upgrade --install --atomic --wait --wait-for-jobs --timeout 5m`). Actions auf Commit-Hash.
 - **Prüfstand:** `kubeconform` war lokal nicht installiert (nicht installiert, Binary-Download wurde abgelehnt); nur `helm lint`/`helm template` geprüft. Rollout, Ingress, Gegenprobe und Leerlaufmesswert waren ohne Clusterzugang nicht prüfbar und stehen im PR als offen.
+
+## Anmeldung: Konfiguration und Secrets (#162)
+- **Chart:** Abschnitt `oidc` in `values.yaml` (`issuer`, `clientId`, `publicUrl`, `existingSecret`), Werte für staging in `values-staging.yaml` (Issuer `https://auth.chronos-live.de/realms/chronos`, Client `chronos-v3-staging`, öffentliche URL `https://staging.chronos-live.de`, Secret `chronos-oidc`; dev: Client `chronos-v3-dev`). Die Hilfsvorlage `chronos.oidcEnv` (`_helpers.tpl`) setzt in **Web und Worker** `CHRONOS_ENV=production` (ausdrücklich, damit der Testmodus nie anspringt), `CHRONOS_PUBLIC_URL`, `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID` als Werte sowie `CHRONOS_OIDC_CLIENT_SECRET` und `CHRONOS_SESSION_KEYS` per `secretKeyRef`. Namen und Format: [Anmeldung im Web](anmeldung-und-sitzung-web.md), Heartbeat im Worker: [Sitzungs-Heartbeat](session-heartbeat.md).
+- **`required`:** Fehlt `oidc.issuer`, `clientId`, `publicUrl` oder `existingSecret`, scheitert schon `helm template`/`helm upgrade` mit Meldung, nicht erst der Pod (Gegenproben in #162 gezeigt). Das Chart legt das Secret nie an (RB-008).
+- **Von Hand anzulegen (Namespace `chronos-staging`):** Secret `chronos-oidc` mit den Schlüsseln `client-secret` (das Client-Secret des Keycloak-Clients `chronos-v3-staging` aus #139) und `session-keys` (Format `kennung:base64`, mehrere kommagetrennt, der **erste** Eintrag ist aktuell). Erzeugung des Schlüssels: 32 Byte Zufall, etwa `openssl rand -base64 32`, mit Kennung davor, zum Beispiel `k1:<ausgabe>`. Rotation: neuen Eintrag **vorn** ergänzen, den alten dahinter lassen, bis keine Sitzung mehr mit ihm verschlüsselt ist. Anlegen ohne Werte im Verlauf, etwa `kubectl -n chronos-staging create secret generic chronos-oidc --from-file=client-secret=… --from-file=session-keys=…`. Fehlt `chronos-oidc` im Cluster, rendert das Chart (der Name steht in den Werten), aber die Pods starten nicht (`CreateContainerConfigError`) und `--atomic` rollt zurück.
+- **Prüfstand:** `helm lint` und `helm template` (Install, `--is-upgrade`) grün; Rollout auf staging ohne Clusterzugang nicht geprüft.
