@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#158
   - issue:#160
+  - issue:#162
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
@@ -13,7 +14,7 @@ sources:
   - https://openid.net/specs/openid-connect-backchannel-1_0.html
   - crates/core/src/session/keys.rs
 confidence: hoch
-last-verified: 2026-12-08
+last-verified: 2026-12-10
 ---
 
 # Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158, #160)
