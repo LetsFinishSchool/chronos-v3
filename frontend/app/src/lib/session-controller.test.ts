@@ -25,13 +25,13 @@ function setup(options: { authenticated?: boolean; fetchFails?: boolean; url?: s
     },
     status: () => status,
   });
-  return { controller, navigate, data, status: () => status, advance: (ms: number) => (time += ms) };
+  return { controller, navigate, data, status: () => status, reset: () => (status = "loading"), advance: (ms: number) => (time += ms) };
 }
 
 describe("load", () => {
   it("angemeldet: signed-in und der Anmeldeversuch ist erledigt", async () => {
     const s = setup({ authenticated: true });
-    s.controller.startLogin();
+    s.data.set("chronos.login-attempt", "1000000");
     await s.controller.load();
     expect(s.status()).toBe("signed-in");
     expect(s.data.has("chronos.login-attempt")).toBe(false);
@@ -48,6 +48,7 @@ describe("load", () => {
     s.controller.startLogout();
     await s.controller.load();
     expect(s.status()).toBe("ended");
+    s.reset();
     await s.controller.load();
     expect(s.status()).toBe("signed-out");
   });
@@ -102,5 +103,63 @@ describe("unauthenticated", () => {
     s.controller.startLogin();
     s.controller.unauthenticated();
     expect(s.navigate).not.toHaveBeenCalled();
+  });
+});
+
+describe("Wettlauf zwischen Sitzungsabfrage und Operationsaufruf", () => {
+  it("eine späte Sitzungsantwort überschreibt „Weiterleitung“ nicht", async () => {
+    const data = new Map<string, string>();
+    let status: SessionStatus = "loading";
+    let release!: () => void;
+    const answer = new Promise<{ authenticated: boolean }>((resolve) => (release = () => resolve({ authenticated: false })));
+    const controller = createSessionController({
+      store: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) },
+      now: () => 1_000_000,
+      currentUrl: () => new URL("https://chronos.test/"),
+      navigate: () => {},
+      fetchSession: () => answer,
+      setStatus: (next) => (status = next),
+      status: () => status,
+    });
+
+    const loading = controller.load();
+    controller.unauthenticated();
+    release();
+    await loading;
+
+    expect(status).toBe("redirecting");
+  });
+
+  it("eine späte Sitzungsantwort überschreibt „Sitzung beendet“ nicht", async () => {
+    const data = new Map<string, string>([["chronos.login-attempt", "1000000"]]);
+    let status: SessionStatus = "loading";
+    let release!: () => void;
+    const answer = new Promise<{ authenticated: boolean }>((resolve) => (release = () => resolve({ authenticated: false })));
+    const controller = createSessionController({
+      store: { getItem: (k) => data.get(k) ?? null, setItem: (k, v) => void data.set(k, v), removeItem: (k) => void data.delete(k) },
+      now: () => 1_000_001,
+      currentUrl: () => new URL("https://chronos.test/"),
+      navigate: () => {},
+      fetchSession: () => answer,
+      setStatus: (next) => (status = next),
+      status: () => status,
+    });
+
+    const loading = controller.load();
+    controller.unauthenticated();
+    release();
+    await loading;
+
+    expect(status).toBe("ended");
+  });
+});
+
+describe("Abmeldehinweis", () => {
+  it("bleibt nicht stehen, wenn die Person angemeldet ist (Abmeldung gescheitert)", async () => {
+    const s = setup({ authenticated: true });
+    s.controller.startLogout();
+    await s.controller.load();
+    expect(s.status()).toBe("signed-in");
+    expect(s.data.has("chronos.signed-out")).toBe(false);
   });
 });

@@ -4,7 +4,7 @@ export interface Session {
   authenticated: boolean;
 }
 
-/** Fragt `GET /api/v1/session`; der Server antwortet immer mit 200 und zeigt nur die Sitzung, nie den Test-Principal. */
+/** Der Server antwortet immer mit 200 und zeigt nur die Sitzung, nie den Test-Principal. */
 export async function getSession(options: CallOptions = {}): Promise<Session> {
   const doFetch = options.fetch ?? ((input, init) => fetch(input, init));
   let response: Response;

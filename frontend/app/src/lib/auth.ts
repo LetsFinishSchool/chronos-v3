@@ -8,7 +8,6 @@ export const LOGIN_ATTEMPT_TTL_MS = 10 * 60 * 1000;
 
 export type KeyValueStore = Pick<Storage, "getItem" | "setItem" | "removeItem">;
 
-/** Adresse der Anmeldung mit Rückkehr zu `returnTo` (Pfad mit führendem `/`). */
 export function loginUrl(returnTo: string): string {
   return `${LOGIN_PATH}?return_to=${encodeURIComponent(returnTo)}`;
 }
@@ -56,7 +55,6 @@ export function markSignedOut(store: KeyValueStore | undefined): void {
   attempt(undefined, () => store?.setItem(SIGNED_OUT_KEY, "1"));
 }
 
-/** Liest und löscht den Hinweis aus `markSignedOut`. */
 export function consumeSignedOut(store: KeyValueStore | undefined): boolean {
   return attempt(false, () => {
     const marked = store?.getItem(SIGNED_OUT_KEY) === "1";

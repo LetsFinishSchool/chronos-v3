@@ -31,7 +31,6 @@ const controller = createSessionController({
 
 export const startLogout = controller.startLogout;
 
-/** Anmelde-Adresse mit Rückkehr zur aktuellen Seite (ohne `login`-Meldung). */
 export function loginHref(): string {
   return loginUrl(returnPath(new URL(window.location.href)));
 }
@@ -50,5 +49,15 @@ export function handleLoginClick(event: MouseEvent): void {
 export function initSession(): () => void {
   setUnauthenticatedHandler(controller.unauthenticated);
   void controller.load();
-  return () => setUnauthenticatedHandler(undefined);
+  // Aus dem Seitencache (Zurück-Taste) kommt die Seite mit dem alten Zustand, etwa „Weiterleitung“, ohne dass etwas neu lädt.
+  const restore = (event: PageTransitionEvent) => {
+    if (!event.persisted) return;
+    session.status = "loading";
+    void controller.load();
+  };
+  window.addEventListener("pageshow", restore);
+  return () => {
+    setUnauthenticatedHandler(undefined);
+    window.removeEventListener("pageshow", restore);
+  };
 }

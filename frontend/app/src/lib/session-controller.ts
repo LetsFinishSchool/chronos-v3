@@ -18,9 +18,7 @@ export type SessionStatus = "loading" | "signed-out" | "signed-in" | "redirectin
 export interface SessionEnvironment {
   store: KeyValueStore | undefined;
   now: () => number;
-  /** Aktuelle Adresse der Seite. */
   currentUrl: () => URL;
-  /** Navigiert zur Adresse (Seitenwechsel mit neuem Dokument). */
   navigate: (url: string) => void;
   fetchSession: () => Promise<{ authenticated: boolean }>;
   setStatus: (status: SessionStatus) => void;
@@ -29,7 +27,6 @@ export interface SessionEnvironment {
 
 export function createSessionController(env: SessionEnvironment) {
   return {
-    /** Fragt die Sitzung ab und setzt den Zustand der Oberfläche. */
     async load(): Promise<void> {
       let authenticated = false;
       try {
@@ -37,11 +34,15 @@ export function createSessionController(env: SessionEnvironment) {
       } catch {
         // Nicht erreichbar oder unlesbar: Ohne Sitzungsnachweis bleibt nur der abgemeldete Zustand.
       }
+      // Der Hinweis gilt nur für die Rückkehr direkt nach dem Abmelden; ist die Abmeldung gescheitert, soll er nicht stehen bleiben.
+      const signedOut = consumeSignedOut(env.store);
+      // Ein Operationsaufruf der Seite kann vor der Antwort dieser Abfrage mit 401 geantwortet haben; dessen Zustand gilt.
+      if (env.status() === "redirecting" || env.status() === "ended") return;
       if (authenticated) {
         clearLoginAttempt(env.store);
         env.setStatus("signed-in");
       } else {
-        env.setStatus(consumeSignedOut(env.store) ? "ended" : "signed-out");
+        env.setStatus(signedOut ? "ended" : "signed-out");
       }
     },
 
