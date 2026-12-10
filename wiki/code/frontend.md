@@ -52,7 +52,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-08
+last-verified: 2026-12-10
 ---
 
 # Frontend-Gerüst (#103), Tests (#116) und API-Paket (#117, #142)
