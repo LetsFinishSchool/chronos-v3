@@ -160,7 +160,7 @@ async fn without_test_mode_and_session_the_request_is_401(pool: PgPool) {
 
 async fn count(pool: &PgPool, table: &str) -> i64 {
     let sql = match table {
-        "person" => "SELECT count(*) FROM person",
+        "person" => "SELECT count(*) FROM person WHERE kind <> 'rule'",
         "team" => "SELECT count(*) FROM team",
         "history" => "SELECT count(*) FROM history",
         "outbox" => "SELECT count(*) FROM outbox",

@@ -90,6 +90,31 @@ expression: "Frame::describe()"
     }
   },
   {
+    "description": "Deletes all notes; reserved for the rule actor.",
+    "mode": "write",
+    "name": "notes.purge",
+    "params": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "PurgeNotes",
+      "type": "object"
+    },
+    "result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "purged": {
+          "format": "uint64",
+          "minimum": 0,
+          "type": "integer"
+        }
+      },
+      "required": [
+        "purged"
+      ],
+      "title": "NotesPurged",
+      "type": "object"
+    }
+  },
+  {
     "description": "Reads a note of the given person.",
     "mode": "read",
     "name": "notes.read",

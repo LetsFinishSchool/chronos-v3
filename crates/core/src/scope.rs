@@ -8,6 +8,9 @@ pub enum Scope {
     Public,
     Authenticated,
     Person(PersonId),
+    /// Nur der Akteur „Regel“ (Hintergrundarbeit des Workers). Über HTTP nie erreichbar, weil
+    /// HTTP keine Regel anmeldet.
+    Rule,
 }
 
 impl Scope {
@@ -15,7 +18,9 @@ impl Scope {
         match self {
             Self::Public => true,
             Self::Authenticated => principal.kind() == ActorKind::Person,
-            Self::Person(id) => principal.id() == id,
+            // Die Regel ist keine Person, auch wenn jemand ihre Kennung als `PersonId` angibt.
+            Self::Person(id) => principal.kind() != ActorKind::Rule && principal.id() == id,
+            Self::Rule => principal.kind() == ActorKind::Rule,
         }
     }
 }
@@ -39,6 +44,30 @@ mod tests {
     fn authenticated_refuses_guests() {
         assert!(Scope::Authenticated.permits(&Principal::person(id())));
         assert!(!Scope::Authenticated.permits(&Principal::guest(id())));
+    }
+
+    #[test]
+    fn public_permits_the_rule() {
+        assert!(Scope::Public.permits(&Principal::rule()));
+    }
+
+    #[test]
+    fn authenticated_refuses_the_rule() {
+        assert!(!Scope::Authenticated.permits(&Principal::rule()));
+    }
+
+    #[test]
+    fn person_scope_refuses_the_rule_even_with_its_own_id() {
+        let rule = Principal::rule();
+        assert!(!Scope::Person(id()).permits(&rule));
+        assert!(!Scope::Person(rule.id()).permits(&rule));
+    }
+
+    #[test]
+    fn rule_scope_permits_only_the_rule() {
+        assert!(Scope::Rule.permits(&Principal::rule()));
+        assert!(!Scope::Rule.permits(&Principal::person(id())));
+        assert!(!Scope::Rule.permits(&Principal::guest(id())));
     }
 
     #[test]

@@ -6,6 +6,7 @@ sources:
   - issue:#117
   - issue:#173
   - issue:#96
+  - issue:#192
   - crates/core/src/error.rs
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
@@ -16,23 +17,31 @@ sources:
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-12-06
+last-verified: 2026-12-11
 ---
 
 # Operationsrahmen (Minimalstand)
 
-Verbindlich ist ADR-005 (V2: der Rahmen trägt den Querschnitt). Diese Seite ist die Landkarte des Codes in `crates/core` (Stand #101).
+Verbindlich ist ADR-005 (V2: der Rahmen trägt den Querschnitt). Diese Seite ist die Landkarte des Codes in `crates/core` (Stand #101, Akteur-Art Regel seit #192).
 
 ## Bausteine
 - **`Operation`** (Trait, `operation.rs`): `NAME` (`bereich.verb`), `DESCRIPTION` (Englisch), `MODE` (`Read`/`Write`), `Params`/`Output` mit Schema, `scope(&params)`, `run(ctx, params)`. Registrierung mit `register_operation!(Typ)` (über `inventory`, `Registration::of::<O>()` ist `const fn`).
 - **`Frame`** (`frame.rs`): `execute(principal, name, params, correlation_id, Run::Apply | Run::DryRun)`. Reihenfolge: Operation suchen → Geltungsbereich prüfen (**vor** dem ersten Datenbankzugriff) → Transaktion (lesend `SET TRANSACTION READ ONLY`) → `run` → bei `Apply`: Verlauf und Outbox schreiben, committen; bei `DryRun`: zurückrollen. Jeder Fehler vor dem Commit rollt alles zurück (Drop der Transaktion).
 - **`Context`** (`context.rs`): Konstruktor `pub(crate)`, ein `compile_fail,E0624`-Doctest belegt, dass Fremdcode ihn nicht bauen kann. Gibt `db()` (`&mut PgConnection` der Transaktion), `record_change`, `emit`. In lesenden Operationen liefern `record_change`/`emit` `read_only`.
-- **Akteure:** `Principal` (private Felder, Konstruktoren `person`/`guest` nur `pub(crate)`: sonst könnte beliebiger Code Akteure erzeugen und die Sperre des Test-Principals umgehen; `compile_fail`-Doctest belegt es), `ActorKind`, `PersonId`. Tabelle `person (id, kind, created_at)`, `kind` ist `person` oder `guest`.
-- **Geltungsbereich:** `Scope::{Public, Authenticated, Person(id)}`. Eine Ablehnung ist `ErrorCode::NotFound`, also **dasselbe** wie ein fehlendes Objekt (Test `out_of_scope_looks_like_a_missing_object`).
+- **Akteure:** `Principal` (private Felder, Konstruktoren `person`/`guest` nur `pub(crate)`: sonst könnte beliebiger Code Akteure erzeugen und die Sperre des Test-Principals umgehen; `compile_fail`-Doctest belegt es), `ActorKind`, `PersonId`. Tabelle `person (id, kind, created_at)`, `kind` ist `person`, `guest` oder `rule`.
+- **Geltungsbereich:** `Scope::{Public, Authenticated, Person(id), Rule}` (Regel: siehe unten). Eine Ablehnung ist `ErrorCode::NotFound`, also **dasselbe** wie ein fehlendes Objekt (Test `out_of_scope_looks_like_a_missing_object`).
 - **Fehler:** `Error { code, params }`, nur Codes (`not_found`, `unauthenticated`, `unknown_route`, `method_not_allowed`, `payload_too_large` (diese vier nur vom Web-Prozess, #96), `unknown_operation`, `invalid_params`, `validation_error`, `read_only`, `test_principal_forbidden`, `database` mit `sqlstate`, `internal` für Fehler im Rahmen selbst). `From<sqlx::Error>` bildet SQLSTATE `25006` auf `read_only` ab.
 - **Schemaquelle:** gekapselt in `chronos_core::schema` (Re-Export von `schemars`). Fachcode leitet mit `#[schemars(crate = "chronos_core::schema::schemars")]` ab. `schemars` gegen `utoipa` ist weiter offen (E-005a, Product Owner).
 - **Test-Principal:** `Frame::test_principal()` und `Frame::test_actor(kind)` (weitere Akteure, etwa Fremde oder Gäste, für Tests) legen die Person mit fester Kennung (`Uuid::from_u128(1)`) an. `Environment::Production` lehnt ab (`test_principal_forbidden`). `Environment::from_env()` liest `CHRONOS_ENV`; **ohne Angabe gilt Produktion**, unbekannte Werte sind ein Fehler. `serve` verdrahtet es seit #96 (siehe [HTTP-Endpunkt](http-endpunkt-operationen.md)), `worker` noch nicht.
 - **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `correlation_id`, `bundle_id` bleibt `NULL`; ohne Vorher-Zustand, die Spalte `previous_state` entfiel mit Migration `20261206000000_history_drop_previous_state.sql`, K-004), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
+
+## Akteur-Art Regel (#192)
+Hintergrundarbeit des Workers (etwa das Bereinigen gelöschter Objekte, #193) läuft als Operation unter dem Akteur „Regel“, nicht am Rahmen vorbei (Crate-Zuschnitt, K-004).
+- **Eine feste Zeile:** Migration `20261212010000_person_kind_rule.sql` erweitert `person_kind_check` um `'rule'` und legt die Zeile `00000000-0000-0000-0000-000000000002` an; dieselbe Kennung steht als `RULE_ID` in `actor.rs`. **Nicht `…0001`:** das ist `TEST_PRINCIPAL_ID` (eine Person); `insert_person` mit `ON CONFLICT DO NOTHING` ließe sonst den Test-Principal als `rule` stehen.
+- **`Frame::rule_principal()`** ist öffentlich und in jeder Umgebung nutzbar (kein Datenbankzugriff, die Zeile kommt aus der Migration). `Principal::rule()` bleibt `pub(crate)` (`compile_fail`-Doctest). `test_actor(ActorKind::Rule)` liefert denselben festen Principal, nie einen zweiten.
+- **`Scope::Rule`** lässt nur die Regel zu. `Public` lässt sie auch zu, `Authenticated` und `Person(id)` lehnen sie ab; `Person(id)` lehnt die Regel auch dann ab, wenn jemand ihre eigene Kennung als `PersonId` angibt. Über HTTP ist eine solche Operation nie ausführbar: Dort gibt es nur Personen (Sitzung oder Test-Principal), die Ablehnung ist `not_found` (404), ohne Anmeldung 401.
+- **Tests:** `Scope`-Unit-Tests in `scope.rs`, im Rahmen-Testbinary `rule_*` mit der Beispieloperation `notes.purge` (`Scope::Rule`, löscht alle Beispielnotizen). Der Snapshot enthält sie; `chronos schema` kennt sie nicht (Beispieloperationen sind nur im Testbinary registriert).
+- **Stolperstein:** Die Zeile der Regel ist immer da. Tests, die `person`-Zeilen zählen, schließen sie aus (`WHERE kind <> 'rule'`); `count(*) FROM person` ist nie 0.
 
 ## Schemadatei (#117)
 `chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.
