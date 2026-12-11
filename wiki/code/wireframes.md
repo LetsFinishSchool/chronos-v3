@@ -16,8 +16,10 @@ sources:
   - designs/wireframes/generator/icons.py
   - issue:#155
   - designs/wireframes/generator/S29-anmelden.py
+  - issue:#129
+  - designs/wireframes/generator/S10-unter-teams-baum.py
 confidence: mittel
-last-verified: 2026-12-06
+last-verified: 2026-12-11
 ---
 
 # Wireframe-Generator und Prüfung
@@ -68,3 +70,12 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Zeilenhöhe:** Die Anmerkungen neben einem Zustand sind länger als 400 px; das Skript misst sie in einem Probelauf (`row_heights`) und vergrößert die Zeile, sonst überlappen sie.
 - Entscheidung PO 2026-12-04: minimale Oberfläche, die Anmeldemaske liefert Keycloak. Warnung-Alert für „abgelehnt“, Info-Alert für „Sitzung beendet“, Fehler-Alert für „fehlgeschlagen“ ist meine Wahl (im PR zu prüfen). Adresse der Ansicht „Sitzung beendet“ ist offen (Umsetzung).
 - **Stolperstein Abhängigkeit:** Weil S29 die Zeichner aus S105 lädt, ändert jede Änderung an S105 (zuletzt Lucide-Symbole aus #167, Buttonbreite mit `LABEL_RENDER_FACTOR`) die Ausgabe von S29. Nach einem Rebase auf `main` das Skript neu laufen lassen und `git diff designs/wireframes` prüfen; `check.py` merkt veraltete Ausgabe nicht.
+
+## S10 Unter-Teams und Team-Baum (#129)
+`S10-unter-teams-baum.{excalidraw,svg}`, zehn Bildschirme je Rahmen: Baum (Normal mit acht Ebenen, Normal mit Statusmeldung, Leer, Laden, Fehler) und Dialog „Unter-Team anlegen“ (Normal, Feldfehler, Laden, Speichern fehlgeschlagen, Ohne Berechtigung). Das Skript lädt S105 und S9 per `importlib` (Hilfsfunktion `load`) und nutzt von S9 Seitenkopf, Leer-/Lade-/Fehlerseite, `dialog_screen`, `actions`; der Layoutteil (Rahmen, Zeilenhöhen) ist aus S9 kopiert, weil S9 `SCREENS` als Modulkonstante nutzt.
+- **Baumzeile** (eigener Zeichner `draw_row`): Einrückung `space.4` je Ebene, Mobil höchstens 2, ab Tablet höchstens 6 Ebenen; tiefer steht über dem Namen eine Pfadzeile der Oberteams, vorn mit „… › “ gekürzt (Vorschlag, PO prüft im PR). Mobil stehen die Aktionen unter dem Namen, ab Tablet rechts daneben. Ganz rechts bleibt ein gestrichelter Platz in Buttongröße für „Löschen“ (S12); die Aktionen stehen davor, das Zeilenlayout bleibt beim Ergänzen gleich.
+- **Nicht Mitglied** ist ein Badge neutral aus S105 (Text, keine reine Farbe) ohne Aktionen. Fachlich: die Person ist in „Gruppe Wölfe“ Mitglied, die Oberteams durch Vererbung nach oben; Geschwister und Unter-Teams ohne eigene Mitgliedschaft erscheinen gekennzeichnet.
+- **Ohne Berechtigung** nur im Dialog (Team weg oder Mitgliedschaft weg, gleiche Meldung, Warnung-Alert, nur „Schließen“); im Baum selbst nicht zutreffend, ebenso Zyklusfehler (Teams werden in F-001 nicht verschoben).
+- **Als fehlend gemeldet** (im Wireframe vermerkt, Kommentar im Ticket): Baumzeile als Komponente, Symbole für „Unter-Team anlegen“ und „Löschen“ (hier `plus`), Baum-Semantik (`aria-level`), `border.warning`.
+- Stolperstein: `check.py` meldet jedes `{name}` in einer Beschriftung als Token; ein fehlendes Token darum ohne Klammern schreiben.
+- Wie bei S9 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
