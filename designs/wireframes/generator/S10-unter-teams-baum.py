@@ -49,7 +49,7 @@ RESERVED_ACTIONS = 1
 NOT_MEMBER = dict(BADGE_NEUTRAL, key="team.tree.not-member", sample="Nicht Mitglied")
 
 # (Ebene, Name, Mitglied): Vorordnung, Geschwister nach Name. Die Person ist in „Gruppe Wölfe“ Mitglied; die
-# Oberteams sind durch Vererbung nach oben dabei, alles andere sind Unter-Teams ohne Mitgliedschaft.
+# Oberteams sind durch Vererbung nach oben dabei, alle übrigen Teams im Baum sind Unter-Teams ohne Mitgliedschaft.
 TREE = [
     (1, "Verband Mitte", True),
     (2, "Bezirk Nord", True),
@@ -316,6 +316,20 @@ NOT_APPLICABLE = [
     " Gast sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung steht im Dialog.",
 ]
 
+MISSING = "\n".join([
+    "Aus S105 und S9 wiederverwendet: Liste, Badge neutral, Icon-Button, Button, Alert, Dialog und Bottom Sheet,"
+    " Feld mit Hinweis und Fehler, Seitenkopf, Leer-, Lade- und Fehlerzustand. Fehlt im Design-System (Meldung"
+    " für einen eigenen Design-System-Task, nichts erfunden):",
+    "· Baumzeile: Listenzeile mit Einrückung je Ebene, Pfadzeile der Oberteams, Kennzeichen und mehreren Aktionen."
+    " Hier aus Liste, Badge und Icon-Buttons zusammengesetzt; die Einrückung nutzt {space.4}, ein eigenes Maß"
+    " gibt es nicht. S9 meldet bereits die Listenzeile mit Aktion.",
+    "· Symbole: Der Symbolsatz kennt kein Symbol für „Unter-Team anlegen“ (hier „plus“ wie bei „Team anlegen“,"
+    " nur der aria-label unterscheidet sie; Vorschlag: Lucide „folder-plus“ oder „git-branch-plus“) und keines für"
+    " „Löschen“ (Story 12; Vorschlag „trash-2“). Das Symbol „Unter-Team anlegen“ wird für Ticket 190 gebraucht.",
+    "· Baum-Semantik: Die Basiskomponenten kennen keine verschachtelte Liste mit Ebenenangabe (aria-level).",
+    "· Warnung-Alert: weiter ohne Token border.warning, Rahmen ersatzweise {border.default} (wie S105 und S29).",
+])
+
 CANVAS_NOTES = [
     "Story 10 „Unter-Teams anlegen und Team-Baum anzeigen“ (Ticket 10). Zu sehen: Team-Baum (Normal, Leer, Laden,"
     " Fehler) mit Zeilen mit und ohne Mitgliedschaft und der Dialog „Unter-Team anlegen“ (Normal, Feldfehler, Laden,"
@@ -323,6 +337,7 @@ CANVAS_NOTES = [
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.",
+    MISSING,
 ]
 
 
