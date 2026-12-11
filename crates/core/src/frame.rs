@@ -59,6 +59,15 @@ impl Frame {
         Ok(principal)
     }
 
+    /// Der Akteur „Regel“ für Hintergrundarbeit. Anders als [`Self::test_principal`] in jeder
+    /// Umgebung nutzbar, denn der Worker braucht ihn auch in Produktion. Wer ein `Frame` besitzt,
+    /// kann ihn also bauen; das ist gewollt, weil das `Frame` selbst nur Worker und Server
+    /// besitzen. HTTP erzeugt weiter nur Personen und Gäste. Die `person`-Zeile legt die
+    /// Migration an, deshalb ist kein Datenbankzugriff nötig.
+    pub const fn rule_principal(&self) -> Principal {
+        Principal::rule()
+    }
+
     /// Weiterer Akteur für Tests, etwa ein Fremder oder ein Gast. Wie
     /// [`Self::test_principal`] in Produktion nicht verfügbar.
     pub async fn test_actor(&self, kind: ActorKind) -> Result<Principal, Error> {
@@ -69,6 +78,7 @@ impl Frame {
         let principal = match kind {
             ActorKind::Person => Principal::person(id),
             ActorKind::Guest => Principal::guest(id),
+            ActorKind::Rule => Principal::rule(),
         };
         self.insert_person(&principal).await?;
         Ok(principal)

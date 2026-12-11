@@ -76,6 +76,7 @@ Bei jedem Behobenen Finding gilt wieder: Tests grün, bevor committet wird.
 4. PR gegen `main` mit `gh pr create`:
    - Titel: `Resolve #<N>: <Titel des Issues>`
    - Body beginnt mit `Closes #<N>`, danach: Zusammenfassung, der Plan mit Häkchen, Zuordnung „Fertig, wenn“ → Test/Beleg, Ergebnis der Review-Schleife (Runden, behobene Findings, abgelehnte Findings mit Begründung, ggf. offene Punkte), ausgeführte Prüfbefehle.
+   - Bei Wireframe-Tasks außerdem der Abschnitt „Neue Komponenten“ (Pflicht, auch als „keine“), Inhalt nach `designs/README.md`.
    - Zeilen für Attribution am Ende wie in der Session vorgegeben.
 5. CI beobachten (`gh pr checks --watch`). Schlägt sie fehl: Ursache beheben, committen, pushen. Höchstens 3 Korrekturversuche, dann berichten.
 6. Abschlussbericht an den Menschen: PR-Link, was umgesetzt wurde, was offen ist. Nicht mergen, Issue nicht selbst schließen.

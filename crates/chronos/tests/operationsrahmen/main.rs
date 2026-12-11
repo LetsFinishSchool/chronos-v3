@@ -3,11 +3,14 @@
 
 mod beispiel;
 
+use axum::body::{Body, to_bytes};
+use axum::http::{Method, Request, StatusCode};
 use chronos_core::{
     ActorKind, Environment, ErrorCode, Frame, Principal, Run, registered_operations,
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tower::ServiceExt;
 use uuid::Uuid;
 
 use beispiel::SETUP_SQL;
@@ -24,7 +27,7 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
         "example_note" => "SELECT count(*) FROM example_note",
         "history" => "SELECT count(*) FROM history",
         "outbox" => "SELECT count(*) FROM outbox",
-        "person" => "SELECT count(*) FROM person",
+        "person" => "SELECT count(*) FROM person WHERE kind <> 'rule'",
         other => panic!("unknown table {other}"),
     };
     sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
@@ -32,6 +35,22 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
 
 fn create_params(owner: Principal) -> Value {
     json!({ "owner": owner.id(), "text": "Hello" })
+}
+
+/// Ruft eine Operation über den HTTP-Endpunkt auf; die Anfragen berühren keine Dateien der
+/// Oberfläche.
+async fn call_over_http(frame: Frame, name: &str) -> (StatusCode, Value) {
+    let app = chronos_web::router(std::path::Path::new("/nonexistent-frontend"), frame, None);
+    let request = Request::builder()
+        .method(Method::POST)
+        .uri(format!("/api/v1/operations/{name}"))
+        .header("content-type", "application/json")
+        .body(Body::from("{}"))
+        .unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    let status = response.status();
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&body).unwrap())
 }
 
 mod operationsrahmen {
@@ -90,6 +109,161 @@ mod operationsrahmen {
                 correlation_id,
             )
         );
+    }
+
+    #[sqlx::test]
+    async fn rule_principal_writes_history_and_outbox_as_the_rule(pool: PgPool) {
+        let (frame, principal) = setup(&pool).await;
+        let note = frame
+            .execute(
+                &principal,
+                "notes.create",
+                create_params(principal),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        let note_id: Uuid = serde_json::from_value(note.result["id"].clone()).unwrap();
+        let rule = frame.rule_principal();
+        let correlation_id = Uuid::new_v4();
+
+        let outcome = frame
+            .execute(&rule, "notes.purge", json!({}), correlation_id, Run::Apply)
+            .await
+            .unwrap();
+
+        assert_eq!(outcome.result, json!({ "purged": 1 }));
+        assert_eq!(count(&pool, "example_note").await, 0);
+        let history: (Uuid, String, Uuid, Uuid) = sqlx::query_as(
+            "SELECT actor, action, object_id, correlation_id FROM history \
+             WHERE action = 'notes.purge'",
+        )
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(
+            history,
+            (
+                rule.id().uuid(),
+                "notes.purge".to_owned(),
+                note_id,
+                correlation_id
+            )
+        );
+        let event_actor: Uuid =
+            sqlx::query_scalar("SELECT actor FROM outbox WHERE event = 'notes.purged'")
+                .fetch_one(&pool)
+                .await
+                .unwrap();
+        assert_eq!(event_actor, rule.id().uuid());
+    }
+
+    #[sqlx::test]
+    async fn the_rule_has_exactly_one_person_row_of_kind_rule(pool: PgPool) {
+        let frame = Frame::new(pool.clone(), Environment::Production);
+        let rule = frame.rule_principal();
+
+        let kinds: Vec<(Uuid, String)> =
+            sqlx::query_as("SELECT id, kind FROM person WHERE kind = 'rule'")
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+
+        assert_eq!(kinds, vec![(rule.id().uuid(), "rule".to_owned())]);
+        assert_eq!(rule.kind(), ActorKind::Rule);
+        assert_eq!(ActorKind::Rule.as_db(), "rule");
+    }
+
+    #[sqlx::test]
+    async fn person_kind_still_rejects_unknown_values(pool: PgPool) {
+        let error = sqlx::query("INSERT INTO person (kind) VALUES ('assistant')")
+            .execute(&pool)
+            .await
+            .unwrap_err();
+
+        let sqlx::Error::Database(error) = error else {
+            panic!("expected a database error, got {error:?}");
+        };
+        assert_eq!(error.code().as_deref(), Some("23514"));
+    }
+
+    #[sqlx::test]
+    async fn rule_principal_works_in_production(pool: PgPool) {
+        sqlx::query(SETUP_SQL).execute(&pool).await.unwrap();
+        let production = Frame::new(pool.clone(), Environment::Production);
+
+        let outcome = production
+            .execute(
+                &production.rule_principal(),
+                "notes.purge",
+                json!({}),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+
+        assert!(outcome.applied);
+    }
+
+    #[sqlx::test]
+    async fn rule_scope_refuses_persons_and_guests(pool: PgPool) {
+        let (frame, person) = setup(&pool).await;
+        let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+        frame
+            .execute(
+                &person,
+                "notes.create",
+                create_params(person),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        let history_before = count(&pool, "history").await;
+
+        for actor in [person, guest] {
+            let error = frame
+                .execute(&actor, "notes.purge", json!({}), Uuid::new_v4(), Run::Apply)
+                .await
+                .unwrap_err();
+            assert_eq!(error.code, ErrorCode::NotFound);
+        }
+
+        assert_eq!(count(&pool, "example_note").await, 1);
+        assert_eq!(count(&pool, "history").await, history_before);
+    }
+
+    #[sqlx::test]
+    async fn rule_operation_cannot_be_run_over_http(pool: PgPool) {
+        let (frame, person) = setup(&pool).await;
+        frame
+            .execute(
+                &person,
+                "notes.create",
+                create_params(person),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        let history_before = count(&pool, "history").await;
+
+        // Im Testmodus ruft HTTP als Test-Principal auf (eine Person); ohne Testmodus und
+        // ohne Sitzung ist der Aufruf nicht angemeldet. Beides erreicht die Operation nicht.
+        let as_person = call_over_http(frame, "notes.purge").await;
+        let anonymous = call_over_http(
+            Frame::new(pool.clone(), Environment::Production),
+            "notes.purge",
+        )
+        .await;
+
+        assert_eq!(as_person.0, StatusCode::NOT_FOUND);
+        assert_eq!(as_person.1["code"], "not_found");
+        assert_eq!(anonymous.0, StatusCode::UNAUTHORIZED);
+        assert_eq!(count(&pool, "example_note").await, 1);
+        assert_eq!(count(&pool, "history").await, history_before);
     }
 
     #[sqlx::test]

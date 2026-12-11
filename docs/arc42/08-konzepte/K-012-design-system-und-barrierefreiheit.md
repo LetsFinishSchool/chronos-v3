@@ -37,7 +37,7 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
 - **Manuell je Feature:** Durchlauf mit Tastatur und Screenreader ([DoD](../../req42/04-product-backlog/ticket-typen.md)).
 
 ## 4. Entwurf neuer Oberflächen
-Jede Story mit sichtbarer UI hat einen Wireframe für 320, 768 und 1280 px (Excalidraw, `designs/wireframes/`), der nur Token-Namen und vorhandene Komponenten nennt (Definition of Ready). Fehlt ein Token oder eine Komponente, wird dies zuerst als Design-System-Task umgesetzt.
+Jede Story mit sichtbarer UI hat einen Wireframe für 320, 768 und 1280 px (Excalidraw, `designs/wireframes/`), der nur Token-Namen und gemeinsame Komponenten nennt (Definition of Ready). Fehlt ein Token, wird es zuerst als Design-System-Task umgesetzt. Fehlt eine Komponente und bringt sie echten Mehrwert, legt der Wireframe-Task sie in den gemeinsamen Komponenten an und verwendet sie; der PR begründet jede neue Komponente und nennt die betrachteten Alternativen.
 
 ## 5. Symbole
 Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich nach dem Bauteil: dieselben Symbole stehen im Button mit 20 px, im Icon-Button mit 24 px. Neue Symbole kommen nur über ein Design-System-Ticket hinzu, damit diese Liste die einzige Quelle bleibt.

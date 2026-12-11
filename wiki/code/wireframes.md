@@ -18,6 +18,7 @@ sources:
   - designs/wireframes/generator/S29-anmelden.py
   - issue:#129
   - designs/wireframes/generator/S10-unter-teams-baum.py
+  - designs/README.md (Abschnitt „Fehlende Komponenten“)
 confidence: mittel
 last-verified: 2026-12-11
 ---
@@ -42,6 +43,11 @@ Wireframes nach DoR Punkt 4 entstehen per Skript in `designs/wireframes/generato
 - Textbreiten sind geschätzt (Zeichenzahl mal Faktor). Unterstreichungen und Umbrüche weichen im Editor leicht ab.
 - Excalidraw kennt keine fette Schrift; der Schriftstil steht nur in der Beschriftung, die SVG zeigt ihn.
 - Die Excalidraw-Datei aus #114 wurde nicht im Editor geöffnet; geprüft sind `check.py` und die SVG-Vorschau.
+
+## Fehlende Komponenten (Regel seit 2026-12-11)
+Entscheidung PO 2026-12-11: Fehlt in einem Wireframe-Task eine Komponente und bringt sie echten Mehrwert, legt der Task sie in S105 (gemeinsame Komponenten) an und verwendet sie, statt einen Design-System-Task davorzuschalten. Fehlende Tokens bleiben ein eigener Task davor. Der PR führt jede neue Komponente mit Wert und betrachteten Alternativen auf (Abschnitt „Neue Komponenten“, auch als „keine“). Die Regeln stehen in `designs/README.md`, DoR Punkt 4 und K-012 Kapitel 4 verweisen darauf (PO-Auftrag, deshalb direkt in `docs/` geändert). Die Svelte-Umsetzung ist ein Folge-Task vor den Bildschirm-Tasks (`plan-feature`).
+- Vorher (S9, #128) wurde dasselbe nur als Ausnahme „auf Wunsch des Nutzers“ in S105 ergänzt.
+- Offen: Ob der Merge des PR zugleich als Freigabe der neuen Komponenten gilt, ist nicht festgelegt; der PO sieht die Liste im Review.
 
 ## S103 Startseite (#114)
 Variante „schlicht“ vom Product Owner gewählt (Textspalte oben links, keine Karte, keine Kopfzeile), weil sie ohne neue Komponente auskommt und #103 nicht blockiert. Ladezustand nur als Statustext. Die zunächst fehlenden Tokens hat der PO in derselben Session festgelegt und in diesem PR eintragen lassen (Abweichung von „Nicht Teil: neue Tokens“): `breakpoint.tablet` 768, `breakpoint.desktop` 1280, `size.text-max` 576 px (gestrichelte Linie). Die Rahmenbreiten von Tablet und Desktop liest das Skript aus diesen Tokens. Offen bleibt: Texte der Ladehülle stehen statisch in `index.html` (Spannung zu V-3, Hinweis an #103).

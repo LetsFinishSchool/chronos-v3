@@ -98,7 +98,7 @@ impl World {
     }
 
     async fn persons(&self) -> i64 {
-        sqlx::query_scalar("SELECT count(*) FROM person")
+        sqlx::query_scalar("SELECT count(*) FROM person WHERE kind <> 'rule'")
             .fetch_one(&self.pool)
             .await
             .unwrap()

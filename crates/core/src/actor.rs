@@ -20,12 +20,18 @@ impl PersonId {
     }
 }
 
-/// Art des Akteurs. Assistent, Regel und Import kommen mit ihren Features.
+/// Feste Kennung des Akteurs „Regel“. Die Migration `person_kind_rule` legt die Zeile mit
+/// genau dieser Kennung an. Nicht `Uuid::from_u128(1)`: Das ist der Test-Principal (eine Person).
+const RULE_ID: Uuid = Uuid::from_u128(2);
+
+/// Art des Akteurs. Assistent und Import kommen mit ihren Features.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 pub enum ActorKind {
     Person,
     Guest,
+    /// Hintergrundarbeit des Workers, etwa das Bereinigen gelöschter Objekte (K-004).
+    Rule,
 }
 
 impl ActorKind {
@@ -34,6 +40,7 @@ impl ActorKind {
         match self {
             Self::Person => "person",
             Self::Guest => "guest",
+            Self::Rule => "rule",
         }
     }
 }
@@ -45,6 +52,10 @@ impl ActorKind {
 /// ```compile_fail,E0624
 /// let id = chronos_core::PersonId::new(uuid::Uuid::nil());
 /// let _ = chronos_core::Principal::person(id);
+/// ```
+///
+/// ```compile_fail,E0624
+/// let _ = chronos_core::Principal::rule();
 /// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Principal {
@@ -64,6 +75,14 @@ impl Principal {
         Self {
             id,
             kind: ActorKind::Guest,
+        }
+    }
+
+    /// Es gibt genau einen Regel-Akteur; nur das `Frame` gibt ihn heraus.
+    pub(crate) const fn rule() -> Self {
+        Self {
+            id: PersonId::new(RULE_ID),
+            kind: ActorKind::Rule,
         }
     }
 

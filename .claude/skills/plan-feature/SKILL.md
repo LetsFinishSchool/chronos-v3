@@ -30,7 +30,7 @@ Alles, was die Tasks beeinflusst und nicht aus Ticket, `docs/` oder Code folgt, 
 
 Pro Story Tasks so schneiden, dass jeder genau **ein PR** ist, von einem Agenten ohne Rückfragen lösbar und mit Prüfbefehlen belegbar. Übliche Schnitte: Datenmodell und Migration, eine Operation je Task, HTTP-Rand, Frontend je Bildschirm, Wireframe, Betrieb/Helm. Merke:
 
-- **Wireframe zuerst**, wenn die Story UI hat (DoR Punkt 4: Mobil 320, Tablet 768, Desktop 1280, Token-Namen, alle Zustände). Fehlt ein Token oder eine Komponente, ist das ein eigener Task davor.
+- **Wireframe zuerst**, wenn die Story UI hat (DoR Punkt 4: Mobil 320, Tablet 768, Desktop 1280, Token-Namen, alle Zustände). Fehlt ein Token, ist das ein eigener Task davor. Fehlt eine Komponente, legt der Wireframe-Task sie selbst in den gemeinsamen Komponenten an (Regeln in `designs/README.md`); nennt der Wireframe-PR neue Komponenten, wird ihre Umsetzung in Svelte ein eigener Task (`frontend/app/src/lib/components/`), von dem die Bildschirm-Tasks als „blocked by“ abhängen.
 - **Betrieb und manuelle Arbeit** (Keycloak, Secrets, DNS) sind keine Agenten-Tasks. Als Task mit Checkliste für den PO anlegen, nicht `ready-for-agent`.
 - **Entscheidung des PO nötig** → Task bleibt ohne `ready-for-agent`, bis die Entscheidung im Ticket steht.
 - Zu großer Task → teilen. Mehr als ein PR heißt zu groß.
