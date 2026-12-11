@@ -221,7 +221,7 @@ TREE_NOTES = [
     "Einrückung {space.4} je Ebene, auf Mobil höchstens zwei Ebenen (32 px), ab Tablet höchstens sechs"
     " (96 px). Liegt ein Team tiefer, steht über dem Namen eine Pfadzeile mit den Oberteams"
     " ({typography.style.body-s-regular}, {text.secondary}), zum Beispiel „… › Gruppe Wölfe › Zeltlager-Team"
-    " › Küchenteam“ über „Einkauf“; passt sie nicht, fallen die obersten Teams vorn weg („… › “). Vorschlag für den PO.",
+    " › Küchenteam“ über „Einkauf“ (Tablet und Desktop; auf Mobil bleibt wegen der Breite meist nur das direkte Oberteam); passt sie nicht, fallen die obersten Teams vorn weg („… › “). Vorschlag für den PO.",
     "Zeile mit Mitgliedschaft: Name ({typography.style.body-m-regular}, {text.primary}) und zwei Icon-Buttons"
     " sekundär (S105, 40 × 40 px): team.rename „Umbenennen“ (Stift, wie S9) und team.child.create"
     " „Unter-Team anlegen“ (Plus, aria-label nennt das Team). Auf Mobil stehen die Buttons unter dem Namen"
@@ -246,8 +246,8 @@ SCREENS = [
              HEADER_NOTE,
              "Statusmeldung team.child.created „Unter-Team angelegt“: Alert Erfolg mit Schließen (S105), role=status,"
              " Abstand {space.6}, wie „Team umbenannt“ in S9.",
-             "Der Dialog ist geschlossen, der Baum zeigt das neue Team an seinem Platz nach Name; die Person ist"
-             " Mitglied des neuen Teams. Der Fokus geht zurück auf den Plus-Button des Oberteams.",
+             "Der Dialog ist geschlossen, der Baum lädt neu und zeigt das neue Team an seinem Platz nach Name (hier"
+             " unverändert gezeichnet); die Person ist Mitglied des neuen Teams. Der Fokus geht zurück auf den Plus-Button des Oberteams.",
          ]),
     dict(caption="Team-Baum · Zustand Leer", draw=s9.page_screen(s9.page_empty), notes=[
         HEADER_NOTE,
@@ -286,13 +286,13 @@ SCREENS += [
         " ebenso team.name.error.required für einen leeren Namen. Der Dialog bleibt offen, das Feld behält den Wert.",
     ]),
     dict(caption="Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)", draw=s9.dialog_screen(
-        DIALOG_TITLE, ("deaktiviert", "Küchenteam", "text.primary"), s9.actions(BTN_SUBMIT, "laden")), notes=[
+        DIALOG_TITLE, ("deaktiviert", "Lagerleitung", "text.primary"), s9.actions(BTN_SUBMIT, "laden")), notes=[
         DIALOG_NOTE,
         "Wie in S9: Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), Abbrechen, Feld und Schließen-Knopf"
         " sind deaktiviert ({bg.muted}, {text.muted}, {border.default}); Escape und Wischen wirken nicht.",
     ]),
     dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)", draw=s9.dialog_screen(
-        DIALOG_TITLE, ("Normal", "Küchenteam", "text.primary"), s9.actions(BTN_SUBMIT),
+        DIALOG_TITLE, ("Normal", "Lagerleitung", "text.primary"), s9.actions(BTN_SUBMIT),
         alert="Das Team konnte nicht gespeichert werden. Bitte erneut versuchen."), notes=[
         DIALOG_NOTE,
         "Wie in S9: Alert Fehler ohne Schließen team.save.error über den Aktionen, Abstand {space.4}. Der Dialog"
