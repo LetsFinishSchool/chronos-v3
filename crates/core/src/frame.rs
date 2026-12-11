@@ -69,6 +69,7 @@ impl Frame {
         let principal = match kind {
             ActorKind::Person => Principal::person(id),
             ActorKind::Guest => Principal::guest(id),
+            ActorKind::Rule => Principal::rule(),
         };
         self.insert_person(&principal).await?;
         Ok(principal)
