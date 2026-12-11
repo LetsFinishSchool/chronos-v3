@@ -299,7 +299,7 @@ TREE_NOTES = [
     " seine Unter-Teams laufen. Keine Verbindungsstriche zu den Zeilen und keine Farbe, damit der Baum ruhig"
     " bleibt. Auf Mobil höchstens zwei Ebenen eingerückt (48 px), ab Tablet höchstens sechs (144 px).",
     "Zu tief für die Einrückung: Dann steht über dem Namen eine Pfadzeile mit den Oberteams"
-    " ({typography.style.body-s-regular}, {text.secondary}), zum Beispiel „… › Gruppe Wölfe › Zeltlager-Team"
+    " ({typography.style.body-s-regular}, {text.secondary}), zum Beispiel „… › Zeltlager-Team"
     " › Küchenteam“ über „Einkauf“ (Tablet und Desktop; auf Mobil bleibt wegen der Breite meist nur das"
     " direkte Oberteam). Passt sie nicht, fallen die obersten Teams vorn weg („… › “), und ein einzelner zu langer Name wird mit „…“ gekürzt. Vorschlag für den PO.",
     "Ein- und Ausklappen: Teams mit Unter-Teams haben links vor dem Namen einen Knopf (Winkel nach unten ="
