@@ -1,0 +1,733 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="4206" viewBox="-40 -64 3934.9 4206">
+<rect x="-40" y="-64" width="3934.9" height="4206" fill="#ffffff"/>
+<rect x="0" y="156" width="320" height="3946" fill="none" stroke="#bbbbbb"/>
+<text x="0" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
+<rect x="832" y="156" width="768" height="3120" fill="none" stroke="#bbbbbb"/>
+<text x="832" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
+<rect x="2112" y="156" width="1280" height="3080" fill="none" stroke="#bbbbbb"/>
+<text x="2112" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S10 Unter-Teams anlegen und Team-Baum anzeigen: Wireframe zu Ticket 10 (Task 129)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 10 „Unter-Teams anlegen und Team-Baum anzeigen“ (Ticket 10). Zu sehen: Team-Baum (Normal, Leer, Laden, Fehler) mit Zeilen mit und ohne Mitgliedschaft.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus. Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="187.6">Team-Baum · Zustand Normal</tspan><tspan x="16" y="207.6">(Mitgliedschaft und Teams ohne</tspan><tspan x="16" y="227.6">Mitgliedschaft, acht Ebenen)</tspan></text>
+<rect x="0" y="244" width="320" height="1214" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="305.5">Meine Teams</tspan></text>
+<rect x="264" y="275.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="277.0,295.0 291.0,295.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.0,288.0 284.0,302.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="338" width="288" height="1088" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="363.6">Verband Mitte</tspan></text>
+<rect x="152" y="374" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,388.812 181.692,388.099 181.965,387.26 181.965,386.378 181.693,385.539 181.174,384.826 180.461,384.307 179.622,384.034 178.74,384.034 177.902,384.307 177.188,384.825 163.842,398.174 163.774,398.245 163.71,398.319 163.65,398.396 163.594,398.476 163.541,398.558 163.493,398.643 163.448,398.731 163.408,398.82 163.373,398.911 163.342,399.004 162.021,403.356 162.001,403.462 162.005,403.569 162.031,403.673 162.079,403.769 162.147,403.853 162.231,403.92 162.327,403.968 162.431,403.994 162.538,403.998 162.644,403.978 166.997,402.658 167.09,402.627 167.181,402.592 167.27,402.552 167.357,402.509 167.443,402.46 167.525,402.408 167.605,402.352 167.682,402.292 167.756,402.228 167.827,402.161 181.174,388.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,387.0 179.0,391.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="374" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,394.0 227.0,394.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,387.0 220.0,401.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="374" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="422" x2="304" y2="422" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="447.6">Bezirk Nord</tspan></text>
+<rect x="152" y="458" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,472.812 181.692,472.099 181.965,471.26 181.965,470.378 181.693,469.539 181.174,468.826 180.461,468.307 179.622,468.034 178.74,468.034 177.902,468.307 177.188,468.825 163.842,482.174 163.774,482.245 163.71,482.319 163.65,482.396 163.594,482.476 163.541,482.558 163.493,482.643 163.448,482.731 163.408,482.82 163.373,482.911 163.342,483.004 162.021,487.356 162.001,487.462 162.005,487.569 162.031,487.673 162.079,487.769 162.147,487.853 162.231,487.92 162.327,487.968 162.431,487.994 162.538,487.998 162.644,487.978 166.997,486.658 167.09,486.627 167.181,486.592 167.27,486.552 167.357,486.509 167.443,486.46 167.525,486.408 167.605,486.352 167.682,486.292 167.756,486.228 167.827,486.161 181.174,472.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,471.0 179.0,475.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="458" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,478.0 227.0,478.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,471.0 220.0,485.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="458" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="506" x2="304" y2="506" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="531.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="152" y="542" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,556.812 181.692,556.099 181.965,555.26 181.965,554.378 181.693,553.539 181.174,552.826 180.461,552.307 179.622,552.034 178.74,552.034 177.902,552.307 177.188,552.825 163.842,566.174 163.774,566.245 163.71,566.319 163.65,566.396 163.594,566.476 163.541,566.558 163.493,566.643 163.448,566.731 163.408,566.82 163.373,566.911 163.342,567.004 162.021,571.356 162.001,571.462 162.005,571.569 162.031,571.673 162.079,571.769 162.147,571.853 162.231,571.92 162.327,571.968 162.431,571.994 162.538,571.998 162.644,571.978 166.997,570.658 167.09,570.627 167.181,570.592 167.27,570.552 167.357,570.509 167.443,570.46 167.525,570.408 167.605,570.352 167.682,570.292 167.756,570.228 167.827,570.161 181.174,556.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,555.0 179.0,559.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="542" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,562.0 227.0,562.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,555.0 220.0,569.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="542" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="590" x2="304" y2="590" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="612.9">… › Gemeinde Sankt Johannes</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="635.6">Jugendkreis</tspan></text>
+<rect x="152" y="646" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,660.812 181.692,660.099 181.965,659.26 181.965,658.378 181.693,657.539 181.174,656.826 180.461,656.307 179.622,656.034 178.74,656.034 177.902,656.307 177.188,656.825 163.842,670.174 163.774,670.245 163.71,670.319 163.65,670.396 163.594,670.476 163.541,670.558 163.493,670.643 163.448,670.731 163.408,670.82 163.373,670.911 163.342,671.004 162.021,675.356 162.001,675.462 162.005,675.569 162.031,675.673 162.079,675.769 162.147,675.853 162.231,675.92 162.327,675.968 162.431,675.994 162.538,675.998 162.644,675.978 166.997,674.658 167.09,674.627 167.181,674.592 167.27,674.552 167.357,674.509 167.443,674.46 167.525,674.408 167.605,674.352 167.682,674.292 167.756,674.228 167.827,674.161 181.174,660.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,659.0 179.0,663.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="646" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,666.0 227.0,666.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,659.0 220.0,673.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="646" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="694" x2="304" y2="694" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="716.9">… › Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="739.6">Gruppe Füchse</tspan></text>
+<rect x="64" y="750" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="768.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="786" x2="304" y2="786" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="808.9">… › Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="831.6">Gruppe Wölfe</tspan></text>
+<rect x="152" y="842" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,856.812 181.692,856.099 181.965,855.26 181.965,854.378 181.693,853.539 181.174,852.826 180.461,852.307 179.622,852.034 178.74,852.034 177.902,852.307 177.188,852.825 163.842,866.174 163.774,866.245 163.71,866.319 163.65,866.396 163.594,866.476 163.541,866.558 163.493,866.643 163.448,866.731 163.408,866.82 163.373,866.911 163.342,867.004 162.021,871.356 162.001,871.462 162.005,871.569 162.031,871.673 162.079,871.769 162.147,871.853 162.231,871.92 162.327,871.968 162.431,871.994 162.538,871.998 162.644,871.978 166.997,870.658 167.09,870.627 167.181,870.592 167.27,870.552 167.357,870.509 167.443,870.46 167.525,870.408 167.605,870.352 167.682,870.292 167.756,870.228 167.827,870.161 181.174,856.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,855.0 179.0,859.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="842" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,862.0 227.0,862.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,855.0 220.0,869.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="842" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="890" x2="304" y2="890" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="912.9">… › Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="935.6">Zeltlager-Team</tspan></text>
+<rect x="152" y="946" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,960.812 181.692,960.099 181.965,959.26 181.965,958.378 181.693,957.539 181.174,956.826 180.461,956.307 179.622,956.034 178.74,956.034 177.902,956.307 177.188,956.825 163.842,970.174 163.774,970.245 163.71,970.319 163.65,970.396 163.594,970.476 163.541,970.558 163.493,970.643 163.448,970.731 163.408,970.82 163.373,970.911 163.342,971.004 162.021,975.356 162.001,975.462 162.005,975.569 162.031,975.673 162.079,975.769 162.147,975.853 162.231,975.92 162.327,975.968 162.431,975.994 162.538,975.998 162.644,975.978 166.997,974.658 167.09,974.627 167.181,974.592 167.27,974.552 167.357,974.509 167.443,974.46 167.525,974.408 167.605,974.352 167.682,974.292 167.756,974.228 167.827,974.161 181.174,960.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,959.0 179.0,963.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="946" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,966.0 227.0,966.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,959.0 220.0,973.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="946" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="994" x2="304" y2="994" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="1016.9">… › Zeltlager-Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="1039.6">Küchenteam</tspan></text>
+<rect x="152" y="1050" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,1064.812 181.692,1064.099 181.965,1063.26 181.965,1062.378 181.693,1061.539 181.174,1060.826 180.461,1060.307 179.622,1060.034 178.74,1060.034 177.902,1060.307 177.188,1060.825 163.842,1074.174 163.774,1074.245 163.71,1074.319 163.65,1074.396 163.594,1074.476 163.541,1074.558 163.493,1074.643 163.448,1074.731 163.408,1074.82 163.373,1074.911 163.342,1075.004 162.021,1079.356 162.001,1079.462 162.005,1079.569 162.031,1079.673 162.079,1079.769 162.147,1079.853 162.231,1079.92 162.327,1079.968 162.431,1079.994 162.538,1079.998 162.644,1079.978 166.997,1078.658 167.09,1078.627 167.181,1078.592 167.27,1078.552 167.357,1078.509 167.443,1078.46 167.525,1078.408 167.605,1078.352 167.682,1078.292 167.756,1078.228 167.827,1078.161 181.174,1064.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,1063.0 179.0,1067.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="1050" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,1070.0 227.0,1070.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,1063.0 220.0,1077.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="1050" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="1098" x2="304" y2="1098" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="1120.9">… › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="1143.6">Einkauf</tspan></text>
+<rect x="64" y="1154" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="1172.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="1190" x2="304" y2="1190" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="1212.9">… › Gemeinde Sankt Johannes</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="1235.6">Technik</tspan></text>
+<rect x="64" y="1246" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="1264.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="1282" x2="304" y2="1282" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="1307.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="64" y="1318" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="1336.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="1354" x2="304" y2="1354" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="48" y="1379.6">Bezirk Süd</tspan></text>
+<rect x="48" y="1390" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="60" y="1408.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="258.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="278.9">{space.4}</tspan><tspan x="344" y="298.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="344" y="318.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="344" y="338.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="344" y="358.9">in allen Zuständen des Baums.</tspan><tspan x="344" y="378.9">· Baum: Liste aus S105 mit Fläche {bg.surface}, Rahmen</tspan><tspan x="344" y="398.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="344" y="418.9">{border.default}. Eine Zeile je Team, Unter-Teams unter</tspan><tspan x="344" y="438.9">ihrem Oberteam, Geschwister nach Name. Das Beispiel hat</tspan><tspan x="344" y="458.9">acht Ebenen; die Tiefe ist nicht begrenzt.</tspan><tspan x="344" y="478.9">· Einrückung {space.4} je Ebene, auf Mobil höchstens zwei</tspan><tspan x="344" y="498.9">Ebenen (32 px), ab Tablet höchstens sechs (96 px). Liegt</tspan><tspan x="344" y="518.9">ein Team tiefer, steht über dem Namen eine Pfadzeile mit</tspan><tspan x="344" y="538.9">den Oberteams ({typography.style.body-s-regular},</tspan><tspan x="344" y="558.9">{text.secondary}), zum Beispiel „Gemeinde Sankt Johannes</tspan><tspan x="344" y="578.9">› Jugendkreis › Gruppe Wölfe“; passt sie nicht, fallen</tspan><tspan x="344" y="598.9">die obersten Teams vorn weg („… › “). Vorschlag für den</tspan><tspan x="344" y="618.9">PO.</tspan><tspan x="344" y="638.9">· Zeile mit Mitgliedschaft: Name</tspan><tspan x="344" y="658.9">({typography.style.body-m-regular}, {text.primary}) und</tspan><tspan x="344" y="678.9">zwei Icon-Buttons sekundär (S105, 40 × 40 px):</tspan><tspan x="344" y="698.9">team.rename „Umbenennen“ (Stift, wie S9) und</tspan><tspan x="344" y="718.9">team.child.create „Unter-Team anlegen“ (Plus, aria-label</tspan><tspan x="344" y="738.9">nennt das Team). Auf Mobil stehen die Buttons unter dem</tspan><tspan x="344" y="758.9">Namen rechtsbündig, ab Tablet rechts neben dem Namen.</tspan><tspan x="344" y="778.9">· Platz für die dritte Aktion „Löschen“ (Story 12): ganz</tspan><tspan x="344" y="798.9">rechts bleibt ein Feld in Buttongröße frei (hier</tspan><tspan x="344" y="818.9">gestrichelt gezeichnet, in der Oberfläche leer). Kommt</tspan><tspan x="344" y="838.9">die Aktion hinzu, ändert sich die Zeile nicht.</tspan><tspan x="344" y="858.9">· Zeile ohne Mitgliedschaft: Name in {text.secondary} und</tspan><tspan x="344" y="878.9">Badge neutral team.tree.not-member „Nicht Mitglied“</tspan><tspan x="344" y="898.9">({bg.muted}, {text.secondary}), keine Aktion. Die</tspan><tspan x="344" y="918.9">Kennzeichnung ist Text, nicht nur Farbe. Auf Mobil steht</tspan><tspan x="344" y="938.9">das Badge unter dem Namen, ab Tablet rechts.</tspan><tspan x="344" y="958.9">· Die Person ist hier nur in „Gruppe Wölfe“ Mitglied: Die</tspan><tspan x="344" y="978.9">Oberteams sind durch Vererbung nach oben dabei,</tspan><tspan x="344" y="998.9">Unter-Teams der Mitgliedsteams (Küchenteam: Einkauf),</tspan><tspan x="344" y="1018.9">Geschwister (Gruppe Füchse, Technik) und weitere Teams</tspan><tspan x="344" y="1038.9">derselben Oberteams erscheinen als „Nicht Mitglied“.</tspan><tspan x="344" y="1058.9">· Zeile nicht anklickbar; nur die Buttons sind bedienbar.</tspan><tspan x="344" y="1078.9">Struktur als verschachtelte Liste, die Ebene erfährt ein</tspan><tspan x="344" y="1098.9">Screenreader über aria-level (Vorschlag).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1513.6">Team-Baum · Zustand Normal (nach</tspan><tspan x="16" y="1533.6">Anlegen: Statusmeldung)</tspan></text>
+<rect x="0" y="1550" width="320" height="1294" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="1611.5">Meine Teams</tspan></text>
+<rect x="264" y="1581.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="277.0,1601.0 291.0,1601.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.0,1594.0 284.0,1608.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="1644" width="288" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="44.0" cy="1672.0" rx="10.0" ry="10.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<polyline points="48.0,1669.0 42.5,1674.5 40.0,1672.0" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="1677.6">Unter-Team angelegt</tspan></text>
+<rect x="256" y="1652" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="282.0,1666.0 270.0,1678.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,1666.0 282.0,1678.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="1724" width="288" height="1088" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="32" y="1749.6">Verband Mitte</tspan></text>
+<rect x="152" y="1760" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,1774.812 181.692,1774.099 181.965,1773.26 181.965,1772.378 181.693,1771.539 181.174,1770.826 180.461,1770.307 179.622,1770.034 178.74,1770.034 177.902,1770.307 177.188,1770.825 163.842,1784.174 163.774,1784.245 163.71,1784.319 163.65,1784.396 163.594,1784.476 163.541,1784.558 163.493,1784.643 163.448,1784.731 163.408,1784.82 163.373,1784.911 163.342,1785.004 162.021,1789.356 162.001,1789.462 162.005,1789.569 162.031,1789.673 162.079,1789.769 162.147,1789.853 162.231,1789.92 162.327,1789.968 162.431,1789.994 162.538,1789.998 162.644,1789.978 166.997,1788.658 167.09,1788.627 167.181,1788.592 167.27,1788.552 167.357,1788.509 167.443,1788.46 167.525,1788.408 167.605,1788.352 167.682,1788.292 167.756,1788.228 167.827,1788.161 181.174,1774.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,1773.0 179.0,1777.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="1760" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,1780.0 227.0,1780.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,1773.0 220.0,1787.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="1760" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="1808" x2="304" y2="1808" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="48" y="1833.6">Bezirk Nord</tspan></text>
+<rect x="152" y="1844" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,1858.812 181.692,1858.099 181.965,1857.26 181.965,1856.378 181.693,1855.539 181.174,1854.826 180.461,1854.307 179.622,1854.034 178.74,1854.034 177.902,1854.307 177.188,1854.825 163.842,1868.174 163.774,1868.245 163.71,1868.319 163.65,1868.396 163.594,1868.476 163.541,1868.558 163.493,1868.643 163.448,1868.731 163.408,1868.82 163.373,1868.911 163.342,1869.004 162.021,1873.356 162.001,1873.462 162.005,1873.569 162.031,1873.673 162.079,1873.769 162.147,1873.853 162.231,1873.92 162.327,1873.968 162.431,1873.994 162.538,1873.998 162.644,1873.978 166.997,1872.658 167.09,1872.627 167.181,1872.592 167.27,1872.552 167.357,1872.509 167.443,1872.46 167.525,1872.408 167.605,1872.352 167.682,1872.292 167.756,1872.228 167.827,1872.161 181.174,1858.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,1857.0 179.0,1861.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="1844" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,1864.0 227.0,1864.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,1857.0 220.0,1871.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="1844" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="1892" x2="304" y2="1892" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="1917.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="152" y="1928" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,1942.812 181.692,1942.099 181.965,1941.26 181.965,1940.378 181.693,1939.539 181.174,1938.826 180.461,1938.307 179.622,1938.034 178.74,1938.034 177.902,1938.307 177.188,1938.825 163.842,1952.174 163.774,1952.245 163.71,1952.319 163.65,1952.396 163.594,1952.476 163.541,1952.558 163.493,1952.643 163.448,1952.731 163.408,1952.82 163.373,1952.911 163.342,1953.004 162.021,1957.356 162.001,1957.462 162.005,1957.569 162.031,1957.673 162.079,1957.769 162.147,1957.853 162.231,1957.92 162.327,1957.968 162.431,1957.994 162.538,1957.998 162.644,1957.978 166.997,1956.658 167.09,1956.627 167.181,1956.592 167.27,1956.552 167.357,1956.509 167.443,1956.46 167.525,1956.408 167.605,1956.352 167.682,1956.292 167.756,1956.228 167.827,1956.161 181.174,1942.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,1941.0 179.0,1945.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="1928" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,1948.0 227.0,1948.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,1941.0 220.0,1955.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="1928" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="1976" x2="304" y2="1976" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="1998.9">… › Gemeinde Sankt Johannes</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="2021.6">Jugendkreis</tspan></text>
+<rect x="152" y="2032" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,2046.812 181.692,2046.099 181.965,2045.26 181.965,2044.378 181.693,2043.539 181.174,2042.826 180.461,2042.307 179.622,2042.034 178.74,2042.034 177.902,2042.307 177.188,2042.825 163.842,2056.174 163.774,2056.245 163.71,2056.319 163.65,2056.396 163.594,2056.476 163.541,2056.558 163.493,2056.643 163.448,2056.731 163.408,2056.82 163.373,2056.911 163.342,2057.004 162.021,2061.356 162.001,2061.462 162.005,2061.569 162.031,2061.673 162.079,2061.769 162.147,2061.853 162.231,2061.92 162.327,2061.968 162.431,2061.994 162.538,2061.998 162.644,2061.978 166.997,2060.658 167.09,2060.627 167.181,2060.592 167.27,2060.552 167.357,2060.509 167.443,2060.46 167.525,2060.408 167.605,2060.352 167.682,2060.292 167.756,2060.228 167.827,2060.161 181.174,2046.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,2045.0 179.0,2049.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="2032" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,2052.0 227.0,2052.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,2045.0 220.0,2059.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="2032" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="2080" x2="304" y2="2080" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2102.9">… › Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="2125.6">Gruppe Füchse</tspan></text>
+<rect x="64" y="2136" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="2154.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="2172" x2="304" y2="2172" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2194.9">… › Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="2217.6">Gruppe Wölfe</tspan></text>
+<rect x="152" y="2228" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,2242.812 181.692,2242.099 181.965,2241.26 181.965,2240.378 181.693,2239.539 181.174,2238.826 180.461,2238.307 179.622,2238.034 178.74,2238.034 177.902,2238.307 177.188,2238.825 163.842,2252.174 163.774,2252.245 163.71,2252.319 163.65,2252.396 163.594,2252.476 163.541,2252.558 163.493,2252.643 163.448,2252.731 163.408,2252.82 163.373,2252.911 163.342,2253.004 162.021,2257.356 162.001,2257.462 162.005,2257.569 162.031,2257.673 162.079,2257.769 162.147,2257.853 162.231,2257.92 162.327,2257.968 162.431,2257.994 162.538,2257.998 162.644,2257.978 166.997,2256.658 167.09,2256.627 167.181,2256.592 167.27,2256.552 167.357,2256.509 167.443,2256.46 167.525,2256.408 167.605,2256.352 167.682,2256.292 167.756,2256.228 167.827,2256.161 181.174,2242.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,2241.0 179.0,2245.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="2228" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,2248.0 227.0,2248.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,2241.0 220.0,2255.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="2228" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="2276" x2="304" y2="2276" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2298.9">… › Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="2321.6">Zeltlager-Team</tspan></text>
+<rect x="152" y="2332" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,2346.812 181.692,2346.099 181.965,2345.26 181.965,2344.378 181.693,2343.539 181.174,2342.826 180.461,2342.307 179.622,2342.034 178.74,2342.034 177.902,2342.307 177.188,2342.825 163.842,2356.174 163.774,2356.245 163.71,2356.319 163.65,2356.396 163.594,2356.476 163.541,2356.558 163.493,2356.643 163.448,2356.731 163.408,2356.82 163.373,2356.911 163.342,2357.004 162.021,2361.356 162.001,2361.462 162.005,2361.569 162.031,2361.673 162.079,2361.769 162.147,2361.853 162.231,2361.92 162.327,2361.968 162.431,2361.994 162.538,2361.998 162.644,2361.978 166.997,2360.658 167.09,2360.627 167.181,2360.592 167.27,2360.552 167.357,2360.509 167.443,2360.46 167.525,2360.408 167.605,2360.352 167.682,2360.292 167.756,2360.228 167.827,2360.161 181.174,2346.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,2345.0 179.0,2349.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="2332" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,2352.0 227.0,2352.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,2345.0 220.0,2359.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="2332" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="2380" x2="304" y2="2380" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2402.9">… › Zeltlager-Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="64" y="2425.6">Küchenteam</tspan></text>
+<rect x="152" y="2436" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="181.174,2450.812 181.692,2450.099 181.965,2449.26 181.965,2448.378 181.693,2447.539 181.174,2446.826 180.461,2446.307 179.622,2446.034 178.74,2446.034 177.902,2446.307 177.188,2446.825 163.842,2460.174 163.774,2460.245 163.71,2460.319 163.65,2460.396 163.594,2460.476 163.541,2460.558 163.493,2460.643 163.448,2460.731 163.408,2460.82 163.373,2460.911 163.342,2461.004 162.021,2465.356 162.001,2465.462 162.005,2465.569 162.031,2465.673 162.079,2465.769 162.147,2465.853 162.231,2465.92 162.327,2465.968 162.431,2465.994 162.538,2465.998 162.644,2465.978 166.997,2464.658 167.09,2464.627 167.181,2464.592 167.27,2464.552 167.357,2464.509 167.443,2464.46 167.525,2464.408 167.605,2464.352 167.682,2464.292 167.756,2464.228 167.827,2464.161 181.174,2450.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="175.0,2449.0 179.0,2453.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="200" y="2436" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="213.0,2456.0 227.0,2456.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="220.0,2449.0 220.0,2463.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="248" y="2436" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="16" y1="2484" x2="304" y2="2484" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2506.9">… › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="2529.6">Einkauf</tspan></text>
+<rect x="64" y="2540" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="2558.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="2576" x2="304" y2="2576" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="64" y="2598.9">… › Gemeinde Sankt Johannes</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="2621.6">Technik</tspan></text>
+<rect x="64" y="2632" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="2650.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="2668" x2="304" y2="2668" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="64" y="2693.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="64" y="2704" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="76" y="2722.9">Nicht Mitglied</tspan></text>
+<line x1="16" y1="2740" x2="304" y2="2740" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="48" y="2765.6">Bezirk Süd</tspan></text>
+<rect x="48" y="2776" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="60" y="2794.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1564.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="1584.9">{space.4}</tspan><tspan x="344" y="1604.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="344" y="1624.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="344" y="1644.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="344" y="1664.9">in allen Zuständen des Baums.</tspan><tspan x="344" y="1684.9">· Statusmeldung team.child.created „Unter-Team angelegt“:</tspan><tspan x="344" y="1704.9">Alert Erfolg mit Schließen (S105), role=status, Abstand</tspan><tspan x="344" y="1724.9">{space.6}, wie „Team umbenannt“ in S9.</tspan><tspan x="344" y="1744.9">· Der Dialog ist geschlossen, der Baum zeigt das neue</tspan><tspan x="344" y="1764.9">Team an seinem Platz nach Name; die Person ist Mitglied</tspan><tspan x="344" y="1784.9">des neuen Teams. Der Fokus geht zurück auf den</tspan><tspan x="344" y="1804.9">Plus-Button des Oberteams.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2899.6">Team-Baum · Zustand Leer</tspan></text>
+<rect x="0" y="2916" width="320" height="238" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="2977.5">Meine Teams</tspan></text>
+<rect x="264" y="2947.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="277.0,2967.0 291.0,2967.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.0,2960.0 284.0,2974.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="3010" width="288" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="32" y="3043.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="32" y="3066" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="52.167,3086.0 63.834,3086.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="58.0,3080.167 58.0,3091.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="76" y="3091.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="2930.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="2950.9">{space.4}</tspan><tspan x="344" y="2970.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="344" y="2990.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="344" y="3010.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="344" y="3030.9">in allen Zuständen des Baums.</tspan><tspan x="344" y="3050.9">· Wie in S9: Text teams.empty.text „Du bist noch in</tspan><tspan x="344" y="3070.9">keinem Team.“ und Button primär teams.empty.create</tspan><tspan x="344" y="3090.9">„Erstes Team anlegen“. Ohne Team gibt es keinen Baum und</tspan><tspan x="344" y="3110.9">kein Oberteam für „Unter-Team anlegen“.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3209.6">Team-Baum · Zustand Laden</tspan></text>
+<rect x="0" y="3226" width="320" height="230" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="3287.5">Meine Teams</tspan></text>
+<rect x="264" y="3257.0" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="277.0,3277.0 291.0,3277.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.0,3270.0 284.0,3284.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="3320" width="288" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="32" y="3350.9">Lädt …</tspan></text>
+<rect x="32" y="3364" width="179.2" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="32" y="3392" width="128.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3240.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3260.9">{space.4}</tspan><tspan x="344" y="3280.9">· Wie in S9: Liste laden (S105) mit teams.loading „Lädt</tspan><tspan x="344" y="3300.9">…“ und Platzhalterbalken; Button „Team anlegen“</tspan><tspan x="344" y="3320.9">deaktiviert. Der Baum wird als Ganzes geladen, nicht nach</tspan><tspan x="344" y="3340.9">Ebenen nachgeladen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3511.6">Team-Baum · Zustand Fehler</tspan><tspan x="16" y="3531.6">(Laden fehlgeschlagen)</tspan></text>
+<rect x="0" y="3548" width="320" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="16" y="3609.5">Meine Teams</tspan></text>
+<rect x="264" y="3579.0" width="40" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="277.0,3599.0 291.0,3599.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="284.0,3592.0 284.0,3606.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16" y="3642" width="288" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="3670.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="47.0,3667.0 41.0,3673.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.0,3667.0 47.0,3673.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="68" y="3675.6">Die Teams konnten nicht</tspan><tspan x="68" y="3699.6">geladen werden.</tspan></text>
+<rect x="16" y="3738" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="34.5,3758.0 34.592,3756.827 34.867,3755.682 35.317,3754.595 35.932,3753.592 36.697,3752.697 37.592,3751.932 38.595,3751.317 39.682,3750.867 40.827,3750.592 42.0,3750.5 42.621,3750.526 43.237,3750.6 43.847,3750.72 44.445,3750.886 45.029,3751.098 45.595,3751.354 46.14,3751.652 46.661,3751.991 47.154,3752.369 47.617,3752.783 49.5,3754.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,3750.5 49.5,3754.667 45.333,3754.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,3758.0 49.408,3759.173 49.133,3760.318 48.683,3761.405 48.068,3762.408 47.303,3763.303 46.408,3764.068 45.405,3764.683 44.318,3765.133 43.173,3765.408 42.0,3765.5 41.379,3765.474 40.763,3765.4 40.153,3765.28 39.555,3765.114 38.971,3764.902 38.405,3764.646 37.86,3764.348 37.339,3764.009 36.846,3763.631 36.383,3763.217 34.5,3761.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38.667,3761.333 34.5,3761.333 34.5,3765.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60" y="3763.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3562.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3582.9">{space.4}</tspan><tspan x="344" y="3602.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="344" y="3622.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="344" y="3642.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="344" y="3662.9">in allen Zuständen des Baums.</tspan><tspan x="344" y="3682.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="344" y="3702.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="344" y="3722.9">teams.retry „Erneut versuchen“.</tspan></text>
+<rect x="8.0" y="3850" width="304" height="236" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="3872.9">Zyklusfehler: nicht zutreffend. Teams</tspan><tspan x="16" y="3892.9">werden in F-001 nicht verschoben,</tspan><tspan x="16" y="3912.9">deshalb entsteht beim Anlegen nie ein</tspan><tspan x="16" y="3932.9">Zyklus; die Datenbank schließt Zyklen</tspan><tspan x="16" y="3952.9">nur als Absicherung aus.</tspan><tspan x="16" y="3972.9">Ohne Berechtigung im Baum: nicht</tspan><tspan x="16" y="3992.9">zutreffend. Jede angemeldete Person</tspan><tspan x="16" y="4012.9">sieht den Baum ihrer Teams; ein Gast</tspan><tspan x="16" y="4032.9">sieht nur sein konkretes Team ohne</tspan><tspan x="16" y="4052.9">Unter-Teams. Die Berechtigungsmeldung</tspan><tspan x="16" y="4072.9">gehört zum Dialog (unten).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="187.6">Team-Baum · Zustand Normal (Mitgliedschaft und Teams ohne Mitgliedschaft, acht</tspan><tspan x="848" y="207.6">Ebenen)</tspan></text>
+<rect x="832" y="224" width="768" height="850" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="317.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="287.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1283.143,307.0 1294.81,307.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.976,301.167 1288.976,312.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="312.6">Team anlegen</tspan></text>
+<rect x="864" y="350" width="576" height="692" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="383.6">Verband Mitte</tspan></text>
+<rect x="1288" y="358" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,372.812 1317.692,372.099 1317.965,371.26 1317.965,370.378 1317.693,369.539 1317.174,368.826 1316.461,368.307 1315.622,368.034 1314.74,368.034 1313.902,368.307 1313.188,368.825 1299.842,382.174 1299.774,382.245 1299.71,382.319 1299.65,382.396 1299.594,382.476 1299.541,382.558 1299.493,382.643 1299.448,382.731 1299.408,382.82 1299.373,382.911 1299.342,383.004 1298.021,387.356 1298.001,387.462 1298.005,387.569 1298.031,387.673 1298.079,387.769 1298.147,387.853 1298.231,387.92 1298.327,387.968 1298.431,387.994 1298.538,387.998 1298.644,387.978 1302.997,386.658 1303.09,386.627 1303.181,386.592 1303.27,386.552 1303.357,386.509 1303.443,386.46 1303.525,386.408 1303.605,386.352 1303.682,386.292 1303.756,386.228 1303.827,386.161 1317.174,372.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,371.0 1315.0,375.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="358" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,378.0 1363.0,378.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,371.0 1356.0,385.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="358" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="406" x2="1440" y2="406" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="896" y="439.6">Bezirk Nord</tspan></text>
+<rect x="1288" y="414" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,428.812 1317.692,428.099 1317.965,427.26 1317.965,426.378 1317.693,425.539 1317.174,424.826 1316.461,424.307 1315.622,424.034 1314.74,424.034 1313.902,424.307 1313.188,424.825 1299.842,438.174 1299.774,438.245 1299.71,438.319 1299.65,438.396 1299.594,438.476 1299.541,438.558 1299.493,438.643 1299.448,438.731 1299.408,438.82 1299.373,438.911 1299.342,439.004 1298.021,443.356 1298.001,443.462 1298.005,443.569 1298.031,443.673 1298.079,443.769 1298.147,443.853 1298.231,443.92 1298.327,443.968 1298.431,443.994 1298.538,443.998 1298.644,443.978 1302.997,442.658 1303.09,442.627 1303.181,442.592 1303.27,442.552 1303.357,442.509 1303.443,442.46 1303.525,442.408 1303.605,442.352 1303.682,442.292 1303.756,442.228 1303.827,442.161 1317.174,428.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,427.0 1315.0,431.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="414" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,434.0 1363.0,434.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,427.0 1356.0,441.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="414" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="462" x2="1440" y2="462" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="912" y="495.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="1288" y="470" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,484.812 1317.692,484.099 1317.965,483.26 1317.965,482.378 1317.693,481.539 1317.174,480.826 1316.461,480.307 1315.622,480.034 1314.74,480.034 1313.902,480.307 1313.188,480.825 1299.842,494.174 1299.774,494.245 1299.71,494.319 1299.65,494.396 1299.594,494.476 1299.541,494.558 1299.493,494.643 1299.448,494.731 1299.408,494.82 1299.373,494.911 1299.342,495.004 1298.021,499.356 1298.001,499.462 1298.005,499.569 1298.031,499.673 1298.079,499.769 1298.147,499.853 1298.231,499.92 1298.327,499.968 1298.431,499.994 1298.538,499.998 1298.644,499.978 1302.997,498.658 1303.09,498.627 1303.181,498.592 1303.27,498.552 1303.357,498.509 1303.443,498.46 1303.525,498.408 1303.605,498.352 1303.682,498.292 1303.756,498.228 1303.827,498.161 1317.174,484.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,483.0 1315.0,487.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="470" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,490.0 1363.0,490.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,483.0 1356.0,497.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="470" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="518" x2="1440" y2="518" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="928" y="551.6">Jugendkreis</tspan></text>
+<rect x="1288" y="526" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,540.812 1317.692,540.099 1317.965,539.26 1317.965,538.378 1317.693,537.539 1317.174,536.826 1316.461,536.307 1315.622,536.034 1314.74,536.034 1313.902,536.307 1313.188,536.825 1299.842,550.174 1299.774,550.245 1299.71,550.319 1299.65,550.396 1299.594,550.476 1299.541,550.558 1299.493,550.643 1299.448,550.731 1299.408,550.82 1299.373,550.911 1299.342,551.004 1298.021,555.356 1298.001,555.462 1298.005,555.569 1298.031,555.673 1298.079,555.769 1298.147,555.853 1298.231,555.92 1298.327,555.968 1298.431,555.994 1298.538,555.998 1298.644,555.978 1302.997,554.658 1303.09,554.627 1303.181,554.592 1303.27,554.552 1303.357,554.509 1303.443,554.46 1303.525,554.408 1303.605,554.352 1303.682,554.292 1303.756,554.228 1303.827,554.161 1317.174,540.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,539.0 1315.0,543.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="526" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,546.0 1363.0,546.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,539.0 1356.0,553.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="526" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="574" x2="1440" y2="574" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="944" y="607.6">Gruppe Füchse</tspan></text>
+<rect x="1296.12" y="588.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="606.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="630" x2="1440" y2="630" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="944" y="663.6">Gruppe Wölfe</tspan></text>
+<rect x="1288" y="638" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,652.812 1317.692,652.099 1317.965,651.26 1317.965,650.378 1317.693,649.539 1317.174,648.826 1316.461,648.307 1315.622,648.034 1314.74,648.034 1313.902,648.307 1313.188,648.825 1299.842,662.174 1299.774,662.245 1299.71,662.319 1299.65,662.396 1299.594,662.476 1299.541,662.558 1299.493,662.643 1299.448,662.731 1299.408,662.82 1299.373,662.911 1299.342,663.004 1298.021,667.356 1298.001,667.462 1298.005,667.569 1298.031,667.673 1298.079,667.769 1298.147,667.853 1298.231,667.92 1298.327,667.968 1298.431,667.994 1298.538,667.998 1298.644,667.978 1302.997,666.658 1303.09,666.627 1303.181,666.592 1303.27,666.552 1303.357,666.509 1303.443,666.46 1303.525,666.408 1303.605,666.352 1303.682,666.292 1303.756,666.228 1303.827,666.161 1317.174,652.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,651.0 1315.0,655.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="638" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,658.0 1363.0,658.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,651.0 1356.0,665.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="638" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="686" x2="1440" y2="686" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="960" y="719.6">Zeltlager-Team</tspan></text>
+<rect x="1288" y="694" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,708.812 1317.692,708.099 1317.965,707.26 1317.965,706.378 1317.693,705.539 1317.174,704.826 1316.461,704.307 1315.622,704.034 1314.74,704.034 1313.902,704.307 1313.188,704.825 1299.842,718.174 1299.774,718.245 1299.71,718.319 1299.65,718.396 1299.594,718.476 1299.541,718.558 1299.493,718.643 1299.448,718.731 1299.408,718.82 1299.373,718.911 1299.342,719.004 1298.021,723.356 1298.001,723.462 1298.005,723.569 1298.031,723.673 1298.079,723.769 1298.147,723.853 1298.231,723.92 1298.327,723.968 1298.431,723.994 1298.538,723.998 1298.644,723.978 1302.997,722.658 1303.09,722.627 1303.181,722.592 1303.27,722.552 1303.357,722.509 1303.443,722.46 1303.525,722.408 1303.605,722.352 1303.682,722.292 1303.756,722.228 1303.827,722.161 1317.174,708.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,707.0 1315.0,711.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="694" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,714.0 1363.0,714.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,707.0 1356.0,721.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="694" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="742" x2="1440" y2="742" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="976" y="775.6">Küchenteam</tspan></text>
+<rect x="1288" y="750" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,764.812 1317.692,764.099 1317.965,763.26 1317.965,762.378 1317.693,761.539 1317.174,760.826 1316.461,760.307 1315.622,760.034 1314.74,760.034 1313.902,760.307 1313.188,760.825 1299.842,774.174 1299.774,774.245 1299.71,774.319 1299.65,774.396 1299.594,774.476 1299.541,774.558 1299.493,774.643 1299.448,774.731 1299.408,774.82 1299.373,774.911 1299.342,775.004 1298.021,779.356 1298.001,779.462 1298.005,779.569 1298.031,779.673 1298.079,779.769 1298.147,779.853 1298.231,779.92 1298.327,779.968 1298.431,779.994 1298.538,779.998 1298.644,779.978 1302.997,778.658 1303.09,778.627 1303.181,778.592 1303.27,778.552 1303.357,778.509 1303.443,778.46 1303.525,778.408 1303.605,778.352 1303.682,778.292 1303.756,778.228 1303.827,778.161 1317.174,764.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,763.0 1315.0,767.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="750" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,770.0 1363.0,770.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,763.0 1356.0,777.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="750" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="798" x2="1440" y2="798" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="976" y="820.9">… › Gruppe Wölfe › Zeltlager-Team › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="976" y="851.6">Einkauf</tspan></text>
+<rect x="1296.12" y="832.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="850.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="874" x2="1440" y2="874" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="928" y="907.6">Technik</tspan></text>
+<rect x="1296.12" y="888.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="906.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="930" x2="1440" y2="930" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="912" y="963.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="1296.12" y="944.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="962.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="986" x2="1440" y2="986" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="896" y="1019.6">Bezirk Süd</tspan></text>
+<rect x="1296.12" y="1000.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="1018.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="238.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="258.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="278.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="1624" y="298.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="1624" y="318.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="1624" y="338.9">in allen Zuständen des Baums.</tspan><tspan x="1624" y="358.9">· Baum: Liste aus S105 mit Fläche {bg.surface}, Rahmen</tspan><tspan x="1624" y="378.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="1624" y="398.9">{border.default}. Eine Zeile je Team, Unter-Teams unter</tspan><tspan x="1624" y="418.9">ihrem Oberteam, Geschwister nach Name. Das Beispiel hat</tspan><tspan x="1624" y="438.9">acht Ebenen; die Tiefe ist nicht begrenzt.</tspan><tspan x="1624" y="458.9">· Einrückung {space.4} je Ebene, auf Mobil höchstens zwei</tspan><tspan x="1624" y="478.9">Ebenen (32 px), ab Tablet höchstens sechs (96 px). Liegt</tspan><tspan x="1624" y="498.9">ein Team tiefer, steht über dem Namen eine Pfadzeile mit</tspan><tspan x="1624" y="518.9">den Oberteams ({typography.style.body-s-regular},</tspan><tspan x="1624" y="538.9">{text.secondary}), zum Beispiel „Gemeinde Sankt Johannes</tspan><tspan x="1624" y="558.9">› Jugendkreis › Gruppe Wölfe“; passt sie nicht, fallen</tspan><tspan x="1624" y="578.9">die obersten Teams vorn weg („… › “). Vorschlag für den</tspan><tspan x="1624" y="598.9">PO.</tspan><tspan x="1624" y="618.9">· Zeile mit Mitgliedschaft: Name</tspan><tspan x="1624" y="638.9">({typography.style.body-m-regular}, {text.primary}) und</tspan><tspan x="1624" y="658.9">zwei Icon-Buttons sekundär (S105, 40 × 40 px):</tspan><tspan x="1624" y="678.9">team.rename „Umbenennen“ (Stift, wie S9) und</tspan><tspan x="1624" y="698.9">team.child.create „Unter-Team anlegen“ (Plus, aria-label</tspan><tspan x="1624" y="718.9">nennt das Team). Auf Mobil stehen die Buttons unter dem</tspan><tspan x="1624" y="738.9">Namen rechtsbündig, ab Tablet rechts neben dem Namen.</tspan><tspan x="1624" y="758.9">· Platz für die dritte Aktion „Löschen“ (Story 12): ganz</tspan><tspan x="1624" y="778.9">rechts bleibt ein Feld in Buttongröße frei (hier</tspan><tspan x="1624" y="798.9">gestrichelt gezeichnet, in der Oberfläche leer). Kommt</tspan><tspan x="1624" y="818.9">die Aktion hinzu, ändert sich die Zeile nicht.</tspan><tspan x="1624" y="838.9">· Zeile ohne Mitgliedschaft: Name in {text.secondary} und</tspan><tspan x="1624" y="858.9">Badge neutral team.tree.not-member „Nicht Mitglied“</tspan><tspan x="1624" y="878.9">({bg.muted}, {text.secondary}), keine Aktion. Die</tspan><tspan x="1624" y="898.9">Kennzeichnung ist Text, nicht nur Farbe. Auf Mobil steht</tspan><tspan x="1624" y="918.9">das Badge unter dem Namen, ab Tablet rechts.</tspan><tspan x="1624" y="938.9">· Die Person ist hier nur in „Gruppe Wölfe“ Mitglied: Die</tspan><tspan x="1624" y="958.9">Oberteams sind durch Vererbung nach oben dabei,</tspan><tspan x="1624" y="978.9">Unter-Teams der Mitgliedsteams (Küchenteam: Einkauf),</tspan><tspan x="1624" y="998.9">Geschwister (Gruppe Füchse, Technik) und weitere Teams</tspan><tspan x="1624" y="1018.9">derselben Oberteams erscheinen als „Nicht Mitglied“.</tspan><tspan x="1624" y="1038.9">· Zeile nicht anklickbar; nur die Buttons sind bedienbar.</tspan><tspan x="1624" y="1058.9">Struktur als verschachtelte Liste, die Ebene erfährt ein</tspan><tspan x="1624" y="1078.9">Screenreader über aria-level (Vorschlag).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="1139.6">Team-Baum · Zustand Normal (nach Anlegen: Statusmeldung)</tspan></text>
+<rect x="832" y="1156" width="768" height="930" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="1249.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="1219.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1283.143,1239.0 1294.81,1239.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.976,1233.167 1288.976,1244.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="1244.6">Team anlegen</tspan></text>
+<rect x="864" y="1282" width="576" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="892.0" cy="1310.0" rx="10.0" ry="10.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<polyline points="896.0,1307.0 890.5,1312.5 888.0,1310.0" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="916" y="1315.6">Unter-Team angelegt</tspan></text>
+<rect x="1392" y="1290" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="1418.0,1304.0 1406.0,1316.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1406.0,1304.0 1418.0,1316.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="864" y="1362" width="576" height="692" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="880" y="1395.6">Verband Mitte</tspan></text>
+<rect x="1288" y="1370" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1384.812 1317.692,1384.099 1317.965,1383.26 1317.965,1382.378 1317.693,1381.539 1317.174,1380.826 1316.461,1380.307 1315.622,1380.034 1314.74,1380.034 1313.902,1380.307 1313.188,1380.825 1299.842,1394.174 1299.774,1394.245 1299.71,1394.319 1299.65,1394.396 1299.594,1394.476 1299.541,1394.558 1299.493,1394.643 1299.448,1394.731 1299.408,1394.82 1299.373,1394.911 1299.342,1395.004 1298.021,1399.356 1298.001,1399.462 1298.005,1399.569 1298.031,1399.673 1298.079,1399.769 1298.147,1399.853 1298.231,1399.92 1298.327,1399.968 1298.431,1399.994 1298.538,1399.998 1298.644,1399.978 1302.997,1398.658 1303.09,1398.627 1303.181,1398.592 1303.27,1398.552 1303.357,1398.509 1303.443,1398.46 1303.525,1398.408 1303.605,1398.352 1303.682,1398.292 1303.756,1398.228 1303.827,1398.161 1317.174,1384.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1383.0 1315.0,1387.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1370" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1390.0 1363.0,1390.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1383.0 1356.0,1397.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1370" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1418" x2="1440" y2="1418" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="896" y="1451.6">Bezirk Nord</tspan></text>
+<rect x="1288" y="1426" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1440.812 1317.692,1440.099 1317.965,1439.26 1317.965,1438.378 1317.693,1437.539 1317.174,1436.826 1316.461,1436.307 1315.622,1436.034 1314.74,1436.034 1313.902,1436.307 1313.188,1436.825 1299.842,1450.174 1299.774,1450.245 1299.71,1450.319 1299.65,1450.396 1299.594,1450.476 1299.541,1450.558 1299.493,1450.643 1299.448,1450.731 1299.408,1450.82 1299.373,1450.911 1299.342,1451.004 1298.021,1455.356 1298.001,1455.462 1298.005,1455.569 1298.031,1455.673 1298.079,1455.769 1298.147,1455.853 1298.231,1455.92 1298.327,1455.968 1298.431,1455.994 1298.538,1455.998 1298.644,1455.978 1302.997,1454.658 1303.09,1454.627 1303.181,1454.592 1303.27,1454.552 1303.357,1454.509 1303.443,1454.46 1303.525,1454.408 1303.605,1454.352 1303.682,1454.292 1303.756,1454.228 1303.827,1454.161 1317.174,1440.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1439.0 1315.0,1443.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1426" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1446.0 1363.0,1446.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1439.0 1356.0,1453.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1426" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1474" x2="1440" y2="1474" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="912" y="1507.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="1288" y="1482" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1496.812 1317.692,1496.099 1317.965,1495.26 1317.965,1494.378 1317.693,1493.539 1317.174,1492.826 1316.461,1492.307 1315.622,1492.034 1314.74,1492.034 1313.902,1492.307 1313.188,1492.825 1299.842,1506.174 1299.774,1506.245 1299.71,1506.319 1299.65,1506.396 1299.594,1506.476 1299.541,1506.558 1299.493,1506.643 1299.448,1506.731 1299.408,1506.82 1299.373,1506.911 1299.342,1507.004 1298.021,1511.356 1298.001,1511.462 1298.005,1511.569 1298.031,1511.673 1298.079,1511.769 1298.147,1511.853 1298.231,1511.92 1298.327,1511.968 1298.431,1511.994 1298.538,1511.998 1298.644,1511.978 1302.997,1510.658 1303.09,1510.627 1303.181,1510.592 1303.27,1510.552 1303.357,1510.509 1303.443,1510.46 1303.525,1510.408 1303.605,1510.352 1303.682,1510.292 1303.756,1510.228 1303.827,1510.161 1317.174,1496.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1495.0 1315.0,1499.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1482" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1502.0 1363.0,1502.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1495.0 1356.0,1509.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1482" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1530" x2="1440" y2="1530" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="928" y="1563.6">Jugendkreis</tspan></text>
+<rect x="1288" y="1538" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1552.812 1317.692,1552.099 1317.965,1551.26 1317.965,1550.378 1317.693,1549.539 1317.174,1548.826 1316.461,1548.307 1315.622,1548.034 1314.74,1548.034 1313.902,1548.307 1313.188,1548.825 1299.842,1562.174 1299.774,1562.245 1299.71,1562.319 1299.65,1562.396 1299.594,1562.476 1299.541,1562.558 1299.493,1562.643 1299.448,1562.731 1299.408,1562.82 1299.373,1562.911 1299.342,1563.004 1298.021,1567.356 1298.001,1567.462 1298.005,1567.569 1298.031,1567.673 1298.079,1567.769 1298.147,1567.853 1298.231,1567.92 1298.327,1567.968 1298.431,1567.994 1298.538,1567.998 1298.644,1567.978 1302.997,1566.658 1303.09,1566.627 1303.181,1566.592 1303.27,1566.552 1303.357,1566.509 1303.443,1566.46 1303.525,1566.408 1303.605,1566.352 1303.682,1566.292 1303.756,1566.228 1303.827,1566.161 1317.174,1552.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1551.0 1315.0,1555.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1538" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1558.0 1363.0,1558.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1551.0 1356.0,1565.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1538" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1586" x2="1440" y2="1586" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="944" y="1619.6">Gruppe Füchse</tspan></text>
+<rect x="1296.12" y="1600.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="1618.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="1642" x2="1440" y2="1642" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="944" y="1675.6">Gruppe Wölfe</tspan></text>
+<rect x="1288" y="1650" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1664.812 1317.692,1664.099 1317.965,1663.26 1317.965,1662.378 1317.693,1661.539 1317.174,1660.826 1316.461,1660.307 1315.622,1660.034 1314.74,1660.034 1313.902,1660.307 1313.188,1660.825 1299.842,1674.174 1299.774,1674.245 1299.71,1674.319 1299.65,1674.396 1299.594,1674.476 1299.541,1674.558 1299.493,1674.643 1299.448,1674.731 1299.408,1674.82 1299.373,1674.911 1299.342,1675.004 1298.021,1679.356 1298.001,1679.462 1298.005,1679.569 1298.031,1679.673 1298.079,1679.769 1298.147,1679.853 1298.231,1679.92 1298.327,1679.968 1298.431,1679.994 1298.538,1679.998 1298.644,1679.978 1302.997,1678.658 1303.09,1678.627 1303.181,1678.592 1303.27,1678.552 1303.357,1678.509 1303.443,1678.46 1303.525,1678.408 1303.605,1678.352 1303.682,1678.292 1303.756,1678.228 1303.827,1678.161 1317.174,1664.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1663.0 1315.0,1667.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1650" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1670.0 1363.0,1670.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1663.0 1356.0,1677.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1650" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1698" x2="1440" y2="1698" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="960" y="1731.6">Zeltlager-Team</tspan></text>
+<rect x="1288" y="1706" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1720.812 1317.692,1720.099 1317.965,1719.26 1317.965,1718.378 1317.693,1717.539 1317.174,1716.826 1316.461,1716.307 1315.622,1716.034 1314.74,1716.034 1313.902,1716.307 1313.188,1716.825 1299.842,1730.174 1299.774,1730.245 1299.71,1730.319 1299.65,1730.396 1299.594,1730.476 1299.541,1730.558 1299.493,1730.643 1299.448,1730.731 1299.408,1730.82 1299.373,1730.911 1299.342,1731.004 1298.021,1735.356 1298.001,1735.462 1298.005,1735.569 1298.031,1735.673 1298.079,1735.769 1298.147,1735.853 1298.231,1735.92 1298.327,1735.968 1298.431,1735.994 1298.538,1735.998 1298.644,1735.978 1302.997,1734.658 1303.09,1734.627 1303.181,1734.592 1303.27,1734.552 1303.357,1734.509 1303.443,1734.46 1303.525,1734.408 1303.605,1734.352 1303.682,1734.292 1303.756,1734.228 1303.827,1734.161 1317.174,1720.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1719.0 1315.0,1723.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1706" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1726.0 1363.0,1726.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1719.0 1356.0,1733.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1706" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1754" x2="1440" y2="1754" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="976" y="1787.6">Küchenteam</tspan></text>
+<rect x="1288" y="1762" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1317.174,1776.812 1317.692,1776.099 1317.965,1775.26 1317.965,1774.378 1317.693,1773.539 1317.174,1772.826 1316.461,1772.307 1315.622,1772.034 1314.74,1772.034 1313.902,1772.307 1313.188,1772.825 1299.842,1786.174 1299.774,1786.245 1299.71,1786.319 1299.65,1786.396 1299.594,1786.476 1299.541,1786.558 1299.493,1786.643 1299.448,1786.731 1299.408,1786.82 1299.373,1786.911 1299.342,1787.004 1298.021,1791.356 1298.001,1791.462 1298.005,1791.569 1298.031,1791.673 1298.079,1791.769 1298.147,1791.853 1298.231,1791.92 1298.327,1791.968 1298.431,1791.994 1298.538,1791.998 1298.644,1791.978 1302.997,1790.658 1303.09,1790.627 1303.181,1790.592 1303.27,1790.552 1303.357,1790.509 1303.443,1790.46 1303.525,1790.408 1303.605,1790.352 1303.682,1790.292 1303.756,1790.228 1303.827,1790.161 1317.174,1776.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1311.0,1775.0 1315.0,1779.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1336" y="1762" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1349.0,1782.0 1363.0,1782.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1356.0,1775.0 1356.0,1789.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="1384" y="1762" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="864" y1="1810" x2="1440" y2="1810" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="976" y="1832.9">… › Gruppe Wölfe › Zeltlager-Team › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="976" y="1863.6">Einkauf</tspan></text>
+<rect x="1296.12" y="1844.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="1862.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="1886" x2="1440" y2="1886" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="928" y="1919.6">Technik</tspan></text>
+<rect x="1296.12" y="1900.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="1918.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="1942" x2="1440" y2="1942" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="912" y="1975.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="1296.12" y="1956.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="1974.9">Nicht Mitglied</tspan></text>
+<line x1="864" y1="1998" x2="1440" y2="1998" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="896" y="2031.6">Bezirk Süd</tspan></text>
+<rect x="1296.12" y="2012.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="1308.12" y="2030.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="1170.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="1190.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="1210.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="1624" y="1230.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="1624" y="1250.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="1624" y="1270.9">in allen Zuständen des Baums.</tspan><tspan x="1624" y="1290.9">· Statusmeldung team.child.created „Unter-Team angelegt“:</tspan><tspan x="1624" y="1310.9">Alert Erfolg mit Schließen (S105), role=status, Abstand</tspan><tspan x="1624" y="1330.9">{space.6}, wie „Team umbenannt“ in S9.</tspan><tspan x="1624" y="1350.9">· Der Dialog ist geschlossen, der Baum zeigt das neue</tspan><tspan x="1624" y="1370.9">Team an seinem Platz nach Name; die Person ist Mitglied</tspan><tspan x="1624" y="1390.9">des neuen Teams. Der Fokus geht zurück auf den</tspan><tspan x="1624" y="1410.9">Plus-Button des Oberteams.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2141.6">Team-Baum · Zustand Leer</tspan></text>
+<rect x="832" y="2158" width="768" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="2251.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="2221.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1283.143,2241.0 1294.81,2241.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.976,2235.167 1288.976,2246.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="2246.6">Team anlegen</tspan></text>
+<rect x="864" y="2284" width="576" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="880" y="2317.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="880" y="2340" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="900.167,2360.0 911.834,2360.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="906.0,2354.167 906.0,2365.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="924" y="2365.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2172.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2192.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2212.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="1624" y="2232.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="1624" y="2252.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="1624" y="2272.9">in allen Zuständen des Baums.</tspan><tspan x="1624" y="2292.9">· Wie in S9: Text teams.empty.text „Du bist noch in</tspan><tspan x="1624" y="2312.9">keinem Team.“ und Button primär teams.empty.create</tspan><tspan x="1624" y="2332.9">„Erstes Team anlegen“. Ohne Team gibt es keinen Baum und</tspan><tspan x="1624" y="2352.9">kein Oberteam für „Unter-Team anlegen“.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2483.6">Team-Baum · Zustand Laden</tspan></text>
+<rect x="832" y="2500" width="768" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="2593.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="2563.0" width="177.024" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="1283.143,2583.0 1294.81,2583.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.976,2577.167 1288.976,2588.834" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1306.976" y="2588.6">Team anlegen</tspan></text>
+<rect x="864" y="2626" width="576" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="880" y="2656.9">Lädt …</tspan></text>
+<rect x="880" y="2670" width="380.79999999999995" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="880" y="2698" width="272.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2514.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2534.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2554.9">· Wie in S9: Liste laden (S105) mit teams.loading „Lädt</tspan><tspan x="1624" y="2574.9">…“ und Platzhalterbalken; Button „Team anlegen“</tspan><tspan x="1624" y="2594.9">deaktiviert. Der Baum wird als Ganzes geladen, nicht nach</tspan><tspan x="1624" y="2614.9">Ebenen nachgeladen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2817.6">Team-Baum · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="832" y="2834" width="768" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="2927.5">Meine Teams</tspan></text>
+<rect x="1262.976" y="2897.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1283.143,2917.0 1294.81,2917.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1288.976,2911.167 1288.976,2922.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1306.976" y="2922.6">Team anlegen</tspan></text>
+<rect x="864" y="2960" width="576" height="56" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="892.0" cy="2988.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="895.0,2985.0 889.0,2991.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="889.0,2985.0 895.0,2991.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="916" y="2993.6">Die Teams konnten nicht geladen werden.</tspan></text>
+<rect x="864" y="3032" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="882.5,3052.0 882.592,3050.827 882.867,3049.682 883.317,3048.595 883.932,3047.592 884.697,3046.697 885.592,3045.932 886.595,3045.317 887.682,3044.867 888.827,3044.592 890.0,3044.5 890.621,3044.526 891.237,3044.6 891.847,3044.72 892.445,3044.886 893.029,3045.098 893.595,3045.354 894.14,3045.652 894.661,3045.991 895.154,3046.369 895.617,3046.783 897.5,3048.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="897.5,3044.5 897.5,3048.667 893.333,3048.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="897.5,3052.0 897.408,3053.173 897.133,3054.318 896.683,3055.405 896.068,3056.408 895.303,3057.303 894.408,3058.068 893.405,3058.683 892.318,3059.133 891.173,3059.408 890.0,3059.5 889.379,3059.474 888.763,3059.4 888.153,3059.28 887.555,3059.114 886.971,3058.902 886.405,3058.646 885.86,3058.348 885.339,3058.009 884.846,3057.631 884.383,3057.217 882.5,3055.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="886.667,3055.333 882.5,3055.333 882.5,3059.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="908" y="3057.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2848.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2868.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2888.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="1624" y="2908.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="1624" y="2928.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="1624" y="2948.9">in allen Zuständen des Baums.</tspan><tspan x="1624" y="2968.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="1624" y="2988.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="1624" y="3008.9">teams.retry „Erneut versuchen“.</tspan></text>
+<rect x="840.0" y="3144" width="752" height="116" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="3166.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim</tspan><tspan x="848" y="3186.9">Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als Absicherung aus.</tspan><tspan x="848" y="3206.9">Ohne Berechtigung im Baum: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer</tspan><tspan x="848" y="3226.9">Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung gehört</tspan><tspan x="848" y="3246.9">zum Dialog (unten).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="187.6">Team-Baum · Zustand Normal (Mitgliedschaft und Teams ohne Mitgliedschaft, acht Ebenen)</tspan></text>
+<rect x="2112" y="204" width="1280" height="850" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="297.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="267.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2579.143,287.0 2590.81,287.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2584.976,281.167 2584.976,292.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="292.6">Team anlegen</tspan></text>
+<rect x="2160" y="330" width="576" height="692" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="363.6">Verband Mitte</tspan></text>
+<rect x="2584" y="338" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,352.812 2613.692,352.099 2613.965,351.26 2613.965,350.378 2613.693,349.539 2613.174,348.826 2612.461,348.307 2611.622,348.034 2610.74,348.034 2609.902,348.307 2609.188,348.825 2595.842,362.174 2595.774,362.245 2595.71,362.319 2595.65,362.396 2595.594,362.476 2595.541,362.558 2595.493,362.643 2595.448,362.731 2595.408,362.82 2595.373,362.911 2595.342,363.004 2594.021,367.356 2594.001,367.462 2594.005,367.569 2594.031,367.673 2594.079,367.769 2594.147,367.853 2594.231,367.92 2594.327,367.968 2594.431,367.994 2594.538,367.998 2594.644,367.978 2598.997,366.658 2599.09,366.627 2599.181,366.592 2599.27,366.552 2599.357,366.509 2599.443,366.46 2599.525,366.408 2599.605,366.352 2599.682,366.292 2599.756,366.228 2599.827,366.161 2613.174,352.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,351.0 2611.0,355.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="338" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,358.0 2659.0,358.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,351.0 2652.0,365.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="338" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="386" x2="2736" y2="386" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2192" y="419.6">Bezirk Nord</tspan></text>
+<rect x="2584" y="394" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,408.812 2613.692,408.099 2613.965,407.26 2613.965,406.378 2613.693,405.539 2613.174,404.826 2612.461,404.307 2611.622,404.034 2610.74,404.034 2609.902,404.307 2609.188,404.825 2595.842,418.174 2595.774,418.245 2595.71,418.319 2595.65,418.396 2595.594,418.476 2595.541,418.558 2595.493,418.643 2595.448,418.731 2595.408,418.82 2595.373,418.911 2595.342,419.004 2594.021,423.356 2594.001,423.462 2594.005,423.569 2594.031,423.673 2594.079,423.769 2594.147,423.853 2594.231,423.92 2594.327,423.968 2594.431,423.994 2594.538,423.998 2594.644,423.978 2598.997,422.658 2599.09,422.627 2599.181,422.592 2599.27,422.552 2599.357,422.509 2599.443,422.46 2599.525,422.408 2599.605,422.352 2599.682,422.292 2599.756,422.228 2599.827,422.161 2613.174,408.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,407.0 2611.0,411.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="394" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,414.0 2659.0,414.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,407.0 2652.0,421.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="394" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="442" x2="2736" y2="442" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2208" y="475.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="2584" y="450" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,464.812 2613.692,464.099 2613.965,463.26 2613.965,462.378 2613.693,461.539 2613.174,460.826 2612.461,460.307 2611.622,460.034 2610.74,460.034 2609.902,460.307 2609.188,460.825 2595.842,474.174 2595.774,474.245 2595.71,474.319 2595.65,474.396 2595.594,474.476 2595.541,474.558 2595.493,474.643 2595.448,474.731 2595.408,474.82 2595.373,474.911 2595.342,475.004 2594.021,479.356 2594.001,479.462 2594.005,479.569 2594.031,479.673 2594.079,479.769 2594.147,479.853 2594.231,479.92 2594.327,479.968 2594.431,479.994 2594.538,479.998 2594.644,479.978 2598.997,478.658 2599.09,478.627 2599.181,478.592 2599.27,478.552 2599.357,478.509 2599.443,478.46 2599.525,478.408 2599.605,478.352 2599.682,478.292 2599.756,478.228 2599.827,478.161 2613.174,464.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,463.0 2611.0,467.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="450" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,470.0 2659.0,470.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,463.0 2652.0,477.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="450" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="498" x2="2736" y2="498" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2224" y="531.6">Jugendkreis</tspan></text>
+<rect x="2584" y="506" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,520.812 2613.692,520.099 2613.965,519.26 2613.965,518.378 2613.693,517.539 2613.174,516.826 2612.461,516.307 2611.622,516.034 2610.74,516.034 2609.902,516.307 2609.188,516.825 2595.842,530.174 2595.774,530.245 2595.71,530.319 2595.65,530.396 2595.594,530.476 2595.541,530.558 2595.493,530.643 2595.448,530.731 2595.408,530.82 2595.373,530.911 2595.342,531.004 2594.021,535.356 2594.001,535.462 2594.005,535.569 2594.031,535.673 2594.079,535.769 2594.147,535.853 2594.231,535.92 2594.327,535.968 2594.431,535.994 2594.538,535.998 2594.644,535.978 2598.997,534.658 2599.09,534.627 2599.181,534.592 2599.27,534.552 2599.357,534.509 2599.443,534.46 2599.525,534.408 2599.605,534.352 2599.682,534.292 2599.756,534.228 2599.827,534.161 2613.174,520.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,519.0 2611.0,523.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="506" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,526.0 2659.0,526.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,519.0 2652.0,533.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="506" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="554" x2="2736" y2="554" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2240" y="587.6">Gruppe Füchse</tspan></text>
+<rect x="2592.12" y="568.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="586.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="610" x2="2736" y2="610" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2240" y="643.6">Gruppe Wölfe</tspan></text>
+<rect x="2584" y="618" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,632.812 2613.692,632.099 2613.965,631.26 2613.965,630.378 2613.693,629.539 2613.174,628.826 2612.461,628.307 2611.622,628.034 2610.74,628.034 2609.902,628.307 2609.188,628.825 2595.842,642.174 2595.774,642.245 2595.71,642.319 2595.65,642.396 2595.594,642.476 2595.541,642.558 2595.493,642.643 2595.448,642.731 2595.408,642.82 2595.373,642.911 2595.342,643.004 2594.021,647.356 2594.001,647.462 2594.005,647.569 2594.031,647.673 2594.079,647.769 2594.147,647.853 2594.231,647.92 2594.327,647.968 2594.431,647.994 2594.538,647.998 2594.644,647.978 2598.997,646.658 2599.09,646.627 2599.181,646.592 2599.27,646.552 2599.357,646.509 2599.443,646.46 2599.525,646.408 2599.605,646.352 2599.682,646.292 2599.756,646.228 2599.827,646.161 2613.174,632.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,631.0 2611.0,635.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="618" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,638.0 2659.0,638.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,631.0 2652.0,645.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="618" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="666" x2="2736" y2="666" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2256" y="699.6">Zeltlager-Team</tspan></text>
+<rect x="2584" y="674" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,688.812 2613.692,688.099 2613.965,687.26 2613.965,686.378 2613.693,685.539 2613.174,684.826 2612.461,684.307 2611.622,684.034 2610.74,684.034 2609.902,684.307 2609.188,684.825 2595.842,698.174 2595.774,698.245 2595.71,698.319 2595.65,698.396 2595.594,698.476 2595.541,698.558 2595.493,698.643 2595.448,698.731 2595.408,698.82 2595.373,698.911 2595.342,699.004 2594.021,703.356 2594.001,703.462 2594.005,703.569 2594.031,703.673 2594.079,703.769 2594.147,703.853 2594.231,703.92 2594.327,703.968 2594.431,703.994 2594.538,703.998 2594.644,703.978 2598.997,702.658 2599.09,702.627 2599.181,702.592 2599.27,702.552 2599.357,702.509 2599.443,702.46 2599.525,702.408 2599.605,702.352 2599.682,702.292 2599.756,702.228 2599.827,702.161 2613.174,688.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,687.0 2611.0,691.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="674" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,694.0 2659.0,694.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,687.0 2652.0,701.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="674" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="722" x2="2736" y2="722" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2272" y="755.6">Küchenteam</tspan></text>
+<rect x="2584" y="730" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,744.812 2613.692,744.099 2613.965,743.26 2613.965,742.378 2613.693,741.539 2613.174,740.826 2612.461,740.307 2611.622,740.034 2610.74,740.034 2609.902,740.307 2609.188,740.825 2595.842,754.174 2595.774,754.245 2595.71,754.319 2595.65,754.396 2595.594,754.476 2595.541,754.558 2595.493,754.643 2595.448,754.731 2595.408,754.82 2595.373,754.911 2595.342,755.004 2594.021,759.356 2594.001,759.462 2594.005,759.569 2594.031,759.673 2594.079,759.769 2594.147,759.853 2594.231,759.92 2594.327,759.968 2594.431,759.994 2594.538,759.998 2594.644,759.978 2598.997,758.658 2599.09,758.627 2599.181,758.592 2599.27,758.552 2599.357,758.509 2599.443,758.46 2599.525,758.408 2599.605,758.352 2599.682,758.292 2599.756,758.228 2599.827,758.161 2613.174,744.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,743.0 2611.0,747.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="730" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,750.0 2659.0,750.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,743.0 2652.0,757.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="730" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="778" x2="2736" y2="778" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2272" y="800.9">… › Gruppe Wölfe › Zeltlager-Team › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2272" y="831.6">Einkauf</tspan></text>
+<rect x="2592.12" y="812.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="830.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="854" x2="2736" y2="854" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2224" y="887.6">Technik</tspan></text>
+<rect x="2592.12" y="868.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="886.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="910" x2="2736" y2="910" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2208" y="943.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="2592.12" y="924.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="942.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="966" x2="2736" y2="966" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2192" y="999.6">Bezirk Süd</tspan></text>
+<rect x="2592.12" y="980.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="998.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="218.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="238.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="258.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="3416" y="278.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="3416" y="298.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="3416" y="318.9">in allen Zuständen des Baums.</tspan><tspan x="3416" y="338.9">· Baum: Liste aus S105 mit Fläche {bg.surface}, Rahmen</tspan><tspan x="3416" y="358.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="3416" y="378.9">{border.default}. Eine Zeile je Team, Unter-Teams unter</tspan><tspan x="3416" y="398.9">ihrem Oberteam, Geschwister nach Name. Das Beispiel hat</tspan><tspan x="3416" y="418.9">acht Ebenen; die Tiefe ist nicht begrenzt.</tspan><tspan x="3416" y="438.9">· Einrückung {space.4} je Ebene, auf Mobil höchstens zwei</tspan><tspan x="3416" y="458.9">Ebenen (32 px), ab Tablet höchstens sechs (96 px). Liegt</tspan><tspan x="3416" y="478.9">ein Team tiefer, steht über dem Namen eine Pfadzeile mit</tspan><tspan x="3416" y="498.9">den Oberteams ({typography.style.body-s-regular},</tspan><tspan x="3416" y="518.9">{text.secondary}), zum Beispiel „Gemeinde Sankt Johannes</tspan><tspan x="3416" y="538.9">› Jugendkreis › Gruppe Wölfe“; passt sie nicht, fallen</tspan><tspan x="3416" y="558.9">die obersten Teams vorn weg („… › “). Vorschlag für den</tspan><tspan x="3416" y="578.9">PO.</tspan><tspan x="3416" y="598.9">· Zeile mit Mitgliedschaft: Name</tspan><tspan x="3416" y="618.9">({typography.style.body-m-regular}, {text.primary}) und</tspan><tspan x="3416" y="638.9">zwei Icon-Buttons sekundär (S105, 40 × 40 px):</tspan><tspan x="3416" y="658.9">team.rename „Umbenennen“ (Stift, wie S9) und</tspan><tspan x="3416" y="678.9">team.child.create „Unter-Team anlegen“ (Plus, aria-label</tspan><tspan x="3416" y="698.9">nennt das Team). Auf Mobil stehen die Buttons unter dem</tspan><tspan x="3416" y="718.9">Namen rechtsbündig, ab Tablet rechts neben dem Namen.</tspan><tspan x="3416" y="738.9">· Platz für die dritte Aktion „Löschen“ (Story 12): ganz</tspan><tspan x="3416" y="758.9">rechts bleibt ein Feld in Buttongröße frei (hier</tspan><tspan x="3416" y="778.9">gestrichelt gezeichnet, in der Oberfläche leer). Kommt</tspan><tspan x="3416" y="798.9">die Aktion hinzu, ändert sich die Zeile nicht.</tspan><tspan x="3416" y="818.9">· Zeile ohne Mitgliedschaft: Name in {text.secondary} und</tspan><tspan x="3416" y="838.9">Badge neutral team.tree.not-member „Nicht Mitglied“</tspan><tspan x="3416" y="858.9">({bg.muted}, {text.secondary}), keine Aktion. Die</tspan><tspan x="3416" y="878.9">Kennzeichnung ist Text, nicht nur Farbe. Auf Mobil steht</tspan><tspan x="3416" y="898.9">das Badge unter dem Namen, ab Tablet rechts.</tspan><tspan x="3416" y="918.9">· Die Person ist hier nur in „Gruppe Wölfe“ Mitglied: Die</tspan><tspan x="3416" y="938.9">Oberteams sind durch Vererbung nach oben dabei,</tspan><tspan x="3416" y="958.9">Unter-Teams der Mitgliedsteams (Küchenteam: Einkauf),</tspan><tspan x="3416" y="978.9">Geschwister (Gruppe Füchse, Technik) und weitere Teams</tspan><tspan x="3416" y="998.9">derselben Oberteams erscheinen als „Nicht Mitglied“.</tspan><tspan x="3416" y="1018.9">· Zeile nicht anklickbar; nur die Buttons sind bedienbar.</tspan><tspan x="3416" y="1038.9">Struktur als verschachtelte Liste, die Ebene erfährt ein</tspan><tspan x="3416" y="1058.9">Screenreader über aria-level (Vorschlag).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1119.6">Team-Baum · Zustand Normal (nach Anlegen: Statusmeldung)</tspan></text>
+<rect x="2112" y="1136" width="1280" height="930" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="1229.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="1199.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2579.143,1219.0 2590.81,1219.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2584.976,1213.167 2584.976,1224.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="1224.6">Team anlegen</tspan></text>
+<rect x="2160" y="1262" width="576" height="56" rx="8" fill="#F0FDF4" stroke="#16A34A"/>
+<ellipse cx="2188.0" cy="1290.0" rx="10.0" ry="10.0" fill="none" stroke="#15803D" stroke-width="2"/>
+<polyline points="2192.0,1287.0 2186.5,1292.5 2184.0,1290.0" fill="none" stroke="#15803D" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2212" y="1295.6">Unter-Team angelegt</tspan></text>
+<rect x="2688" y="1270" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="2714.0,1284.0 2702.0,1296.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2702.0,1284.0 2714.0,1296.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2160" y="1342" width="576" height="692" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2176" y="1375.6">Verband Mitte</tspan></text>
+<rect x="2584" y="1350" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1364.812 2613.692,1364.099 2613.965,1363.26 2613.965,1362.378 2613.693,1361.539 2613.174,1360.826 2612.461,1360.307 2611.622,1360.034 2610.74,1360.034 2609.902,1360.307 2609.188,1360.825 2595.842,1374.174 2595.774,1374.245 2595.71,1374.319 2595.65,1374.396 2595.594,1374.476 2595.541,1374.558 2595.493,1374.643 2595.448,1374.731 2595.408,1374.82 2595.373,1374.911 2595.342,1375.004 2594.021,1379.356 2594.001,1379.462 2594.005,1379.569 2594.031,1379.673 2594.079,1379.769 2594.147,1379.853 2594.231,1379.92 2594.327,1379.968 2594.431,1379.994 2594.538,1379.998 2594.644,1379.978 2598.997,1378.658 2599.09,1378.627 2599.181,1378.592 2599.27,1378.552 2599.357,1378.509 2599.443,1378.46 2599.525,1378.408 2599.605,1378.352 2599.682,1378.292 2599.756,1378.228 2599.827,1378.161 2613.174,1364.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1363.0 2611.0,1367.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1350" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1370.0 2659.0,1370.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1363.0 2652.0,1377.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1350" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1398" x2="2736" y2="1398" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2192" y="1431.6">Bezirk Nord</tspan></text>
+<rect x="2584" y="1406" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1420.812 2613.692,1420.099 2613.965,1419.26 2613.965,1418.378 2613.693,1417.539 2613.174,1416.826 2612.461,1416.307 2611.622,1416.034 2610.74,1416.034 2609.902,1416.307 2609.188,1416.825 2595.842,1430.174 2595.774,1430.245 2595.71,1430.319 2595.65,1430.396 2595.594,1430.476 2595.541,1430.558 2595.493,1430.643 2595.448,1430.731 2595.408,1430.82 2595.373,1430.911 2595.342,1431.004 2594.021,1435.356 2594.001,1435.462 2594.005,1435.569 2594.031,1435.673 2594.079,1435.769 2594.147,1435.853 2594.231,1435.92 2594.327,1435.968 2594.431,1435.994 2594.538,1435.998 2594.644,1435.978 2598.997,1434.658 2599.09,1434.627 2599.181,1434.592 2599.27,1434.552 2599.357,1434.509 2599.443,1434.46 2599.525,1434.408 2599.605,1434.352 2599.682,1434.292 2599.756,1434.228 2599.827,1434.161 2613.174,1420.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1419.0 2611.0,1423.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1406" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1426.0 2659.0,1426.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1419.0 2652.0,1433.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1406" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1454" x2="2736" y2="1454" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2208" y="1487.6">Gemeinde Sankt Johannes</tspan></text>
+<rect x="2584" y="1462" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1476.812 2613.692,1476.099 2613.965,1475.26 2613.965,1474.378 2613.693,1473.539 2613.174,1472.826 2612.461,1472.307 2611.622,1472.034 2610.74,1472.034 2609.902,1472.307 2609.188,1472.825 2595.842,1486.174 2595.774,1486.245 2595.71,1486.319 2595.65,1486.396 2595.594,1486.476 2595.541,1486.558 2595.493,1486.643 2595.448,1486.731 2595.408,1486.82 2595.373,1486.911 2595.342,1487.004 2594.021,1491.356 2594.001,1491.462 2594.005,1491.569 2594.031,1491.673 2594.079,1491.769 2594.147,1491.853 2594.231,1491.92 2594.327,1491.968 2594.431,1491.994 2594.538,1491.998 2594.644,1491.978 2598.997,1490.658 2599.09,1490.627 2599.181,1490.592 2599.27,1490.552 2599.357,1490.509 2599.443,1490.46 2599.525,1490.408 2599.605,1490.352 2599.682,1490.292 2599.756,1490.228 2599.827,1490.161 2613.174,1476.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1475.0 2611.0,1479.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1462" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1482.0 2659.0,1482.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1475.0 2652.0,1489.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1462" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1510" x2="2736" y2="1510" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2224" y="1543.6">Jugendkreis</tspan></text>
+<rect x="2584" y="1518" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1532.812 2613.692,1532.099 2613.965,1531.26 2613.965,1530.378 2613.693,1529.539 2613.174,1528.826 2612.461,1528.307 2611.622,1528.034 2610.74,1528.034 2609.902,1528.307 2609.188,1528.825 2595.842,1542.174 2595.774,1542.245 2595.71,1542.319 2595.65,1542.396 2595.594,1542.476 2595.541,1542.558 2595.493,1542.643 2595.448,1542.731 2595.408,1542.82 2595.373,1542.911 2595.342,1543.004 2594.021,1547.356 2594.001,1547.462 2594.005,1547.569 2594.031,1547.673 2594.079,1547.769 2594.147,1547.853 2594.231,1547.92 2594.327,1547.968 2594.431,1547.994 2594.538,1547.998 2594.644,1547.978 2598.997,1546.658 2599.09,1546.627 2599.181,1546.592 2599.27,1546.552 2599.357,1546.509 2599.443,1546.46 2599.525,1546.408 2599.605,1546.352 2599.682,1546.292 2599.756,1546.228 2599.827,1546.161 2613.174,1532.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1531.0 2611.0,1535.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1518" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1538.0 2659.0,1538.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1531.0 2652.0,1545.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1518" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1566" x2="2736" y2="1566" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2240" y="1599.6">Gruppe Füchse</tspan></text>
+<rect x="2592.12" y="1580.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="1598.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="1622" x2="2736" y2="1622" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2240" y="1655.6">Gruppe Wölfe</tspan></text>
+<rect x="2584" y="1630" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1644.812 2613.692,1644.099 2613.965,1643.26 2613.965,1642.378 2613.693,1641.539 2613.174,1640.826 2612.461,1640.307 2611.622,1640.034 2610.74,1640.034 2609.902,1640.307 2609.188,1640.825 2595.842,1654.174 2595.774,1654.245 2595.71,1654.319 2595.65,1654.396 2595.594,1654.476 2595.541,1654.558 2595.493,1654.643 2595.448,1654.731 2595.408,1654.82 2595.373,1654.911 2595.342,1655.004 2594.021,1659.356 2594.001,1659.462 2594.005,1659.569 2594.031,1659.673 2594.079,1659.769 2594.147,1659.853 2594.231,1659.92 2594.327,1659.968 2594.431,1659.994 2594.538,1659.998 2594.644,1659.978 2598.997,1658.658 2599.09,1658.627 2599.181,1658.592 2599.27,1658.552 2599.357,1658.509 2599.443,1658.46 2599.525,1658.408 2599.605,1658.352 2599.682,1658.292 2599.756,1658.228 2599.827,1658.161 2613.174,1644.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1643.0 2611.0,1647.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1630" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1650.0 2659.0,1650.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1643.0 2652.0,1657.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1630" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1678" x2="2736" y2="1678" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2256" y="1711.6">Zeltlager-Team</tspan></text>
+<rect x="2584" y="1686" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1700.812 2613.692,1700.099 2613.965,1699.26 2613.965,1698.378 2613.693,1697.539 2613.174,1696.826 2612.461,1696.307 2611.622,1696.034 2610.74,1696.034 2609.902,1696.307 2609.188,1696.825 2595.842,1710.174 2595.774,1710.245 2595.71,1710.319 2595.65,1710.396 2595.594,1710.476 2595.541,1710.558 2595.493,1710.643 2595.448,1710.731 2595.408,1710.82 2595.373,1710.911 2595.342,1711.004 2594.021,1715.356 2594.001,1715.462 2594.005,1715.569 2594.031,1715.673 2594.079,1715.769 2594.147,1715.853 2594.231,1715.92 2594.327,1715.968 2594.431,1715.994 2594.538,1715.998 2594.644,1715.978 2598.997,1714.658 2599.09,1714.627 2599.181,1714.592 2599.27,1714.552 2599.357,1714.509 2599.443,1714.46 2599.525,1714.408 2599.605,1714.352 2599.682,1714.292 2599.756,1714.228 2599.827,1714.161 2613.174,1700.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1699.0 2611.0,1703.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1686" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1706.0 2659.0,1706.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1699.0 2652.0,1713.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1686" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1734" x2="2736" y2="1734" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2272" y="1767.6">Küchenteam</tspan></text>
+<rect x="2584" y="1742" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2613.174,1756.812 2613.692,1756.099 2613.965,1755.26 2613.965,1754.378 2613.693,1753.539 2613.174,1752.826 2612.461,1752.307 2611.622,1752.034 2610.74,1752.034 2609.902,1752.307 2609.188,1752.825 2595.842,1766.174 2595.774,1766.245 2595.71,1766.319 2595.65,1766.396 2595.594,1766.476 2595.541,1766.558 2595.493,1766.643 2595.448,1766.731 2595.408,1766.82 2595.373,1766.911 2595.342,1767.004 2594.021,1771.356 2594.001,1771.462 2594.005,1771.569 2594.031,1771.673 2594.079,1771.769 2594.147,1771.853 2594.231,1771.92 2594.327,1771.968 2594.431,1771.994 2594.538,1771.998 2594.644,1771.978 2598.997,1770.658 2599.09,1770.627 2599.181,1770.592 2599.27,1770.552 2599.357,1770.509 2599.443,1770.46 2599.525,1770.408 2599.605,1770.352 2599.682,1770.292 2599.756,1770.228 2599.827,1770.161 2613.174,1756.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2607.0,1755.0 2611.0,1759.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2632" y="1742" width="40" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2645.0,1762.0 2659.0,1762.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2652.0,1755.0 2652.0,1769.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2680" y="1742" width="40" height="40" rx="8" fill="none" stroke="#E5E7EB" stroke-dasharray="8 6"/>
+<line x1="2160" y1="1790" x2="2736" y2="1790" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2272" y="1812.9">… › Gruppe Wölfe › Zeltlager-Team › Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2272" y="1843.6">Einkauf</tspan></text>
+<rect x="2592.12" y="1824.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="1842.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="1866" x2="2736" y2="1866" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2224" y="1899.6">Technik</tspan></text>
+<rect x="2592.12" y="1880.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="1898.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="1922" x2="2736" y2="1922" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2208" y="1955.6">Gemeinde Sankt Maria</tspan></text>
+<rect x="2592.12" y="1936.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="1954.9">Nicht Mitglied</tspan></text>
+<line x1="2160" y1="1978" x2="2736" y2="1978" stroke="#E5E7EB" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#374151"><tspan x="2192" y="2011.6">Bezirk Süd</tspan></text>
+<rect x="2592.12" y="1992.0" width="127.88000000000001" height="28" rx="9999" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151" font-weight="bold"><tspan x="2604.12" y="2010.9">Nicht Mitglied</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="1150.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="1170.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="1190.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="3416" y="1210.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="3416" y="1230.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="3416" y="1250.9">in allen Zuständen des Baums.</tspan><tspan x="3416" y="1270.9">· Statusmeldung team.child.created „Unter-Team angelegt“:</tspan><tspan x="3416" y="1290.9">Alert Erfolg mit Schließen (S105), role=status, Abstand</tspan><tspan x="3416" y="1310.9">{space.6}, wie „Team umbenannt“ in S9.</tspan><tspan x="3416" y="1330.9">· Der Dialog ist geschlossen, der Baum zeigt das neue</tspan><tspan x="3416" y="1350.9">Team an seinem Platz nach Name; die Person ist Mitglied</tspan><tspan x="3416" y="1370.9">des neuen Teams. Der Fokus geht zurück auf den</tspan><tspan x="3416" y="1390.9">Plus-Button des Oberteams.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2121.6">Team-Baum · Zustand Leer</tspan></text>
+<rect x="2112" y="2138" width="1280" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="2231.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="2201.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2579.143,2221.0 2590.81,2221.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2584.976,2215.167 2584.976,2226.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="2226.6">Team anlegen</tspan></text>
+<rect x="2160" y="2264" width="576" height="112" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2176" y="2297.6">Du bist noch in keinem Team.</tspan></text>
+<rect x="2176" y="2320" width="245.28799999999998" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2196.167,2340.0 2207.834,2340.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2202.0,2334.167 2202.0,2345.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2220" y="2345.6">Erstes Team anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2152.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2172.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2192.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="3416" y="2212.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="3416" y="2232.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="3416" y="2252.9">in allen Zuständen des Baums.</tspan><tspan x="3416" y="2272.9">· Wie in S9: Text teams.empty.text „Du bist noch in</tspan><tspan x="3416" y="2292.9">keinem Team.“ und Button primär teams.empty.create</tspan><tspan x="3416" y="2312.9">„Erstes Team anlegen“. Ohne Team gibt es keinen Baum und</tspan><tspan x="3416" y="2332.9">kein Oberteam für „Unter-Team anlegen“.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2463.6">Team-Baum · Zustand Laden</tspan></text>
+<rect x="2112" y="2480" width="1280" height="262" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="2573.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="2543.0" width="177.024" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="2579.143,2563.0 2590.81,2563.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2584.976,2557.167 2584.976,2568.834" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2602.976" y="2568.6">Team anlegen</tspan></text>
+<rect x="2160" y="2606" width="576" height="104" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563"><tspan x="2176" y="2636.9">Lädt …</tspan></text>
+<rect x="2176" y="2650" width="380.79999999999995" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<rect x="2176" y="2678" width="272.0" height="16" rx="8" fill="#F3F4F6" stroke="#F3F4F6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2494.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2514.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2534.9">· Wie in S9: Liste laden (S105) mit teams.loading „Lädt</tspan><tspan x="3416" y="2554.9">…“ und Platzhalterbalken; Button „Team anlegen“</tspan><tspan x="3416" y="2574.9">deaktiviert. Der Baum wird als Ganzes geladen, nicht nach</tspan><tspan x="3416" y="2594.9">Ebenen nachgeladen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2797.6">Team-Baum · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="2112" y="2814" width="1280" height="270" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="2907.5">Meine Teams</tspan></text>
+<rect x="2558.976" y="2877.0" width="177.024" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2579.143,2897.0 2590.81,2897.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2584.976,2891.167 2584.976,2902.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2602.976" y="2902.6">Team anlegen</tspan></text>
+<rect x="2160" y="2940" width="576" height="56" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2188.0" cy="2968.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="2191.0,2965.0 2185.0,2971.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2185.0,2965.0 2191.0,2971.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2212" y="2973.6">Die Teams konnten nicht geladen werden.</tspan></text>
+<rect x="2160" y="3012" width="216.03199999999998" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2178.5,3032.0 2178.592,3030.827 2178.867,3029.682 2179.317,3028.595 2179.932,3027.592 2180.697,3026.697 2181.592,3025.932 2182.595,3025.317 2183.682,3024.867 2184.827,3024.592 2186.0,3024.5 2186.621,3024.526 2187.237,3024.6 2187.847,3024.72 2188.445,3024.886 2189.029,3025.098 2189.595,3025.354 2190.14,3025.652 2190.661,3025.991 2191.154,3026.369 2191.617,3026.783 2193.5,3028.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2193.5,3024.5 2193.5,3028.667 2189.333,3028.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2193.5,3032.0 2193.408,3033.173 2193.133,3034.318 2192.683,3035.405 2192.068,3036.408 2191.303,3037.303 2190.408,3038.068 2189.405,3038.683 2188.318,3039.133 2187.173,3039.408 2186.0,3039.5 2185.379,3039.474 2184.763,3039.4 2184.153,3039.28 2183.555,3039.114 2182.971,3038.902 2182.405,3038.646 2181.86,3038.348 2181.339,3038.009 2180.846,3037.631 2180.383,3037.217 2178.5,3035.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2182.667,3035.333 2178.5,3035.333 2178.5,3039.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2204" y="3037.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2828.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2848.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2868.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="3416" y="2888.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="3416" y="2908.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="3416" y="2928.9">in allen Zuständen des Baums.</tspan><tspan x="3416" y="2948.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="3416" y="2968.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="3416" y="2988.9">teams.retry „Erneut versuchen“.</tspan></text>
+<rect x="2120.0" y="3124" width="1264" height="96" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="3146.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als</tspan><tspan x="2128" y="3166.9">Absicherung aus.</tspan><tspan x="2128" y="3186.9">Ohne Berechtigung im Baum: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams. Die</tspan><tspan x="2128" y="3206.9">Berechtigungsmeldung gehört zum Dialog (unten).</tspan></text>
+</svg>
