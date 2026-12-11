@@ -48,8 +48,8 @@ ACTIONS = [BTN_RENAME, BTN_CHILD]
 RESERVED_ACTIONS = 1
 NOT_MEMBER = dict(BADGE_NEUTRAL, key="team.tree.not-member", sample="Nicht Mitglied")
 
-# (Ebene, Name, Mitglied): Vorordnung, Geschwister nach Name. Die Person ist in „Gruppe Wölfe“ Mitglied; die
-# Oberteams sind durch Vererbung nach oben dabei, alle übrigen Teams im Baum sind Unter-Teams ohne Mitgliedschaft.
+# (Ebene, Name, Mitglied): Tiefensuche-Reihenfolge, Geschwister nach Name. Die Person ist in „Küchenteam“ Mitglied;
+# die Oberteams sind durch Vererbung nach oben dabei, alle übrigen Teams im Baum sind Teams ohne Mitgliedschaft.
 TREE = [
     (1, "Verband Mitte", True),
     (2, "Bezirk Nord", True),
@@ -220,8 +220,8 @@ TREE_NOTES = [
     " Beispiel hat acht Ebenen; die Tiefe ist nicht begrenzt.",
     "Einrückung {space.4} je Ebene, auf Mobil höchstens zwei Ebenen (32 px), ab Tablet höchstens sechs"
     " (96 px). Liegt ein Team tiefer, steht über dem Namen eine Pfadzeile mit den Oberteams"
-    " ({typography.style.body-s-regular}, {text.secondary}), zum Beispiel „Gemeinde Sankt Johannes › Jugendkreis"
-    " › Gruppe Wölfe“; passt sie nicht, fallen die obersten Teams vorn weg („… › “). Vorschlag für den PO.",
+    " ({typography.style.body-s-regular}, {text.secondary}), zum Beispiel „… › Gruppe Wölfe › Zeltlager-Team"
+    " › Küchenteam“ über „Einkauf“; passt sie nicht, fallen die obersten Teams vorn weg („… › “). Vorschlag für den PO.",
     "Zeile mit Mitgliedschaft: Name ({typography.style.body-m-regular}, {text.primary}) und zwei Icon-Buttons"
     " sekundär (S105, 40 × 40 px): team.rename „Umbenennen“ (Stift, wie S9) und team.child.create"
     " „Unter-Team anlegen“ (Plus, aria-label nennt das Team). Auf Mobil stehen die Buttons unter dem Namen"
@@ -231,9 +231,9 @@ TREE_NOTES = [
     "Zeile ohne Mitgliedschaft: Name in {text.secondary} und Badge neutral team.tree.not-member „Nicht"
     " Mitglied“ ({bg.muted}, {text.secondary}), keine Aktion. Die Kennzeichnung ist Text, nicht nur Farbe."
     " Auf Mobil steht das Badge unter dem Namen, ab Tablet rechts.",
-    "Die Person ist hier nur in „Gruppe Wölfe“ Mitglied: Die Oberteams sind durch Vererbung nach oben dabei,"
-    " Unter-Teams der Mitgliedsteams (Küchenteam: Einkauf), Geschwister (Gruppe Füchse, Technik) und weitere Teams"
-    " derselben Oberteams erscheinen als „Nicht Mitglied“.",
+    "Die Person ist hier nur in „Küchenteam“ Mitglied: Die Oberteams bis „Verband Mitte“ sind durch Vererbung nach"
+    " oben dabei. Als „Nicht Mitglied“ erscheinen die Unter-Teams von „Küchenteam“ (Einkauf), die Geschwister der"
+    " Oberteams (Gruppe Füchse, Technik, Gemeinde Sankt Maria, Bezirk Süd) und deren Unter-Teams.",
     "Zeile nicht anklickbar; nur die Buttons sind bedienbar. Struktur als verschachtelte Liste, die Ebene"
     " erfährt ein Screenreader über aria-level (Vorschlag).",
 ]
@@ -325,7 +325,7 @@ MISSING = "\n".join([
     " gibt es nicht. S9 meldet bereits die Listenzeile mit Aktion.",
     "· Symbole: Der Symbolsatz kennt kein Symbol für „Unter-Team anlegen“ (hier „plus“ wie bei „Team anlegen“,"
     " nur der aria-label unterscheidet sie; Vorschlag: Lucide „folder-plus“ oder „git-branch-plus“) und keines für"
-    " „Löschen“ (Story 12; Vorschlag „trash-2“). Das Symbol „Unter-Team anlegen“ wird für Ticket 190 gebraucht.",
+    " „Löschen“ (Story 12; Vorschlag „trash-2“). Gebraucht werden sie in Ticket 191 (Unter-Team anlegen) und Ticket 196 (Löschen).",
     "· Baum-Semantik: Die Basiskomponenten kennen keine verschachtelte Liste mit Ebenenangabe (aria-level).",
     "· Warnung-Alert: weiter ohne Token border.warning, Rahmen ersatzweise {border.default} (wie S105 und S29).",
 ])
