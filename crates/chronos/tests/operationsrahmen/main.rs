@@ -3,11 +3,14 @@
 
 mod beispiel;
 
+use axum::body::{Body, to_bytes};
+use axum::http::{Method, Request, StatusCode};
 use chronos_core::{
     ActorKind, Environment, ErrorCode, Frame, Principal, Run, registered_operations,
 };
 use serde_json::{Value, json};
 use sqlx::PgPool;
+use tower::ServiceExt;
 use uuid::Uuid;
 
 use beispiel::SETUP_SQL;
@@ -32,6 +35,22 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
 
 fn create_params(owner: Principal) -> Value {
     json!({ "owner": owner.id(), "text": "Hello" })
+}
+
+/// Ruft eine Operation über den HTTP-Endpunkt auf; die Anfragen berühren keine Dateien der
+/// Oberfläche.
+async fn call_over_http(frame: Frame, name: &str) -> (StatusCode, Value) {
+    let app = chronos_web::router(std::path::Path::new("/nonexistent-frontend"), frame, None);
+    let request = Request::builder()
+        .method(Method::POST)
+        .uri(format!("/api/v1/operations/{name}"))
+        .header("content-type", "application/json")
+        .body(Body::from("{}"))
+        .unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    let status = response.status();
+    let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+    (status, serde_json::from_slice(&body).unwrap())
 }
 
 mod operationsrahmen {
@@ -212,6 +231,37 @@ mod operationsrahmen {
             assert_eq!(error.code, ErrorCode::NotFound);
         }
 
+        assert_eq!(count(&pool, "example_note").await, 1);
+        assert_eq!(count(&pool, "history").await, history_before);
+    }
+
+    #[sqlx::test]
+    async fn rule_operation_cannot_be_run_over_http(pool: PgPool) {
+        let (frame, person) = setup(&pool).await;
+        frame
+            .execute(
+                &person,
+                "notes.create",
+                create_params(person),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        let history_before = count(&pool, "history").await;
+
+        // Im Testmodus ruft HTTP als Test-Principal auf (eine Person); ohne Testmodus und
+        // ohne Sitzung ist der Aufruf nicht angemeldet. Beides erreicht die Operation nicht.
+        let as_person = call_over_http(frame, "notes.purge").await;
+        let anonymous = call_over_http(
+            Frame::new(pool.clone(), Environment::Production),
+            "notes.purge",
+        )
+        .await;
+
+        assert_eq!(as_person.0, StatusCode::NOT_FOUND);
+        assert_eq!(as_person.1["code"], "not_found");
+        assert_eq!(anonymous.0, StatusCode::UNAUTHORIZED);
         assert_eq!(count(&pool, "example_note").await, 1);
         assert_eq!(count(&pool, "history").await, history_before);
     }
