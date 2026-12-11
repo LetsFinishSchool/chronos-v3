@@ -180,3 +180,51 @@ impl Operation for NotesRecordWhileReading {
     }
 }
 register_operation!(NotesRecordWhileReading);
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct PurgeNotes {}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct NotesPurged {
+    pub purged: u64,
+}
+
+/// Hintergrundarbeit des Workers: nur der Akteur „Regel“ darf sie ausführen.
+pub struct NotesPurge;
+
+impl Operation for NotesPurge {
+    type Params = PurgeNotes;
+    type Output = NotesPurged;
+    const NAME: &'static str = "notes.purge";
+    const DESCRIPTION: &'static str = "Deletes all notes; reserved for the rule actor.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_params: &PurgeNotes) -> Scope {
+        Scope::Rule
+    }
+
+    async fn run(ctx: &mut Context<'_>, _params: PurgeNotes) -> Result<NotesPurged, Error> {
+        let ids: Vec<Uuid> = sqlx::query_scalar("DELETE FROM example_note RETURNING id")
+            .fetch_all(ctx.db())
+            .await?;
+        for id in &ids {
+            ctx.record_change(Change {
+                action: "notes.purge".to_owned(),
+                object_kind: "note".to_owned(),
+                object_id: *id,
+                previous_state: None,
+                new_state: None,
+            })?;
+        }
+        ctx.emit(Event {
+            name: "notes.purged".to_owned(),
+            payload: json!({ "count": ids.len() }),
+        })?;
+        Ok(NotesPurged {
+            purged: ids.len() as u64,
+        })
+    }
+}
+register_operation!(NotesPurge);
