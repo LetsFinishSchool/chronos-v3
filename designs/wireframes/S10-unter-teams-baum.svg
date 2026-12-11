@@ -1,13 +1,13 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="4206" viewBox="-40 -64 3934.9 4206">
-<rect x="-40" y="-64" width="3934.9" height="4206" fill="#ffffff"/>
-<rect x="0" y="156" width="320" height="3946" fill="none" stroke="#bbbbbb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="6670" viewBox="-40 -64 3934.9 6670">
+<rect x="-40" y="-64" width="3934.9" height="6670" fill="#ffffff"/>
+<rect x="0" y="156" width="320" height="6410" fill="none" stroke="#bbbbbb"/>
 <text x="0" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
-<rect x="832" y="156" width="768" height="3120" fill="none" stroke="#bbbbbb"/>
+<rect x="832" y="156" width="768" height="5468" fill="none" stroke="#bbbbbb"/>
 <text x="832" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
-<rect x="2112" y="156" width="1280" height="3080" fill="none" stroke="#bbbbbb"/>
+<rect x="2112" y="156" width="1280" height="5428" fill="none" stroke="#bbbbbb"/>
 <text x="2112" y="148" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S10 Unter-Teams anlegen und Team-Baum anzeigen: Wireframe zu Ticket 10 (Task 129)</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 10 „Unter-Teams anlegen und Team-Baum anzeigen“ (Ticket 10). Zu sehen: Team-Baum (Normal, Leer, Laden, Fehler) mit Zeilen mit und ohne Mitgliedschaft.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 10 „Unter-Teams anlegen und Team-Baum anzeigen“ (Ticket 10). Zu sehen: Team-Baum (Normal, Leer, Laden, Fehler) mit Zeilen mit und ohne Mitgliedschaft und der Dialog „Unter-Team anlegen“ (Normal, Feldfehler, Laden, Speichern fehlgeschlagen, Ohne Berechtigung). Nicht Teil: Löschen (Story 12), Verschieben von Teams.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus. Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="187.6">Team-Baum · Zustand Normal</tspan><tspan x="16" y="207.6">(Mitgliedschaft und Teams ohne</tspan><tspan x="16" y="227.6">Mitgliedschaft, acht Ebenen)</tspan></text>
 <rect x="0" y="244" width="320" height="1214" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
@@ -252,8 +252,107 @@
 <polyline points="38.667,3761.333 34.5,3761.333 34.5,3765.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60" y="3763.6">Erneut versuchen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3562.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3582.9">{space.4}</tspan><tspan x="344" y="3602.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="344" y="3622.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="344" y="3642.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="344" y="3662.9">in allen Zuständen des Baums.</tspan><tspan x="344" y="3682.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="344" y="3702.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="344" y="3722.9">teams.retry „Erneut versuchen“.</tspan></text>
-<rect x="8.0" y="3850" width="304" height="236" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="3872.9">Zyklusfehler: nicht zutreffend. Teams</tspan><tspan x="16" y="3892.9">werden in F-001 nicht verschoben,</tspan><tspan x="16" y="3912.9">deshalb entsteht beim Anlegen nie ein</tspan><tspan x="16" y="3932.9">Zyklus; die Datenbank schließt Zyklen</tspan><tspan x="16" y="3952.9">nur als Absicherung aus.</tspan><tspan x="16" y="3972.9">Ohne Berechtigung im Baum: nicht</tspan><tspan x="16" y="3992.9">zutreffend. Jede angemeldete Person</tspan><tspan x="16" y="4012.9">sieht den Baum ihrer Teams; ein Gast</tspan><tspan x="16" y="4032.9">sieht nur sein konkretes Team ohne</tspan><tspan x="16" y="4052.9">Unter-Teams. Die Berechtigungsmeldung</tspan><tspan x="16" y="4072.9">gehört zum Dialog (unten).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3865.6">Dialog Unter-Team anlegen ·</tspan><tspan x="16" y="3885.6">Zustand Normal</tspan></text>
+<rect x="0" y="3902" width="320" height="356" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="3950" width="320" height="308" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="3958" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="3998.4">Unter-Team von</tspan><tspan x="24" y="4030.4">„Jugendkreis“</tspan><tspan x="24" y="4062.4">anlegen</tspan></text>
+<rect x="256" y="3974" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="282.0,3988.0 270.0,4000.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,3988.0 282.0,4000.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="4096.9">Name</tspan></text>
+<rect x="24" y="4106" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="21.0" y="4103.0" width="278.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="36" y="4131.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="4164.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="167.736" y="4194" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="187.903,4214.0 199.57,4214.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="193.736,4208.167 193.736,4219.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="211.736" y="4219.6">Anlegen</tspan></text>
+<rect x="39.96799999999999" y="4194" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="61.691999999999986" y="4219.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3916.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="3936.9">{space.4}</tspan><tspan x="344" y="3956.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="344" y="3976.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="344" y="3996.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="344" y="4016.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="344" y="4036.9">· Titel team.child.create.title „Unter-Team von</tspan><tspan x="344" y="4056.9">„Jugendkreis“ anlegen“ ({typography.style.heading-h2})</tspan><tspan x="344" y="4076.9">nennt das übergeordnete Team (Parameter $parent); bei</tspan><tspan x="344" y="4096.9">langem Namen bricht er um.</tspan><tspan x="344" y="4116.9">· Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="344" y="4136.9">team.name.hint „Höchstens 32 Zeichen.“; Fokus beim Öffnen</tspan><tspan x="344" y="4156.9">auf dem Feld ({focus.ring}). Aktionen: Button sekundär</tspan><tspan x="344" y="4176.9">button.cancel „Abbrechen“ und Button primär</tspan><tspan x="344" y="4196.9">team.create.submit „Anlegen“ mit Plus.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4313.6">Dialog Unter-Team anlegen ·</tspan><tspan x="16" y="4333.6">Zustand Fehler (Feld)</tspan></text>
+<rect x="0" y="4350" width="320" height="376" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="4398" width="320" height="328" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="4406" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="4446.4">Unter-Team von</tspan><tspan x="24" y="4478.4">„Jugendkreis“</tspan><tspan x="24" y="4510.4">anlegen</tspan></text>
+<rect x="256" y="4422" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="282.0,4436.0 270.0,4448.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,4436.0 282.0,4448.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="4544.9">Name</tspan></text>
+<rect x="24" y="4554" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="4579.6">Leitungsteam der Gemeinde S…</tspan></text>
+<ellipse cx="32.0" cy="4608.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="34.0,4606.0 30.0,4610.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="30.0,4606.0 34.0,4610.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="48" y="4612.9">Der Name darf höchstens 32</tspan><tspan x="48" y="4632.9">Zeichen lang sein.</tspan></text>
+<rect x="167.736" y="4662" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="187.903,4682.0 199.57,4682.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="193.736,4676.167 193.736,4687.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="211.736" y="4687.6">Anlegen</tspan></text>
+<rect x="39.96799999999999" y="4662" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="61.691999999999986" y="4687.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4364.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4384.9">{space.4}</tspan><tspan x="344" y="4404.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="344" y="4424.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="344" y="4444.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="344" y="4464.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="344" y="4484.9">· Feldfehler wie in S9: Rahmen {border.danger} 2 px,</tspan><tspan x="344" y="4504.9">Meldung team.name.error.too-long in {text.danger}; ebenso</tspan><tspan x="344" y="4524.9">team.name.error.required für einen leeren Namen. Der</tspan><tspan x="344" y="4544.9">Dialog bleibt offen, das Feld behält den Wert.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4781.6">Dialog Unter-Team anlegen ·</tspan><tspan x="16" y="4801.6">Zustand Laden (Speichern läuft)</tspan></text>
+<rect x="0" y="4818" width="320" height="356" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="4866" width="320" height="308" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="4874" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="4914.4">Unter-Team von</tspan><tspan x="24" y="4946.4">„Jugendkreis“</tspan><tspan x="24" y="4978.4">anlegen</tspan></text>
+<rect x="256" y="4890" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="282.0,4904.0 270.0,4916.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,4904.0 282.0,4916.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="24" y="5012.9">Name</tspan></text>
+<rect x="24" y="5022" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="36" y="5047.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="5080.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="205.488" y="5110" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="225.304" y="5135.6">Lädt …</tspan></text>
+<rect x="77.72" y="5110" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="99.44399999999999" y="5135.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4832.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4852.9">{space.4}</tspan><tspan x="344" y="4872.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="344" y="4892.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="344" y="4912.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="344" y="4932.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="344" y="4952.9">· Wie in S9: Haupt-Button zeigt button.loading „Lädt …“</tspan><tspan x="344" y="4972.9">(aria-busy), Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="344" y="4992.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="344" y="5012.9">Escape und Wischen wirken nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="5229.6">Dialog Unter-Team anlegen ·</tspan><tspan x="16" y="5249.6">Zustand Fehler (Speichern</tspan><tspan x="16" y="5269.6">fehlgeschlagen)</tspan></text>
+<rect x="0" y="5286" width="320" height="476" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="5334" width="320" height="428" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="5342" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="5382.4">Unter-Team von</tspan><tspan x="24" y="5414.4">„Jugendkreis“</tspan><tspan x="24" y="5446.4">anlegen</tspan></text>
+<rect x="256" y="5358" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="282.0,5372.0 270.0,5384.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,5372.0 282.0,5384.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="24" y="5480.9">Name</tspan></text>
+<rect x="24" y="5490" width="272" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="36" y="5515.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="24" y="5548.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="24" y="5570" width="272" height="104" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="52.0" cy="5598.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="55.0,5595.0 49.0,5601.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.0,5595.0 55.0,5601.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="76" y="5603.6">Das Team konnte nicht</tspan><tspan x="76" y="5627.6">gespeichert werden.</tspan><tspan x="76" y="5651.6">Bitte erneut versuchen.</tspan></text>
+<rect x="167.736" y="5698" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="187.903,5718.0 199.57,5718.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="193.736,5712.167 193.736,5723.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="211.736" y="5723.6">Anlegen</tspan></text>
+<rect x="39.96799999999999" y="5698" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="61.691999999999986" y="5723.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="5300.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="5320.9">{space.4}</tspan><tspan x="344" y="5340.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="344" y="5360.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="344" y="5380.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="344" y="5400.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="344" y="5420.9">· Wie in S9: Alert Fehler ohne Schließen team.save.error</tspan><tspan x="344" y="5440.9">über den Aktionen, Abstand {space.4}. Der Dialog bleibt</tspan><tspan x="344" y="5460.9">offen, der Name bleibt stehen, „Anlegen“ versucht es</tspan><tspan x="344" y="5480.9">erneut.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="5817.6">Dialog Unter-Team anlegen ·</tspan><tspan x="16" y="5837.6">Zustand Ohne Berechtigung</tspan></text>
+<rect x="0" y="5854" width="320" height="420" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="0" y="5902" width="320" height="372" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<rect x="140.0" y="5910" width="40" height="4" rx="9999" fill="#6B7280" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="24" y="5950.4">Unter-Team von</tspan><tspan x="24" y="5982.4">„Jugendkreis“</tspan><tspan x="24" y="6014.4">anlegen</tspan></text>
+<rect x="256" y="5926" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="282.0,5940.0 270.0,5952.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="270.0,5940.0 282.0,5952.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="24" y="6034" width="272" height="152" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
+<polyline points="61.73,6068.0 53.73,6054.0 53.485,6053.657 53.173,6053.374 52.809,6053.162 52.409,6053.03 51.99,6052.986 51.571,6053.03 51.171,6053.162 50.807,6053.374 50.495,6053.657 50.25,6054.0 42.25,6068.0 42.079,6068.384 41.993,6068.795 41.994,6069.214 42.082,6069.625 42.254,6070.008 42.503,6070.346 42.817,6070.625 43.182,6070.833 43.582,6070.96 44.0,6071.0 60.0,6071.0 60.416,6070.956 60.813,6070.826 61.175,6070.617 61.485,6070.337 61.731,6069.999 61.9,6069.617 61.987,6069.208 61.987,6068.791 61.9,6068.382 61.73,6068.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="52.0,6059.0 52.0,6063.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="52.0" cy="6067.0" rx="1.0" ry="1.0" fill="#B45309" stroke="#B45309"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="76" y="6067.6">Das Team gibt es nicht</tspan><tspan x="76" y="6091.6">mehr, oder du bist</tspan><tspan x="76" y="6115.6">nicht mehr Mitglied.</tspan><tspan x="76" y="6139.6">Die Teams werden neu</tspan><tspan x="76" y="6163.6">geladen.</tspan></text>
+<rect x="176.232" y="6210" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="197.956" y="6235.6">Schließen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="5868.9">· Mobil: Seite {bg.page}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="5888.9">{space.4}</tspan><tspan x="344" y="5908.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="344" y="5928.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="344" y="5948.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="344" y="5968.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="344" y="5988.9">· Das Oberteam existiert nicht mehr oder die</tspan><tspan x="344" y="6008.9">Mitgliedschaft ist weg; der Server antwortet in beiden</tspan><tspan x="344" y="6028.9">Fällen gleich, die Meldung unterscheidet sie deshalb</tspan><tspan x="344" y="6048.9">nicht. Alert Warnung ohne Schließen (S105)</tspan><tspan x="344" y="6068.9">team.child.create.denied „Das Team gibt es nicht mehr,</tspan><tspan x="344" y="6088.9">oder du bist nicht mehr Mitglied. Die Teams werden neu</tspan><tspan x="344" y="6108.9">geladen.“ ({bg.warning-subtle}, {text.warning}).</tspan><tspan x="344" y="6128.9">· Der Dialog zeigt kein Feld mehr, nur Button sekundär</tspan><tspan x="344" y="6148.9">dialog.close „Schließen“ (ohne Symbol). Im Hintergrund</tspan><tspan x="344" y="6168.9">lädt der Baum neu (Zustand Laden); nach „Schließen“ steht</tspan><tspan x="344" y="6188.9">der aktuelle Baum da.</tspan></text>
+<rect x="8.0" y="6314" width="304" height="236" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="6336.9">Zyklusfehler: nicht zutreffend. Teams</tspan><tspan x="16" y="6356.9">werden in F-001 nicht verschoben,</tspan><tspan x="16" y="6376.9">deshalb entsteht beim Anlegen nie ein</tspan><tspan x="16" y="6396.9">Zyklus; die Datenbank schließt Zyklen</tspan><tspan x="16" y="6416.9">nur als Absicherung aus.</tspan><tspan x="16" y="6436.9">Ohne Berechtigung im Baum selbst:</tspan><tspan x="16" y="6456.9">nicht zutreffend. Jede angemeldete</tspan><tspan x="16" y="6476.9">Person sieht den Baum ihrer Teams;</tspan><tspan x="16" y="6496.9">ein Gast sieht nur sein konkretes</tspan><tspan x="16" y="6516.9">Team ohne Unter-Teams. Die</tspan><tspan x="16" y="6536.9">Berechtigungsmeldung steht im Dialog.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="187.6">Team-Baum · Zustand Normal (Mitgliedschaft und Teams ohne Mitgliedschaft, acht</tspan><tspan x="848" y="207.6">Ebenen)</tspan></text>
 <rect x="832" y="224" width="768" height="850" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="864" y="317.5">Meine Teams</tspan></text>
@@ -490,8 +589,102 @@
 <polyline points="886.667,3055.333 882.5,3055.333 882.5,3059.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="908" y="3057.6">Erneut versuchen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2848.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2868.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="2888.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="1624" y="2908.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="1624" y="2928.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="1624" y="2948.9">in allen Zuständen des Baums.</tspan><tspan x="1624" y="2968.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="1624" y="2988.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="1624" y="3008.9">teams.retry „Erneut versuchen“.</tspan></text>
-<rect x="840.0" y="3144" width="752" height="116" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="3166.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim</tspan><tspan x="848" y="3186.9">Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als Absicherung aus.</tspan><tspan x="848" y="3206.9">Ohne Berechtigung im Baum: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer</tspan><tspan x="848" y="3226.9">Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung gehört</tspan><tspan x="848" y="3246.9">zum Dialog (unten).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3159.6">Dialog Unter-Team anlegen · Zustand Normal</tspan></text>
+<rect x="832" y="3176" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="3240" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="3288.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="1440.0" y="3264" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="1466.0,3278.0 1454.0,3290.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1454.0,3278.0 1466.0,3290.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="3330.9">Name</tspan></text>
+<rect x="952.0" y="3340" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="949.0" y="3337.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="964.0" y="3365.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="3398.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="1351.7359999999999" y="3428" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1371.903,3448.0 1383.57,3448.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1377.736,3442.167 1377.736,3453.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1395.7359999999999" y="3453.6">Anlegen</tspan></text>
+<rect x="1223.9679999999998" y="3428" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1245.6919999999998" y="3453.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3190.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3210.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="3230.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="1624" y="3250.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="1624" y="3270.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="1624" y="3290.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="1624" y="3310.9">· Titel team.child.create.title „Unter-Team von</tspan><tspan x="1624" y="3330.9">„Jugendkreis“ anlegen“ ({typography.style.heading-h2})</tspan><tspan x="1624" y="3350.9">nennt das übergeordnete Team (Parameter $parent); bei</tspan><tspan x="1624" y="3370.9">langem Namen bricht er um.</tspan><tspan x="1624" y="3390.9">· Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="1624" y="3410.9">team.name.hint „Höchstens 32 Zeichen.“; Fokus beim Öffnen</tspan><tspan x="1624" y="3430.9">auf dem Feld ({focus.ring}). Aktionen: Button sekundär</tspan><tspan x="1624" y="3450.9">button.cancel „Abbrechen“ und Button primär</tspan><tspan x="1624" y="3470.9">team.create.submit „Anlegen“ mit Plus.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3611.6">Dialog Unter-Team anlegen · Zustand Fehler (Feld)</tspan></text>
+<rect x="832" y="3628" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="3692" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="3740.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="1440.0" y="3716" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="1466.0,3730.0 1454.0,3742.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1454.0,3730.0 1466.0,3742.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="3782.9">Name</tspan></text>
+<rect x="952.0" y="3792" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="3817.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="960.0" cy="3846.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="962.0,3844.0 958.0,3848.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="958.0,3844.0 962.0,3848.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="976.0" y="3850.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="1351.7359999999999" y="3880" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1371.903,3900.0 1383.57,3900.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1377.736,3894.167 1377.736,3905.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1395.7359999999999" y="3905.6">Anlegen</tspan></text>
+<rect x="1223.9679999999998" y="3880" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1245.6919999999998" y="3905.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3642.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3662.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="3682.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="1624" y="3702.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="1624" y="3722.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="1624" y="3742.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="1624" y="3762.9">· Feldfehler wie in S9: Rahmen {border.danger} 2 px,</tspan><tspan x="1624" y="3782.9">Meldung team.name.error.too-long in {text.danger}; ebenso</tspan><tspan x="1624" y="3802.9">team.name.error.required für einen leeren Namen. Der</tspan><tspan x="1624" y="3822.9">Dialog bleibt offen, das Feld behält den Wert.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4063.6">Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)</tspan></text>
+<rect x="832" y="4080" width="768" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="4144" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="4192.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="1440.0" y="4168" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="1466.0,4182.0 1454.0,4194.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1454.0,4182.0 1466.0,4194.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="952.0" y="4234.9">Name</tspan></text>
+<rect x="952.0" y="4244" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="964.0" y="4269.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="4302.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="1389.488" y="4332" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1409.304" y="4357.6">Lädt …</tspan></text>
+<rect x="1261.72" y="4332" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="1283.444" y="4357.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4094.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4114.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="4134.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="1624" y="4154.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="1624" y="4174.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="1624" y="4194.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="1624" y="4214.9">· Wie in S9: Haupt-Button zeigt button.loading „Lädt …“</tspan><tspan x="1624" y="4234.9">(aria-busy), Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="1624" y="4254.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="1624" y="4274.9">Escape und Wischen wirken nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4515.6">Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)</tspan></text>
+<rect x="832" y="4532" width="768" height="476" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="4596" width="576" height="348" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="4644.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="1440.0" y="4620" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="1466.0,4634.0 1454.0,4646.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1454.0,4634.0 1466.0,4646.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="952.0" y="4686.9">Name</tspan></text>
+<rect x="952.0" y="4696" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="964.0" y="4721.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="952.0" y="4754.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="952.0" y="4776" width="528" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="980.0" cy="4804.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="983.0,4801.0 977.0,4807.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="977.0,4801.0 983.0,4807.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="1004.0" y="4809.6">Das Team konnte nicht gespeichert werden. Bitte</tspan><tspan x="1004.0" y="4833.6">erneut versuchen.</tspan></text>
+<rect x="1351.7359999999999" y="4880" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1371.903,4900.0 1383.57,4900.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1377.736,4894.167 1377.736,4905.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1395.7359999999999" y="4905.6">Anlegen</tspan></text>
+<rect x="1223.9679999999998" y="4880" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1245.6919999999998" y="4905.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4546.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4566.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="4586.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="1624" y="4606.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="1624" y="4626.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="1624" y="4646.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="1624" y="4666.9">· Wie in S9: Alert Fehler ohne Schließen team.save.error</tspan><tspan x="1624" y="4686.9">über den Aktionen, Abstand {space.4}. Der Dialog bleibt</tspan><tspan x="1624" y="4706.9">offen, der Name bleibt stehen, „Anlegen“ versucht es</tspan><tspan x="1624" y="4726.9">erneut.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="5063.6">Dialog Unter-Team anlegen · Zustand Ohne Berechtigung</tspan></text>
+<rect x="832" y="5080" width="768" height="372" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="928.0" y="5144" width="576" height="244" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="952.0" y="5192.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="1440.0" y="5168" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="1466.0,5182.0 1454.0,5194.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1454.0,5182.0 1466.0,5194.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="952.0" y="5220" width="528" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
+<polyline points="989.73,5254.0 981.73,5240.0 981.485,5239.657 981.173,5239.374 980.809,5239.162 980.409,5239.03 979.99,5238.986 979.571,5239.03 979.171,5239.162 978.807,5239.374 978.495,5239.657 978.25,5240.0 970.25,5254.0 970.079,5254.384 969.993,5254.795 969.994,5255.214 970.082,5255.625 970.254,5256.008 970.503,5256.346 970.817,5256.625 971.182,5256.833 971.582,5256.96 972.0,5257.0 988.0,5257.0 988.416,5256.956 988.813,5256.826 989.175,5256.617 989.485,5256.337 989.731,5255.999 989.9,5255.617 989.987,5255.208 989.987,5254.791 989.9,5254.382 989.73,5254.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="980.0,5245.0 980.0,5249.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="980.0" cy="5253.0" rx="1.0" ry="1.0" fill="#B45309" stroke="#B45309"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="1004.0" y="5253.6">Das Team gibt es nicht mehr, oder du bist nicht mehr</tspan><tspan x="1004.0" y="5277.6">Mitglied. Die Teams werden neu geladen.</tspan></text>
+<rect x="1360.232" y="5324" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1381.956" y="5349.6">Schließen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="5094.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="5114.9">oben {space.16}, seitlich {space.8}</tspan><tspan x="1624" y="5134.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="1624" y="5154.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="1624" y="5174.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="1624" y="5194.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="1624" y="5214.9">· Das Oberteam existiert nicht mehr oder die</tspan><tspan x="1624" y="5234.9">Mitgliedschaft ist weg; der Server antwortet in beiden</tspan><tspan x="1624" y="5254.9">Fällen gleich, die Meldung unterscheidet sie deshalb</tspan><tspan x="1624" y="5274.9">nicht. Alert Warnung ohne Schließen (S105)</tspan><tspan x="1624" y="5294.9">team.child.create.denied „Das Team gibt es nicht mehr,</tspan><tspan x="1624" y="5314.9">oder du bist nicht mehr Mitglied. Die Teams werden neu</tspan><tspan x="1624" y="5334.9">geladen.“ ({bg.warning-subtle}, {text.warning}).</tspan><tspan x="1624" y="5354.9">· Der Dialog zeigt kein Feld mehr, nur Button sekundär</tspan><tspan x="1624" y="5374.9">dialog.close „Schließen“ (ohne Symbol). Im Hintergrund</tspan><tspan x="1624" y="5394.9">lädt der Baum neu (Zustand Laden); nach „Schließen“ steht</tspan><tspan x="1624" y="5414.9">der aktuelle Baum da.</tspan></text>
+<rect x="840.0" y="5492" width="752" height="116" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="5514.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim</tspan><tspan x="848" y="5534.9">Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als Absicherung aus.</tspan><tspan x="848" y="5554.9">Ohne Berechtigung im Baum selbst: nicht zutreffend. Jede angemeldete Person sieht den Baum</tspan><tspan x="848" y="5574.9">ihrer Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung</tspan><tspan x="848" y="5594.9">steht im Dialog.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="187.6">Team-Baum · Zustand Normal (Mitgliedschaft und Teams ohne Mitgliedschaft, acht Ebenen)</tspan></text>
 <rect x="2112" y="204" width="1280" height="850" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="30" fill="#111827" font-weight="bold"><tspan x="2160" y="297.5">Meine Teams</tspan></text>
@@ -728,6 +921,100 @@
 <polyline points="2182.667,3035.333 2178.5,3035.333 2178.5,3039.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2204" y="3037.6">Erneut versuchen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2828.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2848.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="2868.9">· Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit</tspan><tspan x="3416" y="2888.9">Button primär teams.create „Team anlegen“ (Mobil nur</tspan><tspan x="3416" y="2908.9">Plus). Er legt ein Team auf oberster Ebene an und steht</tspan><tspan x="3416" y="2928.9">in allen Zuständen des Baums.</tspan><tspan x="3416" y="2948.9">· Wie in S9: Alert Fehler ohne Schließen teams.error „Die</tspan><tspan x="3416" y="2968.9">Teams konnten nicht geladen werden.“ und Button sekundär</tspan><tspan x="3416" y="2988.9">teams.retry „Erneut versuchen“.</tspan></text>
-<rect x="2120.0" y="3124" width="1264" height="96" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="3146.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als</tspan><tspan x="2128" y="3166.9">Absicherung aus.</tspan><tspan x="2128" y="3186.9">Ohne Berechtigung im Baum: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams. Die</tspan><tspan x="2128" y="3206.9">Berechtigungsmeldung gehört zum Dialog (unten).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3139.6">Dialog Unter-Team anlegen · Zustand Normal</tspan></text>
+<rect x="2112" y="3156" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="3220" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3268.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="2976.0" y="3244" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="3002.0,3258.0 2990.0,3270.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2990.0,3258.0 3002.0,3270.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3310.9">Name</tspan></text>
+<rect x="2488.0" y="3320" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<rect x="2485.0" y="3317.0" width="534.0" height="46.0" rx="11.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2500.0" y="3345.6">Name des Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="3378.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2887.736" y="3408" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2907.903,3428.0 2919.57,3428.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2913.736,3422.167 2913.736,3433.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2931.736" y="3433.6">Anlegen</tspan></text>
+<rect x="2759.968" y="3408" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2781.692" y="3433.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3170.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3190.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="3210.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="3416" y="3230.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="3416" y="3250.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="3416" y="3270.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="3416" y="3290.9">· Titel team.child.create.title „Unter-Team von</tspan><tspan x="3416" y="3310.9">„Jugendkreis“ anlegen“ ({typography.style.heading-h2})</tspan><tspan x="3416" y="3330.9">nennt das übergeordnete Team (Parameter $parent); bei</tspan><tspan x="3416" y="3350.9">langem Namen bricht er um.</tspan><tspan x="3416" y="3370.9">· Textfeld team.name.label „Name“ mit Hinweistext</tspan><tspan x="3416" y="3390.9">team.name.hint „Höchstens 32 Zeichen.“; Fokus beim Öffnen</tspan><tspan x="3416" y="3410.9">auf dem Feld ({focus.ring}). Aktionen: Button sekundär</tspan><tspan x="3416" y="3430.9">button.cancel „Abbrechen“ und Button primär</tspan><tspan x="3416" y="3450.9">team.create.submit „Anlegen“ mit Plus.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3591.6">Dialog Unter-Team anlegen · Zustand Fehler (Feld)</tspan></text>
+<rect x="2112" y="3608" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="3672" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3720.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="2976.0" y="3696" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="3002.0,3710.0 2990.0,3722.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2990.0,3710.0 3002.0,3722.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="3762.9">Name</tspan></text>
+<rect x="2488.0" y="3772" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#DC2626" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="3797.6">Leitungsteam der Gemeinde Sankt Johannes</tspan></text>
+<ellipse cx="2496.0" cy="3826.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="2498.0,3824.0 2494.0,3828.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2494.0,3824.0 2498.0,3828.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="2512.0" y="3830.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<rect x="2887.736" y="3860" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2907.903,3880.0 2919.57,3880.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2913.736,3874.167 2913.736,3885.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2931.736" y="3885.6">Anlegen</tspan></text>
+<rect x="2759.968" y="3860" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2781.692" y="3885.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3622.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3642.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="3662.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="3416" y="3682.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="3416" y="3702.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="3416" y="3722.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="3416" y="3742.9">· Feldfehler wie in S9: Rahmen {border.danger} 2 px,</tspan><tspan x="3416" y="3762.9">Meldung team.name.error.too-long in {text.danger}; ebenso</tspan><tspan x="3416" y="3782.9">team.name.error.required für einen leeren Namen. Der</tspan><tspan x="3416" y="3802.9">Dialog bleibt offen, das Feld behält den Wert.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4043.6">Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)</tspan></text>
+<rect x="2112" y="4060" width="1280" height="380" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="4124" width="576" height="252" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4172.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="2976.0" y="4148" width="40" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<polyline points="3002.0,4162.0 2990.0,4174.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2990.0,4162.0 3002.0,4174.0" fill="none" stroke="#4B5563" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4B5563" font-weight="bold"><tspan x="2488.0" y="4214.9">Name</tspan></text>
+<rect x="2488.0" y="4224" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563"><tspan x="2500.0" y="4249.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="4282.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2925.488" y="4312" width="90.512" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2945.3039999999996" y="4337.6">Lädt …</tspan></text>
+<rect x="2797.72" y="4312" width="119.768" height="40" rx="8" fill="#F3F4F6" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4B5563" font-weight="bold"><tspan x="2819.444" y="4337.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4074.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4094.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="4114.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="3416" y="4134.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="3416" y="4154.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="3416" y="4174.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="3416" y="4194.9">· Wie in S9: Haupt-Button zeigt button.loading „Lädt …“</tspan><tspan x="3416" y="4214.9">(aria-busy), Abbrechen, Feld und Schließen-Knopf sind</tspan><tspan x="3416" y="4234.9">deaktiviert ({bg.muted}, {text.muted}, {border.default});</tspan><tspan x="3416" y="4254.9">Escape und Wischen wirken nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4495.6">Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)</tspan></text>
+<rect x="2112" y="4512" width="1280" height="476" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="4576" width="576" height="348" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4624.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="2976.0" y="4600" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="3002.0,4614.0 2990.0,4626.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2990.0,4614.0 3002.0,4626.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#111827" font-weight="bold"><tspan x="2488.0" y="4666.9">Name</tspan></text>
+<rect x="2488.0" y="4676" width="528" height="40" rx="8" fill="#F3F4F6" stroke="#6B7280"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2500.0" y="4701.6">Küchenteam</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="2488.0" y="4734.9">Höchstens 32 Zeichen.</tspan></text>
+<rect x="2488.0" y="4756" width="528" height="80" rx="8" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2516.0" cy="4784.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="2519.0,4781.0 2513.0,4787.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2513.0,4781.0 2519.0,4787.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2540.0" y="4789.6">Das Team konnte nicht gespeichert werden. Bitte</tspan><tspan x="2540.0" y="4813.6">erneut versuchen.</tspan></text>
+<rect x="2887.736" y="4860" width="128.264" height="40" rx="8" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2907.903,4880.0 2919.57,4880.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2913.736,4874.167 2913.736,4885.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2931.736" y="4885.6">Anlegen</tspan></text>
+<rect x="2759.968" y="4860" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2781.692" y="4885.6">Abbrechen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4526.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4546.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="4566.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="3416" y="4586.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="3416" y="4606.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="3416" y="4626.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="3416" y="4646.9">· Wie in S9: Alert Fehler ohne Schließen team.save.error</tspan><tspan x="3416" y="4666.9">über den Aktionen, Abstand {space.4}. Der Dialog bleibt</tspan><tspan x="3416" y="4686.9">offen, der Name bleibt stehen, „Anlegen“ versucht es</tspan><tspan x="3416" y="4706.9">erneut.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="5043.6">Dialog Unter-Team anlegen · Zustand Ohne Berechtigung</tspan></text>
+<rect x="2112" y="5060" width="1280" height="372" rx="0" fill="#F9FAFB" stroke="#9ca3af"/>
+<rect x="2464.0" y="5124" width="576" height="244" rx="12" fill="#FFFFFF" stroke="#E5E7EB"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#111827" font-weight="bold"><tspan x="2488.0" y="5172.4">Unter-Team von „Jugendkreis“ anlegen</tspan></text>
+<rect x="2976.0" y="5148" width="40" height="40" rx="8" fill="none" stroke="#6B7280"/>
+<polyline points="3002.0,5162.0 2990.0,5174.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2990.0,5162.0 3002.0,5174.0" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2488.0" y="5200" width="528" height="80" rx="8" fill="#FEFCE8" stroke="#E5E7EB"/>
+<polyline points="2525.73,5234.0 2517.73,5220.0 2517.485,5219.657 2517.173,5219.374 2516.809,5219.162 2516.409,5219.03 2515.99,5218.986 2515.571,5219.03 2515.171,5219.162 2514.807,5219.374 2514.495,5219.657 2514.25,5220.0 2506.25,5234.0 2506.079,5234.384 2505.993,5234.795 2505.994,5235.214 2506.082,5235.625 2506.254,5236.008 2506.503,5236.346 2506.817,5236.625 2507.182,5236.833 2507.582,5236.96 2508.0,5237.0 2524.0,5237.0 2524.416,5236.956 2524.813,5236.826 2525.175,5236.617 2525.485,5236.337 2525.731,5235.999 2525.9,5235.617 2525.987,5235.208 2525.987,5234.791 2525.9,5234.382 2525.73,5234.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2516.0,5225.0 2516.0,5229.0" fill="none" stroke="#B45309" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2516.0" cy="5233.0" rx="1.0" ry="1.0" fill="#B45309" stroke="#B45309"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#111827"><tspan x="2540.0" y="5233.6">Das Team gibt es nicht mehr, oder du bist nicht mehr</tspan><tspan x="2540.0" y="5257.6">Mitglied. Die Teams werden neu geladen.</tspan></text>
+<rect x="2896.232" y="5304" width="119.768" height="40" rx="8" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2917.956" y="5329.6">Schließen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="5074.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="5094.9">oben {space.16}, seitlich {space.12}</tspan><tspan x="3416" y="5114.9">· Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button</tspan><tspan x="3416" y="5134.9">einer Zeile. Mobil: Bottom Sheet am unteren Rand, ab</tspan><tspan x="3416" y="5154.9">Tablet Dialog höchstens {size.text-max} breit in der</tspan><tspan x="3416" y="5174.9">Mitte (beide aus S105, Overlay).</tspan><tspan x="3416" y="5194.9">· Das Oberteam existiert nicht mehr oder die</tspan><tspan x="3416" y="5214.9">Mitgliedschaft ist weg; der Server antwortet in beiden</tspan><tspan x="3416" y="5234.9">Fällen gleich, die Meldung unterscheidet sie deshalb</tspan><tspan x="3416" y="5254.9">nicht. Alert Warnung ohne Schließen (S105)</tspan><tspan x="3416" y="5274.9">team.child.create.denied „Das Team gibt es nicht mehr,</tspan><tspan x="3416" y="5294.9">oder du bist nicht mehr Mitglied. Die Teams werden neu</tspan><tspan x="3416" y="5314.9">geladen.“ ({bg.warning-subtle}, {text.warning}).</tspan><tspan x="3416" y="5334.9">· Der Dialog zeigt kein Feld mehr, nur Button sekundär</tspan><tspan x="3416" y="5354.9">dialog.close „Schließen“ (ohne Symbol). Im Hintergrund</tspan><tspan x="3416" y="5374.9">lädt der Baum neu (Zustand Laden); nach „Schließen“ steht</tspan><tspan x="3416" y="5394.9">der aktuelle Baum da.</tspan></text>
+<rect x="2120.0" y="5472" width="1264" height="96" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="5494.9">Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim Anlegen nie ein Zyklus; die Datenbank schließt Zyklen nur als</tspan><tspan x="2128" y="5514.9">Absicherung aus.</tspan><tspan x="2128" y="5534.9">Ohne Berechtigung im Baum selbst: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer Teams; ein Gast sieht nur sein konkretes Team ohne Unter-Teams.</tspan><tspan x="2128" y="5554.9">Die Berechtigungsmeldung steht im Dialog.</tspan></text>
 </svg>

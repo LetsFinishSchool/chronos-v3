@@ -41,6 +41,8 @@ ALERT_WARNING = s105.ALERT_VARIANTS[2]
 BADGE_NEUTRAL = s105.BADGE_VARIANTS[0]
 
 BTN_RENAME = s9.BTN_RENAME
+BTN_SUBMIT = s9.BTN_SUBMIT_CREATE
+BTN_CLOSE = dict(SECONDARY, key="dialog.close", sample="Schließen")
 BTN_CHILD = dict(SECONDARY, key="team.child.create", sample="Unter-Team anlegen", icon="plus", icon_only=True)
 ACTIONS = [BTN_RENAME, BTN_CHILD]
 RESERVED_ACTIONS = 1
@@ -185,6 +187,28 @@ def page_created(width, bp):
             lambda pen, x, y: draw_tree(pen, x, y, width, bp)[1]]
 
 
+# --- Dialog „Unter-Team anlegen“ ---------------------------------------
+
+PARENT = "Jugendkreis"
+DIALOG_TITLE = "Unter-Team von „%s“ anlegen" % PARENT
+DENIED_TEXT = "Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams werden neu geladen."
+FOCUS_FIELD = s9.FOCUS_CREATE
+ERROR_FIELD = s9.ERROR_CREATE
+
+
+def denied_dialog(pen, x, y, bp):
+    """Dialog ohne Feld, nur mit Warnung und „Schließen“; Aufbau wie s9.dialog_screen."""
+    mobile = s9.is_mobile(bp)
+    width = bp["width"] if mobile else s9.content_width(bp)
+    left = x if mobile else x + (bp["width"] - width) / 2
+
+    def body(p, bx, by, bw):
+        return s9.draw_alert(p, bx, by, bw, ALERT_WARNING, DENIED_TEXT, False)[1]
+    top = T.px("space.12") if mobile else T.px(bp["top"])
+    _, h = s105.draw_overlay(pen, left, y + top, width, DIALOG_TITLE, body, [(BTN_CLOSE, "normal")], sheet=mobile)
+    return top + h + (0 if mobile else top)
+
+
 # --- Zustände (Zeilen im Rahmen) --------------------------------------
 
 HEADER_NOTE = ("Seitenkopf wie in S9: h1 teams.title „Meine Teams“ mit Button primär teams.create „Team anlegen“"
@@ -241,16 +265,61 @@ SCREENS = [
     ]),
 ]
 
+DIALOG_NOTE = ("Wie „Team anlegen“ in S9, ausgelöst vom Plus-Button einer Zeile. Mobil: Bottom Sheet am unteren Rand,"
+               " ab Tablet Dialog höchstens {size.text-max} breit in der Mitte (beide aus S105, Overlay).")
+TITLE_NOTE = ("Titel team.child.create.title „Unter-Team von „Jugendkreis“ anlegen“ ({typography.style.heading-h2})"
+              " nennt das übergeordnete Team (Parameter $parent); bei langem Namen bricht er um.")
+
+SCREENS += [
+    dict(caption="Dialog Unter-Team anlegen · Zustand Normal", draw=s9.dialog_screen(
+        DIALOG_TITLE, FOCUS_FIELD, s9.actions(BTN_SUBMIT)), notes=[
+        DIALOG_NOTE,
+        TITLE_NOTE,
+        "Textfeld team.name.label „Name“ mit Hinweistext team.name.hint „Höchstens 32 Zeichen.“; Fokus beim Öffnen"
+        " auf dem Feld ({focus.ring}). Aktionen: Button sekundär button.cancel „Abbrechen“ und Button primär"
+        " team.create.submit „Anlegen“ mit Plus.",
+    ]),
+    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Feld)", draw=s9.dialog_screen(
+        DIALOG_TITLE, ERROR_FIELD, s9.actions(BTN_SUBMIT)), notes=[
+        DIALOG_NOTE,
+        "Feldfehler wie in S9: Rahmen {border.danger} 2 px, Meldung team.name.error.too-long in {text.danger};"
+        " ebenso team.name.error.required für einen leeren Namen. Der Dialog bleibt offen, das Feld behält den Wert.",
+    ]),
+    dict(caption="Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)", draw=s9.dialog_screen(
+        DIALOG_TITLE, ("deaktiviert", "Küchenteam", "text.primary"), s9.actions(BTN_SUBMIT, "laden")), notes=[
+        DIALOG_NOTE,
+        "Wie in S9: Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), Abbrechen, Feld und Schließen-Knopf"
+        " sind deaktiviert ({bg.muted}, {text.muted}, {border.default}); Escape und Wischen wirken nicht.",
+    ]),
+    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)", draw=s9.dialog_screen(
+        DIALOG_TITLE, ("Normal", "Küchenteam", "text.primary"), s9.actions(BTN_SUBMIT),
+        alert="Das Team konnte nicht gespeichert werden. Bitte erneut versuchen."), notes=[
+        DIALOG_NOTE,
+        "Wie in S9: Alert Fehler ohne Schließen team.save.error über den Aktionen, Abstand {space.4}. Der Dialog"
+        " bleibt offen, der Name bleibt stehen, „Anlegen“ versucht es erneut.",
+    ]),
+    dict(caption="Dialog Unter-Team anlegen · Zustand Ohne Berechtigung", draw=denied_dialog, notes=[
+        DIALOG_NOTE,
+        "Das Oberteam existiert nicht mehr oder die Mitgliedschaft ist weg; der Server antwortet in beiden Fällen"
+        " gleich, die Meldung unterscheidet sie deshalb nicht. Alert Warnung ohne Schließen (S105)"
+        " team.child.create.denied „Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams"
+        " werden neu geladen.“ ({bg.warning-subtle}, {text.warning}).",
+        "Der Dialog zeigt kein Feld mehr, nur Button sekundär dialog.close „Schließen“ (ohne Symbol). Im"
+        " Hintergrund lädt der Baum neu (Zustand Laden); nach „Schließen“ steht der aktuelle Baum da.",
+    ]),
+]
+
 NOT_APPLICABLE = [
     "Zyklusfehler: nicht zutreffend. Teams werden in F-001 nicht verschoben, deshalb entsteht beim Anlegen nie ein"
     " Zyklus; die Datenbank schließt Zyklen nur als Absicherung aus.",
-    "Ohne Berechtigung im Baum: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer Teams; ein Gast"
-    " sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung gehört zum Dialog (unten).",
+    "Ohne Berechtigung im Baum selbst: nicht zutreffend. Jede angemeldete Person sieht den Baum ihrer Teams; ein"
+    " Gast sieht nur sein konkretes Team ohne Unter-Teams. Die Berechtigungsmeldung steht im Dialog.",
 ]
 
 CANVAS_NOTES = [
     "Story 10 „Unter-Teams anlegen und Team-Baum anzeigen“ (Ticket 10). Zu sehen: Team-Baum (Normal, Leer, Laden,"
-    " Fehler) mit Zeilen mit und ohne Mitgliedschaft.",
+    " Fehler) mit Zeilen mit und ohne Mitgliedschaft und der Dialog „Unter-Team anlegen“ (Normal, Feldfehler, Laden,"
+    " Speichern fehlgeschlagen, Ohne Berechtigung). Nicht Teil: Löschen (Story 12), Verschieben von Teams.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.",
