@@ -5,6 +5,10 @@
 input=$(cat)
 tool=$(jq -r '.tool_name // empty' <<<"$input")
 
+# Zugangsdaten der Testbenutzer (tools/staging-login.mjs liest sie, Agenten nie)
+creds='(\.config/chronos|staging-credentials|CHRONOS_STAGING_CREDENTIALS)'
+login_call='^[[:space:]]*node[[:space:]]+(\./)?tools/staging-login\.mjs([[:space:]]+[A-Za-z0-9_./-]+){1,2}[[:space:]]*$'
+
 # Dateiname ist .env, .envrc oder .env.<irgendwas> (außer .example/.sample/.template)
 secret_name='(^|/)\.env(rc|\.[A-Za-z0-9_-]+)?$'
 template='\.(example|sample|template)$'
@@ -14,8 +18,16 @@ deny() {
   exit 2
 }
 
+deny_creds() {
+  echo "Blockiert: Zugangsdaten der Testbenutzer dürfen nicht gelesen werden. Anmeldung über: node tools/staging-login.mjs <benutzer>" >&2
+  exit 2
+}
+
 case "$tool" in
   Read|Edit|Write|NotebookEdit|Grep|Glob)
+    for p in $(jq -r '[.tool_input.file_path, .tool_input.path, .tool_input.notebook_path, .tool_input.glob, .tool_input.pattern] | map(select(. != null)) | .[]' <<<"$input"); do
+      [[ $p =~ $creds ]] && deny_creds
+    done
     for p in $(jq -r '[.tool_input.file_path, .tool_input.path, .tool_input.notebook_path] | map(select(. != null)) | .[]' <<<"$input"); do
       [[ $p =~ $secret_name && ! $p =~ $template ]] && deny
     done
@@ -26,6 +38,8 @@ case "$tool" in
     ;;
   Bash)
     cmd=$(jq -r '.tool_input.command // empty' <<<"$input")
+    # Nur der Aufruf des Anmeldeskripts darf die Zugangsdaten nennen
+    [[ $cmd =~ $creds && ! $cmd =~ $login_call ]] && deny_creds
     # Nennt der Befehl .env/.envrc (nicht als Teil eines längeren Namens, nicht als Vorlage)?
     ref='(^|[[:space:]"'"'"'=/<>(])\.env(rc|\.[A-Za-z0-9_-]+)?([[:space:]"'"'"';|&<>)]|$)'
     if [[ $cmd =~ $ref ]]; then

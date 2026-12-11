@@ -11,7 +11,10 @@
       "Bash(cat *.envrc)",
       "Bash(cat *.env.*)",
       "Bash(printenv*)",
-      "Bash(env)"
+      "Bash(env)",
+      "Read(~/.config/chronos/**)",
+      "Edit(~/.config/chronos/**)",
+      "Write(~/.config/chronos/**)"
     ]
   },
   "hooks": {

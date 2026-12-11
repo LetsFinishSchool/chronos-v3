@@ -1,0 +1,2 @@
+# [2026-12-11] ingest | Anmeldeskript für Testbenutzer auf staging
+`tools/staging-login.mjs` meldet Testbenutzer über Keycloak an und liefert nur den Pfad einer Playwright-Zustandsdatei; Passwörter liegen in einer Datei außerhalb des Repositorys und werden nur vom Skript gelesen. Hook `block-env-read.sh` und `permissions.deny` blockieren Lesen dieser Datei durch Agenten; Skill `verify-story` nutzt das Skript. Gegen echtes Keycloak noch nicht erprobt.

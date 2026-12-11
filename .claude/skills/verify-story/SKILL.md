@@ -13,7 +13,7 @@ Schicht 1 der Abnahme: **Wurde so gebaut, wie spezifiziert?** Der Skill prüft d
 1. Story lesen (`gh issue view <N>`) und ihre Tasks (`gh api repos/LetsFinishSchool/chronos-v3/issues/<N>/sub_issues`). Sind Tasks offen, nicht prüfen, sondern sagen, was fehlt.
 2. `git pull`. Der Stand auf `main` ist der Prüfgegenstand.
 3. **Läuft das Gemergte auf staging?** Letzten `deploy`-Lauf des Workflows `ci.yml` auf `main` prüfen (`gh run list --workflow ci.yml --branch main --limit 3`). Ist er rot, läuft oder älter als der letzte Merge der Story: nicht gegen staging prüfen, sondern melden und warten.
-4. Testzugang: Die Testbenutzer `user_a` und `user_b` kommen aus der Umgebung (`CHRONOS_STAGING_URL`, `CHRONOS_STAGING_USER_A_PASSWORD`, `CHRONOS_STAGING_USER_B_PASSWORD`, Quelle `.envrc`, nie im Repository). Fehlt eine Variable, dem PO sagen, welche, und die Prüfung gegen staging auslassen (Schritt 2 dann nur lokal).
+4. Testzugang: Die Anmeldung übernimmt das Skript `tools/staging-login.mjs`. `node tools/staging-login.mjs user_a` meldet den Testbenutzer über Keycloak an und gibt **nur den Pfad** einer Playwright-Zustandsdatei (`storageState`) aus. Das Passwort liest allein das Skript aus einer Datei außerhalb des Repositorys (Vorlage `tools/staging-login.example.json`, Ablageort steht im Skriptkopf). **Nie** diese Zugangsdatei lesen oder ausgeben; ein Hook blockiert das. Meldet das Skript, dass die Zugangsdatei oder Playwright fehlt, dem PO die Meldung nennen und die Prüfung gegen staging auslassen (Schritt 2 dann nur lokal).
 
 ## 1. Kriterien erfassen
 
@@ -22,7 +22,7 @@ Tabelle aus Akzeptanzkriterien der Story **und** den Querschnittsanforderungen d
 ## 2. Belege sammeln
 
 - **Vorhandener Test.** Ein Test, der das Kriterium prüft (Rust, Vitest, `frontend/e2e/`), ist der bevorzugte Beleg. Test benennen (Datei und Name) und, wenn nötig, einmal lokal ausführen.
-- **Lauf auf staging.** Für Kriterien ohne Test: Playwright-Skript im Scratchpad (nicht im Repository, außer der PO beauftragt Aufnahme als Test), `baseURL` aus `CHRONOS_STAGING_URL`, Anmeldung über das Keycloak-Formular, Rollen und Beschriftungen als Selektoren. Je Kriterium: Ergebnis, Screenshot (320, 768, 1280 px bei Oberflächen), bei Fehlern Netzwerk- und Konsolenmeldungen. Keine Passwörter in Ausgabe, Screenshots oder Berichten (Eingabefelder nicht abbilden, Skript gibt nur Ergebnisse aus).
+- **Lauf auf staging.** Für Kriterien ohne Test: Playwright-Skript im Scratchpad (nicht im Repository, außer der PO beauftragt Aufnahme als Test), `baseURL` `https://staging.chronos-live.de`, Anmeldung nicht im Skript, sondern über `storageState` mit dem Pfad aus `tools/staging-login.mjs` (je Benutzer ein eigener Browserkontext), Rollen und Beschriftungen als Selektoren. Je Kriterium: Ergebnis, Screenshot (320, 768, 1280 px bei Oberflächen), bei Fehlern Netzwerk- und Konsolenmeldungen. Die Zustandsdatei enthält das Sitzungs-Cookie des Testbenutzers: nicht ausgeben und nicht in Berichte oder Tickets kopieren.
 - **Code.** Nur für Kriterien, die sich nicht anders belegen lassen (zum Beispiel Änderungsverlauf: Test oder Abfrage im Verlauf). Als „nur im Code gelesen“ kennzeichnen, schwächster Beleg.
 - Daten auf staging, die der Lauf anlegt, mit erkennbarem Präfix benennen (`qs-<Datum>-…`) und wieder entfernen, soweit die Operationen es zulassen; was bleibt, im Bericht nennen.
 
