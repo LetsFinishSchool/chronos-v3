@@ -78,7 +78,7 @@ impl Principal {
         }
     }
 
-    /// Es gibt genau einen Regel-Akteur. Nur `Frame::rule_principal` gibt ihn heraus.
+    /// Es gibt genau einen Regel-Akteur; nur das `Frame` gibt ihn heraus.
     pub(crate) const fn rule() -> Self {
         Self {
             id: PersonId::new(RULE_ID),

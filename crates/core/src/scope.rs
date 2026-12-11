@@ -9,7 +9,7 @@ pub enum Scope {
     Authenticated,
     Person(PersonId),
     /// Nur der Akteur „Regel“ (Hintergrundarbeit des Workers). Über HTTP nie erreichbar, weil
-    /// dort nur Personen und Gäste angemeldet sind.
+    /// HTTP keine Regel anmeldet.
     Rule,
 }
 
