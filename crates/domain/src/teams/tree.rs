@@ -1,13 +1,13 @@
 //! Abfragen im Team-Baum (K-001: oberhalb und unterhalb sind Kernoperationen). Der Baum ist
 //! zyklenfrei, das stellt der Trigger `team_acyclic` sicher; die rekursiven Abfragen enden
-//! deshalb von selbst.
+//! deshalb von selbst. Gelöschte Teams (#33) erscheinen in keinem Ergebnis.
 
 use sqlx::PgConnection;
 
 use super::TeamId;
 
-/// Oberteams des Teams, das nächste zuerst, ohne das Team selbst. Ein unbekanntes Team und eine
-/// Wurzel liefern eine leere Liste.
+/// Oberteams des Teams, das nächste zuerst, ohne das Team selbst und ohne gelöschte Oberteams.
+/// Ein unbekanntes Team und eine Wurzel liefern eine leere Liste.
 pub async fn ancestors_of(
     connection: &mut PgConnection,
     team: TeamId,
@@ -24,7 +24,11 @@ pub async fn ancestors_of(
                JOIN team child ON child.id = ancestor.id
                JOIN team parent ON parent.id = child.parent_team_id
            )
-           SELECT id AS "id!" FROM ancestor ORDER BY depth"#,
+           SELECT ancestor.id AS "id!"
+           FROM ancestor
+           JOIN team ON team.id = ancestor.id
+           WHERE team.deleted_at IS NULL
+           ORDER BY ancestor.depth"#,
         team.uuid()
     )
     .fetch_all(connection)
@@ -33,7 +37,7 @@ pub async fn ancestors_of(
 }
 
 /// Teilbaum unterhalb des Teams ohne das Team selbst, in Tiefensuche (Eltern vor Kindern),
-/// Geschwister nach Name, dann Kennung.
+/// Geschwister nach Name, dann Kennung. Gelöschte Teams fehlen samt ihrem Teilbaum.
 pub async fn descendants_of(
     connection: &mut PgConnection,
     team: TeamId,
@@ -45,6 +49,7 @@ pub async fn descendants_of(
                SELECT id, parent_team_id,
                       row_number() OVER (PARTITION BY parent_team_id ORDER BY name, id) AS rank
                FROM team
+               WHERE deleted_at IS NULL
            ),
            descendant (id, path) AS (
                SELECT id, ARRAY[rank]

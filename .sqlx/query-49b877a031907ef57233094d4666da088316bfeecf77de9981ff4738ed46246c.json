@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT membership.person_id FROM membership JOIN team ON team.id = membership.team_id WHERE membership.team_id = $1 AND team.deleted_at IS NULL ORDER BY membership.person_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "person_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "membership",
+            "name": "person_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "49b877a031907ef57233094d4666da088316bfeecf77de9981ff4738ed46246c"
+}

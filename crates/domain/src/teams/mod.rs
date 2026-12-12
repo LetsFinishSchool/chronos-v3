@@ -8,11 +8,13 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 mod create;
+mod delete;
 mod list;
 mod rename;
 mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
+pub use delete::{DeletedTeams, delete_team_tree};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
@@ -81,7 +83,7 @@ pub async fn find_team(
     id: TeamId,
 ) -> Result<Option<Team>, sqlx::Error> {
     let row = sqlx::query!(
-        "SELECT id, name, parent_team_id FROM team WHERE id = $1",
+        "SELECT id, name, parent_team_id FROM team WHERE id = $1 AND deleted_at IS NULL",
         id.uuid()
     )
     .fetch_optional(connection)
@@ -93,12 +95,21 @@ pub async fn find_team(
     }))
 }
 
-/// Legt die Mitgliedschaft an. Gibt `false` zurück, wenn die Person schon Mitglied ist.
+/// Legt die Mitgliedschaft an. Gibt `false` zurück, wenn die Person schon Mitglied ist. Bei einem
+/// gelöschten Team schlägt der Aufruf mit `sqlx::Error::RowNotFound` fehl.
 pub async fn add_member(
     connection: &mut PgConnection,
     team: TeamId,
     person: PersonId,
 ) -> Result<bool, sqlx::Error> {
+    // FOR SHARE hält das Team bis zum Ende der Transaktion am Leben: `delete_team_tree` würde
+    // sonst zwischen Prüfung und Einfügen löschen.
+    sqlx::query_scalar!(
+        "SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL FOR SHARE",
+        team.uuid()
+    )
+    .fetch_one(&mut *connection)
+    .await?;
     let result = sqlx::query!(
         "INSERT INTO membership (person_id, team_id) VALUES ($1, $2) ON CONFLICT DO NOTHING",
         person.uuid(),
@@ -114,7 +125,10 @@ pub async fn members_of(
     team: TeamId,
 ) -> Result<Vec<PersonId>, sqlx::Error> {
     let rows = sqlx::query_scalar!(
-        "SELECT person_id FROM membership WHERE team_id = $1 ORDER BY person_id",
+        "SELECT membership.person_id FROM membership \
+         JOIN team ON team.id = membership.team_id \
+         WHERE membership.team_id = $1 AND team.deleted_at IS NULL \
+         ORDER BY membership.person_id",
         team.uuid()
     )
     .fetch_all(connection)
@@ -134,7 +148,7 @@ pub async fn teams_of(
         "SELECT team.id, team.name, team.parent_team_id
          FROM team
          JOIN membership ON membership.team_id = team.id
-         WHERE membership.person_id = $1
+         WHERE membership.person_id = $1 AND team.deleted_at IS NULL
          ORDER BY team.name, team.id",
         person.uuid()
     )

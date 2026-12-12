@@ -97,7 +97,7 @@ async fn lock_member_team(
     sqlx::query_scalar!(
         "SELECT team.name FROM team \
          JOIN membership ON membership.team_id = team.id \
-         WHERE team.id = $1 AND membership.person_id = $2 \
+         WHERE team.id = $1 AND membership.person_id = $2 AND team.deleted_at IS NULL \
          FOR UPDATE OF team",
         team.uuid(),
         person.uuid()

@@ -14,6 +14,10 @@ sources:
   - crates/domain/src/teams/create.rs
   - crates/chronos/tests/team_create.rs
   - issue:#94
+  - issue:#33
+  - crates/chronos/migrations/20261211010000_team_soft_delete.sql
+  - crates/domain/src/teams/delete.rs
+  - crates/chronos/tests/team_delete.rs
   - crates/domain/src/teams/rename.rs
   - crates/chronos/tests/team_rename.rs
   - crates/domain/src/teams/list.rs
@@ -32,7 +36,7 @@ last-verified: 2026-12-12
 - **Namensregel als Datenbankbedingung:** `team_name_length`, `char_length(name) BETWEEN 1 AND 32` (Unicode-Zeichen, nicht Bytes; Entscheidung Product Owner). Die Rust-Konstante `TEAM_NAME_MAX_CHARS` spiegelt die Grenze; die Datenbank bleibt maßgeblich. Ein reiner Leerraum-Name erfüllt die Bedingung (nur „nicht leer“ verlangt).
 - **Code:** Modul `chronos_domain::teams` (`TeamId`, `Team`, `create_team`, `find_team`, `add_member`, `members_of`) mit `sqlx::query!` auf `&mut PgConnection` (später aus `Context::db()`); `domain` bekam die Abhängigkeit `uuid`. Kein `created_at` im Rust-Typ (sqlx-Feature für Zeit fehlt, bewusst nicht ergänzt).
 - **Tests:** `crates/chronos/tests/teams_schema.rs` (Schema: Einfügen, Duplikat `23505`, Namensregeln `23514`, Zeichen statt Bytes) und `teams.rs` (Abfragen). `add_member` ist idempotent (`ON CONFLICT DO NOTHING`, Rückgabe `false` bei Duplikat).
-- **Nicht enthalten:** Löschzustand (#33), Keycloak (#29).
+- **Nicht enthalten:** Keycloak (#29). Löschzustand: siehe unten (#33); Baumabfragen: siehe „Team-Baum“ (#186).
 
 ## Operation `team.create` (#93)
 - **Code:** `crates/domain/src/teams/create.rs` (`TeamCreate`, Scope `Authenticated`, also keine Gäste, abgelehnt als `not_found`). Die Operation fügt Team und Mitgliedschaft des Aufrufers ein, meldet `record_change` und das Ereignis `team.created` (Payload `id`, `name`); Verlauf und Outbox schreibt der Rahmen.
@@ -56,8 +60,15 @@ last-verified: 2026-12-12
 ## Team-Baum (#186)
 - **Migration** `20261212020000_team_hierarchy.sql`: Index `team_parent`, `CHECK (parent_team_id <> id)` als `team_not_own_parent`, Trigger `team_acyclic` (`BEFORE UPDATE OF parent_team_id`, SQLSTATE `23514`, Constraint-Name `team_acyclic`). Der Trigger steigt vom Elternteil des neuen Elternteils auf und lehnt ab, wenn er das Team selbst trifft; der Selbstverweis bleibt so bei `team_not_own_parent`. Er nimmt eine Advisory-Sperre (`pg_advisory_xact_lock`), damit zwei gleichzeitige Umhängungen zusammen keinen Zyklus schließen. Beim Anlegen entsteht kein Zyklus (neue Teams haben keine Kinder); Umhängen gibt es in F-001 nicht.
 - **Zeitstempel:** Das Issue nannte `20261212000000`, aber `20261212010000_person_kind_rule` war schon vergeben; „hinter allen vorhandenen“ verlangt den späteren Stempel.
-- **Abfragen** `chronos_domain::teams::{ancestors_of, descendants_of}` (`tree.rs`, `WITH RECURSIVE`): Oberteams nächstes zuerst; Teilbaum in Tiefensuche mit Geschwistern nach Name, dann Kennung (Reihenfolge über einen Pfad aus Geschwister-Rängen, `ORDER BY path`). Beide ohne das Team selbst. **Gelöschte Teams filtert noch niemand:** `deleted_at` kommt mit #33; #33 muss den Filter `deleted_at IS NULL` in `descendants_of` ergänzen (und mit #33 klären, ob auch `ancestors_of` gelöschte Oberteams auslässt).
+- **Abfragen** `chronos_domain::teams::{ancestors_of, descendants_of}` (`tree.rs`, `WITH RECURSIVE`): Oberteams nächstes zuerst; Teilbaum in Tiefensuche mit Geschwistern nach Name, dann Kennung (Reihenfolge über einen Pfad aus Geschwister-Rängen, `ORDER BY path`). Beide ohne das Team selbst. **Gelöschte Teams (#33) fehlen:** `descendants_of` filtert `deleted_at IS NULL` im Rang-Schritt, ein gelöschter Ast fällt samt Teilbaum heraus; `ancestors_of` läuft über gelöschte Oberteams hinweg und filtert nur die Ausgabe, sonst fehlten bei einem gelöschten Team auch die lebenden Oberteile oberhalb der gelöschten Gruppe.
 - **Tests:** `crates/chronos/tests/team_tree.rs` (Zyklen, Umhängen, Kette mit zehn Ebenen, breiter Baum mit Namensgleichheit). Die Tests prüfen den Constraint-Namen über `as_database_error().constraint()`.
 
+## Löschzustand (#33)
+- **Spalten** (Migration `20261211010000_team_soft_delete.sql`): `team.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Teams, `CHECK team_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `team_deleted_at` (nur gelöschte Zeilen, für die Bereinigung nach 30 Tagen, #193). Der Dateiname trägt den im Ticket genannten Zeitstempel und liegt damit vor `20261212010000_person_kind_rule.sql`; sqlx wendet sie auf einer schon weiter migrierten Datenbank trotzdem an.
+- **`delete_team_tree(conn, TeamId) -> DeletedTeams { group_id, team_ids }`** (`teams/delete.rs`): Gruppenkennung per `gen_random_uuid()`, Zeit ist `now()` der Transaktion, der Aufrufer öffnet sie. Markiert das Team, dann **ebenenweise** alle lebenden Kinder von Teams der Gruppe, bis ein `UPDATE … RETURNING` nichts mehr trifft. Eine einzige rekursive Abfrage würde ein gleichzeitig angelegtes Unter-Team (`team.create` sperrt das Elternteil mit `FOR SHARE`, #188) verpassen. Ein bereits gelöschtes Team ändert nichts (`team_ids` leer), ein früher gelöschter Unterast behält seine Gruppe.
+- **Abfragen:** `find_team`, `teams_of`, `members_of` und die Sperrabfrage in `team.rename` filtern `deleted_at IS NULL` (also auch `team.list` und `not_found` bei `team.rename`). `add_member` sperrt das Team mit `FOR SHARE` und liefert für ein gelöschtes Team `sqlx::Error::RowNotFound` (nicht `false`, das bleibt „schon Mitglied“). Mitgliedschaftszeilen bleiben bei der Löschung bestehen. Neue Abfragen auf `team` müssen den Filter selbst setzen. Die Prüfung des Elternteils in `team.create` baut #188.
+- **Test des Zwischeneinfügens:** `tests/team_delete.rs` hält die erste Ebenenabfrage mit einer Zeilensperre (`FOR UPDATE` auf ein Kind in einer zweiten Transaktion) fest, wartet über `pg_stat_activity` (`wait_event_type = 'Lock'`) und legt dann ein weiteres Kind an; erst die nächste Ebenenabfrage findet es.
+- **Nicht enthalten:** Operation `team.delete` (#195), Verlauf-Anbindung (`history.bundle_id` bleibt NULL, #34), Wiederherstellen (#35, #36).
+
 ## Stolperstein beim lokalen Lauf
-Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer DB scheitert der erste Build an `_sqlx_migrations`; erst `SQLX_OFFLINE=true cargo run -q -p chronos -- migrate`, dann normal bauen. Der Port von `docker compose` war im Agenten-Setup wieder nicht erreichbar, der Socket-Workaround aus [Datenbankanbindung](datenbank-und-migrationen.md) funktioniert (Container mit `-v /tmp/c92pg:/var/run/postgresql`, `init-roles.sql` als Init-Skript, `?host=/tmp/c92pg` in den URLs).
+Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer DB scheitert der erste Build an `_sqlx_migrations`; erst `SQLX_OFFLINE=true cargo run -q -p chronos -- migrate`, dann normal bauen. Läuft in einem anderen Worktree schon ein Postgres auf Port 54329, einen eigenen Container mit anderem Host-Port starten (`docker run … -p 127.0.0.1:54333:5432 -v …/init-roles.sql:/docker-entrypoint-initdb.d/10-init-roles.sql:ro`) und beide URLs darauf richten. Der Port von `docker compose` war im Agenten-Setup wieder nicht erreichbar, der Socket-Workaround aus [Datenbankanbindung](datenbank-und-migrationen.md) funktioniert (Container mit `-v /tmp/c92pg:/var/run/postgresql`, `init-roles.sql` als Init-Skript, `?host=/tmp/c92pg` in den URLs).

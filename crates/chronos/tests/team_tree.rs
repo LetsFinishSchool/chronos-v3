@@ -229,4 +229,44 @@ mod queries {
         assert_eq!(descendants(&pool, right).await, ids(&[child, grandchild]));
         assert_eq!(ancestors(&pool, grandchild).await, ids(&[child, right]));
     }
+
+    async fn delete(pool: &PgPool, team: Uuid) {
+        let mut conn = pool.acquire().await.unwrap();
+        teams::delete_team_tree(&mut conn, TeamId::new(team))
+            .await
+            .unwrap();
+    }
+
+    #[sqlx::test]
+    async fn deleted_branch_is_missing_from_descendants(pool: PgPool) {
+        let root = insert_team(&pool, "Wurzel", None).await;
+        let kept = insert_team(&pool, "A", Some(root)).await;
+        let kept_child = insert_team(&pool, "A1", Some(kept)).await;
+        let deleted = insert_team(&pool, "B", Some(root)).await;
+        insert_team(&pool, "B1", Some(deleted)).await;
+        let after = insert_team(&pool, "C", Some(root)).await;
+
+        delete(&pool, deleted).await;
+
+        assert_eq!(
+            descendants(&pool, root).await,
+            ids(&[kept, kept_child, after])
+        );
+        assert_eq!(descendants(&pool, deleted).await, vec![]);
+    }
+
+    #[sqlx::test]
+    async fn deleted_ancestors_are_missing_but_live_ones_above_remain(pool: PgPool) {
+        let root = insert_team(&pool, "Wurzel", None).await;
+        let middle = insert_team(&pool, "Mitte", Some(root)).await;
+        let leaf = insert_team(&pool, "Blatt", Some(middle)).await;
+        let sibling = insert_team(&pool, "Geschwister", Some(root)).await;
+
+        assert_eq!(ancestors(&pool, leaf).await, ids(&[middle, root]));
+
+        delete(&pool, middle).await;
+
+        assert_eq!(ancestors(&pool, leaf).await, ids(&[root]));
+        assert_eq!(ancestors(&pool, sibling).await, ids(&[root]));
+    }
 }
