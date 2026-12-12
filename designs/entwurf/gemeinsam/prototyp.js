@@ -226,11 +226,11 @@
       menu.hidden = !shouldOpen;
       for (const trigger of $$(`[data-menu-trigger='${menu.dataset.menu}']`)) trigger.setAttribute("aria-expanded", String(shouldOpen));
     }
-    document.documentElement.dataset.menu = open ? name : "";
+    document.documentElement.dataset.openMenu = open ? name : "";
   }
 
   function closeMenus(returnFocusTo) {
-    const open = document.documentElement.dataset.menu;
+    const open = document.documentElement.dataset.openMenu;
     setMenu(null, false);
     if (returnFocusTo && open) $(`[data-menu-trigger='${open}']`)?.focus();
   }
@@ -345,13 +345,13 @@
 
   document.addEventListener("click", (event) => {
     const target = event.target.closest("[data-action], [data-menu-trigger]");
-    const openMenu = document.documentElement.dataset.menu;
+    const openMenu = document.documentElement.dataset.openMenu;
     if (openMenu && !event.target.closest(`[data-menu='${openMenu}'], [data-menu-trigger]`)) closeMenus(false);
     if (!target) return;
 
     if (target.dataset.menuTrigger) {
       const name = target.dataset.menuTrigger;
-      setMenu(name, document.documentElement.dataset.menu !== name);
+      setMenu(name, document.documentElement.dataset.openMenu !== name);
       return;
     }
 
@@ -395,7 +395,7 @@
   });
 
   document.addEventListener("keydown", (event) => {
-    if (event.key === "Escape" && document.documentElement.dataset.menu) closeMenus(true);
+    if (event.key === "Escape" && document.documentElement.dataset.openMenu) closeMenus(true);
   });
 
   window.addEventListener("hashchange", render);

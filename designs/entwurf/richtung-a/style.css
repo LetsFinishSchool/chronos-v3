@@ -368,7 +368,7 @@ html[data-env="staging"] .menu-konto {
   display: none;
 }
 
-html[data-menu="mehr"] .menu-scrim {
+html[data-open-menu="mehr"] .menu-scrim {
   display: block;
   position: fixed;
   inset: 0;
@@ -1089,7 +1089,7 @@ html[data-auth="in"] main {
     display: none;
   }
 
-  html[data-menu="mehr"] .menu-scrim {
+  html[data-open-menu="mehr"] .menu-scrim {
     display: none;
   }
 

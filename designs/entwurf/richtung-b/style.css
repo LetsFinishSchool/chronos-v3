@@ -435,7 +435,7 @@ html[data-env="staging"] .brand-lockup {
   display: none;
 }
 
-html[data-menu="mehr"] .menu-scrim {
+html[data-open-menu="mehr"] .menu-scrim {
   display: block;
   position: fixed;
   inset: 0;
@@ -951,7 +951,7 @@ html[data-auth="in"] main {
 @media (min-width: 768px) {
   .dock,
   .menu-bereiche,
-  html[data-menu="mehr"] .menu-scrim {
+  html[data-open-menu="mehr"] .menu-scrim {
     display: none !important;
   }
 
