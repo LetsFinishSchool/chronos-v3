@@ -69,6 +69,8 @@
         ...state.teams.map((name) => {
           const row = template.content.firstElementChild.cloneNode(true);
           $("[data-slot='name']", row).textContent = name;
+          const initial = $("[data-slot='initial']", row);
+          if (initial) initial.textContent = name.trim().charAt(0).toUpperCase();
           const action = $("[data-action='umbenennen']", row);
           if (action) {
             action.dataset.team = name;
