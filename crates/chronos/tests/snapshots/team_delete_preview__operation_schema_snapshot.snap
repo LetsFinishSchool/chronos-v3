@@ -1,0 +1,61 @@
+---
+source: crates/chronos/tests/team_delete_preview.rs
+expression: operation
+---
+{
+  "description": "Counts what deleting a team takes with it: the living sub-teams of any depth. Any member may ask, also through a sub-team.",
+  "mode": "read",
+  "name": "team.delete_preview",
+  "params": {
+    "$defs": {
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "team_id": {
+        "$ref": "#/$defs/TeamId",
+        "description": "Identifier of the team that would be deleted."
+      }
+    },
+    "required": [
+      "team_id"
+    ],
+    "title": "PreviewTeamDelete",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/TeamId"
+      },
+      "name": {
+        "type": "string"
+      },
+      "sub_teams": {
+        "description": "Number of living sub-teams of any depth that deleting the team takes with it.",
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "id",
+      "name",
+      "sub_teams"
+    ],
+    "title": "TeamDeletePreview",
+    "type": "object"
+  }
+}
