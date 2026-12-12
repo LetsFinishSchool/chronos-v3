@@ -28,6 +28,9 @@ Die Werte stehen zusätzlich maschinenlesbar in `richtung-*/tokens.json` unter `
 | `overlay.scrim` | Glutschwarz bzw. Nachtviolett mit 55 bis 60 % Deckkraft | Abdunklung hinter Dialog und Bottom Sheet (fehlte laut S105). |
 | `text.success`, `text.warning` (hell) | green 800, amber 800 | Die wärmeren und etwas dunkleren `bg.muted` beider Richtungen drücken green 700 und amber 700 auf 4,2 bis 4,4 : 1; eine Stufe dunkler hält alle Paare über 4,7 : 1. |
 | `typography.style.nav`, `typography.style.nav-compact` | 16 bzw. 15 px; 12 px | Navigationspunkte und Beschriftungen unter Symbolen. |
+| `typography.style.display-compact` | A 40/48, B 44/48 | Display unter 768 px, damit „Chronos“ bei 320 px nicht umbricht. |
+| `typography.weight.*` (medium, semibold, bold, extrabold) | 500 bis 800 | Gewichte für Hervorhebungen außerhalb der Textstile (aktiver Navigationspunkt, Beschriftungen, Buttons). |
+| `typography.tracking.caps`, `typography.tracking.band` | 0,08 em; 0,12 em | Zeichenabstand für Beschriftungen in Großbuchstaben und im Staging-Band. |
 
 ## Richtung A „Lagerfeuer“
 

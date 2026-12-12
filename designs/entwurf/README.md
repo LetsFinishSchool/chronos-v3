@@ -124,7 +124,7 @@ Je Richtung ein Entwurf als SVG mit Pfaden (auch die Wortmarke ist in Konturen u
 | 320 px ohne horizontales Scrollen | Geprüft für alle Ansichten mit `tools/pruefen.mjs`. |
 | Lucide in 16, 20, 24 px | Nur diese Größen (`size.icon-*`), Strich fest 2 px. Neue Symbole siehe unten. |
 | Bewegung respektiert `prefers-reduced-motion` | Alle Übergänge und Animationen stehen unter `@media (prefers-reduced-motion: no-preference)`, `gemeinsam/basis.css` schaltet sie sonst zusätzlich ab. |
-| Alles aus Tokens, keine Hex-Werte im Markup | Farben, Abstände, Radien, Schriften als `var(--…)`. `grep -rnE '#[0-9a-fA-F]{3,8}\b' designs/entwurf/richtung-*/*.html designs/entwurf/richtung-*/*.css` findet nichts; die Werte stehen nur in der erzeugten Token-Datei `richtung-*/tokens/tokens.css`. Einzelne Maße der Dekoration (Größe der Hintergrundformen, Breite der Menüs) sind feste Werte ohne Token. |
+| Alles aus Tokens, keine Hex-Werte im Markup | Farben, Abstände, Radien und Schriften (Familie, Größe, Gewicht, Zeilenhöhe, Zeichenabstand) als `var(--…)`. `grep -rnE '#[0-9a-fA-F]{3,8}\b' designs/entwurf/richtung-*/*.html designs/entwurf/richtung-*/*.css` findet nichts; die Werte stehen nur in der erzeugten Token-Datei `richtung-*/tokens/tokens.css`. Feste Werte haben nur Maße einzelner Bauteile und des Dekors (Breite der Menüs, Höhe von Zeilen und Navigationszielen, Größe der Hintergrundformen); sie werden bei der Übernahme zu Maßen der Komponenten, nicht zu Tokens. |
 
 ### Neue Symbole (Lucide, Begründung)
 

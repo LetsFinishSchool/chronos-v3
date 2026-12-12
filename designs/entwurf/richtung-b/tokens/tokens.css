@@ -109,6 +109,17 @@
   --typography-nav-compact-line-height: 16px;
   --typography-nav-compact-font-weight: 600;
   --typography-nav-compact-letter-spacing: 0;
+  --typography-display-compact-font-family: Inter, system-ui, sans-serif;
+  --typography-display-compact-font-size: 44px;
+  --typography-display-compact-line-height: 48px;
+  --typography-display-compact-font-weight: 800;
+  --typography-display-compact-letter-spacing: -0.025em;
+  --typography-weight-medium: 500;
+  --typography-weight-semibold: 600;
+  --typography-weight-bold: 700;
+  --typography-weight-extrabold: 800;
+  --typography-tracking-caps: 0.08em;
+  --typography-tracking-band: 0.12em;
   --shadow-sm: 0px 1px 3px 0px #0000001A, 0px 1px 2px -1px #0000001A;
   --shadow-md: 0px 4px 6px -1px #0000001A, 0px 2px 4px -2px #0000001A;
   --shadow-lg: 0px 10px 15px -3px #0000001A, 0px 4px 6px -4px #0000001A;

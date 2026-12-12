@@ -170,7 +170,7 @@ a {
   line-height: var(--typography-caption-line-height);
   color: var(--text-secondary);
   text-transform: uppercase;
-  letter-spacing: 0.06em;
+  letter-spacing: var(--typography-tracking-caps);
 }
 
 .proto-panel a {
