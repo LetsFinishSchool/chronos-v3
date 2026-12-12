@@ -87,7 +87,6 @@ def draw_actions(pen, x, y, right):
 
 s10.draw_actions = draw_actions
 
-SCREEN_BOTTOM = s9.SCREEN_BOTTOM
 ROW_GAP = s9.ROW_GAP
 CAPTION_HEIGHT = s105.CAPTION_HEIGHT
 ANNOTATION_GAP = s105.ANNOTATION_GAP
@@ -324,7 +323,7 @@ DIALOG_SCREENS = [
 
 DIALOG_SCREENS += [
     dict(caption="Dialog Team löschen · Zustand Laden (Zählung lädt)", draw=delete_dialog(
-        title_of(DELETED), stack_body([counting]), [(BTN_CANCEL, "normal"), (CONFIRM_PLAIN, "deaktiviert")]),
+        title_of(DELETED), stack_body([counting]), [(BTN_CANCEL, "Fokus"), (CONFIRM_PLAIN, "deaktiviert")]),
          notes=[
              DIALOG_NOTE,
              "Die Zählung kommt vom Server (team.delete_preview, Ticket 194), bevor der Dialog Zahlen nennen kann:"
