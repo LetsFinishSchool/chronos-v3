@@ -2,7 +2,9 @@ import { ApiError, call } from "@chronos/api";
 import type { CallOptions, TeamEntry } from "@chronos/api";
 import type { NameError } from "#lib/teams/name";
 
-export type Team = TeamEntry;
+// Die flache Teamliste kennt nur Kennung und Name; Baum und Mitglied-Kennzeichen von `team.list`
+// nutzt erst die Baumdarstellung.
+export type Team = Pick<TeamEntry, "id" | "name">;
 
 export async function listTeams(options?: CallOptions): Promise<Team[]> {
   const { teams } = await call("team.list", {}, options);

@@ -26,9 +26,15 @@ expression: list
             "type": "string"
           },
           "parent_team_id": {
-            "description": "Parent team, only if it is part of this response; `null` for the roots of the list.",
-            "format": "uuid",
-            "type": "string"
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent team, only if it is part of this response; `null` for the roots of the list."
           }
         },
         "required": [

@@ -20,13 +20,23 @@ export interface TeamListParams {
 }
 export interface TeamListResult {
 /**
- * Teams of the calling person, sorted by name.
+ * Forest of teams in depth-first order: roots by name, each followed by its sub-teams
+ * (sorted the same way).
  */
 teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
+/**
+ * Whether the calling person is a member (directly or through a sub-team); `false` for
+ * sub-teams that are only visible because a parent team is.
+ */
+member: boolean
 name: string
+/**
+ * Parent team, only if it is part of this response; `null` for the roots of the list.
+ */
+parent_team_id: (TeamId | null)
 }
 export interface TeamRenameParams {
 /**

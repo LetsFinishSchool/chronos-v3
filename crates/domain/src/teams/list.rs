@@ -1,6 +1,7 @@
 //! Operation `team.list`: der Team-Baum der aufrufenden Person.
 
 use chronos_core::schema::JsonSchema;
+use chronos_core::schema::schemars::{Schema, SchemaGenerator, json_schema};
 use chronos_core::{Context, Error, Mode, Operation, Scope, register_operation};
 use serde::{Deserialize, Serialize};
 
@@ -12,13 +13,19 @@ use super::{TeamId, TeamNode, teams_of};
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct ListTeams {}
 
+// Das Feld steht immer in der Antwort, auch als `null`; `#[schemars(required)]` allein ließe
+// das `null` aus dem Schema fallen.
+fn nullable_team_id(generator: &mut SchemaGenerator) -> Schema {
+    json_schema!({ "anyOf": [generator.subschema_for::<TeamId>(), { "type": "null" }] })
+}
+
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct TeamEntry {
     pub id: TeamId,
     pub name: String,
     /// Parent team, only if it is part of this response; `null` for the roots of the list.
-    #[schemars(required)]
+    #[schemars(required, schema_with = "nullable_team_id")]
     pub parent_team_id: Option<TeamId>,
     /// Whether the calling person is a member (directly or through a sub-team); `false` for
     /// sub-teams that are only visible because a parent team is.
