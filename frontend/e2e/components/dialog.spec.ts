@@ -182,7 +182,7 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
       await expect(primary).toBeDisabled();
       await expect(primary).toHaveAttribute("aria-busy", "true");
       for (const el of [close, cancel]) {
-        expect(await el.evaluate((node) => ({ bg: getComputedStyle(node).backgroundColor, border: getComputedStyle(node).borderTopColor }))).toEqual(
+        expect(await el.evaluate((node) => ({ bg: getComputedStyle(node).backgroundColor, border: getComputedStyle(node).borderTopColor, text: getComputedStyle(node).color }))).toEqual(
           await page.evaluate(() => {
             const probe = document.createElement("span");
             document.body.append(probe);
@@ -190,7 +190,7 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
               probe.style[property] = `var(${token})`;
               return getComputedStyle(probe)[property];
             };
-            const result = { bg: read("--bg-muted", "color"), border: read("--border-default", "color") };
+            const result = { bg: read("--bg-muted", "color"), border: read("--border-default", "color"), text: read("--text-muted", "color") };
             probe.remove();
             return result;
           }),

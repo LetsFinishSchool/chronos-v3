@@ -158,8 +158,7 @@
     margin-top: var(--space-6);
   }
 
-  /* Mobil untereinander in voller Breite; ab Tablet gilt wieder .actions. */
-  @media (max-width: 767.98px) {
+  @media not (min-width: 768px) {
     .stacked {
       flex-direction: column;
       flex-wrap: nowrap;
