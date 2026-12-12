@@ -104,11 +104,11 @@ Je Richtung ein Entwurf als SVG mit Pfaden (auch die Wortmarke ist in Konturen u
 | Favicon 32 px | ![](logo/richtung-a/favicon.svg) `favicon.svg` (Bogen und Zeiger dicker) | ![](logo/richtung-b/favicon.svg) `favicon.svg` (Ring und Nadel dicker) |
 | Mit Staging-Band | ![](logo/richtung-a/logo-hell-staging.svg) | ![](logo/richtung-b/logo-hell-staging.svg) |
 
-**Altes Logo (Referenz, nur Pixelbild):** `logo/alt/icon-512.png`, unverändert aus `frontend/public/icons/icon-512.png` des öffentlichen Repositorys `Silverminer007/chronos-root` (Waage mit zwei Kalendern, 512 px). `logo/alt/staging.svg` legt das Staging-Band darüber und verlinkt das Pixelbild (nicht eingebettet). Bei 32 px ist die Waage kaum noch zu erkennen; als Favicon taugt es nur eingeschränkt.
+**Altes Logo (Referenz, nur Pixelbild):** `logo/alt/icon-512.png`, unverändert aus `frontend/public/icons/icon-512.png` des öffentlichen Repositorys `Silverminer007/chronos-root` (Waage mit zwei Kalendern, 512 px). `logo/alt/staging.svg` legt das Staging-Band darüber und verlinkt das Pixelbild (nicht eingebettet); weil Browser in einem als Bild eingebundenen SVG keine verlinkten Dateien laden, zeigt die Tabelle die gerenderte Fassung `logo/alt/staging.png` (`rsvg-convert staging.svg -o staging.png`). Bei 32 px ist die Waage kaum noch zu erkennen; als Favicon taugt es nur eingeschränkt.
 
 | Produktion | Staging |
 |---|---|
-| ![Altes Logo](logo/alt/icon-512.png) | ![Altes Logo mit Staging-Band](logo/alt/staging.svg) |
+| ![Altes Logo](logo/alt/icon-512.png) | ![Altes Logo mit Staging-Band](logo/alt/staging.png) |
 
 **Staging-Band:** ein Band in voller Breite über dem Logo, Schrift „STAGING“ fett und gesperrt, Farbe `bg.staging` mit `text.on-staging` (mindestens 4,5 : 1 in beiden Modi). In Produktion fehlt das Band, das Logo rückt nach oben. Im Prototyp schaltet die Prototyp-Steuerung oder `env=staging` in der Adresse um; Screenshots `staging-angemeldet` und `staging-abgemeldet`. Woher die App die Umgebung kennt, ist eine Frage der Umsetzung (zum Beispiel eine Einstellung im Helm-Chart).
 
