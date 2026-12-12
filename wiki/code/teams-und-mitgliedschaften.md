@@ -24,6 +24,9 @@ sources:
   - crates/chronos/tests/team_list.rs
   - issue:#186
   - issue:#187
+  - issue:#194
+  - crates/domain/src/teams/delete_preview.rs
+  - crates/chronos/tests/team_delete_preview.rs
   - crates/domain/src/teams/membership.rs
   - crates/chronos/migrations/20261212020000_team_hierarchy.sql
   - crates/domain/src/teams/tree.rs
@@ -32,7 +35,7 @@ confidence: hoch
 last-verified: 2026-12-12
 ---
 
-# Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`)
+# Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
 
 - **Tabellen** (Migration `20261204000000_team_membership.sql`): `team (id, name, parent_team_id, created_at)` und `membership (person_id, team_id)`, Primärschlüssel je Paar, Fremdschlüssel auf `person` und `team`, Index `membership_team` für Mitglieder eines Teams. `parent_team_id` ist seit #186 nutzbar (siehe Abschnitt „Team-Baum“); die Vererbung der Mitgliedschaft nach oben steht unter „Mitgliedschaftsregel“ (#187); Operationen für Unter-Teams folgen mit #188 ff.
 - **Namensregel als Datenbankbedingung:** `team_name_length`, `char_length(name) BETWEEN 1 AND 32` (Unicode-Zeichen, nicht Bytes; Entscheidung Product Owner). Die Rust-Konstante `TEAM_NAME_MAX_CHARS` spiegelt die Grenze; die Datenbank bleibt maßgeblich. Ein reiner Leerraum-Name erfüllt die Bedingung (nur „nicht leer“ verlangt).
@@ -72,6 +75,13 @@ last-verified: 2026-12-12
 - **Umsetzung:** `is_member` steigt per `WITH RECURSIVE` vom Team in die lebenden Unter-Teams, `teams_of` von den Zeilen der Person in die lebenden Oberteile; `UNION` dedupliziert, daher erscheint ein Team mit mehreren Wegen einmal. Beide prüfen `person.kind` in der Rekursion; eine Regeländerung betrifft beide.
 - **Sperre:** `lock_member_team` prüft zuerst mit `is_member` und sperrt dann die Teamzeile (zwei Anweisungen). Eine einzige Anweisung mit der Bedingung zweimal im Text ging nicht: `sqlx::query!` expandiert eigene `macro_rules!` innerhalb von `concat!` nicht, die Bedingung ließe sich nicht teilen. Vorteil: Ein Nichtmitglied hält nie eine Sperre. Nachteil: Die Mitgliedschaft ist nach der Prüfung nicht gesperrt; solange es kein Entfernen gibt (F-002), ist das folgenlos, bei F-002 neu bewerten.
 - **Tests:** `tests/teams.rs` (Enkel-Mitglied, nichts nach unten, Gast, gelöschte Teams, `teams_of` einmalig und sortiert), `team_rename.rs` (Umbenennen über Unter-Team, Geschwister und Kinder verwehrt, Gast), `team_list.rs` (geerbte Oberteams je einmal, Gast flach). Operationsschemas unverändert.
+
+## Operation `team.delete_preview` (#194)
+- **Code:** `crates/domain/src/teams/delete_preview.rs` (Strukturen `PreviewTeamDelete`, `TeamDeletePreview`, Operation `TeamDeletePreviewOperation`; Parameter `team_id`; `Mode::Read`, Scope `Authenticated`). Ausgabe `{ id, name, sub_teams }`, `sub_teams` = `descendants_of(...).len()`, also lebende Unter-Teams beliebiger Tiefe ohne das Team selbst. `events` ergänzt #197.
+- **Warum eigene Operation:** `Run::DryRun` ist über HTTP nicht erreichbar, die Bestätigung braucht die Zahl vor dem Löschen; der Assistent (RB-011) nutzt dieselbe Operation.
+- **Berechtigung:** `is_member` (mit Vererbung nach oben), dann `find_team`. Nichtmitglied, unbekannte und gelöschte Kennung ergeben `not_found`, ein Gast wird schon vom Scope abgelehnt.
+- **Stolperstein:** Nicht `lock_member_team` verwenden. Lesende Operationen laufen in `SET TRANSACTION READ ONLY`, `FOR UPDATE` scheitert dort. Für Lesen also `is_member` plus `find_team`.
+- **Tests:** `crates/chronos/tests/team_delete_preview.rs` (Zählung, zwei Ebenen, gelöschter Ast, Mitglied nur eines Unter-Teams, Geschwister, `not_found` ununterscheidbar, Gast, kein `history`/`outbox`, Schema-Snapshot). `tests/cli.rs` erwartet die Namensliste (jetzt vier Operationen). Keine neue `query!`, `.sqlx` blieb unverändert.
 
 ## Löschzustand (#33)
 - **Spalten** (Migration `20261211010000_team_soft_delete.sql`): `team.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Teams, `CHECK team_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `team_deleted_at` (nur gelöschte Zeilen, für die Bereinigung nach 30 Tagen, #193). Der Dateiname trägt den im Ticket genannten Zeitstempel und liegt damit vor `20261212010000_person_kind_rule.sql`; sqlx wendet sie auf einer schon weiter migrierten Datenbank trotzdem an.
