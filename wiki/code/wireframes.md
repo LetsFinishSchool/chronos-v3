@@ -19,8 +19,10 @@ sources:
   - issue:#129
   - designs/wireframes/generator/S10-unter-teams-baum.py
   - designs/README.md (Abschnitt „Fehlende Komponenten“)
+  - issue:#185
+  - designs/wireframes/generator/S12-team-loeschen.py
 confidence: mittel
-last-verified: 2026-12-11
+last-verified: 2026-12-12
 ---
 
 # Wireframe-Generator und Prüfung
@@ -88,3 +90,12 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Als fehlend gemeldet** (im Wireframe vermerkt, Kommentar im Ticket): Baumzeile als Komponente, Symbole für „Unter-Team anlegen“ und „Löschen“ (hier `plus`) und fürs Ein-/Ausklappen (Winkel aus S105-Auswahlfeld per `Pen.chevron`, rechts gespiegelt nachgebaut), Baum-Semantik (`aria-level`), `border.warning`.
 - Stolperstein: `check.py` meldet jedes `{name}` in einer Beschriftung als Token; ein fehlendes Token darum ohne Klammern schreiben.
 - Wie bei S9 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## S12 Team löschen (#185)
+`S12-team-loeschen.{excalidraw,svg}`, elf Bildschirme je Rahmen: Baum (Normal mit Aktion „Löschen“, Normal nach Löschen mit Statusmeldung „Team gelöscht“, Leer nach Löschen des letzten Teams) und Bestätigungsdialog (Normal ohne Unter-Teams, Normal mit Unter-Teams, Variante mit Hinweis zur Wiederherstellbarkeit, Laden: Zählung lädt und Löschen läuft, Fehler: Zählung nicht ladbar und Löschen fehlgeschlagen, Ohne Berechtigung). „Leer“ im Dialog nicht zutreffend. Das Skript lädt S10 per `importlib` und nutzt dessen `s9`/`s105`-Instanzen.
+- **Löschen-Aktion in der Baumzeile:** S10 zeichnet die Zeile über Modulvariablen. S12 setzt `s10.ACTIONS`, `s10.RESERVED_ACTIONS = 0` und ersetzt `s10.draw_actions`, damit die dritte Aktion den in S10 freigehaltenen Platz einnimmt. Ändert sich S10 (Namen dieser Variablen), muss S12 nachgezogen werden.
+- **Neue Komponente in S105:** „Bottom Sheet mit gestapelten Aktionen“ (`draw_overlay(..., stacked=True)`, Button mit fester Breite über `variant["width"]`, Text bricht um). Grund: Der Gefahr-Button nennt die Zählung („Team und 3 Unter-Teams löschen“, 325 px) und passt auf Mobil nicht neben „Abbrechen“ in das Sheet (272 px). Haupt-Aktion oben. Ohne `stacked` bleibt die Ausgabe von S9, S10, S29 und S103 byte-gleich.
+- **„Ausdrücklich“ (Vorschlag, PO prüft):** eigener Dialog, Gefahr-Button benannt nach dem Ergebnis, Fokus beim Öffnen auf „Abbrechen“, kein Tippen des Namens, keine Checkbox. Der Gefahr-Button bleibt ohne Zählung deaktiviert (Fehler bei der Zählung). Zählung enthält alle Unter-Teams, auch solche ohne eigene Mitgliedschaft der Person (PO prüft).
+- **Platzhalter und Varianten:** Zeile „Termine: n“ gestrichelt mit „kommt mit dem Termin-Task 197“; Hinweis „30 Tage wiederherstellbar“ als eigene Variante, bis #35 da ist.
+- **Als fehlend gemeldet:** Symbol für „Löschen“ (Symbolsatz ohne Papierkorb; Platzhalter `x`, Vorschlag Lucide `trash-2`, gebraucht in #196), Gefahr-Button ohne Symbol gezeichnet.
+- Wie bei S9/S10 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
