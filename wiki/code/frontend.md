@@ -30,6 +30,9 @@ sources:
   - frontend/e2e/support/db.ts
   - frontend/e2e/support/teams.ts
   - issue:#161
+  - issue:#211
+  - frontend/app/src/lib/components/Dialog.svelte
+  - frontend/e2e/components/dialog.spec.ts
   - frontend/app/src/lib/session-controller.ts
   - frontend/app/src/lib/session.svelte.ts
   - frontend/app/src/lib/auth.ts
@@ -61,7 +64,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-10
+last-verified: 2026-12-12
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -174,6 +177,14 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 - **Seitenränder** (`main`) folgen dem Wireframe: oben `space.8`/`space.12`, seitlich `space.4`/`space.8`/`space.12` je Breite.
 - **Tests:** Vitest (`auth.test.ts`, `session-controller.test.ts`, `Button.test.ts`, `packages/api/test/session.test.ts`); Playwright `e2e/auth.spec.ts` (echter Web-Prozess, `page.route` für Sitzung und `/auth/*`; Zustände je de/en mit axe und bei 320 px, Tastatur, Zielgröße) und `e2e/components/session.spec.ts` (Projekt `components`). Das 401-Verhalten braucht einen Operationsaufruf, den es im Produktionsbuild noch nicht gibt: `preview/session.html` (nur Vorschau-Build, zweiter Eintrag in `vite.preview.config.ts`) bindet die echte Hülle ein und ruft `team.list`; die Tests beantworten das mit 401.
 - **Stolpersteine:** Eine angehaltene Navigation (Route nie beantwortet) blockiert `page.evaluate` und Locators; deshalb beantwortet der Test `/auth/login` mit 204, dann bleibt das Dokument stehen. Nach `goto` erst auf die Menüleiste warten, bevor Tab gedrückt wird (Sitzung kommt asynchron). `npm install` normalisiert `package-lock.json` (`peer`-Flags); für `@chronos/api` als Abhängigkeit der App wurde nur die eine Zeile von Hand ergänzt. Das Dockerfile kopiert jetzt `frontend/packages` (die App importiert das Paket als TypeScript-Quelle). Gegenproben: fehlender en-Text → Katalogtest scheitert; ohne Schleifenschutz scheitert „bei erneutem 401“.
+
+## Dialog: gestapelte Aktionen und `busy` (#211)
+- **`stackedActions`** (Standard `false`; ohne sie bleibt der Dialog unverändert): Statt `actions` übergibt der Aufrufer die Snippets `primaryAction` und `secondaryAction` (die Typen erzwingen das als Vereinigung). Unter 768 px stehen sie untereinander in voller Breite (`space.2` Abstand), Haupt-Aktion oben, der Button-Text bricht um (`.stacked :global(.button)` im `Dialog`, `Button` selbst ist unverändert). Ab 768 px nebeneinander, rechtsbündig, erst Abbrechen, dann Haupt-Aktion.
+- **Fokusreihenfolge:** `flex-direction: column-reverse` ändert die Fokusreihenfolge nicht (WCAG 2.4.3). Deshalb gibt der Dialog die Snippets je Breite in der passenden DOM-Reihenfolge aus, gesteuert von `MediaQuery("min-width: 768px", false)` aus `svelte/reactivity` (ein Wechsel der Breite bei offenem Dialog stellt um; ohne Browser gilt Mobil). Die Zahl 768 steht an zwei Stellen (Media Query im CSS und `MediaQuery`).
+- **`busy`:** sperrt nur den Schließen-Knopf (`bg.muted`, `text.muted`, `border.default`) und verhindert Escape (`cancel` mit `preventDefault`). Abbrechen und Haupt-Aktion deaktiviert der Aufrufer selbst (`loading`, `disabled`). Stolperstein: Chromium schließt beim **zweiten** Escape ohne Zwischenaktion trotz `preventDefault` und ohne `cancel`; `handleClose` öffnet den Dialog deshalb mit `showModal()` wieder, solange `busy` und `open` noch gesetzt sind (ein Schließen durch den Aufrufer setzt `open` vorher auf `false`).
+- **Vorschau:** Abschnitt „Gestapelte Aktionen“ mit den Auslösern „Gestapelte Aktionen öffnen“ (Text „Team und 3 Unter-Teams löschen“ bricht um) und „Gestapelte Aktionen laden öffnen“ (Haupt-Aktion „Lädt …“). Die Auslöser dürfen nicht „Dialog öffnen“ enthalten (Teilstring-Locator in älteren Tests).
+- **Tests:** `e2e/components/dialog.spec.ts` (Layout 320/768/1280, Tab-Reihenfolge je Breite und beim Wechsel, `busy` mit mehrfachem Escape), axe-Matrix mit beiden geöffneten Dialogen in `preview.spec.ts`. Der Tab-Test der Vorschau zählt nur noch sichtbare Bedienelemente, sonst laufen die Tab-Schritte durch die Bedienelemente geschlossener Dialoge im Kreis. Die Buttons sind 42 px hoch (Zeilenhöhe 24 + 2 × `space.2` + Rand), `min-height` 40 greift erst darunter.
+- Nicht enthalten: Griff und Wischgeste des Bottom Sheets (eigenes Ticket, falls gewünscht).
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.
