@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT team.id, team.name, team.parent_team_id\n         FROM team\n         JOIN membership ON membership.team_id = team.id\n         WHERE membership.person_id = $1\n         ORDER BY team.name, team.id",
+  "query": "SELECT id, name, parent_team_id FROM team WHERE id = $1 AND deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -48,5 +48,5 @@
       true
     ]
   },
-  "hash": "bc9d33ccb9cff6ad95c3e1033bc88f19e24d3a3f02546bddd13c6af74e796b3b"
+  "hash": "9551a8d7580984f13ce50439f198557c4d88163b5840a9dab7865d1f30889884"
 }

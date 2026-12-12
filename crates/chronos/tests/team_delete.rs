@@ -4,7 +4,9 @@
 
 use std::time::Duration;
 
+use chronos_core::{ActorKind, Environment, ErrorCode, Frame, Principal, Run};
 use chronos_domain::teams::{self, TeamId};
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -194,4 +196,134 @@ async fn wait_until_a_statement_waits_for_a_lock(pool: &PgPool) {
         tokio::time::sleep(Duration::from_millis(50)).await;
     }
     panic!("no statement waited for the lock within five seconds");
+}
+
+async fn join(pool: &PgPool, team: TeamId, person: &Principal) {
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, team, person.id())
+        .await
+        .unwrap();
+}
+
+async fn execute(
+    frame: &Frame,
+    caller: &Principal,
+    name: &str,
+    params: Value,
+) -> Result<Value, Value> {
+    frame
+        .execute(caller, name, params, Uuid::new_v4(), Run::Apply)
+        .await
+        .map(|outcome| outcome.result)
+        .map_err(|error| serde_json::to_value(error).unwrap())
+}
+
+async fn membership_count(pool: &PgPool, team: TeamId) -> i64 {
+    sqlx::query_scalar("SELECT count(*) FROM membership WHERE team_id = $1")
+        .bind(team.uuid())
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn deleted_teams_vanish_from_queries_but_keep_their_memberships(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = insert_team(&pool, "Chor", None).await;
+    let child = insert_team(&pool, "Sopran", Some(root)).await;
+    let alive = insert_team(&pool, "Band", None).await;
+    for team in [root, child, alive] {
+        join(&pool, team, &person).await;
+    }
+
+    delete(&pool, root).await;
+
+    let mut conn = pool.acquire().await.unwrap();
+    assert_eq!(teams::find_team(&mut conn, root).await.unwrap(), None);
+    assert_eq!(teams::find_team(&mut conn, child).await.unwrap(), None);
+    assert!(teams::find_team(&mut conn, alive).await.unwrap().is_some());
+    let own = teams::teams_of(&mut conn, person.id()).await.unwrap();
+    assert_eq!(own.iter().map(|team| team.id).collect::<Vec<_>>(), [alive]);
+    assert!(teams::members_of(&mut conn, root).await.unwrap().is_empty());
+    assert!(
+        teams::members_of(&mut conn, child)
+            .await
+            .unwrap()
+            .is_empty()
+    );
+    assert_eq!(
+        teams::members_of(&mut conn, alive).await.unwrap(),
+        [person.id()]
+    );
+    assert_eq!(membership_count(&pool, root).await, 1);
+    assert_eq!(membership_count(&pool, child).await, 1);
+}
+
+#[sqlx::test]
+async fn adding_a_member_to_a_deleted_team_fails(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = insert_team(&pool, "Chor", None).await;
+    let child = insert_team(&pool, "Sopran", Some(root)).await;
+    delete(&pool, root).await;
+
+    let mut conn = pool.acquire().await.unwrap();
+    for team in [root, child] {
+        let error = teams::add_member(&mut conn, team, person.id())
+            .await
+            .unwrap_err();
+        assert!(matches!(error, sqlx::Error::RowNotFound), "{error:?}");
+        assert_eq!(membership_count(&pool, team).await, 0);
+    }
+}
+
+#[sqlx::test]
+async fn team_list_omits_deleted_teams(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = insert_team(&pool, "Chor", None).await;
+    let child = insert_team(&pool, "Sopran", Some(root)).await;
+    let alive = insert_team(&pool, "Band", None).await;
+    for team in [root, child, alive] {
+        join(&pool, team, &person).await;
+    }
+    delete(&pool, root).await;
+
+    let listed = execute(&frame, &person, "team.list", json!({}))
+        .await
+        .unwrap();
+
+    assert_eq!(
+        listed,
+        json!({ "teams": [{ "id": alive.uuid(), "name": "Band" }] })
+    );
+}
+
+#[sqlx::test]
+async fn team_rename_on_a_deleted_team_is_not_found(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = insert_team(&pool, "Chor", None).await;
+    let child = insert_team(&pool, "Sopran", Some(root)).await;
+    join(&pool, root, &person).await;
+    join(&pool, child, &person).await;
+    delete(&pool, root).await;
+
+    for team in [root, child] {
+        let error = execute(
+            &frame,
+            &person,
+            "team.rename",
+            json!({ "team_id": team.uuid(), "name": "Neu" }),
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    }
+    let names: Vec<String> = sqlx::query_scalar("SELECT name FROM team ORDER BY name")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(names, ["Chor", "Sopran"]);
 }
