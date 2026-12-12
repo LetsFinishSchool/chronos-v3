@@ -66,6 +66,15 @@ pub struct Team {
     pub parent_team_id: Option<TeamId>,
 }
 
+/// Ein Team im sichtbaren Wald einer Person (`team.list`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TeamNode {
+    pub id: TeamId,
+    pub name: String,
+    pub parent_team_id: Option<TeamId>,
+    pub member: bool,
+}
+
 pub async fn create_team(connection: &mut PgConnection, name: &str) -> Result<Team, sqlx::Error> {
     let row = sqlx::query!(
         "INSERT INTO team (name) VALUES ($1) RETURNING id, name, parent_team_id",
