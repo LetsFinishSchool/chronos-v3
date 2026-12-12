@@ -1,5 +1,4 @@
-//! Löschzustand für Teams (K-004, #33): markiert ein Team samt Unter-Teams als gelöscht. Eine
-//! Operation `team.delete` und der Verlauf gehören nicht hierher (#195, #34).
+//! Löschzustand für Teams (K-004): markiert ein Team samt Unter-Teams als gelöscht.
 
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -17,7 +16,8 @@ pub struct DeletedTeams {
 }
 
 /// Markiert das Team und alle lebenden Unter-Teams mit derselben Gruppenkennung und der Zeit
-/// der Transaktion. Bereits gelöschte Teams, auch ein bereits gelöschter Unterast, bleiben
+/// der Transaktion. Der Aufruf gehört in eine Transaktion, sonst tragen die Ebenen verschiedene
+/// Zeiten. Bereits gelöschte Teams, auch ein bereits gelöschter Unterast, bleiben
 /// unverändert, ein erneuter Aufruf ändert daher nichts.
 ///
 /// Die Unter-Teams werden ebenenweise markiert statt mit einer einzigen Rekursion: Ein
