@@ -26,6 +26,7 @@
     notPermitted: false,
     renaming: null,
     trigger: null,
+    menuTrigger: null,
   };
 
   const $ = (sel, root = document) => root.querySelector(sel);
@@ -180,8 +181,12 @@
     setBusy(dialog, true);
     setTimeout(() => {
       setBusy(dialog, false);
-      if (kind === "umbenennen" && state.notPermitted) return setAlert(dialog, "team-rename-not-permitted");
-      if (state.saveFails) return setAlert(dialog, kind === "anlegen" ? "team-create-error" : "team-rename-error");
+      const failure = kind === "umbenennen" && state.notPermitted ? "team-rename-not-permitted" : state.saveFails ? (kind === "anlegen" ? "team-create-error" : "team-rename-error") : null;
+      if (failure) {
+        setAlert(dialog, failure);
+        p.input.focus();
+        return;
+      }
       const name = p.input.value.trim();
       if (kind === "anlegen") state.teams.push(name);
       else state.teams[state.teams.indexOf(state.renaming)] = name;
@@ -229,10 +234,15 @@
     document.documentElement.dataset.openMenu = open ? name : "";
   }
 
-  function closeMenus(returnFocusTo) {
+  // Mehrere Auslöser je Menü, je Breite ist nur einer sichtbar.
+  const isVisible = (el) => el.getClientRects().length > 0;
+
+  function closeMenus(returnFocus) {
     const open = document.documentElement.dataset.openMenu;
     setMenu(null, false);
-    if (returnFocusTo && open) $(`[data-menu-trigger='${open}']`)?.focus();
+    if (!returnFocus || !open) return;
+    const used = state.menuTrigger && isVisible(state.menuTrigger) ? state.menuTrigger : null;
+    (used ?? $$(`[data-menu-trigger='${open}']`).find(isVisible))?.focus();
   }
 
   // ---------- Ansicht ----------
@@ -344,14 +354,25 @@
   // ---------- Ereignisse ----------
 
   document.addEventListener("click", (event) => {
+    // Der Sprunglink darf den Hash-Router nicht auslösen.
+    if (event.target.closest("a.skip")) {
+      event.preventDefault();
+      $("main").focus();
+      return;
+    }
     const target = event.target.closest("[data-action], [data-menu-trigger]");
     const openMenu = document.documentElement.dataset.openMenu;
-    if (openMenu && !event.target.closest(`[data-menu='${openMenu}'], [data-menu-trigger]`)) closeMenus(false);
+    if (openMenu && (!event.target.closest(`[data-menu='${openMenu}'], [data-menu-trigger]`) || event.target.closest("[data-menu] a"))) closeMenus(false);
     if (!target) return;
 
     if (target.dataset.menuTrigger) {
       const name = target.dataset.menuTrigger;
-      setMenu(name, document.documentElement.dataset.openMenu !== name);
+      const opening = document.documentElement.dataset.openMenu !== name;
+      setMenu(name, opening);
+      if (opening) {
+        state.menuTrigger = target;
+        $$(`[data-menu='${name}']`).filter(isVisible).map((menu) => $("a, button", menu))[0]?.focus();
+      }
       return;
     }
 
@@ -384,7 +405,6 @@
       event.preventDefault();
       location.hash = "#/start?meldung=abgemeldet";
     }
-    if (target.closest("[data-menu]") && target.matches("a")) closeMenus(false);
   });
 
   document.addEventListener("submit", (event) => {
