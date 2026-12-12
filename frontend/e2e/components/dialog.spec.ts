@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import { openPreview } from "./support";
 
 const TITLE = "Termin absagen?";
@@ -84,5 +84,131 @@ test.describe("Dialog", () => {
     const box = await page.getByRole("dialog", { name: TITLE }).getByRole("button", { name: "Schließen" }).boundingBox();
     expect(box!.width).toBeGreaterThanOrEqual(24);
     expect(box!.height).toBeGreaterThanOrEqual(24);
+  });
+});
+
+test.describe("Dialog mit gestapelten Aktionen", () => {
+  const TITLE = "Team löschen?";
+  const BUSY_TITLE = "Team wird gelöscht";
+  const PRIMARY = "Team und 3 Unter-Teams löschen";
+
+  async function open(page: Page, trigger: string, width: number, title = TITLE) {
+    await page.setViewportSize({ width, height: 800 });
+    await openPreview(page);
+    await page.getByRole("button", { name: trigger, exact: true }).click();
+    const dialog = page.getByRole("dialog", { name: title });
+    await expect(dialog).toBeVisible();
+    return dialog;
+  }
+
+  async function focusOrder(page: Page, steps: number) {
+    const names: string[] = [];
+    for (let i = 0; i < steps; i++) {
+      names.push(await page.evaluate(() => document.activeElement?.getAttribute("aria-label") ?? document.activeElement?.textContent?.trim() ?? ""));
+      await page.keyboard.press("Tab");
+    }
+    return names;
+  }
+
+  test("320 px: untereinander in voller Breite, Haupt-Aktion oben, langer Text bricht um und läuft nicht über", async ({ page }) => {
+    const dialog = await open(page, "Gestapelte Aktionen öffnen", 320);
+    const primary = dialog.getByRole("button", { name: PRIMARY, exact: true });
+    const cancel = dialog.getByRole("button", { name: "Abbrechen", exact: true });
+    const [box, p, c] = [await dialog.boundingBox(), await primary.boundingBox(), await cancel.boundingBox()];
+
+    expect(p!.x).toBeCloseTo(c!.x, 0);
+    expect(p!.width).toBeCloseTo(c!.width, 0);
+    expect(p!.width).toBeCloseTo(box!.width - 2 * 24, 0);
+    expect(p!.y + p!.height).toBeLessThanOrEqual(c!.y);
+    expect(c!.y - (p!.y + p!.height)).toBeCloseTo(8, 0);
+    expect(c!.height).toBeGreaterThanOrEqual(40);
+    expect(p!.height).toBeGreaterThan(c!.height * 1.5);
+    expect(await primary.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(p!.x + p!.width).toBeLessThanOrEqual(box!.x + box!.width);
+  });
+
+  for (const width of [768, 1280]) {
+    test(`${width} px: nebeneinander, rechtsbündig, Abbrechen links`, async ({ page }) => {
+      const dialog = await open(page, "Gestapelte Aktionen öffnen", width);
+      const p = (await dialog.getByRole("button", { name: PRIMARY, exact: true }).boundingBox())!;
+      const c = (await dialog.getByRole("button", { name: "Abbrechen", exact: true }).boundingBox())!;
+      const box = (await dialog.boundingBox())!;
+
+      expect(p.y).toBe(c.y);
+      expect(c.x + c.width).toBeLessThan(p.x);
+      expect(p.x + p.width).toBeCloseTo(box.x + box.width - 1 - 24, 0);
+    });
+  }
+
+  test("Fokusreihenfolge folgt der Anordnung: mobil Schließen, Haupt-Aktion, Abbrechen", async ({ page }) => {
+    await open(page, "Gestapelte Aktionen öffnen", 320);
+    expect(await focusOrder(page, 3)).toEqual(["Schließen", PRIMARY, "Abbrechen"]);
+  });
+
+  test("Fokusreihenfolge folgt der Anordnung: ab Tablet Schließen, Abbrechen, Haupt-Aktion", async ({ page }) => {
+    await open(page, "Gestapelte Aktionen öffnen", 1280);
+    expect(await focusOrder(page, 3)).toEqual(["Schließen", "Abbrechen", PRIMARY]);
+  });
+
+  test("Wechsel der Breite bei offenem Dialog stellt die Reihenfolge um", async ({ page }) => {
+    const dialog = await open(page, "Gestapelte Aktionen öffnen", 1280);
+    await page.setViewportSize({ width: 320, height: 800 });
+    await dialog.getByRole("button", { name: "Schließen" }).focus();
+    expect(await focusOrder(page, 3)).toEqual(["Schließen", PRIMARY, "Abbrechen"]);
+  });
+
+  test("Haupt-Aktion und Abbrechen lösen aus und schließen", async ({ page }) => {
+    const dialog = await open(page, "Gestapelte Aktionen öffnen", 320);
+    await dialog.getByRole("button", { name: "Abbrechen", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Klicks" })).toHaveText("0");
+
+    await page.getByRole("button", { name: "Gestapelte Aktionen öffnen", exact: true }).click();
+    await page.getByRole("button", { name: PRIMARY, exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Klicks" })).toHaveText("1");
+  });
+
+  for (const width of [320, 1280]) {
+    test(`laden (${width} px): Abbrechen und Schließen gesperrt, Haupt-Aktion mit Ladezustand, Escape schließt nicht`, async ({ page }) => {
+      const dialog = await open(page, "Gestapelte Aktionen laden öffnen", width, BUSY_TITLE);
+      const close = dialog.getByRole("button", { name: "Schließen" });
+      const cancel = dialog.getByRole("button", { name: "Abbrechen", exact: true });
+      const primary = dialog.getByRole("button", { name: "Lädt …", exact: true });
+
+      await expect(close).toBeDisabled();
+      await expect(cancel).toBeDisabled();
+      await expect(primary).toBeDisabled();
+      await expect(primary).toHaveAttribute("aria-busy", "true");
+      for (const el of [close, cancel]) {
+        expect(await el.evaluate((node) => ({ bg: getComputedStyle(node).backgroundColor, border: getComputedStyle(node).borderTopColor }))).toEqual(
+          await page.evaluate(() => {
+            const probe = document.createElement("span");
+            document.body.append(probe);
+            const read = (token: string, property: "color") => {
+              probe.style[property] = `var(${token})`;
+              return getComputedStyle(probe)[property];
+            };
+            const result = { bg: read("--bg-muted", "color"), border: read("--border-default", "color") };
+            probe.remove();
+            return result;
+          }),
+        );
+      }
+
+      // Chromium lässt das zweite Escape ohne Zwischenaktion am abgebrochenen `cancel` vorbei.
+      for (let i = 0; i < 3; i++) await page.keyboard.press("Escape");
+      await expect(dialog).toBeVisible();
+      await expect(dialog).toHaveJSProperty("open", true);
+      await close.click({ force: true });
+      await expect(dialog).toBeVisible();
+    });
+  }
+
+  test("ohne busy schließt Escape den gestapelten Dialog", async ({ page }) => {
+    await open(page, "Gestapelte Aktionen öffnen", 320);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
   });
 });

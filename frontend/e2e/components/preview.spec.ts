@@ -20,6 +20,20 @@ test.describe("Vorschau: Barrierefreiheit", () => {
         await expect(page.getByRole("dialog", { name: "Termin absagen?" })).toBeVisible();
         await expectNoA11yViolations(page);
       });
+
+      for (const [trigger, title] of [
+        ["Gestapelte Aktionen öffnen", "Team löschen?"],
+        ["Gestapelte Aktionen laden öffnen", "Team wird gelöscht"],
+      ]) {
+        test(`keine axe-Verstöße mit geöffnetem Dialog „${trigger}“ bei ${width} px, ${scheme}`, async ({ page }) => {
+          await page.setViewportSize({ width, height: 900 });
+          await page.emulateMedia({ colorScheme: scheme });
+          await openPreview(page);
+          await page.getByRole("button", { name: trigger, exact: true }).click();
+          await expect(page.getByRole("dialog", { name: title })).toBeVisible();
+          await expectNoA11yViolations(page);
+        });
+      }
     }
   }
 });
@@ -35,7 +49,7 @@ test("Tab erreicht jeden aktiven Button und jeden Schließen-Button, aber keinen
   await openPreview(page);
 
   const names: string[] = [];
-  const tabStops = await page.locator("button:enabled, input:enabled, textarea:enabled, select:enabled").count();
+  const tabStops = await page.locator("button:enabled:visible, input:enabled:visible, textarea:enabled:visible, select:enabled:visible").count();
   for (let i = 0; i < tabStops; i++) {
     await page.keyboard.press("Tab");
     names.push(
