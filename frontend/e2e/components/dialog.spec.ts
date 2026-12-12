@@ -154,6 +154,8 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
   test("Wechsel der Breite bei offenem Dialog stellt die Reihenfolge um", async ({ page }) => {
     const dialog = await open(page, "Gestapelte Aktionen öffnen", 1280);
     await page.setViewportSize({ width: 320, height: 800 });
+    // Die Media-Query-Änderung baut die Aktionen asynchron um; erst danach ist die Reihenfolge stabil.
+    await expect(dialog.getByRole("button").nth(1)).toHaveAccessibleName(PRIMARY);
     await dialog.getByRole("button", { name: "Schließen" }).focus();
     expect(await focusOrder(page, 3)).toEqual(["Schließen", PRIMARY, "Abbrechen"]);
   });
