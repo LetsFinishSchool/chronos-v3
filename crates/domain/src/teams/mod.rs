@@ -8,10 +8,12 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 mod create;
+mod delete;
 mod list;
 mod rename;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
+pub use delete::{DeletedTeams, delete_team_tree};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 
