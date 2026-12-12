@@ -11,7 +11,7 @@ sources:
   - issue:#168
   - frontend/app/src/lib/components/Icon.svelte
 confidence: mittel
-last-verified: 2026-12-08
+last-verified: 2026-12-12
 ---
 
 # Symbolsatz (Lucide)
@@ -23,7 +23,7 @@ Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Li
 - **Keine neuen Farbtokens:** Symbole erben die Textfarbe (`currentColor`) und nutzen `text.primary|secondary|brand|info|success|warning|danger`. Der Tokentest hat dafür die Regel „icons on backgrounds“ (3 : 1 auf jedem `bg.*`, beide Modi; `ICON_COLORS` in `contrast.test.ts`; die Regel „text on backgrounds“ verlangt für dieselben Tokens ohnehin 4,5 : 1, die Icon-Regel hält die erlaubte Farbliste fest); `text.muted` ist nur für Deaktiviertes und nicht enthalten.
 
 ## Symbolliste
-`info`, `circle-check`, `triangle-alert`, `circle-x` (Alerts, Feldfehler), `x` (Schließen), `circle-user` (Konto-Menü für S29), `plus`, `check`, `pencil`, `refresh-cw`. Neue nur über ein Design-System-Ticket.
+`info`, `circle-check`, `triangle-alert`, `circle-x` (Alerts, Feldfehler), `x` (Schließen), `circle-user` (Konto-Menü für S29), `plus`, `check`, `pencil`, `refresh-cw`, `trash-2` (Löschen, seit #185 auf Wunsch des PO 2026-12-12 in `icons.py` und S105; K-012 steht noch aus, siehe [Vorschlag](../proposals/2026-12-12-symbol-trash-2.md)). Neue nur über ein Design-System-Ticket oder Entscheidung des PO.
 
 ## Wireframes
 - `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x`, `triangle-alert` und `circle-x` stammen aus Feather (MIT), der Rest ist ISC.
