@@ -80,6 +80,69 @@ async fn guest_gets_only_the_team_it_is_invited_to(pool: PgPool) {
     );
 }
 
+async fn join_child_team(pool: &PgPool, name: &str, parent: Uuid, member: &Principal) -> Uuid {
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name, parent_team_id) VALUES ($1, $2) RETURNING id")
+            .bind(name)
+            .bind(parent)
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
+        .bind(member.id().uuid())
+        .bind(team)
+        .execute(pool)
+        .await
+        .unwrap();
+    team
+}
+
+#[sqlx::test]
+async fn person_sees_the_parent_teams_of_its_sub_team_each_once(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let other = frame.test_actor(ActorKind::Person).await.unwrap();
+    let club = join_new_team(&pool, "Verein", &other).await;
+    let choir = join_child_team(&pool, "Chor", club, &person).await;
+    let soprano = join_child_team(&pool, "Sopran", choir, &person).await;
+    // Zweiter Weg zum Verein: direkter Eintrag und ein zweites Unter-Team.
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, teams::TeamId::new(club), person.id())
+        .await
+        .unwrap();
+    let orchestra = join_child_team(&pool, "Orchester", club, &person).await;
+    // Nicht sichtbar: Geschwister ohne Mitgliedschaft und fremdes Team.
+    let hidden = join_child_team(&pool, "Alt", choir, &other).await;
+    join_new_team(&pool, "Fremd", &other).await;
+
+    let listed = list(&frame, &person).await;
+
+    assert_eq!(
+        listed,
+        json!({ "teams": [
+            { "id": choir, "name": "Chor" },
+            { "id": orchestra, "name": "Orchester" },
+            { "id": soprano, "name": "Sopran" },
+            { "id": club, "name": "Verein" },
+        ] })
+    );
+    assert!(!listed.to_string().contains(&hidden.to_string()));
+}
+
+#[sqlx::test]
+async fn guest_in_a_sub_team_sees_only_that_team(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    let club = join_new_team(&pool, "Verein", &member).await;
+    let choir = join_child_team(&pool, "Chor", club, &guest).await;
+
+    assert_eq!(
+        list(&frame, &guest).await,
+        json!({ "teams": [{ "id": choir, "name": "Chor" }] })
+    );
+}
+
 #[sqlx::test]
 async fn guest_without_invitation_gets_an_empty_list(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
