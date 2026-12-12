@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="de" data-auth="out" data-env="produktion">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Chronos · Richtung B „Kompass“</title>
+  <link rel="icon" href="../logo/richtung-b/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="tokens/tokens.css">
+  <link rel="stylesheet" href="../gemeinsam/basis.css">
+  <link rel="stylesheet" href="style.css">
+  <script src="../gemeinsam/icons.js"></script>
+  <script src="../gemeinsam/prototyp.js"></script>
+</head>
+<body>
+  <a class="skip" href="#inhalt">Zum Inhalt</a>
+
+  <!-- Kopfleiste auf kräftiger Fläche, auf allen Größen; ab 768 px mit Reitern -->
+  <header class="header inverse">
+    <div class="header-inner">
+      <a class="brand" href="#/termine">
+        <span class="staging-band" data-staging>Staging</span>
+        <img class="brand-lockup" src="../logo/richtung-b/logo-dunkel.svg" alt="Chronos" width="103" height="28">
+      </a>
+
+      <nav class="tabs only-in" aria-label="Hauptnavigation">
+        <ul>
+          <li><a class="tab" href="#/termine" data-nav="termine" data-label="Termine"><svg class="icon" data-icon="calendar"></svg><span>Termine</span></a></li>
+          <li class="tab-wide"><a class="tab" href="#/terminfindungen" data-nav="terminfindungen" data-label="Terminfindungen"><svg class="icon" data-icon="vote"></svg><span>Terminfindungen</span></a></li>
+          <li class="tab-wide"><a class="tab" href="#/veranstaltungen" data-nav="veranstaltungen" data-label="Veranstaltungen"><svg class="icon" data-icon="tent"></svg><span>Veranstaltungen</span></a></li>
+          <li><a class="tab" href="#/teams" data-nav="teams" data-label="Teams"><svg class="icon" data-icon="users"></svg><span>Teams</span></a></li>
+          <li><a class="tab" href="#/nachrichten" data-nav="nachrichten" data-label="Nachrichten"><svg class="icon" data-icon="message-circle"></svg><span>Nachrichten</span></a></li>
+          <li class="tab-more">
+            <button class="tab" type="button" data-menu-trigger="mehr" data-nav-group="terminfindungen veranstaltungen einstellungen" aria-expanded="false" aria-controls="menu-mehr-tablet">
+              <svg class="icon" data-icon="ellipsis"></svg><span>Mehr</span>
+            </button>
+            <div class="menu menu-drop" id="menu-mehr-tablet" data-menu="mehr" hidden>
+              <ul>
+                <li><a class="menu-item" href="#/terminfindungen" data-nav="terminfindungen" data-label="Terminfindungen"><svg class="icon" data-icon="vote"></svg><span>Terminfindungen</span></a></li>
+                <li><a class="menu-item" href="#/veranstaltungen" data-nav="veranstaltungen" data-label="Veranstaltungen"><svg class="icon" data-icon="tent"></svg><span>Veranstaltungen</span></a></li>
+                <li><a class="menu-item" href="#/einstellungen" data-nav="einstellungen" data-label="Einstellungen"><svg class="icon" data-icon="settings"></svg><span>Einstellungen</span></a></li>
+              </ul>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+      <div class="header-end">
+        <a class="btn btn-on-inverse only-out" href="#/termine" data-action="anmelden"><svg class="icon" data-icon="log-in"></svg><span>Anmelden</span></a>
+        <a class="icon-link only-in settings-link" href="#/einstellungen" data-nav="einstellungen" data-label="Einstellungen"><svg class="icon icon-lg" data-icon="settings"></svg><span class="sr-only">Einstellungen</span></a>
+        <div class="konto only-in">
+          <button class="konto-btn" type="button" data-menu-trigger="konto" aria-expanded="false" aria-controls="menu-konto">
+            <svg class="icon icon-lg" data-icon="circle-user"></svg><span class="konto-label">Konto</span>
+          </button>
+          <div class="menu menu-drop menu-konto" id="menu-konto" data-menu="konto" hidden>
+            <p class="menu-title">Konto</p>
+            <ul>
+              <li><a class="menu-item" href="#/einstellungen" data-label="Einstellungen"><svg class="icon" data-icon="settings"></svg><span>Einstellungen</span></a></li>
+              <li><a class="menu-item" href="#/start" data-action="abmelden"><svg class="icon" data-icon="log-out"></svg><span>Abmelden</span></a></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Dock auf dem Handy -->
+  <nav class="dock inverse only-in" aria-label="Hauptnavigation">
+    <ul>
+      <li><a class="dock-item" href="#/termine" data-nav="termine" data-label="Termine"><svg class="icon icon-lg" data-icon="calendar"></svg><span>Termine</span></a></li>
+      <li><a class="dock-item" href="#/teams" data-nav="teams" data-label="Teams"><svg class="icon icon-lg" data-icon="users"></svg><span>Teams</span></a></li>
+      <li>
+        <button class="dock-item" type="button" data-menu-trigger="mehr" data-nav-group="terminfindungen veranstaltungen nachrichten einstellungen" aria-expanded="false" aria-controls="menu-bereiche">
+          <svg class="icon icon-lg" data-icon="layout-grid"></svg><span>Menü</span>
+        </button>
+      </li>
+    </ul>
+  </nav>
+
+  <div class="menu-scrim" aria-hidden="true"></div>
+  <div class="menu menu-bereiche" id="menu-bereiche" data-menu="mehr" hidden>
+    <p class="overline">Alle Bereiche</p>
+    <ul class="area-grid">
+      <li><a class="area" href="#/termine" data-nav="termine" data-label="Termine"><span class="area-icon"><svg class="icon icon-lg" data-icon="calendar"></svg></span><span>Termine</span></a></li>
+      <li><a class="area" href="#/terminfindungen" data-nav="terminfindungen" data-label="Terminfindungen"><span class="area-icon"><svg class="icon icon-lg" data-icon="vote"></svg></span><span>Terminfindungen</span></a></li>
+      <li><a class="area" href="#/veranstaltungen" data-nav="veranstaltungen" data-label="Veranstaltungen"><span class="area-icon"><svg class="icon icon-lg" data-icon="tent"></svg></span><span>Veranstaltungen</span></a></li>
+      <li><a class="area" href="#/teams" data-nav="teams" data-label="Teams"><span class="area-icon"><svg class="icon icon-lg" data-icon="users"></svg></span><span>Teams</span></a></li>
+      <li><a class="area" href="#/nachrichten" data-nav="nachrichten" data-label="Nachrichten"><span class="area-icon"><svg class="icon icon-lg" data-icon="message-circle"></svg></span><span>Nachrichten</span></a></li>
+      <li><a class="area" href="#/einstellungen" data-nav="einstellungen" data-label="Einstellungen"><span class="area-icon"><svg class="icon icon-lg" data-icon="settings"></svg></span><span>Einstellungen</span></a></li>
+    </ul>
+  </div>
+
+  <main id="inhalt" tabindex="-1">
+
+    <!-- Startseite für Abgemeldete: der einzige Ort des Claims -->
+    <section class="view view-start" data-view="start" hidden>
+      <div class="stage stage-start inverse">
+        <div class="rings" aria-hidden="true"><span></span><span></span><span></span><span class="needle"></span></div>
+        <div class="stage-inner">
+          <h1 class="display">Chronos</h1>
+          <p class="claim">Termine im Leitungsteam planen und Rückmeldungen einholen.</p>
+          <div class="alert alert-info" role="status" data-meldung="abgemeldet" hidden>
+            <svg class="icon icon-lg" data-icon="info"></svg><p>Du wurdest abgemeldet.</p>
+          </div>
+          <div class="alert alert-danger" role="alert" data-login="fehlgeschlagen" hidden>
+            <svg class="icon icon-lg" data-icon="circle-x"></svg><p>Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.</p>
+          </div>
+          <div class="alert alert-warning" role="alert" data-login="abgelehnt" hidden>
+            <svg class="icon icon-lg" data-icon="triangle-alert"></svg><p>Die Anmeldung wurde abgelehnt. Du hast keinen Zugang zu Chronos.</p>
+          </div>
+          <a class="btn btn-accent btn-large" href="#/termine" data-action="anmelden" data-login-default><span>Anmelden</span><svg class="icon" data-icon="arrow-right"></svg></a>
+          <a class="btn btn-accent btn-large" href="#/termine" data-action="anmelden" data-login="fehlgeschlagen" hidden><span>Erneut anmelden</span><svg class="icon" data-icon="arrow-right"></svg></a>
+          <a class="btn btn-accent btn-large" href="#/termine" data-action="anmelden" data-login="abgelehnt" hidden><span>Erneut anmelden</span><svg class="icon" data-icon="arrow-right"></svg></a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Startseite für Angemeldete = Bereich Termine -->
+    <section class="view" data-view="termine" hidden>
+      <div class="stage inverse">
+        <div class="stage-title"><h1>Termine</h1></div>
+      </div>
+      <div class="column column-wide home-grid">
+        <section class="card next" aria-labelledby="als-naechstes">
+          <h2 class="overline" id="als-naechstes">Als Nächstes</h2>
+          <div class="next-body">
+            <span class="next-icon" aria-hidden="true"><svg class="icon icon-lg" data-icon="calendar"></svg></span>
+            <div>
+              <p class="next-title">Noch keine Termine</p>
+              <p class="next-text">Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.</p>
+            </div>
+          </div>
+        </section>
+        <section class="card home-teams" aria-labelledby="home-teams-titel">
+          <div class="section-head">
+            <h2 class="overline" id="home-teams-titel">Meine Teams</h2>
+            <a class="link-more" href="#/teams">Alle Teams<svg class="icon icon-sm" data-icon="chevron-right"></svg></a>
+          </div>
+          <ul class="mini-list" data-home-teams></ul>
+          <template data-template="team-kachel">
+            <li><a class="mini-row" href="#/teams"><span class="avatar" data-slot="initial" aria-hidden="true"></span><span data-slot="name"></span></a></li>
+          </template>
+        </section>
+      </div>
+    </section>
+
+    <!-- Teamliste -->
+    <section class="view" data-view="teams" hidden>
+      <div class="stage inverse">
+        <div class="stage-title">
+          <h1>Meine Teams</h1>
+          <button class="btn btn-accent btn-adaptive" type="button" data-action="anlegen" data-disable-loading>
+            <svg class="icon" data-icon="plus"></svg><span class="adaptive-label">Team anlegen</span>
+          </button>
+        </div>
+      </div>
+      <div class="column">
+        <div data-teams-state="gefuellt">
+          <div class="alert alert-success" role="status" data-meldung="umbenannt" hidden>
+            <svg class="icon icon-lg" data-icon="circle-check"></svg>
+            <p>Team umbenannt</p>
+            <button class="btn-icon btn-icon-small" type="button" data-action="meldung-schliessen"><svg class="icon icon-lg" data-icon="x"></svg><span class="sr-only">Schließen</span></button>
+          </div>
+          <ul class="list card" data-team-list></ul>
+          <template data-template="team">
+            <li class="row">
+              <span class="avatar" data-slot="initial" aria-hidden="true"></span>
+              <span class="row-name" data-slot="name"></span>
+              <button class="btn-icon" type="button" data-action="umbenennen"><svg class="icon icon-lg" data-icon="pencil"></svg></button>
+            </li>
+          </template>
+        </div>
+
+        <div class="card empty" data-teams-state="leer" hidden>
+          <span class="empty-art" aria-hidden="true"><svg class="icon icon-lg" data-icon="users"></svg></span>
+          <p>Du bist noch in keinem Team.</p>
+          <button class="btn btn-primary" type="button" data-action="anlegen"><svg class="icon" data-icon="plus"></svg><span>Erstes Team anlegen</span></button>
+        </div>
+
+        <div data-teams-state="laden" hidden>
+          <p class="sr-only" role="status">Lädt …</p>
+          <ul class="list card" aria-hidden="true">
+            <li class="row"><span class="avatar skeleton"></span><span class="skeleton skeleton-line"></span></li>
+            <li class="row"><span class="avatar skeleton"></span><span class="skeleton skeleton-line skeleton-short"></span></li>
+            <li class="row"><span class="avatar skeleton"></span><span class="skeleton skeleton-line"></span></li>
+          </ul>
+        </div>
+
+        <div class="stack" data-teams-state="fehler" hidden>
+          <div class="alert alert-danger" role="alert">
+            <svg class="icon icon-lg" data-icon="circle-x"></svg><p>Die Teams konnten nicht geladen werden.</p>
+          </div>
+          <div><button class="btn btn-secondary" type="button" data-action="erneut"><svg class="icon" data-icon="refresh-cw"></svg><span>Erneut versuchen</span></button></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Bereiche, die es noch nicht gibt -->
+    <section class="view" data-view="platzhalter" data-for="terminfindungen veranstaltungen nachrichten einstellungen" hidden>
+      <div class="stage inverse">
+        <div class="stage-title"><h1 data-slot="title"></h1></div>
+      </div>
+      <div class="column">
+        <div class="card soon">
+          <span class="soon-art" aria-hidden="true"><svg class="icon icon-lg" data-slot="icon" data-icon="sparkles"></svg></span>
+          <p class="soon-title">Kommt bald</p>
+          <p>Dieser Bereich ist eingeplant und kommt mit einer der nächsten Versionen.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Dialoge: ab Tablet mittig, auf dem Handy als Bottom Sheet -->
+  <dialog class="dialog" data-dialog="anlegen" aria-labelledby="anlegen-titel">
+    <form novalidate>
+      <div class="dialog-head">
+        <h2 id="anlegen-titel">Team anlegen</h2>
+        <button class="btn-icon" type="button" data-action="schliessen"><svg class="icon icon-lg" data-icon="x"></svg><span class="sr-only">Schließen</span></button>
+      </div>
+      <div class="alert alert-danger" role="alert" data-dialog-alert hidden>
+        <svg class="icon icon-lg" data-icon="circle-x"></svg><p data-slot="text"></p>
+      </div>
+      <div class="field">
+        <label for="anlegen-name">Name</label>
+        <input id="anlegen-name" data-field="name" autocomplete="off" aria-describedby="anlegen-hinweis anlegen-fehler">
+        <p class="field-hint" id="anlegen-hinweis">Höchstens 32 Zeichen.</p>
+        <p class="field-error" id="anlegen-fehler" data-field-error hidden><svg class="icon icon-sm" data-icon="circle-x"></svg><span data-slot="text"></span></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-action="schliessen">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" data-submit><svg class="icon" data-icon="plus"></svg><span data-slot="label">Anlegen</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog" data-dialog="umbenennen" aria-labelledby="umbenennen-titel">
+    <form novalidate>
+      <div class="dialog-head">
+        <h2 id="umbenennen-titel">Team umbenennen</h2>
+        <button class="btn-icon" type="button" data-action="schliessen"><svg class="icon icon-lg" data-icon="x"></svg><span class="sr-only">Schließen</span></button>
+      </div>
+      <div class="alert alert-danger" role="alert" data-dialog-alert hidden>
+        <svg class="icon icon-lg" data-icon="circle-x"></svg><p data-slot="text"></p>
+      </div>
+      <div class="field">
+        <label for="umbenennen-name">Name</label>
+        <input id="umbenennen-name" data-field="name" autocomplete="off" aria-describedby="umbenennen-hinweis umbenennen-fehler">
+        <p class="field-hint" id="umbenennen-hinweis">Höchstens 32 Zeichen.</p>
+        <p class="field-error" id="umbenennen-fehler" data-field-error hidden><svg class="icon icon-sm" data-icon="circle-x"></svg><span data-slot="text"></span></p>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-action="schliessen">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" data-submit><svg class="icon" data-icon="check"></svg><span data-slot="label">Speichern</span></button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>
