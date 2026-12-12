@@ -124,3 +124,109 @@ async fn parent_index_exists(pool: PgPool) {
     .unwrap();
     assert_eq!(index.as_deref(), Some("team_parent"));
 }
+
+mod queries {
+    use chronos_domain::teams::{self, TeamId};
+
+    use super::*;
+
+    fn ids(teams: &[Uuid]) -> Vec<TeamId> {
+        teams.iter().copied().map(TeamId::new).collect()
+    }
+
+    async fn ancestors(pool: &PgPool, team: Uuid) -> Vec<TeamId> {
+        let mut conn = pool.acquire().await.unwrap();
+        teams::ancestors_of(&mut conn, TeamId::new(team))
+            .await
+            .unwrap()
+    }
+
+    async fn descendants(pool: &PgPool, team: Uuid) -> Vec<TeamId> {
+        let mut conn = pool.acquire().await.unwrap();
+        teams::descendants_of(&mut conn, TeamId::new(team))
+            .await
+            .unwrap()
+    }
+
+    #[sqlx::test]
+    async fn chain_of_ten_levels_in_both_directions(pool: PgPool) {
+        let mut chain = vec![insert_team(&pool, "Ebene 0", None).await];
+        for level in 1..10 {
+            let parent = *chain.last().unwrap();
+            chain.push(insert_team(&pool, &format!("Ebene {level}"), Some(parent)).await);
+        }
+        let side_branch = insert_team(&pool, "Nebenast", None).await;
+        insert_team(&pool, "Nebenast-Kind", Some(side_branch)).await;
+
+        let leaf = chain[9];
+        let expected_ancestors: Vec<Uuid> = chain[..9].iter().rev().copied().collect();
+        assert_eq!(ancestors(&pool, leaf).await, ids(&expected_ancestors));
+        assert_eq!(descendants(&pool, chain[0]).await, ids(&chain[1..]));
+        assert_eq!(descendants(&pool, chain[5]).await, ids(&chain[6..]));
+        assert_eq!(descendants(&pool, leaf).await, vec![]);
+        assert_eq!(ancestors(&pool, chain[0]).await, vec![]);
+    }
+
+    #[sqlx::test]
+    async fn wide_tree_is_depth_first_with_siblings_by_name_then_id(pool: PgPool) {
+        let root = insert_team(&pool, "Wurzel", None).await;
+        // Absichtlich nicht in Namensreihenfolge angelegt.
+        let c = insert_team(&pool, "C", Some(root)).await;
+        let a = insert_team(&pool, "A", Some(root)).await;
+        let b = insert_team(&pool, "B", Some(root)).await;
+        let a2 = insert_team(&pool, "A2", Some(a)).await;
+        let a1 = insert_team(&pool, "A1", Some(a)).await;
+        let a1x = insert_team(&pool, "X", Some(a1)).await;
+        let c1 = insert_team(&pool, "C1", Some(c)).await;
+        let mut twins = [
+            insert_team(&pool, "Zwilling", Some(b)).await,
+            insert_team(&pool, "Zwilling", Some(b)).await,
+        ];
+        twins.sort();
+        let other_root = insert_team(&pool, "Fremd", None).await;
+        let foreign_child = insert_team(&pool, "A", Some(other_root)).await;
+
+        let expected = vec![a, a1, a1x, a2, b, twins[0], twins[1], c, c1];
+        assert_eq!(descendants(&pool, root).await, ids(&expected));
+        assert_eq!(descendants(&pool, a).await, ids(&[a1, a1x, a2]));
+        assert_eq!(ancestors(&pool, a1x).await, ids(&[a1, a, root]));
+        assert_eq!(ancestors(&pool, twins[1]).await, ids(&[b, root]));
+
+        assert!(
+            !descendants(&pool, root)
+                .await
+                .contains(&TeamId::new(other_root))
+        );
+        assert!(
+            !descendants(&pool, root)
+                .await
+                .contains(&TeamId::new(foreign_child))
+        );
+        assert!(
+            !ancestors(&pool, a1x)
+                .await
+                .contains(&TeamId::new(other_root))
+        );
+    }
+
+    #[sqlx::test]
+    async fn unknown_team_has_no_relatives(pool: PgPool) {
+        let unknown = Uuid::new_v4();
+        assert_eq!(ancestors(&pool, unknown).await, vec![]);
+        assert_eq!(descendants(&pool, unknown).await, vec![]);
+    }
+
+    #[sqlx::test]
+    async fn queries_follow_a_moved_subtree(pool: PgPool) {
+        let left = insert_team(&pool, "Links", None).await;
+        let right = insert_team(&pool, "Rechts", None).await;
+        let child = insert_team(&pool, "Kind", Some(left)).await;
+        let grandchild = insert_team(&pool, "Enkel", Some(child)).await;
+
+        set_parent(&pool, child, Some(right)).await.unwrap();
+
+        assert_eq!(descendants(&pool, left).await, vec![]);
+        assert_eq!(descendants(&pool, right).await, ids(&[child, grandchild]));
+        assert_eq!(ancestors(&pool, grandchild).await, ids(&[child, right]));
+    }
+}

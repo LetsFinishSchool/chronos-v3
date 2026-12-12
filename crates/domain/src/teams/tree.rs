@@ -1,0 +1,64 @@
+//! Abfragen im Team-Baum (K-001: oberhalb und unterhalb sind Kernoperationen). Der Baum ist
+//! zyklenfrei, das stellt der Trigger `team_acyclic` sicher; die rekursiven Abfragen enden
+//! deshalb von selbst.
+
+use sqlx::PgConnection;
+
+use super::TeamId;
+
+/// Oberteams des Teams, das nächste zuerst, ohne das Team selbst. Ein unbekanntes Team und eine
+/// Wurzel liefern eine leere Liste.
+pub async fn ancestors_of(
+    connection: &mut PgConnection,
+    team: TeamId,
+) -> Result<Vec<TeamId>, sqlx::Error> {
+    let rows = sqlx::query_scalar!(
+        r#"WITH RECURSIVE ancestor (id, depth) AS (
+               SELECT parent.id, 1
+               FROM team child
+               JOIN team parent ON parent.id = child.parent_team_id
+               WHERE child.id = $1
+             UNION ALL
+               SELECT parent.id, ancestor.depth + 1
+               FROM ancestor
+               JOIN team child ON child.id = ancestor.id
+               JOIN team parent ON parent.id = child.parent_team_id
+           )
+           SELECT id AS "id!" FROM ancestor ORDER BY depth"#,
+        team.uuid()
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().map(TeamId::new).collect())
+}
+
+/// Teilbaum unterhalb des Teams ohne das Team selbst, in Tiefensuche (Eltern vor Kindern),
+/// Geschwister nach Name, dann Kennung.
+pub async fn descendants_of(
+    connection: &mut PgConnection,
+    team: TeamId,
+) -> Result<Vec<TeamId>, sqlx::Error> {
+    // Der Rang unter den Geschwistern steckt im Pfad, weil ORDER BY auf dem Pfad die
+    // Tiefensuche ergibt: Ein Elternteil sortiert vor seinen Kindern, Äste bleiben beieinander.
+    let rows = sqlx::query_scalar!(
+        r#"WITH RECURSIVE ranked AS (
+               SELECT id, parent_team_id,
+                      row_number() OVER (PARTITION BY parent_team_id ORDER BY name, id) AS rank
+               FROM team
+           ),
+           descendant (id, path) AS (
+               SELECT id, ARRAY[rank]
+               FROM ranked
+               WHERE parent_team_id = $1
+             UNION ALL
+               SELECT ranked.id, descendant.path || ranked.rank
+               FROM descendant
+               JOIN ranked ON ranked.parent_team_id = descendant.id
+           )
+           SELECT id AS "id!" FROM descendant ORDER BY path"#,
+        team.uuid()
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().map(TeamId::new).collect())
+}
