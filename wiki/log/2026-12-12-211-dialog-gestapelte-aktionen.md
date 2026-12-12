@@ -1,0 +1,2 @@
+# [2026-12-12] ingest | Issue #211 Dialog: gestapelte Aktionen und busy
+`Dialog` um `stackedActions` (Snippets `primaryAction`/`secondaryAction`, DOM-Reihenfolge je Breite per `MediaQuery`) und `busy` ergänzt; Seite `code/frontend.md` um den Abschnitt erweitert. Lehre: Chromium schließt beim zweiten Escape trotz `preventDefault` auf `cancel`. Eigener Postgres-Container auf Port 54330 für die E2E-Läufe.
