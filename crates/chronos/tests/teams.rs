@@ -278,3 +278,29 @@ async fn teams_of_lists_inherited_teams_once_sorted_by_name_then_id(pool: PgPool
     assert!(same_name.is_sorted());
     assert!(same_name.contains(&tree.choir.uuid()) && same_name.contains(&twin.uuid()));
 }
+
+#[sqlx::test]
+async fn a_deleted_intermediate_team_is_no_path_to_the_living_parent(pool: PgPool) {
+    let person = insert_person(&pool).await;
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, person)
+        .await
+        .unwrap();
+    // Nur das Zwischenteam ist gelöscht, das Team mit der Zeile lebt weiter (anders als bei
+    // `delete_team_tree`, das den Teilbaum mitnimmt).
+    sqlx::query(
+        "UPDATE team SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE id = $1",
+    )
+    .bind(tree.soprano.uuid())
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let answers = member_of(&pool, person, &[tree.soprano_one, tree.choir, tree.club]).await;
+
+    assert_eq!(answers, [true, false, false]);
+    let listed = teams::teams_of(&mut conn, person).await.unwrap();
+    assert_eq!(listed.len(), 1);
+    assert_eq!(listed[0].id, tree.soprano_one);
+}
