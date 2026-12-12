@@ -1,0 +1,52 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE reachable (id) AS (\n               SELECT team.id\n               FROM membership\n               JOIN team ON team.id = membership.team_id\n               WHERE membership.person_id = $1 AND team.deleted_at IS NULL\n             UNION\n               SELECT parent.id\n               FROM reachable\n               JOIN team child ON child.id = reachable.id\n               JOIN team parent ON parent.id = child.parent_team_id\n               WHERE parent.deleted_at IS NULL\n                 AND EXISTS (SELECT 1 FROM person WHERE person.id = $1 AND person.kind = 'person')\n           )\n           SELECT team.id, team.name, team.parent_team_id\n           FROM reachable\n           JOIN team ON team.id = reachable.id\n           ORDER BY team.name, team.id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "parent_team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "parent_team_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true
+    ]
+  },
+  "hash": "3a34a5cb8d1e1e66581514f0f9bad45987fdaa017de87e201f38cb331ac3b88d"
+}

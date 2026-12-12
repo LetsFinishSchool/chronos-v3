@@ -23,6 +23,8 @@ sources:
   - crates/domain/src/teams/list.rs
   - crates/chronos/tests/team_list.rs
   - issue:#186
+  - issue:#187
+  - crates/domain/src/teams/membership.rs
   - crates/chronos/migrations/20261212020000_team_hierarchy.sql
   - crates/domain/src/teams/tree.rs
   - crates/chronos/tests/team_tree.rs
@@ -32,7 +34,7 @@ last-verified: 2026-12-12
 
 # Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`)
 
-- **Tabellen** (Migration `20261204000000_team_membership.sql`): `team (id, name, parent_team_id, created_at)` und `membership (person_id, team_id)`, Primärschlüssel je Paar, Fremdschlüssel auf `person` und `team`, Index `membership_team` für Mitglieder eines Teams. `parent_team_id` ist seit #186 nutzbar (siehe Abschnitt „Team-Baum“); Operationen für Unter-Teams folgen mit #187 ff.
+- **Tabellen** (Migration `20261204000000_team_membership.sql`): `team (id, name, parent_team_id, created_at)` und `membership (person_id, team_id)`, Primärschlüssel je Paar, Fremdschlüssel auf `person` und `team`, Index `membership_team` für Mitglieder eines Teams. `parent_team_id` ist seit #186 nutzbar (siehe Abschnitt „Team-Baum“); die Vererbung der Mitgliedschaft nach oben steht unter „Mitgliedschaftsregel“ (#187); Operationen für Unter-Teams folgen mit #188 ff.
 - **Namensregel als Datenbankbedingung:** `team_name_length`, `char_length(name) BETWEEN 1 AND 32` (Unicode-Zeichen, nicht Bytes; Entscheidung Product Owner). Die Rust-Konstante `TEAM_NAME_MAX_CHARS` spiegelt die Grenze; die Datenbank bleibt maßgeblich. Ein reiner Leerraum-Name erfüllt die Bedingung (nur „nicht leer“ verlangt).
 - **Code:** Modul `chronos_domain::teams` (`TeamId`, `Team`, `create_team`, `find_team`, `add_member`, `members_of`) mit `sqlx::query!` auf `&mut PgConnection` (später aus `Context::db()`); `domain` bekam die Abhängigkeit `uuid`. Kein `created_at` im Rust-Typ (sqlx-Feature für Zeit fehlt, bewusst nicht ergänzt).
 - **Tests:** `crates/chronos/tests/teams_schema.rs` (Schema: Einfügen, Duplikat `23505`, Namensregeln `23514`, Zeichen statt Bytes) und `teams.rs` (Abfragen). `add_member` ist idempotent (`ON CONFLICT DO NOTHING`, Rückgabe `false` bei Duplikat).
@@ -46,14 +48,14 @@ last-verified: 2026-12-12
 
 ## Operation `team.rename` (#94)
 - **Code:** `crates/domain/src/teams/rename.rs` (`TeamRename`, Parameter `team_id`, `name`; Scope `Authenticated`). Die Mitgliedschaft wird **in `run`** geprüft, nicht über den Scope: `Scope` kennt nur die Parameter, keine Datenbank. Nichtmitglied, Gast (Scope) und unbekannte Kennung ergeben alle `not_found`, Test `unknown_team_looks_exactly_like_a_team_of_others`. Die Mitgliedschaft wird vor der Namensprüfung verlangt, ein Nichtmitglied sieht auch bei ungültigem Namen nur `not_found`.
-- **Vererbung (#10):** Geprüft wird nur direkte Mitgliedschaft; M-002 vererbt sie nach oben. Mit Unter-Teams (#10) muss `lock_member_team` die Vererbung berücksichtigen.
+- **Mitgliedschaft:** `lock_member_team` liegt seit #187 in `membership.rs` und berücksichtigt die Vererbung (siehe „Mitgliedschaftsregel“). `team.rename` auf ein Oberteam gelingt damit Mitgliedern eines Unter-Teams.
 - **Sperre:** Die Abfrage Team plus Mitgliedschaft nutzt `FOR UPDATE OF team`, damit zwei gleichzeitige Umbenennungen einen richtigen Vorher-Zustand schreiben. Gegenprobe (vor #173 mit `previous_state`, jetzt mit `previous_name` im Ereignis): ohne `FOR UPDATE` schlägt `concurrent_renames_report_a_consistent_chain_of_previous_names` fehl.
 - **Verlauf:** Aktion `team.rename` mit Akteur und Zeitpunkt, ohne alten oder neuen Namen: `history` speichert seit #173 keinen Vorher-Zustand (K-004, siehe [Operationsrahmen](operationsrahmen.md)). `Change` trägt `previous_state` und `new_state` nur für die Vorschau des Probelaufs. Der alte Name steht im Ereignis (`previous_name`).
 - **Ereignis:** `team.renamed` mit `id`, `name`, `previous_name` (Outbox, nicht Verlauf). Gleicher Name (nach Trimmen, Groß-/Kleinschreibung zählt) liefert das unveränderte Ergebnis ohne Verlauf und Ereignis.
 - **Snapshots:** `team_create` und `team_rename` pinnen nur noch die eigene Operation aus `Frame::describe()` (vorher die ganze Liste), sonst ändert jede neue Operation alle älteren Snapshots. `tests/cli.rs` erwartet die Namen der registrierten Operationen und muss pro neuer Operation angepasst werden.
 
 ## Operation `team.list` (#95)
-- **Code:** `crates/domain/src/teams/list.rs` (`TeamList`, `Mode::Read`, Parameter leer `{}`), Ergebnis `{ "teams": [{ "id", "name" }] }` nach Name sortiert. Die Mitgliedschaftsabfrage steckt in `teams::teams_of` (Name, dann Kennung); dort wird die Vererbung nach oben (#11) ergänzt, nicht in der Operation.
+- **Code:** `crates/domain/src/teams/list.rs` (`TeamList`, `Mode::Read`, Parameter leer `{}`), Ergebnis `{ "teams": [{ "id", "name" }] }` nach Name sortiert. Die Mitgliedschaftsabfrage steckt in `teams::teams_of` (Name, dann Kennung); seit #187 mit Vererbung nach oben („Mitgliedschaftsregel“), die Operation bleibt flach (den Baum baut #189).
 - **Geltungsbereich `Public`:** `Authenticated` lehnt Gäste ab, die Anforderung verlangt aber Teams für Gäste (nach M-002 Mitglied des konkreten Teams). Der Rahmen kennt keinen Bereich „nur der Aufrufer“; die Abfrage nimmt die Kennung aus dem Principal, ein Parameter für eine fremde Person existiert nicht (Test: ein unbekanntes Feld `person` ändert nichts).
 - **Tests:** `crates/chronos/tests/team_list.rs` (leere Liste, nur eigene Teams und Sortierung, Gast mit und ohne Einladung, Lesen schreibt weder `history` noch `outbox`); `teams.rs` prüft `teams_of`. Der Schema-Snapshot pinnt nur `team.list` (`snapshots/team_list__operation_schema_snapshot.snap`). Ein Gast bekommt seine Mitgliedschaft heute nur in Tests (Einladung: Gast-Feature, E-008).
 
@@ -62,6 +64,14 @@ last-verified: 2026-12-12
 - **Zeitstempel:** Das Issue nannte `20261212000000`, aber `20261212010000_person_kind_rule` war schon vergeben; „hinter allen vorhandenen“ verlangt den späteren Stempel.
 - **Abfragen** `chronos_domain::teams::{ancestors_of, descendants_of}` (`tree.rs`, `WITH RECURSIVE`): Oberteams nächstes zuerst; Teilbaum in Tiefensuche mit Geschwistern nach Name, dann Kennung (Reihenfolge über einen Pfad aus Geschwister-Rängen, `ORDER BY path`). Beide ohne das Team selbst. **Gelöschte Teams (#33) fehlen:** `descendants_of` filtert `deleted_at IS NULL` im Rang-Schritt, ein gelöschter Ast fällt samt Teilbaum heraus; `ancestors_of` läuft über gelöschte Oberteams hinweg und filtert nur die Ausgabe, sonst fehlten bei einem gelöschten Team auch die lebenden Oberteile oberhalb der gelöschten Gruppe.
 - **Tests:** `crates/chronos/tests/team_tree.rs` (Zyklen, Umhängen, Kette mit zehn Ebenen, breiter Baum mit Namensgleichheit). Die Tests prüfen den Constraint-Namen über `as_database_error().constraint()`.
+
+## Mitgliedschaftsregel (#187)
+- **Ort:** `crates/domain/src/teams/membership.rs`, einzige Stelle der Regel (M-002): `is_member(conn, person, team)`, `lock_member_team(conn, person, team) -> Option<String>` (Name; sperrt `FOR UPDATE`, vorher aus `rename.rs`) und `teams_of` (vorher in `mod.rs`). Spätere Aufrufer (Unter-Team anlegen, `team.delete`, Termin-Prüfung) rufen diese Funktionen, keine eigene Abfrage.
+- **Regel:** Eine Person (`person.kind = 'person'`) ist Mitglied eines Teams, wenn sie dort oder in einem Unter-Team beliebiger Tiefe eine Zeile in `membership` hat. Ein Gast nur bei eigener Zeile, keine Vererbung. Alles andere (`rule`) hat keine Mitgliedschaften und wird wie ein Gast behandelt. Nichts wird nach unten vererbt.
+- **Gelöschte Teams (#33)** zählen weder als Mitgliedschaft noch als Weg: Ist ein Unter-Team gelöscht, macht eine Zeile dort niemanden zum Mitglied des lebenden Oberteams. Beide Abfragen laufen deshalb nur über lebende Teams (anders als `ancestors_of`, das über gelöschte Oberteams hinweg steigt, um die lebenden darüber zu liefern).
+- **Umsetzung:** `is_member` steigt per `WITH RECURSIVE` vom Team in die lebenden Unter-Teams, `teams_of` von den Zeilen der Person in die lebenden Oberteile; `UNION` dedupliziert, daher erscheint ein Team mit mehreren Wegen einmal. Beide prüfen `person.kind` in der Rekursion; eine Regeländerung betrifft beide.
+- **Sperre:** `lock_member_team` prüft zuerst mit `is_member` und sperrt dann die Teamzeile (zwei Anweisungen). Eine einzige Anweisung mit der Bedingung zweimal im Text ging nicht: `sqlx::query!` expandiert eigene `macro_rules!` innerhalb von `concat!` nicht, die Bedingung ließe sich nicht teilen. Vorteil: Ein Nichtmitglied hält nie eine Sperre. Nachteil: Die Mitgliedschaft ist nach der Prüfung nicht gesperrt; solange es kein Entfernen gibt (F-002), ist das folgenlos, bei F-002 neu bewerten.
+- **Tests:** `tests/teams.rs` (Enkel-Mitglied, nichts nach unten, Gast, gelöschte Teams, `teams_of` einmalig und sortiert), `team_rename.rs` (Umbenennen über Unter-Team, Geschwister und Kinder verwehrt, Gast), `team_list.rs` (geerbte Oberteams je einmal, Gast flach). Operationsschemas unverändert.
 
 ## Löschzustand (#33)
 - **Spalten** (Migration `20261211010000_team_soft_delete.sql`): `team.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Teams, `CHECK team_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `team_deleted_at` (nur gelöschte Zeilen, für die Bereinigung nach 30 Tagen, #193). Der Dateiname trägt den im Ticket genannten Zeitstempel und liegt damit vor `20261212010000_person_kind_rule.sql`; sqlx wendet sie auf einer schon weiter migrierten Datenbank trotzdem an.

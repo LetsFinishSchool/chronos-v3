@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT team.name FROM team JOIN membership ON membership.team_id = team.id WHERE team.id = $1 AND membership.person_id = $2 AND team.deleted_at IS NULL FOR UPDATE OF team",
+  "query": "SELECT name FROM team WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
   "describe": {
     "columns": [
       {
@@ -17,7 +17,6 @@
     ],
     "parameters": {
       "Left": [
-        "Uuid",
         "Uuid"
       ]
     },
@@ -25,5 +24,5 @@
       false
     ]
   },
-  "hash": "f82e9c304e230804e7ad32ec9e56487e45e48c1e8382f4be2ed5413a47c2d9e9"
+  "hash": "c2c3f25bf4554f1aa5fd6c5b378a87d589b0a0cb085a6aacecd5c795df74609e"
 }
