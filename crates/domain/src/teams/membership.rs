@@ -62,6 +62,28 @@ pub async fn lock_member_team(
     .await
 }
 
+/// Wie [`lock_member_team`], aber mit einer geteilten Sperre (`FOR SHARE`) und ohne den Namen:
+/// Für Aufrufer, die unter dem Team etwas anlegen. Gleichzeitiges Anlegen blockiert sich so
+/// nicht, ein gleichzeitiges Löschen des Teams (`delete_team_tree`) aber wartet, und die Prüfung
+/// sieht danach `deleted_at` und liefert `false`. Ohne die Sperre entstünde ein lebendes
+/// Unter-Team unter einem gelöschten Team.
+pub async fn lock_member_team_shared(
+    connection: &mut PgConnection,
+    person: PersonId,
+    team: TeamId,
+) -> Result<bool, sqlx::Error> {
+    if !is_member(&mut *connection, person, team).await? {
+        return Ok(false);
+    }
+    let locked = sqlx::query_scalar!(
+        "SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL FOR SHARE OF team",
+        team.uuid()
+    )
+    .fetch_optional(connection)
+    .await?;
+    Ok(locked.is_some())
+}
+
 /// Teams, in denen die Person Mitglied ist (siehe [`is_member`]), jedes einmal, nach Name
 /// sortiert (bei gleichem Namen nach Kennung).
 pub async fn teams_of(

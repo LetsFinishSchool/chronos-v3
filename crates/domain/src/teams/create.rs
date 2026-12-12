@@ -38,7 +38,7 @@ impl Operation for TeamCreate {
 
     async fn run(ctx: &mut Context<'_>, params: CreateTeam) -> Result<TeamCreated, Error> {
         let name = validate_name(&params.name)?;
-        let team = create_team(ctx.db(), name).await?;
+        let team = create_team(ctx.db(), name, None).await?;
         let caller = ctx.principal().id();
         add_member(ctx.db(), team.id, caller).await?;
         ctx.record_change(Change {
