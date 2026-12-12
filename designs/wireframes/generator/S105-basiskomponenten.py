@@ -14,7 +14,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 import icons  # noqa: E402
 from wirelib import (ANNOTATION_TEXT, CHROME_STROKE, CHROME_TEXT, Tokens, Wireframe,  # noqa: E402
-                     measure_text)
+                     measure_text, wrap)
 
 T = Tokens()
 
@@ -179,13 +179,25 @@ ICON_CELL_WIDTH = 96
 LABEL_RENDER_FACTOR = 1.15
 
 
-def button_size(label, icon=None):
-    """Breite und Höhe; label None ergibt einen quadratischen Icon-Button."""
+def button_lines(label, width):
+    """Zeilen eines Button-Textes in einem Button fester Breite (siehe Bottom Sheet mit gestapelten Aktionen)."""
+    inner = (width - 2 * T.px("space.4")) / LABEL_RENDER_FACTOR
+    return wrap(label, inner, T.type_style(BUTTON_STYLE)["size"])
+
+
+def button_size(label, icon=None, width=None):
+    """Breite und Höhe; label None ergibt einen quadratischen Icon-Button.
+
+    Mit width hat der Button diese Breite und der Text bricht um, die Höhe wächst mit den Zeilen (ohne Symbol).
+    """
     style = T.type_style(BUTTON_STYLE)
     h = style["line"] + 2 * T.px("space.2")
     assert h >= MIN_TARGET
     if label is None:
         return h, h
+    if width:
+        assert not icon
+        return width, len(button_lines(label, width)) * style["line"] + 2 * T.px("space.2")
     w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
     w *= LABEL_RENDER_FACTOR
     if icon:
@@ -199,7 +211,7 @@ def draw_button(variant, state):
     label = None if icon_only else (BUTTON_LOADING[1] if state == "laden" else variant["sample"])
 
     def draw(pen, x, y):
-        w, h = button_size(label, icon)
+        w, h = button_size(label, icon, variant.get("width"))
         disabled = state in ("deaktiviert", "laden") and (icon_only or state == "deaktiviert")
         fill = "bg.muted" if disabled else variant["fill"]
         border = "border.default" if disabled else variant["border"]
@@ -216,6 +228,10 @@ def draw_button(variant, state):
                 pen.icon(icon, left, y + (h - ICON_MD) / 2, ICON_MD, text)
                 left += ICON_MD + T.px("space.2")
                 pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, text)
+            elif variant.get("width"):
+                line_h = T.type_style(BUTTON_STYLE)["line"]
+                for i, line in enumerate(button_lines(label, w)):
+                    pen.centered(x, y + T.px("space.2") + i * line_h, w, line_h, line, BUTTON_STYLE, text)
             else:
                 pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
         if state == "Fokus":
@@ -680,11 +696,13 @@ def dialog_section(bp):
     return Section("Dialog", specimens, notes, full_width=full)
 
 
-def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False):
+def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False, stacked=False):
     """Dialog oder (sheet) Bottom Sheet mit Titel, Schließen-Knopf, Inhalt und rechtsbündigen Aktionen.
 
     body(pen, x, y, breite) zeichnet den Inhalt und gibt die Höhe zurück; buttons sind (Variante, Zustand).
-    busy: Speichern läuft, der Schließen-Knopf ist deaktiviert. Gibt (Breite, Höhe) zurück.
+    busy: Speichern läuft, der Schließen-Knopf ist deaktiviert.
+    stacked: die Aktionen stehen untereinander in voller Breite, die Haupt-Aktion oben (die letzte in buttons).
+    Gibt (Breite, Höhe) zurück.
     """
     pad = T.px("space.6")
     close_size = T.px("space.10")
@@ -695,7 +713,11 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     head_h = max(title_h, close_size)
     body_dy = pad + head_h + T.px("space.3")
     body_h = body(Pen(), 0, 0, inner)
-    button_h = button_size("X")[1]
+    if stacked:
+        actions = [(dict(variant, width=inner), state) for variant, state in reversed(buttons)]
+        button_h = sum(draw_button(v, st)(Pen(), 0, 0)[1] for v, st in actions) + (len(actions) - 1) * T.px("space.2")
+    else:
+        button_h = button_size("X")[1]
     h = body_dy + body_h + T.px("space.6") + button_h + pad
     pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
              radius=T.px("radius.lg"))
@@ -709,11 +731,17 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
              stroke=T.color("border.default" if busy else "border.control"), radius=T.px("radius.md"))
     draw_close_icon(pen, bx, by, close_size, "text.muted" if busy else "text.secondary")
     body(pen, x + pad, y + body_dy, inner)
+    actions_top = y + body_dy + body_h + T.px("space.6")
+    if stacked:
+        for variant, state in actions:
+            _, bh = draw_button(variant, state)(pen, x + pad, actions_top)
+            actions_top += bh + T.px("space.2")
+        return width, h
     right = x + width - pad
     for variant, state in reversed(buttons):
         bw = draw_button(variant, state)(Pen(), 0, 0)[0]
         right -= bw
-        draw_button(variant, state)(pen, right, y + body_dy + body_h + T.px("space.6"))
+        draw_button(variant, state)(pen, right, actions_top)
         right -= T.px("space.2")
     return width, h
 
@@ -747,6 +775,41 @@ def sheet_section(bp):
         "Es gibt kein Token für die Abdunklung hinter dem Sheet (siehe Anmerkungen oben).",
     ]
     return Section("Bottom Sheet", specimens, notes, full_width=full)
+
+
+def sheet_stacked_section(bp):
+    full = bp["name"] == "Mobil"
+    width = bp["width"] if full else content_width(bp)
+    confirm = dict(BUTTON_VARIANTS[2], key="sheet.confirm-delete", sample="Team und 3 Unter-Teams löschen")
+    cancel = dict(BUTTON_VARIANTS[1], key="sheet.cancel", sample="Abbrechen")
+
+    def sheet(buttons):
+        def body(pen, x, y, w):
+            return pen.text(x, y, "Die Beschriftung der Haupt-Aktion nennt das Ergebnis und wird dadurch lang.",
+                            "body-m-regular", "text.secondary", width=w)[1]
+
+        def draw(pen, x, y):
+            return draw_overlay(pen, x, y, width, "Titel des Sheets", body, buttons, sheet=True, stacked=True)
+        return draw
+    where = " · Mobil, volle Breite" if full else " · nur Mobil, hier zur Ansicht"
+    specimens = [Specimen("Gestapelte Aktionen, Text bricht um" + where,
+                          sheet([(cancel, "normal"), (confirm, "normal")])),
+                 Specimen("Gestapelte Aktionen · laden" + where,
+                          sheet([(cancel, "deaktiviert"), (confirm, "laden")]))]
+    notes = [
+        "Variante des Bottom Sheets für Aktionen, deren Beschriftung das Ergebnis nennt (zum Beispiel „Team und"
+        " 3 Unter-Teams löschen“, 325 px) und deshalb nicht neben „Abbrechen“ in die Sheet-Breite (Mobil:"
+        " 272 px) passt. Nur auf Mobil; ab Tablet bleibt es beim Dialog mit Aktionen nebeneinander.",
+        "Aktionen untereinander in voller Breite, Abstand {space.2}; die Haupt-Aktion steht oben, „Abbrechen“"
+        " darunter. Die Reihenfolge im Fokus folgt der Anordnung: erst Haupt-Aktion, dann Abbrechen.",
+        "Button mit fester Breite: Text zentriert und umbrochen, Höhe = Zeilen × {typography.style.body-m-semibold}"
+        " + 2 × {space.2}, sonst Farben und Zustände wie Button; kein Symbol (der Text trägt die Bedeutung).",
+        "laden: Haupt-Aktion zeigt button.loading „Lädt …“ (aria-busy), „Abbrechen“ und der Schließen-Knopf sind"
+        " deaktiviert ({bg.muted}, {text.muted}, {border.default}).",
+        "Verwendung: Bestätigungen mit Zählung oder Ergebnis im Text (Team löschen, Story 12). Alles andere am"
+        " Sheet wie oben.",
+    ]
+    return Section("Bottom Sheet mit gestapelten Aktionen", specimens, notes, full_width=full)
 
 
 # --- Menüleiste -------------------------------------------------------
@@ -841,6 +904,7 @@ SYMBOLS = [
     ("check", "Bestätigen, Speichern", "text.primary"),
     ("pencil", "Bearbeiten", "text.primary"),
     ("refresh-cw", "Neu laden", "text.primary"),
+    ("trash-2", "Löschen (Task 185, Story 12)", "text.primary"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
 
@@ -881,7 +945,8 @@ def symbol_section():
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            field_section(bp), dialog_section(bp), sheet_section(bp), app_bar_section(bp), symbol_section()]
+            field_section(bp), dialog_section(bp), sheet_section(bp),
+            sheet_stacked_section(bp), app_bar_section(bp), symbol_section()]
 
 
 STORY_STATES = [
@@ -904,6 +969,7 @@ MISSING_TOKENS = "\n".join([
     " sie ist nicht gezeichnet.",
     "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
     " Griffmaße 40 × 4 px haben kein Token.",
+    "· Bottom Sheet mit gestapelten Aktionen: neue Komponente aus Task 185 (Story 12), hier festgelegt.",
     "· Menüleiste: neue Komponente aus Task 155 (Story 29), hier festgelegt; Menübreite 160 px hat kein Token,"
     " das App-Icon ist ein Platzhalter (kein Symbol, kein Logo).",
     "· Maße ohne Token: Höhe der Bedienelemente 40 px (= {space.10}), Feldbreite 288 px (Hälfte von"
