@@ -10,12 +10,14 @@ use uuid::Uuid;
 mod create;
 mod delete;
 mod list;
+mod membership;
 mod rename;
 mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeletedTeams, delete_team_tree};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use membership::{is_member, lock_member_team, teams_of};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
 
@@ -134,34 +136,6 @@ pub async fn members_of(
     .fetch_all(connection)
     .await?;
     Ok(rows.into_iter().map(PersonId::new).collect())
-}
-
-/// Teams, in denen die Person Mitglied ist, nach Name sortiert (bei gleichem Namen nach Kennung).
-///
-/// Einziger Ort dieser Abfrage: Die Vererbung der Mitgliedschaft nach oben (#11) wird hier
-/// ergänzt, nicht in den Operationen.
-pub async fn teams_of(
-    connection: &mut PgConnection,
-    person: PersonId,
-) -> Result<Vec<Team>, sqlx::Error> {
-    let rows = sqlx::query!(
-        "SELECT team.id, team.name, team.parent_team_id
-         FROM team
-         JOIN membership ON membership.team_id = team.id
-         WHERE membership.person_id = $1 AND team.deleted_at IS NULL
-         ORDER BY team.name, team.id",
-        person.uuid()
-    )
-    .fetch_all(connection)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| Team {
-            id: TeamId(row.id),
-            name: row.name,
-            parent_team_id: row.parent_team_id.map(TeamId),
-        })
-        .collect())
 }
 
 #[cfg(test)]
