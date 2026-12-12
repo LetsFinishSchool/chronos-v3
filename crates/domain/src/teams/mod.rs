@@ -11,11 +11,13 @@ mod create;
 mod delete;
 mod list;
 mod rename;
+mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeletedTeams, delete_team_tree};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
+pub use tree::{ancestors_of, descendants_of};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;

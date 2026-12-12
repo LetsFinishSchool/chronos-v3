@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE ancestor (id, depth) AS (\n               SELECT parent.id, 1\n               FROM team child\n               JOIN team parent ON parent.id = child.parent_team_id\n               WHERE child.id = $1\n             UNION ALL\n               SELECT parent.id, ancestor.depth + 1\n               FROM ancestor\n               JOIN team child ON child.id = ancestor.id\n               JOIN team parent ON parent.id = child.parent_team_id\n           )\n           SELECT ancestor.id AS \"id!\"\n           FROM ancestor\n           JOIN team ON team.id = ancestor.id\n           WHERE team.deleted_at IS NULL\n           ORDER BY ancestor.depth",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "f49b5a68d971fbc3b7f48924289337e362a038582783fea9ba1df66e57f8fcbe"
+}

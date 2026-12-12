@@ -1,0 +1,23 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE ranked AS (\n               SELECT id, parent_team_id,\n                      row_number() OVER (PARTITION BY parent_team_id ORDER BY name, id) AS rank\n               FROM team\n               WHERE deleted_at IS NULL\n           ),\n           descendant (id, path) AS (\n               SELECT id, ARRAY[rank]\n               FROM ranked\n               WHERE parent_team_id = $1\n             UNION ALL\n               SELECT ranked.id, descendant.path || ranked.rank\n               FROM descendant\n               JOIN ranked ON ranked.parent_team_id = descendant.id\n           )\n           SELECT id AS \"id!\" FROM descendant ORDER BY path",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Uuid",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "75f88d63e467afd9df43132d1b9936870764ccac836f9bcf4365ceed418725aa"
+}
