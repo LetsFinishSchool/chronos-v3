@@ -42,8 +42,7 @@ ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
 ALERT_WARNING = s105.ALERT_VARIANTS[2]
 ALERT_ERROR = s105.ALERT_VARIANTS[3]
 
-# „x“ ist der Platzhalter für „Löschen“, weil der Symbolsatz kein Papierkorb-Symbol kennt (siehe MISSING).
-BTN_DELETE = dict(SECONDARY, key="team.delete", sample="Löschen", icon="x", icon_only=True)
+BTN_DELETE = dict(SECONDARY, key="team.delete", sample="Löschen", icon="trash-2", icon_only=True)
 BTN_CANCEL = SECONDARY
 BTN_CLOSE = s10.BTN_CLOSE
 BTN_RETRY = dict(s9.BTN_RETRY, key="team.delete.count-retry")
@@ -259,8 +258,8 @@ SCREENS = [
              "Nur Zeilen mit Mitgliedschaft haben die Aktion; Zeilen „Nicht Mitglied“ („Gruppe Füchse“, „Bezirk Süd“)"
              " nicht. Die Aktion ist sekundär und nicht rot: Gefährlich wird sie erst im Bestätigungsdialog.",
              "aria-label aus team.delete mit Teamname: „Team „Jugendkreis“ löschen“, damit Screenreader die Zeilen"
-             " unterscheiden. Symbol: der Symbolsatz hat keins für Löschen, hier der Platzhalter x"
-             " (Vorschlag Lucide trash-2, siehe Anmerkung oben). Ein Klick öffnet den Bestätigungsdialog.",
+             " unterscheiden. Symbol: Papierkorb (Lucide trash-2, neu im Symbolsatz auf Wunsch des Product Owners,"
+             " {size.icon-lg}, 24 px, Farbe des Icon-Buttons). Ein Klick öffnet den Bestätigungsdialog.",
          ]),
     dict(caption="Team-Baum · Zustand Normal (nach Löschen: Statusmeldung, Baum ohne das Team)",
          draw=s10.centered_screen(page_deleted), page=True, notes=[
@@ -389,9 +388,9 @@ MISSING = "\n".join([
     " sekundär), Dialog und Bottom Sheet. Neu in S105 (Task 185): Bottom Sheet mit gestapelten Aktionen und"
     " Button fester Breite (siehe PR, Abschnitt „Neue Komponenten“). Fehlt im Design-System (Meldung für einen"
     " eigenen Design-System-Task, nichts erfunden):",
-    "· Symbol für „Löschen“: der Symbolsatz kennt keines. Hier der Platzhalter x (das Symbol für Schließen);"
-    " Vorschlag Lucide „trash-2“. Gebraucht in Ticket 196.",
-    "· Gefahr-Button mit Symbol: hier ohne Symbol, die Beschriftung trägt die Bedeutung.",
+    "· Symbol „trash-2“ (Papierkorb) für „Löschen“ ist auf Wunsch des Product Owners in den Symbolsatz"
+    " aufgenommen (S105, Abschnitt Symbole); K-012 nennt es noch nicht (Vorschlag im Wiki). Der Gefahr-Button"
+    " im Dialog hat kein Symbol, die Beschriftung trägt die Bedeutung.",
     "· Zeile „Termine: n“: Platzhalter, bis es Termine gibt (Ticket 197).",
 ])
 

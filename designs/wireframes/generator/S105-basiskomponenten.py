@@ -904,6 +904,7 @@ SYMBOLS = [
     ("check", "Bestätigen, Speichern", "text.primary"),
     ("pencil", "Bearbeiten", "text.primary"),
     ("refresh-cw", "Neu laden", "text.primary"),
+    ("trash-2", "Löschen (Task 185, Story 12)", "text.primary"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
 
