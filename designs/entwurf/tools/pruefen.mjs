@@ -6,7 +6,8 @@
 //   node designs/entwurf/tools/pruefen.mjs --nur richtung-a --ansicht teams-leer
 //
 // Geprüft wird je Ansicht: kein horizontales Scrollen (scrollWidth <= clientWidth), keine Anfrage außerhalb des
-// lokalen Servers, keine Konsolenfehler; dazu einmal je Richtung das Öffnen über file://.
+// lokalen Servers, keine Konsolenfehler; dazu einmal je Richtung das Öffnen über file:// und ein Durchklicken
+// (Anmelden, Navigation, Menü mit Escape, Dialog mit Feldfehler und Anlegen, Sprunglink) in 320 und 1280 px.
 
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -78,6 +79,44 @@ function watch(page, origin, problems, label) {
   });
 }
 
+async function clickThrough(page, problems, label) {
+  const fail = (what) => problems.push(`${label}: ${what}`);
+  const visible = (selector) => page.locator(selector).locator("visible=true").first();
+  const pageShown = () => page.evaluate(() => !document.documentElement.hidden && document.body.offsetHeight > 0);
+
+  await visible("main [data-action='anmelden']").click();
+  await page.locator("[data-view='termine']").waitFor({ state: "visible", timeout: 2000 }).catch(() => {});
+  if (!(await page.evaluate(() => location.hash)).startsWith("#/termine")) fail("Anmelden führt nicht zu #/termine");
+  if (!(await pageShown())) fail("Seite nach Anmelden leer");
+
+  await visible("[data-nav='teams']").click();
+  await page.locator("[data-view='teams']").waitFor({ state: "visible", timeout: 2000 }).catch(() => fail("Navigation zu Teams zeigt die Teamliste nicht"));
+
+  await visible("[data-menu-trigger='konto']").click();
+  if ((await page.locator("[data-menu='konto']").locator("visible=true").count()) !== 1) fail("Konto-Menü öffnet nicht");
+  if (!(await page.evaluate(() => document.activeElement?.closest("[data-menu]") !== null))) fail("Fokus nicht im geöffneten Menü");
+  await page.keyboard.press("Escape");
+  if ((await page.locator("[data-menu='konto']").locator("visible=true").count()) !== 0) fail("Escape schließt das Menü nicht");
+  if (!(await page.evaluate(() => document.activeElement?.matches("[data-menu-trigger='konto']")))) fail("Escape gibt den Fokus nicht an den Auslöser zurück");
+  if (!(await pageShown())) fail("Seite nach Menü leer");
+
+  await visible("[data-action='anlegen']").click();
+  const dialog = page.locator("dialog[data-dialog='anlegen']");
+  await dialog.locator("[data-submit]").click();
+  if (!(await dialog.locator("[data-field-error]").isVisible())) fail("Feldfehler bei leerem Namen fehlt");
+  await dialog.locator("[data-field='name']").fill("Testteam Prüfung");
+  await dialog.locator("[data-submit]").click();
+  await page.waitForTimeout(900);
+  if (await dialog.evaluate((d) => d.open)) fail("Dialog schließt nach dem Anlegen nicht");
+  if (!(await page.locator("[data-team-list]").innerText()).includes("Testteam Prüfung")) fail("Neues Team fehlt in der Liste");
+
+  const before = await page.evaluate(() => location.hash);
+  await page.locator("a.skip").focus();
+  await page.keyboard.press("Enter");
+  if ((await page.evaluate(() => location.hash)) !== before) fail("Sprunglink wechselt die Ansicht");
+  if (!(await page.evaluate(() => document.activeElement?.id === "inhalt"))) fail("Sprunglink setzt den Fokus nicht auf den Inhalt");
+}
+
 async function settle(page) {
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(60);
@@ -103,6 +142,18 @@ for (const direction of DIRECTIONS) {
     await settle(page);
     const ok = await page.evaluate(() => document.querySelectorAll("svg[data-icon] > *").length > 0 && document.querySelectorAll("[data-team-list] li").length > 0);
     if (!ok) problems.push(`${direction} file://: Symbole oder Teamliste fehlen`);
+    await context.close();
+  }
+
+  for (const size of [WIDTHS[0], WIDTHS[2]]) {
+    const context = await browser.newContext({ viewport: size, reducedMotion: "reduce" });
+    const page = await context.newPage();
+    page.setDefaultTimeout(3000);
+    const label = `${direction} ${size.width} Durchklicken`;
+    watch(page, origin, problems, label);
+    await page.goto(`${origin}/${direction}/index.html#/start?steuerung=aus`);
+    await settle(page);
+    await clickThrough(page, problems, label).catch((err) => problems.push(`${label}: abgebrochen: ${err.message.split("\n")[0]}`));
     await context.close();
   }
 
