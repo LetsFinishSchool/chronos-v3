@@ -1,0 +1,2 @@
+# [2026-12-12] ingest | Issue #33 Soft-Delete für Teams
+Migration `team_soft_delete`, `delete_team_tree` (ebenenweise) und Filter `deleted_at IS NULL` in allen Teamabfragen; Wiki-Seite `code/teams-und-mitgliedschaften.md` ergänzt. Das Zwischeneinfügen wird im Test über eine Zeilensperre erzwungen. Lokal lief schon ein Postgres eines anderen Worktrees auf Port 54329, daher eigener Container auf 54333.
