@@ -203,6 +203,34 @@ async fn member_of_a_sub_team_sees_parents_as_members_and_all_sub_teams_of_them(
 }
 
 #[sqlx::test]
+async fn teams_reachable_by_several_paths_appear_once_with_their_own_flag(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    // Mitglied der Wurzel und zweier Unter-Teams, eines davon eine Ebene tiefer.
+    let club = join_new_team(&pool, "Verein", &person).await;
+    let choir = join_child_team(&pool, "Chor", club, &person).await;
+    let orchestra = join_child_team(&pool, "Orchester", club, &person).await;
+    let soprano = join_child_team(&pool, "Sopran", choir, &person).await;
+    let alto = child_team(&pool, "Alt", choir).await;
+    let violins = child_team(&pool, "Geigen", orchestra).await;
+
+    let listed = list(&frame, &person).await;
+
+    assert_eq!(
+        listed,
+        json!({ "teams": [
+            root(club, "Verein", true),
+            entry(choir, "Chor", Some(club), true),
+            entry(alto, "Alt", Some(choir), false),
+            entry(soprano, "Sopran", Some(choir), true),
+            entry(orchestra, "Orchester", Some(club), true),
+            entry(violins, "Geigen", Some(orchestra), false),
+        ] })
+    );
+    assert_complete_forest(&listed);
+}
+
+#[sqlx::test]
 async fn several_roots_are_sorted_by_name_then_id_and_each_followed_by_its_branch(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();

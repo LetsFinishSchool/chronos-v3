@@ -5,8 +5,8 @@ const LIST = "**/api/v1/operations/team.list";
 const CREATE = "**/api/v1/operations/team.create";
 const RENAME = "**/api/v1/operations/team.rename";
 const TEAMS = [
-  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" },
-  { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32) },
+  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true },
+  { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32), parent_team_id: null, member: true },
 ];
 
 function json(route: Route, body: unknown, status = 200) {
