@@ -1,0 +1,2 @@
+# [2026-12-13] ingest | Issue #190 Frontend: Team-Baum anzeigen
+`lib/teams/tree.ts` und `TeamTree.svelte` zeigen die flache `team.list`-Antwort als verschachtelte Liste (Badge „Nicht Mitglied“, Umbenennen nur bei `member`, Einrückung 2/6 Ebenen mit Pfadzeile); Abschnitt „Team-Baum (#190)“ in `code/frontend.md`. Ein-/Ausklappen und Führungslinien des Wireframes S10 bewusst nicht umgesetzt. Lokaler Playwright-Lauf: eigener Postgres-Container, `SQLX_OFFLINE=true` für `chronos migrate`, `preview:build` vor dem vollen Lauf.
