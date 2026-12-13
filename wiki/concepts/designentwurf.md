@@ -23,7 +23,7 @@ Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen 
 
 - **A „Lagerfeuer“** (empfohlen): Sandtöne, Glutschwarz dunkel, Purple 600 bleibt Marke, Aprikose als Hervorhebung, runde Formen, Nunito für Überschriften. Navigation: schwebende Leiste unten mit „Mehr“ (Handy), Rail (Tablet), Seitenleiste mit Gruppen (Desktop).
 - **B „Kompass“**: Tintenviolett als Farbfläche (`bg.inverse`), Safran als Markierung, nur Inter, kantig. Navigation: Dock mit Kachelmenü (Handy), Reiter mit „Mehr“ (Tablet), alle Bereiche als Reiter (Desktop).
-- Gemeinsame Vorschläge: Startseite für Angemeldete ist der Bereich Termine („Als Nächstes“ plus „Meine Teams“), Claim nur abgemeldet, mittige Spalte `size.content-max` 720 px, Staging-Band über dem Logo. Offene Entscheidungen stehen im README des Entwurfs, K-012-Folgen im [Vorschlag](../proposals/2026-12-12-designentwurf-k-012.md).
+- Gemeinsame Vorschläge: Startseite für Angemeldete ist der Bereich Termine („Als Nächstes“ plus „Meine Teams“), Claim nur abgemeldet, mittige Spalte `size.content-max` 720 px, Staging-Band über dem Logo. Entscheidungen des Product Owners stehen im README des Entwurfs, K-012-Folgen im [Vorschlag](../proposals/2026-12-12-designentwurf-k-012.md).
 
 ## Rückmeldung des Product Owners (2026-12-13)
 - **A „Lagerfeuer“ gefällt deutlich besser, B „Kompass“ nicht.** Die Animation der Startseite für Abgemeldete (schwebende Karten) soll bleiben.

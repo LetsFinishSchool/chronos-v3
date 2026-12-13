@@ -254,6 +254,7 @@
     const root = document.documentElement;
     root.dataset.env = state.env;
     root.dataset.auth = route === "start" ? "out" : "in";
+    for (const brand of $$("a.brand")) brand.setAttribute("href", route === "start" ? "#/start" : "#/termine");
     root.dataset.route = route;
 
     for (const view of $$("[data-view]")) {

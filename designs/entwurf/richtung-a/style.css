@@ -447,7 +447,7 @@ html[data-auth="in"] main {
   position: relative;
   display: grid;
   gap: var(--space-10);
-  max-width: 1040px;
+  max-width: var(--size-wide-max);
   margin: 0 auto;
   padding: var(--space-8) var(--space-4) var(--space-12);
 }
@@ -1904,6 +1904,12 @@ html[data-auth="in"] main {
   border: 1.5px solid var(--border-control);
   border-radius: var(--radius-full);
   background: var(--bg-surface);
+}
+
+.message-form input:disabled {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  border-color: var(--border-default);
 }
 
 .btn-send {

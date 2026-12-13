@@ -199,7 +199,7 @@
       .join("");
     const note =
       e.answer === "zeitweise"
-        ? `<div class="field answer-note"><label for="note-${ctx}-${e.id}">Wann bist du dabei?</label><input id="note-${ctx}-${e.id}" data-answer-note value="${esc(e.note)}" placeholder="zum Beispiel ab 20 Uhr" autocomplete="off"></div>`
+        ? `<div class="field answer-note"><label for="note-${ctx}-${e.id}">Wann bist du dabei?</label><input id="note-${ctx}-${e.id}" data-answer-note value="${esc(e.note)}" placeholder="zum Beispiel ab 20 Uhr" autocomplete="off"${disabled}></div>`
         : "";
     return `<div class="answer" data-answer-for="${e.id}" data-answer-ctx="${ctx}"><p class="answer-label" id="antwort-${ctx}-${e.id}">Deine Antwort</p><div class="answer-buttons" role="group" aria-labelledby="antwort-${ctx}-${e.id}">${buttons}</div>${note}</div>`;
   }
@@ -251,7 +251,7 @@
               .filter((x) => groupOf(x.iso) === g)
               .map(
                 (x) => `
-              <li class="event${x.cancelled ? " event-cancelled" : ""}${x.kind === "frist" ? " event-frist" : ""}">
+              <li data-event="${x.id}" class="event${x.cancelled ? " event-cancelled" : ""}${x.kind === "frist" ? " event-frist" : ""}">
                 ${dateTile(x, false)}
                 <span class="event-body">
                   <a class="event-title" href="#/termin?id=${x.id}">${esc(x.title)}</a>
@@ -269,7 +269,14 @@
     hydrate($("[data-termin-agenda]"));
   }
 
-  function people(list, key) {
+  function updateAgendaBadge(e) {
+    const row = $$("[data-termin-agenda] [data-event]").find((li) => li.dataset.event === e.id);
+    if (!row) return;
+    $(".badge", row).outerHTML = badge(e);
+    hydrate(row);
+  }
+
+  function people(list) {
     if (!list.length) return `<p class="people-empty">Niemand</p>`;
     return `<ul class="people">${list
       .map((p) => {
@@ -284,7 +291,7 @@
     return `<section class="card-soft" aria-labelledby="antworten-titel" data-overview>
           <h2 class="card-title" id="antworten-titel">Antworten</h2>
           ${counts}
-          ${ORDER.map((k) => `<h3 class="people-heading">${ANSWERS[k].group} (${e.answers[k].length})</h3>${people(e.answers[k], k)}`).join("")}
+          ${ORDER.map((k) => `<h3 class="people-heading">${ANSWERS[k].group} (${e.answers[k].length})</h3>${people(e.answers[k])}`).join("")}
         </section>`;
   }
 
@@ -503,8 +510,8 @@
       const e = byId(event.target.closest("[data-answer-for]").dataset.answerFor);
       e.note = event.target.value.trim();
       e.answers.zeitweise = e.answers.zeitweise.map((p) => (p[0] === ME ? [ME, e.note] : p));
-      // Nur Teile ohne das Feld neu zeichnen, sonst verliert der Fokus beim Weitertabben sein Ziel.
-      renderAgenda();
+      // Nur Teile ohne das Feld und ohne das nächste Tab-Ziel neu zeichnen, sonst verliert der Fokus sein Ziel.
+      updateAgendaBadge(e);
       const ownBox = event.target.closest("[data-answer-ctx]").dataset.answerCtx;
       if (ownBox !== "start") renderHero();
       const overview = $("[data-view='termin'] [data-overview]");
