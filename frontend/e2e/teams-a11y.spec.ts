@@ -5,6 +5,8 @@ import { chain, entry } from "./support/teams";
 const LIST = "**/api/v1/operations/team.list";
 const CREATE = "**/api/v1/operations/team.create";
 const RENAME = "**/api/v1/operations/team.rename";
+const PREVIEW = "**/api/v1/operations/team.delete_preview";
+const DELETE = "**/api/v1/operations/team.delete";
 const TEAMS = [
   { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true },
   { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32), parent_team_id: null, member: true },
@@ -57,6 +59,49 @@ async function noHorizontalScroll(page: Page) {
 
 const STATES: ListState[] = ["loading", "empty", "error", "filled"];
 
+type DeleteState = "counting" | "count-error" | "ready" | "ready-single" | "delete-error" | "deleting" | "denied" | "deleted";
+const DELETE_STATES: DeleteState[] = ["counting", "count-error", "ready", "ready-single", "delete-error", "deleting", "denied", "deleted"];
+
+/** Öffnet den Löschdialog für „Technik“ und bringt ihn in den Zustand; „deleted“ schließt ihn und zeigt die Statusmeldung. */
+async function showDeletion(page: Page, state: DeleteState, name = TEAMS[0]!.name) {
+  const gone = { value: false };
+  const id = TEAMS[0]!.id;
+  await page.route(LIST, (route) => json(route, { teams: gone.value ? TEAMS.slice(1) : TEAMS.map((team) => (team.id === id ? { ...team, name } : team)) }));
+  await page.route(PREVIEW, (route) => {
+    switch (state) {
+      case "counting":
+        return;
+      case "count-error":
+        return json(route, { code: "internal", params: {} }, 500);
+      case "denied":
+        return json(route, { code: "not_found", params: {} }, 404);
+      case "ready-single":
+        return json(route, { id, name, sub_teams: 0 });
+      default:
+        return json(route, { id, name, sub_teams: 3 });
+    }
+  });
+  await page.route(DELETE, (route) => {
+    switch (state) {
+      case "delete-error":
+        return json(route, { code: "internal", params: {} }, 500);
+      case "deleting":
+        return;
+      default:
+        gone.value = true;
+        return json(route, { id, deleted_teams: 4 });
+    }
+  });
+  await page.goto("/teams");
+  await page.getByRole("button", { name: /^(Team „.*“ löschen|Delete team “.*”)$/ }).first().click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog).toBeVisible();
+  if (["delete-error", "deleting", "deleted"].includes(state)) {
+    await dialog.getByRole("button", { name: /^(Team und 3 Unter-Teams löschen|Delete team and 3 sub-teams)$/ }).click();
+  }
+  return dialog;
+}
+
 const LANGUAGES = [
   {
     locale: "de-DE",
@@ -72,6 +117,16 @@ const LANGUAGES = [
     renameNotPermitted: "Du bist nicht Mitglied dieses Teams",
     renamed: "Team umbenannt",
     notMember: "Nicht Mitglied",
+    deleteAction: (name: string) => `Team „${name}“ löschen`,
+    deleteTitle: (name: string) => `Team „${name}“ löschen?`,
+    counting: "Betroffene Teams werden gezählt …",
+    countError: "Die betroffenen Teams konnten nicht gezählt werden.",
+    deleteError: "Das Team konnte nicht gelöscht werden.",
+    denied: "Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied.",
+    deleted: "Team gelöscht",
+    deleteText: "und seine 3 Unter-Teams werden gelöscht.",
+    deleteSubmit: "Team löschen",
+    deleteSubmitChildren: "Team und 3 Unter-Teams löschen",
   },
   {
     locale: "en-GB",
@@ -87,6 +142,16 @@ const LANGUAGES = [
     renameNotPermitted: "You are not a member of this team",
     renamed: "Team renamed",
     notMember: "Not a member",
+    deleteAction: (name: string) => `Delete team “${name}”`,
+    deleteTitle: (name: string) => `Delete team “${name}”?`,
+    counting: "Counting the affected teams …",
+    countError: "The affected teams could not be counted.",
+    deleteError: "The team could not be deleted.",
+    denied: "The team no longer exists, or you are no longer a member.",
+    deleted: "Team deleted",
+    deleteText: "and its 3 sub-teams will be deleted.",
+    deleteSubmit: "Delete team",
+    deleteSubmitChildren: "Delete team and 3 sub-teams",
   },
 ];
 
@@ -126,6 +191,15 @@ for (const language of LANGUAGES) {
         await page.goto("/teams");
         await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
         await expect(page.getByText(language.notMember)).toHaveCount(3);
+        await expectNoA11yViolations(page);
+      });
+    }
+
+    for (const viewport of VIEWPORTS) {
+      test(`Löschdialog mit Unter-Teams (${viewport.name}): axe ohne Verstöße`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const dialog = await showDeletion(page, "ready");
+        await expect(dialog.getByRole("button", { name: language.deleteSubmitChildren })).toBeEnabled();
         await expectNoA11yViolations(page);
       });
     }
@@ -183,6 +257,43 @@ for (const language of LANGUAGES) {
       await expect(page.getByRole("status").filter({ hasText: language.renamed })).toBeVisible();
       await expectNoA11yViolations(page);
     });
+
+    for (const state of DELETE_STATES) {
+      test(`Löschen im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
+        const dialog = await showDeletion(page, state);
+        await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
+        switch (state) {
+          case "counting":
+            await expect(dialog.getByRole("status")).toHaveText(language.counting);
+            break;
+          case "count-error":
+            await expect(dialog.getByRole("alert")).toContainText(language.countError);
+            break;
+          case "ready":
+            await expect(dialog).toContainText(language.deleteText);
+            await expect(dialog.getByRole("button", { name: language.deleteSubmitChildren })).toBeEnabled();
+            break;
+          case "ready-single":
+            await expect(dialog.getByRole("button", { name: language.deleteSubmit, exact: true })).toBeEnabled();
+            break;
+          case "delete-error":
+            await expect(dialog.getByRole("alert")).toContainText(language.deleteError);
+            break;
+          case "deleting":
+            await expect(dialog.getByRole("button", { name: language.texts.loading })).toHaveAttribute("aria-busy", "true");
+            break;
+          case "denied":
+            await expect(dialog.getByRole("alert")).toContainText(language.denied);
+            break;
+          case "deleted":
+            await expect(page.getByRole("dialog")).toHaveCount(0);
+            await expect(page.getByRole("status").filter({ hasText: language.deleted })).toBeVisible();
+            break;
+        }
+        await expect(page.getByRole("dialog", { name: language.deleteTitle("Technik") })).toHaveCount(state === "deleted" ? 0 : 1);
+        await expectNoA11yViolations(page);
+      });
+    }
   });
 }
 
@@ -199,6 +310,13 @@ test.describe("Dunkelmodus", () => {
   for (const state of STATES) {
     test(`Teamliste im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
       await showList(page, state);
+      await expectNoA11yViolations(page);
+    });
+  }
+
+  for (const state of DELETE_STATES) {
+    test(`Löschen im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
+      await showDeletion(page, state);
       await expectNoA11yViolations(page);
     });
   }
@@ -304,6 +422,51 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
   });
 
+  test("Team löschen allein mit der Tastatur: Fokus auf Abbrechen, Bestätigung nur über den Gefahr-Button, danach Fokus am nächsten Team", async ({ page }) => {
+    const id = TEAMS[0]!.id;
+    let deleted = false;
+    await page.route(LIST, (route) => json(route, { teams: deleted ? TEAMS.slice(1) : TEAMS }));
+    await page.route(PREVIEW, (route) => json(route, { id, name: "Technik", sub_teams: 0 }));
+    await page.route(DELETE, (route) => {
+      deleted = true;
+      return json(route, { id, deleted_teams: 1 });
+    });
+    await page.goto("/teams");
+    await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team „Technik“ löschen" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Team „Technik“ löschen?" });
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Team „${TEAMS[1]!.name}“ löschen` })).toBeFocused();
+  });
+
+  test("Löschdialog auf Mobil: Der Gefahr-Button steht in der Fokusreihenfolge vor Abbrechen, Escape bricht ab", async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    const dialog = await showDeletion(page, "ready");
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Team und 3 Unter-Teams löschen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await expect(dialog.getByRole("button", { name: "Schließen" })).toBeFocused();
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Technik“ löschen" })).toBeFocused();
+  });
+
   test("Erneut versuchen allein mit der Tastatur", async ({ page }) => {
     let calls = 0;
     await page.route(LIST, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, { teams: TEAMS })));
@@ -369,6 +532,17 @@ test.describe("320 px Breite", () => {
     await expect(page.getByRole("dialog", { name: "Team umbenennen" })).toBeVisible();
     await noHorizontalScroll(page);
   });
+
+  for (const state of DELETE_STATES.filter((state) => state !== "deleted")) {
+    test(`Löschdialog im Zustand ${state} mit 32 Zeichen ohne Leerzeichen: kein horizontales Scrollen, Buttons erreichbar`, async ({ page }) => {
+      const name = "W".repeat(32);
+      const dialog = await showDeletion(page, state, name);
+      await expect(dialog.getByRole("heading", { name: `Team „${name}“ löschen?` })).toBeVisible();
+      await noHorizontalScroll(page);
+      await expect(dialog.getByRole("button", { name: state === "denied" ? "Schließen" : "Abbrechen" }).last()).toBeInViewport();
+      if (state === "ready" || state === "delete-error") await expect(dialog.getByRole("button", { name: "Team und 3 Unter-Teams löschen" })).toBeInViewport();
+    });
+  }
 
   test("Dialog mit Feldfehler und Speicherfehler: kein horizontales Scrollen, Buttons erreichbar", async ({ page }) => {
     await page.route(CREATE, (route) => json(route, { code: "internal", params: {} }, 500));
