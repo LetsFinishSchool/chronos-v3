@@ -2,7 +2,7 @@ import { expect, test, type Page, type Route } from "@playwright/test";
 import { createTeamViaApi, uniqueName } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
-const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" };
+const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true };
 
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -25,7 +25,7 @@ test.describe("Teamliste", () => {
   });
 
   test("gefüllter Zustand zeigt die Teams", async ({ page }) => {
-    await listReturns(page, [technik, { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis" }]);
+    await listReturns(page, [technik, { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis", parent_team_id: null, member: true }]);
     await page.goto("/teams");
 
     await expect(page.getByRole("listitem")).toHaveText(["Technik", "Jugendkreis"]);
@@ -306,8 +306,8 @@ test.describe("Team anlegen", () => {
 });
 
 const RENAME = "**/api/v1/operations/team.rename";
-const alpha = { id: "0190a1b2-0000-7000-8000-000000000071", name: "Alpha" };
-const beta = { id: "0190a1b2-0000-7000-8000-000000000072", name: "Beta" };
+const alpha = { id: "0190a1b2-0000-7000-8000-000000000071", name: "Alpha", parent_team_id: null, member: true };
+const beta = { id: "0190a1b2-0000-7000-8000-000000000072", name: "Beta", parent_team_id: null, member: true };
 
 async function openRename(page: Page, teamName: string) {
   await page.getByRole("button", { name: `Team ${teamName} umbenennen` }).click();

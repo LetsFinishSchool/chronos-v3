@@ -4,12 +4,18 @@
 //! Weg: Eine Zeile in einem gelöschten Unter-Team macht niemanden zum Mitglied des Oberteams.
 //!
 //! `is_member` und `teams_of` setzen dieselbe Regel in SQL um (einmal von oben nach unten, einmal
-//! von unten nach oben); wer sie ändert, ändert beide.
+//! von unten nach oben); wer sie ändert, ändert beide und [`inherits_membership`].
 
-use chronos_core::PersonId;
+use chronos_core::{ActorKind, PersonId};
 use sqlx::PgConnection;
 
 use super::{Team, TeamId};
+
+/// Gilt die Vererbung (und damit der Blick auf Unter-Teams) für diese Art von Akteur? Nur für
+/// Personen; Gäste und Regeln sind nur Mitglied der Teams mit eigener Zeile.
+pub(super) const fn inherits_membership(kind: ActorKind) -> bool {
+    matches!(kind, ActorKind::Person)
+}
 
 /// Ist die Person Mitglied des Teams, direkt oder (bei Personen, nicht bei Gästen) über ein
 /// Unter-Team? Ein unbekanntes oder gelöschtes Team ergibt `false`.

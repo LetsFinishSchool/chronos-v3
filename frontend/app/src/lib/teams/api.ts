@@ -2,11 +2,14 @@ import { ApiError, call } from "@chronos/api";
 import type { CallOptions, TeamEntry } from "@chronos/api";
 import type { NameError } from "#lib/teams/name";
 
-export type Team = TeamEntry;
+// `create` und `rename` liefern nur Kennung und Name.
+export type Team = Pick<TeamEntry, "id" | "name">;
 
 export async function listTeams(options?: CallOptions): Promise<Team[]> {
   const { teams } = await call("team.list", {}, options);
-  return teams;
+  // Die flache Liste kann Unter-Teams ohne Mitgliedschaft weder umbenennen noch öffnen; den
+  // Baum mit ihnen zeigt erst #190.
+  return teams.filter((team) => team.member);
 }
 
 export type CreateTeamResult =

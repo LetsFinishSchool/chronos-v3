@@ -68,6 +68,15 @@ pub struct Team {
     pub parent_team_id: Option<TeamId>,
 }
 
+/// Ein Team im sichtbaren Wald einer Person (`team.list`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TeamNode {
+    pub id: TeamId,
+    pub name: String,
+    pub parent_team_id: Option<TeamId>,
+    pub member: bool,
+}
+
 /// Legt ein Team an, ohne `parent` als Wurzel-Team. Ob das Elternteam existiert und der
 /// Aufrufer dort Mitglied ist, prüft der Aufrufer (siehe [`lock_member_team_shared`]).
 pub async fn create_team(
