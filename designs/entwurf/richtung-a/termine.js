@@ -164,9 +164,10 @@
   const timeText = (e) => (e.kind === "frist" ? `bis ${e.start}` : e.end ? `${e.start} – ${e.end}` : `ab ${e.start}`);
   const byId = (id) => events.find((e) => e.id === id);
   // „Heute“ ist im Prototyp fest Sonntag, 13. Dezember 2026, damit Gruppen und Screenshots gleich bleiben.
-  const groupOf = (iso) => (iso <= "2026-12-20" ? "Diese Woche" : iso <= "2026-12-27" ? "Nächste Woche" : new Intl.DateTimeFormat("de-DE", { month: "long", year: iso.startsWith("2026") ? undefined : "numeric" }).format(new Date(`${iso}T12:00`)));
+  const TODAY = "2026-12-13";
+  const groupOf = (iso) => (iso < TODAY ? "Vergangen" : iso <= "2026-12-20" ? "Diese Woche" : iso <= "2026-12-27" ? "Nächste Woche" : new Intl.DateTimeFormat("de-DE", { month: "long", year: iso.startsWith("2026") ? undefined : "numeric" }).format(new Date(`${iso}T12:00`)));
   const sorted = () => [...events].sort((a, b) => (a.iso + a.start).localeCompare(b.iso + b.start));
-  const next = () => sorted().find((e) => e.kind === "treffen" && !e.cancelled);
+  const next = () => sorted().find((e) => e.kind === "treffen" && !e.cancelled && e.iso >= TODAY);
   const hydrate = (root) => window.ChronosPrototyp.hydrateIcons(root);
 
   function dateTile(e, large) {
@@ -273,7 +274,7 @@
     return `<ul class="people">${list
       .map((p) => {
         const [name, note] = Array.isArray(p) ? p : [p, ""];
-        return `<li><span class="avatar avatar-small avatar-${key}" aria-hidden="true">${esc(name.charAt(0))}</span><span>${esc(name)}${note ? `<span class="people-note"> · ${esc(note)}</span>` : ""}</span></li>`;
+        return `<li><span class="avatar avatar-small" aria-hidden="true">${esc(name.charAt(0))}</span><span>${esc(name)}${note ? `<span class="people-note"> · ${esc(note)}</span>` : ""}</span></li>`;
       })
       .join("")}</ul>`;
   }

@@ -18,6 +18,7 @@
 
   const ROUTES = ["start", "termine", "termin", "teams", "terminfindungen", "veranstaltungen", "nachrichten", "einstellungen"];
   const LOAD_MS = 700;
+  const BUSY_DEMO_MS = 3000;
 
   const state = {
     teams: ["Leitungsteam Ortsgruppe Nord", "Zeltlager 2027", "Gruppenstunde Wölflinge", "Vorstand", "Bezirksleitung Rhein-Neckar-Süd"],
@@ -147,7 +148,7 @@
   }
 
   function openDialog(kind, teamName) {
-    const dialog = $(`dialog[data-dialog='${kind}']`);
+    const dialog = $$("dialog[data-dialog]").find((d) => d.dataset.dialog === kind);
     if (!dialog) return null;
     const p = dialogParts(dialog);
     if (!p.submit.dataset.label) p.submit.dataset.label = p.submitLabel.textContent;
@@ -218,6 +219,8 @@
     } else if (fall === "laden") {
       if (kind === "anlegen") p.input.value = "Sommerfest";
       setBusy(dialog, true);
+      // Ohne Screenshot-Modus endet das Speichern, sonst säße man beim Durchklicken im gesperrten Dialog fest.
+      if (document.documentElement.dataset.steuerung !== "aus") setTimeout(() => dialog.open && setBusy(dialog, false), BUSY_DEMO_MS);
     }
     if (fall) p.input.blur();
   }
@@ -290,10 +293,9 @@
     const menu = params.get("menu");
     const menuExists = $$("[data-menu]").some((m) => m.dataset.menu === menu);
     setMenu(menuExists ? menu : null, menuExists);
-    if (params.has("dialog")) applyDialogCase(params.get("dialog"), params.get("fall"));
-
     $(".proto")?.toggleAttribute("data-off", params.get("steuerung") === "aus");
     root.dataset.steuerung = params.get("steuerung") === "aus" ? "aus" : "an";
+    if (params.has("dialog")) applyDialogCase(params.get("dialog"), params.get("fall"));
     syncProtoPanel();
 
     if (!firstRender && !params.has("dialog")) {
