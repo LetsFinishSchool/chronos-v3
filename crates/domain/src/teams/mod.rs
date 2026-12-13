@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 mod create;
 mod delete;
+mod delete_preview;
 mod list;
 mod membership;
 mod rename;
@@ -16,6 +17,7 @@ mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeletedTeams, delete_team_tree};
+pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use membership::{is_member, lock_member_team, lock_member_team_shared, teams_of};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};

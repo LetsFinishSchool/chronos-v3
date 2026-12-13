@@ -23,6 +23,20 @@ name: string
  */
 parent_team_id?: (TeamId | null)
 }
+export interface TeamDeletePreviewParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamDeletePreviewResult {
+id: TeamId
+name: string
+/**
+ * Number of living sub-teams of any depth that deleting the team takes with it.
+ */
+sub_teams: number
+}
 export interface TeamListParams {
 
 }

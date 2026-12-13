@@ -1,0 +1,2 @@
+# [2026-12-12] ingest | Issue #194 Operation team.delete_preview
+Operation `team.delete_preview` (lesend, `is_member` plus `descendants_of`) in `code/teams-und-mitgliedschaften.md` festgehalten. Stolperstein: Lesende Operationen laufen in einer schreibgeschützten Transaktion, `lock_member_team` (`FOR UPDATE`) ist dort nicht nutzbar. Eigener Postgres-Container auf Port 54339, weil 54329 von einem anderen Worktree belegt war.
