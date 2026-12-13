@@ -10,10 +10,18 @@ export interface TeamCreateParams {
  * Team name, at most 32 characters after trimming.
  */
 name: string
+/**
+ * Parent team; the caller must be a member of it. Omitted: a root team is created.
+ */
+parent_team_id?: (TeamId | null)
 }
 export interface TeamCreateResult {
 id: TeamId
 name: string
+/**
+ * Parent team, `null` for a root team.
+ */
+parent_team_id?: (TeamId | null)
 }
 export interface TeamDeletePreviewParams {
 /**

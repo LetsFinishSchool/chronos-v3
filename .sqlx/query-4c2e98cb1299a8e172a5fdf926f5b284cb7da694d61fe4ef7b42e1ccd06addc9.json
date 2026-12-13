@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO team (name) VALUES ($1) RETURNING id, name, parent_team_id",
+  "query": "INSERT INTO team (name, parent_team_id) VALUES ($1, $2) RETURNING id, name, parent_team_id",
   "describe": {
     "columns": [
       {
@@ -39,7 +39,8 @@
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "Text",
+        "Uuid"
       ]
     },
     "nullable": [
@@ -48,5 +49,5 @@
       true
     ]
   },
-  "hash": "dd3df74007b8fe344afb4dd6b904cece1510945662ea69f0e0757238dea82a97"
+  "hash": "4c2e98cb1299a8e172a5fdf926f5b284cb7da694d61fe4ef7b42e1ccd06addc9"
 }
