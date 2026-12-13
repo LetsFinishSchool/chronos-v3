@@ -874,7 +874,7 @@ test.describe("Team löschen", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 
-  test("die Statusmeldung lässt sich schließen und verschwindet beim nächsten Öffnen eines Dialogs", async ({ page }) => {
+  test("die Statusmeldung lässt sich schließen und verschwindet beim nächsten Öffnen des Löschdialogs", async ({ page }) => {
     await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta"), entry(3, "Gamma")]);
     await page.goto("/teams");
     const dialog = await openDelete(page, "Alpha");

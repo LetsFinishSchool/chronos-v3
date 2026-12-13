@@ -62,7 +62,7 @@
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
     if (target?.isConnected) (target as HTMLElement).focus();
-    // Schlug das Neuladen fehl, zeigt die Seite den Fehlerzustand und der Auslöser ist verschwunden.
+    // Der Auslöser ist verschwunden: Das Team war schon gelöscht, oder das Neuladen schlug fehl und die Seite zeigt den Fehlerzustand.
     else if (deleteTriggered) focusHeading();
     else head?.querySelector("button")?.focus();
   }
