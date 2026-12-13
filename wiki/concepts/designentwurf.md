@@ -48,4 +48,5 @@ Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen 
 - **Lucide 1.89:** `triangle-alert` heißt als Datei `triangle-exclamation-point` (nur Alias).
 - **Palette-PNG** (256 Farben) verfälscht die warmen Flächen sichtbar; die Screenshots bleiben Vollfarbe (rund 16 MB).
 - Wärmere, dunklere `bg.muted` drücken `text.success`/`text.warning` (green/amber 700) unter 4,5 : 1; eine Stufe dunkler behebt es.
+- Beim Anpassen der Textfarben die Rangfolge der Basis halten (`text.primary` dunkler als `text.secondary` dunkler als `text.muted`); sonst wirkt „deaktiviert“ kräftiger als Sekundärtext (Review-Fund #210, A und B brauchten dafür eine eigene Stufe 600).
 - Das Ein-/Aus-Symbol droht bei einem senkrechten Zeiger in einem offenen Kreis; der Zeiger der Marke A steht deshalb schräg.
