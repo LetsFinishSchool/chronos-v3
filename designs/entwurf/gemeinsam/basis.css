@@ -1,0 +1,198 @@
+/* Gemeinsame Grundlage beider Richtungen: Schriften, Grundstil, Symbole, Prototyp-Steuerung. Farben nur über Tokens. */
+
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("schriften/inter-latin-wght.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Nunito";
+  font-style: normal;
+  font-weight: 200 1000;
+  font-display: swap;
+  src: url("schriften/nunito-latin-wght.woff2") format("woff2");
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--bg-page);
+  color: var(--text-primary);
+  font-family: var(--typography-family);
+  font-size: var(--typography-body-m-regular-font-size);
+  line-height: var(--typography-body-m-regular-line-height);
+  font-weight: var(--typography-body-m-regular-font-weight);
+  -webkit-font-smoothing: antialiased;
+  overflow-wrap: anywhere;
+}
+
+h1,
+h2,
+h3,
+p,
+ul,
+ol {
+  margin: 0;
+}
+
+ul,
+ol {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input {
+  font: inherit;
+  color: inherit;
+}
+
+a {
+  color: var(--text-brand);
+}
+
+::placeholder {
+  color: var(--text-secondary);
+  opacity: 1;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+/* Symbole: Lucide, Strich fest 2 px (vector-effect), Farbe über currentColor. */
+.icon {
+  flex: none;
+  width: var(--size-icon-md);
+  height: var(--size-icon-md);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.icon * {
+  vector-effect: non-scaling-stroke;
+}
+
+.icon-sm {
+  width: var(--size-icon-sm);
+  height: var(--size-icon-sm);
+}
+
+.icon-lg {
+  width: var(--size-icon-lg);
+  height: var(--size-icon-lg);
+}
+
+/* Bewegung nur, wenn das System sie nicht reduziert haben will. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Prototyp-Steuerung: gehört nicht zum Entwurf, nur zum Durchklicken der Zustände. */
+.proto {
+  position: fixed;
+  right: var(--space-3);
+  bottom: calc(var(--size-bar) + var(--space-6));
+  z-index: 50;
+  font-family: var(--typography-family);
+  font-size: var(--typography-body-s-regular-font-size);
+  line-height: var(--typography-body-s-regular-line-height);
+}
+
+.proto[data-off],
+html[data-steuerung="aus"] .proto-hint {
+  display: none;
+}
+
+.proto-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--space-8);
+  padding: 0 var(--space-3);
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-full);
+  background: var(--bg-surface);
+  color: var(--text-secondary);
+  cursor: pointer;
+}
+
+.proto-panel {
+  position: absolute;
+  right: 0;
+  bottom: calc(100% + var(--space-2));
+  width: min(300px, calc(100vw - 2 * var(--space-3)));
+  max-height: min(70vh, 560px);
+  overflow: auto;
+  padding: var(--space-3);
+  border: 1px dashed var(--border-control);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.proto-panel h2 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--typography-caption-font-size);
+  line-height: var(--typography-caption-line-height);
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: var(--typography-tracking-caps);
+}
+
+.proto-panel a {
+  display: block;
+  padding: var(--space-1) 0;
+}
+
+.proto-panel label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--space-8);
+}
+
+.proto-panel input {
+  width: var(--space-5);
+  height: var(--space-5);
+  accent-color: var(--brand-primary);
+}
