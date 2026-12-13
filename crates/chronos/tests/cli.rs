@@ -349,6 +349,51 @@ fn serve_with_unknown_chronos_env_fails_with_config_error() {
     assert!(stderr.contains("unknown_environment"), "stderr: {stderr}");
 }
 
+#[test]
+fn serve_with_unknown_instance_label_fails_with_config_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env("CHRONOS_ENV", "test")
+        .env("CHRONOS_INSTANCE_LABEL", "production")
+        .env_remove("DATABASE_URL_APP")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("CHRONOS_INSTANCE_LABEL"),
+        "stderr: {stderr}"
+    );
+    assert!(
+        stderr.contains("unknown_instance_label"),
+        "stderr: {stderr}"
+    );
+}
+
+#[test]
+fn serve_without_instance_label_reports_null() {
+    let server = Server::start(Some("test"));
+
+    let response = server.get("/api/v1/instance");
+
+    assert!(response.starts_with("HTTP/1.1 200"), "{response}");
+    assert!(response.ends_with("{\"label\":null}"), "{response}");
+}
+
+#[test]
+fn serve_with_instance_label_staging_reports_it_and_keeps_production_rules() {
+    // Staging läuft als Produktion: das Band darf den Test-Principal nicht freischalten.
+    let server = Server::start_with(None, &[("CHRONOS_INSTANCE_LABEL", "staging".to_owned())]);
+
+    let instance = server.get("/api/v1/instance");
+    let operation = server.post_operation("team.list", "{}");
+
+    assert!(instance.starts_with("HTTP/1.1 200"), "{instance}");
+    assert!(instance.ends_with("{\"label\":\"staging\"}"), "{instance}");
+    assert!(operation.starts_with("HTTP/1.1 401"), "{operation}");
+}
+
 const WAIT_LIMIT: Duration = Duration::from_secs(20);
 
 /// A running `chronos worker` against the shared, migrated database.

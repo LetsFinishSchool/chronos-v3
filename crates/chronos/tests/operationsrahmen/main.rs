@@ -40,7 +40,12 @@ fn create_params(owner: Principal) -> Value {
 /// Ruft eine Operation über den HTTP-Endpunkt auf; die Anfragen berühren keine Dateien der
 /// Oberfläche.
 async fn call_over_http(frame: Frame, name: &str) -> (StatusCode, Value) {
-    let app = chronos_web::router(std::path::Path::new("/nonexistent-frontend"), frame, None);
+    let app = chronos_web::router(
+        std::path::Path::new("/nonexistent-frontend"),
+        frame,
+        None,
+        None,
+    );
     let request = Request::builder()
         .method(Method::POST)
         .uri(format!("/api/v1/operations/{name}"))

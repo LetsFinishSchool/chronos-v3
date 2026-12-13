@@ -1,0 +1,2 @@
+# [2026-12-13] ingest | Issue #224 Instanzkennzeichnung für das Staging-Band
+`GET /api/v1/instance` (öffentlich, `{"label":"staging"|null}`), `CHRONOS_INSTANCE_LABEL` (nur `staging`, sonst Startfehler) und Helm-Wert `instanceLabel` (nur Web, nur bei gesetztem Wert); Seiten `code/anmeldung-und-sitzung-web.md` und `code/image-und-deployment.md` ergänzt. Endpunkt steht nicht in `schema.json` (nur Operationen), daher keine Neuerzeugung des Clients. Lokal: `docker compose up --wait` und die Wegwerf-URLs aus `.envrc.example` genügen für die DB-Tests, ohne `.envrc` zu lesen.
