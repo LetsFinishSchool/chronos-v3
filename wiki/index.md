@@ -36,6 +36,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 
 ## Vorschläge an `docs/`
 - [K-012 nach dem Designentwurf](proposals/2026-12-12-designentwurf-k-012.md): Layoutmaße, Bewegung, neue Flächen, aktiver Navigationspunkt, Tokentest-Regeln, Symbole, App-Rahmen als S105-Komponente (angenommen für A, in `docs/` umgesetzt mit #220)
+- [K-012 nach Lagerfeuer: offene Punkte](proposals/2026-12-13-k012-nach-lagerfeuer-offene-punkte.md): Regel 7 stimmt nur für Basiswerte, `circle-user`/`chevron-right` für „Konto“ fehlen, Menü „Mehr“ ohne fette Schrift (offen, nach #221 bzw. vor #226)
 - [Namen von Unter-Teams sichtbar](proposals/2026-12-11-unter-teams-namen-sichtbar.md): `team.list` zeigt Unter-Teams ohne Mitgliedschaft mit Namen und Platz im Baum; angenommen und in M-002 umgesetzt (#214)
 - [Symbol trash-2 in K-012](proposals/2026-12-12-symbol-trash-2.md): Papierkorb für „Löschen“ in die Symboltabelle von K-012 aufnehmen (offen)
 - [Symbolsatz Lucide](proposals/2026-12-04-symbolsatz-lucide.md): angenommen und in `docs/` umgesetzt: K-012 um Symbolsatz, Größen, Farbregeln und Regel 8 ergänzt

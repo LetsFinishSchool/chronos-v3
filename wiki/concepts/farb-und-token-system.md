@@ -1,7 +1,7 @@
 ---
 title: Farb- und Token-System (aus Figma-Export)
 sources: [designs/tokens/tokens.json, designs/README.md, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, issue:#220, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
-confidence: medium
+confidence: mittel
 last-verified: 2026-12-13
 ---
 
