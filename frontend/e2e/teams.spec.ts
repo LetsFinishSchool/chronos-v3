@@ -991,7 +991,7 @@ test.describe("Team löschen", () => {
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
-    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 
   test("Team schon bei der Zählung nicht mehr verfügbar: gleiche Warnung, der Baum lädt neu", async ({ page }) => {
@@ -1030,5 +1030,31 @@ test.describe("Team löschen", () => {
     await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
     await expect(dialog.getByRole("alert")).toHaveCount(0);
     expect(calls.delete).toEqual([]);
+  });
+
+  test("ein einziger Klick-Doppelschlag auf den Gefahr-Button löscht nur einmal", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).dblclick();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(calls.delete).toEqual([entry(1, "Alpha").id]);
+  });
+
+  test("schlägt das Neuladen nach dem Löschen fehl, steht die Statusmeldung trotzdem neben dem Fehlerzustand, die Überschrift hat den Fokus", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    let lists = 0;
+    await page.route(LIST, (route) => (++lists === 1 ? route.fallback() : json(route, { code: "internal", params: {} }, 500)));
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 });

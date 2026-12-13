@@ -27,6 +27,7 @@
   // Die Reihenfolge der Löschen-Aktionen beim Öffnen: Nach dem Löschen ist der Auslöser weg, der Fokus geht an den Nachbarn.
   let deleteActions: string[] = [];
   let deletedId: string | undefined;
+  let deleteTriggered = false;
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
 
@@ -50,6 +51,7 @@
     trigger = event.currentTarget as Element;
     renamedId = undefined;
     deletedId = undefined;
+    deleteTriggered = false;
     createOpen = true;
   }
 
@@ -61,6 +63,7 @@
     const target = renamedAction ?? trigger;
     if (target?.isConnected) (target as HTMLElement).focus();
     // Schlug das Neuladen fehl, zeigt die Seite den Fehlerzustand und der Auslöser ist verschwunden.
+    else if (deleteTriggered) focusHeading();
     else head?.querySelector("button")?.focus();
   }
 
@@ -69,6 +72,7 @@
     renaming = team;
     renamedId = undefined;
     deletedId = undefined;
+    deleteTriggered = false;
     notice = undefined;
     renameOpen = true;
   }
@@ -79,6 +83,7 @@
     deleting = team;
     renamedId = undefined;
     deletedId = undefined;
+    deleteTriggered = true;
     notice = undefined;
     deleteOpen = true;
   }
@@ -91,12 +96,11 @@
     await tick();
   }
 
-  // Ist das Team (oder der Auslöser) weg, erscheint der aktuelle Baum von selbst.
   function unavailable() {
     void load({ silent: true });
   }
 
-  // Nächstes Team der Liste, sonst das vorherige; ohne Löschen-Aktion bleibt die Überschrift.
+  // Der Auslöser ist verschwunden; ohne Ziel fiele der Fokus auf body.
   function focusAfterDeletion(id: string) {
     const index = deleteActions.indexOf(id);
     const neighbours = [...deleteActions.slice(index + 1), ...deleteActions.slice(0, index).reverse()];
@@ -151,7 +155,7 @@
     </Button>
   </div>
 
-  {#if notice && view.kind === "ready"}
+  {#if notice && view.kind !== "loading"}
     <div class="notice">
       <Alert variant="success" onclose={() => (notice = undefined)}>{notice === "deleted" ? t("team-deleted") : t("team-renamed")}</Alert>
     </div>
