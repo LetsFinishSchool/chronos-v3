@@ -1483,3 +1483,94 @@ test.describe("Team-Baum: Ein- und Ausklappen", () => {
   });
 });
 
+type Guide = { id: string; x: number; top: number; bottom: number; shown: boolean; toggleCenter: number };
+type Separator = { x: number; y: number };
+
+// Pseudo-Elemente haben keine Koordinaten im DOM: Lage der Linie aus dem berechneten `left` und dem Rechteck ihrer Liste.
+async function guideGeometry(page: Page): Promise<{ guides: Guide[]; separators: Separator[] }> {
+  return page.evaluate(() => {
+    const guides = [...document.querySelectorAll<HTMLElement>("ul.children")].map((list) => {
+      const line = getComputedStyle(list, "::before");
+      const box = list.getBoundingClientRect();
+      const toggle = document.querySelector(`[aria-controls="${list.id}"]`)!.getBoundingClientRect();
+      return {
+        id: list.id,
+        x: box.left + parseFloat(line.left),
+        top: box.top,
+        bottom: box.bottom,
+        shown: line.display !== "none" && parseFloat(line.borderLeftWidth) === 1,
+        toggleCenter: toggle.left + toggle.width / 2,
+      };
+    });
+    const separators = [...document.querySelectorAll<HTMLElement>("main li > .row")]
+      .map((row) => ({ row, line: getComputedStyle(row, "::before") }))
+      .filter(({ line }) => line.display !== "none")
+      .map(({ row, line }) => ({ x: row.getBoundingClientRect().left + parseFloat(line.left), y: row.getBoundingClientRect().top }));
+    return { guides, separators };
+  });
+}
+
+const GUIDE_VIEWPORTS = [
+  { name: "Handy", width: 320, lines: 2 },
+  { name: "Tablet", width: 768, lines: 6 },
+  { name: "Desktop", width: 1280, lines: 6 },
+];
+
+test.describe("Team-Baum: Führungslinien", () => {
+  for (const viewport of GUIDE_VIEWPORTS) {
+    test(`${viewport.name} (${viewport.width} px): Linien mittig unter dem Knopf des Oberteams, höchstens ${viewport.lines}, keine Zeilentrenner kreuzen sie, kein horizontales Scrollen`, async ({ page }) => {
+      await listReturns(page, [...chain(9), entry(1, "Zweig"), entry(2, "Ast", 1), entry(3, "Blatt", 2, false)]);
+      await page.setViewportSize({ width: viewport.width, height: 900 });
+      await page.goto("/teams");
+      await expect(page.getByRole("button", { name: "Ebene 0 einklappen" })).toBeVisible();
+
+      const { guides, separators } = await guideGeometry(page);
+      const shown = guides.filter((guide) => guide.shown);
+      expect(guides).toHaveLength(8 + 2);
+      // Die Kette hat 8 Oberteams, der Zweig zwei; je Oberteam unterhalb der Grenze eine Linie.
+      expect(shown).toHaveLength(viewport.lines + Math.min(2, viewport.lines));
+      for (const guide of shown) expect(Math.abs(guide.x + 0.5 - guide.toggleCenter)).toBeLessThanOrEqual(1);
+      for (const guide of shown) {
+        for (const separator of separators) {
+          // Der Trenner der Zeile unter der Liste liegt auf ihrer Unterkante und beginnt an der Ebene dieser Zeile, links der Linie.
+          if (separator.y > guide.top && separator.y < guide.bottom) expect(separator.x).toBeGreaterThan(guide.x + 1);
+        }
+      }
+      expect(separators.length).toBe(9 + 3 - 1);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
+    });
+  }
+
+  test("eingeklappte Teams haben keine Linie mehr, die übrigen behalten ihre", async ({ page }) => {
+    await listReturns(page, [entry(1, "Verband"), entry(2, "Bezirk", 1), entry(3, "Gemeinde", 2), entry(4, "Gemeinde Zwei", 2), entry(5, "Einzelteam")]);
+    await page.goto("/teams");
+    await expect(toggle(page, "Verband", "einklappen")).toBeVisible();
+    expect((await guideGeometry(page)).guides.filter((guide) => guide.shown)).toHaveLength(2);
+
+    await toggle(page, "Bezirk", "einklappen").click();
+    const folded = (await guideGeometry(page)).guides;
+    expect(folded.filter((guide) => guide.shown)).toHaveLength(1);
+    expect(folded[0]!.id).toContain(entry(1, "").id);
+
+    await toggle(page, "Verband", "einklappen").click();
+    expect((await guideGeometry(page)).guides).toHaveLength(0);
+  });
+
+  test("die Linie läuft von der Zeile des Oberteams bis zum Ende seiner Unter-Teams", async ({ page }) => {
+    await listReturns(page, [entry(1, "Verband"), entry(2, "Bezirk", 1), entry(3, "Gemeinde", 2), entry(4, "Einzelteam")]);
+    await page.goto("/teams");
+    await expect(toggle(page, "Verband", "einklappen")).toBeVisible();
+
+    const { guides } = await guideGeometry(page);
+    const rowBox = async (name: string) => (await page.getByText(name, { exact: true }).locator("xpath=ancestor::div[contains(@class,'row')][1]").boundingBox())!;
+    const [verband, bezirk, gemeinde, einzelteam] = [await rowBox("Verband"), await rowBox("Bezirk"), await rowBox("Gemeinde"), await rowBox("Einzelteam")];
+    const root = guides.find((guide) => guide.id.endsWith(entry(1, "").id))!;
+    const inner = guides.find((guide) => guide.id.endsWith(entry(2, "").id))!;
+    expect(root.top).toBeCloseTo(verband.y + verband.height, 0);
+    expect(root.bottom).toBeCloseTo(gemeinde.y + gemeinde.height, 0);
+    expect(inner.top).toBeCloseTo(bezirk.y + bezirk.height, 0);
+    expect(inner.bottom).toBeCloseTo(gemeinde.y + gemeinde.height, 0);
+    expect(einzelteam.y).toBeGreaterThanOrEqual(root.bottom - 1);
+  });
+});
+

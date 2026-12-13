@@ -89,7 +89,15 @@
         {/if}
       </div>
       {#if node.children.length > 0 && !folded}
-        <ul id={branchId}>{@render branch(node.children)}</ul>
+        <ul
+          id={branchId}
+          class="children"
+          class:guide-narrow={node.depth < INDENT_LEVELS_NARROW}
+          class:guide-wide={node.depth < INDENT_LEVELS_WIDE}
+          style:--parent-depth={node.depth}
+        >
+          {@render branch(node.children)}
+        </ul>
       {/if}
     </li>
   {/each}
@@ -119,17 +127,48 @@
   }
 
   .row {
+    --slot: calc(var(--space-4) + min(var(--depth), var(--max-depth)) * var(--space-6));
+    position: relative;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
-    padding-left: calc(var(--space-4) + min(var(--depth), var(--max-depth)) * var(--space-6));
+    padding-left: var(--slot);
+  }
+
+  /* Der Trenner beginnt an der Ebene der Zeile und kreuzt so keine Führungslinie. */
+  .row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--slot);
     border-top: 1px solid var(--border-default);
   }
 
-  .tree > li:first-child > .row {
-    border-top: 0;
+  .tree > li:first-child > .row::before {
+    display: none;
+  }
+
+  /* Führungslinie mittig unter dem Knopf des Oberteams, durch alle seine Unter-Teams.
+     Unterhalb der Einrückungsgrenze (siehe `--max-depth`) rückt nichts mehr ein, dann gibt es auch keine Linie. */
+  .children {
+    position: relative;
+  }
+
+  .children::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--space-4) + var(--parent-depth) * var(--space-6) + var(--space-6) / 2);
+    display: none;
+    border-left: 1px solid var(--border-default);
+  }
+
+  .guide-narrow::before {
+    display: block;
   }
 
   /* Die erste Spalte gehört dem Knopf und bleibt auch ohne Knopf frei, damit die Namen fluchten.
@@ -217,6 +256,10 @@
 
     .narrow-only {
       display: none;
+    }
+
+    .guide-wide::before {
+      display: block;
     }
   }
 </style>
