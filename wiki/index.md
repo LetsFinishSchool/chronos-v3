@@ -5,10 +5,10 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 ## Konzepte
 - [E-002 Spike: Lehren](concepts/e-002-spike-ergebnisse.md): Lehren für künftige Agentenläufe (Ergebnisse in ADR-004)
 - [C4-Diagramme zu arc42](concepts/c4-diagramme-arc42.md): Excalidraw-Diagramme (Kontext, Container, Komponenten, Laufzeit, Verteilung) in `docs/arc42/diagramme/` (Generator in `docs/arc42/diagramme/generator/`), Lücken der Zeichnung
-- [Designentwurf zwei Richtungen](concepts/designentwurf.md): Ticket 210, Prototypen A „Lagerfeuer“ (vom PO gewählt, 2026-12-13; Folge-Tasks #220–#229) und B „Kompass“ in `designs/entwurf/`, Ausblick Termine in A, Werkzeuge (Tokens, Kontrast, Prüfung, Logos), Stolpersteine (`file://`, Screenshots mit festen Leisten, Lucide-Alias)
-- [Farb- und Token-System](concepts/farb-und-token-system.md): Purple-Schema, Textstile, Schatten, Verläufe; WCAG-AA-Anpassungen und Prüfstand; Datei `designs/tokens/tokens.json` (kein Figma-Export im Repo)
+- [Designentwurf zwei Richtungen](concepts/designentwurf.md): Ticket 210, Prototypen A „Lagerfeuer“ (vom PO gewählt, 2026-12-13; Folge-Tasks #220–#229) und B „Kompass“ in `designs/entwurf/`, Ausblick Termine in A, Werkzeuge (Tokens, Kontrast, Prüfung, Logos), Stolpersteine (`file://`, Screenshots mit festen Leisten, Lucide-Alias); K-012 und `designs/README.md` auf Lagerfeuer umgestellt (#220)
+- [Farb- und Token-System](concepts/farb-und-token-system.md): Purple-Schema, Textstile, Schatten, Verläufe; WCAG-AA-Anpassungen und Prüfstand; Gefahr-Fläche ist K-012 Regel 9, K-012 beschreibt seit #220 Lagerfeuer (Werte folgen in #221); Datei `designs/tokens/tokens.json` (kein Figma-Export im Repo)
 - [Worktrees: .env und .envrc übernehmen](concepts/worktree-dateien-uebernehmen.md): herdr kopiert keine gitignorierten Dateien; Hook `.githooks/post-checkout` liest `.worktreekeep`
-- [Symbolsatz (Lucide)](concepts/symbolsatz.md): Entscheidung PO 2026-12-04, `size.icon-sm|md|lg`, Symbolfarben nur über `text.*` (Tokentest-Regel), Symbolliste, `icons.py` für Wireframes (#167), `trash-2` seit #185
+- [Symbolsatz (Lucide)](concepts/symbolsatz.md): Entscheidung PO 2026-12-04, `size.icon-sm|md|lg`, Symbolfarben nur über `text.*` (Tokentest-Regel), Symbolliste, `icons.py` für Wireframes (#167), `trash-2` seit #185, Navigations- und Weiter-Symbole in K-012 (#220)
 - [req42-Backlog und GitHub-Issues](concepts/req42-anforderung-vs-feature-und-tickets.md): FA/F-Unterschied, Überführung in 91 Issues, Anpassungen, Stolpersteine
 - [sqlx und das rsa-Advisory](concepts/sqlx-und-rsa-advisory.md): sqlx 0.8 bringt `rsa` in die Lockdatei, 0.9.1 nicht; Entscheidung für 0.9 in #100
 - [Crate-Zuschnitt (Diagramm)](diagramme/crate-zuschnitt.excalidraw): acht Crates (mit `chronos-i18n`) mit erlaubten und verbotenen Kanten zu `docs/arc42/05-bausteine/02-crate-zuschnitt.md` (Excalidraw, SVG-Vorschau, Skript `crate-zuschnitt.py`)
@@ -35,7 +35,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Wissen nur im Wiki](lessons/wissen-nur-im-wiki.md): Kein Agenten-Gedächtnis, alles projektgebunden im Wiki
 
 ## Vorschläge an `docs/`
-- [K-012 nach dem Designentwurf](proposals/2026-12-12-designentwurf-k-012.md): Layoutmaße, Bewegung, neue Flächen, aktiver Navigationspunkt, Tokentest-Regeln, Symbole, App-Rahmen als S105-Komponente (angenommen für A, Übernahme in #220)
+- [K-012 nach dem Designentwurf](proposals/2026-12-12-designentwurf-k-012.md): Layoutmaße, Bewegung, neue Flächen, aktiver Navigationspunkt, Tokentest-Regeln, Symbole, App-Rahmen als S105-Komponente (angenommen für A, in `docs/` umgesetzt mit #220)
 - [Namen von Unter-Teams sichtbar](proposals/2026-12-11-unter-teams-namen-sichtbar.md): `team.list` zeigt Unter-Teams ohne Mitgliedschaft mit Namen und Platz im Baum; angenommen und in M-002 umgesetzt (#214)
 - [Symbol trash-2 in K-012](proposals/2026-12-12-symbol-trash-2.md): Papierkorb für „Löschen“ in die Symboltabelle von K-012 aufnehmen (offen)
 - [Symbolsatz Lucide](proposals/2026-12-04-symbolsatz-lucide.md): angenommen und in `docs/` umgesetzt: K-012 um Symbolsatz, Größen, Farbregeln und Regel 8 ergänzt
