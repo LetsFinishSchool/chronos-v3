@@ -54,6 +54,9 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Bestätigen, Speichern | `check` | 20 px (Button) | Textfarbe des Buttons |
 | Bearbeiten | `pencil` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
 | Neu laden | `refresh-cw` | 20 px (Button) | Textfarbe des Buttons |
+| Löschen | `trash-2` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
+| Unter-Teams einklappen (Baum aufgeklappt) | `chevron-down` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
+| Unter-Teams ausklappen (Baum eingeklappt) | `chevron-right` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
 
 ## Risiken
 - Knappe Werte: dunkle Statusflächen 3,01 bis 3,13 : 1 auf `bg.surface`; jede Änderung der Grauwerte erneut prüfen (der Tokentest tut das).
