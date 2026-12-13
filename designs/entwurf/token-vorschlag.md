@@ -1,6 +1,6 @@
 # Token-Vorschlag zum Designentwurf
 
-Entwurf, nicht freigegeben. `designs/tokens/tokens.json` bleibt unverändert; jede Richtung legt in `richtung-*/tokens.json` nur Änderungen und Ergänzungen ab (gleiches Format, W3C-DTCG). Erst wenn der Product Owner eine Richtung wählt, wird ihr Teil in einem eigenen Task nach `designs/tokens/tokens.json` übernommen.
+Entwurf, nicht freigegeben. `designs/tokens/tokens.json` bleibt unverändert; jede Richtung legt in `richtung-*/tokens.json` nur Änderungen und Ergänzungen ab (gleiches Format, W3C-DTCG). Der Product Owner hat am 2026-12-13 Richtung A gewählt; ihr Teil wird in Task #221 nach `designs/tokens/tokens.json` übernommen.
 
 ## Neu berechnen
 

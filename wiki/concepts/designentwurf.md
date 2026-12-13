@@ -19,7 +19,7 @@ last-verified: 2026-12-13
 
 # Designentwurf mit zwei Richtungen
 
-Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen Entwurf: zwei klickbare Prototypen in `designs/entwurf/`, Auswahl durch den Product Owner nach dem Merge. Anlass war seine Rückmeldung, die 1:1 umgesetzten Wireframes wirkten „ein bisschen langweilig“; Ziele: modern, locker, fluide, weich, warm, fokussiert.
+Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen Entwurf: zwei klickbare Prototypen in `designs/entwurf/`, Auswahl durch den Product Owner (A, 2026-12-13). Anlass war die Rückmeldung des Product Owners, die 1:1 umgesetzten Wireframes wirkten „ein bisschen langweilig“; Ziele: modern, locker, fluide, weich, warm, fokussiert.
 
 - **A „Lagerfeuer“** (empfohlen): Sandtöne, Glutschwarz dunkel, Purple 600 bleibt Marke, Aprikose als Hervorhebung, runde Formen, Nunito für Überschriften. Navigation: schwebende Leiste unten mit „Mehr“ (Handy), Rail (Tablet), Seitenleiste mit Gruppen (Desktop).
 - **B „Kompass“**: Tintenviolett als Farbfläche (`bg.inverse`), Safran als Markierung, nur Inter, kantig. Navigation: Dock mit Kachelmenü (Handy), Reiter mit „Mehr“ (Tablet), alle Bereiche als Reiter (Desktop).

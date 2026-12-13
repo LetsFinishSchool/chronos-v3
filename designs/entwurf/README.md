@@ -1,6 +1,6 @@
 # Designentwurf: zwei Richtungen
 
-Entwurf zu Ticket 210 (Teil von Ticket 209), nicht freigegeben. Zwei ausgearbeitete Gestaltungsrichtungen für Chronos, jede als klickbarer Prototyp mit Logo-Entwurf. Der Product Owner wählt nach dem Merge eine Richtung; erst danach werden Tokens, Komponenten und Bildschirme in eigenen Tasks umgesetzt. Funktionen der Seiten bleiben unverändert, nur das Aussehen und die Navigation sind neu.
+Entwurf zu Ticket 210 (Teil von Ticket 209), nicht freigegeben. Zwei ausgearbeitete Gestaltungsrichtungen für Chronos, jede als klickbarer Prototyp mit Logo-Entwurf. Der Product Owner hat am 2026-12-13 Richtung A gewählt (siehe [Entscheidungen](#entscheidungen-des-product-owners-2026-12-13)); Tokens, Komponenten und Bildschirme werden in den Tasks #220 bis #229 umgesetzt. Funktionen der Seiten bleiben unverändert, nur das Aussehen und die Navigation sind neu.
 
 | Richtung | Haltung in einem Satz |
 |---|---|
@@ -65,11 +65,11 @@ Gewählte Antworten sind nie nur an der Farbe erkennbar: dicker Rahmen, getönte
 | Startseite Termine | ![Ausblick Termine mobil](screens/richtung-a/ausblick-termine-320-hell.png) | ![Ausblick Termine Desktop](screens/richtung-a/ausblick-termine-1280-hell.png) |
 | Termin-Detail | ![Termin-Detail mobil dunkel](screens/richtung-a/ausblick-termin-320-dunkel.png) | ![Termin-Detail Desktop](screens/richtung-a/ausblick-termin-1280-hell.png) |
 
-Neue Texte des Ausblicks (Vorschlag, de): „Demnächst“, „Rückmeldungen offen“, „Deine Antwort“, „Zusagen“, „Zeitweise“, „Absagen“, „Zugesagt“, „Abgesagt“, „Antwort offen“, „Wann bist du dabei?“, „Antworten“, „Nachrichten“, „Nachricht schreiben“, „Senden“, „Termin anlegen“, „Termin bearbeiten“, „Art“, „Treffen“, „mit Rückmeldung“, „Frist oder Marke“, „ohne Rückmeldung“, „Titel“, „Datum“, „Beginn“, „Ende“, „Ort“, „Beschreibung“, „(optional)“, „Bitte einen Titel eingeben.“, „Bitte ein Datum wählen.“, „Termin absagen“, „Termin abgesagt“, „Dieser Termin wurde abgesagt. Rückmeldungen sind geschlossen.“, „Wiederherstellen“, „Fristen und Marken sammeln keine Rückmeldungen ein.“, „Frist“, „Offen“, „Niemand“, „Noch keine Nachrichten. Rückfragen zum Termin bleiben hier beim Termin.“, „Bearbeiten“, „Wann und wo“ (nur für Hilfstechnik), „zum Beispiel ab 20 Uhr“, „1 Rückmeldung offen“, „gerade eben“. Schlüssel und englische Texte entstehen mit den Stories.
+Neue Texte des Ausblicks (Vorschlag, de): „Demnächst“, „Rückmeldungen offen“, „Deine Antwort“, „Zusagen“, „Zeitweise“, „Absagen“, „Zugesagt“, „Abgesagt“, „Antwort offen“, „Wann bist du dabei?“, „Antworten“, „Nachrichten“, „Nachricht schreiben“, „Senden“, „Termin anlegen“, „Termin bearbeiten“, „Art“, „Treffen“, „mit Rückmeldung“, „Frist oder Marke“, „ohne Rückmeldung“, „Titel“, „Datum“, „Beginn“, „Ende“, „Ort“, „Beschreibung“, „(optional)“, „Bitte einen Titel eingeben.“, „Bitte ein Datum wählen.“, „Termin absagen“, „Termin abgesagt“, „Dieser Termin wurde abgesagt. Rückmeldungen sind geschlossen.“, „Wiederherstellen“, „Fristen und Marken sammeln keine Rückmeldungen ein.“, „Frist“, „Offen“, „Niemand“, „Noch keine Nachrichten. Rückfragen zum Termin bleiben hier beim Termin.“, „Bearbeiten“, „Wann und wo“ (nur für Hilfstechnik), „zum Beispiel ab 20 Uhr“, „1 Rückmeldung offen“, „gerade eben“, „Diese Woche“, „Nächste Woche“, „Vergangen“, „Team“, „bis {Uhrzeit}“, „ab {Uhrzeit}“. Schlüssel und englische Texte entstehen mit den Stories.
 
 ## Navigation
 
-Bereiche: **Termine** (Hauptpunkt, im Prototyp ein Platzhalter), **Teams**, **Konto** (Menü mit Einstellungen und Abmelden) und die kommenden Bereiche aus `docs/req42/03-scope/SC-002-im-und-nicht-im-scope.md`: **Terminfindungen** (F-006), **Veranstaltungen** (F-004), **Nachrichten** (Terminnachrichten, F-010) und **Einstellungen** (Benachrichtigungen, Kalender-Feed, Sprache). Kommende Bereiche öffnen eine Seite „Kommt bald“. Die Navigation steht auf jeder Seite für Angemeldete; die Zählung gilt deshalb von jeder Seite aus.
+Bereiche: **Termine** (Hauptpunkt, im Prototyp ein Platzhalter), **Teams**, **Konto** (Menü mit Einstellungen und Abmelden) und die kommenden Bereiche aus `docs/req42/03-scope/SC-002-im-und-nicht-im-scope.md`: **Terminfindungen** (F-006), **Veranstaltungen** (F-004), **Nachrichten** (Terminnachrichten, F-010) und **Einstellungen** (Benachrichtigungen, Kalender-Feed, Sprache). Kommende Bereiche öffnen im Prototyp eine Seite „Kommt bald“; in Produktion zeigt die Navigation nur vorhandene Bereiche (Entscheidung 2026-12-13). Die Navigation steht auf jeder Seite für Angemeldete; die Zählung gilt deshalb von jeder Seite aus.
 
 ### A „Lagerfeuer“: je Größe eigens entworfen
 
@@ -182,19 +182,17 @@ Vorhandene Texte stammen aus `i18n/de/ui.ftl`. Neu sind nur Navigation, Startsei
 
 ## Neue Komponenten (Vorschlag)
 
-Die gewählte Richtung braucht diese Komponenten zusätzlich zu S105: Navigationsleiste unten bzw. Dock (Handy), Rail (A, Tablet), Seitenleiste mit Gruppen (A, Desktop), Reiterleiste in der Kopfleiste (B), Menü „Mehr“ als Sheet bzw. Kachelmenü, Konto-Menü, Seitenkopf mit Farbfläche (B), Team-Kachel bzw. Teamzeile mit Initiale, Hinweis „Kommt bald“, Staging-Band am Logo. Sie werden nach der Wahl in den Wireframe-Komponenten und im Komponentenprojekt angelegt.
+Die gewählte Richtung braucht diese Komponenten zusätzlich zu S105: Navigationsleiste unten bzw. Dock (Handy), Rail (A, Tablet), Seitenleiste mit Gruppen (A, Desktop), Reiterleiste in der Kopfleiste (B), Menü „Mehr“ als Sheet bzw. Kachelmenü, Konto-Menü, Seitenkopf mit Farbfläche (B), Team-Kachel bzw. Teamzeile mit Initiale, Hinweis „Kommt bald“ (nur Prototyp), Staging-Band am Logo. Für A entstehen sie in #223, #225 und #226 sowie als Wireframe-Komponenten in #229.
 
-## Entscheidungen für den Product Owner
+## Entscheidungen des Product Owners (2026-12-13)
 
-1. **Richtung:** A „Lagerfeuer“ (empfohlen), B „Kompass“ oder eine Mischung (welche Teile).
-2. **Logo:** neuer Entwurf der gewählten Richtung oder vorerst das alte Logo; das Staging-Band ist für beide gleich.
-3. **Startseite für Angemeldete = Termine** mit „Als Nächstes“ und „Meine Teams“ (Vorschlag), oder eine eigene Übersicht.
-4. **Navigation:** Welche Bereiche stehen auf dem Handy direkt in der Leiste (Vorschlag A: Termine, Teams, Nachrichten; B: Termine, Teams)? Stimmt die Liste der kommenden Bereiche und ihre Gruppierung?
-5. **Markenfarbe:** Purple 600 behalten (A) oder Tintenviolett (B).
-6. **Schrift:** Nunito für Überschriften zusätzlich zu Inter (A) oder nur Inter (B). Ändert K-012.
-7. **Layoutmaß `size.content-max` = 720 px** für die mittige Spalte.
-8. **Neue Symbole und Texte** aus den Listen oben.
-9. **Änderungen an K-012** (Vorschlag im Wiki unter `wiki/proposals/2026-12-12-designentwurf-k-012.md`).
+1. **Richtung:** A „Lagerfeuer“. B „Kompass“ bleibt hier als Vergleich stehen.
+2. **Logo:** neue Marke „Glutbogen“ aus A mit Favicon und Staging-Band (#225).
+3. **Startseite für Angemeldete = Termine** mit „Als Nächstes“ und „Meine Teams“ (#227).
+4. **Navigation:** nur vorhandene Bereiche (Termine, Teams, Konto), keine Platzhalter „Kommt bald“ in Produktion; weitere Bereiche kommen mit ihren Features dazu (#226).
+5. **Markenfarbe, Schrift, Layoutmaß, Symbole, Texte:** wie in A vorgeschlagen (Purple 600, Nunito für Überschriften, `size.content-max` 720 px); Tokens und Tokentest in #221, Schriften in #222, Basiskomponenten in #223.
+6. **K-012 und Entwurfsregeln** werden in `docs/` angepasst (#220), Wireframes folgen in #229. Die Instanzkennzeichnung für das Staging-Band kommt aus #224.
+7. **Ausblick Termine** ist Anregung für die Wireframe-Tasks #130 (S14) und #132 (S19), keine Vorgabe.
 
 ## Aufbau und Werkzeuge
 
