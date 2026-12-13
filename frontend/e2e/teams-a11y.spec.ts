@@ -547,6 +547,8 @@ test.describe("Tastatur", () => {
   test("Löschdialog auf Mobil: Der Gefahr-Button steht in der Fokusreihenfolge vor Abbrechen, Escape bricht ab", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 });
     const dialog = await showDeletion(page, "ready");
+    // Solange die Zählung läuft, ist der Gefahr-Button gesperrt und Shift+Tab überspringt ihn.
+    await expect(dialog.getByRole("button", { name: "Team und 3 Unter-Teams löschen" })).toBeEnabled();
     await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");
