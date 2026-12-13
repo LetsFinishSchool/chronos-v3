@@ -1,3 +1,5 @@
+instanceLabel: staging
+
 ingress:
   host: staging.chronos-live.de
   clusterIssuer: letsencrypt-prod

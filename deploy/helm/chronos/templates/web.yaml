@@ -37,6 +37,11 @@ spec:
                   name: {{ .Values.databaseSecret }}
                   key: DATABASE_URL_APP
             {{- include "chronos.oidcEnv" . | nindent 12 }}
+            {{- /* Only web serves it (GET /api/v1/instance); empty means production: no variable. */ -}}
+            {{- with .Values.instanceLabel }}
+            - name: CHRONOS_INSTANCE_LABEL
+              value: {{ . | quote }}
+            {{- end }}
           # The port opens only after the schema wait (up to 60 s); liveness must not kill
           # the pod meanwhile.
           startupProbe:
