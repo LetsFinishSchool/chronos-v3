@@ -47,8 +47,7 @@
   }
 
   // Die native Rückgabe des Fokus greift nur, wenn der Browser den Button beim Klick fokussiert hat (Safari tut es nicht).
-  // Nach dem Umbenennen sortiert die Liste neu und wird ohne Schlüssel gerendert: Der Auslöser kann dann eine andere Zeile sein.
-  // Der Fokus geht deshalb über die Kennung an die Aktion des umbenannten Teams.
+  // Nach dem Umbenennen sortiert der Server neu und der Baum wird aus der neuen Liste aufgebaut; die Kennung ist der stabile Anker für die Aktion des umbenannten Teams.
   function closed() {
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;

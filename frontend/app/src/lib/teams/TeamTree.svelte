@@ -14,7 +14,6 @@
 
   let { nodes, onrename }: Props = $props();
 
-  // Wireframe S10: Die Einrückung endet auf dem Handy nach zwei, ab Tablet nach sechs Ebenen; tiefere Teams nennen stattdessen ihre Oberteams.
   // Der Stil liest die Grenzen als `--indent-narrow`/`--indent-wide`; die Media Query (768 px) steht dort.
   const INDENT_LEVELS_NARROW = 2;
   const INDENT_LEVELS_WIDE = 6;
@@ -32,10 +31,9 @@
       <div class="row" style:--depth={node.depth}>
         <div class="text">
           {#if node.depth > INDENT_LEVELS_NARROW}
-            <!-- Die Verschachtelung der Liste nennt Hilfstechnik die Oberteams schon; die Pfadzeile ersetzt nur die fehlende Einrückung. -->
-            <span class="path" class:narrow-only={node.depth <= INDENT_LEVELS_WIDE} aria-hidden="true">{path(node)}</span>
+            <span class="path" class:narrow-only={node.depth <= INDENT_LEVELS_WIDE}>{path(node)}</span>
           {/if}
-          <span class="name">{node.team.name}</span>
+          <span class="name" class:muted={!node.team.member}>{node.team.name}</span>
         </div>
         {#if node.team.member}
           <div class="aside actions">
@@ -102,6 +100,10 @@
     flex-direction: column;
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .muted {
+    color: var(--text-secondary);
   }
 
   .path {

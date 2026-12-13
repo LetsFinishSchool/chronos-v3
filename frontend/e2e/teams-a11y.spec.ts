@@ -92,7 +92,7 @@ const LANGUAGES = [
 
 const DE = LANGUAGES[0]!;
 
-/** Acht Ebenen mit Geschwistern; „Nicht Mitglied“ bei den Unter-Teams der Ebene 2 und beim letzten Team. */
+/** Acht Ebenen; drei Zeilen ohne Mitgliedschaft: ein Unter-Team von Ebene 1, eine zweite Wurzel und deren Unter-Team. */
 const TREE = [
   ...chain(8),
   entry(200, "Geschwister ohne Mitgliedschaft", 101, false),

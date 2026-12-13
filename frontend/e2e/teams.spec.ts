@@ -624,6 +624,11 @@ test.describe("Team-Baum", () => {
     await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeVisible();
     await expect(page.getByText("Ebene 1 › Ebene 2", { exact: true })).toHaveCount(0);
 
+    await page.setViewportSize({ width: 768, height: 800 });
+    expect(await left(6)).toBeGreaterThan(await left(5));
+    expect(await left(7)).toBe(await left(6));
+    await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeHidden();
+
     await page.setViewportSize({ width: 1280, height: 800 });
     expect(await left(6)).toBeGreaterThan(await left(5));
     expect(await left(7)).toBe(await left(6));

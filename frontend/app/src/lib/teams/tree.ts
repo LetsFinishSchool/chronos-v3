@@ -2,7 +2,6 @@ import type { TeamEntry } from "@chronos/api";
 
 export type TeamNode = {
   team: TeamEntry;
-  /** 0 für Wurzeln. */
   depth: number;
   /** Namen der Oberteams von der Wurzel abwärts. */
   ancestors: string[];
