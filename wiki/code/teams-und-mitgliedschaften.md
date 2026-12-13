@@ -30,12 +30,14 @@ sources:
   - issue:#194
   - crates/domain/src/teams/delete_preview.rs
   - crates/chronos/tests/team_delete_preview.rs
+  - issue:#195
+  - crates/chronos/tests/team_delete_operation.rs
   - crates/domain/src/teams/membership.rs
   - crates/chronos/migrations/20261212020000_team_hierarchy.sql
   - crates/domain/src/teams/tree.rs
   - crates/chronos/tests/team_tree.rs
 confidence: hoch
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 ---
 
 # Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
@@ -96,12 +98,18 @@ last-verified: 2026-12-12
 - **Stolperstein:** Nicht `lock_member_team` verwenden. Lesende Operationen laufen in `SET TRANSACTION READ ONLY`, `FOR UPDATE` scheitert dort. Für Lesen also `is_member` plus `find_team`.
 - **Tests:** `crates/chronos/tests/team_delete_preview.rs` (Zählung, zwei Ebenen, gelöschter Ast, Mitglied nur eines Unter-Teams, Geschwister, `not_found` ununterscheidbar, Gast, kein `history`/`outbox`, Schema-Snapshot). `tests/cli.rs` erwartet die Namensliste (jetzt vier Operationen). Keine neue `query!`, `.sqlx` blieb unverändert.
 
+## Operation `team.delete` (#195)
+- **Code:** `TeamDelete` in `teams/delete.rs` neben `delete_team_tree` (`Mode::Write`, `Scope::Authenticated`, Parameter `team_id`, Ausgabe `{ id, deleted_teams }`, die Zahl zählt das Team mit). Ablauf: `lock_member_team` (`FOR UPDATE`, Vererbung nach oben), dann `delete_team_tree`. Nichtmitglied, Gast, unbekannte und bereits gelöschte Kennung ergeben `not_found` ohne Parameter. Die Operation verlangt keinen Bestätigungsparameter (Sache der Oberfläche, #196).
+- **Verlauf und Ereignis:** je gelöschtem Team ein `record_change` (Aktion `team.delete`, `previous_state` mit dem Namen nur für die Vorschau des Probelaufs, `new_state` leer); alle Zeilen teilen die `correlation_id` des Aufrufs. Ereignis `team.deleted` mit `id`, `name`, `deletion_group_id`, `team_ids` (das Team zuerst, dann Ebene für Ebene). Entscheidung Product Owner 2026-12-11: keine Benachrichtigung, das Ereignis hat keinen Verbraucher. `history.bundle_id` bleibt NULL (#34).
+- **Nebenläufigkeit mit `team.create`:** Die Anlage hält `FOR SHARE` auf dem Elternteil (#188), `delete_team_tree` aktualisiert die Ebenen nacheinander und wartet an dieser Zeile. Danach findet die nächste Ebenenabfrage das neue Team (es wird mitgelöscht), oder die Anlage sieht `deleted_at` und endet mit `not_found`. Test `creating_under_a_team_that_is_being_deleted_never_leaves_a_live_team_below` (`team_delete_operation.rs`): Die Anlage wird mitten in der Transaktion festgehalten, indem eine zweite Transaktion die `person`-Zeile des Aufrufers mit `FOR UPDATE` sperrt (der Fremdschlüssel der Mitgliedschaft verlangt `FOR KEY SHARE`); dann startet das Löschen und der Test wartet über `pg_stat_activity`, bis zwei Anweisungen auf Sperren warten. Gegenprobe: ohne `FOR SHARE OF team` in `lock_member_team_shared` wartet das Löschen nicht, der Test läuft in sein Zeitlimit und schlägt fehl.
+- **Tests:** `team_delete_operation.rs` (Wurzel mit zwei Ebenen: Liste, `team.rename` ergibt `not_found`, eine Gruppenkennung und Zeit, Verlauf, Ereignis; Unter-Team lässt Oberteam und Geschwister bestehen; Mitglied nur eines Unter-Teams löscht das Oberteam, Mitglied nur des Oberteams nicht das Unter-Team; `not_found`-Fälle ohne Schreibzugriff; Probelauf). Schema-Snapshot pinnt nur `team.delete`; `cli.rs` erwartet den Namen in der Liste.
+
 ## Löschzustand (#33)
 - **Spalten** (Migration `20261211010000_team_soft_delete.sql`): `team.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Teams, `CHECK team_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `team_deleted_at` (nur gelöschte Zeilen, für die Bereinigung nach 30 Tagen, #193). Der Dateiname trägt den im Ticket genannten Zeitstempel und liegt damit vor `20261212010000_person_kind_rule.sql`; sqlx wendet sie auf einer schon weiter migrierten Datenbank trotzdem an.
 - **`delete_team_tree(conn, TeamId) -> DeletedTeams { group_id, team_ids }`** (`teams/delete.rs`): Gruppenkennung per `gen_random_uuid()`, Zeit ist `now()` der Transaktion, der Aufrufer öffnet sie. Markiert das Team, dann **ebenenweise** alle lebenden Kinder von Teams der Gruppe, bis ein `UPDATE … RETURNING` nichts mehr trifft. Eine einzige rekursive Abfrage würde ein gleichzeitig angelegtes Unter-Team (`team.create` sperrt das Elternteil mit `FOR SHARE`, #188) verpassen. Ein bereits gelöschtes Team ändert nichts (`team_ids` leer), ein früher gelöschter Unterast behält seine Gruppe.
 - **Abfragen:** `find_team`, `teams_of`, `members_of` und die Sperrabfrage in `team.rename` filtern `deleted_at IS NULL` (also auch `team.list` und `not_found` bei `team.rename`). `add_member` sperrt das Team mit `FOR SHARE` und liefert für ein gelöschtes Team `sqlx::Error::RowNotFound` (nicht `false`, das bleibt „schon Mitglied“). Mitgliedschaftszeilen bleiben bei der Löschung bestehen. Neue Abfragen auf `team` müssen den Filter selbst setzen. Die Prüfung des Elternteils in `team.create` steht seit #188 (siehe „Unter-Teams anlegen“).
 - **Test des Zwischeneinfügens:** `tests/team_delete.rs` hält die erste Ebenenabfrage mit einer Zeilensperre (`FOR UPDATE` auf ein Kind in einer zweiten Transaktion) fest, wartet über `pg_stat_activity` (`wait_event_type = 'Lock'`) und legt dann ein weiteres Kind an; erst die nächste Ebenenabfrage findet es.
-- **Nicht enthalten:** Operation `team.delete` (#195), Verlauf-Anbindung (`history.bundle_id` bleibt NULL, #34), Wiederherstellen (#35, #36).
+- **Nicht enthalten:** Verlauf-Anbindung (`history.bundle_id` bleibt NULL, #34), Wiederherstellen (#35, #36).
 
 ## Stolperstein beim lokalen Lauf
 Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer DB scheitert der erste Build an `_sqlx_migrations`; erst `SQLX_OFFLINE=true cargo run -q -p chronos -- migrate`, dann normal bauen. Läuft in einem anderen Worktree schon ein Postgres auf Port 54329, einen eigenen Container mit anderem Host-Port starten (`docker run … -p 127.0.0.1:54333:5432 -v …/init-roles.sql:/docker-entrypoint-initdb.d/10-init-roles.sql:ro`) und beide URLs darauf richten. Der Port von `docker compose` war im Agenten-Setup wieder nicht erreichbar, der Socket-Workaround aus [Datenbankanbindung](datenbank-und-migrationen.md) funktioniert (Container mit `-v /tmp/c92pg:/var/run/postgresql`, `init-roles.sql` als Init-Skript, `?host=/tmp/c92pg` in den URLs).
