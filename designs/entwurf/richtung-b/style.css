@@ -57,7 +57,6 @@ h2 {
   outline-color: var(--focus-ring);
 }
 
-/* ---------- Kopfleiste ---------- */
 
 .header {
   position: sticky;
@@ -161,7 +160,6 @@ html[data-env="staging"] .brand-lockup {
   white-space: nowrap;
 }
 
-/* ---------- Buttons ---------- */
 
 .btn {
   display: inline-flex;
@@ -263,7 +261,6 @@ html[data-env="staging"] .brand-lockup {
   height: var(--space-8);
 }
 
-/* ---------- Dock (Handy) ---------- */
 
 .dock {
   position: fixed;
@@ -319,7 +316,6 @@ html[data-env="staging"] .brand-lockup {
   font-weight: var(--typography-weight-extrabold);
 }
 
-/* ---------- Menüs ---------- */
 
 .menu {
   z-index: 40;
@@ -443,7 +439,6 @@ html[data-open-menu="mehr"] .menu-scrim {
   background: var(--overlay-scrim);
 }
 
-/* ---------- Inhalt ---------- */
 
 main {
   display: block;
@@ -496,7 +491,6 @@ html[data-auth="in"] main {
   margin: 0;
 }
 
-/* ---------- Startseite abgemeldet ---------- */
 
 .stage-start {
   position: relative;
@@ -580,7 +574,6 @@ html[data-auth="in"] main {
   transform-origin: 50% 100%;
 }
 
-/* ---------- Startseite angemeldet ---------- */
 
 .home-grid {
   display: grid;
@@ -677,7 +670,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-extrabold);
 }
 
-/* ---------- Teamliste ---------- */
 
 .list {
   overflow: hidden;
@@ -752,7 +744,6 @@ html[data-auth="in"] main {
   max-width: 140px;
 }
 
-/* ---------- Alerts ---------- */
 
 .alert {
   display: flex;
@@ -807,7 +798,6 @@ html[data-auth="in"] main {
   color: var(--text-warning);
 }
 
-/* ---------- Dialog und Bottom Sheet ---------- */
 
 .dialog {
   width: 100%;
@@ -896,7 +886,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-semibold);
 }
 
-/* ---------- Bewegung: nur ohne reduzierte Bewegung, ohne Nachschwingen ---------- */
 
 @media (prefers-reduced-motion: no-preference) {
   .btn,
@@ -946,7 +935,6 @@ html[data-auth="in"] main {
   }
 }
 
-/* ---------- Tablet ab 768 px: Reiter in der Kopfleiste ---------- */
 
 @media (min-width: 768px) {
   .dock,
@@ -1116,7 +1104,6 @@ html[data-auth="in"] main {
   }
 }
 
-/* ---------- Desktop ab 1280 px: alle Bereiche als Reiter, Startseite zweispaltig ---------- */
 
 @media (min-width: 1280px) {
   .tab-wide {

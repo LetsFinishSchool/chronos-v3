@@ -158,7 +158,6 @@
   const next = () => events.find((e) => e.kind === "treffen" && !e.cancelled);
   const hydrate = (root) => window.ChronosPrototyp.hydrateIcons(root);
 
-  // ---------- Bausteine ----------
 
   function dateTile(e, large) {
     return `<span class="date-tile${large ? " date-tile-large" : ""}" aria-hidden="true"><span class="date-weekday">${esc(e.weekday)}</span><span class="date-day">${esc(e.day)}</span><span class="date-month">${esc(e.month)}</span></span>`;
@@ -193,7 +192,6 @@
     return `<div class="answer" data-answer-for="${e.id}"><p class="answer-label" id="antwort-${e.id}">Deine Antwort</p><div class="answer-buttons" role="group" aria-labelledby="antwort-${e.id}">${buttons}</div>${note}</div>`;
   }
 
-  // ---------- Startseite: Als Nächstes und Agenda ----------
 
   function renderHome() {
     const hero = $("[data-termin-next]");
@@ -242,7 +240,6 @@
     hydrate($("[data-termin-agenda]"));
   }
 
-  // ---------- Termin-Detail ----------
 
   function people(list, key) {
     if (!list.length) return `<p class="people-empty">Niemand</p>`;
@@ -324,7 +321,6 @@
     document.title = `${e.title} · Chronos`;
   }
 
-  // ---------- Termin anlegen und bearbeiten ----------
 
   function dialog() {
     return $("dialog[data-termin-dialog]");
@@ -406,7 +402,6 @@
     location.hash = `#/termin?id=${target.id}`;
   }
 
-  // ---------- Zustand aus der Adresse ----------
 
   function apply() {
     const { route, params } = window.ChronosPrototyp.parseHash();

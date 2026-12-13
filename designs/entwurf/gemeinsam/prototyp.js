@@ -59,7 +59,6 @@
     return { route, params: new URLSearchParams(query) };
   }
 
-  // ---------- Teams ----------
 
   function renderTeams() {
     sortTeams();
@@ -111,7 +110,6 @@
     for (const el of $$(`[data-meldung='${name}']`)) el.hidden = !visible;
   }
 
-  // ---------- Dialoge ----------
 
   function dialogParts(dialog) {
     return {
@@ -222,7 +220,6 @@
     if (fall) p.input.blur();
   }
 
-  // ---------- Menüs ----------
 
   function setMenu(name, open) {
     for (const menu of $$("[data-menu]")) {
@@ -245,7 +242,6 @@
     (used ?? $$(`[data-menu-trigger='${open}']`).find(isVisible))?.focus();
   }
 
-  // ---------- Ansicht ----------
 
   let firstRender = true;
 
@@ -307,7 +303,6 @@
     window.scrollTo(0, 0);
   }
 
-  // ---------- Prototyp-Steuerung ----------
 
   const PROTO_LINKS = [
     ["Ansichten", [["Start (abgemeldet)", "#/start"], ["Start (angemeldet)", "#/termine"], ["Teams", "#/teams"], ["Terminfindungen (Platzhalter)", "#/terminfindungen"], ["Veranstaltungen (Platzhalter)", "#/veranstaltungen"], ["Nachrichten (Platzhalter)", "#/nachrichten"], ["Einstellungen (Platzhalter)", "#/einstellungen"]]],
@@ -351,7 +346,6 @@
     if (env) env.checked = state.env === "staging";
   }
 
-  // ---------- Ereignisse ----------
 
   document.addEventListener("click", (event) => {
     // Der Sprunglink darf den Hash-Router nicht auslösen.
