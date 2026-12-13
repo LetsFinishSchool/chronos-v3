@@ -48,7 +48,6 @@
             </Button>
             <Button
               variant="secondary"
-              data-create-child-team={node.team.id}
               aria-label={t("team-child-create-action", { name: node.team.name })}
               onclick={(event: MouseEvent) => oncreatechild(event, node.team)}
             >

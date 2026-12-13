@@ -21,7 +21,7 @@ const SERVER_REASONS = new Map<string, NameError>([
   ["too_long", "too-long"],
 ]);
 
-// Mit `parentId` entsteht ein Unter-Team. Verschwindet das Oberteam oder endet die Mitgliedschaft, antwortet der Server mit `not_found` (#188).
+// Verschwindet das Oberteam oder endet die Mitgliedschaft, antwortet der Server mit `not_found` (#188).
 export async function createTeam(name: string, parentId?: string, options?: CallOptions): Promise<CreateTeamResult> {
   try {
     const trimmed = name.trim();
