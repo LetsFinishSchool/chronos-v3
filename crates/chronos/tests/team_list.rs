@@ -9,7 +9,7 @@ use uuid::Uuid;
 
 async fn join_new_team(pool: &PgPool, name: &str, member: &Principal) -> Uuid {
     let mut conn = pool.acquire().await.unwrap();
-    let team = teams::create_team(&mut conn, name).await.unwrap();
+    let team = teams::create_team(&mut conn, name, None).await.unwrap();
     teams::add_member(&mut conn, team.id, member.id())
         .await
         .unwrap();

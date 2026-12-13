@@ -573,7 +573,15 @@ fn schema_lists_the_registered_operations() {
         .iter()
         .map(|operation| operation["name"].as_str().expect("name is a string"))
         .collect();
-    assert_eq!(names, ["team.create", "team.list", "team.rename"]);
+    assert_eq!(
+        names,
+        [
+            "team.create",
+            "team.delete_preview",
+            "team.list",
+            "team.rename"
+        ]
+    );
 }
 
 /// The database `#[sqlx::test]` created for `pool`, as a URL for the child process.

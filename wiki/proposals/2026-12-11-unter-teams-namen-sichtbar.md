@@ -3,7 +3,7 @@ title: Namen von Unter-Teams ohne Mitgliedschaft sichtbar
 datum: 2026-12-11
 betrifft: docs/req42/05-modelle/M-002-berechtigungen.md
 art: änderung
-status: offen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
+status: angenommen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
 ---
 
 ## Beobachtung
@@ -16,3 +16,4 @@ In M-002 festhalten: Mitglieder eines Teams kennen **Name und Platz im Baum** al
 `team.list` (#189) liefert `parent_team_id` und `member`; das Frontend (#190) zeigt Unter-Teams ohne Mitgliedschaft als „Nicht Mitglied“ (Wireframe S10). Termine der Unter-Teams sind nicht Teil dieser Erweiterung.
 
 ## Entscheidung (Mensch)
+Angenommen und in M-002 umgesetzt (Abschnitt „Sichtbarkeit von Unter-Teams“, #214).

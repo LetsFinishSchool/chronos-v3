@@ -1,15 +1,33 @@
 {
   "operations": [
     {
-      "description": "Creates a root team and makes the calling person its first member.",
+      "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
       "mode": "write",
       "name": "team.create",
       "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "name": {
             "description": "Team name, at most 32 characters after trimming.",
             "type": "string"
+          },
+          "parent_team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent team; the caller must be a member of it. Omitted: a root team is created."
           }
         },
         "required": [
@@ -33,6 +51,17 @@
           },
           "name": {
             "type": "string"
+          },
+          "parent_team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parent team, `null` for a root team."
           }
         },
         "required": [
@@ -40,6 +69,63 @@
           "name"
         ],
         "title": "TeamCreated",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth. Any member may ask, also through a sub-team.",
+      "mode": "read",
+      "name": "team.delete_preview",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team that would be deleted."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "PreviewTeamDelete",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/TeamId"
+          },
+          "name": {
+            "type": "string"
+          },
+          "sub_teams": {
+            "description": "Number of living sub-teams of any depth that deleting the team takes with it.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "sub_teams"
+        ],
+        "title": "TeamDeletePreview",
         "type": "object"
       }
     },

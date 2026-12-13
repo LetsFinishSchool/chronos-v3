@@ -24,8 +24,12 @@ sources:
   - crates/chronos/tests/team_list.rs
   - issue:#186
   - issue:#187
+  - issue:#188
   - issue:#189
   - wiki/proposals/2026-12-11-unter-teams-namen-sichtbar.md
+  - issue:#194
+  - crates/domain/src/teams/delete_preview.rs
+  - crates/chronos/tests/team_delete_preview.rs
   - crates/domain/src/teams/membership.rs
   - crates/chronos/migrations/20261212020000_team_hierarchy.sql
   - crates/domain/src/teams/tree.rs
@@ -34,16 +38,16 @@ confidence: hoch
 last-verified: 2026-12-12
 ---
 
-# Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`)
+# Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
 
-- **Tabellen** (Migration `20261204000000_team_membership.sql`): `team (id, name, parent_team_id, created_at)` und `membership (person_id, team_id)`, Primärschlüssel je Paar, Fremdschlüssel auf `person` und `team`, Index `membership_team` für Mitglieder eines Teams. `parent_team_id` ist seit #186 nutzbar (siehe Abschnitt „Team-Baum“); die Vererbung der Mitgliedschaft nach oben steht unter „Mitgliedschaftsregel“ (#187); Operationen für Unter-Teams folgen mit #188 ff.; `team.list` liefert den Baum seit #189.
+- **Tabellen** (Migration `20261204000000_team_membership.sql`): `team (id, name, parent_team_id, created_at)` und `membership (person_id, team_id)`, Primärschlüssel je Paar, Fremdschlüssel auf `person` und `team`, Index `membership_team` für Mitglieder eines Teams. `parent_team_id` ist seit #186 nutzbar (siehe Abschnitt „Team-Baum“); die Vererbung der Mitgliedschaft nach oben steht unter „Mitgliedschaftsregel“ (#187); Unter-Teams anlegen: `team.create` mit `parent_team_id` (#188).
 - **Namensregel als Datenbankbedingung:** `team_name_length`, `char_length(name) BETWEEN 1 AND 32` (Unicode-Zeichen, nicht Bytes; Entscheidung Product Owner). Die Rust-Konstante `TEAM_NAME_MAX_CHARS` spiegelt die Grenze; die Datenbank bleibt maßgeblich. Ein reiner Leerraum-Name erfüllt die Bedingung (nur „nicht leer“ verlangt).
 - **Code:** Modul `chronos_domain::teams` (`TeamId`, `Team`, `create_team`, `find_team`, `add_member`, `members_of`) mit `sqlx::query!` auf `&mut PgConnection` (später aus `Context::db()`); `domain` bekam die Abhängigkeit `uuid`. Kein `created_at` im Rust-Typ (sqlx-Feature für Zeit fehlt, bewusst nicht ergänzt).
 - **Tests:** `crates/chronos/tests/teams_schema.rs` (Schema: Einfügen, Duplikat `23505`, Namensregeln `23514`, Zeichen statt Bytes) und `teams.rs` (Abfragen). `add_member` ist idempotent (`ON CONFLICT DO NOTHING`, Rückgabe `false` bei Duplikat).
 - **Nicht enthalten:** Keycloak (#29). Löschzustand: siehe unten (#33); Baumabfragen: siehe „Team-Baum“ (#186).
 
 ## Operation `team.create` (#93)
-- **Code:** `crates/domain/src/teams/create.rs` (`TeamCreate`, Scope `Authenticated`, also keine Gäste, abgelehnt als `not_found`). Die Operation fügt Team und Mitgliedschaft des Aufrufers ein, meldet `record_change` und das Ereignis `team.created` (Payload `id`, `name`); Verlauf und Outbox schreibt der Rahmen.
+- **Code:** `crates/domain/src/teams/create.rs` (`TeamCreate`, Scope `Authenticated`, also keine Gäste, abgelehnt als `not_found`). Die Operation (Wurzel-Team; Unter-Teams siehe „Unter-Teams anlegen“, #188) fügt Team und Mitgliedschaft des Aufrufers ein, meldet `record_change` und das Ereignis `team.created` (Payload `id`, `name`); Verlauf und Outbox schreibt der Rahmen.
 - **Validierung:** `validate_name` trimmt, zählt `chars().count()`. Fehler sind `ErrorCode::Validation` (Code `validation_error`, so benannt in E-005) mit Parametern `field=name`, `reason=empty|too_long`, bei zu lang zusätzlich `max=32`. Der Code ist neu im Rahmen; Operationen eigene Codes zu geben, hätte den geschlossenen `ErrorCode`-Enum aus `core` aufgebrochen. Frontend übersetzt über `reason`.
 - **Tests:** `crates/chronos/tests/team_create.rs` (Rollback: Person vor dem Aufruf aus `person` löschen, dann scheitert die Mitgliedschaft am Fremdschlüssel `23503` nach dem Team-Insert; Snapshot `tests/snapshots/`).
 - **Stolpersteine:** Ein Testbinary sieht Operationen nur, wenn es `chronos-domain` bindet (`use chronos_domain as _;`), sonst `unknown_operation`. `chronos schema` listet jetzt `team.create`; CI verlangt deshalb neu erzeugte `frontend/packages/api/schema.json` und `src/generated/` (`npm ci` im Ordner `frontend`, dann `npm -w @chronos/api run generate`). HTTP: siehe [HTTP-Endpunkt](http-endpunkt-operationen.md) (#96).
@@ -79,10 +83,23 @@ last-verified: 2026-12-12
 - **Sperre:** `lock_member_team` prüft zuerst mit `is_member` und sperrt dann die Teamzeile (zwei Anweisungen). Eine einzige Anweisung mit der Bedingung zweimal im Text ging nicht: `sqlx::query!` expandiert eigene `macro_rules!` innerhalb von `concat!` nicht, die Bedingung ließe sich nicht teilen. Vorteil: Ein Nichtmitglied hält nie eine Sperre. Nachteil: Die Mitgliedschaft ist nach der Prüfung nicht gesperrt; solange es kein Entfernen gibt (F-002), ist das folgenlos, bei F-002 neu bewerten.
 - **Tests:** `tests/teams.rs` (Enkel-Mitglied, nichts nach unten, Gast, gelöschte Teams, `teams_of` einmalig und sortiert), `team_rename.rs` (Umbenennen über Unter-Team, Geschwister und Kinder verwehrt, Gast), `team_list.rs` (seit #189 Baum, siehe `team.list`). Operationsschemas unverändert.
 
+## Unter-Teams anlegen (#188)
+- **Keine eigene Operation:** `team.create` bekommt `parent_team_id` (optional, `TeamId`; fehlt er oder ist `null`, entsteht ein Wurzel-Team wie vorher). Ausgabe und Ereignis `team.created` tragen `parent_team_id` (bei Wurzel `null`); `create_team(conn, name, parent)` nimmt das Elternteam als dritten Parameter.
+- **Berechtigung:** `lock_member_team_shared(conn, person, team) -> bool` in `membership.rs`: `is_member` (mit Vererbung nach oben), dann `SELECT … FOR SHARE OF team` mit `deleted_at IS NULL`. Nichtmitglied, Gast (schon über `Scope::Authenticated`), unbekannt und gelöscht ergeben `not_found` ohne Parameter; die Prüfung kommt vor der Namensprüfung. Geteilte statt exklusive Sperre: gleichzeitiges Anlegen mehrerer Unter-Teams blockiert sich nicht, nur `delete_team_tree` (UPDATE) wartet und die Prüfung sieht danach `deleted_at`.
+- **Gegenprobe:** Ohne `FOR SHARE` schlägt `creating_waits_for_a_concurrent_delete_and_then_finds_the_parent_gone` fehl (die Prüfung wartet nicht). Der Test hält das Löschen mit einer offenen Transaktion fest und wartet über `pg_stat_activity`, wie `team_delete.rs`.
+- **Tests:** `team_create.rs` (Unter-Team mit Verlauf und Ereignis, Kette über vier Ebenen mit Anlegen durch ein Mitglied nur des Blatts, `not_found`-Fälle ohne Schreibzugriff, Namensregeln, Probelauf), `teams.rs` (`lock_member_team_shared`). Schema-Snapshot und `frontend/packages/api` neu erzeugt.
+
+## Operation `team.delete_preview` (#194)
+- **Code:** `crates/domain/src/teams/delete_preview.rs` (Strukturen `PreviewTeamDelete`, `TeamDeletePreview`, Operation `TeamDeletePreviewOperation`; Parameter `team_id`; `Mode::Read`, Scope `Authenticated`). Ausgabe `{ id, name, sub_teams }`, `sub_teams` = `descendants_of(...).len()`, also lebende Unter-Teams beliebiger Tiefe ohne das Team selbst. `events` ergänzt #197.
+- **Warum eigene Operation:** `Run::DryRun` ist über HTTP nicht erreichbar, die Bestätigung braucht die Zahl vor dem Löschen; der Assistent (RB-011) nutzt dieselbe Operation.
+- **Berechtigung:** `is_member` (mit Vererbung nach oben), dann `find_team`. Nichtmitglied, unbekannte und gelöschte Kennung ergeben `not_found`, ein Gast wird schon vom Scope abgelehnt.
+- **Stolperstein:** Nicht `lock_member_team` verwenden. Lesende Operationen laufen in `SET TRANSACTION READ ONLY`, `FOR UPDATE` scheitert dort. Für Lesen also `is_member` plus `find_team`.
+- **Tests:** `crates/chronos/tests/team_delete_preview.rs` (Zählung, zwei Ebenen, gelöschter Ast, Mitglied nur eines Unter-Teams, Geschwister, `not_found` ununterscheidbar, Gast, kein `history`/`outbox`, Schema-Snapshot). `tests/cli.rs` erwartet die Namensliste (jetzt vier Operationen). Keine neue `query!`, `.sqlx` blieb unverändert.
+
 ## Löschzustand (#33)
 - **Spalten** (Migration `20261211010000_team_soft_delete.sql`): `team.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Teams, `CHECK team_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `team_deleted_at` (nur gelöschte Zeilen, für die Bereinigung nach 30 Tagen, #193). Der Dateiname trägt den im Ticket genannten Zeitstempel und liegt damit vor `20261212010000_person_kind_rule.sql`; sqlx wendet sie auf einer schon weiter migrierten Datenbank trotzdem an.
 - **`delete_team_tree(conn, TeamId) -> DeletedTeams { group_id, team_ids }`** (`teams/delete.rs`): Gruppenkennung per `gen_random_uuid()`, Zeit ist `now()` der Transaktion, der Aufrufer öffnet sie. Markiert das Team, dann **ebenenweise** alle lebenden Kinder von Teams der Gruppe, bis ein `UPDATE … RETURNING` nichts mehr trifft. Eine einzige rekursive Abfrage würde ein gleichzeitig angelegtes Unter-Team (`team.create` sperrt das Elternteil mit `FOR SHARE`, #188) verpassen. Ein bereits gelöschtes Team ändert nichts (`team_ids` leer), ein früher gelöschter Unterast behält seine Gruppe.
-- **Abfragen:** `find_team`, `teams_of`, `members_of` und die Sperrabfrage in `team.rename` filtern `deleted_at IS NULL` (also auch `team.list` und `not_found` bei `team.rename`). `add_member` sperrt das Team mit `FOR SHARE` und liefert für ein gelöschtes Team `sqlx::Error::RowNotFound` (nicht `false`, das bleibt „schon Mitglied“). Mitgliedschaftszeilen bleiben bei der Löschung bestehen. Neue Abfragen auf `team` müssen den Filter selbst setzen. Die Prüfung des Elternteils in `team.create` baut #188.
+- **Abfragen:** `find_team`, `teams_of`, `members_of` und die Sperrabfrage in `team.rename` filtern `deleted_at IS NULL` (also auch `team.list` und `not_found` bei `team.rename`). `add_member` sperrt das Team mit `FOR SHARE` und liefert für ein gelöschtes Team `sqlx::Error::RowNotFound` (nicht `false`, das bleibt „schon Mitglied“). Mitgliedschaftszeilen bleiben bei der Löschung bestehen. Neue Abfragen auf `team` müssen den Filter selbst setzen. Die Prüfung des Elternteils in `team.create` steht seit #188 (siehe „Unter-Teams anlegen“).
 - **Test des Zwischeneinfügens:** `tests/team_delete.rs` hält die erste Ebenenabfrage mit einer Zeilensperre (`FOR UPDATE` auf ein Kind in einer zweiten Transaktion) fest, wartet über `pg_stat_activity` (`wait_event_type = 'Lock'`) und legt dann ein weiteres Kind an; erst die nächste Ebenenabfrage findet es.
 - **Nicht enthalten:** Operation `team.delete` (#195), Verlauf-Anbindung (`history.bundle_id` bleibt NULL, #34), Wiederherstellen (#35, #36).
 

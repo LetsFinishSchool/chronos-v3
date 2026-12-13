@@ -9,6 +9,7 @@ use uuid::Uuid;
 
 mod create;
 mod delete;
+mod delete_preview;
 mod list;
 mod membership;
 mod rename;
@@ -16,8 +17,9 @@ mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeletedTeams, delete_team_tree};
+pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
-pub use membership::{is_member, lock_member_team, teams_of};
+pub use membership::{is_member, lock_member_team, lock_member_team_shared, teams_of};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
 
@@ -75,10 +77,18 @@ pub(crate) struct TeamNode {
     pub member: bool,
 }
 
-pub async fn create_team(connection: &mut PgConnection, name: &str) -> Result<Team, sqlx::Error> {
+/// Legt ein Team an, ohne `parent` als Wurzel-Team. Ob das Elternteam existiert und der
+/// Aufrufer dort Mitglied ist, prüft der Aufrufer (siehe [`lock_member_team_shared`]).
+pub async fn create_team(
+    connection: &mut PgConnection,
+    name: &str,
+    parent: Option<TeamId>,
+) -> Result<Team, sqlx::Error> {
     let row = sqlx::query!(
-        "INSERT INTO team (name) VALUES ($1) RETURNING id, name, parent_team_id",
-        name
+        "INSERT INTO team (name, parent_team_id) VALUES ($1, $2) \
+         RETURNING id, name, parent_team_id",
+        name,
+        parent.map(TeamId::uuid)
     )
     .fetch_one(connection)
     .await?;
