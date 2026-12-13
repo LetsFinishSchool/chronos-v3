@@ -5,16 +5,19 @@ sources:
   - issue:#158
   - issue:#160
   - issue:#162
+  - issue:#224
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
   - crates/web/src/api.rs
+  - crates/web/src/instance.rs
+  - crates/chronos/src/instance_config.rs
   - crates/chronos/src/auth_config.rs
   - crates/chronos/tests/auth_http.rs
   - https://openid.net/specs/openid-connect-backchannel-1_0.html
   - crates/core/src/session/keys.rs
 confidence: hoch
-last-verified: 2026-12-10
+last-verified: 2026-12-13
 ---
 
 # Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158, #160)
@@ -28,6 +31,12 @@ Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte d
 - `POST /auth/logout`: löscht die Sitzung (schlägt das fehl: Fehler 500, Cookie bleibt), löscht das Cookie, 303 zum End-Session-Endpunkt mit Rückkehr nach `/`. Ist der Dienst dort nicht erreichbar, geht es nach `/`. Ohne Sitzung gleicher Ablauf.
 - `POST /auth/backchannel-logout` (#160, OIDC Back-Channel Logout 1.0): ruft **Keycloak** auf, nicht der Browser. Kein Cookie, **keine Origin-Prüfung** (Route steht in `auth::routes` bewusst außerhalb der `require_origin`-Schicht; das signierte Token ist der Nachweis). Körper `application/x-www-form-urlencoded` mit genau einem Feld `logout_token` (höchstens 16 KiB). `IdentityProvider::verify_logout_token` prüft; mit `sid` endet `end_by_oidc_session` (nur diese Sitzungen), nur mit `sub` `end_by_subject` (alle der Person); sind beide da, gilt `sid`. Antworten, alle mit `Cache-Control: no-store` und leerem Körper: 200 (auch für Unbekanntes, idempotent), 400 für alles Ungültige (falscher Inhaltstyp, Feld fehlt oder doppelt, Körper zu groß, Token ungültig), 500 bei Datenbankfehler und wenn der Identitätsdienst für die Schlüssel nicht erreichbar ist (`IdentityError::Unavailable`, Keycloak darf wiederholen). Die Ursache steht nur im Log, nie ein Token. Chronos wiederholt nichts; Sicherheitsnetz ist der Heartbeat ([Sitzungs-Heartbeat](session-heartbeat.md)).
 - `GET /api/v1/session` → `{"authenticated": bool}`, immer 200 (Datenbankfehler: 500 im Fehlerformat). Zeigt nur die **Sitzung**, nie den Test-Principal.
+
+## Instanzkennzeichnung (#224)
+- `GET /api/v1/instance` → `{"label":"staging"}` oder `{"label":null}`, immer 200, **ohne Sitzung** und ohne Cookie (die Startseite Abgemeldeter fragt es ab), sonst nichts im Körper. Handgeschrieben wie `/session`, daher **nicht** in `schema.json` und nicht im erzeugten Client; ein `getInstance` im Frontend-Paket gehört zur Anzeige des Bands (eigener Task). Antwort trägt wie alles unter `/api` `no-store`; andere Methoden: `method_not_allowed` 405.
+- **Konfiguration:** `CHRONOS_INSTANCE_LABEL`, optional, nur `staging` gültig; jeder andere Wert (auch leer oder `Staging`) und ein nicht-UTF-8-Wert ist ein Startfehler (Exit 1, Meldung `CHRONOS_INSTANCE_LABEL: unknown_instance_label value=…`). Gelesen in `chronos serve` (`instance_config::load`) direkt nach `CHRONOS_ENV`, vor der Datenbank. Typ `chronos_web::InstanceLabel`; `router(…, auth, instance)` und `serve(…, auth, instance, shutdown)` bekommen `Option<InstanceLabel>`.
+- **Nicht `CHRONOS_ENV`:** Staging läuft als `production`; das Band darf den Test-Principal nie freischalten (CLI-Test `serve_with_instance_label_staging_reports_it_and_keeps_production_rules`). Der Worker liest die Variable nicht.
+- **Helm:** [Image und Deployment](image-und-deployment.md).
 
 ## Cookies
 `__Host-chronos_session` (Wert = `SessionToken`) und `__Host-chronos_login`; beide `Secure; HttpOnly; SameSite=Lax; Path=/`, kein `Domain`. Sitzungs-Cookie `Max-Age` 400 Tage: Über das Ende entscheidet der Server (30 Tage Leerlauf), das Cookie darf nie früher ablaufen. Der Anmeldezustand (`state`, `nonce`, PKCE-Verifier, Ziel, Ablaufzeit) ist JSON, verschlüsselt mit `SessionKeys::seal_text` (AES-256-GCM wie das Refresh-Token, Zweck `chronos-login-state` als zugehörige Daten, Format `nonce.chiffrat.kennung`, nur `A–Z a–z 0–9 - _ .`). Die Ablaufzeit steckt zusätzlich im Inhalt, `Max-Age` steuert nur der Client. Cookies werden von Hand gelesen und geschrieben (`auth/cookie.rs`), keine Cookie-Bibliothek.

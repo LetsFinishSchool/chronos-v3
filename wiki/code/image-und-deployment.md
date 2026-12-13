@@ -5,6 +5,7 @@ sources:
   - issue:#104
   - issue:#144
   - issue:#162
+  - issue:#224
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/09-entscheidungen/ADR-013-build-ci-lieferkette.md
   - docs/arc42/09-entscheidungen/ADR-011-migrationswerkzeug.md
@@ -13,7 +14,7 @@ sources:
   - deploy/helm/chronos/
   - .github/workflows/ci.yml
 confidence: mittel
-last-verified: 2026-12-10
+last-verified: 2026-12-13
 ---
 
 # Image, Helm-Chart und Deployment auf staging
@@ -34,3 +35,7 @@ last-verified: 2026-12-10
 - **`required`:** Fehlt `oidc.issuer`, `clientId`, `publicUrl` oder `existingSecret`, scheitert schon `helm template`/`helm upgrade` mit Meldung, nicht erst der Pod (Gegenproben in #162 gezeigt). Das Chart legt das Secret nie an (RB-008).
 - **Von Hand anzulegen (Namespace `chronos-staging`):** Secret `chronos-oidc` mit den Schlüsseln `client-secret` (das Client-Secret des Keycloak-Clients `chronos-v3-staging` aus #139) und `session-keys` (Format `kennung:base64`, mehrere kommagetrennt, der **erste** Eintrag ist aktuell). Erzeugung des Schlüssels: 32 Byte Zufall, etwa `openssl rand -base64 32`, mit Kennung davor, zum Beispiel `k1:<ausgabe>`. Rotation: neuen Eintrag **vorn** ergänzen, den alten dahinter lassen, bis keine Sitzung mehr mit ihm verschlüsselt ist. Anlegen ohne Werte im Verlauf, etwa `kubectl -n chronos-staging create secret generic chronos-oidc --from-file=client-secret=… --from-file=session-keys=…`; die Dateien dürfen **keinen Zeilenumbruch am Ende** haben (`printf %s`, nicht `echo`): `secretKeyRef` reicht den Wert unverändert als `CHRONOS_OIDC_CLIENT_SECRET` weiter, und nur der Weg über `…_SECRET_FILE` kürzt Zeilenenden. Fehlt `chronos-oidc` im Cluster, rendert das Chart (der Name steht in den Werten), aber die Pods starten nicht (`CreateContainerConfigError`) und `--atomic` rollt zurück.
 - **Prüfstand:** `helm lint` und `helm template` (Install, `--is-upgrade`) grün; Rollout auf staging ohne Clusterzugang nicht geprüft.
+
+## Instanzkennzeichnung (#224)
+- Wert `instanceLabel` in `values.yaml` (leer) und `values-staging.yaml` (`staging`); `web.yaml` setzt `CHRONOS_INSTANCE_LABEL` per `with` **nur bei nicht leerem Wert**, nur im Web-Deployment (der Worker liefert nichts aus). Leer heißt: Variable fehlt ganz, denn ein leerer Wert wäre für `serve` ein Startfehler. Unabhängig von `CHRONOS_ENV` (bleibt überall `production`). Server und Endpunkt: [Anmeldung im Web](anmeldung-und-sitzung-web.md).
+- **Prüfstand:** `helm lint` und `helm template` mit `values-staging.yaml` grün (Variable genau einmal, im Web); mit `--set instanceLabel=` nicht vorhanden. Der Kommentar im Template ist ein Helm-Kommentar (`{{- /* … */ -}}`), ein YAML-Kommentar würde mitgerendert.
