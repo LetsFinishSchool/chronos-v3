@@ -55,10 +55,11 @@
   function parseHash() {
     const raw = location.hash.replace(/^#\/?/, "");
     const [path, query = ""] = raw.split("?");
-    const route = ROUTES.includes(path) ? path : "start";
+    // Nur Ansichten, die diese Richtung hat (das Termin-Detail gibt es nur in A).
+    const exists = document.querySelector(`[data-view='${path}'], [data-view][data-for~='${path}']`);
+    const route = ROUTES.includes(path) && exists ? path : "start";
     return { route, params: new URLSearchParams(query) };
   }
-
 
   function renderTeams() {
     sortTeams();
@@ -109,7 +110,6 @@
   function showNotice(name, visible) {
     for (const el of $$(`[data-meldung='${name}']`)) el.hidden = !visible;
   }
-
 
   function dialogParts(dialog) {
     return {
@@ -220,7 +220,6 @@
     if (fall) p.input.blur();
   }
 
-
   function setMenu(name, open) {
     for (const menu of $$("[data-menu]")) {
       const isTarget = menu.dataset.menu === name;
@@ -241,7 +240,6 @@
     const used = state.menuTrigger && isVisible(state.menuTrigger) ? state.menuTrigger : null;
     (used ?? $$(`[data-menu-trigger='${open}']`).find(isVisible))?.focus();
   }
-
 
   let firstRender = true;
 
@@ -303,7 +301,6 @@
     window.scrollTo(0, 0);
   }
 
-
   const PROTO_LINKS = [
     ["Ansichten", [["Start (abgemeldet)", "#/start"], ["Start (angemeldet)", "#/termine"], ["Teams", "#/teams"], ["Terminfindungen (Platzhalter)", "#/terminfindungen"], ["Veranstaltungen (Platzhalter)", "#/veranstaltungen"], ["Nachrichten (Platzhalter)", "#/nachrichten"], ["Einstellungen (Platzhalter)", "#/einstellungen"]]],
     ["Menüs", [["Menü „Mehr“ offen", "#/termine?menu=mehr"], ["Konto-Menü offen", "#/termine?menu=konto"]]],
@@ -345,7 +342,6 @@
     const env = $("[data-proto='env']");
     if (env) env.checked = state.env === "staging";
   }
-
 
   document.addEventListener("click", (event) => {
     // Der Sprunglink darf den Hash-Router nicht auslösen.
@@ -407,6 +403,21 @@
     event.preventDefault();
     submitDialog(dialog);
   });
+
+  // Verlässt der Fokus ein offenes Menü, schließt es; sonst landet er hinter Sheet und Abdunklung.
+  document.addEventListener("focusin", (event) => {
+    const open = document.documentElement.dataset.openMenu;
+    if (open && !event.target.closest(`[data-menu='${open}'], [data-menu-trigger='${open}']`)) closeMenus(false);
+  });
+
+  // Während des Speicherns sind Abbrechen und Schließen gesperrt; Escape darf den Dialog dann auch nicht schließen.
+  document.addEventListener(
+    "cancel",
+    (event) => {
+      if (event.target.getAttribute("aria-busy") === "true") event.preventDefault();
+    },
+    true,
+  );
 
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && document.documentElement.dataset.openMenu) closeMenus(true);
