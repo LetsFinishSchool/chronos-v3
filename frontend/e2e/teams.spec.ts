@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { createTeamViaApi, uniqueName } from "./support/teams";
+import { chain, createTeamViaApi, entry, treeOutline, uniqueName } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
 const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true };
@@ -528,5 +528,111 @@ test.describe("Team umbenennen", () => {
 
     release();
     await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
+test.describe("Team-Baum", () => {
+  test("Unter-Teams, per API angelegt, erscheinen verschachtelt unter ihrem Oberteam", async ({ page, request, baseURL }) => {
+    // Der Server sortiert Geschwister nach Name; die Anfangsbuchstaben legen die erwartete Reihenfolge fest.
+    const names = [uniqueName(), `B${uniqueName(11)}`, `C${uniqueName(11)}`, `D${uniqueName(11)}`];
+    const root = await createTeamViaApi(request, baseURL!, names[0]!);
+    const child = await createTeamViaApi(request, baseURL!, names[1]!, root.id);
+    await createTeamViaApi(request, baseURL!, names[2]!, child.id);
+    await createTeamViaApi(request, baseURL!, names[3]!, root.id);
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: `Team ${names[0]} umbenennen` })).toBeVisible();
+
+    const mine = (await treeOutline(page)).filter((row) => names.includes(row.name));
+    expect(mine).toEqual([
+      { depth: 0, name: names[0], notMember: false, canRename: true },
+      { depth: 1, name: names[1], notMember: false, canRename: true },
+      { depth: 2, name: names[2], notMember: false, canRename: true },
+      { depth: 1, name: names[3], notMember: false, canRename: true },
+    ]);
+  });
+
+  test("Reihenfolge und Verschachtelung folgen der Liste des Servers, ein Team ohne Elternteil in der Liste ist eine Wurzel", async ({ page }) => {
+    await listReturns(page, [
+      entry(1, "Verband", null),
+      entry(2, "Bezirk Nord", 1),
+      entry(3, "Gemeinde", 2),
+      entry(4, "Bezirk Süd", 1),
+      entry(5, "Waise", 99),
+      entry(6, "Waisenkind", 5),
+    ]);
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: "Team Verband umbenennen" })).toBeVisible();
+
+    expect((await treeOutline(page)).map((row) => `${row.depth}:${row.name}`)).toEqual([
+      "0:Verband",
+      "1:Bezirk Nord",
+      "2:Gemeinde",
+      "1:Bezirk Süd",
+      "0:Waise",
+      "1:Waisenkind",
+    ]);
+  });
+
+  test("Zeilen ohne Mitgliedschaft tragen die Kennzeichnung als Text und haben keine Umbenennen-Aktion", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugendkreis", null), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1), entry(4, "Fremdes Team", null, false)]);
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: "Team Jugendkreis umbenennen" })).toBeVisible();
+
+    expect(await treeOutline(page)).toEqual([
+      { depth: 0, name: "Jugendkreis", notMember: false, canRename: true },
+      { depth: 1, name: "Gruppe Füchse", notMember: true, canRename: false },
+      { depth: 1, name: "Gruppe Wölfe", notMember: false, canRename: true },
+      { depth: 0, name: "Fremdes Team", notMember: true, canRename: false },
+    ]);
+    await expect(page.getByText("Nicht Mitglied")).toHaveCount(2);
+    await expect(page.getByRole("button", { name: /umbenennen$/ })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Team Gruppe Füchse umbenennen" })).toHaveCount(0);
+  });
+
+  test("ein Unter-Team lässt sich umbenennen, der Fokus geht an seine Aktion, auch wenn sich die Reihenfolge ändert", async ({ page, request, baseURL }) => {
+    const rootName = uniqueName();
+    const oldName = `B${uniqueName(11)}`;
+    const newName = `D${uniqueName(11)}`;
+    const siblingName = `C${uniqueName(11)}`;
+    const root = await createTeamViaApi(request, baseURL!, rootName);
+    await createTeamViaApi(request, baseURL!, siblingName, root.id);
+    await createTeamViaApi(request, baseURL!, oldName, root.id);
+    await page.goto("/teams");
+
+    const dialog = await openRename(page, oldName);
+    await dialog.getByRole("textbox", { name: "Name" }).fill(newName);
+    await dialog.getByRole("button", { name: "Speichern" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: `Team ${newName} umbenennen` })).toBeFocused();
+    const rows = (await treeOutline(page)).filter((row) => [rootName, siblingName, newName].includes(row.name));
+    expect(rows.map((row) => `${row.depth}:${row.name}`)).toEqual([`0:${rootName}`, `1:${siblingName}`, `1:${newName}`]);
+  });
+
+  test("die Einrückung endet auf dem Handy nach zwei, ab Tablet nach sechs Ebenen; tiefere Teams nennen ihre Oberteams", async ({ page }) => {
+    await listReturns(page, chain(9));
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: "Team Ebene 0 umbenennen" })).toBeVisible();
+    const left = async (level: number) => (await page.getByText(`Ebene ${level}`, { exact: true }).boundingBox())!.x;
+
+    await page.setViewportSize({ width: 320, height: 800 });
+    expect(await left(1)).toBeGreaterThan(await left(0));
+    expect(await left(2)).toBeGreaterThan(await left(1));
+    expect(await left(3)).toBe(await left(2));
+    expect(await left(8)).toBe(await left(2));
+    await expect(page.getByText("… › Ebene 6 › Ebene 7")).toBeVisible();
+    await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeVisible();
+    await expect(page.getByText("Ebene 1 › Ebene 2", { exact: true })).toHaveCount(0);
+
+    await page.setViewportSize({ width: 768, height: 800 });
+    expect(await left(6)).toBeGreaterThan(await left(5));
+    expect(await left(7)).toBe(await left(6));
+    await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeHidden();
+
+    await page.setViewportSize({ width: 1280, height: 800 });
+    expect(await left(6)).toBeGreaterThan(await left(5));
+    expect(await left(7)).toBe(await left(6));
+    await expect(page.getByText("… › Ebene 6 › Ebene 7")).toBeVisible();
+    await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeHidden();
   });
 });

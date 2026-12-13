@@ -29,6 +29,9 @@ sources:
   - frontend/e2e/story-team.spec.ts
   - frontend/e2e/support/db.ts
   - frontend/e2e/support/teams.ts
+  - issue:#190
+  - frontend/app/src/lib/teams/tree.ts
+  - frontend/app/src/lib/teams/TeamTree.svelte
   - issue:#161
   - issue:#211
   - frontend/app/src/lib/components/Dialog.svelte
@@ -64,7 +67,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -162,10 +165,18 @@ last-verified: 2026-12-12
 - **Dialog:** `TeamNameDialog.svelte` ist der gemeinsame Dialog (Feld, Prüfung, Sperrzustand, Fehlermeldung; Props `title`, `submitLabel`, `submitIcon`, `initialName`, `failedText`, `notPermittedText`, `save` → `saved | invalid-name | not-permitted | failed`). `TeamCreateDialog` und `TeamRenameDialog` sind dünne Aufrufe darüber. Die Vorbelegung wird beim Öffnen gelesen (`untrack`), eine spätere Änderung der Prop überschreibt die Eingabe nicht. Beschriftung „Speichern“ mit Haken.
 - **Fehler im Dialog:** `renameTeam` (`teams/api.ts`) bildet `validation_error`/`field=name` auf den Feldfehler ab, `not_found` auf „nicht Mitglied oder Team gibt es nicht mehr“ (der Server antwortet Nichtmitgliedern und bei unbekanntem Team gleich, #94), alles andere auf den allgemeinen Speicherfehler. Der Dialog bleibt in allen Fällen offen.
 - **Statusmeldung:** `Alert` Erfolg (Rolle `status`, mit Schließen) „Team umbenannt“ über der Liste; sie verschwindet beim nächsten Öffnen des Umbenennen-Dialogs. Ob eine eingefügte `role=status`-Region von allen Screenreadern angesagt wird, ist nicht geprüft.
-- **Fokus:** Die Liste ist nach Namen sortiert und wird ohne Schlüssel gerendert; nach dem Umbenennen kann an der Stelle des alten Auslösers eine andere Zeile stehen. Deshalb wartet der Dialog im Ladezustand auf das stille Neuladen (`onrenamed` liefert ein Promise, das `save` abwartet), und `closed()` sucht die Aktion über die Kennung. Ein erster Entwurf, der nach dem Neuladen fokussierte, scheiterte im Test: Zu dem Zeitpunkt war der Dialog noch offen, der Fokus ging verloren. Schlägt das Neuladen fehl (Fehlerzustand, Auslöser weg), fokussiert `closed()` den Button im Kopf.
+- **Fokus:** Die Liste ist nach Namen sortiert; nach dem Umbenennen ändert sich die Reihenfolge (seit #190 rendert `TeamTree` mit der Kennung als Schlüssel, die Aktion bleibt dann dasselbe Element, `closed()` sucht sie trotzdem über die Kennung). Deshalb wartet der Dialog im Ladezustand auf das stille Neuladen (`onrenamed` liefert ein Promise, das `save` abwartet), und `closed()` sucht die Aktion über die Kennung. Ein erster Entwurf, der nach dem Neuladen fokussierte, scheiterte im Test: Zu dem Zeitpunkt war der Dialog noch offen, der Fokus ging verloren. Schlägt das Neuladen fehl (Fehlerzustand, Auslöser weg), fokussiert `closed()` den Button im Kopf.
 - **Tests:** `e2e/teams.spec.ts` (Block „Team umbenennen“, gegen den echten Server und mit `page.route`), `teams-a11y.spec.ts` (axe de/en mit offenem Dialog, Feldfehler, Fehlern und Meldung; Dunkelmodus; Tastatur; 320 px), `api.test.ts`. `e2e/story-team.spec.ts` deckt die Akzeptanzkriterien aus #9 ab und fragt den Verlauf (`history`: Aktion, Objekt, Akteur, Zeitpunkt) über `psql` ab (`e2e/support/db.ts`, `DATABASE_URL` aus der Umgebung; Werte als psql-Variablen). Der Verlauf enthält keine Namen (K-004). Hilfen: `e2e/support/teams.ts` (`uniqueName`, `createTeamViaApi` mit `Origin`-Header, weil schreibende Anfragen ihn verlangen).
 - **Bundle:** gesamt 63,01 KB gzip (vorher etwa 56,9).
 - **Stolpersteine:** `Button` hat Union-Props (Button oder Link); `onclick={(event) => …}` verliert den Typ von `event`, daher `(event: MouseEvent)`. `toHaveText` der Listenzeilen ignoriert den Icon-Button (kein Textinhalt), die Anlege-Tests blieben unverändert. Lokal braucht der Lauf `DATABASE_URL` (Migrationsrolle) zusätzlich zu `DATABASE_URL_APP`.
+
+## Team-Baum (#190)
+- **Daten:** `listTeams` liefert die flache `team.list`-Antwort unverändert (`TeamEntry` mit `parent_team_id` und `member`), auch Unter-Teams ohne Mitgliedschaft; der Filter auf `member` aus #98 ist weg. `lib/teams/tree.ts` (`buildTree`) baut daraus `TeamNode` (`team`, `depth`, `ancestors` als Namen, `children`): Reihenfolge wie vom Server, ein Team, dessen Elternteil nicht in der Liste steht (oder das sich selbst als Elternteil nennt), ist Wurzel. Verknüpfen und Tiefe in zwei Durchgängen, die Listenreihenfolge ist also nicht Voraussetzung.
+- **Darstellung:** `TeamTree.svelte` (rekursives `{#snippet}`) rendert verschachtelte `<ul>`/`<li>`; die Zeile ist ein `div` im `li`, Kinder folgen als `ul` darunter (die Verschachtelung nennt Hilfstechnik die Ebene). Die Einrückung steht nur auf der Zeile (`--depth`, Padding `min(depth, --max-depth) × space-6`), nicht auf den `ul`, sonst summiert sie sich. `--max-depth` ist 2 auf Mobil und 6 ab 768 px, gesetzt über `--indent-narrow`/`--indent-wide` aus TS-Konstanten (ein Inline-`--max-depth` würde die Media Query überstimmen). Tiefere Teams zeigen eine Pfadzeile („… › Oberteam › Oberteam“, die letzten zwei Namen, auch auf Mobil, wo der Wireframe meist nur das direkte Oberteam zeigt; bewusste Vereinfachung. Nicht `aria-hidden`: Die Verschachtelung nennt Hilfstechnik nur die Ebene, nicht die Namen der Oberteams); sie ist ab Tablet für Ebenen bis 6 verborgen (`narrow-only`).
+- **Zeile:** Mobil Name oben, darunter Badge „Nicht Mitglied“ (links) oder Umbenennen (rechts); ab Tablet nebeneinander. Mitglied: Icon-Button Stift mit `data-rename-team`, Name nennt das Team (wie #98). Nicht Mitglied: `Badge` neutral mit dem Schlüssel `team-tree-not-member`, keine Aktion. Der Fokus nach dem Umbenennen läuft weiter über die Kennung (die Reihenfolge kann sich ändern). Leer-, Lade-, Fehlerzustand und der Dialog „Team anlegen“ (legt weiter Wurzeln an) sind unverändert.
+- **Nicht umgesetzt (kein „Fertig, wenn“, kein Ticket):** Ein-/Ausklappen und die senkrechten Führungslinien aus dem Wireframe S10, „Unter-Team anlegen“ (#191), Löschen (#196).
+- **Tests:** `tree.test.ts` (sechs Ebenen, Reihenfolge, Waise, Kind vor Elternteil), `e2e/teams.spec.ts` (Block „Team-Baum“: echter Server mit `team.create` und `parent_team_id`, Mocks für Nichtmitglieder, Einrückungsgrenze 320/1280 px), `e2e/teams-a11y.spec.ts` (axe de/en auf 320/768/1280, Dunkelmodus, Tastatur, 320 px mit sechs Ebenen und 32-Zeichen-Namen). Helfer in `e2e/support/teams.ts` (`entry`, `chain`, `treeOutline`, `createTeamViaApi` mit `parentId`). Der Server sortiert Geschwister nach Name: Tests mit Zufallsnamen müssen die Reihenfolge über Anfangsbuchstaben festlegen.
+- **Lokaler Playwright-Lauf ohne Compose:** eigener Container (`postgres:19` mit `tools/db/init-roles.sql` als `10-init-roles.sql`, anderer Host-Port, um die Datenbank anderer Worktrees nicht zu teilen), `SQLX_OFFLINE=true cargo run -p chronos -- migrate`, danach `npx playwright test`. Der vollständige Lauf (Projekt `components`) braucht vorher `npm run preview:build`, sonst läuft der Vorschau-Server in den Timeout.
 
 ## Anmelden, Abmelden, Weiterleitung (#161)
 Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `designs/wireframes/S29-anmelden.*`.

@@ -5,11 +5,9 @@ import type { NameError } from "#lib/teams/name";
 // `create` und `rename` liefern nur Kennung und Name.
 export type Team = Pick<TeamEntry, "id" | "name">;
 
-export async function listTeams(options?: CallOptions): Promise<Team[]> {
+export async function listTeams(options?: CallOptions): Promise<TeamEntry[]> {
   const { teams } = await call("team.list", {}, options);
-  // Die flache Liste kann Unter-Teams ohne Mitgliedschaft weder umbenennen noch öffnen; den
-  // Baum mit ihnen zeigt erst #190.
-  return teams.filter((team) => team.member);
+  return teams;
 }
 
 export type CreateTeamResult =

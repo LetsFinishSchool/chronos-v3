@@ -1,16 +1,19 @@
 <script lang="ts">
-  import { Pencil, Plus, RefreshCw } from "@lucide/svelte";
+  import { Plus, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
+  import type { TeamEntry } from "@chronos/api";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import List from "#lib/components/List.svelte";
   import { t } from "#lib/i18n";
   import { listTeams, type Team } from "#lib/teams/api";
+  import { buildTree } from "#lib/teams/tree";
+  import TeamTree from "#lib/teams/TeamTree.svelte";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
   import TeamRenameDialog from "#lib/teams/TeamRenameDialog.svelte";
 
-  type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: Team[] };
+  type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: TeamEntry[] };
 
   let view = $state<View>({ kind: "loading" });
   let createOpen = $state(false);
@@ -44,8 +47,7 @@
   }
 
   // Die native Rückgabe des Fokus greift nur, wenn der Browser den Button beim Klick fokussiert hat (Safari tut es nicht).
-  // Nach dem Umbenennen sortiert die Liste neu und wird ohne Schlüssel gerendert: Der Auslöser kann dann eine andere Zeile sein.
-  // Der Fokus geht deshalb über die Kennung an die Aktion des umbenannten Teams.
+  // Nach dem Umbenennen sortiert der Server neu und der Baum wird aus der neuen Liste aufgebaut; die Kennung ist der stabile Anker für die Aktion des umbenannten Teams.
   function closed() {
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
@@ -124,16 +126,7 @@
     {#if renamedNotice}
       <div class="notice"><Alert variant="success" onclose={() => (renamedNotice = false)}>{t("team-renamed")}</Alert></div>
     {/if}
-    <List items={view.teams} emptyText="">
-      {#snippet item(team)}
-        <div class="line">
-          <span class="name">{team.name}</span>
-          <Button variant="secondary" data-rename-team={team.id} aria-label={t("team-rename-action", { name: team.name })} onclick={(event: MouseEvent) => openRename(event, team)}>
-            <Icon icon={Pencil} />
-          </Button>
-        </div>
-      {/snippet}
-    </List>
+    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} />
   {/if}
 </main>
 
@@ -181,23 +174,6 @@
       clip-path: none;
       white-space: normal;
     }
-  }
-
-  .line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  /* 32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
-  .name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .line :global(button) {
-    flex: none;
   }
 
   .notice {

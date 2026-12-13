@@ -32,6 +32,7 @@ team-rename-submit = Save
 team-rename-error = The team could not be saved. Please try again.
 team-rename-not-permitted = You are not a member of this team or it no longer exists. You cannot rename it.
 team-renamed = Team renamed
+team-tree-not-member = Not a member
 auth-login = Sign in
 auth-relogin = Sign in again
 auth-logout = Sign out
