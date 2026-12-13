@@ -9,8 +9,10 @@ sources:
   - designs/entwurf/tools/pruefen.mjs
   - designs/entwurf/tools/logos.py
   - designs/entwurf/gemeinsam/prototyp.js
+  - designs/entwurf/richtung-a/termine.js
+  - Rückmeldung Product Owner 2026-12-13 (Session)
 confidence: mittel
-last-verified: 2026-12-12
+last-verified: 2026-12-13
 ---
 
 # Designentwurf mit zwei Richtungen
@@ -21,17 +23,22 @@ Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen 
 - **B „Kompass“**: Tintenviolett als Farbfläche (`bg.inverse`), Safran als Markierung, nur Inter, kantig. Navigation: Dock mit Kachelmenü (Handy), Reiter mit „Mehr“ (Tablet), alle Bereiche als Reiter (Desktop).
 - Gemeinsame Vorschläge: Startseite für Angemeldete ist der Bereich Termine („Als Nächstes“ plus „Meine Teams“), Claim nur abgemeldet, mittige Spalte `size.content-max` 720 px, Staging-Band über dem Logo. Offene Entscheidungen stehen im README des Entwurfs, K-012-Folgen im [Vorschlag](../proposals/2026-12-12-designentwurf-k-012.md).
 
+## Rückmeldung des Product Owners (2026-12-13)
+- **A „Lagerfeuer“ gefällt deutlich besser, B „Kompass“ nicht.** Die Animation der Startseite für Abgemeldete (schwebende Karten) soll bleiben.
+- Gewünscht: ein Blick auf Termine im Design A. Umgesetzt als **Ausblick Termine** in `richtung-a/termine.js` (nicht Teil von Ticket 210): Startseite mit „Als Nächstes“ und Antwortknöpfen direkt auf der Startseite, Agenda nach Wochen, Termin-Detail mit Antwort (inklusive „zeitweise“ mit Freitext), Antwortübersicht mit Namen, Nachrichten, Absagen/Wiederherstellen, Dialog „Termin anlegen“ mit Art als Kacheln. Grundlage: Stories 14, 15, 18, 19, 55, 73. Einstieg `#/termine?ausblick=termine`. Kann den Wireframe-Tasks 130 (S14) und 132 (S19) als Vorlage dienen.
+
 ## Aufbau und Werkzeuge
 - Prototypen: statisches HTML/CSS je Richtung, gemeinsames Verhalten in `gemeinsam/prototyp.js` über Datenattribute (`data-view`, `data-nav`, `data-menu`, `data-teams-state`, `data-dialog`); Zustände in der Adresse (`#/teams?dialog=anlegen&fall=feldfehler-leer&env=staging&steuerung=aus`).
 - `tools/tokens.mjs`: führt `designs/tokens/tokens.json` mit `richtung-*/tokens.json` zusammen, erzeugt `richtung-*/tokens/tokens.css` und misst Kontraste nach den Regeln des Tokentests plus `EXTRA_RULES`; `--check` für die Prüfung.
-- `tools/pruefen.mjs`: Playwright aus `frontend/node_modules`, eigener lokaler Server, prüft horizontales Scrollen, Anfragen nach außen, Konsolenfehler und `file://`, schreibt 200 Screenshots und `screens/index.html`.
+- `tools/pruefen.mjs`: Playwright aus `frontend/node_modules`, eigener lokaler Server, prüft horizontales Scrollen, Anfragen nach außen, Konsolenfehler und `file://`, schreibt 242 Screenshots und `screens/index.html`.
 - `tools/logos.py`: Wortmarken als Konturen mit fontTools aus statischen Fontsource-Schnitten (`.woff`, ohne brotli lesbar).
 
 ## Stolpersteine
 - **`file://`:** Chrome lädt dort keine ES-Module und keine `<use href="sprite.svg#…">` aus Nachbardateien. Deshalb klassische Skripte und Symbole als Daten (`icons.js`), Logos per `<img>`/`<picture>`.
 - **Hex-Prüfung des Tickets** (`richtung-*/*.html`, `richtung-*/*.css`): Die erzeugte Token-Datei liegt deshalb im Unterordner `tokens/`. Logos sind Bildmaterial und tragen Hex-Werte in den SVG-Dateien.
 - **Screenshots mit `fullPage`** zeichnen fest positionierte Leisten an der Stelle des ersten Fensters, also mitten in die Seite. Das Skript vergrößert stattdessen das Fenster auf die Seitenhöhe.
+- **Datenattribut auf `<html>` gleich einem Selektor-Attribut:** Steht der Zustand als `data-menu` (oder `data-ausblick`) auf `<html>`, findet `querySelectorAll("[data-menu]")` auch `<html>` und blendet beim Umschalten von `hidden` die ganze Seite aus (Review-Fund #210). Zustände auf `<html>` deshalb anders benennen (`data-open-menu`, `data-ausblick-modus`).
 - **Lucide 1.89:** `triangle-alert` heißt als Datei `triangle-exclamation-point` (nur Alias).
-- **Palette-PNG** (256 Farben) verfälscht die warmen Flächen sichtbar; die Screenshots bleiben Vollfarbe (rund 11 MB).
+- **Palette-PNG** (256 Farben) verfälscht die warmen Flächen sichtbar; die Screenshots bleiben Vollfarbe (rund 16 MB).
 - Wärmere, dunklere `bg.muted` drücken `text.success`/`text.warning` (green/amber 700) unter 4,5 : 1; eine Stufe dunkler behebt es.
 - Das Ein-/Aus-Symbol droht bei einem senkrechten Zeiger in einem offenen Kreis; der Zeiger der Marke A steht deshalb schräg.

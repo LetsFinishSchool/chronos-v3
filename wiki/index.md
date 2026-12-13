@@ -5,7 +5,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 ## Konzepte
 - [E-002 Spike: Lehren](concepts/e-002-spike-ergebnisse.md): Lehren für künftige Agentenläufe (Ergebnisse in ADR-004)
 - [C4-Diagramme zu arc42](concepts/c4-diagramme-arc42.md): Excalidraw-Diagramme (Kontext, Container, Komponenten, Laufzeit, Verteilung) in `docs/arc42/diagramme/` (Generator in `docs/arc42/diagramme/generator/`), Lücken der Zeichnung
-- [Designentwurf zwei Richtungen](concepts/designentwurf.md): Ticket 210, Prototypen A „Lagerfeuer“ (empfohlen) und B „Kompass“ in `designs/entwurf/`, Werkzeuge (Tokens, Kontrast, Prüfung, Logos), Stolpersteine (`file://`, Screenshots mit festen Leisten, Lucide-Alias)
+- [Designentwurf zwei Richtungen](concepts/designentwurf.md): Ticket 210, Prototypen A „Lagerfeuer“ (vom PO bevorzugt, 2026-12-13) und B „Kompass“ in `designs/entwurf/`, Ausblick Termine in A, Werkzeuge (Tokens, Kontrast, Prüfung, Logos), Stolpersteine (`file://`, Screenshots mit festen Leisten, Lucide-Alias)
 - [Farb- und Token-System](concepts/farb-und-token-system.md): Purple-Schema, Textstile, Schatten, Verläufe; WCAG-AA-Anpassungen und Prüfstand; Datei `designs/tokens/tokens.json` (kein Figma-Export im Repo)
 - [Worktrees: .env und .envrc übernehmen](concepts/worktree-dateien-uebernehmen.md): herdr kopiert keine gitignorierten Dateien; Hook `.githooks/post-checkout` liest `.worktreekeep`
 - [Symbolsatz (Lucide)](concepts/symbolsatz.md): Entscheidung PO 2026-12-04, `size.icon-sm|md|lg`, Symbolfarben nur über `text.*` (Tokentest-Regel), Symbolliste, `icons.py` für Wireframes (#167), `trash-2` seit #185
