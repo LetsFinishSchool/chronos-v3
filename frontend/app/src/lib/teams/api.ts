@@ -5,7 +5,6 @@ import type { NameError } from "#lib/teams/name";
 // `create` und `rename` liefern nur Kennung und Name.
 export type Team = Pick<TeamEntry, "id" | "name">;
 
-// Flach in Tiefensuche-Reihenfolge, auch Unter-Teams ohne Mitgliedschaft (`member: false`); `buildTree` macht den Baum daraus.
 export async function listTeams(options?: CallOptions): Promise<TeamEntry[]> {
   const { teams } = await call("team.list", {}, options);
   return teams;
