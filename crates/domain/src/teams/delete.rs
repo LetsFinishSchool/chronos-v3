@@ -1,9 +1,16 @@
-//! Löschzustand für Teams (K-004): markiert ein Team samt Unter-Teams als gelöscht.
+//! Löschzustand für Teams (K-004): markiert ein Team samt Unter-Teams als gelöscht
+//! ([`delete_team_tree`]) und die Operation `team.delete`, die darauf aufsetzt. Nur Mitglieder
+//! dürfen löschen (M-002); Nichtmitglieder sehen denselben Fehler wie bei einem unbekannten
+//! Team. Transaktion, Verlauf und Outbox trägt der Rahmen.
 
+use chronos_core::schema::JsonSchema;
+use chronos_core::{Change, Context, Error, Event, Mode, Operation, Scope, register_operation};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::TeamId;
+use super::{TeamId, lock_member_team};
 
 /// Ergebnis von [`delete_team_tree`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -63,3 +70,78 @@ pub async fn delete_team_tree(
         team_ids.extend(level.into_iter().map(TeamId::new));
     }
 }
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct DeleteTeam {
+    /// Identifier of the team to delete together with all its sub-teams.
+    pub team_id: TeamId,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct TeamDeleted {
+    pub id: TeamId,
+    /// Number of teams deleted, including the team itself.
+    pub deleted_teams: usize,
+}
+
+pub struct TeamDelete;
+
+impl Operation for TeamDelete {
+    type Params = DeleteTeam;
+    type Output = TeamDeleted;
+    const NAME: &'static str = "team.delete";
+    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_: &DeleteTeam) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(ctx: &mut Context<'_>, params: DeleteTeam) -> Result<TeamDeleted, Error> {
+        let caller = ctx.principal().id();
+        let name = lock_member_team(ctx.db(), caller, params.team_id)
+            .await?
+            .ok_or_else(Error::not_found)?;
+        let deleted = delete_team_tree(ctx.db(), params.team_id).await?;
+
+        let names = sqlx::query!(
+            "SELECT id, name FROM team WHERE id = ANY($1)",
+            &deleted
+                .team_ids
+                .iter()
+                .map(|id| id.uuid())
+                .collect::<Vec<_>>()
+        )
+        .fetch_all(ctx.db())
+        .await?;
+        for team in &deleted.team_ids {
+            let team_name = names
+                .iter()
+                .find(|row| row.id == team.uuid())
+                .map(|row| row.name.as_str());
+            ctx.record_change(Change {
+                action: "team.delete".to_owned(),
+                object_kind: "team".to_owned(),
+                object_id: team.uuid(),
+                previous_state: Some(json!({ "name": team_name })),
+                new_state: None,
+            })?;
+        }
+        ctx.emit(Event {
+            name: "team.deleted".to_owned(),
+            payload: json!({
+                "id": params.team_id,
+                "name": name,
+                "deletion_group_id": deleted.group_id,
+                "team_ids": deleted.team_ids,
+            }),
+        })?;
+        Ok(TeamDeleted {
+            id: params.team_id,
+            deleted_teams: deleted.team_ids.len(),
+        })
+    }
+}
+register_operation!(TeamDelete);
