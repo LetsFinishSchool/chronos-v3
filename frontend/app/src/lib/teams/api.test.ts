@@ -31,7 +31,7 @@ describe("listTeams", () => {
 describe("createTeam", () => {
   it("sendet den getrimmten Namen und liefert das Team", async () => {
     const fetch = vi.fn().mockResolvedValue(reply(team));
-    expect(await createTeam("  Technik ", { fetch })).toEqual({ kind: "created", team });
+    expect(await createTeam("  Technik ", undefined, { fetch })).toEqual({ kind: "created", team });
     expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ name: "Technik" });
   });
 
@@ -40,7 +40,7 @@ describe("createTeam", () => {
     ["too_long", "too-long"],
   ])("bildet validation_error/%s auf den Feldfehler %s ab", async (reason, error) => {
     const fetch = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "name", reason } }, 422));
-    expect(await createTeam("x", { fetch })).toEqual({ kind: "invalid-name", error });
+    expect(await createTeam("x", undefined, { fetch })).toEqual({ kind: "invalid-name", error });
   });
 
   it.each([
@@ -51,12 +51,51 @@ describe("createTeam", () => {
     ["HTML statt JSON", () => new Response("<html>", { status: 502 })],
   ])("meldet bei %s einen allgemeinen Fehler", async (_name, response) => {
     const fetch = vi.fn().mockResolvedValue(response());
-    expect(await createTeam("x", { fetch })).toEqual({ kind: "failed" });
+    expect(await createTeam("x", undefined, { fetch })).toEqual({ kind: "failed" });
   });
 
   it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
-    expect(await createTeam("x", { fetch })).toEqual({ kind: "failed" });
+    expect(await createTeam("x", undefined, { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("createTeam als Unter-Team", () => {
+  const parentId = "0190a1b2-0000-7000-8000-000000000001";
+
+  it("sendet parent_team_id und liefert das Team", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ ...team, parent_team_id: parentId }));
+    expect(await createTeam("  Technik ", parentId, { fetch })).toMatchObject({ kind: "created", team: { id: team.id, name: team.name } });
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ name: "Technik", parent_team_id: parentId });
+  });
+
+  it("sendet ohne Oberteam kein parent_team_id", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply(team));
+    await createTeam("Technik", undefined, { fetch });
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ name: "Technik" });
+  });
+
+  it("meldet not_found (Team verschwunden oder Mitgliedschaft weg) als fehlende Berechtigung", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await createTeam("x", parentId, { fetch })).toEqual({ kind: "not-permitted" });
+  });
+
+  it("behandelt not_found ohne Oberteam als allgemeinen Fehler", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await createTeam("x", undefined, { fetch })).toEqual({ kind: "failed" });
+  });
+
+  it.each([
+    ["empty", "required"],
+    ["too_long", "too-long"],
+  ])("bildet validation_error/%s auf den Feldfehler %s ab", async (reason, error) => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "name", reason } }, 422));
+    expect(await createTeam("x", parentId, { fetch })).toEqual({ kind: "invalid-name", error });
+  });
+
+  it("meldet einen Serverfehler als allgemeinen Fehler", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
+    expect(await createTeam("x", parentId, { fetch })).toEqual({ kind: "failed" });
   });
 });
 
