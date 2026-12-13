@@ -3,7 +3,7 @@ title: K-012 und Wireframe-Regeln nach dem Designentwurf
 datum: 2026-12-12
 betrifft: docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, designs/README.md
 art: änderung
-status: offen
+status: angenommen
 ---
 
 ## Beobachtung
@@ -43,3 +43,4 @@ Erst nach der Wahl der Richtung durch den Product Owner übernehmen; Teile, die 
 - Bestehende Wireframes S9, S10, S12, S29 behalten ihren Inhalt; die Menüleiste aus S29 wird vom neuen App-Rahmen abgelöst.
 
 ## Entscheidung (Mensch)
+- 2026-12-13 (Product Owner): angenommen für Richtung A „Lagerfeuer“; Teile nur für B entfallen. Übernahme in `docs/` (K-012, `designs/README.md`) als Task #220 beauftragt, Tokens und Tokentest in #221.

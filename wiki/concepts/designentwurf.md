@@ -11,6 +11,8 @@ sources:
   - designs/entwurf/gemeinsam/prototyp.js
   - designs/entwurf/richtung-a/termine.js
   - Rückmeldung Product Owner 2026-12-13 (Session)
+  - issue:#209
+  - issues:#220-#229
 confidence: mittel
 last-verified: 2026-12-13
 ---
@@ -26,6 +28,11 @@ Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen 
 ## Rückmeldung des Product Owners (2026-12-13)
 - **A „Lagerfeuer“ gefällt deutlich besser, B „Kompass“ nicht.** Die Animation der Startseite für Abgemeldete (schwebende Karten) soll bleiben.
 - Gewünscht: ein Blick auf Termine im Design A. Umgesetzt als **Ausblick Termine** in `richtung-a/termine.js` (nicht Teil von Ticket 210): Startseite mit „Als Nächstes“ und Antwortknöpfen direkt auf der Startseite, Agenda nach Wochen, Termin-Detail mit Antwort (inklusive „zeitweise“ mit Freitext), Antwortübersicht mit Namen, Nachrichten, Absagen/Wiederherstellen, Dialog „Termin anlegen“ mit Art als Kacheln. Grundlage: Stories 14, 15, 18, 19, 55, 73. Einstieg `#/termine?ausblick=termine`. Kann den Wireframe-Tasks 130 (S14) und 132 (S19) als Vorlage dienen.
+
+## Entscheidungen und Folge-Tasks (2026-12-13)
+- Product Owner wählt **A „Lagerfeuer“**; B bleibt als Vergleich im Repository. Logo: neue Marke „Glutbogen“ aus A. Navigation zeigt in Produktion nur vorhandene Bereiche (Termine als Start für Angemeldete, Teams, Konto), keine „Kommt bald“-Platzhalter.
+- Umsetzung als Sub-Issues von Story 209, Reihenfolge über Blocker: #220 K-012 und Entwurfsregeln (`docs/`, vom PO beauftragt) → #221 Tokens und Tokentest → #222 Schriften → #223 Basiskomponenten; #224 Instanzkennzeichnung (`CHRONOS_INSTANCE_LABEL`, `GET /api/v1/instance`, Helm `instanceLabel`) unabhängig → #225 Logo, Favicon, Staging-Band → #226 App-Rahmen mit Navigation → #227 Startseiten, #228 Teamliste und Dialoge; #229 Wireframes S105/S29/S103/S9 an die Richtung anpassen.
+- Ausblick Termine ist in #130 (S14) und #132 (S19) als Vorlage verlinkt, nicht als Vorgabe.
 
 ## Aufbau und Werkzeuge
 - Prototypen: statisches HTML/CSS je Richtung, gemeinsames Verhalten in `gemeinsam/prototyp.js` über Datenattribute (`data-view`, `data-nav`, `data-menu`, `data-teams-state`, `data-dialog`); Zustände in der Adresse (`#/teams?dialog=anlegen&fall=feldfehler-leer&env=staging&steuerung=aus`).
