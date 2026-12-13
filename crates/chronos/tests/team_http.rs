@@ -20,6 +20,7 @@ fn app(pool: &PgPool, environment: Environment) -> Router {
         std::path::Path::new(NO_FRONTEND),
         Frame::new(pool.clone(), environment),
         None,
+        None,
     )
 }
 
@@ -79,7 +80,9 @@ async fn create_list_and_rename_a_team_over_http(pool: PgPool) {
     assert_eq!(listed.status, StatusCode::OK);
     assert_eq!(
         listed.body,
-        json!({ "teams": [{ "id": id, "name": "Jugendchor" }] })
+        json!({ "teams": [{
+            "id": id, "name": "Jugendchor", "parent_team_id": null, "member": true
+        }] })
     );
 
     let renamed = call(
@@ -94,7 +97,9 @@ async fn create_list_and_rename_a_team_over_http(pool: PgPool) {
     let listed = call(&app, "team.list", json!({})).await;
     assert_eq!(
         listed.body,
-        json!({ "teams": [{ "id": id, "name": "Kinderchor" }] })
+        json!({ "teams": [{
+            "id": id, "name": "Kinderchor", "parent_team_id": null, "member": true
+        }] })
     );
 }
 

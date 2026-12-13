@@ -1,23 +1,36 @@
 <script lang="ts">
-  import { Pencil, Plus, RefreshCw } from "@lucide/svelte";
+  import { Plus, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
+  import type { TeamEntry } from "@chronos/api";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import List from "#lib/components/List.svelte";
   import { t } from "#lib/i18n";
   import { listTeams, type Team } from "#lib/teams/api";
+  import { buildTree } from "#lib/teams/tree";
+  import TeamTree from "#lib/teams/TeamTree.svelte";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
+  import TeamChildCreateDialog from "#lib/teams/TeamChildCreateDialog.svelte";
+  import TeamDeleteDialog from "#lib/teams/TeamDeleteDialog.svelte";
   import TeamRenameDialog from "#lib/teams/TeamRenameDialog.svelte";
 
-  type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: Team[] };
+  type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: TeamEntry[] };
 
   let view = $state<View>({ kind: "loading" });
   let createOpen = $state(false);
   let renameOpen = $state(false);
   let renaming = $state<Team>();
-  let renamedNotice = $state(false);
+  let childOpen = $state(false);
+  let childParent = $state<Team>();
+  let deleteOpen = $state(false);
+  let deleting = $state<Team>();
+  let notice = $state<string>();
   let renamedId: string | undefined;
+  // Die Reihenfolge der Löschen-Aktionen beim Öffnen: Nach dem Löschen ist der Auslöser weg, der Fokus geht an den Nachbarn.
+  let deleteActions: string[] = [];
+  let deletedId: string | undefined;
+  let deleteTriggered = false;
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
 
@@ -40,17 +53,20 @@
   function openCreate(event: MouseEvent) {
     trigger = event.currentTarget as Element;
     renamedId = undefined;
+    deletedId = undefined;
+    deleteTriggered = false;
     createOpen = true;
   }
 
   // Die native Rückgabe des Fokus greift nur, wenn der Browser den Button beim Klick fokussiert hat (Safari tut es nicht).
-  // Nach dem Umbenennen sortiert die Liste neu und wird ohne Schlüssel gerendert: Der Auslöser kann dann eine andere Zeile sein.
-  // Der Fokus geht deshalb über die Kennung an die Aktion des umbenannten Teams.
+  // Nach dem Umbenennen sortiert der Server neu und der Baum wird aus der neuen Liste aufgebaut; die Kennung ist der stabile Anker für die Aktion des umbenannten Teams.
   function closed() {
+    if (deletedId) return focusAfterDeletion(deletedId);
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
     if (target?.isConnected) (target as HTMLElement).focus();
-    // Schlug das Neuladen fehl, zeigt die Seite den Fehlerzustand und der Auslöser ist verschwunden.
+    // Der Auslöser ist verschwunden: Das Team war schon gelöscht, oder das Neuladen schlug fehl und die Seite zeigt den Fehlerzustand.
+    else if (deleteTriggered) focusHeading();
     else head?.querySelector("button")?.focus();
   }
 
@@ -58,14 +74,79 @@
     trigger = event.currentTarget as Element;
     renaming = team;
     renamedId = undefined;
-    renamedNotice = false;
+    deletedId = undefined;
+    deleteTriggered = false;
+    notice = undefined;
     renameOpen = true;
+  }
+
+  function openCreateChild(event: MouseEvent, team: Team) {
+    trigger = event.currentTarget as Element;
+    childParent = team;
+    renamedId = undefined;
+    deletedId = undefined;
+    deleteTriggered = false;
+    notice = undefined;
+    childOpen = true;
+  }
+
+  function openDelete(event: MouseEvent, team: Team) {
+    trigger = event.currentTarget as Element;
+    deleteActions = [...document.querySelectorAll<HTMLElement>("[data-delete-team]")].map((action) => action.dataset.deleteTeam!);
+    deleting = team;
+    renamedId = undefined;
+    deletedId = undefined;
+    deleteTriggered = true;
+    notice = undefined;
+    deleteOpen = true;
+  }
+
+  // Der Dialog bleibt bis zum Neuladen im Löschzustand; `closed` sieht dann den neuen Baum.
+  async function deleted() {
+    notice = t("team-deleted");
+    deletedId = deleting?.id;
+    await load({ silent: true });
+    await tick();
+  }
+
+  function unavailable() {
+    void load({ silent: true });
+  }
+
+  // Der Auslöser ist verschwunden; ohne Ziel fiele der Fokus auf body.
+  function focusAfterDeletion(id: string) {
+    const index = deleteActions.indexOf(id);
+    const neighbours = [...deleteActions.slice(index + 1), ...deleteActions.slice(0, index).reverse()];
+    for (const neighbour of neighbours) {
+      const action = document.querySelector<HTMLElement>(`[data-delete-team="${neighbour}"]`);
+      if (action) return action.focus();
+    }
+    focusHeading();
+  }
+
+  function focusHeading() {
+    const heading = head?.querySelector("h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus();
   }
 
   // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit die Liste beim Schließen schon den neuen Namen zeigt und `closed` die Aktion findet.
   async function renamed(team: Team) {
-    renamedNotice = true;
+    notice = t("team-renamed");
     renamedId = team.id;
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Wie beim Umbenennen bleibt der Dialog bis zum Neuladen im Ladezustand. Der Auslöser (die Aktion des Oberteams) bleibt im Baum und bekommt den Fokus zurück.
+  async function childCreated(team: Team, parent: Team) {
+    notice = t("team-child-created", { name: team.name, parent: parent.name });
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Das Oberteam ist weg oder die Mitgliedschaft endete: Der Baum soll den heutigen Stand zeigen, der Dialog bleibt mit der Erklärung offen.
+  async function childUnavailable() {
     await load({ silent: true });
     await tick();
   }
@@ -81,9 +162,7 @@
   async function retry() {
     await load();
     await tick();
-    const heading = head?.querySelector("h1");
-    heading?.setAttribute("tabindex", "-1");
-    heading?.focus();
+    focusHeading();
   }
 
   onMount(() => void load());
@@ -101,6 +180,10 @@
       <span class="create"><Icon icon={Plus} /><span class="label">{t("teams-create")}</span></span>
     </Button>
   </div>
+
+  {#if notice && view.kind !== "loading"}
+    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
+  {/if}
 
   {#if view.kind === "loading"}
     <List items={[]} emptyText="" loading>{#snippet item()}{/snippet}</List>
@@ -121,24 +204,14 @@
       </Button>
     </section>
   {:else}
-    {#if renamedNotice}
-      <div class="notice"><Alert variant="success" onclose={() => (renamedNotice = false)}>{t("team-renamed")}</Alert></div>
-    {/if}
-    <List items={view.teams} emptyText="">
-      {#snippet item(team)}
-        <div class="line">
-          <span class="name">{team.name}</span>
-          <Button variant="secondary" data-rename-team={team.id} aria-label={t("team-rename-action", { name: team.name })} onclick={(event: MouseEvent) => openRename(event, team)}>
-            <Icon icon={Pencil} />
-          </Button>
-        </div>
-      {/snippet}
-    </List>
+    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} oncreatechild={openCreateChild} ondelete={openDelete} />
   {/if}
 </main>
 
 <TeamCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
 <TeamRenameDialog bind:open={renameOpen} team={renaming} onrenamed={renamed} onclose={closed} />
+<TeamChildCreateDialog bind:open={childOpen} parent={childParent} oncreated={childCreated} onunavailable={childUnavailable} onclose={closed} />
+<TeamDeleteDialog bind:open={deleteOpen} team={deleting} ondeleted={deleted} onunavailable={unavailable} onclose={closed} />
 
 <style>
   .head {
@@ -181,23 +254,6 @@
       clip-path: none;
       white-space: normal;
     }
-  }
-
-  .line {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: var(--space-3);
-  }
-
-  /* 32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
-  .name {
-    min-width: 0;
-    overflow-wrap: anywhere;
-  }
-
-  .line :global(button) {
-    flex: none;
   }
 
   .notice {

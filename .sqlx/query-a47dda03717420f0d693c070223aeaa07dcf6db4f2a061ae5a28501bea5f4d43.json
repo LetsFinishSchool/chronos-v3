@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE scope (id) AS (\n               SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL\n             UNION\n               SELECT child.id\n               FROM scope\n               JOIN team child ON child.parent_team_id = scope.id\n               WHERE child.deleted_at IS NULL\n                 AND EXISTS (SELECT 1 FROM person WHERE person.id = $2 AND person.kind = 'person')\n           )\n           SELECT EXISTS (\n               SELECT 1 FROM membership\n               WHERE membership.person_id = $2 AND membership.team_id IN (SELECT id FROM scope)\n           ) AS \"member!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "member!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "a47dda03717420f0d693c070223aeaa07dcf6db4f2a061ae5a28501bea5f4d43"
+}

@@ -199,6 +199,110 @@ async fn non_member_and_guest_are_refused_and_nothing_changes(pool: PgPool) {
     assert_no_history_or_events(&pool).await;
 }
 
+async fn add_child_team(pool: &PgPool, name: &str, parent: Uuid, members: &[&Principal]) -> Uuid {
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name, parent_team_id) VALUES ($1, $2) RETURNING id")
+            .bind(name)
+            .bind(parent)
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    for member in members {
+        sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
+            .bind(member.id().uuid())
+            .bind(team)
+            .execute(pool)
+            .await
+            .unwrap();
+    }
+    team
+}
+
+#[sqlx::test]
+async fn member_of_a_sub_team_renames_the_parent_team_with_history_entry(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let club = add_team(&pool, "Verein", &[]).await;
+    let choir = add_child_team(&pool, "Chor", club, &[]).await;
+    add_child_team(&pool, "Sopran", choir, &[&member]).await;
+    let correlation_id = Uuid::new_v4();
+
+    let outcome = frame
+        .execute(
+            &member,
+            "team.rename",
+            json!({ "team_id": club, "name": "Kulturverein" }),
+            correlation_id,
+            Run::Apply,
+        )
+        .await
+        .unwrap();
+
+    assert_eq!(
+        outcome.result,
+        json!({ "id": club, "name": "Kulturverein" })
+    );
+    assert_eq!(team_name(&pool, club).await, "Kulturverein");
+    let history: (Uuid, String, Uuid, Uuid) =
+        sqlx::query_as("SELECT actor, action, object_id, correlation_id FROM history")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        history,
+        (
+            member.id().uuid(),
+            "team.rename".to_owned(),
+            club,
+            correlation_id
+        )
+    );
+    assert_eq!(previous_names(&pool).await, ["Verein"]);
+}
+
+#[sqlx::test]
+async fn membership_in_a_sibling_or_a_parent_gives_no_right_on_the_other_branch(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let club = add_team(&pool, "Verein", &[]).await;
+    let choir = add_child_team(&pool, "Chor", club, &[&member]).await;
+    let sibling = add_child_team(&pool, "Orchester", club, &[]).await;
+    let child = add_child_team(&pool, "Sopran", choir, &[]).await;
+
+    // Mitglied von Chor (und damit Verein), aber nicht des Geschwisters und nicht des Kindes.
+    for team in [sibling, child] {
+        let error = rename(&frame, &member, team, "Neu", Run::Apply)
+            .await
+            .unwrap_err();
+        assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    }
+    rename(&frame, &member, club, "Neu", Run::Apply)
+        .await
+        .unwrap();
+
+    assert_eq!(team_name(&pool, sibling).await, "Orchester");
+    assert_eq!(team_name(&pool, child).await, "Sopran");
+}
+
+#[sqlx::test]
+async fn guest_in_a_sub_team_is_refused_for_the_parent_team_and_for_its_own(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    let club = add_team(&pool, "Verein", &[]).await;
+    let choir = add_child_team(&pool, "Chor", club, &[&guest]).await;
+
+    for team in [club, choir] {
+        let error = rename(&frame, &guest, team, "Neu", Run::Apply)
+            .await
+            .unwrap_err();
+        assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    }
+
+    assert_eq!(team_name(&pool, club).await, "Verein");
+    assert_eq!(team_name(&pool, choir).await, "Chor");
+    assert_no_history_or_events(&pool).await;
+}
+
 #[sqlx::test]
 async fn unknown_team_looks_exactly_like_a_team_of_others(pool: PgPool) {
     let Fixture { frame, team, .. } = fixture(&pool, "Jugendchor").await;

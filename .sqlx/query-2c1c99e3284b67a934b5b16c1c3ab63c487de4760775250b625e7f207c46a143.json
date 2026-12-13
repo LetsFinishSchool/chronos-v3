@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO team (name) VALUES ($1) RETURNING id, name, parent_team_id",
+  "query": "SELECT id, name FROM team WHERE id = ANY($1)",
   "describe": {
     "columns": [
       {
@@ -24,29 +24,17 @@
             "name": "name"
           }
         }
-      },
-      {
-        "ordinal": 2,
-        "name": "parent_team_id",
-        "type_info": "Uuid",
-        "origin": {
-          "Table": {
-            "table": "team",
-            "name": "parent_team_id"
-          }
-        }
       }
     ],
     "parameters": {
       "Left": [
-        "Text"
+        "UuidArray"
       ]
     },
     "nullable": [
       false,
-      false,
-      true
+      false
     ]
   },
-  "hash": "dd3df74007b8fe344afb4dd6b904cece1510945662ea69f0e0757238dea82a97"
+  "hash": "2c1c99e3284b67a934b5b16c1c3ab63c487de4760775250b625e7f207c46a143"
 }

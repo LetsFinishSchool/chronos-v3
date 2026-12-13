@@ -3,15 +3,33 @@ source: crates/chronos/tests/team_create.rs
 expression: create
 ---
 {
-  "description": "Creates a root team and makes the calling person its first member.",
+  "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
   "mode": "write",
   "name": "team.create",
   "params": {
+    "$defs": {
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
       "name": {
         "description": "Team name, at most 32 characters after trimming.",
         "type": "string"
+      },
+      "parent_team_id": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TeamId"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Parent team; the caller must be a member of it. Omitted: a root team is created."
       }
     },
     "required": [
@@ -35,6 +53,17 @@ expression: create
       },
       "name": {
         "type": "string"
+      },
+      "parent_team_id": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/TeamId"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Parent team, `null` for a root team."
       }
     },
     "required": [

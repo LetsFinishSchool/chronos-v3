@@ -1,0 +1,2 @@
+# [2026-12-13] ingest | Issue #191 Frontend: Unter-Team anlegen
+Zweite Aktion je Mitglied-Zeile im Team-Baum, `TeamChildCreateDialog` über den gemeinsamen `TeamNameDialog`, `createTeam(name, parentId?)` mit `not_found` → „nicht erlaubt“; Abschnitt „Unter-Team anlegen (#191)“ in `code/frontend.md`. Statusmeldung folgt dem Wireframe S10 (nennt Namen), nicht dem kürzeren Ticketwort. Stolperstein: Playwright-Port 4318 ist über Worktrees hinweg geteilt.

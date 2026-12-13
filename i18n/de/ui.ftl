@@ -32,6 +32,28 @@ team-rename-submit = Speichern
 team-rename-error = Das Team konnte nicht gespeichert werden. Bitte versuche es erneut.
 team-rename-not-permitted = Du bist nicht Mitglied dieses Teams oder das Team gibt es nicht mehr. Du kannst es nicht umbenennen.
 team-renamed = Team umbenannt
+team-delete-action = Team „{ $name }“ löschen
+team-delete-title = Team „{ $name }“ löschen?
+team-delete-text = Das Team „{ $name }“ hat keine Unter-Teams und wird gelöscht.
+team-delete-text-children =
+    Das Team „{ $name }“ und { $count ->
+        [one] sein Unter-Team
+       *[other] seine { $count } Unter-Teams
+    } werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+team-delete-children = Unter-Teams
+team-delete-submit = Team löschen
+team-delete-submit-children =
+    Team und { $count } { $count ->
+        [one] Unter-Team
+       *[other] Unter-Teams
+    } löschen
+team-delete-counting = Betroffene Teams werden gezählt …
+team-delete-count-error = Die betroffenen Teams konnten nicht gezählt werden.
+team-delete-count-retry = Erneut versuchen
+team-delete-error = Das Team konnte nicht gelöscht werden. Bitte erneut versuchen.
+team-delete-denied = Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams werden neu geladen.
+team-deleted = Team gelöscht
+team-tree-not-member = Nicht Mitglied
 auth-login = Anmelden
 auth-relogin = Erneut anmelden
 auth-logout = Abmelden
@@ -40,3 +62,8 @@ auth-redirecting = Weiterleitung zur Anmeldung …
 auth-failed = Die Anmeldung ist fehlgeschlagen. Bitte versuche es erneut.
 auth-denied = Die Anmeldung wurde abgelehnt. Du hast keinen Zugang zu Chronos.
 auth-signed-out = Du wurdest abgemeldet.
+team-child-create-action = Unter-Team von { $name } anlegen
+team-child-create-title = Unter-Team von „{ $parent }“ anlegen
+team-child-create-error = Das Unter-Team konnte nicht angelegt werden. Bitte versuche es erneut.
+team-child-create-not-permitted = Das Team „{ $parent }“ ist nicht mehr verfügbar oder du bist nicht mehr Mitglied. Du kannst darin kein Unter-Team anlegen.
+team-child-created = Unter-Team „{ $name }“ von „{ $parent }“ angelegt.

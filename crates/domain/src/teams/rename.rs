@@ -4,12 +4,11 @@
 
 use chronos_core::register_operation;
 use chronos_core::schema::JsonSchema;
-use chronos_core::{Change, Context, Error, Event, Mode, Operation, PersonId, Scope};
+use chronos_core::{Change, Context, Error, Event, Mode, Operation, Scope};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
-use sqlx::PgConnection;
 
-use super::{TeamId, validate_name};
+use super::{TeamId, lock_member_team, validate_name};
 
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
@@ -45,7 +44,7 @@ impl Operation for TeamRename {
         let caller = ctx.principal().id();
         // Die Mitgliedschaft wird vor der Namensprüfung verlangt, damit Nichtmitglieder
         // nichts über das Team erfahren.
-        let previous_name = lock_member_team(ctx.db(), params.team_id, caller)
+        let previous_name = lock_member_team(ctx.db(), caller, params.team_id)
             .await?
             .ok_or_else(Error::not_found)?;
         let name = validate_name(&params.name)?;
@@ -85,23 +84,3 @@ impl Operation for TeamRename {
     }
 }
 register_operation!(TeamRename);
-
-/// Liefert den Namen des Teams, wenn die Person Mitglied ist, und sperrt die Zeile bis zum Ende
-/// der Transaktion: Gleichzeitiges Umbenennen würde sonst einen falschen Vorher-Zustand
-/// festhalten.
-async fn lock_member_team(
-    connection: &mut PgConnection,
-    team: TeamId,
-    person: PersonId,
-) -> Result<Option<String>, sqlx::Error> {
-    sqlx::query_scalar!(
-        "SELECT team.name FROM team \
-         JOIN membership ON membership.team_id = team.id \
-         WHERE team.id = $1 AND membership.person_id = $2 AND team.deleted_at IS NULL \
-         FOR UPDATE OF team",
-        team.uuid(),
-        person.uuid()
-    )
-    .fetch_optional(connection)
-    .await
-}

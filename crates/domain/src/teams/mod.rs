@@ -9,13 +9,19 @@ use uuid::Uuid;
 
 mod create;
 mod delete;
+mod delete_preview;
 mod list;
+mod membership;
 mod rename;
+mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
-pub use delete::{DeletedTeams, delete_team_tree};
+pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_tree};
+pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use membership::{is_member, lock_member_team, lock_member_team_shared, teams_of};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
+pub use tree::{ancestors_of, descendants_of};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TEAM_NAME_MAX_CHARS: usize = 32;
@@ -62,10 +68,27 @@ pub struct Team {
     pub parent_team_id: Option<TeamId>,
 }
 
-pub async fn create_team(connection: &mut PgConnection, name: &str) -> Result<Team, sqlx::Error> {
+/// Ein Team im sichtbaren Wald einer Person (`team.list`).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub(crate) struct TeamNode {
+    pub id: TeamId,
+    pub name: String,
+    pub parent_team_id: Option<TeamId>,
+    pub member: bool,
+}
+
+/// Legt ein Team an, ohne `parent` als Wurzel-Team. Ob das Elternteam existiert und der
+/// Aufrufer dort Mitglied ist, prüft der Aufrufer (siehe [`lock_member_team_shared`]).
+pub async fn create_team(
+    connection: &mut PgConnection,
+    name: &str,
+    parent: Option<TeamId>,
+) -> Result<Team, sqlx::Error> {
     let row = sqlx::query!(
-        "INSERT INTO team (name) VALUES ($1) RETURNING id, name, parent_team_id",
-        name
+        "INSERT INTO team (name, parent_team_id) VALUES ($1, $2) \
+         RETURNING id, name, parent_team_id",
+        name,
+        parent.map(TeamId::uuid)
     )
     .fetch_one(connection)
     .await?;
@@ -132,34 +155,6 @@ pub async fn members_of(
     .fetch_all(connection)
     .await?;
     Ok(rows.into_iter().map(PersonId::new).collect())
-}
-
-/// Teams, in denen die Person Mitglied ist, nach Name sortiert (bei gleichem Namen nach Kennung).
-///
-/// Einziger Ort dieser Abfrage: Die Vererbung der Mitgliedschaft nach oben (#11) wird hier
-/// ergänzt, nicht in den Operationen.
-pub async fn teams_of(
-    connection: &mut PgConnection,
-    person: PersonId,
-) -> Result<Vec<Team>, sqlx::Error> {
-    let rows = sqlx::query!(
-        "SELECT team.id, team.name, team.parent_team_id
-         FROM team
-         JOIN membership ON membership.team_id = team.id
-         WHERE membership.person_id = $1 AND team.deleted_at IS NULL
-         ORDER BY team.name, team.id",
-        person.uuid()
-    )
-    .fetch_all(connection)
-    .await?;
-    Ok(rows
-        .into_iter()
-        .map(|row| Team {
-            id: TeamId(row.id),
-            name: row.name,
-            parent_team_id: row.parent_team_id.map(TeamId),
-        })
-        .collect())
 }
 
 #[cfg(test)]

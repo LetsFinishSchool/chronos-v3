@@ -50,6 +50,8 @@
   ];
 
   let dialogOpen = $state(false);
+  let stackedOpen = $state(false);
+  let stackedBusyOpen = $state(false);
   let reminder = $state(false);
   let answer = $state<string | undefined>(undefined);
   let name = $state("");
@@ -177,6 +179,36 @@
             dialogOpen = false;
           }}>Absagen</Button
         >
+      {/snippet}
+    </Dialog>
+
+    <h3 id="h-stacked">Gestapelte Aktionen</h3>
+    <div class="row">
+      <Button variant="secondary" onclick={() => (stackedOpen = true)}>Gestapelte Aktionen öffnen</Button>
+      <Button variant="secondary" onclick={() => (stackedBusyOpen = true)}>Gestapelte Aktionen laden öffnen</Button>
+    </div>
+    <Dialog bind:open={stackedOpen} title="Team löschen?" stackedActions>
+      Die Beschriftung der Haupt-Aktion nennt das Ergebnis und wird dadurch lang.
+      {#snippet primaryAction()}
+        <Button
+          variant="danger"
+          onclick={() => {
+            clicks++;
+            stackedOpen = false;
+          }}>Team und 3 Unter-Teams löschen</Button
+        >
+      {/snippet}
+      {#snippet secondaryAction()}
+        <Button variant="secondary" onclick={() => (stackedOpen = false)}>Abbrechen</Button>
+      {/snippet}
+    </Dialog>
+    <Dialog bind:open={stackedBusyOpen} title="Team wird gelöscht" stackedActions busy>
+      Die Aktion läuft, bis dahin lässt sich der Dialog nicht schließen.
+      {#snippet primaryAction()}
+        <Button variant="danger" loading>Lädt …</Button>
+      {/snippet}
+      {#snippet secondaryAction()}
+        <Button variant="secondary" disabled>Abbrechen</Button>
       {/snippet}
     </Dialog>
   </section>

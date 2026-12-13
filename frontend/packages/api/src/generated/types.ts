@@ -10,23 +10,68 @@ export interface TeamCreateParams {
  * Team name, at most 32 characters after trimming.
  */
 name: string
+/**
+ * Parent team; the caller must be a member of it. Omitted: a root team is created.
+ */
+parent_team_id?: (TeamId | null)
 }
 export interface TeamCreateResult {
 id: TeamId
 name: string
+/**
+ * Parent team, `null` for a root team.
+ */
+parent_team_id?: (TeamId | null)
+}
+export interface TeamDeleteParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamDeleteResult {
+/**
+ * Number of teams deleted, including the team itself.
+ */
+deleted_teams: number
+id: TeamId
+}
+export interface TeamDeletePreviewParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamDeletePreviewResult {
+id: TeamId
+name: string
+/**
+ * Number of living sub-teams of any depth that deleting the team takes with it.
+ */
+sub_teams: number
 }
 export interface TeamListParams {
 
 }
 export interface TeamListResult {
 /**
- * Teams of the calling person, sorted by name.
+ * Forest of teams in depth-first order: roots by name, each followed by its sub-teams
+ * (sorted the same way).
  */
 teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
+/**
+ * Whether the calling person is a member (directly or through a sub-team); `false` for
+ * sub-teams that are only visible because a parent team is.
+ */
+member: boolean
 name: string
+/**
+ * Parent team, only if it is part of this response; `null` for the roots of the list.
+ */
+parent_team_id: (TeamId | null)
 }
 export interface TeamRenameParams {
 /**
