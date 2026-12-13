@@ -57,7 +57,6 @@ h2 {
   outline-color: var(--focus-ring);
 }
 
-
 .header {
   position: sticky;
   top: 0;
@@ -160,7 +159,6 @@ html[data-env="staging"] .brand-lockup {
   white-space: nowrap;
 }
 
-
 .btn {
   display: inline-flex;
   align-items: center;
@@ -261,7 +259,6 @@ html[data-env="staging"] .brand-lockup {
   height: var(--space-8);
 }
 
-
 .dock {
   position: fixed;
   left: 50%;
@@ -315,7 +312,6 @@ html[data-env="staging"] .brand-lockup {
   color: var(--text-on-accent);
   font-weight: var(--typography-weight-extrabold);
 }
-
 
 .menu {
   z-index: 40;
@@ -439,7 +435,6 @@ html[data-open-menu="mehr"] .menu-scrim {
   background: var(--overlay-scrim);
 }
 
-
 main {
   display: block;
   outline: none;
@@ -490,7 +485,6 @@ html[data-auth="in"] main {
 .stack .alert {
   margin: 0;
 }
-
 
 .stage-start {
   position: relative;
@@ -573,7 +567,6 @@ html[data-auth="in"] main {
   transform: translate(-50%, -100%) rotate(40deg);
   transform-origin: 50% 100%;
 }
-
 
 .home-grid {
   display: grid;
@@ -670,7 +663,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-extrabold);
 }
 
-
 .list {
   overflow: hidden;
 }
@@ -744,7 +736,6 @@ html[data-auth="in"] main {
   max-width: 140px;
 }
 
-
 .alert {
   display: flex;
   align-items: flex-start;
@@ -797,7 +788,6 @@ html[data-auth="in"] main {
 .alert-warning > .icon {
   color: var(--text-warning);
 }
-
 
 .dialog {
   width: 100%;
@@ -886,7 +876,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-semibold);
 }
 
-
 @media (prefers-reduced-motion: no-preference) {
   .btn,
   .btn-icon,
@@ -934,7 +923,6 @@ html[data-auth="in"] main {
     transform: translate(-50%, -100%) rotate(-20deg);
   }
 }
-
 
 @media (min-width: 768px) {
   .dock,
@@ -1103,7 +1091,6 @@ html[data-auth="in"] main {
     border-bottom-width: 200px;
   }
 }
-
 
 @media (min-width: 1280px) {
   .tab-wide {

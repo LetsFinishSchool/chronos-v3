@@ -28,7 +28,7 @@ Erst nach der Wahl der Richtung durch den Product Owner übernehmen; Teile, die 
 - Tokentest um die Regeln aus `designs/entwurf/tools/tokens.mjs` (`EXTRA_RULES`) ergänzen: `text.on-accent` auf `bg.accent`, `text.on-staging` auf `bg.staging`, `text.on-inverse` auf `bg.inverse` (4,5 : 1); `bg.accent` und `focus.on-inverse` auf `bg.inverse` (3 : 1, B); `border.nav-active` auf `bg.surface`, `bg.page`, `bg.brand-subtle` (3 : 1).
 
 **K-012 Abschnitt 5 (Symbole)**
-- Zeilen ergänzen: `calendar` (Termine), `vote` (Terminfindungen), `tent` (Veranstaltungen), `users` (Teams), `message-circle` (Nachrichten), `settings` (Einstellungen), `ellipsis` (Mehr, A) bzw. `layout-grid` (Menü, B), `log-in`, `log-out`, `chevron-right`, `arrow-right`; Navigation 24 px, Links 16 px, Buttons 20 px.
+- Zeilen ergänzen: `calendar` (Termine), `vote` (Terminfindungen), `tent` (Veranstaltungen), `users` (Teams), `message-circle` (Nachrichten), `settings` (Einstellungen), `ellipsis` (Mehr, A) bzw. `layout-grid` (Menü, B), `log-in`, `log-out`, `chevron-right`, `arrow-right`, `sparkles` (Rückfall für „Kommt bald“); Navigation 24 px, Links 16 px, Buttons 20 px.
 
 **Wireframe-Regeln (K-012 Abschnitt 4 und `designs/README.md`)**
 - Der App-Rahmen (Navigation je Größe, Kopfzeile, Staging-Band) wird eine gemeinsame Komponente in S105. Story-Wireframes zeichnen ihn nur noch als Platzhalter mit Namen und konzentrieren sich auf den Inhalt in der mittigen Spalte (`size.content-max`).

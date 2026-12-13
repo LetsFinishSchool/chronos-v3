@@ -39,7 +39,6 @@ h2 {
   font-weight: var(--typography-heading-h2-font-weight);
 }
 
-
 .brand {
   display: inline-flex;
   flex-direction: column;
@@ -74,7 +73,6 @@ html[data-env="staging"] .staging-band {
   display: flex;
 }
 
-
 .topbar {
   position: sticky;
   top: 0;
@@ -99,7 +97,6 @@ html[data-env="staging"] .topbar .brand-lockup {
   align-items: center;
   gap: var(--space-2);
 }
-
 
 .btn {
   display: inline-flex;
@@ -190,7 +187,6 @@ html[data-env="staging"] .topbar .brand-lockup {
   background: var(--bg-muted);
   color: var(--text-primary);
 }
-
 
 .nav-bar {
   position: fixed;
@@ -283,7 +279,6 @@ html[data-env="staging"] .topbar .brand-lockup {
   background: var(--bg-muted);
 }
 
-
 .menu {
   z-index: 40;
   padding: var(--space-3);
@@ -337,8 +332,7 @@ html[data-env="staging"] .topbar .brand-lockup {
   background: var(--border-control);
 }
 
-/* Handy: „Mehr“ als Bottom Sheet über der Leiste, Konto als Klappmenü unter der Kopfzeile. */
-/* Das Sheet steht über der Leiste, damit „Mehr“ sichtbar bleibt und es wieder schließt. */
+/* Handy: „Mehr“ als Sheet über der Leiste, damit „Mehr“ sichtbar bleibt und es wieder schließt; Konto als Klappmenü unter der Kopfzeile. */
 .menu-mehr {
   position: fixed;
   left: var(--space-2);
@@ -370,7 +364,6 @@ html[data-open-menu="mehr"] .menu-scrim {
   z-index: 25;
   background: var(--overlay-scrim);
 }
-
 
 main {
   display: block;
@@ -404,7 +397,6 @@ html[data-auth="in"] main {
   display: grid;
   gap: var(--space-4);
 }
-
 
 .view-start {
   position: relative;
@@ -548,7 +540,6 @@ html[data-auth="in"] main {
   width: 60%;
 }
 
-
 .eyebrow {
   display: flex;
   align-items: center;
@@ -673,7 +664,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-extrabold);
 }
 
-
 .list {
   border: 1px solid var(--border-default);
   border-radius: var(--radius-xl);
@@ -754,7 +744,6 @@ html[data-auth="in"] main {
   max-width: 140px;
 }
 
-
 .alert {
   display: flex;
   align-items: flex-start;
@@ -815,7 +804,6 @@ html[data-auth="in"] main {
 .start-copy .alert {
   margin: 0;
 }
-
 
 .dialog {
   width: 100%;
@@ -903,7 +891,6 @@ html[data-auth="in"] main {
   font-weight: var(--typography-weight-semibold);
 }
 
-
 @media (prefers-reduced-motion: no-preference) {
   .btn,
   .btn-icon,
@@ -989,7 +976,6 @@ html[data-auth="in"] main {
     background-position: -200% 0;
   }
 }
-
 
 @media (min-width: 768px) {
   html[data-auth="in"] .topbar {
@@ -1174,7 +1160,6 @@ html[data-auth="in"] main {
   }
 }
 
-
 .nav-side {
   display: none;
 }
@@ -1337,10 +1322,7 @@ html[data-auth="in"] main {
   }
 }
 
-/* ==========================================================================
-   Ausblick Termine (Wunsch des Product Owners nach Ticket 210, nicht Teil des Tickets).
-   Grundlage: Stories 14, 15, 18, 19, 55, 73.
-   ========================================================================== */
+/* Ausblick Termine: Wunsch des Product Owners nach Ticket 210, nicht Teil des Tickets (siehe README). */
 
 .proto-hint {
   display: inline-flex;
@@ -1387,7 +1369,6 @@ html[data-auth="in"] main {
   white-space: nowrap;
 }
 
-/* Datumskachel */
 .date-tile {
   display: grid;
   place-items: center;
@@ -1433,7 +1414,6 @@ html[data-auth="in"] main {
   font-size: var(--typography-heading-h2-font-size);
 }
 
-/* Als Nächstes mit Antwort */
 .next-event {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr);
@@ -1578,7 +1558,6 @@ html[data-auth="in"] main {
   margin-top: var(--space-1);
 }
 
-/* Agenda */
 .agenda {
   margin-bottom: var(--space-10);
 }
@@ -1700,7 +1679,6 @@ html[data-auth="in"] main {
   color: var(--text-secondary);
 }
 
-/* Termin-Detail */
 .column-wide {
   max-width: var(--size-wide-max);
 }
@@ -1954,7 +1932,6 @@ html[data-auth="in"] main {
   align-self: center;
 }
 
-/* Dialog „Termin anlegen“ */
 .kind {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

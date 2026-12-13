@@ -143,7 +143,7 @@ Je Richtung ein Entwurf als SVG mit Pfaden (auch die Wortmarke ist in Konturen u
 | Kontrast 4,5 : 1 (Text), 3 : 1 (Bedienelemente, Symbole), beide Modi | Alle Paare gemessen, keine Unterschreitung: [token-vorschlag.md](token-vorschlag.md), Werte auch in `richtung-*/tokens.json` unter `$extensions`. Neu berechnen mit `node designs/entwurf/tools/tokens.mjs --check`. |
 | Farbe nie allein | Aktiver Navigationspunkt mit Fläche, Rahmen oder Balken und fetter Schrift; Alerts und Feldfehler mit Symbol und Text. |
 | Sichtbarer Fokus | Fokusrahmen 2 px in `focus.ring`, auf der Farbfläche von B in `focus.on-inverse`. |
-| Zielgröße mindestens 24 × 24 px | Buttons, Felder und Symbol-Buttons 44 px (`size.control`), Navigationsziele 56 bis 64 px. |
+| Zielgröße mindestens 24 × 24 px | Buttons, Felder und Symbol-Buttons 44 px (`size.control`), Schließen-Knöpfe in Hinweisen 32 px, Navigationsziele 56 bis 64 px. |
 | 320 px ohne horizontales Scrollen | Geprüft für alle Ansichten mit `tools/pruefen.mjs`. |
 | Lucide in 16, 20, 24 px | Nur diese Größen (`size.icon-*`), Strich fest 2 px. Neue Symbole siehe unten. |
 | Bewegung respektiert `prefers-reduced-motion` | Alle Übergänge und Animationen stehen unter `@media (prefers-reduced-motion: no-preference)`, `gemeinsam/basis.css` schaltet sie sonst zusätzlich ab. |
