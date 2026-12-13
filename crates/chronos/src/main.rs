@@ -213,6 +213,7 @@ async fn serve() -> Result<(), Failure> {
         &frontend,
         Frame::new(pool, environment),
         auth,
+        None,
         shutdown,
     )
     .await

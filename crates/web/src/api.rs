@@ -21,10 +21,12 @@ use chronos_core::{Error, ErrorCode, Frame, Principal, Registration, Run};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
+use crate::InstanceLabel;
 use crate::auth::{Auth, NO_STORE, SessionLookup, require_origin};
 
 const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
 const SESSION_PATH: &str = "/api/v1/session";
+const INSTANCE_PATH: &str = "/api/v1/instance";
 
 /// Jede Antwort trägt die ID. Ein vom Client geschickter Kopf gleichen Namens wird nie gelesen:
 /// Die ID steht im Verlauf (QA-002), der Client soll sie nicht wählen können.
@@ -39,12 +41,18 @@ struct ApiState {
     frame: Frame,
     /// Ohne `Auth` gibt es keine Sitzungen (nur außerhalb der Produktion).
     auth: Option<Arc<Auth>>,
+    instance: Option<InstanceLabel>,
 }
 
-pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>) -> Router {
+pub(crate) fn routes(
+    frame: Frame,
+    auth: Option<Arc<Auth>>,
+    instance: Option<InstanceLabel>,
+) -> Router {
     let mut routes = Router::new()
         .route(OPERATIONS_PATH, post(call_operation))
         .route(SESSION_PATH, get(session_state))
+        .route(INSTANCE_PATH, get(instance_label))
         .layer(DefaultBodyLimit::max(MAX_BODY_BYTES))
         .layer(middleware::from_fn(framework_rejections_as_errors));
     if let Some(auth) = &auth {
@@ -53,7 +61,11 @@ pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>) -> Router {
             require_origin,
         ));
     }
-    routes.with_state(ApiState { frame, auth })
+    routes.with_state(ApiState {
+        frame,
+        auth,
+        instance,
+    })
 }
 
 /// Antwort im Fehlerformat für einen Fehler, den ein Layer vor dem Handler erkennt.
@@ -90,6 +102,16 @@ async fn framework_rejections_as_errors(request: Request, next: Next) -> Respons
         replacement.headers_mut().insert(ALLOW, allowed.clone());
     }
     replacement
+}
+
+/// Für das Frontend: Welche Instanz ist das? Öffentlich, auch die Startseite Abgemeldeter fragt
+/// danach; deshalb weder Sitzung noch Akteur und außer dem Namen keine Angabe.
+async fn instance_label(State(state): State<ApiState>) -> Response {
+    answer(
+        StatusCode::OK,
+        json!({ "label": state.instance.map(InstanceLabel::as_str) }),
+        Uuid::new_v4(),
+    )
 }
 
 /// Für das Frontend: Gibt es eine gültige Sitzung? Immer 200; ob die Person nicht angemeldet

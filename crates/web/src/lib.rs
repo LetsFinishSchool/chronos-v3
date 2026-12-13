@@ -20,8 +20,10 @@ use tower_http::services::{ServeDir, ServeFile};
 
 mod api;
 mod auth;
+mod instance;
 
 pub use auth::{Auth, InvalidPublicUrl};
+pub use instance::{InstanceLabel, UnknownInstanceLabel};
 
 /// Prefix reserved for the API; it never falls back to the SPA shell.
 const API_PREFIX: &str = "/api";
@@ -29,11 +31,17 @@ const API_PREFIX: &str = "/api";
 /// All routes of the web process; the built frontend in `frontend_dir` answers everything else.
 /// Operations run through `frame` (see [`api`]). With `auth` the login endpoints exist
 /// (see [`auth`]); without it (outside production only) nobody can sign in.
+/// `instance` is what `GET /api/v1/instance` reports, `None` for production.
 ///
 /// Unknown page paths get `index.html` with status 200 so the SPA can render its own "not found"
 /// page. Missing assets get a real 404: a stale `index.html` asking for an old hashed script must
 /// not receive HTML.
-pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>) -> Router {
+pub fn router(
+    frontend_dir: &Path,
+    frame: Frame,
+    auth: Option<Auth>,
+    instance: Option<InstanceLabel>,
+) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
     // Ohne den Schalter antwortet `ServeDir` auf andere Methoden als GET und HEAD selbst mit einem
     // leeren 405 und erreicht den Fallback nie; kodierte `/api`-Pfade bekämen dann kein Fehlerformat.
@@ -45,7 +53,7 @@ pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>) -> Router {
     if let Some(auth) = &auth {
         app = app.merge(auth::routes(Arc::clone(auth)));
     }
-    app.merge(api::routes(frame, auth))
+    app.merge(api::routes(frame, auth, instance))
         .route(API_PREFIX, any(api::route_not_found))
         .route("/api/", any(api::route_not_found))
         .route("/api/{*path}", any(api::route_not_found))
@@ -190,9 +198,10 @@ pub async fn serve(
     frontend_dir: &Path,
     frame: Frame,
     auth: Option<Auth>,
+    instance: Option<InstanceLabel>,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(frontend_dir, frame, auth))
+    axum::serve(listener, router(frontend_dir, frame, auth, instance))
         .with_graceful_shutdown(shutdown)
         .await
 }
@@ -214,7 +223,7 @@ mod tests {
     };
     use tower::ServiceExt;
 
-    use super::{INDEX_FILE, decode_path, router, serve};
+    use super::{INDEX_FILE, InstanceLabel, decode_path, router, serve};
 
     const INDEX_HTML: &str = "<h1>shell</h1>";
     const ASSET: &[u8] = b"console.log('asset');\n";
@@ -255,7 +264,7 @@ mod tests {
     }
 
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(frontend.path(), frame(), None)
+        let response = router(frontend.path(), frame(), None, None)
             .oneshot(
                 Request::builder()
                     .method(method)
@@ -268,6 +277,52 @@ mod tests {
         let status = response.status();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         (status, body.to_vec())
+    }
+
+    async fn instance_request(
+        method: Method,
+        label: Option<InstanceLabel>,
+    ) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
+        let frontend = Frontend::new("instance");
+        let response = router(frontend.path(), frame(), None, label)
+            .oneshot(
+                Request::builder()
+                    .method(method)
+                    .uri("/api/v1/instance")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        let status = response.status();
+        let headers = response.headers().clone();
+        let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+        (status, headers, body.to_vec())
+    }
+
+    #[tokio::test]
+    async fn instance_without_a_label_answers_null_and_nothing_else() {
+        // `frame()` ist die Produktion und es gibt keine Sitzung: der Endpunkt braucht beides nicht.
+        let (status, headers, body) = instance_request(Method::GET, None).await;
+        assert_eq!(status, StatusCode::OK);
+        assert_eq!(headers["cache-control"], "no-store");
+        let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(body, serde_json::json!({ "label": null }));
+    }
+
+    #[tokio::test]
+    async fn instance_with_the_staging_label_answers_it_and_nothing_else() {
+        let (status, _, body) = instance_request(Method::GET, Some(InstanceLabel::Staging)).await;
+        assert_eq!(status, StatusCode::OK);
+        let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
+        assert_eq!(body, serde_json::json!({ "label": "staging" }));
+    }
+
+    #[tokio::test]
+    async fn instance_accepts_only_get() {
+        let (status, _, body) = instance_request(Method::POST, Some(InstanceLabel::Staging)).await;
+        assert_eq!(status, StatusCode::METHOD_NOT_ALLOWED);
+        assert_eq!(unknown_route_code(&body), "method_not_allowed");
     }
 
     async fn get(frontend: &Frontend, path: &str) -> (StatusCode, Vec<u8>) {
@@ -368,7 +423,7 @@ mod tests {
         std::fs::create_dir_all(frontend.path().join("_app/immutable")).unwrap();
         std::fs::write(frontend.path().join("_app/immutable/a.js"), ASSET).unwrap();
         let cache = |path: &'static str| {
-            let app = router(frontend.path(), frame(), None);
+            let app = router(frontend.path(), frame(), None, None);
             async move {
                 let response = app
                     .oneshot(Request::get(path).body(Body::empty()).unwrap())
@@ -429,7 +484,7 @@ mod tests {
         for (key, value) in headers {
             builder = builder.header(*key, *value);
         }
-        let response = router(frontend.path(), frame(), None)
+        let response = router(frontend.path(), frame(), None, None)
             .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
             .await
             .unwrap();
@@ -473,7 +528,7 @@ mod tests {
     #[tokio::test]
     async fn other_methods_on_the_operations_path_get_the_error_format() {
         let frontend = Frontend::new("op-get");
-        let response = router(frontend.path(), frame(), None)
+        let response = router(frontend.path(), frame(), None, None)
             .oneshot(
                 Request::builder()
                     .uri("/api/v1/operations/team.list")
@@ -526,7 +581,7 @@ mod tests {
         let (stop, stopped) = oneshot::channel::<()>();
         let dir = frontend.path().to_owned();
         let server = tokio::spawn(async move {
-            serve(listener, &dir, frame(), None, async {
+            serve(listener, &dir, frame(), None, None, async {
                 let _ = stopped.await;
             })
             .await
