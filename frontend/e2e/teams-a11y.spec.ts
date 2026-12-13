@@ -175,6 +175,14 @@ const TREE = [
   entry(202, "W".repeat(32), 201, false),
 ];
 
+// Klappt beide Wurzeln ein: „Ebene 0“ hat acht Unter-Teams, „Zweite Wurzel“ eines (mit 32 Zeichen langem Namen).
+async function collapseAll(page: Page) {
+  const roots = page.locator("main > ul > li > .row button[aria-expanded]");
+  await expect(roots).toHaveCount(2);
+  for (const root of await roots.all()) await root.click();
+  await expect(page.getByText(/^(8|1) (Unter-Teams?|sub-teams?)$/)).toHaveCount(2);
+}
+
 const VIEWPORTS = [
   { name: "Mobil", width: 320, height: 800 },
   { name: "Tablet", width: 768, height: 1024 },
@@ -201,6 +209,18 @@ for (const language of LANGUAGES) {
         await page.goto("/teams");
         await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
         await expect(page.getByText(language.notMember)).toHaveCount(3);
+        await expectNoA11yViolations(page);
+      });
+    }
+
+    for (const viewport of VIEWPORTS) {
+      test(`Team-Baum mit eingeklappten Teams (${viewport.name}): axe ohne Verstöße`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.route(LIST, (route) => json(route, { teams: TREE }));
+        await page.goto("/teams");
+        await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
+        await collapseAll(page);
+        await expect(page.getByText(language.notMember)).toHaveCount(1);
         await expectNoA11yViolations(page);
       });
     }
@@ -347,6 +367,13 @@ test.describe("Dunkelmodus", () => {
     await page.route(LIST, (route) => json(route, { teams: TREE }));
     await page.goto("/teams");
     await expect(page.getByText("Nicht Mitglied")).toHaveCount(3);
+    await expectNoA11yViolations(page);
+  });
+
+  test("Team-Baum mit eingeklappten Teams: axe ohne Verstöße", async ({ page }) => {
+    await page.route(LIST, (route) => json(route, { teams: TREE }));
+    await page.goto("/teams");
+    await collapseAll(page);
     await expectNoA11yViolations(page);
   });
 
