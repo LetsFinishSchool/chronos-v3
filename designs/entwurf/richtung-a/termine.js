@@ -30,7 +30,9 @@
       day: "14",
       month: "Dez",
       date: "Montag, 14. Dezember",
-      time: "19:00 – 21:00",
+      iso: "2026-12-14",
+      start: "19:00",
+      end: "21:00",
       place: "Gemeindehaus St. Markus",
       description: "Rückblick auf die Waldweihnacht, Planung der Winterfahrt und Verteilung der Gruppenstunden im Januar. Bitte Kalender mitbringen.",
       answer: "offen",
@@ -56,7 +58,9 @@
       day: "16",
       month: "Dez",
       date: "Mittwoch, 16. Dezember",
-      time: "17:00 – 19:00",
+      iso: "2026-12-16",
+      start: "17:00",
+      end: "19:00",
       place: "Treffpunkt Waldparkplatz",
       description: "Mit Laternen, Punsch und einer Geschichte am Feuer. Warme Kleidung!",
       answer: "zugesagt",
@@ -74,7 +78,9 @@
       day: "18",
       month: "Dez",
       date: "Freitag, 18. Dezember",
-      time: "bis 23:59",
+      iso: "2026-12-18",
+      start: "23:59",
+      end: "",
       place: "",
       description: "Bis hier müssen alle Anmeldungen der Kinder im Büro liegen.",
     },
@@ -88,7 +94,9 @@
       day: "19",
       month: "Dez",
       date: "Samstag, 19. Dezember",
-      time: "10:00 – 16:00",
+      iso: "2026-12-19",
+      start: "10:00",
+      end: "16:00",
       place: "Materiallager, Hofstraße 4",
       description: "Zelte zählen, Kochkisten prüfen, Liste für Neuanschaffungen.",
       answer: "zeitweise",
@@ -106,7 +114,9 @@
       day: "22",
       month: "Dez",
       date: "Dienstag, 22. Dezember",
-      time: "19:30 – 22:00",
+      iso: "2026-12-22",
+      start: "19:30",
+      end: "22:00",
       place: "Jugendhaus Mitte",
       description: "",
       answer: "abgesagt",
@@ -124,7 +134,9 @@
       day: "23",
       month: "Dez",
       date: "Mittwoch, 23. Dezember",
-      time: "18:00 – 19:00",
+      iso: "2026-12-23",
+      start: "18:00",
+      end: "19:00",
       place: "Büro",
       description: "",
       cancelled: true,
@@ -143,7 +155,9 @@
       day: "7",
       month: "Jan",
       date: "Donnerstag, 7. Januar",
-      time: "19:00 – 21:30",
+      iso: "2027-01-07",
+      start: "19:00",
+      end: "21:30",
       place: "Online",
       description: "Platzwahl, Programmteam, Küchenplan.",
       answer: "offen",
@@ -154,10 +168,10 @@
   ];
 
   const state = { on: false, created: 0 };
+  const timeText = (e) => (e.kind === "frist" ? `bis ${e.start}` : e.end ? `${e.start} – ${e.end}` : `ab ${e.start}`);
   const byId = (id) => events.find((e) => e.id === id);
   const next = () => events.find((e) => e.kind === "treffen" && !e.cancelled);
   const hydrate = (root) => window.ChronosPrototyp.hydrateIcons(root);
-
 
   function dateTile(e, large) {
     return `<span class="date-tile${large ? " date-tile-large" : ""}" aria-hidden="true"><span class="date-weekday">${esc(e.weekday)}</span><span class="date-day">${esc(e.day)}</span><span class="date-month">${esc(e.month)}</span></span>`;
@@ -172,12 +186,13 @@
   }
 
   function meta(e) {
-    const parts = [`<span><svg class="icon icon-sm" data-icon="clock"></svg>${esc(e.time)}</span>`];
+    const parts = [`<span class="sr-only">${esc(e.date)},</span><span><svg class="icon icon-sm" data-icon="clock"></svg>${esc(timeText(e))}</span>`];
     if (e.place) parts.push(`<span><svg class="icon icon-sm" data-icon="map-pin"></svg>${esc(e.place)}</span>`);
     return `<span class="event-meta">${parts.join("")}</span>`;
   }
 
-  function answerButtons(e) {
+  // ctx trennt die Antwort auf der Startseite von der im Detail; beide stehen gleichzeitig im DOM.
+  function answerButtons(e, ctx) {
     const disabled = e.cancelled ? " disabled" : "";
     const buttons = ["zugesagt", "zeitweise", "abgesagt"]
       .map((key) => {
@@ -187,13 +202,17 @@
       .join("");
     const note =
       e.answer === "zeitweise"
-        ? `<div class="field answer-note"><label for="note-${e.id}">Wann bist du dabei?</label><input id="note-${e.id}" data-answer-note value="${esc(e.note)}" placeholder="zum Beispiel ab 20 Uhr" autocomplete="off"></div>`
+        ? `<div class="field answer-note"><label for="note-${ctx}-${e.id}">Wann bist du dabei?</label><input id="note-${ctx}-${e.id}" data-answer-note value="${esc(e.note)}" placeholder="zum Beispiel ab 20 Uhr" autocomplete="off"></div>`
         : "";
-    return `<div class="answer" data-answer-for="${e.id}"><p class="answer-label" id="antwort-${e.id}">Deine Antwort</p><div class="answer-buttons" role="group" aria-labelledby="antwort-${e.id}">${buttons}</div>${note}</div>`;
+    return `<div class="answer" data-answer-for="${e.id}" data-answer-ctx="${ctx}"><p class="answer-label" id="antwort-${ctx}-${e.id}">Deine Antwort</p><div class="answer-buttons" role="group" aria-labelledby="antwort-${ctx}-${e.id}">${buttons}</div>${note}</div>`;
   }
 
-
   function renderHome() {
+    renderHero();
+    renderAgenda();
+  }
+
+  function renderHero() {
     const hero = $("[data-termin-next]");
     const e = next();
     hero.innerHTML = `
@@ -204,9 +223,13 @@
           ${meta(e)}
           <span class="team-chip"><svg class="icon icon-sm" data-icon="users"></svg>${esc(e.team)}</span>
         </div>
-        ${answerButtons(e)}
+        ${answerButtons(e, "start")}
       </article>`;
 
+    hydrate(hero);
+  }
+
+  function renderAgenda() {
     const open = events.filter((x) => x.kind === "treffen" && !x.cancelled && x.answer === "offen").length;
     $("[data-slot='open-count']").textContent = open === 1 ? "1 Rückmeldung offen" : `${open} Rückmeldungen offen`;
 
@@ -236,10 +259,8 @@
         </section>`,
       )
       .join("");
-    hydrate(hero);
     hydrate($("[data-termin-agenda]"));
   }
-
 
   function people(list, key) {
     if (!list.length) return `<p class="people-empty">Niemand</p>`;
@@ -251,20 +272,20 @@
       .join("")}</ul>`;
   }
 
+  function overviewHtml(e) {
+    const counts = `<ul class="stats">${ORDER.map((k) => `<li class="stat stat-${k}"><svg class="icon" data-icon="${ANSWERS[k].icon}"></svg><span class="stat-count">${e.answers[k].length}</span><span class="stat-label">${ANSWERS[k].group}</span></li>`).join("")}</ul>`;
+    return `<section class="card-soft" aria-labelledby="antworten-titel" data-overview>
+          <h2 class="card-title" id="antworten-titel">Antworten</h2>
+          ${counts}
+          ${ORDER.map((k) => `<h3 class="people-heading">${ANSWERS[k].group} (${e.answers[k].length})</h3>${people(e.answers[k], k)}`).join("")}
+        </section>`;
+  }
+
   function renderDetail(id) {
     const e = byId(id) ?? events[0];
     const view = $("[data-view='termin']");
     const isMeeting = e.kind === "treffen";
-    const counts = isMeeting
-      ? `<ul class="stats">${ORDER.map((k) => `<li class="stat stat-${k}"><svg class="icon" data-icon="${ANSWERS[k].icon}"></svg><span class="stat-count">${e.answers[k].length}</span><span class="stat-label">${ANSWERS[k].group}</span></li>`).join("")}</ul>`
-      : "";
-    const overview = isMeeting
-      ? `<section class="card-soft" aria-labelledby="antworten-titel">
-          <h2 class="card-title" id="antworten-titel">Antworten</h2>
-          ${counts}
-          ${ORDER.map((k) => `<h3 class="people-heading">${ANSWERS[k].group} (${e.answers[k].length})</h3>${people(e.answers[k], k)}`).join("")}
-        </section>`
-      : "";
+    const overview = isMeeting ? overviewHtml(e) : "";
     const messages = isMeeting
       ? `<section class="card-soft" aria-labelledby="nachrichten-titel">
           <h2 class="card-title" id="nachrichten-titel">Nachrichten</h2>
@@ -299,12 +320,12 @@
           <div class="detail-main">
             <section class="card-soft detail-facts" aria-label="Wann und wo">
               <p><svg class="icon" data-icon="calendar"></svg>${esc(e.date)}</p>
-              <p><svg class="icon" data-icon="clock"></svg>${esc(e.time)}</p>
+              <p><svg class="icon" data-icon="clock"></svg>${esc(timeText(e))}</p>
               ${e.place ? `<p><svg class="icon" data-icon="map-pin"></svg>${esc(e.place)}</p>` : ""}
               ${e.description ? `<p class="detail-description">${esc(e.description)}</p>` : ""}
               ${isMeeting ? "" : `<p class="detail-hint">Fristen und Marken sammeln keine Rückmeldungen ein.</p>`}
             </section>
-            ${isMeeting ? `<section class="card-soft" aria-label="Deine Antwort">${answerButtons(e)}</section>` : ""}
+            ${isMeeting ? `<section class="card-soft" aria-label="Deine Antwort">${answerButtons(e, "detail")}</section>` : ""}
             ${messages}
           </div>
           <aside class="detail-side">
@@ -320,7 +341,6 @@
     hydrate(view);
     document.title = `${e.title} · Chronos`;
   }
-
 
   function dialog() {
     return $("dialog[data-termin-dialog]");
@@ -351,7 +371,9 @@
     $("[data-termin-field='titel']", d).value = editing ? editing.title : "";
     $("[data-termin-field='ort']", d).value = editing ? editing.place : "";
     $("[data-termin-field='beschreibung']", d).value = editing ? editing.description : "";
-    $("[data-termin-field='datum']", d).value = editing ? "2026-12-14" : "";
+    $("[data-termin-field='datum']", d).value = editing ? editing.iso : "";
+    $("[data-termin-field='beginn']", d).value = editing ? editing.start : "19:00";
+    $("[data-termin-field='ende']", d).value = editing ? editing.end || "21:00" : "21:00";
     const select = $("[data-termin-field='team']", d);
     select.replaceChildren(...window.ChronosPrototyp.state.teams.map((name) => new Option(name, name, false, editing ? name === editing.team : false)));
     setKind(editing ? editing.kind : "treffen");
@@ -375,7 +397,7 @@
     const date = new Date(`${value("datum")}T12:00`);
     const fmt = (opts) => new Intl.DateTimeFormat("de-DE", opts).format(date).replace(".", "");
     const start = value("beginn") || "19:00";
-    const end = value("ende");
+    const end = kind === "frist" ? "" : value("ende");
     const fields = {
       title: value("titel"),
       team: value("team"),
@@ -384,7 +406,9 @@
       day: String(date.getDate()),
       month: fmt({ month: "short" }),
       date: new Intl.DateTimeFormat("de-DE", { weekday: "long", day: "numeric", month: "long" }).format(date),
-      time: kind === "frist" ? `bis ${start}` : end ? `${start} – ${end}` : `ab ${start}`,
+      iso: value("datum"),
+      start,
+      end,
       place: value("ort"),
       description: value("beschreibung"),
     };
@@ -392,6 +416,10 @@
     let target;
     if (editing) {
       target = Object.assign(editing, fields);
+      // Eine Frist hatte keine Rückmeldungen; als Treffen braucht sie welche.
+      if (kind === "treffen" && !target.answers) {
+        Object.assign(target, { answer: "offen", note: "", answers: { zugesagt: [], zeitweise: [], abgesagt: [], offen: [ME] }, messages: [] });
+      }
     } else {
       state.created += 1;
       target = { id: `neu-${state.created}`, group: "Neu angelegt", answer: "zugesagt", note: "", answers: { zugesagt: [ME], zeitweise: [], abgesagt: [], offen: ["Lena", "Jonas", "Mia"] }, messages: [], ...fields };
@@ -399,9 +427,10 @@
     }
     d.close();
     renderHome();
-    location.hash = `#/termin?id=${target.id}`;
+    const next = `#/termin?id=${target.id}`;
+    if (location.hash === next) apply();
+    else location.hash = next;
   }
-
 
   function apply() {
     const { route, params } = window.ChronosPrototyp.parseHash();
@@ -412,6 +441,7 @@
     const proto = $("[data-proto='ausblick']");
     if (proto) proto.checked = state.on;
 
+    if (route === "termine" && state.on) renderHome();
     if (route === "termin") {
       renderDetail(params.get("id"));
       for (const link of $$("[data-nav='termine']")) link.setAttribute("aria-current", "page");
@@ -439,10 +469,11 @@
   document.addEventListener("click", (event) => {
     const answer = event.target.closest("[data-answer]");
     if (answer) {
-      const e = byId(answer.closest("[data-answer-for]").dataset.answerFor);
+      const box = answer.closest("[data-answer-for]");
+      const e = byId(box.dataset.answerFor);
+      const scope = `[data-answer-for='${e.id}'][data-answer-ctx='${box.dataset.answerCtx}']`;
       setAnswer(e, answer.dataset.answer);
-      const again = $(`[data-answer-for='${e.id}'] [data-answer='${answer.dataset.answer}']`);
-      (answer.dataset.answer === "zeitweise" ? $(`[data-answer-for='${e.id}'] [data-answer-note]`) : again)?.focus();
+      $(answer.dataset.answer === "zeitweise" ? `${scope} [data-answer-note]` : `${scope} [data-answer='${answer.dataset.answer}']`)?.focus();
       return;
     }
     if (event.target.closest("[data-action='termin-anlegen']")) openDialog(null);
@@ -463,8 +494,15 @@
       const e = byId(event.target.closest("[data-answer-for]").dataset.answerFor);
       e.note = event.target.value.trim();
       e.answers.zeitweise = e.answers.zeitweise.map((p) => (p[0] === ME ? [ME, e.note] : p));
-      renderHome();
-      if (!$("[data-view='termin']").hidden) renderDetail(e.id);
+      // Nur Teile ohne das Feld neu zeichnen, sonst verliert der Fokus beim Weitertabben sein Ziel.
+      renderAgenda();
+      const ownBox = event.target.closest("[data-answer-ctx]").dataset.answerCtx;
+      if (ownBox !== "start") renderHero();
+      const overview = $("[data-view='termin'] [data-overview]");
+      if (overview && $("[data-view='termin']").dataset.termin === e.id) {
+        overview.outerHTML = overviewHtml(e);
+        hydrate($("[data-view='termin'] [data-overview]"));
+      }
     }
     if (event.target.matches("[data-proto='ausblick']")) location.hash = event.target.checked ? "#/termine?ausblick=termine" : "#/termine?ausblick=aus";
   });

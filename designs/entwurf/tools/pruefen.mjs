@@ -123,6 +123,21 @@ async function clickThrough(page, problems, label) {
     await page.locator("[data-termin-next] [data-answer='zugesagt']").click();
     if ((await page.locator("[data-termin-next] [data-answer='zugesagt']").getAttribute("aria-pressed")) !== "true") fail("Ausblick: Zusagen wird nicht gewählt");
     if (!(await page.locator("[data-termin-agenda] .event").first().innerText()).includes("Zugesagt")) fail("Ausblick: Agenda zeigt die neue Antwort nicht");
+
+    await page.evaluate(() => (location.hash = "#/termin?id=leiterrunde"));
+    const detailAnswer = page.locator("[data-view='termin'] [data-answer='abgesagt']");
+    await detailAnswer.click();
+    if (!(await page.evaluate(() => document.activeElement?.closest("[data-view='termin']") && document.activeElement.dataset.answer === "abgesagt"))) fail("Ausblick: Fokus bleibt nach der Antwort im Detail nicht auf dem Knopf");
+
+    await page.evaluate(() => (location.hash = "#/termin?id=anmeldeschluss"));
+    await page.locator("[data-termin-edit]").click();
+    await page.locator("dialog[data-termin-dialog] .kind-tile").first().click();
+    await page.locator("dialog[data-termin-dialog] [data-termin-field='titel']").fill("Anmeldeschluss verlängert");
+    await page.locator("dialog[data-termin-dialog] [data-submit]").click();
+    await page.waitForTimeout(100);
+    if ((await page.locator("[data-view='termin'] h1").innerText()) !== "Anmeldeschluss verlängert") fail("Ausblick: Bearbeiten zeigt den neuen Titel nicht");
+    if (!(await page.locator("[data-view='termin'] [data-answer='zugesagt']").count())) fail("Ausblick: Frist als Treffen hat keine Antwortknöpfe");
+    if (!(await page.locator("[data-view='termin']").innerText()).includes("Freitag, 18. Dezember")) fail("Ausblick: Bearbeiten verändert das Datum");
   }
 
   const before = await page.evaluate(() => location.hash);
