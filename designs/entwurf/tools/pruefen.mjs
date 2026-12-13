@@ -12,7 +12,7 @@
 
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
-import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, existsSync, rmSync, statSync } from "node:fs";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -64,9 +64,15 @@ const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascrip
 
 function serve() {
   const server = createServer((req, res) => {
-    const path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+    let path;
+    try {
+      path = normalize(decodeURIComponent(new URL(req.url, "http://x").pathname)).replace(/^(\.\.[/\\])+/, "");
+    } catch {
+      res.writeHead(400).end();
+      return;
+    }
     const file = join(ENTWURF, path);
-    if (!file.startsWith(ENTWURF) || !existsSync(file)) {
+    if (!file.startsWith(ENTWURF) || !existsSync(file) || !statSync(file).isFile()) {
       res.writeHead(404).end();
       return;
     }
@@ -163,7 +169,6 @@ for (const direction of DIRECTIONS) {
   if (withScreens && !option("--ansicht")) rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
 
-  // file:// einmal je Richtung
   {
     const context = await browser.newContext({ viewport: WIDTHS[0] });
     const page = await context.newPage();
