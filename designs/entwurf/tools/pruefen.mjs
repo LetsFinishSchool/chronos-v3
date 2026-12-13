@@ -7,7 +7,8 @@
 //
 // Geprüft wird je Ansicht: kein horizontales Scrollen (scrollWidth <= clientWidth), keine Anfrage außerhalb des
 // lokalen Servers, keine Konsolenfehler; dazu einmal je Richtung das Öffnen über file:// und ein Durchklicken
-// (Anmelden, Navigation, Menü mit Escape, Dialog mit Feldfehler und Anlegen, Sprunglink) in 320 und 1280 px.
+// (Anmelden, Navigation, Menü mit Escape, Dialog mit Feldfehler und Anlegen, in A die Antwort im Ausblick Termine,
+// Sprunglink) in 320 und 1280 px.
 
 import { createServer } from "node:http";
 import { createRequire } from "node:module";
@@ -31,7 +32,7 @@ const WIDTHS = [
 ];
 const MODES = ["hell", "dunkel"];
 
-// Name, Adresse, Beschreibung, nur bis zu dieser Breite (Menüs, die es auf dem Desktop nicht gibt).
+// Name, Adresse, Beschreibung, nur bis zu dieser Breite (Menüs, die es auf dem Desktop nicht gibt), nur für diese Richtung.
 const VIEWS = [
   ["start-abgemeldet", "#/start", "Startseite für Abgemeldete mit Claim"],
   ["start-anmeldung-fehlgeschlagen", "#/start?login=fehlgeschlagen", "Startseite nach fehlgeschlagener Anmeldung"],
@@ -50,6 +51,13 @@ const VIEWS = [
   ["dialog-umbenennen-nicht-berechtigt", "#/teams?dialog=umbenennen&fall=nicht-berechtigt", "„Team umbenennen“, nicht berechtigt"],
   ["staging-angemeldet", "#/termine?env=staging", "Logo mit Staging-Band, angemeldet"],
   ["staging-abgemeldet", "#/start?env=staging", "Logo mit Staging-Band, abgemeldet"],
+  ["ausblick-termine", "#/termine?ausblick=termine", "Ausblick: Termine mit „Als Nächstes“ und Agenda", null, "richtung-a"],
+  ["ausblick-termin", "#/termin?id=leiterrunde", "Ausblick: Termin-Detail mit Antwort, Antworten und Nachrichten", null, "richtung-a"],
+  ["ausblick-termin-zeitweise", "#/termin?id=inventur", "Ausblick: Antwort „zeitweise“ mit Angabe", null, "richtung-a"],
+  ["ausblick-termin-abgesagt", "#/termin?id=kassenpruefung", "Ausblick: abgesagter Termin", null, "richtung-a"],
+  ["ausblick-frist", "#/termin?id=anmeldeschluss", "Ausblick: Frist ohne Rückmeldung", null, "richtung-a"],
+  ["ausblick-anlegen", "#/termine?ausblick=termine&termin=anlegen", "Ausblick: Termin anlegen", null, "richtung-a"],
+  ["ausblick-anlegen-feldfehler", "#/termine?ausblick=termine&termin=anlegen&fall=feldfehler", "Ausblick: Termin anlegen mit Feldfehlern", null, "richtung-a"],
 ].filter(([name]) => !option("--ansicht") || name === option("--ansicht"));
 
 const TYPES = { ".html": "text/html", ".css": "text/css", ".js": "text/javascript", ".svg": "image/svg+xml", ".png": "image/png", ".woff2": "font/woff2", ".json": "application/json" };
@@ -110,6 +118,13 @@ async function clickThrough(page, problems, label) {
   if (await dialog.evaluate((d) => d.open)) fail("Dialog schließt nach dem Anlegen nicht");
   if (!(await page.locator("[data-team-list]").innerText()).includes("Testteam Prüfung")) fail("Neues Team fehlt in der Liste");
 
+  if (await page.locator("[data-termin-next]").count()) {
+    await page.evaluate(() => (location.hash = "#/termine?ausblick=termine"));
+    await page.locator("[data-termin-next] [data-answer='zugesagt']").click();
+    if ((await page.locator("[data-termin-next] [data-answer='zugesagt']").getAttribute("aria-pressed")) !== "true") fail("Ausblick: Zusagen wird nicht gewählt");
+    if (!(await page.locator("[data-termin-agenda] .event").first().innerText()).includes("Zugesagt")) fail("Ausblick: Agenda zeigt die neue Antwort nicht");
+  }
+
   const before = await page.evaluate(() => location.hash);
   await page.locator("a.skip").focus();
   await page.keyboard.press("Enter");
@@ -160,8 +175,9 @@ for (const direction of DIRECTIONS) {
   for (const size of WIDTHS) {
     for (const mode of MODES) {
       const context = await browser.newContext({ viewport: size, colorScheme: mode === "hell" ? "light" : "dark", reducedMotion: "reduce" });
-      for (const [name, hash, , maxWidth] of VIEWS) {
+      for (const [name, hash, , maxWidth, onlyDirection] of VIEWS) {
         if (maxWidth && size.width > maxWidth) continue;
+        if (onlyDirection && onlyDirection !== direction) continue;
         const label = `${direction} ${size.width} ${mode} ${name}`;
         const page = await context.newPage();
         watch(page, origin, problems, label);
@@ -193,7 +209,7 @@ server.close();
 
 if (withScreens && !option("--ansicht") && !option("--nur")) {
   const rows = VIEWS.map(([name, , description]) => {
-    const cells = DIRECTIONS.map((direction) => {
+    const cells = DIRECTIONS.filter((direction) => shots.some((s) => s.direction === direction && s.name === name)).map((direction) => {
       const images = shots
         .filter((s) => s.direction === direction && s.name === name)
         .map((s) => `<figure><a href="${direction}/${s.file}"><img src="${direction}/${s.file}" alt="${description}, ${s.width} px, ${s.mode}" loading="lazy"></a><figcaption>${s.width} px, ${s.mode}</figcaption></figure>`)
@@ -234,4 +250,4 @@ if (problems.length) {
   console.error(problems.join("\n"));
   process.exit(1);
 }
-console.log(`OK: ${DIRECTIONS.join(", ")}; ${VIEWS.length} Ansichten, 3 Breiten, 2 Modi${withScreens ? `, ${shots.length} Screenshots` : ""}`);
+console.log(`OK: ${DIRECTIONS.join(", ")}; ${VIEWS.length} Ansichten (davon ${VIEWS.filter((v) => v[4]).length} nur für eine Richtung), 3 Breiten, 2 Modi${withScreens ? `, ${shots.length} Screenshots` : ""}`);

@@ -10,6 +10,7 @@
   <link rel="stylesheet" href="style.css">
   <script src="../gemeinsam/icons.js"></script>
   <script src="../gemeinsam/prototyp.js"></script>
+  <script src="termine.js"></script>
 </head>
 <body>
   <a class="skip" href="#inhalt">Zum Inhalt</a>
@@ -145,8 +146,11 @@
       <div class="column">
         <header class="page-head">
           <h1>Termine</h1>
+          <button class="btn btn-primary btn-adaptive" type="button" data-action="termin-anlegen" data-ausblick="an" hidden>
+            <svg class="icon" data-icon="calendar-plus"></svg><span class="adaptive-label">Termin anlegen</span>
+          </button>
         </header>
-        <section class="next" aria-labelledby="als-naechstes">
+        <section class="next" aria-labelledby="als-naechstes" data-ausblick="aus">
           <h2 class="eyebrow" id="als-naechstes">Als Nächstes</h2>
           <div class="next-card">
             <span class="next-icon" aria-hidden="true"><svg class="icon icon-lg" data-icon="calendar"></svg></span>
@@ -155,7 +159,22 @@
               <p class="next-text">Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.</p>
             </div>
           </div>
+          <!-- Nur im Prototyp: Einstieg in den Ausblick, gehört nicht zum Entwurf von Ticket 210. -->
+          <a class="proto-hint" href="#/termine?ausblick=termine"><svg class="icon icon-sm" data-icon="sparkles"></svg>Ausblick: So könnten Termine aussehen</a>
         </section>
+        <div data-ausblick="an" hidden>
+          <section class="next" aria-labelledby="als-naechstes-ausblick">
+            <div class="section-head">
+              <h2 class="eyebrow" id="als-naechstes-ausblick">Als Nächstes</h2>
+              <span class="open-pill"><svg class="icon icon-sm" data-icon="hourglass"></svg><span data-slot="open-count"></span></span>
+            </div>
+            <div data-termin-next></div>
+          </section>
+          <section class="agenda" aria-labelledby="agenda-titel">
+            <h2 class="section-title" id="agenda-titel">Demnächst</h2>
+            <div data-termin-agenda></div>
+          </section>
+        </div>
         <section class="home-teams" aria-labelledby="home-teams-titel">
           <div class="section-head">
             <h2 id="home-teams-titel">Meine Teams</h2>
@@ -219,6 +238,9 @@
       </div>
     </section>
 
+    <!-- Ausblick: Termin-Detail, gefüllt von termine.js -->
+    <section class="view" data-view="termin" hidden></section>
+
     <!-- Bereiche, die es noch nicht gibt -->
     <section class="view" data-view="platzhalter" data-for="terminfindungen veranstaltungen nachrichten einstellungen" hidden>
       <div class="column">
@@ -252,6 +274,65 @@
       <div class="dialog-actions">
         <button class="btn btn-secondary" type="button" data-action="schliessen">Abbrechen</button>
         <button class="btn btn-primary" type="submit" data-submit><svg class="icon" data-icon="plus"></svg><span data-slot="label">Anlegen</span></button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="dialog dialog-wide" data-termin-dialog aria-labelledby="termin-dialog-titel">
+    <form novalidate>
+      <span class="sheet-handle" aria-hidden="true"></span>
+      <div class="dialog-head">
+        <h2 id="termin-dialog-titel" data-slot="termin-dialog-title">Termin anlegen</h2>
+        <button class="btn-icon btn-icon-plain" type="button" data-action="schliessen"><svg class="icon icon-lg" data-icon="x"></svg><span class="sr-only">Schließen</span></button>
+      </div>
+      <fieldset class="kind">
+        <legend>Art</legend>
+        <label class="kind-tile">
+          <input type="radio" name="art" value="treffen" checked>
+          <span class="kind-icon" aria-hidden="true"><svg class="icon icon-lg" data-icon="users"></svg></span>
+          <span class="kind-text"><span class="kind-name">Treffen</span><span class="kind-hint">mit Rückmeldung</span></span>
+        </label>
+        <label class="kind-tile">
+          <input type="radio" name="art" value="frist">
+          <span class="kind-icon" aria-hidden="true"><svg class="icon icon-lg" data-icon="flag"></svg></span>
+          <span class="kind-text"><span class="kind-name">Frist oder Marke</span><span class="kind-hint">ohne Rückmeldung</span></span>
+        </label>
+      </fieldset>
+      <div class="field">
+        <label for="termin-titel">Titel</label>
+        <input id="termin-titel" data-termin-field="titel" autocomplete="off" aria-describedby="termin-titel-fehler">
+        <p class="field-error" id="termin-titel-fehler" data-termin-error="titel" hidden><svg class="icon icon-sm" data-icon="circle-x"></svg><span data-slot="text"></span></p>
+      </div>
+      <div class="field">
+        <label for="termin-team">Team</label>
+        <select id="termin-team" data-termin-field="team"></select>
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label for="termin-datum">Datum</label>
+          <input id="termin-datum" type="date" data-termin-field="datum" aria-describedby="termin-datum-fehler">
+          <p class="field-error" id="termin-datum-fehler" data-termin-error="datum" hidden><svg class="icon icon-sm" data-icon="circle-x"></svg><span data-slot="text"></span></p>
+        </div>
+        <div class="field">
+          <label for="termin-beginn">Beginn</label>
+          <input id="termin-beginn" type="time" data-termin-field="beginn" value="19:00">
+        </div>
+        <div class="field" data-ende>
+          <label for="termin-ende">Ende</label>
+          <input id="termin-ende" type="time" data-termin-field="ende" value="21:00">
+        </div>
+      </div>
+      <div class="field">
+        <label for="termin-ort">Ort <span class="field-optional">(optional)</span></label>
+        <input id="termin-ort" data-termin-field="ort" autocomplete="off">
+      </div>
+      <div class="field">
+        <label for="termin-beschreibung">Beschreibung <span class="field-optional">(optional)</span></label>
+        <textarea id="termin-beschreibung" data-termin-field="beschreibung" rows="3"></textarea>
+      </div>
+      <div class="dialog-actions">
+        <button class="btn btn-secondary" type="button" data-action="schliessen">Abbrechen</button>
+        <button class="btn btn-primary" type="submit" data-submit><svg class="icon" data-icon="check"></svg><span data-slot="label">Anlegen</span></button>
       </div>
     </form>
   </dialog>

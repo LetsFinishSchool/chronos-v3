@@ -16,7 +16,7 @@
     "button-loading": "Lädt …",
   };
 
-  const ROUTES = ["start", "termine", "teams", "terminfindungen", "veranstaltungen", "nachrichten", "einstellungen"];
+  const ROUTES = ["start", "termine", "termin", "teams", "terminfindungen", "veranstaltungen", "nachrichten", "einstellungen"];
   const LOAD_MS = 700;
 
   const state = {
@@ -417,6 +417,9 @@
   document.addEventListener("keydown", (event) => {
     if (event.key === "Escape" && document.documentElement.dataset.openMenu) closeMenus(true);
   });
+
+  // Für richtungseigene Skripte wie richtung-a/termine.js.
+  window.ChronosPrototyp = { hydrateIcons, parseHash, state };
 
   window.addEventListener("hashchange", render);
 

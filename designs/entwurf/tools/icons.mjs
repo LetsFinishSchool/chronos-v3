@@ -9,10 +9,11 @@ import { fileURLToPath } from "node:url";
 const ENTWURF = join(dirname(fileURLToPath(import.meta.url)), "..");
 const LUCIDE = join(ENTWURF, "..", "..", "frontend", "node_modules", "@lucide", "svelte");
 
-// Die erste Gruppe steht in K-012 Abschnitt 5, die zweite ist neu und im README begründet.
+// Die erste Gruppe steht in K-012 Abschnitt 5, die zweite (Navigation) und dritte (Ausblick Termine) sind neu und im README begründet.
 const ICONS = [
   ["info", "circle-check", "triangle-alert", "circle-x", "x", "circle-user", "plus", "check", "pencil", "refresh-cw"],
   ["calendar", "vote", "tent", "users", "message-circle", "settings", "ellipsis", "layout-grid", "log-out", "log-in", "chevron-right", "arrow-right", "sparkles"],
+  ["map-pin", "clock", "flag", "contrast", "hourglass", "send", "chevron-left", "calendar-plus", "ban"],
 ].flat();
 
 // Lucide 1.x führt einige Namen nur noch als Alias; K-012 nennt den alten Namen.

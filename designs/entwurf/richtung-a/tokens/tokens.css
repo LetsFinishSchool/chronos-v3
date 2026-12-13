@@ -131,6 +131,9 @@
   --size-nav-rail: 96px;
   --size-bar: 64px;
   --size-control: 44px;
+  --size-wide-max: 1040px;
+  --size-date-tile: 52px;
+  --size-date-tile-large: 68px;
   --motion-duration-short: 140ms;
   --motion-duration-medium: 260ms;
   --motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);

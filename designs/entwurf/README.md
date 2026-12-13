@@ -13,7 +13,7 @@ Entwurf zu Ticket 210 (Teil von Ticket 209), nicht freigegeben. Zwei ausgearbeit
 - **Über einen lokalen Server:** `cd designs/entwurf && python3 -m http.server 8099`, dann <http://localhost:8099/richtung-a/> und <http://localhost:8099/richtung-b/>.
 - **Zustände durchklicken:** Unten rechts öffnet der gestrichelte Knopf „Prototyp“ eine Steuerung, die nicht zum Entwurf gehört: alle Ansichten und Zustände, Umgebung „Staging“, „Speichern schlägt fehl“, „Umbenennen nicht berechtigt“. Die Zustände stehen auch in der Adresse, zum Beispiel `#/teams?teams=leer`, `#/teams?dialog=anlegen&fall=feldfehler-leer`, `#/termine?menu=mehr&env=staging`. Die Dialoge funktionieren wie in der App: Feldprüfung (leer, mehr als 32 Zeichen), Laden, Fehler, neue Namen erscheinen in der Liste.
 - **Hell und Dunkel** folgen dem System (`prefers-color-scheme`), es gibt keinen Schalter. Zum Vergleich in den Entwicklerwerkzeugen des Browsers „Rendering → prefers-color-scheme“ umstellen.
-- **Screenshots:** [`screens/index.html`](screens/index.html) zeigt alle 17 Ansichten beider Richtungen in 320, 768 und 1280 px, hell und dunkel (200 Bilder).
+- **Screenshots:** [`screens/index.html`](screens/index.html) zeigt alle 17 Ansichten beider Richtungen und 7 Ansichten des Ausblicks Termine (nur A) in 320, 768 und 1280 px, hell und dunkel (242 Bilder).
 
 ## Vergleich
 
@@ -35,6 +35,10 @@ Entwurf zu Ticket 210 (Teil von Ticket 209), nicht freigegeben. Zwei ausgearbeit
 | ![A: Startseite angemeldet](screens/richtung-a/start-angemeldet-1280-hell.png) | ![B: Startseite angemeldet](screens/richtung-b/start-angemeldet-1280-hell.png) |
 | ![A: Teamliste mobil dunkel](screens/richtung-a/teams-gefuellt-320-dunkel.png) | ![B: Teamliste mobil dunkel](screens/richtung-b/teams-gefuellt-320-dunkel.png) |
 
+## Rückmeldung des Product Owners (2026-12-13)
+
+Richtung A „Lagerfeuer“ gefällt deutlich besser, B „Kompass“ nicht. Die Animation der Startseite für Abgemeldete (schwebende Karten) soll bleiben. Gewünscht war außerdem ein Blick darauf, wie Termine in A aussehen könnten: siehe [Ausblick Termine](#ausblick-termine-richtung-a).
+
 ## Empfehlung: Richtung A „Lagerfeuer“
 
 1. **Sie löst die Rückmeldung am direktesten.** Die ersten Gestaltungsziele heißen „modern, locker, fluide, weich, warm“; A setzt genau dort an (warme Neutraltöne statt Blaugrau, runde Formen, weiche Bewegung, freundliche Schrift) und bleibt durch eine ruhige Inhaltsspalte, klare Gruppen und eine einzige Hauptaktion je Seite fokussiert.
@@ -43,6 +47,25 @@ Entwurf zu Ticket 210 (Teil von Ticket 209), nicht freigegeben. Zwei ausgearbeit
 4. **Kosten sind überschaubar.** Die neue Schrift ist eine Datei (39 KB, OFL); alle Farben bestehen den Kontrasttest mit Abstand (kleinster Textwert 4,76 : 1).
 
 Aus B lohnt sich zu übernehmen, falls A gewählt wird: die Abschnittsmarken in Großbuchstaben (`overline`) für dichte Seiten und das Kachelmenü „Alle Bereiche“ als Inhalt von „Mehr“, sobald dort mehr als vier Punkte stehen.
+
+## Ausblick Termine (Richtung A)
+
+Auf Wunsch des Product Owners zeigt Richtung A zusätzlich, wie der Bereich Termine aussehen könnte. Das ist **nicht Teil von Ticket 210** und kein fertiger Entwurf der Stories, sondern ein Vorschlag für die Wireframe-Tasks S14 (Termin anlegen) und S19 (Antwortübersicht) und die Stories zu Terminen. Im Prototyp bleibt der Platzhalter „Noch keine Termine“ der Standard; der Ausblick wird über den gestrichelten Link auf der Startseite, die Prototyp-Steuerung oder die Adresse eingeschaltet: `#/termine?ausblick=termine`, Detail `#/termin?id=leiterrunde`. Alle Daten sind erfunden.
+
+| Ansicht | Grundlage | Gestaltung |
+|---|---|---|
+| **Startseite Termine** | Z-001, Story 18 („mit wenigen Interaktionen“) | „Als Nächstes“ zeigt den nächsten Termin mit großer Datumskachel und den drei Antwortknöpfen direkt auf der Startseite: Antworten ohne die Seite zu wechseln. Daneben die Zahl offener Rückmeldungen. Darunter die Agenda nach Wochen gruppiert, jede Zeile mit Datumskachel, Zeit, Ort, Team und eigener Antwort als Abzeichen (Symbol und Text). Fristen tragen eine Fahne und keine Antwort, abgesagte Termine sind durchgestrichen und markiert. |
+| **Termin-Detail** | Stories 15, 18, 19, 55, 73 | Wann und wo, Beschreibung; „Deine Antwort“ mit Zusagen, Zeitweise, Absagen; bei „Zeitweise“ ein Feld „Wann bist du dabei?“ (Freitext, Frage aus Feature 55). Antworten mit Zahlen und Namen je Gruppe (zugesagt, zeitweise, abgesagt, offen). Nachrichten am Termin als Verlauf mit Eingabefeld. Bearbeiten und Termin absagen; ein abgesagter Termin zeigt einen Hinweis, schließt die Rückmeldung und lässt sich wiederherstellen (M-003). Ab 1280 px zweispaltig (`size.wide-max`). |
+| **Termin anlegen** | Story 14, Wireframe-Task 130 | Art als zwei Kacheln (Treffen mit Rückmeldung, Frist oder Marke ohne Rückmeldung; bei Frist entfällt das Ende), Titel, Team, Datum, Beginn, Ende, Ort und Beschreibung optional. Feldfehler für Titel und Datum. Unter 768 px als Bottom Sheet. Nach dem Anlegen öffnet das Detail. |
+
+Gewählte Antworten sind nie nur an der Farbe erkennbar: dicker Rahmen, getönte Fläche, fette Schrift, farbiges Symbol und `aria-pressed`. Neue Symbole: `map-pin`, `clock`, `flag` (Frist), `contrast` (zeitweise), `hourglass` (offen), `send`, `chevron-left`, `calendar-plus`, `ban` (abgesagt).
+
+| | 320 px | 1280 px |
+|---|---|---|
+| Startseite Termine | ![Ausblick Termine mobil](screens/richtung-a/ausblick-termine-320-hell.png) | ![Ausblick Termine Desktop](screens/richtung-a/ausblick-termine-1280-hell.png) |
+| Termin-Detail | ![Termin-Detail mobil dunkel](screens/richtung-a/ausblick-termin-320-dunkel.png) | ![Termin-Detail Desktop](screens/richtung-a/ausblick-termin-1280-hell.png) |
+
+Neue Texte des Ausblicks (Vorschlag, de): „Demnächst“, „Rückmeldungen offen“, „Deine Antwort“, „Zusagen“, „Zeitweise“, „Absagen“, „Zugesagt“, „Abgesagt“, „Antwort offen“, „Wann bist du dabei?“, „Antworten“, „Nachrichten“, „Nachricht schreiben“, „Senden“, „Termin anlegen“, „Termin bearbeiten“, „Art“, „Treffen“, „mit Rückmeldung“, „Frist oder Marke“, „ohne Rückmeldung“, „Titel“, „Datum“, „Beginn“, „Ende“, „Ort“, „Beschreibung“, „(optional)“, „Bitte einen Titel eingeben.“, „Bitte ein Datum wählen.“, „Termin absagen“, „Termin abgesagt“, „Dieser Termin wurde abgesagt. Rückmeldungen sind geschlossen.“, „Wiederherstellen“, „Fristen und Marken sammeln keine Rückmeldungen ein.“. Schlüssel und englische Texte entstehen mit den Stories.
 
 ## Navigation
 
@@ -177,7 +200,7 @@ Die gewählte Richtung braucht diese Komponenten zusätzlich zu S105: Navigation
 
 | Pfad | Inhalt |
 |---|---|
-| `richtung-a/`, `richtung-b/` | Prototyp (`index.html`, `style.css`), Token-Vorschlag (`tokens.json`, nur Änderungen und Ergänzungen) und daraus erzeugte CSS-Variablen (`tokens/tokens.css`) |
+| `richtung-a/`, `richtung-b/` | Prototyp (`index.html`, `style.css`; in A dazu `termine.js` für den Ausblick Termine), Token-Vorschlag (`tokens.json`, nur Änderungen und Ergänzungen) und daraus erzeugte CSS-Variablen (`tokens/tokens.css`) |
 | `gemeinsam/` | Verhalten beider Prototypen (`prototyp.js`), Grundstil (`basis.css`), Lucide-Symbole als Daten (`icons.js`), Schriften |
 | `logo/` | Logo-Entwürfe je Richtung, altes Logo mit Staging-Band |
 | `screens/` | Screenshots aller Ansichten, Übersicht `index.html` |

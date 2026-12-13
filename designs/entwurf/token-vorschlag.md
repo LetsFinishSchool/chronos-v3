@@ -40,6 +40,7 @@ Die Werte stehen zusätzlich maschinenlesbar in `richtung-*/tokens.json` unter `
 - **Typografie:** `typography.family-display` = Nunito (rund, freundlich, OFL) für Überschriften, Navigation und Wortmarke; Fließtext bleibt Inter. Überschriften etwas größer (H1 32/40, ExtraBold). Abweichung von K-012 („Typografie (Inter)“), siehe Vorschlag im Wiki.
 - **Form und Tiefe:** `radius.2xl` 28 px (Bottom Sheet, Bühnen der Startseite), `shadow.glow` (weich, warm getönt), `gradient.glow` (Violett → Rosé → Aprikose, nur dekorativ, nie Text darauf), `motion.easing-soft` mit leichtem Nachschwingen.
 - **Layout:** `size.nav-sidebar` 264 px (ab 1280 px), `size.nav-rail` 96 px (ab 768 px).
+- **Ausblick Termine** (nicht Teil von Ticket 210): `size.wide-max` 1040 px für zweispaltige Ansichten wie das Termin-Detail ab 1280 px, `size.date-tile` 52 px und `size.date-tile-large` 68 px für die Datumskachel. Keine neuen Farben: Antworten nutzen die vorhandenen Status-Tokens (`text.success`, `text.warning`, `text.danger` mit den `*-subtle`-Flächen), „Antwort offen“ nutzt `bg.accent`.
 
 ## Richtung B „Kompass“
 
