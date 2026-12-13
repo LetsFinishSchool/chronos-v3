@@ -32,6 +32,27 @@ team-rename-submit = Save
 team-rename-error = The team could not be saved. Please try again.
 team-rename-not-permitted = You are not a member of this team or it no longer exists. You cannot rename it.
 team-renamed = Team renamed
+team-delete-action = Delete team “{ $name }”
+team-delete-title = Delete team “{ $name }”?
+team-delete-text = The team “{ $name }” has no sub-teams and will be deleted.
+team-delete-text-children =
+    The team “{ $name }” and { $count ->
+        [one] its sub-team
+       *[other] its { $count } sub-teams
+    } will be deleted. This also applies to sub-teams you are not a member of.
+team-delete-children = Sub-teams
+team-delete-submit = Delete team
+team-delete-submit-children =
+    Delete team and { $count } { $count ->
+        [one] sub-team
+       *[other] sub-teams
+    }
+team-delete-counting = Counting the affected teams …
+team-delete-count-error = The affected teams could not be counted.
+team-delete-count-retry = Try again
+team-delete-error = The team could not be deleted. Please try again.
+team-delete-denied = The team no longer exists, or you are no longer a member. The teams are being reloaded.
+team-deleted = Team deleted
 team-tree-not-member = Not a member
 auth-login = Sign in
 auth-relogin = Sign in again

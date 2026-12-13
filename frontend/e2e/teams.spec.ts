@@ -1,5 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
-import { chain, createTeamViaApi, entry, treeOutline, uniqueName } from "./support/teams";
+import { chain, createTeamViaApi, entry, treeOutline, uniqueName, type TeamEntry } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
 const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true };
@@ -832,5 +832,427 @@ test.describe("Team-Baum", () => {
     expect(await left(7)).toBe(await left(6));
     await expect(page.getByText("… › Ebene 6 › Ebene 7")).toBeVisible();
     await expect(page.getByText("… › Ebene 1 › Ebene 2", { exact: true })).toBeHidden();
+  });
+});
+
+const PREVIEW = "**/api/v1/operations/team.delete_preview";
+const DELETE = "**/api/v1/operations/team.delete";
+
+// Ein Server im Kleinen: Die Liste folgt dem, was `team.delete` gelöscht hat, und jeder Aufruf wird festgehalten.
+async function fakeDeletion(page: Page, initial: TeamEntry[], options: { subTeams?: (id: string) => number } = {}) {
+  let teams = [...initial];
+  const calls = { preview: [] as string[], delete: [] as string[] };
+  await page.route(LIST, (route) => json(route, { teams }));
+  await page.route(PREVIEW, (route) => {
+    const id = route.request().postDataJSON().team_id as string;
+    calls.preview.push(id);
+    const team = teams.find((candidate) => candidate.id === id)!;
+    return json(route, { id, name: team.name, sub_teams: options.subTeams?.(id) ?? 0 });
+  });
+  await page.route(DELETE, (route) => {
+    const id = route.request().postDataJSON().team_id as string;
+    calls.delete.push(id);
+    const doomed = new Set([id]);
+    for (let grew = true; grew; ) {
+      grew = false;
+      for (const team of teams) {
+        if (team.parent_team_id && doomed.has(team.parent_team_id) && !doomed.has(team.id)) grew = !!doomed.add(team.id);
+      }
+    }
+    teams = teams.filter((team) => !doomed.has(team.id));
+    return json(route, { id, deleted_teams: doomed.size });
+  });
+  return calls;
+}
+
+async function openDelete(page: Page, teamName: string) {
+  await page.getByRole("button", { name: `Team „${teamName}“ löschen` }).click();
+  const dialog = page.getByRole("dialog", { name: `Team „${teamName}“ löschen?` });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.describe("Team löschen", () => {
+  test("gegen den echten Server: Dialog nennt die Zahl der Unter-Teams, danach sind Team und Unter-Teams weg und die Statusmeldung steht da", async ({ page, request, baseURL }) => {
+    const names = [uniqueName(), `B${uniqueName(11)}`, `C${uniqueName(11)}`];
+    const root = await createTeamViaApi(request, baseURL!, names[0]!);
+    const child = await createTeamViaApi(request, baseURL!, names[1]!, root.id);
+    await createTeamViaApi(request, baseURL!, names[2]!, child.id);
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, names[0]!);
+    const danger = dialog.getByRole("button", { name: "Team und 2 Unter-Teams löschen" });
+    await expect(danger).toBeEnabled();
+    await expect(dialog).toContainText(`Das Team „${names[0]}“ und seine 2 Unter-Teams werden gelöscht.`);
+    await expect(dialog.getByRole("term")).toHaveText("Unter-Teams");
+    await expect(dialog.getByRole("definition")).toHaveText("2");
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+
+    await danger.click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    for (const name of names) await expect(page.getByRole("listitem").filter({ hasText: name })).toHaveCount(0);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeVisible();
+    for (const name of names) await expect(page.getByText(name)).toHaveCount(0);
+  });
+
+  test("ein einzelnes Unter-Team steht in der Einzahl", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Jugendkreis"), entry(2, "Füchse", 1)], { subTeams: () => 1 });
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Jugendkreis");
+
+    await expect(dialog).toContainText("Das Team „Jugendkreis“ und sein Unter-Team werden gelöscht.");
+    await expect(dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" })).toBeEnabled();
+    expect(calls.preview).toEqual([entry(1, "Jugendkreis").id]);
+  });
+
+  test("Abbrechen und Escape ändern nichts, der Fokus geht an die Aktion zurück", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    await page.goto("/teams");
+
+    let dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Alpha“ löschen" })).toBeFocused();
+
+    dialog = await openDelete(page, "Beta");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Beta“ löschen" })).toBeFocused();
+
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha", "Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toHaveCount(0);
+    expect(calls.delete).toEqual([]);
+  });
+
+  test("ein Team ohne Unter-Teams verlangt weiter die ausdrückliche Bestätigung", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Technik")]);
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Technik");
+
+    await expect(dialog).toContainText("Das Team „Technik“ hat keine Unter-Teams und wird gelöscht.");
+    await expect(dialog.getByRole("term")).toHaveCount(0);
+    const abort = dialog.getByRole("button", { name: "Abbrechen" });
+    await expect(abort).toBeFocused();
+    // Enter auf dem fokussierten Button bricht ab; gelöscht wird nur durch den Klick auf den Gefahr-Button.
+    await page.keyboard.press("Enter");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(calls.delete).toEqual([]);
+
+    const again = await openDelete(page, "Technik");
+    await again.getByRole("button", { name: "Team löschen", exact: true }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(calls.delete).toEqual([entry(2, "Technik").id]);
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha"]);
+  });
+
+  test("die Zählung lädt: Der Gefahr-Button ist gesperrt, Abbrechen und Schließen bleiben bedienbar", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha")]);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(PREVIEW, async (route) => {
+      await gate;
+      await route.fallback();
+    });
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+
+    await expect(dialog.getByRole("status")).toHaveText("Betroffene Teams werden gezählt …");
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Schließen" })).toBeEnabled();
+
+    release();
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
+    expect(calls.delete).toEqual([]);
+  });
+
+  test("schließt der Nutzer den Dialog während der Zählung, gilt die späte Antwort nicht für ein späteres Öffnen", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")], { subTeams: (id) => (id === entry(1, "Alpha").id ? 5 : 0) });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(PREVIEW, async (route) => {
+      if (route.request().postDataJSON().team_id === entry(1, "Alpha").id) await gate;
+      await route.fallback();
+    });
+    await page.goto("/teams");
+
+    let dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    dialog = await openDelete(page, "Beta");
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
+    release();
+
+    await expect(dialog).toContainText("hat keine Unter-Teams");
+    await expect(dialog.getByRole("term")).toHaveCount(0);
+  });
+
+  test("während des Löschens sind Abbrechen, Schließen und Escape gesperrt, der Gefahr-Button zeigt den Ladezustand", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1)], { subTeams: () => 1 });
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(DELETE, async (route) => {
+      await gate;
+      await route.fallback();
+    });
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" }).click();
+
+    const busy = dialog.getByRole("button", { name: "Lädt …" });
+    await expect(busy).toBeDisabled();
+    await expect(busy).toHaveAttribute("aria-busy", "true");
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Schließen" })).toBeDisabled();
+    await page.keyboard.press("Escape");
+    await page.keyboard.press("Escape");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Das Team „Alpha“ und sein Unter-Team werden gelöscht.");
+
+    release();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+  });
+
+  test("nur Zeilen mit Mitgliedschaft haben die Aktion, ihr Name nennt das Team", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1)]);
+    await page.goto("/teams");
+
+    await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: "Team „Jugendkreis“ löschen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team „Gruppe Wölfe“ löschen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Team „Gruppe Füchse“ löschen" })).toHaveCount(0);
+  });
+
+  test("der Fokus geht an das nächste Team der Liste, am Ende an das vorherige", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta"), entry(3, "Gamma")]);
+    await page.goto("/teams");
+
+    let dialog = await openDelete(page, "Beta");
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Gamma“ löschen" })).toBeFocused();
+
+    dialog = await openDelete(page, "Gamma");
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Alpha“ löschen" })).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha"]);
+  });
+
+  test("ohne Unter-Teams in der Nachbarschaft überspringt der Fokus gelöschte Unter-Teams und Zeilen ohne Aktion", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1), entry(3, "Fremd", null, false), entry(4, "Zeta")], { subTeams: (id) => (id === entry(1, "Alpha").id ? 1 : 0) });
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Fremd Nicht Mitglied", "Zeta"]);
+    await expect(page.getByRole("button", { name: "Team „Zeta“ löschen" })).toBeFocused();
+  });
+
+  test("wird die Liste leer, steht der Leerzustand unter der Statusmeldung und die Überschrift hat den Fokus", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha")]);
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    await expect(page.getByText("Du bist noch in keinem Team.")).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
+  });
+
+  test("die Statusmeldung lässt sich schließen und verschwindet beim nächsten Öffnen des Löschdialogs", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta"), entry(3, "Gamma")]);
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+    const notice = page.getByRole("status").filter({ hasText: "Team gelöscht" });
+    await expect(notice).toBeVisible();
+
+    await notice.getByRole("button", { name: "Schließen" }).click();
+    await expect(notice).toHaveCount(0);
+
+    const next = await openDelete(page, "Beta");
+    await next.getByRole("button", { name: "Team löschen", exact: true }).click();
+    await expect(notice).toBeVisible();
+    await openDelete(page, "Gamma");
+    await expect(notice).toHaveCount(0);
+  });
+
+  test("die Zählung lässt sich nicht laden: Meldung im Dialog, Gefahr-Button gesperrt, „Erneut versuchen“ zählt neu", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1)], { subTeams: () => 1 });
+    let previews = 0;
+    await page.route(PREVIEW, (route) => (++previews === 1 ? json(route, { code: "internal", params: {} }, 500) : route.fallback()));
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+
+    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams konnten nicht gezählt werden.");
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeDisabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await expect(dialog).toBeVisible();
+
+    await dialog.getByRole("button", { name: "Erneut versuchen" }).click();
+
+    await expect(dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" })).toBeEnabled();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    expect(previews).toBe(2);
+    expect(calls.delete).toEqual([]);
+  });
+
+  test("ein Netzfehler bei der Zählung ist derselbe Fehlerzustand, Abbrechen schließt den Dialog", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha")]);
+    await page.route(PREVIEW, (route) => route.abort("connectionfailed"));
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams konnten nicht gezählt werden.");
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha"]);
+    expect(calls.delete).toEqual([]);
+  });
+
+  test("Löschen schlägt fehl: Meldung im Dialog, Titel und Zahl bleiben, alles ist wieder bedienbar, der zweite Versuch gelingt", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1), entry(3, "Beta")], { subTeams: (id) => (id === entry(1, "Alpha").id ? 1 : 0) });
+    let attempts = 0;
+    await page.route(DELETE, (route) => (++attempts === 1 ? json(route, { code: "internal", params: {} }, 500) : route.fallback()));
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+
+    await dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText("Das Team konnte nicht gelöscht werden. Bitte erneut versuchen.");
+    await expect(dialog).toBeVisible();
+    await expect(dialog).toContainText("Das Team „Alpha“ und sein Unter-Team werden gelöscht.");
+    await expect(dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Schließen" })).toBeEnabled();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha Füchse", "Füchse", "Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toHaveCount(0);
+
+    await dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    // Der erste Versuch wurde vom Fehler-Mock beantwortet und erreicht den Server im Kleinen nicht.
+    expect(attempts).toBe(2);
+    expect(calls.delete).toEqual([entry(1, "Alpha").id]);
+  });
+
+  test("Team inzwischen gelöscht: Warnung im Dialog ohne Zählung und Gefahr-Button, der Baum lädt neu, Schließen beendet", async ({ page }) => {
+    let teams = [entry(1, "Alpha"), entry(2, "Beta")];
+    let lists = 0;
+    await page.route(LIST, (route) => {
+      lists += 1;
+      return json(route, { teams });
+    });
+    await page.route(PREVIEW, (route) => json(route, { id: entry(1, "Alpha").id, name: "Alpha", sub_teams: 0 }));
+    await page.route(DELETE, (route) => {
+      // Jemand anderes war schneller.
+      teams = [entry(2, "Beta")];
+      return json(route, { code: "not_found", params: {} }, 404);
+    });
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
+    const before = lists;
+
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+
+    await expect(dialog.getByRole("alert")).toHaveText("Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams werden neu geladen.");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toHaveCount(0);
+    await expect(dialog.getByRole("term")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
+    expect(lists).toBe(before + 1);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toHaveCount(0);
+
+    const close = dialog.getByRole("button", { name: "Schließen" }).last();
+    await expect(close).toBeFocused();
+    await close.click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
+  });
+
+  test("Team schon bei der Zählung nicht mehr verfügbar: gleiche Warnung, der Baum lädt neu", async ({ page }) => {
+    let teams = [entry(1, "Alpha"), entry(2, "Beta")];
+    await page.route(LIST, (route) => json(route, { teams }));
+    await page.route(PREVIEW, (route) => {
+      teams = [entry(2, "Beta")];
+      return json(route, { code: "not_found", params: {} }, 404);
+    });
+    const calls = { delete: 0 };
+    await page.route(DELETE, (route) => {
+      calls.delete += 1;
+      return json(route, { code: "internal", params: {} }, 500);
+    });
+    await page.goto("/teams");
+
+    const dialog = await openDelete(page, "Alpha");
+
+    await expect(dialog.getByRole("alert")).toContainText("Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied.");
+    await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toHaveCount(0);
+    await expect(dialog.getByRole("button", { name: "Schließen" })).toHaveCount(2);
+    expect(calls.delete).toBe(0);
+  });
+
+  test("nach einem Fehler beim Öffnen eines anderen Teams ist der Dialog frisch", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    await page.route(PREVIEW, (route) => (route.request().postDataJSON().team_id === entry(1, "Alpha").id ? json(route, { code: "internal", params: {} }, 500) : route.fallback()));
+    await page.goto("/teams");
+
+    let dialog = await openDelete(page, "Alpha");
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    dialog = await openDelete(page, "Beta");
+
+    await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeEnabled();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+    expect(calls.delete).toEqual([]);
+  });
+
+  test("ein einziger Klick-Doppelschlag auf den Gefahr-Button löscht nur einmal", async ({ page }) => {
+    const calls = await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).dblclick();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(calls.delete).toEqual([entry(1, "Alpha").id]);
+  });
+
+  test("schlägt das Neuladen nach dem Löschen fehl, steht die Statusmeldung trotzdem neben dem Fehlerzustand, die Überschrift hat den Fokus", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Beta")]);
+    let lists = 0;
+    await page.route(LIST, (route) => (++lists === 1 ? route.fallback() : json(route, { code: "internal", params: {} }, 500)));
+    await page.goto("/teams");
+    const dialog = await openDelete(page, "Alpha");
+
+    await dialog.getByRole("button", { name: "Team löschen", exact: true }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("alert")).toContainText("Die Teams konnten nicht geladen werden.");
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 });

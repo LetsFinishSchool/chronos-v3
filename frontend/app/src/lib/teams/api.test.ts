@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createTeam, listTeams, renameTeam } from "#lib/teams/api";
+import { createTeam, deleteTeam, listTeams, previewTeamDeletion, renameTeam } from "#lib/teams/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -134,5 +134,60 @@ describe("renameTeam", () => {
   it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
     expect(await renameTeam(team.id, "x", { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("previewTeamDeletion", () => {
+  it("fragt team.delete_preview mit der Kennung und liefert Team und Zahl der Unter-Teams", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ ...team, sub_teams: 3 }));
+    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "previewed", preview: { team, subTeams: 3 } });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.delete_preview");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
+  });
+
+  it("meldet not_found als fehlende Berechtigung", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "not-permitted" });
+  });
+
+  it.each([
+    ["Serverfehler", () => reply({ code: "internal", params: {} }, 500)],
+    ["nicht angemeldet", () => reply({ code: "unauthenticated", params: {} }, 401)],
+    ["HTML statt JSON", () => new Response("<html>", { status: 502 })],
+  ])("meldet bei %s einen allgemeinen Fehler", async (_name, response) => {
+    const fetch = vi.fn().mockResolvedValue(response());
+    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "failed" });
+  });
+
+  it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
+    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("deleteTeam", () => {
+  it("ruft team.delete mit der Kennung und liefert die Zahl der gelöschten Teams", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ id: team.id, deleted_teams: 4 }));
+    expect(await deleteTeam(team.id, { fetch })).toEqual({ kind: "deleted", deletedTeams: 4 });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.delete");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
+  });
+
+  it("meldet not_found (Nichtmitglied, unbekannt oder schon gelöscht) als fehlende Berechtigung", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await deleteTeam(team.id, { fetch })).toEqual({ kind: "not-permitted" });
+  });
+
+  it.each([
+    ["Serverfehler", () => reply({ code: "internal", params: {} }, 500)],
+    ["HTML statt JSON", () => new Response("<html>", { status: 502 })],
+  ])("meldet bei %s einen allgemeinen Fehler", async (_name, response) => {
+    const fetch = vi.fn().mockResolvedValue(response());
+    expect(await deleteTeam(team.id, { fetch })).toEqual({ kind: "failed" });
+  });
+
+  it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
+    const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
+    expect(await deleteTeam(team.id, { fetch })).toEqual({ kind: "failed" });
   });
 });

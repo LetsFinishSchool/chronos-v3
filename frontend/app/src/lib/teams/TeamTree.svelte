@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pencil, Plus } from "@lucide/svelte";
+  import { Pencil, Plus, Trash2 } from "@lucide/svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
@@ -11,9 +11,10 @@
     nodes: readonly TeamNode[];
     onrename: (event: MouseEvent, team: Team) => void;
     oncreatechild: (event: MouseEvent, team: Team) => void;
+    ondelete: (event: MouseEvent, team: Team) => void;
   };
 
-  let { nodes, onrename, oncreatechild }: Props = $props();
+  let { nodes, onrename, oncreatechild, ondelete }: Props = $props();
 
   // Der Stil liest die Grenzen als `--indent-narrow`/`--indent-wide`; die Media Query (768 px) steht dort.
   const INDENT_LEVELS_NARROW = 2;
@@ -52,6 +53,14 @@
               onclick={(event: MouseEvent) => oncreatechild(event, node.team)}
             >
               <Icon icon={Plus} />
+            </Button>
+            <Button
+              variant="secondary"
+              data-delete-team={node.team.id}
+              aria-label={t("team-delete-action", { name: node.team.name })}
+              onclick={(event: MouseEvent) => ondelete(event, node.team)}
+            >
+              <Icon icon={Trash2} />
             </Button>
           </div>
         {:else}

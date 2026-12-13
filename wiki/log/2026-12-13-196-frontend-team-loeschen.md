@@ -1,0 +1,2 @@
+# [2026-12-13] ingest | Issue #196 Frontend: Team löschen mit Bestätigung
+`TeamDeleteDialog.svelte` (Zählung, Bestätigung mit Zahl, Löschen, Fehlerzustände), Aktion „Löschen“ je Mitglied-Zeile, Statusmeldung „Team gelöscht“ und Fokus an das Nachbarteam; Abschnitt „Team löschen (#196)“ in `code/frontend.md`. 30-Tage-Hinweis und „Termine“ bewusst weggelassen. Stolperstein: Playwright übernimmt einen fremden Server auf Port 4318 (`reuseExistingServer`).
