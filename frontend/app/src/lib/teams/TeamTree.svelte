@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Pencil, Plus, Trash2 } from "@lucide/svelte";
+  import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "@lucide/svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
@@ -9,12 +9,15 @@
 
   type Props = {
     nodes: readonly TeamNode[];
+    /** Kennungen der eingeklappten Teams; der Zustand gehört der Seite, damit er das Neuladen der Liste übersteht. */
+    collapsed: ReadonlySet<string>;
+    ontoggle: (team: Team) => void;
     onrename: (event: MouseEvent, team: Team) => void;
     oncreatechild: (event: MouseEvent, team: Team) => void;
     ondelete: (event: MouseEvent, team: Team) => void;
   };
 
-  let { nodes, onrename, oncreatechild, ondelete }: Props = $props();
+  let { nodes, collapsed, ontoggle, onrename, oncreatechild, ondelete }: Props = $props();
 
   // Der Stil liest die Grenzen als `--indent-narrow`/`--indent-wide`; die Media Query (768 px) steht dort.
   const INDENT_LEVELS_NARROW = 2;
@@ -29,13 +32,31 @@
 
 {#snippet branch(level: readonly TeamNode[])}
   {#each level as node (node.team.id)}
-    <li>
+    {@const folded = collapsed.has(node.team.id)}
+    {@const branchId = `team-children-${node.team.id}`}
+    <li aria-level={node.depth + 1}>
       <div class="row" style:--depth={node.depth}>
-        <div class="text">
+        <div class="head">
           {#if node.depth > INDENT_LEVELS_NARROW}
             <span class="path" class:narrow-only={node.depth <= INDENT_LEVELS_WIDE}>{path(node)}</span>
           {/if}
+          {#if node.children.length > 0}
+            <button
+              type="button"
+              class="toggle"
+              data-toggle-team={node.team.id}
+              aria-expanded={!folded}
+              aria-controls={folded ? undefined : branchId}
+              aria-label={t(folded ? "team-tree-expand" : "team-tree-collapse", { name: node.team.name })}
+              onclick={() => ontoggle(node.team)}
+            >
+              <Icon icon={folded ? ChevronRight : ChevronDown} size="lg" />
+            </button>
+          {/if}
           <span class="name" class:muted={!node.team.member}>{node.team.name}</span>
+          {#if folded}
+            <span class="hidden-count">{t("team-tree-descendants", { count: node.descendantCount })}</span>
+          {/if}
         </div>
         {#if node.team.member}
           <div class="aside actions">
@@ -67,8 +88,16 @@
           <div class="aside"><Badge>{t("team-tree-not-member")}</Badge></div>
         {/if}
       </div>
-      {#if node.children.length > 0}
-        <ul>{@render branch(node.children)}</ul>
+      {#if node.children.length > 0 && !folded}
+        <ul
+          id={branchId}
+          class="children"
+          class:guide-narrow={node.depth < INDENT_LEVELS_NARROW}
+          class:guide-wide={node.depth < INDENT_LEVELS_WIDE}
+          style:--parent-depth={node.depth}
+        >
+          {@render branch(node.children)}
+        </ul>
       {/if}
     </li>
   {/each}
@@ -98,25 +127,92 @@
   }
 
   .row {
+    --slot: calc(var(--space-4) + min(var(--depth), var(--max-depth)) * var(--space-6));
+    position: relative;
     box-sizing: border-box;
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
     padding: var(--space-2) var(--space-4);
-    padding-left: calc(var(--space-4) + min(var(--depth), var(--max-depth)) * var(--space-6));
+    padding-left: var(--slot);
+  }
+
+  /* Der Trenner beginnt an der Ebene der Zeile und kreuzt so keine Führungslinie. */
+  .row::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    left: var(--slot);
     border-top: 1px solid var(--border-default);
   }
 
-  .tree > li:first-child > .row {
-    border-top: 0;
+  .tree > li:first-child > .row::before {
+    display: none;
   }
 
-  /* 32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
-  .text {
-    display: flex;
-    flex-direction: column;
+  /* Führungslinie mittig unter dem Knopf des Oberteams, durch alle seine Unter-Teams.
+     Unterhalb der Einrückungsgrenze (siehe `--max-depth`) rückt nichts mehr ein, dann gibt es auch keine Linie. */
+  .children {
+    position: relative;
+  }
+
+  .children::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: calc(var(--space-4) + var(--parent-depth) * var(--space-6) + var(--space-6) / 2);
+    display: none;
+    border-left: 1px solid var(--border-default);
+  }
+
+  .guide-narrow::before {
+    display: block;
+  }
+
+  /* Die erste Spalte gehört dem Knopf und bleibt auch ohne Knopf frei, damit die Namen fluchten.
+     32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
+  .head {
+    display: grid;
+    grid-template-columns: var(--space-6) minmax(0, 1fr);
+    column-gap: var(--space-2);
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+
+  .head > :not(.toggle) {
+    grid-column: 2;
+  }
+
+  .toggle {
+    grid-column: 1;
+    grid-row: 2;
+    box-sizing: border-box;
+    width: var(--space-6);
+    height: var(--space-6);
+    padding: 0;
+    background: none;
+    border: 0;
+    border-radius: var(--radius-md);
+    color: var(--text-secondary);
+    cursor: pointer;
+  }
+
+  .toggle:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
+  }
+
+  .name {
+    grid-row: 2;
+  }
+
+  .hidden-count {
+    grid-row: 3;
+    color: var(--text-secondary);
+    font-size: var(--typography-body-s-regular-font-size);
+    line-height: var(--typography-body-s-regular-line-height);
   }
 
   .muted {
@@ -160,6 +256,10 @@
 
     .narrow-only {
       display: none;
+    }
+
+    .guide-wide::before {
+      display: block;
     }
   }
 </style>

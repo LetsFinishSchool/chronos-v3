@@ -1,0 +1,2 @@
+# [2026-12-13] ingest | Issue #233 Frontend: Team-Baum mit Führungslinien und Ein-/Ausklappen
+Ein-/Ausklapp-Knopf je Team mit Unter-Teams, Zustand als Menge im Seitenzustand (nicht gespeichert), Anzahl `descendantCount`, Führungslinien per CSS-`::before`; Abschnitt „Team-Baum: Führungslinien und Ein-/Ausklappen (#233)“ in `code/frontend.md`, Symbolsatz um `chevron-right`/`chevron-down` ergänzt, Vorschlag `proposals/2026-12-13-symbole-chevron.md` angelegt. Stolperstein: Eingeklappte Unterlisten werden nicht gerendert, `aria-controls` steht nur im aufgeklappten Zustand.

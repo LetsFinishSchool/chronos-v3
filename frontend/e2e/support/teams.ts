@@ -38,7 +38,7 @@ export async function treeOutline(page: Page): Promise<{ depth: number; name: st
         depth,
         name: row.querySelector(".name")!.textContent!.trim(),
         notMember: /Nicht Mitglied|Not a member/.test(row.textContent!),
-        canRename: row.querySelector("button") !== null,
+        canRename: row.querySelector("[data-rename-team]") !== null,
       };
     }),
   );
