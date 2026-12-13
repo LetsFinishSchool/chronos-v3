@@ -249,7 +249,10 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Technik anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: `Team ${TEAMS[1]!.name} umbenennen` })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
 
@@ -283,9 +286,14 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Wölfe anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Küche umbenennen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
 

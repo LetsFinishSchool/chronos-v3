@@ -11,6 +11,7 @@
   import { buildTree } from "#lib/teams/tree";
   import TeamTree from "#lib/teams/TeamTree.svelte";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
+  import TeamChildCreateDialog from "#lib/teams/TeamChildCreateDialog.svelte";
   import TeamRenameDialog from "#lib/teams/TeamRenameDialog.svelte";
 
   type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: TeamEntry[] };
@@ -19,7 +20,9 @@
   let createOpen = $state(false);
   let renameOpen = $state(false);
   let renaming = $state<Team>();
-  let renamedNotice = $state(false);
+  let childOpen = $state(false);
+  let childParent = $state<Team>();
+  let notice = $state<string>();
   let renamedId: string | undefined;
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
@@ -60,14 +63,35 @@
     trigger = event.currentTarget as Element;
     renaming = team;
     renamedId = undefined;
-    renamedNotice = false;
+    notice = undefined;
     renameOpen = true;
+  }
+
+  function openCreateChild(event: MouseEvent, team: Team) {
+    trigger = event.currentTarget as Element;
+    childParent = team;
+    renamedId = undefined;
+    notice = undefined;
+    childOpen = true;
   }
 
   // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit die Liste beim Schließen schon den neuen Namen zeigt und `closed` die Aktion findet.
   async function renamed(team: Team) {
-    renamedNotice = true;
+    notice = t("team-renamed");
     renamedId = team.id;
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Wie beim Umbenennen bleibt der Dialog bis zum Neuladen im Ladezustand. Der Auslöser (die Aktion des Oberteams) bleibt im Baum und bekommt den Fokus zurück.
+  async function childCreated(team: Team, parent: Team) {
+    notice = t("team-child-created", { name: team.name, parent: parent.name });
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Das Oberteam ist weg oder die Mitgliedschaft endete: Der Baum soll den heutigen Stand zeigen, der Dialog bleibt mit der Erklärung offen.
+  async function childUnavailable() {
     await load({ silent: true });
     await tick();
   }
@@ -123,15 +147,16 @@
       </Button>
     </section>
   {:else}
-    {#if renamedNotice}
-      <div class="notice"><Alert variant="success" onclose={() => (renamedNotice = false)}>{t("team-renamed")}</Alert></div>
+    {#if notice}
+      <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
     {/if}
-    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} />
+    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} oncreatechild={openCreateChild} />
   {/if}
 </main>
 
 <TeamCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
 <TeamRenameDialog bind:open={renameOpen} team={renaming} onrenamed={renamed} onclose={closed} />
+<TeamChildCreateDialog bind:open={childOpen} parent={childParent} oncreated={childCreated} onunavailable={childUnavailable} onclose={closed} />
 
 <style>
   .head {

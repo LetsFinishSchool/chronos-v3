@@ -531,6 +531,204 @@ test.describe("Team umbenennen", () => {
   });
 });
 
+async function openCreateChild(page: Page, parentName: string) {
+  await page.getByRole("button", { name: `Unter-Team von ${parentName} anlegen` }).click();
+  const dialog = page.getByRole("dialog", { name: `Unter-Team von „${parentName}“ anlegen` });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+test.describe("Unter-Team anlegen", () => {
+  test("gegen den echten Server: in einem Wurzel-Team und in einem Unter-Team (drei Ebenen), der Baum zeigt es an der richtigen Stelle", async ({ page, request, baseURL }) => {
+    // Der Server sortiert Geschwister nach Name; die Anfangsbuchstaben legen die erwartete Reihenfolge fest.
+    const rootName = uniqueName();
+    const childName = `B${uniqueName(11)}`;
+    const grandchildName = `C${uniqueName(11)}`;
+    await createTeamViaApi(request, baseURL!, rootName);
+    await page.goto("/teams");
+
+    let dialog = await openCreateChild(page, rootName);
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await dialog.getByRole("textbox", { name: "Name" }).fill(childName);
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: `Unter-Team „${childName}“ von „${rootName}“ angelegt.` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Unter-Team von ${rootName} anlegen` })).toBeFocused();
+
+    dialog = await openCreateChild(page, childName);
+    await dialog.getByRole("textbox", { name: "Name" }).fill(grandchildName);
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: `Unter-Team „${grandchildName}“ von „${childName}“ angelegt.` })).toBeVisible();
+    await expect(page.getByRole("button", { name: `Unter-Team von ${childName} anlegen` })).toBeFocused();
+
+    const names = [rootName, childName, grandchildName];
+    expect((await treeOutline(page)).filter((row) => names.includes(row.name))).toEqual([
+      { depth: 0, name: rootName, notMember: false, canRename: true },
+      { depth: 1, name: childName, notMember: false, canRename: true },
+      { depth: 2, name: grandchildName, notMember: false, canRename: true },
+    ]);
+
+    await page.reload();
+    await expect(page.getByRole("button", { name: `Team ${grandchildName} umbenennen` })).toBeVisible();
+    expect((await treeOutline(page)).filter((row) => names.includes(row.name)).map((row) => row.depth)).toEqual([0, 1, 2]);
+  });
+
+  test("der Name der Aktion nennt das Team; Zeilen ohne Mitgliedschaft haben keine", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1)]);
+    await page.goto("/teams");
+
+    await expect(page.getByRole("button", { name: /^Unter-Team von .* anlegen$/ })).toHaveText(["", ""]);
+    await expect(page.getByRole("button", { name: "Unter-Team von Jugendkreis anlegen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unter-Team von Gruppe Wölfe anlegen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unter-Team von Gruppe Füchse anlegen" })).toHaveCount(0);
+  });
+
+  test("der Server bekommt Oberteam und getrimmten Namen", async ({ page }) => {
+    await listReturns(page, [alpha, beta]);
+    let body: unknown;
+    await page.route(CREATE, (route) => {
+      body = route.request().postDataJSON();
+      return json(route, { id: "0190a1b2-0000-7000-8000-000000000099", name: "Neu", parent_team_id: beta.id });
+    });
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Beta");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("  Neu  ");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    expect(body).toEqual({ name: "Neu", parent_team_id: beta.id });
+  });
+
+  test("ungültiger Name: Feldfehler, Dialog bleibt offen, nichts wird gesendet", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    let posts = 0;
+    await page.route(CREATE, (route) => {
+      posts += 1;
+      return route.abort();
+    });
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Alpha");
+    const field = dialog.getByRole("textbox", { name: "Name" });
+
+    await field.fill("   ");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(field).toHaveAttribute("aria-invalid", "true");
+    await expect(field).toHaveAccessibleDescription("Bitte einen Namen eingeben.");
+    await expect(field).toBeFocused();
+    await expect(dialog).toBeVisible();
+
+    await field.fill("a".repeat(33));
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(field).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(dialog).toBeVisible();
+    expect(posts).toBe(0);
+    await expect(page.getByRole("status").filter({ hasText: "angelegt" })).toHaveCount(0);
+  });
+
+  test("lehnt der Server den Namen ab, steht der Fehler am Feld und der Dialog bleibt offen", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    await page.route(CREATE, (route) => json(route, { code: "validation_error", params: { field: "name", reason: "too_long" } }, 422));
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Gültig");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveAccessibleDescription("Der Name darf höchstens 32 Zeichen lang sein.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await expect(dialog.getByRole("alert")).toHaveCount(0);
+  });
+
+  test("Serverfehler erscheint im Dialog, Name bleibt, zweiter Versuch gelingt", async ({ page }) => {
+    const created = { id: "0190a1b2-0000-7000-8000-000000000099", name: "Neu", parent_team_id: alpha.id };
+    let lists = 0;
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [alpha, { ...created, member: true }, beta] }));
+    let calls = 0;
+    await page.route(CREATE, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, created)));
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Das Unter-Team konnte nicht angelegt werden.");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Neu");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team Neu umbenennen" })).toBeVisible();
+    expect((await treeOutline(page)).map((row) => [row.depth, row.name])).toEqual([
+      [0, "Alpha"],
+      [1, "Neu"],
+      [0, "Beta"],
+    ]);
+    await expect(page.getByRole("status").filter({ hasText: "Unter-Team „Neu“ von „Alpha“ angelegt." })).toBeVisible();
+  });
+
+  test("nicht erlaubt: der Dialog erklärt es und bleibt offen, der Baum lädt neu und zeigt den heutigen Stand", async ({ page }) => {
+    let lists = 0;
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [beta] }));
+    await page.route(CREATE, (route) => json(route, { code: "not_found", params: {} }, 404));
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("alert")).toContainText("Das Team „Alpha“ ist nicht mehr verfügbar");
+    await expect(dialog).toBeVisible();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Neu");
+    await expect(page.getByRole("listitem")).toHaveText(["Beta"]);
+    await expect(page.getByRole("status").filter({ hasText: "angelegt" })).toHaveCount(0);
+
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+  });
+
+  test("Escape schließt ohne Anlegen, der Fokus geht an die Aktion zurück, das Feld ist beim nächsten Öffnen leer", async ({ page }) => {
+    await listReturns(page, [alpha, beta]);
+    await page.goto("/teams");
+    const trigger = page.getByRole("button", { name: "Unter-Team von Beta anlegen" });
+
+    let dialog = await openCreateChild(page, "Beta");
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Verworfen");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(trigger).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Alpha", "Beta"]);
+
+    dialog = await openCreateChild(page, "Beta");
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("");
+  });
+
+  test("während des Speicherns sind Feld und Button gesperrt", async ({ page }) => {
+    await listReturns(page, [alpha]);
+    let release!: () => void;
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(CREATE, async (route) => {
+      await gate;
+      await json(route, { id: "0190a1b2-0000-7000-8000-000000000099", name: "Neu", parent_team_id: alpha.id });
+    });
+    await page.goto("/teams");
+    const dialog = await openCreateChild(page, "Alpha");
+
+    await dialog.getByRole("textbox", { name: "Name" }).fill("Neu");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(dialog.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeDisabled();
+
+    release();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  });
+});
+
 test.describe("Team-Baum", () => {
   test("Unter-Teams, per API angelegt, erscheinen verschachtelt unter ihrem Oberteam", async ({ page, request, baseURL }) => {
     // Der Server sortiert Geschwister nach Name; die Anfangsbuchstaben legen die erwartete Reihenfolge fest.
