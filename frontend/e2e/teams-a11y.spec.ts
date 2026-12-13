@@ -488,11 +488,15 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Jugend“ löschen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Wölfe einklappen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -511,6 +515,31 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Escape");
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
+  });
+
+  test("Ein- und Ausklappen allein mit der Tastatur: Enter und Leertaste, der Fokus bleibt auf dem Knopf", async ({ page }) => {
+    await page.route(LIST, (route) => json(route, { teams: [entry(1, "Jugend", null), entry(2, "Wölfe", 1), entry(3, "Küche", 2)] }));
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const toggle = page.getByRole("button", { name: "Jugend einklappen" });
+    await expect(toggle).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(page.getByText("Wölfe", { exact: true })).toHaveCount(0);
+    const expanded = page.getByRole("button", { name: "Jugend ausklappen" });
+    await expect(expanded).toBeFocused();
+    await expect(expanded).toHaveAttribute("aria-expanded", "false");
+
+    await page.keyboard.press("Space");
+    await expect(page.getByText("Wölfe", { exact: true })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeFocused();
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
   });
 
   test("Team löschen allein mit der Tastatur: Fokus auf Abbrechen, Bestätigung nur über den Gefahr-Button, danach Fokus am nächsten Team", async ({ page }) => {

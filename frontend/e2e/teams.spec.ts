@@ -1256,3 +1256,230 @@ test.describe("Team löschen", () => {
     await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
   });
 });
+
+const FOLDABLE = [
+  entry(1, "Verband"),
+  entry(2, "Bezirk Nord", 1),
+  entry(3, "Gemeinde", 2),
+  entry(4, "Bezirk Süd", 1, false),
+  entry(5, "Gemeinde Süd", 4, false),
+  entry(6, "Einzelteam"),
+  entry(7, "Bezirk Ost", 1),
+];
+
+function toggle(page: Page, name: string, action: "einklappen" | "ausklappen") {
+  return page.getByRole("button", { name: `${name} ${action}`, exact: true });
+}
+
+test.describe("Team-Baum: Ein- und Ausklappen", () => {
+  test("nur Teams mit Unter-Teams haben den Knopf (24 × 24 px, aria-expanded), die Namen fluchten", async ({ page }) => {
+    await listReturns(page, FOLDABLE);
+    await page.goto("/teams");
+    await expect(toggle(page, "Verband", "einklappen")).toBeVisible();
+
+    const toggles = page.locator("button[aria-expanded]");
+    await expect(toggles).toHaveCount(3);
+    await expect(page.locator("button[aria-expanded=true]")).toHaveCount(3);
+    for (const [index, name] of ["Verband", "Bezirk Nord", "Bezirk Süd"].entries()) {
+      await expect(toggles.nth(index)).toHaveAccessibleName(`${name} einklappen`);
+      expect(await toggles.nth(index).boundingBox()).toMatchObject({ width: 24, height: 24 });
+    }
+    for (const name of ["Gemeinde", "Gemeinde Süd", "Einzelteam", "Bezirk Ost"]) {
+      await expect(page.getByRole("button", { name: new RegExp(`^${name} (ein|aus)klappen$`) })).toHaveCount(0);
+    }
+
+    const left = async (name: string) => (await page.getByText(name, { exact: true }).boundingBox())!.x;
+    expect(await left("Verband")).toBe(await left("Einzelteam"));
+    expect(await left("Bezirk Nord")).toBe(await left("Bezirk Ost"));
+    expect(await left("Bezirk Nord")).toBe(await left("Bezirk Süd"));
+  });
+
+  test("Einklappen blendet alle Unter-Teams aus und nennt ihre Zahl, Ausklappen zeigt sie wieder, andere Teams bleiben unverändert", async ({ page }) => {
+    await listReturns(page, FOLDABLE);
+    await page.goto("/teams");
+    const hidden = ["Bezirk Nord", "Gemeinde", "Bezirk Süd", "Gemeinde Süd", "Bezirk Ost"];
+
+    await toggle(page, "Bezirk Süd", "einklappen").click();
+    await expect(page.getByText("Gemeinde Süd", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("1 Unter-Team", { exact: true })).toBeVisible();
+    await expect(toggle(page, "Bezirk Süd", "ausklappen")).toHaveAttribute("aria-expanded", "false");
+
+    await toggle(page, "Verband", "einklappen").click();
+    for (const name of hidden) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    await expect(page.getByText("5 Unter-Teams", { exact: true })).toBeVisible();
+    await expect(toggle(page, "Verband", "ausklappen")).toHaveAttribute("aria-expanded", "false");
+    await expect(page.getByText("Einzelteam", { exact: true })).toBeVisible();
+    await expect(page.locator("button[aria-expanded]")).toHaveCount(1);
+
+    await toggle(page, "Verband", "ausklappen").click();
+    for (const name of ["Bezirk Nord", "Gemeinde", "Bezirk Süd", "Bezirk Ost"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByText("Gemeinde Süd", { exact: true })).toHaveCount(0);
+    await expect(page.getByText("1 Unter-Team", { exact: true })).toBeVisible();
+    await expect(page.getByText("5 Unter-Teams", { exact: true })).toHaveCount(0);
+    await expect(toggle(page, "Bezirk Nord", "einklappen")).toHaveAttribute("aria-expanded", "true");
+  });
+
+  test("auch Zeilen ohne Mitgliedschaft lassen sich einklappen, die Aktionen eines eingeklappten Teams bleiben", async ({ page }) => {
+    await listReturns(page, FOLDABLE);
+    await page.goto("/teams");
+
+    await expect(page.getByText("Nicht Mitglied")).toHaveCount(2);
+    await toggle(page, "Bezirk Süd", "einklappen").click();
+    await expect(page.getByText("Nicht Mitglied")).toHaveCount(1);
+    await toggle(page, "Bezirk Nord", "einklappen").click();
+    await expect(page.getByRole("button", { name: "Team Bezirk Nord umbenennen" })).toBeVisible();
+    await expect(page.getByRole("button", { name: "Unter-Team von Bezirk Nord anlegen" })).toBeVisible();
+  });
+
+  test.describe("englisch", () => {
+    test.use({ locale: "en-GB" });
+
+    test("Namen der Knöpfe und Mehrzahl der Unter-Teams", async ({ page }) => {
+      await listReturns(page, FOLDABLE);
+      await page.goto("/teams");
+
+      await page.getByRole("button", { name: "Collapse Bezirk Süd", exact: true }).click();
+      await expect(page.getByText("1 sub-team", { exact: true })).toBeVisible();
+      await page.getByRole("button", { name: "Collapse Verband", exact: true }).click();
+      await expect(page.getByText("5 sub-teams", { exact: true })).toBeVisible();
+      await expect(page.getByRole("button", { name: "Expand Verband", exact: true })).toHaveAttribute("aria-expanded", "false");
+    });
+  });
+
+  test("der Zustand wird nicht gespeichert: nach dem Neuladen ist alles aufgeklappt", async ({ page }) => {
+    await listReturns(page, FOLDABLE);
+    await page.goto("/teams");
+    await toggle(page, "Verband", "einklappen").click();
+    await expect(page.getByText("Bezirk Nord", { exact: true })).toHaveCount(0);
+
+    await page.reload();
+
+    await expect(page.getByText("Bezirk Nord", { exact: true })).toBeVisible();
+    await expect(page.locator("button[aria-expanded=false]")).toHaveCount(0);
+    expect(await page.evaluate(() => localStorage.length)).toBe(0);
+  });
+
+  test("aria-controls nennt die Unterliste, aria-level die Ebene", async ({ page }) => {
+    await listReturns(page, chain(3));
+    await page.goto("/teams");
+
+    const first = toggle(page, "Ebene 0", "einklappen");
+    const target = await first.getAttribute("aria-controls");
+    expect(target).toBeTruthy();
+    await expect(page.locator(`ul[id="${target}"]`)).toHaveCount(1);
+    await expect(page.locator(`ul[id="${target}"] > li`)).toHaveCount(1);
+    await expect(page.locator("main li")).toHaveCount(3);
+    expect(await page.locator("main li").evaluateAll((items) => items.map((item) => item.getAttribute("aria-level")))).toEqual(["1", "2", "3"]);
+
+    await first.click();
+    await expect(page.locator(`ul[id="${target}"]`)).toHaveCount(0);
+    await expect(toggle(page, "Ebene 0", "ausklappen")).not.toHaveAttribute("aria-controls");
+  });
+
+  test("Unter-Team anlegen klappt das Oberteam auf, andere eingeklappte Teams und der Zustand beim Umbenennen bleiben", async ({ page, request, baseURL }) => {
+    const first = uniqueName();
+    const second = `B${uniqueName(11)}`;
+    const firstChild = `C${uniqueName(11)}`;
+    const secondChild = `D${uniqueName(11)}`;
+    const created = `E${uniqueName(11)}`;
+    const renamed = `F${uniqueName(11)}`;
+    const firstRoot = await createTeamViaApi(request, baseURL!, first);
+    await createTeamViaApi(request, baseURL!, firstChild, firstRoot.id);
+    const secondRoot = await createTeamViaApi(request, baseURL!, second);
+    await createTeamViaApi(request, baseURL!, secondChild, secondRoot.id);
+    await page.goto("/teams");
+    await toggle(page, first, "einklappen").click();
+    await toggle(page, second, "einklappen").click();
+    await expect(page.getByText(firstChild, { exact: true })).toHaveCount(0);
+
+    const dialog = await openCreateChild(page, first);
+    await dialog.getByRole("textbox", { name: "Name" }).fill(created);
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: `Unter-Team „${created}“ von „${first}“ angelegt.` })).toBeVisible();
+    await expect(page.getByText(created, { exact: true })).toBeVisible();
+    await expect(page.getByText(firstChild, { exact: true })).toBeVisible();
+    await expect(toggle(page, first, "einklappen")).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("button", { name: `Unter-Team von ${first} anlegen` })).toBeFocused();
+    await expect(page.getByText(secondChild, { exact: true })).toHaveCount(0);
+    await expect(toggle(page, second, "ausklappen")).toHaveAttribute("aria-expanded", "false");
+
+    const rename = await openRename(page, first);
+    await rename.getByRole("textbox", { name: "Name" }).fill(renamed);
+    await rename.getByRole("button", { name: "Speichern" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: `Team ${renamed} umbenennen` })).toBeFocused();
+    await expect(page.getByText(secondChild, { exact: true })).toHaveCount(0);
+    await expect(toggle(page, second, "ausklappen")).toHaveAttribute("aria-expanded", "false");
+    await expect(toggle(page, renamed, "einklappen")).toHaveAttribute("aria-expanded", "true");
+
+    await page.reload();
+    await expect(page.getByText(secondChild, { exact: true })).toBeVisible();
+    await expect(page.getByText(created, { exact: true })).toBeVisible();
+  });
+
+  test("Unter-Team anlegen im eingeklappten Team: das Oberteam bleibt bedienbar und wird erst nach Erfolg aufgeklappt", async ({ page, request, baseURL }) => {
+    const rootName = uniqueName();
+    const childName = `B${uniqueName(11)}`;
+    const newName = `C${uniqueName(11)}`;
+    const root = await createTeamViaApi(request, baseURL!, rootName);
+    await createTeamViaApi(request, baseURL!, childName, root.id);
+    await page.goto("/teams");
+    await toggle(page, rootName, "einklappen").click();
+
+    const dialog = await openCreateChild(page, rootName);
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText(childName, { exact: true })).toHaveCount(0);
+    await expect(toggle(page, rootName, "ausklappen")).toHaveAttribute("aria-expanded", "false");
+
+    const again = await openCreateChild(page, rootName);
+    await again.getByRole("textbox", { name: "Name" }).fill(newName);
+    await again.getByRole("button", { name: "Anlegen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByText(newName, { exact: true })).toBeVisible();
+    await expect(page.getByText(childName, { exact: true })).toBeVisible();
+  });
+
+  test("Löschen im ein- und im aufgeklappten Baum: der Dialog zählt alle Unter-Teams, der Fokus geht an ein sichtbares Team", async ({ page, request, baseURL }) => {
+    const names = [uniqueName(), `B${uniqueName(11)}`, `C${uniqueName(11)}`];
+    const survivor = `D${uniqueName(11)}`;
+    const root = await createTeamViaApi(request, baseURL!, names[0]!);
+    const child = await createTeamViaApi(request, baseURL!, names[1]!, root.id);
+    await createTeamViaApi(request, baseURL!, names[2]!, child.id);
+    await createTeamViaApi(request, baseURL!, survivor);
+    await page.goto("/teams");
+    await toggle(page, names[0]!, "einklappen").click();
+
+    const dialog = await openDelete(page, names[0]!);
+    await expect(dialog.getByRole("button", { name: "Team und 2 Unter-Teams löschen" })).toBeEnabled();
+    await dialog.getByRole("button", { name: "Abbrechen" }).click();
+    await expect(page.getByRole("button", { name: `Team „${names[0]}“ löschen` })).toBeFocused();
+
+    const confirm = await openDelete(page, names[0]!);
+    await confirm.getByRole("button", { name: "Team und 2 Unter-Teams löschen" }).click();
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
+    for (const name of names) await expect(page.getByText(name, { exact: true })).toHaveCount(0);
+    await expect(page.getByText(survivor, { exact: true })).toBeVisible();
+    await expect(page.locator(":focus")).toHaveAttribute("data-delete-team", /.+/);
+  });
+
+  test("wird ein Oberteam eingeklappt, während der Dialog offen ist, geht der Fokus beim Schließen an seinen Knopf", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugend"), entry(2, "Wölfe", 1), entry(3, "Küche", 2)]);
+    await page.goto("/teams");
+    await openRename(page, "Küche");
+
+    // Ein Klick per Skript erreicht den Knopf hinter dem modalen Dialog.
+    await page.evaluate(() => {
+      document.querySelector<HTMLElement>(`[data-toggle-team="${"0190a1b2-0000-7000-8000-000000000001"}"]`)!.click();
+    });
+    await expect(page.getByText("Wölfe", { exact: true })).toHaveCount(0);
+    await page.keyboard.press("Escape");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(toggle(page, "Jugend", "ausklappen")).toBeFocused();
+  });
+});
+
