@@ -56,8 +56,8 @@
     const raw = location.hash.replace(/^#\/?/, "");
     const [path, query = ""] = raw.split("?");
     // Nur Ansichten, die diese Richtung hat (das Termin-Detail gibt es nur in A).
-    const exists = document.querySelector(`[data-view='${path}'], [data-view][data-for~='${path}']`);
-    const route = ROUTES.includes(path) && exists ? path : "start";
+    const known = ROUTES.includes(path) && document.querySelector(`[data-view='${path}'], [data-view][data-for~='${path}']`);
+    const route = known ? path : "start";
     return { route, params: new URLSearchParams(query) };
   }
 
@@ -141,6 +141,8 @@
     for (const el of p.disable) el.disabled = busy;
     p.submitLabel.textContent = busy ? T["button-loading"] : p.submit.dataset.label;
     p.submit.toggleAttribute("data-busy", busy);
+    // Chrome lässt nach mehrfachem Escape den cancel-Abbruch nicht mehr zu; closedby sperrt das Schließen ganz.
+    dialog.setAttribute("closedby", busy ? "none" : "closerequest");
     dialog.setAttribute("aria-busy", String(busy));
   }
 
@@ -285,10 +287,13 @@
     for (const el of $$("[data-login-default]")) el.hidden = params.has("login");
 
     for (const dialog of $$("dialog[open]")) dialog.close();
-    setMenu(params.get("menu"), params.has("menu"));
+    const menu = params.get("menu");
+    const menuExists = $$("[data-menu]").some((m) => m.dataset.menu === menu);
+    setMenu(menuExists ? menu : null, menuExists);
     if (params.has("dialog")) applyDialogCase(params.get("dialog"), params.get("fall"));
 
     $(".proto")?.toggleAttribute("data-off", params.get("steuerung") === "aus");
+    root.dataset.steuerung = params.get("steuerung") === "aus" ? "aus" : "an";
     syncProtoPanel();
 
     if (!firstRender && !params.has("dialog")) {

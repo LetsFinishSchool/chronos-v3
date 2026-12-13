@@ -133,7 +133,8 @@ a {
   line-height: var(--typography-body-s-regular-line-height);
 }
 
-.proto[data-off] {
+.proto[data-off],
+html[data-steuerung="aus"] .proto-hint {
   display: none;
 }
 

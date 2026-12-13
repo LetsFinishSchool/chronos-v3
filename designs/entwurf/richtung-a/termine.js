@@ -25,7 +25,6 @@
       title: "Leiterrunde Dezember",
       team: "Leitungsteam Ortsgruppe Nord",
       kind: "treffen",
-      group: "Diese Woche",
       weekday: "Mo",
       day: "14",
       month: "Dez",
@@ -53,7 +52,6 @@
       title: "Gruppenstunde: Waldweihnacht",
       team: "Gruppenstunde Wölflinge",
       kind: "treffen",
-      group: "Diese Woche",
       weekday: "Mi",
       day: "16",
       month: "Dez",
@@ -73,7 +71,6 @@
       title: "Anmeldeschluss Winterfahrt",
       team: "Zeltlager 2027",
       kind: "frist",
-      group: "Diese Woche",
       weekday: "Fr",
       day: "18",
       month: "Dez",
@@ -89,7 +86,6 @@
       title: "Materialinventur",
       team: "Vorstand",
       kind: "treffen",
-      group: "Diese Woche",
       weekday: "Sa",
       day: "19",
       month: "Dez",
@@ -109,7 +105,6 @@
       title: "Weihnachtsfeier Bezirk",
       team: "Bezirksleitung Rhein-Neckar-Süd",
       kind: "treffen",
-      group: "Nächste Woche",
       weekday: "Di",
       day: "22",
       month: "Dez",
@@ -129,7 +124,6 @@
       title: "Kassenprüfung",
       team: "Vorstand",
       kind: "treffen",
-      group: "Nächste Woche",
       weekday: "Mi",
       day: "23",
       month: "Dez",
@@ -150,7 +144,6 @@
       title: "Planungstreffen Zeltlager",
       team: "Zeltlager 2027",
       kind: "treffen",
-      group: "Januar",
       weekday: "Do",
       day: "7",
       month: "Jan",
@@ -170,7 +163,10 @@
   const state = { on: false, created: 0 };
   const timeText = (e) => (e.kind === "frist" ? `bis ${e.start}` : e.end ? `${e.start} – ${e.end}` : `ab ${e.start}`);
   const byId = (id) => events.find((e) => e.id === id);
-  const next = () => events.find((e) => e.kind === "treffen" && !e.cancelled);
+  // „Heute“ ist im Prototyp fest Sonntag, 13. Dezember 2026, damit Gruppen und Screenshots gleich bleiben.
+  const groupOf = (iso) => (iso <= "2026-12-20" ? "Diese Woche" : iso <= "2026-12-27" ? "Nächste Woche" : new Intl.DateTimeFormat("de-DE", { month: "long", year: iso.startsWith("2026") ? undefined : "numeric" }).format(new Date(`${iso}T12:00`)));
+  const sorted = () => [...events].sort((a, b) => (a.iso + a.start).localeCompare(b.iso + b.start));
+  const next = () => sorted().find((e) => e.kind === "treffen" && !e.cancelled);
   const hydrate = (root) => window.ChronosPrototyp.hydrateIcons(root);
 
   function dateTile(e, large) {
@@ -215,6 +211,15 @@
   function renderHero() {
     const hero = $("[data-termin-next]");
     const e = next();
+    if (!e) {
+      hero.innerHTML = `
+      <div class="next-card">
+        <span class="next-icon" aria-hidden="true"><svg class="icon icon-lg" data-icon="calendar"></svg></span>
+        <div><p class="next-title">Noch keine Termine</p><p class="next-text">Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.</p></div>
+      </div>`;
+      hydrate(hero);
+      return;
+    }
     hero.innerHTML = `
       <article class="next-card next-event">
         ${dateTile(e, true)}
@@ -233,15 +238,16 @@
     const open = events.filter((x) => x.kind === "treffen" && !x.cancelled && x.answer === "offen").length;
     $("[data-slot='open-count']").textContent = open === 1 ? "1 Rückmeldung offen" : `${open} Rückmeldungen offen`;
 
-    const groups = [...new Set(events.map((x) => x.group))];
+    const list = sorted();
+    const groups = [...new Set(list.map((x) => groupOf(x.iso)))];
     $("[data-termin-agenda]").innerHTML = groups
       .map(
         (g) => `
         <section class="agenda-group" aria-label="${esc(g)}">
           <h3 class="agenda-heading">${esc(g)}</h3>
           <ul class="agenda-list">
-            ${events
-              .filter((x) => x.group === g)
+            ${list
+              .filter((x) => groupOf(x.iso) === g)
               .map(
                 (x) => `
               <li class="event${x.cancelled ? " event-cancelled" : ""}${x.kind === "frist" ? " event-frist" : ""}">
@@ -375,7 +381,9 @@
     $("[data-termin-field='beginn']", d).value = editing ? editing.start : "19:00";
     $("[data-termin-field='ende']", d).value = editing ? editing.end || "21:00" : "21:00";
     const select = $("[data-termin-field='team']", d);
-    select.replaceChildren(...window.ChronosPrototyp.state.teams.map((name) => new Option(name, name, false, editing ? name === editing.team : false)));
+    const teams = window.ChronosPrototyp.state.teams;
+    const names = editing && !teams.includes(editing.team) ? [editing.team, ...teams] : teams;
+    select.replaceChildren(...names.map((name) => new Option(name, name, false, editing ? name === editing.team : false)));
     setKind(editing ? editing.kind : "treffen");
     showErrors({});
     if (!d.open) d.showModal();
@@ -422,7 +430,7 @@
       }
     } else {
       state.created += 1;
-      target = { id: `neu-${state.created}`, group: "Neu angelegt", answer: "zugesagt", note: "", answers: { zugesagt: [ME], zeitweise: [], abgesagt: [], offen: ["Lena", "Jonas", "Mia"] }, messages: [], ...fields };
+      target = { id: `neu-${state.created}`, answer: "zugesagt", note: "", answers: { zugesagt: [ME], zeitweise: [], abgesagt: [], offen: ["Lena", "Jonas", "Mia"] }, messages: [], ...fields };
       events.unshift(target);
     }
     d.close();
