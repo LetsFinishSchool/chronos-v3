@@ -15,11 +15,11 @@ describe("listTeams", () => {
     expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.list");
   });
 
-  it("lässt Unter-Teams ohne Mitgliedschaft weg", async () => {
+  it("behält Unter-Teams ohne Mitgliedschaft", async () => {
     const parent = { ...team, parent_team_id: null, member: true };
     const child = { id: "0190a1b2-0000-7000-8000-000000000043", name: "Licht", parent_team_id: team.id, member: false };
     const fetch = vi.fn().mockResolvedValue(reply({ teams: [parent, child] }));
-    expect(await listTeams({ fetch })).toEqual([parent]);
+    expect(await listTeams({ fetch })).toEqual([parent, child]);
   });
 
   it("wirft den ApiError bei einem Serverfehler", async () => {

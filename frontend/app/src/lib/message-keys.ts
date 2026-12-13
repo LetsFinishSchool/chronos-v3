@@ -33,6 +33,7 @@ export type MessageKey =
   | "team-rename-error"
   | "team-rename-not-permitted"
   | "team-renamed"
+  | "team-tree-not-member"
   | "auth-login"
   | "auth-relogin"
   | "auth-logout"
