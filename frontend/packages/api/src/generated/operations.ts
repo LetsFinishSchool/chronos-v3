@@ -3,6 +3,8 @@
 import type {
   TeamCreateParams,
   TeamCreateResult,
+  TeamDeleteParams,
+  TeamDeleteResult,
   TeamDeletePreviewParams,
   TeamDeletePreviewResult,
   TeamListParams,
@@ -13,6 +15,7 @@ import type {
 
 export interface Operations {
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
+  "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
   "team.list": { params: TeamListParams; result: TeamListResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
@@ -20,6 +23,7 @@ export interface Operations {
 
 export const operationNames = [
   "team.create",
+  "team.delete",
   "team.delete_preview",
   "team.list",
   "team.rename",
