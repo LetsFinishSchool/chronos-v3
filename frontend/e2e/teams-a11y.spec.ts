@@ -1,5 +1,6 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
 import { expectNoA11yViolations } from "./support/axe";
+import { chain, entry } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
 const CREATE = "**/api/v1/operations/team.create";
@@ -70,6 +71,7 @@ const LANGUAGES = [
     renameSaveError: "Das Team konnte nicht gespeichert werden.",
     renameNotPermitted: "Du bist nicht Mitglied dieses Teams",
     renamed: "Team umbenannt",
+    notMember: "Nicht Mitglied",
   },
   {
     locale: "en-GB",
@@ -84,10 +86,25 @@ const LANGUAGES = [
     renameSaveError: "The team could not be saved.",
     renameNotPermitted: "You are not a member of this team",
     renamed: "Team renamed",
+    notMember: "Not a member",
   },
 ];
 
 const DE = LANGUAGES[0]!;
+
+/** Acht Ebenen mit Geschwistern; „Nicht Mitglied“ bei den Unter-Teams der Ebene 2 und beim letzten Team. */
+const TREE = [
+  ...chain(8),
+  entry(200, "Geschwister ohne Mitgliedschaft", 101, false),
+  entry(201, "Zweite Wurzel", null, false),
+  entry(202, "W".repeat(32), 201, false),
+];
+
+const VIEWPORTS = [
+  { name: "Mobil", width: 320, height: 800 },
+  { name: "Tablet", width: 768, height: 1024 },
+  { name: "Desktop", width: 1280, height: 800 },
+];
 
 for (const language of LANGUAGES) {
   test.describe(`Barrierefreiheit (${language.lang})`, () => {
@@ -98,6 +115,17 @@ for (const language of LANGUAGES) {
         await showList(page, state);
         await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
         await expectState(page, state, language.texts);
+        await expectNoA11yViolations(page);
+      });
+    }
+
+    for (const viewport of VIEWPORTS) {
+      test(`Team-Baum mit Unter-Teams und Zeilen ohne Mitgliedschaft (${viewport.name}): axe ohne Verstöße`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        await page.route(LIST, (route) => json(route, { teams: TREE }));
+        await page.goto("/teams");
+        await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
+        await expect(page.getByText(language.notMember)).toHaveCount(3);
         await expectNoA11yViolations(page);
       });
     }
@@ -160,6 +188,13 @@ for (const language of LANGUAGES) {
 
 test.describe("Dunkelmodus", () => {
   test.use({ colorScheme: "dark" });
+
+  test("Team-Baum mit Zeilen ohne Mitgliedschaft: axe ohne Verstöße", async ({ page }) => {
+    await page.route(LIST, (route) => json(route, { teams: TREE }));
+    await page.goto("/teams");
+    await expect(page.getByText("Nicht Mitglied")).toHaveCount(3);
+    await expectNoA11yViolations(page);
+  });
 
   for (const state of STATES) {
     test(`Teamliste im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
@@ -235,6 +270,32 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
   });
 
+  test("Aktionen im Baum allein mit der Tastatur: Zeilen ohne Mitgliedschaft haben keine Aktion", async ({ page }) => {
+    await page.route(LIST, (route) =>
+      json(route, { teams: [entry(1, "Jugend", null), entry(2, "Füchse", 1, false), entry(3, "Wölfe", 1), entry(4, "Küche", 3)] }),
+    );
+    await page.route(RENAME, (route) => json(route, { id: entry(3, "").id, name: "Neu" }));
+    await page.goto("/teams");
+    await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeVisible();
+
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team Küche umbenennen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Team umbenennen" });
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toHaveValue("Wölfe");
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
+  });
+
   test("Erneut versuchen allein mit der Tastatur", async ({ page }) => {
     let calls = 0;
     await page.route(LIST, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, { teams: TEAMS })));
@@ -283,6 +344,22 @@ test.describe("320 px Breite", () => {
     await expect(dialog.getByRole("alert")).toBeVisible();
     await noHorizontalScroll(page);
     await expect(dialog.getByRole("button", { name: "Speichern" })).toBeInViewport();
+  });
+
+  test("Team-Baum mit sechs Ebenen und langen Namen: kein horizontales Scrollen, Aktionen erreichbar", async ({ page }) => {
+    const long = (level: number) => `${level}`.repeat(32);
+    await page.route(LIST, (route) => json(route, { teams: [...chain(6, long), entry(300, "W".repeat(32), 105, false)] }));
+    await page.goto("/teams");
+    const deepest = page.getByRole("button", { name: `Team ${long(5)} umbenennen` });
+    await expect(deepest).toBeVisible();
+
+    await noHorizontalScroll(page);
+    await deepest.scrollIntoViewIfNeeded();
+    await expect(deepest).toBeInViewport();
+    await expect(page.getByText("Nicht Mitglied")).toBeVisible();
+    await deepest.click();
+    await expect(page.getByRole("dialog", { name: "Team umbenennen" })).toBeVisible();
+    await noHorizontalScroll(page);
   });
 
   test("Dialog mit Feldfehler und Speicherfehler: kein horizontales Scrollen, Buttons erreichbar", async ({ page }) => {

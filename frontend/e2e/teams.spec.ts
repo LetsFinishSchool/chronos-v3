@@ -533,7 +533,8 @@ test.describe("Team umbenennen", () => {
 
 test.describe("Team-Baum", () => {
   test("Unter-Teams, per API angelegt, erscheinen verschachtelt unter ihrem Oberteam", async ({ page, request, baseURL }) => {
-    const names = [uniqueName(), uniqueName(), uniqueName(), uniqueName()];
+    // Der Server sortiert Geschwister nach Name; die Anfangsbuchstaben legen die erwartete Reihenfolge fest.
+    const names = [uniqueName(), `B${uniqueName(11)}`, `C${uniqueName(11)}`, `D${uniqueName(11)}`];
     const root = await createTeamViaApi(request, baseURL!, names[0]!);
     const child = await createTeamViaApi(request, baseURL!, names[1]!, root.id);
     await createTeamViaApi(request, baseURL!, names[2]!, child.id);
