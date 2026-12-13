@@ -249,7 +249,10 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team „Technik“ löschen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: `Team ${TEAMS[1]!.name} umbenennen` })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
 
@@ -270,7 +273,7 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
   });
 
-  test("Aktionen im Baum allein mit der Tastatur: Zeilen ohne Mitgliedschaft haben keine Aktion", async ({ page }) => {
+  test("Aktionen im Baum allein mit der Tastatur: Zeilen ohne Mitgliedschaft haben keine Aktionen", async ({ page }) => {
     await page.route(LIST, (route) =>
       json(route, { teams: [entry(1, "Jugend", null), entry(2, "Füchse", 1, false), entry(3, "Wölfe", 1), entry(4, "Küche", 3)] }),
     );
@@ -283,9 +286,14 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team „Jugend“ löschen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Team „Wölfe“ löschen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Küche umbenennen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
 

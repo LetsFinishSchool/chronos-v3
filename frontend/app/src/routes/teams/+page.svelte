@@ -11,6 +11,7 @@
   import { buildTree } from "#lib/teams/tree";
   import TeamTree from "#lib/teams/TeamTree.svelte";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
+  import TeamDeleteDialog from "#lib/teams/TeamDeleteDialog.svelte";
   import TeamRenameDialog from "#lib/teams/TeamRenameDialog.svelte";
 
   type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: TeamEntry[] };
@@ -19,8 +20,13 @@
   let createOpen = $state(false);
   let renameOpen = $state(false);
   let renaming = $state<Team>();
-  let renamedNotice = $state(false);
+  let deleteOpen = $state(false);
+  let deleting = $state<Team>();
+  let notice = $state<"renamed" | "deleted">();
   let renamedId: string | undefined;
+  // Die Reihenfolge der Löschen-Aktionen beim Öffnen: Nach dem Löschen ist der Auslöser weg, der Fokus geht an den Nachbarn.
+  let deleteActions: string[] = [];
+  let deletedId: string | undefined;
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
 
@@ -43,12 +49,14 @@
   function openCreate(event: MouseEvent) {
     trigger = event.currentTarget as Element;
     renamedId = undefined;
+    deletedId = undefined;
     createOpen = true;
   }
 
   // Die native Rückgabe des Fokus greift nur, wenn der Browser den Button beim Klick fokussiert hat (Safari tut es nicht).
   // Nach dem Umbenennen sortiert der Server neu und der Baum wird aus der neuen Liste aufgebaut; die Kennung ist der stabile Anker für die Aktion des umbenannten Teams.
   function closed() {
+    if (deletedId) return focusAfterDeletion(deletedId);
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
     if (target?.isConnected) (target as HTMLElement).focus();
@@ -60,13 +68,54 @@
     trigger = event.currentTarget as Element;
     renaming = team;
     renamedId = undefined;
-    renamedNotice = false;
+    deletedId = undefined;
+    notice = undefined;
     renameOpen = true;
+  }
+
+  function openDelete(event: MouseEvent, team: Team) {
+    trigger = event.currentTarget as Element;
+    deleteActions = [...document.querySelectorAll<HTMLElement>("[data-delete-team]")].map((action) => action.dataset.deleteTeam!);
+    deleting = team;
+    renamedId = undefined;
+    deletedId = undefined;
+    notice = undefined;
+    deleteOpen = true;
+  }
+
+  // Der Dialog bleibt bis zum Neuladen im Löschzustand; `closed` sieht dann den neuen Baum.
+  async function deleted() {
+    notice = "deleted";
+    deletedId = deleting?.id;
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Ist das Team (oder der Auslöser) weg, erscheint der aktuelle Baum von selbst.
+  function unavailable() {
+    void load({ silent: true });
+  }
+
+  // Nächstes Team der Liste, sonst das vorherige; ohne Löschen-Aktion bleibt die Überschrift.
+  function focusAfterDeletion(id: string) {
+    const index = deleteActions.indexOf(id);
+    const neighbours = [...deleteActions.slice(index + 1), ...deleteActions.slice(0, index).reverse()];
+    for (const neighbour of neighbours) {
+      const action = document.querySelector<HTMLElement>(`[data-delete-team="${neighbour}"]`);
+      if (action) return action.focus();
+    }
+    focusHeading();
+  }
+
+  function focusHeading() {
+    const heading = head?.querySelector("h1");
+    heading?.setAttribute("tabindex", "-1");
+    heading?.focus();
   }
 
   // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit die Liste beim Schließen schon den neuen Namen zeigt und `closed` die Aktion findet.
   async function renamed(team: Team) {
-    renamedNotice = true;
+    notice = "renamed";
     renamedId = team.id;
     await load({ silent: true });
     await tick();
@@ -83,9 +132,7 @@
   async function retry() {
     await load();
     await tick();
-    const heading = head?.querySelector("h1");
-    heading?.setAttribute("tabindex", "-1");
-    heading?.focus();
+    focusHeading();
   }
 
   onMount(() => void load());
@@ -103,6 +150,12 @@
       <span class="create"><Icon icon={Plus} /><span class="label">{t("teams-create")}</span></span>
     </Button>
   </div>
+
+  {#if notice && view.kind === "ready"}
+    <div class="notice">
+      <Alert variant="success" onclose={() => (notice = undefined)}>{notice === "deleted" ? t("team-deleted") : t("team-renamed")}</Alert>
+    </div>
+  {/if}
 
   {#if view.kind === "loading"}
     <List items={[]} emptyText="" loading>{#snippet item()}{/snippet}</List>
@@ -123,15 +176,13 @@
       </Button>
     </section>
   {:else}
-    {#if renamedNotice}
-      <div class="notice"><Alert variant="success" onclose={() => (renamedNotice = false)}>{t("team-renamed")}</Alert></div>
-    {/if}
-    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} />
+    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} ondelete={openDelete} />
   {/if}
 </main>
 
 <TeamCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
 <TeamRenameDialog bind:open={renameOpen} team={renaming} onrenamed={renamed} onclose={closed} />
+<TeamDeleteDialog bind:open={deleteOpen} team={deleting} ondeleted={deleted} onunavailable={unavailable} onclose={closed} />
 
 <style>
   .head {
