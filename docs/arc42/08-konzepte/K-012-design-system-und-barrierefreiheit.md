@@ -12,7 +12,7 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
 
 ## 1. Tokens
 - Quelle der Werte: `designs/tokens/tokens.json` (W3C-Design-Token-Format). Die Datei wird von Hand gepflegt; Änderungen gehen durch den Kontrasttest (Abschnitt 3).
-- Zwei Ebenen: **Primitives** (Farbskalen) und **semantische Tokens** je Modus `light` und `dark` (`bg.*`, `text.*`, `border.*`, `brand.*`, `status.*`, `focus.ring`, `overlay.scrim`). Komponenten und Wireframes verwenden nur semantische Tokens, nie Primitives oder Hex-Werte.
+- Zwei Ebenen: **Primitives** (Farbskalen) und **semantische Tokens** je Modus `light` und `dark` (`bg.*`, `text.*`, `border.*`, `brand.*`, `status.*`, `focus.ring`), dazu `overlay.scrim` mit einem Wert für beide Modi. Komponenten und Wireframes verwenden nur semantische Tokens, nie Primitives oder Hex-Werte.
 - Erscheinungsbild: Richtung „Lagerfeuer“ (**entschieden, PO 2026-12-13**): warme Sand- und Glutschwarztöne, Marke Purple, Aprikose als Hervorhebung, runde Formen.
 - Semantische Tokens für eigene Flächen und Markierungen:
   - `bg.accent` mit `text.on-accent`: warme Hervorhebung (etwa „Als Nächstes“, Zähler).
@@ -27,11 +27,11 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
   - `size.bar` = 64 px: Höhe von Kopfzeile und Leiste unten.
   - `size.nav-rail` = 96 px: Breite der Navigationsleiste ab `breakpoint.tablet`.
   - `size.nav-sidebar` = 264 px: Breite der Seitenleiste ab `breakpoint.desktop`.
-- Bewegung: `motion.duration-short` (140 ms), `motion.duration-medium` (260 ms), `motion.easing-standard` und `motion.easing-soft` (leichtes Nachschwingen). Bewegung gibt es nur über diese Tokens und nur nach Regel 10.
+- Bewegung: `motion.duration-short` (140 ms), `motion.duration-medium` (260 ms), `motion.easing-standard` und `motion.easing-soft` (leichtes Nachschwingen). Übergänge von Bedienelementen und Ansichten nutzen diese Tokens. Dekorative Daueranimationen (etwa schwebende Karten auf der Startseite, Ladeflächen) haben eigene Dauern. Jede Bewegung folgt Regel 10.
 - Weitere Tokens: Abstände (`space.*`, 4-px-Raster), Radien, Schatten, Verläufe und Symbolgrößen (`size.icon-sm|md|lg`).
 - Symbole: Lucide ([lucide.dev](https://lucide.dev), Lizenz ISC, Linienstil), im Frontend über das npm-Paket `@lucide/svelte` (Svelte-5-Komponenten). Nur einzeln und namentlich importierte Symbole (kein `import * as`, keine Auswahl per Zeichenfolge zur Laufzeit), damit nur sie im Bundle landen. Der Satz ist die einzige Symbolquelle; eigene Zeichen entstehen nur nach Entscheidung des Product Owners. Die Liste der verwendeten Symbole steht in Abschnitt 5.
-- Symbolgrößen: `size.icon-sm` = 16 px (Fließtext, Badge), `size.icon-md` = 20 px (Button), `size.icon-lg` = 24 px (Alert, Icon-Button, Navigation, Menüeintrag). Strichstärke fest 2 px, unabhängig von der Größe (`absoluteStrokeWidth`). Andere Größen gibt es nicht.
-- Symbolfarbe: Symbole erben die Textfarbe (`currentColor`) und werden über die semantischen Texttokens eingefärbt (`text.primary`, `text.secondary`, `text.brand`, `text.info`, `text.success`, `text.warning`, `text.danger`, auf `brand.primary` `text.on-brand`). Eigene Symbolfarben gibt es nicht. Der Tokentest prüft die Texttokens ohne `text.on-brand` auf jedem Hintergrund mit mindestens 3 : 1 (SC 1.4.11, Regel „icons on backgrounds“; als Text gelten für dieselben Tokens 4,5 : 1); `text.on-brand` wird gegen `brand.primary` mit 4,5 : 1 geprüft.
+- Symbolgrößen: `size.icon-sm` = 16 px (Fließtext, Badge, Link), `size.icon-md` = 20 px (Button), `size.icon-lg` = 24 px (Alert, Icon-Button, Navigation, Menüeintrag). Strichstärke fest 2 px, unabhängig von der Größe (`absoluteStrokeWidth`). Andere Größen gibt es nicht.
+- Symbolfarbe: Symbole erben die Textfarbe (`currentColor`) und werden über die semantischen Texttokens eingefärbt (`text.primary`, `text.secondary`, `text.brand`, `text.info`, `text.success`, `text.warning`, `text.danger`; auf `brand.primary` `text.on-brand`, auf `bg.accent` `text.on-accent`, auf `bg.staging` `text.on-staging`). Eigene Symbolfarben gibt es nicht. Der Tokentest prüft die Texttokens ohne die Partnertexte `text.on-*` auf jedem Hintergrund außer den eigenen Flächen (Regel 12) mit mindestens 3 : 1 (SC 1.4.11, Regel „icons on backgrounds“; als Text gelten für dieselben Tokens 4,5 : 1); die Partnertexte werden gegen ihre Fläche mit 4,5 : 1 geprüft (Abschnitt 3).
 - Layoutstufen: Mobil ist die Basis ab 320 px; `breakpoint.tablet` (768 px) und `breakpoint.desktop` (1280 px) sind Untergrenzen (`min-width`). Sie entsprechen den drei Rahmen der Wireframes (Definition of Ready, Punkt 4) und sind Referenzwerte für Media Queries, keine CSS-Variablen.
 - Im Frontend ([ADR-007](../09-entscheidungen/ADR-007-frontend-spa-svelte.md)) werden die Tokens als CSS-Variablen bereitgestellt; der Modus folgt nur dem System (`prefers-color-scheme`), ohne Schalter und ohne gespeicherte Wahl (**entschieden, PO 2026-11-27**). Ein Schalter wäre eine eigene Story.
 
@@ -81,6 +81,8 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Abmelden (Menüeintrag) | `log-out` | 24 px (Menüeintrag) | `text.brand` |
 | Weiter zu einer Liste oder Seite (Link) | `chevron-right` | 16 px (Link) | Textfarbe des Links |
 | Weiter (Button, etwa „Anmelden“) | `arrow-right` | 20 px (Button) | Textfarbe des Buttons |
+| Hervorhebung „Als Nächstes“ | `calendar` | 24 px | `text.on-accent` auf `bg.accent` |
+| Leere Teamliste | `users` | 24 px | `text.on-accent` auf `bg.accent` |
 
 ## Risiken
 - Knappe Werte: knappster Wert ist `border.success` auf `bg.page` (hell) mit 3,13 : 1; jede Änderung der Flächen- oder Grauwerte erneut prüfen (der Tokentest tut das).
