@@ -34,8 +34,8 @@ Die Werte stehen zusätzlich maschinenlesbar in `richtung-*/tokens.json` unter `
 
 ## Richtung A „Lagerfeuer“
 
-- **Neue Primitives:** `sand` (warme Neutraltöne hell), `ember` (warme Neutraltöne dunkel), `apricot`, `plum` (dunkle Markenflächen), `rose` (nur im dekorativen Verlauf), `green.800`, `amber.800`.
-- **Geändert hell:** `bg.page` Sandweiß statt Grau 50, `bg.muted` Sand 100, `border.default`/`border.control` sandfarben, Text in warmem Dunkelbraun statt Blaugrau. Marke bleibt purple 600 (Wiedererkennung, 5,38 : 1 mit Weiß).
+- **Neue Primitives:** `sand` (warme Neutraltöne hell, mit eigener Stufe 600), `ember` (warme Neutraltöne dunkel), `apricot`, `plum` (dunkle Markenflächen), `rose` (nur im dekorativen Verlauf), `green.800`, `amber.800`.
+- **Geändert hell:** `bg.page` Sandweiß statt Grau 50, `bg.muted` Sand 100, `border.default`/`border.control` sandfarben, Text in warmem Dunkelbraun statt Blaugrau, abgestuft wie in der Basis (primary sand 900, secondary 700, muted 600). Marke bleibt purple 600 (Wiedererkennung, 5,38 : 1 mit Weiß).
 - **Geändert dunkel:** Glutschwarz statt Neutralgrau (`ember.900/800/750`), Text in warmem Weiß. Marke bleibt purple 400 mit dunkler Schrift.
 - **Typografie:** `typography.family-display` = Nunito (rund, freundlich, OFL) für Überschriften, Navigation und Wortmarke; Fließtext bleibt Inter. Überschriften etwas größer (H1 32/40, ExtraBold). Abweichung von K-012 („Typografie (Inter)“), siehe Vorschlag im Wiki.
 - **Form und Tiefe:** `radius.2xl` 28 px (Bottom Sheet, Bühnen der Startseite), `shadow.glow` (weich, warm getönt), `gradient.glow` (Violett → Rosé → Aprikose, nur dekorativ, nie Text darauf), `motion.easing-soft` mit leichtem Nachschwingen.
@@ -44,8 +44,8 @@ Die Werte stehen zusätzlich maschinenlesbar in `richtung-*/tokens.json` unter `
 
 ## Richtung B „Kompass“
 
-- **Neue Primitives:** `stone` (warmes Steingrau hell), `night` (violettstichiges Dunkel), `ink` (tiefes Tintenviolett), `saffron`, `green.800`, `amber.800`.
-- **Geändert hell:** `bg.page` Stein 50, Marke von purple 600 zu Tintenviolett `ink.700` (8,98 : 1 mit Weiß), `text.brand` und `border.brand` ebenso, `focus.ring` `ink.600`.
+- **Neue Primitives:** `stone` (warmes Steingrau hell, mit eigener Stufe 600), `night` (violettstichiges Dunkel), `ink` (tiefes Tintenviolett), `saffron`, `green.800`, `amber.800`.
+- **Geändert hell:** `bg.page` Stein 50, Marke von purple 600 zu Tintenviolett `ink.700` (8,98 : 1 mit Weiß), `text.brand` und `border.brand` ebenso, `focus.ring` `ink.600`, Text in Steingrau abgestuft wie in der Basis (primary stone 900, secondary 700, muted 600).
 - **Geändert dunkel:** Nachtviolett statt Neutralgrau, Marke `ink.400` mit dunkler Schrift.
 - **Neu:** `bg.inverse` (tiefe Farbfläche für Kopfleiste und Startbühne) mit `text.on-inverse` und `focus.on-inverse` (Safran, weil der violette Fokusring auf der dunklen Fläche nicht 3 : 1 erreicht); `bg.accent` dient auf `bg.inverse` als Markierung des aktiven Punkts (Regel „indicator and focus on inverse“, 3 : 1).
 - **Typografie:** nur Inter, kräftiger (Display 56/60 ExtraBold, H1 32/38 ExtraBold, enger Zeichenabstand), dazu `typography.style.overline` für Abschnittsmarken. Keine neue Schrift.
@@ -82,13 +82,13 @@ Wird eine Richtung übernommen, braucht `contrast.test.ts` diese Regeln zusätzl
 | light | text on backgrounds | `text.secondary` | `bg.success-subtle` | 8,35 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.secondary` | `bg.danger-subtle` | 7,99 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.secondary` | `bg.warning-subtle` | 8,45 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.page` | 10,31 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.surface` | 10,85 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.muted` | 9,59 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.brand-subtle` | 9,76 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.success-subtle` | 10,36 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.danger-subtle` | 9,92 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.warning-subtle` | 10,49 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.page` | 6,33 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.surface` | 6,66 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.muted` | 5,89 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.brand-subtle` | 6,00 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.success-subtle` | 6,36 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.danger-subtle` | 6,09 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.warning-subtle` | 6,44 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.page` | 5,11 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.surface` | 5,38 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.muted` | 4,76 : 1 | 4,50 : 1 | ok |
@@ -365,13 +365,13 @@ Wird eine Richtung übernommen, braucht `contrast.test.ts` diese Regeln zusätzl
 | light | text on backgrounds | `text.secondary` | `bg.success-subtle` | 10,01 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.secondary` | `bg.danger-subtle` | 9,58 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.secondary` | `bg.warning-subtle` | 10,13 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.page` | 11,41 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.surface` | 12,42 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.muted` | 10,46 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.brand-subtle` | 10,93 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.success-subtle` | 11,86 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.danger-subtle` | 11,35 : 1 | 4,50 : 1 | ok |
-| light | text on backgrounds | `text.muted` | `bg.warning-subtle` | 12,00 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.page` | 6,91 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.surface` | 7,52 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.muted` | 6,33 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.brand-subtle` | 6,62 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.success-subtle` | 7,18 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.danger-subtle` | 6,87 : 1 | 4,50 : 1 | ok |
+| light | text on backgrounds | `text.muted` | `bg.warning-subtle` | 7,27 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.page` | 8,25 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.surface` | 8,98 : 1 | 4,50 : 1 | ok |
 | light | text on backgrounds | `text.brand` | `bg.muted` | 7,56 : 1 | 4,50 : 1 | ok |
