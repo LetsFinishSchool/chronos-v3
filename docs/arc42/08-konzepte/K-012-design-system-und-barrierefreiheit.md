@@ -46,7 +46,7 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
 8. **Symbole:** Ein Symbol ist nie der alleinige Bedeutungsträger (Regel 2). Ein Symbol neben sichtbarem Text ist dekorativ (`aria-hidden="true"`). Ein Bedienelement, das nur ein Symbol zeigt (Icon-Button), hat eine Textbeschriftung (`aria-label` mit Fluent-Schlüssel) und mindestens 24 × 24 px Zielgröße (Regel 6).
 9. **Gefahr-Fläche:** Die gefüllte Gefahr-Fläche (Button „Löschen“) nutzt `bg.danger` mit `text.on-brand`, nicht `status.danger`: dunkel erreicht `status.danger` mit dieser Schrift nur etwa 3,7 : 1. `bg.danger` ist hell red 600, dunkel red 500; wie `brand.primary` nicht auf `bg.muted` einsetzen.
 10. **Bewegung:** Übergänge und Animationen nur unter `prefers-reduced-motion: no-preference`; ohne diese Einstellung wechseln Ansichten sofort. Keine Information steckt nur in Bewegung.
-11. **Aktiver Navigationspunkt nie nur Farbe:** Der aktive Punkt hat zusätzlich zur Farbe eine Fläche oder einen Balken in `border.nav-active` (mindestens 3 : 1), fette Schrift und `aria-current="page"`.
+11. **Aktiver Navigationspunkt nie nur Farbe:** Der aktive Punkt hat zusätzlich zur Farbe eine Fläche in `bg.brand-subtle` mit Rahmen oder Balken in `border.nav-active` (mindestens 3 : 1), fette Schrift und `aria-current="page"`.
 12. **Eigene Flächen nur mit Partnertext:** Auf `bg.accent` und `bg.staging` steht nur ihr Partnertext (`text.on-accent`, `text.on-staging`), wie auf `bg.danger` nur `text.on-brand` (Regel 9). Andere Texttokens und Symbolfarben werden dort nicht eingesetzt.
 
 ## 3. Prüfung
