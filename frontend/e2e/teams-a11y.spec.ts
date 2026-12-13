@@ -117,6 +117,11 @@ const LANGUAGES = [
     renameNotPermitted: "Du bist nicht Mitglied dieses Teams",
     renamed: "Team umbenannt",
     notMember: "Nicht Mitglied",
+    childAction: "Unter-Team von Technik anlegen",
+    childTitle: "Unter-Team von „Technik“ anlegen",
+    childSaveError: "Das Unter-Team konnte nicht angelegt werden.",
+    childNotPermitted: "Das Team „Technik“ ist nicht mehr verfügbar",
+    childCreated: "Unter-Team „Neuer Name“ von „Technik“ angelegt.",
     deleteAction: (name: string) => `Team „${name}“ löschen`,
     deleteTitle: (name: string) => `Team „${name}“ löschen?`,
     counting: "Betroffene Teams werden gezählt …",
@@ -142,6 +147,11 @@ const LANGUAGES = [
     renameNotPermitted: "You are not a member of this team",
     renamed: "Team renamed",
     notMember: "Not a member",
+    childAction: "Create sub-team of Technik",
+    childTitle: "Create sub-team of “Technik”",
+    childSaveError: "The sub-team could not be created.",
+    childNotPermitted: "The team “Technik” is no longer available",
+    childCreated: "Sub-team “Neuer Name” of “Technik” created.",
     deleteAction: (name: string) => `Delete team “${name}”`,
     deleteTitle: (name: string) => `Delete team “${name}”?`,
     counting: "Counting the affected teams …",
@@ -258,6 +268,39 @@ for (const language of LANGUAGES) {
       await expectNoA11yViolations(page);
     });
 
+    test("Unter-Team anlegen: geöffneter Dialog, Feldfehler, Fehler im Dialog, nicht erlaubt und Statusmeldung: axe ohne Verstöße", async ({ page }) => {
+      let creates = 0;
+      await page.route(CREATE, (route) => {
+        creates += 1;
+        if (creates === 1) return json(route, { code: "internal", params: {} }, 500);
+        if (creates === 2) return json(route, { code: "not_found", params: {} }, 404);
+        return json(route, { id: "0190a1b2-0000-7000-8000-000000000061", name: "Neuer Name", parent_team_id: TEAMS[0]!.id });
+      });
+      await showList(page, "filled");
+      await page.getByRole("button", { name: language.childAction }).click();
+      const dialog = page.getByRole("dialog", { name: language.childTitle });
+      await expect(dialog).toBeVisible();
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("textbox").fill("a".repeat(33));
+      await dialog.getByRole("button", { name: language.submit }).click();
+      await expect(dialog.getByRole("textbox")).toHaveAccessibleDescription(language.tooLong);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("textbox").fill("Neuer Name");
+      await dialog.getByRole("button", { name: language.submit }).click();
+      await expect(dialog.getByRole("alert")).toContainText(language.childSaveError);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("button", { name: language.submit }).click();
+      await expect(dialog.getByRole("alert")).toContainText(language.childNotPermitted);
+      await expectNoA11yViolations(page);
+
+      await dialog.getByRole("button", { name: language.submit }).click();
+      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("status").filter({ hasText: language.childCreated })).toBeVisible();
+      await expectNoA11yViolations(page);
+    });
     for (const state of DELETE_STATES) {
       test(`Löschen im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
         const dialog = await showDeletion(page, state);
@@ -314,6 +357,20 @@ test.describe("Dunkelmodus", () => {
     });
   }
 
+  test("Unter-Team-Dialog und Statusmeldung: axe ohne Verstöße", async ({ page }) => {
+    await page.route(CREATE, (route) => json(route, { id: "0190a1b2-0000-7000-8000-000000000063", name: "Neu", parent_team_id: TEAMS[0]!.id }));
+    await showList(page, "filled");
+    await page.getByRole("button", { name: "Unter-Team von Technik anlegen" }).click();
+    const dialog = page.getByRole("dialog", { name: "Unter-Team von „Technik“ anlegen" });
+    await expect(dialog).toBeVisible();
+    await expectNoA11yViolations(page);
+
+    await dialog.getByRole("textbox").fill("Neu");
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(page.getByRole("status").filter({ hasText: "Unter-Team „Neu“ von „Technik“ angelegt." })).toBeVisible();
+    await expectNoA11yViolations(page);
+  });
+
   for (const state of DELETE_STATES) {
     test(`Löschen im Zustand ${state}: axe ohne Verstöße`, async ({ page }) => {
       await showDeletion(page, state);
@@ -335,6 +392,32 @@ test.describe("Dunkelmodus", () => {
 });
 
 test.describe("Tastatur", () => {
+  test("Unter-Team anlegen allein mit der Tastatur", async ({ page }) => {
+    await page.route(CREATE, (route) => json(route, { id: "0190a1b2-0000-7000-8000-000000000062", name: "Neu", parent_team_id: TEAMS[0]!.id }));
+    await showList(page, "filled");
+    await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
+
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    await page.keyboard.press("Tab");
+    const action = page.getByRole("button", { name: "Unter-Team von Technik anlegen" });
+    await expect(action).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    const dialog = page.getByRole("dialog", { name: "Unter-Team von „Technik“ anlegen" });
+    await expect(dialog.getByRole("textbox", { name: "Name" })).toBeFocused();
+    await page.keyboard.type("Neu");
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeFocused();
+    await page.keyboard.press("Enter");
+
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(page.getByRole("status").filter({ hasText: "Unter-Team „Neu“ von „Technik“ angelegt." })).toBeVisible();
+    await expect(action).toBeFocused();
+  });
+
   test("Team anlegen allein mit der Tastatur", async ({ page }) => {
     await page.route(CREATE, (route) => json(route, { id: "0190a1b2-0000-7000-8000-000000000060", name: "Neu" }));
     await showList(page, "filled");
@@ -367,9 +450,12 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Technik anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Technik“ löschen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: `Team ${TEAMS[1]!.name} umbenennen` })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
@@ -404,13 +490,18 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Jugend“ löschen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Unter-Team von Wölfe anlegen" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Wölfe“ löschen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Küche umbenennen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Enter");
@@ -434,6 +525,7 @@ test.describe("Tastatur", () => {
     await page.goto("/teams");
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -533,6 +625,34 @@ test.describe("320 px Breite", () => {
     await noHorizontalScroll(page);
   });
 
+  test("Unter-Team-Dialog bei 32 Zeichen langem Oberteam in der tiefsten Ebene: kein horizontales Scrollen, Buttons erreichbar", async ({ page }) => {
+    const long = (level: number) => `${level}`.repeat(32);
+    await page.route(LIST, (route) => json(route, { teams: chain(6, long) }));
+    await page.route(CREATE, (route) => json(route, { code: "internal", params: {} }, 500));
+    await page.goto("/teams");
+    const action = page.getByRole("button", { name: `Unter-Team von ${long(5)} anlegen` });
+    await expect(action).toBeVisible();
+    await action.scrollIntoViewIfNeeded();
+    await expect(action).toBeInViewport();
+    await noHorizontalScroll(page);
+
+    await action.click();
+    const dialog = page.getByRole("dialog", { name: `Unter-Team von „${long(5)}“ anlegen` });
+    await expect(dialog.getByRole("textbox")).toBeFocused();
+    await noHorizontalScroll(page);
+
+    await dialog.getByRole("textbox").fill("W".repeat(33));
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(dialog.getByRole("textbox")).toHaveAttribute("aria-invalid", "true");
+    await noHorizontalScroll(page);
+
+    await dialog.getByRole("textbox").fill("W".repeat(32));
+    await dialog.getByRole("button", { name: "Anlegen" }).click();
+    await expect(dialog.getByRole("alert")).toBeVisible();
+    await noHorizontalScroll(page);
+    await expect(dialog.getByRole("button", { name: "Anlegen" })).toBeInViewport();
+    await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeInViewport();
+  });
   for (const state of DELETE_STATES.filter((state) => state !== "deleted")) {
     test(`Löschdialog im Zustand ${state} mit 32 Zeichen ohne Leerzeichen: kein horizontales Scrollen, Buttons erreichbar`, async ({ page }) => {
       const name = "W".repeat(32);

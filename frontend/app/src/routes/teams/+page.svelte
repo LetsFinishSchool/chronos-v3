@@ -11,6 +11,7 @@
   import { buildTree } from "#lib/teams/tree";
   import TeamTree from "#lib/teams/TeamTree.svelte";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
+  import TeamChildCreateDialog from "#lib/teams/TeamChildCreateDialog.svelte";
   import TeamDeleteDialog from "#lib/teams/TeamDeleteDialog.svelte";
   import TeamRenameDialog from "#lib/teams/TeamRenameDialog.svelte";
 
@@ -20,9 +21,11 @@
   let createOpen = $state(false);
   let renameOpen = $state(false);
   let renaming = $state<Team>();
+  let childOpen = $state(false);
+  let childParent = $state<Team>();
   let deleteOpen = $state(false);
   let deleting = $state<Team>();
-  let notice = $state<"renamed" | "deleted">();
+  let notice = $state<string>();
   let renamedId: string | undefined;
   // Die Reihenfolge der Löschen-Aktionen beim Öffnen: Nach dem Löschen ist der Auslöser weg, der Fokus geht an den Nachbarn.
   let deleteActions: string[] = [];
@@ -77,6 +80,16 @@
     renameOpen = true;
   }
 
+  function openCreateChild(event: MouseEvent, team: Team) {
+    trigger = event.currentTarget as Element;
+    childParent = team;
+    renamedId = undefined;
+    deletedId = undefined;
+    deleteTriggered = false;
+    notice = undefined;
+    childOpen = true;
+  }
+
   function openDelete(event: MouseEvent, team: Team) {
     trigger = event.currentTarget as Element;
     deleteActions = [...document.querySelectorAll<HTMLElement>("[data-delete-team]")].map((action) => action.dataset.deleteTeam!);
@@ -90,7 +103,7 @@
 
   // Der Dialog bleibt bis zum Neuladen im Löschzustand; `closed` sieht dann den neuen Baum.
   async function deleted() {
-    notice = "deleted";
+    notice = t("team-deleted");
     deletedId = deleting?.id;
     await load({ silent: true });
     await tick();
@@ -119,8 +132,21 @@
 
   // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit die Liste beim Schließen schon den neuen Namen zeigt und `closed` die Aktion findet.
   async function renamed(team: Team) {
-    notice = "renamed";
+    notice = t("team-renamed");
     renamedId = team.id;
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Wie beim Umbenennen bleibt der Dialog bis zum Neuladen im Ladezustand. Der Auslöser (die Aktion des Oberteams) bleibt im Baum und bekommt den Fokus zurück.
+  async function childCreated(team: Team, parent: Team) {
+    notice = t("team-child-created", { name: team.name, parent: parent.name });
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Das Oberteam ist weg oder die Mitgliedschaft endete: Der Baum soll den heutigen Stand zeigen, der Dialog bleibt mit der Erklärung offen.
+  async function childUnavailable() {
     await load({ silent: true });
     await tick();
   }
@@ -156,9 +182,7 @@
   </div>
 
   {#if notice && view.kind !== "loading"}
-    <div class="notice">
-      <Alert variant="success" onclose={() => (notice = undefined)}>{notice === "deleted" ? t("team-deleted") : t("team-renamed")}</Alert>
-    </div>
+    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
   {/if}
 
   {#if view.kind === "loading"}
@@ -180,12 +204,13 @@
       </Button>
     </section>
   {:else}
-    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} ondelete={openDelete} />
+    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} oncreatechild={openCreateChild} ondelete={openDelete} />
   {/if}
 </main>
 
 <TeamCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
 <TeamRenameDialog bind:open={renameOpen} team={renaming} onrenamed={renamed} onclose={closed} />
+<TeamChildCreateDialog bind:open={childOpen} parent={childParent} oncreated={childCreated} onunavailable={childUnavailable} onclose={closed} />
 <TeamDeleteDialog bind:open={deleteOpen} team={deleting} ondeleted={deleted} onunavailable={unavailable} onclose={closed} />
 
 <style>

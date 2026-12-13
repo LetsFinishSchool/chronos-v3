@@ -54,4 +54,9 @@ export type MessageKey =
   | "auth-redirecting"
   | "auth-failed"
   | "auth-denied"
-  | "auth-signed-out";
+  | "auth-signed-out"
+  | "team-child-create-action"
+  | "team-child-create-title"
+  | "team-child-create-error"
+  | "team-child-create-not-permitted"
+  | "team-child-created";
