@@ -35,6 +35,7 @@ use chronos_channels as _;
 use chronos_core as _;
 
 mod auth_config;
+mod instance_config;
 
 /// Alle Migrationen, eingebettet aus `crates/chronos/migrations/` (ADR-011).
 static MIGRATOR: Migrator = sqlx::migrate!();
@@ -191,6 +192,7 @@ async fn serve() -> Result<(), Failure> {
     let frontend = frontend_dir()?;
     let environment =
         Environment::from_env().map_err(|error| Failure::Config(error.to_string()))?;
+    let instance = instance_config::load(|name| std::env::var(name)).map_err(Failure::Config)?;
     let auth_settings = auth_config::load(
         environment,
         &auth_config::Sources {
@@ -213,7 +215,7 @@ async fn serve() -> Result<(), Failure> {
         &frontend,
         Frame::new(pool, environment),
         auth,
-        None,
+        instance,
         shutdown,
     )
     .await
