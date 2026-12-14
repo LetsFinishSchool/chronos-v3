@@ -165,6 +165,21 @@ mod tests {
     }
 
     #[test]
+    fn zone_data_is_the_embedded_data() {
+        let (name, tzif) = jiff_tzdb::get("Europe/Berlin").expect("embedded");
+        let embedded = TimeZone::tzif(name, tzif).expect("embedded data is valid TZif");
+        let resolved = zone("Europe/Berlin").expect("known");
+        for seconds in (0..2_000_000_000).step_by(86_400 * 7) {
+            let timestamp = Timestamp::from_second(seconds).expect("in range");
+            assert_eq!(
+                resolved.to_offset(timestamp),
+                embedded.to_offset(timestamp),
+                "{timestamp}"
+            );
+        }
+    }
+
+    #[test]
     fn tzdb_version_is_the_embedded_release() {
         let version = tzdb_version();
         assert!(

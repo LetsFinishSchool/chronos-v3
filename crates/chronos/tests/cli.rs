@@ -116,6 +116,16 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .expect("the line ends with the address")
         .to_owned();
 
+    let mut log = String::new();
+    stderr
+        .read_line(&mut log)
+        .expect("serve logs the tzdb version");
+    let entry: serde_json::Value = serde_json::from_str(&log).expect("the log line is JSON");
+    assert_eq!(
+        entry["fields"]["tzdb_version"],
+        chronos_core::time::tzdb_version()
+    );
+
     let mut stream = TcpStream::connect(&address).expect("serve accepts connections");
     stream
         .write_all(b"GET /healthz HTTP/1.1\r\nHost: test\r\nConnection: close\r\n\r\n")
