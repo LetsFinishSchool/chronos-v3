@@ -1,0 +1,2 @@
+# [2026-12-14] ingest | Issue #221 Tokens der Richtung Lagerfeuer übernehmen
+`tokens.json` auf Lagerfeuer umgestellt (ohne Termine-Tokens), Tokentest um Partnerflächen-Regeln erweitert, `generate-css.ts` für font-family, letter-spacing, cubicBezier; `concepts/farb-und-token-system.md` nachgezogen. Hinweis: Regel 7 aus dem Vorschlag `2026-12-13-k012-nach-lagerfeuer-offene-punkte.md` trifft nicht mehr zu (dunkle `status.*` nicht knapp), Vorschlag dort ergänzt.
