@@ -21,8 +21,10 @@ sources:
   - designs/README.md (Abschnitt „Fehlende Komponenten“)
   - issue:#185
   - designs/wireframes/generator/S12-team-loeschen.py
+  - issue:#242
+  - designs/wireframes/generator/S239-termine-ansehen.py
 confidence: mittel
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 ---
 
 # Wireframe-Generator und Prüfung
@@ -99,3 +101,11 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Platzhalter und Varianten:** Zeile „Termine: n“ gestrichelt mit „kommt mit dem Termin-Task 197“; Hinweis „30 Tage wiederherstellbar“ als eigene Variante, bis #35 da ist.
 - **Symbol „Löschen“:** Der Symbolsatz hatte keins; erst Platzhalter `x`, dann auf Wunsch des PO (2026-12-12) Lucide `trash-2` (Papierkorb) in `icons.py` und im S105-Abschnitt „Symbole“ ergänzt (Geometrie aus lucide-static 1.87.0, aus Feather, MIT). K-012 nennt es noch nicht: Vorschlag [trash-2 in K-012](../proposals/2026-12-12-symbol-trash-2.md). Gefahr-Button im Dialog ohne Symbol.
 - Wie bei S9/S10 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## S239 Termine ansehen (#242)
+`S239-termine-ansehen.{excalidraw,svg}`, Story #239. Terminliste: Normal kommend, Normal Vergangene (mit Hinweis „gekürzt“ bei mehr als 200 Einträgen, Annahme aus #243), Leer als Mitglied (mit „Termin anlegen“), Leer bei Vergangene (ohne Button), Leer ohne Team (Weg „Zu den Teams“, ohne Kopf-Button und Umschalter), Laden, Fehler. Termin-Detail: Normal als Treffen, abgesagt, Frist/Marke, Laden, Fehler, „nicht gefunden“ (zugleich „Ohne Berechtigung“, gleiche Meldung für unbekannt, fremd, gelöschtes Team). Nicht zutreffend: Liste ohne Berechtigung, Detail leer. Das Skript lädt S105 und S9 per `importlib`; der Layoutteil (Rahmen, Zeilenhöhen) ist wie bei S10 kopiert.
+- **Neue Komponente in S105: Umschalter** (`draw_toggle_group(selected, state, width=None)`, Abschnitt „Umschalter“): zwei gleich breite Segmente, gewähltes mit Symbol `check` und Text (nicht nur Farbe), `role=radiogroup`. Ohne `width` ca. 158 px je Segment; auf Mobil (Spalte 288 px) läuft das über, deshalb `width`: volle Spaltenbreite, Segmente teilen sie auf. Ausgabe von S9, S10, S12, S29, S103 blieb byte-gleich.
+- **Zeit und Datum (Entscheidung, PO prüft im PR):** Tagesgruppen mit Überschrift (Wochentag, Tag, Monat, Jahr nur wenn nicht laufend); Zeile nur mit Uhrzeit; Treffen als Bereich „19:00 – 21:00 Uhr“, mehrtägig mit Wochentag und Datum am Ende; Frist/Marke nur „23:59 Uhr“ (kein „bis“/„ab“, die Art unterscheidet beides nicht); Detail mit vollem Datum je Angabe und Zeitzone als eigene Zeile bis #16. Vergangene: jüngster zuerst, auch innerhalb eines Tages.
+- **Terminzeile** (Zeit, Titel, Abzeichen Art/„Abgesagt“, Team · Ort, Winkel) und Beschriftung/Wert-Liste sind im Story-Wireframe gezeichnet, keine Komponenten (erst bei Wiederkehr nach S105 heben, etwa Startseite #227). Aufbau auf allen Breiten gleich, weil mehrtägige Zeiten keine feste Zeitspalte tragen. Der Symbolsatz kennt `clock`, `map-pin`, `flag`, `ban` nicht; die Angaben tragen Text.
+- Stolpersteine: `#<Zahl>` in Beschriftungen trifft die Hex-Prüfung (daher „Ticket 239“); Zwischenstände mit unvollständigen Zuständen sind für `check.py` rot, deshalb ein Commit für Skript und Ausgabe; Messen nur mit `Pen()`.
+- Offen: PO-Prüfung im PR (Umschalter als neue Komponente, Zeitdarstellung, „Vergangene“ statt „Kommend und Vergangene“ als Ansicht). Wie bei S9–S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
