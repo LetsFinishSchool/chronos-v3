@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onDestroy, type Snippet } from "svelte";
+  import { initInstance } from "#lib/instance";
   import { initSession, session } from "#lib/session";
   import AppBar from "./AppBar.svelte";
   import EndedView from "./EndedView.svelte";
@@ -9,6 +10,7 @@
 
   // Beim Erzeugen, nicht erst in onMount: Seiten darin rufen Operationen in ihrem eigenen onMount auf, und das läuft vor dem der Hülle.
   onDestroy(initSession());
+  initInstance();
 </script>
 
 {#if session.status === "signed-in"}

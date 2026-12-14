@@ -44,3 +44,8 @@ export async function stayOnPageAtLogin(page: Page): Promise<string[]> {
   });
   return requests;
 }
+
+/** Antwortet auf `GET /api/v1/instance`; `null` ist Produktion. */
+export async function mockInstance(page: Page, label: "staging" | null): Promise<void> {
+  await page.route("**/api/v1/instance", (route) => route.fulfill({ json: { label } }));
+}

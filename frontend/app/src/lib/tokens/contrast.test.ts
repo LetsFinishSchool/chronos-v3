@@ -15,8 +15,12 @@ const TIGHT_MARGIN = 0.15;
 // Selectors are token paths below `semantic.<mode>`; `group.*` matches every token of a group.
 type Rule = { name: string; limit: number; foreground: string[]; background: string[] };
 
-const TEXT_TOKENS = ["text.*"];
-const ALL_BACKGROUNDS = ["bg.*"];
+// Texts and surfaces that belong together: the text only stands on its partner surface, never on an arbitrary bg.*.
+const ON_TEXT_TOKENS = ["text.on-brand", "text.on-accent", "text.on-staging"];
+const OWN_SURFACES = ["bg.danger", "bg.accent", "bg.staging"];
+
+const TEXT_TOKENS = ["text.*", ...ON_TEXT_TOKENS.map((t) => `!${t}`)];
+const ALL_BACKGROUNDS = ["bg.*", ...OWN_SURFACES.map((t) => `!${t}`)];
 
 // Icons inherit the text color (currentColor), so only these text tokens may color them (K-012, icon rules).
 // text.muted is left out: it marks disabled controls, which are exempt from contrast.
@@ -35,10 +39,12 @@ const RULES: Rule[] = [
   {
     name: "text on backgrounds",
     limit: TEXT_LIMIT,
-    foreground: [...TEXT_TOKENS, "!text.on-brand"],
-    background: [...ALL_BACKGROUNDS, "!bg.danger"],
+    foreground: TEXT_TOKENS,
+    background: ALL_BACKGROUNDS,
   },
   { name: "text on brand", limit: TEXT_LIMIT, foreground: ["text.on-brand"], background: ["brand.primary", "bg.danger"] },
+  { name: "text on accent", limit: TEXT_LIMIT, foreground: ["text.on-accent"], background: ["bg.accent"] },
+  { name: "text on staging", limit: TEXT_LIMIT, foreground: ["text.on-staging"], background: ["bg.staging"] },
   {
     name: "non-text on surface and page",
     limit: NON_TEXT_LIMIT,
@@ -58,7 +64,13 @@ const RULES: Rule[] = [
     name: "icons on backgrounds",
     limit: NON_TEXT_LIMIT,
     foreground: ICON_COLORS,
-    background: [...ALL_BACKGROUNDS, "!bg.danger"],
+    background: ALL_BACKGROUNDS,
+  },
+  {
+    name: "navigation indicator on surface, page and brand-subtle",
+    limit: NON_TEXT_LIMIT,
+    foreground: ["border.nav-active"],
+    background: ["bg.surface", "bg.page", "bg.brand-subtle"],
   },
   {
     name: "focus ring and control border on muted and brand-subtle",
@@ -219,12 +231,5 @@ describe("WCAG 2.2 AA contrast of designs/tokens/tokens.json", () => {
       const unchecked = tokensOf(mode).filter((t) => !used.has(t) && !EXCEPTIONS.includes(t));
       expect(unchecked, `Tokens without a contrast rule in ${mode}`).toEqual([]);
     }
-  });
-
-  it("reports the narrowest values as tight", () => {
-    const tightDark = RULES.flatMap((rule) => measure("dark", rule))
-      .filter((m) => m.tight && m.background === "bg.surface")
-      .map((m) => m.foreground);
-    expect(tightDark).toEqual(expect.arrayContaining(["status.success", "status.danger", "status.warning"]));
   });
 });

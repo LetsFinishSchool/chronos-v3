@@ -1,4 +1,5 @@
 app-name = Chronos
+env-staging = Staging
 app-loading = Loading …
 start-title = Chronos
 start-intro = Plan appointments with your leadership team and collect responses.

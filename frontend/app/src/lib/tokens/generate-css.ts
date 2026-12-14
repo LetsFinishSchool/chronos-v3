@@ -3,6 +3,7 @@ import { resolveColor, type TokenTree } from "./resolve.ts";
 type Leaf = { $type?: string; $value?: unknown };
 
 const SKIPPED_GROUPS = ["primitive", "breakpoint"];
+const FALLBACK_FAMILIES = ["system-ui", "sans-serif"];
 
 function isLeaf(node: unknown): node is Leaf {
   return typeof node === "object" && node !== null && "$value" in node;
@@ -33,8 +34,12 @@ function shadow(tree: TokenTree, layers: Record<string, string>[]): string {
 }
 
 function gradient(tree: TokenTree, stops: { color: string; position: number }[]): string {
-  const list = stops.map((s) => `${resolveColor(tree, s.color)} ${s.position * 100}%`);
+  const list = stops.map((s) => `${resolveColor(tree, s.color)} ${Number((s.position * 100).toFixed(2))}%`);
   return `linear-gradient(to right, ${list.join(", ")})`;
+}
+
+function fontFamily(families: string[]): string {
+  return [...families, ...FALLBACK_FAMILIES].map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(", ");
 }
 
 function value(tree: TokenTree, leaf: Leaf): string {
@@ -47,7 +52,9 @@ function value(tree: TokenTree, leaf: Leaf): string {
     case "gradient":
       return gradient(tree, v as { color: string; position: number }[]);
     case "fontFamily":
-      return (v as string[]).map((f) => (/\s/.test(f) ? `"${f}"` : f)).join(", ");
+      return fontFamily(v as string[]);
+    case "cubicBezier":
+      return `cubic-bezier(${(v as number[]).join(", ")})`;
     default:
       return String(v);
   }
@@ -55,13 +62,15 @@ function value(tree: TokenTree, leaf: Leaf): string {
 
 function typographyDeclarations(path: string[], leaf: Leaf): [string, string][] {
   const props: Record<string, string> = {
+    fontFamily: "font-family",
     fontSize: "font-size",
     fontWeight: "font-weight",
     lineHeight: "line-height",
+    letterSpacing: "letter-spacing",
   };
   return Object.entries(leaf.$value as Record<string, string | number>)
     .filter(([key]) => key in props)
-    .map(([key, v]) => [variableName([...path, props[key]]), String(v)]);
+    .map(([key, v]) => [variableName([...path, props[key]]), key === "fontFamily" ? fontFamily([String(v)]) : String(v)]);
 }
 
 function declarations(tree: TokenTree, group: TokenTree, prefix: string[]): [string, string][] {

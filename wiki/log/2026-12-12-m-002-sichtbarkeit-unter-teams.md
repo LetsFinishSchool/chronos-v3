@@ -1,0 +1,2 @@
+# [2026-12-12] promote | Vorschlag „Namen von Unter-Teams sichtbar“ nach M-002
+Auf ausdrücklichen Auftrag des PO den Vorschlag in `docs/req42/05-modelle/M-002-berechtigungen.md` übernommen (neuer Absatz bei „Vererbung“, Quelle in der Kopfzeile). Weil `docs/` nur über PR und menschlichen Merge geändert wird, lief das über einen eigenen Worktree und Branch `docs/m-002-sichtbarkeit-unter-teams` (PR #214); das Hauptverzeichnis mit den uncommitteten Änderungen des PO blieb unberührt. Vorschlag auf „angenommen“ gesetzt.

@@ -1,4 +1,5 @@
 app-name = Chronos
+env-staging = Staging
 app-loading = Wird geladen …
 start-title = Chronos
 start-intro = Termine im Leitungsteam planen und Rückmeldungen einholen.

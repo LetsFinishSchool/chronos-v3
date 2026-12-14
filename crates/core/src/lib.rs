@@ -15,6 +15,7 @@ mod outbox;
 pub mod schema;
 mod scope;
 pub mod session;
+pub mod time;
 
 pub use actor::{ActorKind, PersonId, Principal};
 pub use consumer::{Consumer, ConsumerError, ConsumerFuture, ConsumerRegistry, OutboxEvent};

@@ -100,6 +100,8 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .env("DATABASE_URL_APP", &url)
         .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
         .env("CHRONOS_LISTEN", "127.0.0.1:0")
+        // Ein strengeres RUST_LOG der Umgebung ließe die Logzeile unten aus und den Test hängen.
+        .env("RUST_LOG", "info")
         .envs(oidc_env(UNREACHABLE_ISSUER))
         .stderr(Stdio::piped())
         .spawn()
@@ -115,6 +117,16 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .next()
         .expect("the line ends with the address")
         .to_owned();
+
+    let mut log = String::new();
+    stderr
+        .read_line(&mut log)
+        .expect("serve logs the tzdb version");
+    let entry: serde_json::Value = serde_json::from_str(&log).expect("the log line is JSON");
+    assert_eq!(
+        entry["fields"]["tzdb_version"],
+        chronos_core::time::tzdb_version()
+    );
 
     let mut stream = TcpStream::connect(&address).expect("serve accepts connections");
     stream

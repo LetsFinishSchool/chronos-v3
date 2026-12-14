@@ -1,11 +1,17 @@
 ---
 title: Farb- und Token-System (aus Figma-Export)
-sources: [designs/tokens/tokens.json, designs/README.md, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
-confidence: medium
-last-verified: 2026-12-04
+sources: [designs/tokens/tokens.json, designs/README.md, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, issue:#220, issue:#221, frontend/app/src/lib/tokens/, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
+confidence: mittel
+last-verified: 2026-12-14
 ---
 
 # Farb- und Token-System
+
+> Seit 2026-12-13 (#220) beschreibt K-012 das Erscheinungsbild „Lagerfeuer“; mit #221 (2026-12-14) steht es in `tokens.json`: Primitives `sand`, `ember`, `apricot`, `plum`, `rose`, neue semantische Tokens `bg.accent`, `bg.staging`, `text.on-accent`, `text.on-staging`, `border.nav-active`, dazu `size.*` (Layout, ohne die Termine-Maße `wide-max`, `date-tile*`), `radius.xl|2xl`, `motion.*`, Textstile mit Nunito (Überschriften, Navigation), `shadow.glow`, `gradient.glow`, `overlay.scrim`. Die Abschnitte unten beschreiben großteils den älteren Purple-Stand (Messwerte, Primitives); die Werte der Datei gelten. Siehe [Designentwurf](designentwurf.md).
+>
+> **Tokentest (#221):** `text.on-brand|on-accent|on-staging` stehen nur auf ihrer Partnerfläche (`bg.danger|accent|staging` sind aus „text on backgrounds“ und „icons on backgrounds“ ausgenommen); neue Regeln „text on accent“, „text on staging“, „navigation indicator“ (`border.nav-active` 3 : 1). Der Inverse-Teil von `tokens.mjs` (Richtung B) ist nicht übernommen. Dunkle `status.*` auf `bg.surface` sind unter Lagerfeuer nicht mehr knapp (kein Wert unter Grenze + 0,15); der frühere Test dazu ist allgemeiner gefasst. Regeln nachweislich wirksam: falsche Werte für `text.on-staging`, `text.on-accent`, dunkles `border.nav-active` lassen den Test scheitern.
+>
+> **`generate-css.ts`:** Textstile geben zusätzlich `font-family` (mit Rückfall `system-ui, sans-serif`) und `letter-spacing` aus, `cubicBezier` wird `cubic-bezier(…)`, Verlaufspositionen sind gerundet (`55%` statt `55.00000000000001%`). `--typography-family` heißt jetzt `Inter, system-ui, sans-serif`. Stolperstein: `node designs/entwurf/tools/tokens.mjs --check` meldet `richtung-b/tokens/tokens.css` als veraltet, weil sich die Basis geändert hat; Richtung B ist verworfen, nicht nachgezogen.
 
 > Entscheidung des Nutzers: Kein Figma-Export im Repo. `designs/tokens/tokens.json` ist die von Hand gepflegte Quelle; die Werte wurden aus dem bisherigen Figma-Design übernommen (Variablen-Export und Figma-Datei per MCP, 2026-11-24). Wer die Werte nachprüfen will, braucht Zugriff auf die Figma-Datei „Chronos – App Screens (reduced Color Set)“.
 
@@ -55,4 +61,4 @@ Umgesetzt:
 - Prüfung der neuen Datei: 160 Paare (Text 4,5 : 1; Rahmen, Marke, Status, Fokus 3 : 1; Verläufe) in beiden Modi ohne Verstoß; seit #106 als Vitest-Test in CI (`frontend/app/src/lib/tokens/contrast.test.ts`, siehe `code/frontend.md`). Knappste Stellen: dunkel `status.*` auf `bg.surface` 3,01 bis 3,13; dunkel `brand.primary` auf `bg.muted` 2,62 (dort nicht als Fläche einsetzen).
 
 Regeln (jetzt in K-012): `border.default` nur dekorativ; Farbe nie allein als Information (Symbol oder Text dazu); Text auf Verläufen nur, wenn alle Stopps 4,5 : 1 erreichen; Checkbox und Radio mindestens 24 px Zielgröße (SC 2.5.8, im bisherigen Design 16 px). Tokentest: Task #106 unter Feature #105 (Design-System, Teil von Epic #1), umgesetzt. Die Regeln stehen freigegeben in `docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md` (2026-11-24).
-- `bg.danger` (2026-12-04, #121): Fläche für gefüllte Gefahr-Aktionen, hell red 600, dunkel red 500; `status.danger` taugt dunkel nicht als Fläche unter `text.on-brand` (3,71 : 1). Aufnahme in K-012 Regel 8.
+- `bg.danger` (2026-12-04, #121): Fläche für gefüllte Gefahr-Aktionen, hell red 600, dunkel red 500; `status.danger` taugt dunkel nicht als Fläche unter `text.on-brand` (3,71 : 1). Aufnahme in K-012 als Regel 8, seit #220 Regel 9 (die Nummer 8 war doppelt vergeben).

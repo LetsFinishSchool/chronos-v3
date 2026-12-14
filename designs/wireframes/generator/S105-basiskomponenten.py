@@ -6,6 +6,7 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Aufruf: python3 -I designs/wireframes/generator/S105-basiskomponenten.py
 """
+import math
 import os
 import sys
 
@@ -21,6 +22,7 @@ T = Tokens()
 ICON_SM = T.px("size.icon-sm")
 ICON_MD = T.px("size.icon-md")
 ICON_LG = T.px("size.icon-lg")
+CONTROL = T.px("size.control")  # Höhe von Button und Eingabefeld, K-012 Abschnitt 1
 
 MIN_TARGET = 24  # K-012 Regel 6
 FOCUS_RING_WIDTH = 2  # K-012 Regel 4
@@ -65,6 +67,10 @@ class Pen:
     def line(self, x1, y1, x2, y2, stroke, width=1):
         if self.wf:
             self.wf.line(x1, y1, x2, y2, stroke, width=width, frame=self.frame)
+
+    def polyline(self, points, stroke, width=1):
+        if self.wf:
+            self.wf.polyline(points, stroke, width=width, frame=self.frame)
 
     def text(self, x, y, text, style, color, width=None):
         s = T.type_style(style)
@@ -172,7 +178,7 @@ BUTTON_VARIANTS = [
 ]
 BUTTON_STATES = ["normal", "Fokus", "deaktiviert", "laden"]
 BUTTON_LOADING = ("button.loading", "Lädt …")
-BUTTON_STYLE = "body-m-semibold"
+BUTTON_STYLE = "nav"
 
 
 ICON_CELL_WIDTH = 96
@@ -191,13 +197,13 @@ def button_size(label, icon=None, width=None):
     Mit width hat der Button diese Breite und der Text bricht um, die Höhe wächst mit den Zeilen (ohne Symbol).
     """
     style = T.type_style(BUTTON_STYLE)
-    h = style["line"] + 2 * T.px("space.2")
+    h = CONTROL
     assert h >= MIN_TARGET
     if label is None:
         return h, h
     if width:
         assert not icon
-        return width, len(button_lines(label, width)) * style["line"] + 2 * T.px("space.2")
+        return width, max(CONTROL, len(button_lines(label, width)) * style["line"] + 2 * T.px("space.2"))
     w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
     w *= LABEL_RENDER_FACTOR
     if icon:
@@ -216,7 +222,7 @@ def draw_button(variant, state):
         fill = "bg.muted" if disabled else variant["fill"]
         border = "border.default" if disabled else variant["border"]
         text = "text.muted" if disabled else variant["text"]
-        pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=T.px("radius.md"))
+        pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=h / 2)
         if icon_only:
             if state == "laden":
                 pen.centered(x, y, w, h, "…", BUTTON_STYLE, text)
@@ -227,17 +233,19 @@ def draw_button(variant, state):
             if icon:
                 pen.icon(icon, left, y + (h - ICON_MD) / 2, ICON_MD, text)
                 left += ICON_MD + T.px("space.2")
-                pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, text)
+                pen.text(left, y + (h - T.type_style(BUTTON_STYLE)["line"]) / 2, label, BUTTON_STYLE, text)
             elif variant.get("width"):
                 line_h = T.type_style(BUTTON_STYLE)["line"]
-                for i, line in enumerate(button_lines(label, w)):
-                    pen.centered(x, y + T.px("space.2") + i * line_h, w, line_h, line, BUTTON_STYLE, text)
+                lines = button_lines(label, w)
+                for i, line in enumerate(lines):
+                    pen.centered(x, y + (h - len(lines) * line_h) / 2 + i * line_h, w, line_h, line, BUTTON_STYLE,
+                                 text)
             else:
                 pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
         if state == "Fokus":
             ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
             pen.rect(x - ring, y - ring, w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
-                     radius=T.px("radius.md") + ring, stroke_width=FOCUS_RING_WIDTH)
+                     radius=h / 2 + ring, stroke_width=FOCUS_RING_WIDTH)
         return w, h
     return draw
 
@@ -246,8 +254,8 @@ def button_section():
     specimens = [Specimen("%s · %s" % (v["name"], s), draw_button(v, s))
                  for v in BUTTON_VARIANTS for s in BUTTON_STATES]
     notes = [
-        "Höhe 40 px = Zeile {typography.style.body-m-semibold} + 2 × {space.2}, innen seitlich {space.4},"
-        " Ecken {radius.md}; Zielgröße mindestens 24 × 24 px (K-012 Regel 6).",
+        "Höhe %d px ({size.control}), Schrift {typography.style.nav} (Nunito), innen seitlich {space.4},"
+        " Pille (Ecken {radius.full}); Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % CONTROL,
         "primär button.save „Speichern“: Fläche {brand.primary}, Text {text.on-brand}.",
         "sekundär button.cancel „Abbrechen“: Fläche {bg.surface}, Rahmen {border.brand}, Text {text.brand}.",
         "Gefahr button.delete „Löschen“: Fläche {bg.danger}, Text {text.on-brand}.",
@@ -277,9 +285,9 @@ def icon_button_section():
         "Button mit Icon: Symbol plus ({size.icon-md}, %d px) links vom Text, Abstand {space.2}, sonst wie"
         " Button. Das Symbol ist dekorativ (aria-hidden) und steht nie allein für eine Bedeutung, die der Text"
         " nicht trägt (K-012 Regel 2)." % ICON_MD,
-        "Icon-Button: quadratisch 40 × 40 px, nur das Symbol ({size.icon-lg}, %d px), Farben je Variante wie"
+        "Icon-Button: quadratisch %d × %d px ({size.control}), nur das Symbol ({size.icon-lg}, %d px), Farben je Variante wie"
         " Button. Der Text steht als Schlüssel button.add „Hinzufügen“ bzw. button.edit „Bearbeiten“ im"
-        " aria-label und als Tooltip; Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % ICON_LG,
+        " aria-label und als Tooltip; Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % (CONTROL, CONTROL, ICON_LG),
         "Nur verwenden, wenn das Symbol eindeutig ist (plus für Hinzufügen, pencil für Bearbeiten, x für"
         " Schließen). Auf Mobil darf ein Button mit eindeutigem Symbol auf das Symbol schrumpfen, statt in"
         " eine neue Zeile zu rutschen; ab Tablet steht Icon + Text.",
@@ -358,19 +366,19 @@ def draw_close_icon(pen, bx, by, close_size, color):
 def draw_alert(variant, closable, width):
     def draw(pen, x, y):
         pad, gap = T.px("space.4"), T.px("space.3")
-        close_size = T.px("space.10")
+        close_size = CONTROL
         assert close_size >= MIN_TARGET
         text_w = width - 2 * pad - ICON_LG - gap - ((close_size + gap) if closable else 0)
         _, text_h = Pen().text(0, 0, variant["sample"], "body-m-regular", "text.primary", width=text_w)
         h = max(text_h + 2 * pad, close_size + 2 * T.px("space.2") if closable else 0)
         pen.rect(x, y, width, h, fill=T.color(variant["fill"]), stroke=T.color(variant["border"]),
-                 radius=T.px("radius.md"))
+                 radius=T.px("radius.lg"))
         pen.icon(variant["symbol"], x + pad, y + pad, ICON_LG, variant["text"])
         pen.text(x + pad + ICON_LG + gap, y + pad, variant["sample"], "body-m-regular", "text.primary",
                  width=text_w)
         if closable:
             bx, by = x + width - T.px("space.2") - close_size, y + T.px("space.2")
-            pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
+            pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=close_size / 2)
             draw_close_icon(pen, bx, by, close_size, "text.secondary")
         return width, h
     return draw
@@ -382,7 +390,7 @@ def alert_section(bp):
                           draw_alert(v, c, width)) for v in ALERT_VARIANTS for c in (True, False)]
     notes = [
         "Breite höchstens {size.text-max}; Innenabstand {space.4}, Abstand Symbol–Text {space.3},"
-        " Ecken {radius.md}, Rahmen 1 px, Text {typography.style.body-m-regular} in {text.primary}.",
+        " Ecken {radius.lg}, Rahmen 1 px, Text {typography.style.body-m-regular} in {text.primary}.",
         "Symbol und Text tragen die Bedeutung, nie die Farbe allein (K-012 Regel 2). Symbol ({size.icon-lg},"
         " %d px, Lucide) info, circle-check, triangle-alert, circle-x; dekorativ (aria-hidden), der Text sagt"
         " dasselbe." % ICON_LG,
@@ -392,9 +400,9 @@ def alert_section(bp):
         "Warnung alert.warning: Fläche {bg.warning-subtle}, Rahmen {border.default}, Symbol {text.warning}."
         " Es gibt kein border.warning.",
         "Fehler alert.error: Fläche {bg.danger-subtle}, Rahmen {border.danger}, Symbol {text.danger}.",
-        "Schließen-Button alert.close „Schließen“ (Beschriftung für Screenreader): %d × %d px ({space.10}),"
-        " Rahmen {border.control}, Symbol x {text.secondary} ({size.icon-lg}). Fokus wie beim Button."
-        % (T.px("space.10"), T.px("space.10")),
+        "Schließen-Button alert.close „Schließen“ (Beschriftung für Screenreader): %d × %d px ({size.control}),"
+        " rund ({radius.full}), Rahmen {border.control}, Symbol x {text.secondary} ({size.icon-lg}). Fokus wie beim Button."
+        % (CONTROL, CONTROL),
     ]
     return Section("Alert", specimens, notes)
 
@@ -414,7 +422,7 @@ def draw_card(with_action, width):
         action = button_size(BUTTON_VARIANTS[1]["sample"]) if with_action else None
         h = 2 * pad + title_h + gap + text_h + ((T.px("space.4") + action[1]) if action else 0)
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.xl"))
         cy = y + pad
         pen.text(x + pad, cy, CARD_TITLE[1], "heading-h3", "text.primary", width=inner)
         cy += title_h + gap
@@ -429,7 +437,7 @@ def card_section(bp):
     width = content_width(bp)
     specimens = [Specimen("ohne Aktion", draw_card(False, width)), Specimen("mit Aktion", draw_card(True, width))]
     notes = [
-        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg},"
+        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl},"
         " Innenabstand {space.4}, Schatten {shadow.sm} (im Wireframe nicht gezeichnet).",
         "Titel card.title „Probe am Samstag“: {typography.style.heading-h3}, {text.primary}.",
         "Inhalt card.text: {typography.style.body-m-regular}, {text.secondary}; Abstand zum Titel {space.2}.",
@@ -462,7 +470,7 @@ def draw_list(kind, width):
         else:
             h = 2 * pad + BODY_S_LINE + T.px("space.2") + 2 * T.px("space.4") + T.px("space.3")
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.xl"))
         if kind == "normal":
             for i, (title, meta) in enumerate(LIST_ITEMS):
                 top = y + i * row_h
@@ -489,7 +497,7 @@ def list_section(bp):
     specimens = [Specimen("normal", draw_list("normal", width)), Specimen("leer", draw_list("leer", width)),
                  Specimen("laden", draw_list("laden", width))]
     notes = [
-        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg},"
+        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl},"
         " Trenner {border.default}, Zeilenabstand oben und unten {space.2}, seitlich {space.4}.",
         "normal: Zeile mit Titel ({typography.style.body-m-regular}, {text.primary}) und Angabe"
         " ({typography.style.body-s-regular}, {text.secondary}).",
@@ -588,7 +596,7 @@ FIELD_KINDS = [
     dict(kind="select", name="Auswahl", label="Gruppe", value="Bitte wählen",
          hint="Bestimmt, wer den Termin sieht.", error="Bitte eine Gruppe wählen."),
 ]
-CONTROL_HEIGHT = T.px("space.10")
+CONTROL_HEIGHT = CONTROL
 TEXTAREA_HEIGHT = T.px("space.20") + T.px("space.2") * 2
 CHOICE_SIZE = 24
 FIELD_WIDTH = T.px("size.text-max") // 2
@@ -602,13 +610,13 @@ def draw_control_box(pen, x, y, w, h, state):
     """Rahmen eines Eingabefelds nach Zustand; Fokus und Fehler nach K-012 Regeln 3 und 4."""
     disabled = state == "deaktiviert"
     error = state == "Fehler"
-    pen.rect(x, y, w, h, fill=T.color("bg.muted"),
+    pen.rect(x, y, w, h, fill=T.color("bg.muted" if disabled else "bg.surface"),
              stroke=T.color("border.default" if disabled else "border.danger" if error else "border.control"),
-             radius=T.px("radius.md"), stroke_width=2 if error else 1)
+             radius=T.px("radius.lg"), stroke_width=2 if error else 1)
     if state == "Fokus":
         ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
         pen.rect(x - ring, y - ring, w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
-                 radius=T.px("radius.md") + ring, stroke_width=FOCUS_RING_WIDTH)
+                 radius=T.px("radius.lg") + ring, stroke_width=FOCUS_RING_WIDTH)
 
 
 def draw_choice(pen, x, y, round_, selected, state):
@@ -689,9 +697,9 @@ def field_section(bp):
     notes = [
         "Feldbreite die Hälfte von {size.text-max} (288 px), auf Mobil die volle Spaltenbreite."
         " Kein Breitentoken vorhanden.",
-        "Feld: Fläche {bg.muted}, Rahmen {border.control}, Ecken {radius.md}, Höhe 40 px ({space.10})."
+        "Feld: Fläche {bg.surface}, Rahmen {border.control}, Ecken {radius.lg}, Höhe %d px ({size.control})."
         " Beschriftung oben ({typography.style.body-s-semibold}, {text.primary}), Abstand {space.1};"
-        " Platzhalter {typography.style.body-m-regular} in {text.muted}.",
+        " Platzhalter {typography.style.body-m-regular} in {text.muted}." % CONTROL,
         "Textfeld field.text.label „Name“, Textbereich field.textarea.label „Notiz“ (Höhe 96 px), Auswahl"
         " field.select.label „Gruppe“ mit Pfeil {text.secondary}.",
         "Checkbox und Radio: 24 × 24 px, Fläche {bg.surface}, Rahmen {border.control}; gewählt: Punkt"
@@ -718,7 +726,7 @@ DIALOG_TEXT = ("dialog.text", "Alle Eingeladenen erhalten eine Nachricht. Das l�
 def draw_dialog(width):
     def draw(pen, x, y):
         pad = T.px("space.6")
-        close_size = T.px("space.10")
+        close_size = CONTROL
         assert close_size >= MIN_TARGET
         inner = width - 2 * pad
         title_w = inner - close_size - T.px("space.2")
@@ -728,10 +736,10 @@ def draw_dialog(width):
         head_h = max(title_h, close_size)
         h = 2 * pad + head_h + T.px("space.3") + text_h + T.px("space.6") + button_h
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.2xl"))
         pen.text(x + pad, y + pad, DIALOG_TITLE[1], "heading-h2", "text.primary", width=title_w)
         bx, by = x + width - pad - close_size, y + pad
-        pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
+        pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=close_size / 2)
         draw_close_icon(pen, bx, by, close_size, "text.secondary")
         ty = y + pad + head_h + T.px("space.3")
         pen.text(x + pad, ty, DIALOG_TEXT[1], "body-m-regular", "text.secondary", width=inner)
@@ -752,18 +760,17 @@ def dialog_section(bp):
     notes = [
         ("Mobil: volle Breite des Rahmens, ohne seitlichen Rand." if full else
          "Breite höchstens {size.text-max}, in der Mitte der Seite (hier links gezeichnet)."),
-        "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Innenabstand {space.6},"
+        "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.6},"
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
         "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
-        "Schließen-Button dialog.close „Schließen“: 40 × 40 px ({space.10}), Rahmen {border.control}, Symbol"
-        " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls.",
+        "Schließen-Button dialog.close „Schließen“: %d × %d px ({size.control}), rund, Rahmen {border.control}, Symbol"
+        " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls." % (CONTROL, CONTROL),
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
         " dialog.confirm „Absagen“.",
         "Fokus beim Öffnen auf das erste Bedienelement, innerhalb des Dialogs gefangen, danach zurück zum"
         " Auslöser; Fokusrahmen {focus.ring}. Die Seite dahinter ist inaktiv (inert).",
-        "Es gibt kein Token für die Abdunklung der Seite hinter dem Dialog; sie ist nicht gezeichnet"
-        " (siehe Anmerkungen oben).",
+        "Die Seite dahinter ist mit {overlay.scrim} abgedunkelt (nicht gezeichnet).",
     ]
     return Section("Dialog", specimens, notes, full_width=full)
 
@@ -777,7 +784,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     Gibt (Breite, Höhe) zurück.
     """
     pad = T.px("space.6")
-    close_size = T.px("space.10")
+    close_size = CONTROL
     handle_h = T.px("space.1") if sheet else 0
     inner = width - 2 * pad
     title_w = inner - close_size - T.px("space.2")
@@ -792,7 +799,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
         button_h = button_size("X")[1]
     h = body_dy + body_h + T.px("space.6") + button_h + pad
     pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-             radius=T.px("radius.lg"))
+             radius=T.px("radius.2xl"))
     if sheet:
         grip_w = T.px("space.10")
         pen.rect(x + (width - grip_w) / 2, y + T.px("space.2"), grip_w, handle_h, fill=T.color("border.control"),
@@ -800,7 +807,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     pen.text(x + pad, y + pad, title, "heading-h2", "text.primary", width=title_w)
     bx, by = x + width - pad - close_size, y + pad
     pen.rect(bx, by, close_size, close_size, fill=T.color("bg.muted") if busy else "transparent",
-             stroke=T.color("border.default" if busy else "border.control"), radius=T.px("radius.md"))
+             stroke=T.color("border.default" if busy else "border.control"), radius=close_size / 2)
     draw_close_icon(pen, bx, by, close_size, "text.muted" if busy else "text.secondary")
     body(pen, x + pad, y + body_dy, inner)
     actions_top = y + body_dy + body_h + T.px("space.6")
@@ -835,7 +842,7 @@ def sheet_section(bp):
     notes = [
         "Nur auf Mobil. Ab Tablet ({breakpoint.tablet}) steht stattdessen der Dialog. Das Sheet sitzt am unteren"
         " Rand der Seite, volle Breite, Innenabstand {space.6}, Fläche {bg.surface}, Rahmen {border.default},"
-        " Ecken {radius.lg}; unten bündig mit dem Seitenrand (im Wireframe sind alle Ecken gerundet).",
+        " Ecken {radius.2xl}; unten bündig mit dem Seitenrand (im Wireframe sind alle Ecken gerundet).",
         "Griff oben: 40 × 4 px ({space.10} breit), Fläche {border.control}, Rundung {radius.full}. Wischen nach"
         " unten schließt; der Griff ist nicht bedienbar, das Schließen bleibt über den Schließen-Knopf"
         " dialog.close und Escape erreichbar.",
@@ -844,7 +851,7 @@ def sheet_section(bp):
         " Öffnen auf das erste Bedienelement (bei Formularen das Feld).",
         "Während eine Aktion läuft (Zustand busy): Haupt-Button laden, übrige Bedienelemente und der"
         " Schließen-Knopf deaktiviert; Escape und Wischen wirken nicht.",
-        "Es gibt kein Token für die Abdunklung hinter dem Sheet (siehe Anmerkungen oben).",
+        "Die Seite dahinter ist mit {overlay.scrim} abgedunkelt (nicht gezeichnet).",
     ]
     return Section("Bottom Sheet", specimens, notes, full_width=full)
 
@@ -884,81 +891,421 @@ def sheet_stacked_section(bp):
     return Section("Bottom Sheet mit gestapelten Aktionen", specimens, notes, full_width=full)
 
 
-# --- Menüleiste -------------------------------------------------------
+# --- Logo, App-Rahmen und Konto-Menü ----------------------------------
 
-APP_BAR_HEIGHT = T.px("space.12")
-APP_BAR_MENU_WIDTH = 160
-APP_BAR_ITEM_HEIGHT = T.px("space.10")
-APP_BAR_NAME = "Chronos"
-APP_BAR_TRIGGER = dict(BUTTON_VARIANTS[1], key="app-bar.menu", sample="Konto", icon="circle-user")
+LOGO_MARK = 32
+LOGO_WORD = "Chronos"
+LOGO_WORD_STYLE = "heading-h3"
+STAGING_LABEL = "STAGING"
+STAGING_BAND_HEIGHT = T.px("space.5")
+BAR_HEIGHT = T.px("size.bar")
+RAIL_WIDTH = T.px("size.nav-rail")
+SIDEBAR_WIDTH = T.px("size.nav-sidebar")
+FLOAT_GAP = T.px("space.2")
+PILL_WIDTH, PILL_HEIGHT = 56, 30
+ACCOUNT_MENU_WIDTH = 240
+NAV_ITEMS = [dict(key="termine", label="Termine", icon="calendar", group="Planen"),
+             dict(key="teams", label="Teams", icon="users", group="Gemeinsam")]
+ACCOUNT = dict(label="Konto", icon="circle-user")
+ACCOUNT_ITEMS = [dict(label="Abmelden", icon="log-out")]
+SIGN_IN = dict(BUTTON_VARIANTS[1], sample="Anmelden")
 
 
-def app_bar_compact(width):
-    return width < T.px("breakpoint.tablet")
+def frame_kind(width):
+    """Navigation je Breite: Leiste unten (Mobil), Rail (Tablet), Seitenleiste (Desktop)."""
+    if width < T.px("breakpoint.tablet"):
+        return "bar"
+    return "rail" if width < T.px("breakpoint.desktop") else "sidebar"
 
 
-def draw_app_bar(width, side, menu_open=False, items=("Abmelden",)):
-    """Menüleiste über die Seitenbreite; das offene Menü überlagert den Inhalt darunter, Höhe ist nur die Leiste."""
+def draw_logo_mark(pen, x, y, size=LOGO_MARK):
+    """Platzhalter der Bildmarke „Glutbogen“: offener Bogen, Zeiger und Glutpunkt (Vorlage: designs/entwurf/logo)."""
+    cx, cy, r = x + size / 2, y + size / 2, size / 2 - 2
+    arc = [(cx + r * math.cos(math.radians(a)), cy - r * math.sin(math.radians(a))) for a in range(50, 311, 20)]
+    pen.polyline(arc, T.color("brand.primary"), 3)
+    pen.line(cx, cy, cx + r * 0.45, cy - r * 0.45, T.color("brand.primary"), width=3)
+    dot = size / 6
+    pen.ellipse(cx + r * 0.75 - dot / 2, cy - r * 0.75 - dot / 2, dot, dot, fill=T.color("bg.accent"),
+                stroke=T.color("brand.primary"))
+    return size, size
+
+
+def draw_logo(staging=False, mark_only=False):
+    """Bild- und Wortmarke, bei staging mit dem Band darüber (mindestens so breit wie das Logo und der Text)."""
     def draw(pen, x, y):
-        pen.rect(x, y, width, APP_BAR_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"))
-        pen.rect(x + side, y + (APP_BAR_HEIGHT - ICON_LG) / 2, ICON_LG, ICON_LG, stroke=T.color("text.secondary"),
-                 radius=T.px("radius.md"), dashed=True)
-        style = T.type_style("heading-h3")
-        pen.text(x + side + ICON_LG + T.px("space.2"), y + (APP_BAR_HEIGHT - style["line"]) / 2, APP_BAR_NAME,
-                 "heading-h3", "text.primary")
-        trigger = dict(APP_BAR_TRIGGER, icon_only=True) if app_bar_compact(width) else dict(APP_BAR_TRIGGER,
-                                                                                            icon=None)
-        bw, bh = button_size(None if trigger.get("icon_only") else trigger["sample"])
-        bx, by = x + width - side - bw, y + (APP_BAR_HEIGHT - bh) / 2
-        draw_button(trigger, "normal")(pen, bx, by)
-        if menu_open:
-            ring = T.px("space.1")
-            mx, my = bx + bw - APP_BAR_MENU_WIDTH, y + APP_BAR_HEIGHT + ring
-            pen.rect(mx, my, APP_BAR_MENU_WIDTH, len(items) * APP_BAR_ITEM_HEIGHT + 2 * ring,
-                     fill=T.color("bg.surface"), stroke=T.color("border.default"), radius=T.px("radius.md"))
-            for i, item in enumerate(items):
-                iy = my + ring + i * APP_BAR_ITEM_HEIGHT
-                if i == 0:
-                    pen.rect(mx + ring, iy, APP_BAR_MENU_WIDTH - 2 * ring, APP_BAR_ITEM_HEIGHT,
-                             stroke=T.color("focus.ring"), radius=T.px("radius.md"), stroke_width=FOCUS_RING_WIDTH)
-                pen.text(mx + T.px("space.4"), iy + (APP_BAR_ITEM_HEIGHT - T.type_style("body-m-regular")["line"]) / 2,
-                         item, "body-m-regular", "text.primary")
-        return width, APP_BAR_HEIGHT
+        gap = T.px("space.2")
+        word_w, word_h = Pen().text(0, 0, LOGO_WORD, LOGO_WORD_STYLE, "text.primary")
+        w = LOGO_MARK if mark_only else LOGO_MARK + gap + word_w
+        top = y
+        if staging:
+            label_w, _ = Pen().text(0, 0, STAGING_LABEL, "caption", "text.on-staging")
+            band_w = max(w, label_w + 2 * T.px("space.2"))
+            bx = x + (w - band_w) / 2
+            pen.rect(bx, y, band_w, STAGING_BAND_HEIGHT, fill=T.color("bg.staging"), stroke=T.color("bg.staging"),
+                     radius=STAGING_BAND_HEIGHT / 2)
+            pen.centered(bx, y, band_w, STAGING_BAND_HEIGHT, STAGING_LABEL, "caption", "text.on-staging")
+            y += STAGING_BAND_HEIGHT + T.px("space.1")
+        draw_logo_mark(pen, x, y)
+        if not mark_only:
+            pen.text(x + LOGO_MARK + gap, y + (LOGO_MARK - word_h) / 2, LOGO_WORD, LOGO_WORD_STYLE, "text.primary")
+        return w, y + LOGO_MARK - top
     return draw
 
 
-def app_bar_section(bp):
-    width, side = bp["width"], T.px(bp["side"])
-    menu_h = APP_BAR_ITEM_HEIGHT + 3 * T.px("space.1")
+def draw_nav_item_bar(pen, x, y, w, item, active):
+    """Ziel der Leiste unten und der Rail: Symbol in einer Pille, darunter die Beschriftung."""
+    px = x + (w - PILL_WIDTH) / 2
+    color = "text.brand" if active else "text.secondary"
+    pen.rect(px, y, PILL_WIDTH, PILL_HEIGHT, fill=T.color("bg.brand-subtle") if active else "transparent",
+             stroke=T.color("border.nav-active") if active else "transparent", radius=PILL_HEIGHT / 2,
+             stroke_width=2 if active else 1)
+    pen.icon(item["icon"], px + (PILL_WIDTH - ICON_LG) / 2, y + (PILL_HEIGHT - ICON_LG) / 2, ICON_LG, color)
+    pen.centered(x, y + PILL_HEIGHT, w, T.type_style("nav-compact")["line"], item["label"], "nav-compact", color)
+    return PILL_HEIGHT + T.type_style("nav-compact")["line"]
 
-    def with_menu_room(draw):
-        def padded(pen, x, y):
-            w, h = draw(pen, x, y)
-            return w, h + menu_h
-        return padded
-    specimens = [Specimen("Menüleiste · Menü geschlossen", draw_app_bar(width, side)),
-                 Specimen("Menüleiste · Menü geöffnet", with_menu_room(draw_app_bar(width, side, True)))]
-    compact = app_bar_compact(width)
+
+def draw_nav_bar(pen, x, y, width, active):
+    """Schwebende Leiste unten: Abstand FLOAT_GAP zum Rand, Ecken radius.2xl."""
+    bx, bw = x + FLOAT_GAP, width - 2 * FLOAT_GAP
+    pen.rect(bx, y, bw, BAR_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.2xl"))
+    cell = bw / len(NAV_ITEMS)
+    item_h = PILL_HEIGHT + T.type_style("nav-compact")["line"]
+    for i, item in enumerate(NAV_ITEMS):
+        draw_nav_item_bar(pen, bx + i * cell, y + (BAR_HEIGHT - item_h) / 2, cell, item, item["key"] == active)
+
+
+def draw_rail(pen, x, y, height, staging, active, menu_open):
+    pen.rect(x, y, RAIL_WIDTH, height, fill=T.color("bg.page"), stroke=T.color("border.default"))
+    pad = T.px("space.4")
+    draw_logo(staging, mark_only=True)(pen, x + (RAIL_WIDTH - LOGO_MARK) / 2, y + pad)
+    top = y + pad + LOGO_MARK + (STAGING_BAND_HEIGHT + T.px("space.1") if staging else 0) + T.px("space.6")
+    step = PILL_HEIGHT + T.type_style("nav-compact")["line"] + T.px("space.4")
+    for i, item in enumerate(NAV_ITEMS):
+        draw_nav_item_bar(pen, x, top + i * step, RAIL_WIDTH, item, item["key"] == active)
+    account_h = PILL_HEIGHT + T.type_style("nav-compact")["line"]
+    account_y = y + height - pad - account_h
+    draw_nav_item_bar(pen, x, account_y, RAIL_WIDTH, ACCOUNT, menu_open)
+    return account_y
+
+
+def draw_sidebar(pen, x, y, height, staging, active, menu_open):
+    pad = T.px("space.4")
+    sx, sw, sh = x + FLOAT_GAP, SIDEBAR_WIDTH - 2 * FLOAT_GAP, height - 2 * FLOAT_GAP
+    pen.rect(sx, y + FLOAT_GAP, sw, sh, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.2xl"))
+    _, logo_h = draw_logo(staging)(pen, sx + pad, y + FLOAT_GAP + pad)
+    cy = y + FLOAT_GAP + pad + logo_h + T.px("space.6")
+    label_h = T.type_style("body-s-semibold")["line"]
+    for group in dict.fromkeys(item["group"] for item in NAV_ITEMS):
+        pen.text(sx + pad, cy, group, "body-s-semibold", "text.muted")
+        cy += label_h + T.px("space.1")
+        for item in (i for i in NAV_ITEMS if i["group"] == group):
+            draw_nav_row(pen, sx + T.px("space.2"), cy, sw - 2 * T.px("space.2"), item, item["key"] == active)
+            cy += CONTROL
+        cy += T.px("space.3")
+    account_y = y + FLOAT_GAP + sh - T.px("space.2") - CONTROL
+    draw_nav_row(pen, sx + T.px("space.2"), account_y, sw - 2 * T.px("space.2"), ACCOUNT, menu_open,
+                 chevron=True)
+    return account_y
+
+
+def draw_nav_row(pen, x, y, w, item, active, chevron=False):
+    """Zeile der Seitenleiste: Fläche und Balken links für den aktiven Punkt, Symbol, Beschriftung."""
+    color = "text.brand" if active else "text.secondary"
+    if active:
+        pen.rect(x, y, w, CONTROL, fill=T.color("bg.brand-subtle"), stroke=T.color("bg.brand-subtle"),
+                 radius=T.px("radius.lg"))
+        pen.rect(x, y + T.px("space.2"), 3, CONTROL - 2 * T.px("space.2"), fill=T.color("border.nav-active"),
+                 stroke=T.color("border.nav-active"))
+    pen.icon(item["icon"], x + T.px("space.3"), y + (CONTROL - ICON_LG) / 2, ICON_LG, color)
+    pen.text(x + T.px("space.3") + ICON_LG + T.px("space.3"), y + (CONTROL - T.type_style("nav")["line"]) / 2,
+             item["label"], "nav", color)
+    if chevron:
+        pen.icon("chevron-right", x + w - T.px("space.3") - ICON_SM, y + (CONTROL - ICON_SM) / 2, ICON_SM, color)
+
+
+def account_menu_height():
+    return 2 * T.px("space.3") + T.type_style("body-s-semibold")["line"] + T.px("space.1") \
+        + len(ACCOUNT_ITEMS) * CONTROL
+
+
+def draw_account_menu(pen, x, y):
+    """Konto-Menü; Fokus beim Öffnen auf dem ersten Eintrag. Gibt (Breite, Höhe) zurück."""
+    pad = T.px("space.3")
+    h = account_menu_height()
+    pen.rect(x, y, ACCOUNT_MENU_WIDTH, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.xl"))
+    title_h = pen.text(x + pad, y + pad, ACCOUNT["label"], "body-s-semibold", "text.secondary")[1]
+    iy = y + pad + title_h + T.px("space.1")
+    for i, item in enumerate(ACCOUNT_ITEMS):
+        row_y = iy + i * CONTROL
+        if i == 0:
+            pen.rect(x + pad / 2, row_y, ACCOUNT_MENU_WIDTH - pad, CONTROL, stroke=T.color("focus.ring"),
+                     radius=T.px("radius.lg"), stroke_width=FOCUS_RING_WIDTH)
+        pen.icon(item["icon"], x + pad + T.px("space.2"), row_y + (CONTROL - ICON_LG) / 2, ICON_LG, "text.brand")
+        pen.text(x + pad + T.px("space.2") + ICON_LG + pad, row_y + (CONTROL - T.type_style("nav")["line"]) / 2,
+                 item["label"], "nav", "text.primary")
+    return ACCOUNT_MENU_WIDTH, h
+
+
+def draw_header(pen, x, y, width, side, auth, staging):
+    """Kopfzeile: Logo links; abgemeldet „Anmelden“ rechts, angemeldet auf Mobil das Konto als Icon-Button."""
+    _, logo_h = draw_logo(staging)(Pen(), 0, 0)
+    draw_logo(staging)(pen, x + side, y + (BAR_HEIGHT - logo_h) / 2)
+    if auth == "out":
+        bw, bh = button_size(SIGN_IN["sample"])
+        draw_button(SIGN_IN, "normal")(pen, x + width - side - bw, y + (BAR_HEIGHT - bh) / 2)
+        return
+    icon = dict(BUTTON_VARIANTS[1], sample="Konto", icon="circle-user", icon_only=True)
+    bw, bh = button_size(None)
+    draw_button(icon, "normal")(pen, x + width - side - bw, y + (BAR_HEIGHT - bh) / 2)
+
+
+def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, staging=False):
+    """App-Rahmen der Seite im Fenster width × height; gibt (Breite, Höhe, Inhaltsfläche) zurück.
+
+    Die Inhaltsfläche (x, y, Breite, Höhe) relativ zum Rahmen ist der Platz für den Seiteninhalt.
+    """
+    kind = frame_kind(width)
+    side = T.px("space.4")
+    if auth == "out":
+        area = (0, BAR_HEIGHT, width, height - BAR_HEIGHT)
+    elif kind == "bar":
+        area = (0, BAR_HEIGHT, width, height - BAR_HEIGHT - BAR_HEIGHT - 2 * FLOAT_GAP)
+    elif kind == "rail":
+        area = (RAIL_WIDTH, 0, width - RAIL_WIDTH, height)
+    else:
+        area = (SIDEBAR_WIDTH, 0, width - SIDEBAR_WIDTH, height)
+
+    def draw(pen, x, y):
+        pen.rect(x, y, width, height, fill=T.color("bg.page"), stroke=CHROME_STROKE)
+        menu_at = None
+        if auth == "out" or kind == "bar":
+            draw_header(pen, x, y, width, side, auth, staging)
+            menu_at = (x + width - side - ACCOUNT_MENU_WIDTH, y + BAR_HEIGHT)
+        if auth == "in" and kind == "bar":
+            draw_nav_bar(pen, x, y + height - BAR_HEIGHT - FLOAT_GAP, width, active)
+        elif auth == "in" and kind == "rail":
+            ay = draw_rail(pen, x, y, height, staging, active, menu_open)
+            menu_at = (x + RAIL_WIDTH + FLOAT_GAP, ay + PILL_HEIGHT + T.type_style("nav-compact")["line"]
+                       - account_menu_height())
+        elif auth == "in" and kind == "sidebar":
+            ay = draw_sidebar(pen, x, y, height, staging, active, menu_open)
+            menu_at = (x + FLOAT_GAP + T.px("space.2"), ay - FLOAT_GAP - account_menu_height())
+        if auth == "in" and menu_open:
+            draw_account_menu(pen, *menu_at)
+        return width, height
+    return draw, area
+
+
+def draw_content_placeholder(pen, x, y, area, side, label="Inhalt"):
+    """Gestrichelter Platzhalter der mittigen Inhaltsspalte (höchstens size.content-max)."""
+    ax, ay, aw, ah = area
+    col = min(aw - 2 * side, T.px("size.content-max"))
+    cx = x + ax + (aw - col) / 2
+    pen.rect(cx, y + ay + T.px("space.4"), col, ah - 2 * T.px("space.4"), stroke=CHROME_STROKE, dashed=True)
+    pen.centered(cx, y + ay + T.px("space.4"), col, ah - 2 * T.px("space.4"), label, "body-s-regular", "text.muted")
+
+
+def logo_specimen(staging=False, mark_only=False):
+    """Logo in einer Zelle, die das Band einschließt, falls es über die Bildmarke hinausragt."""
+    def draw(pen, x, y):
+        w, h = draw_logo(staging, mark_only)(Pen(), 0, 0)
+        label_w, _ = Pen().text(0, 0, STAGING_LABEL, "caption", "text.on-staging")
+        extra = max(0, (label_w + 2 * T.px("space.2") - w) / 2) if staging else 0
+        draw_logo(staging, mark_only)(pen, x + extra, y)
+        return w + 2 * extra, h
+    return draw
+
+
+def logo_section():
+    specimens = [Specimen("Bild- und Wortmarke · Produktion", logo_specimen()),
+                 Specimen("mit Staging-Band", logo_specimen(staging=True)),
+                 Specimen("Bildmarke (Rail)", logo_specimen(mark_only=True)),
+                 Specimen("Bildmarke mit Staging-Band", logo_specimen(staging=True, mark_only=True))]
     notes = [
-        "Neue Komponente aus Task 155 (Story 29), hier festgelegt, nicht im Ticket 105. Über die volle Seitenbreite,"
-        " Höhe %d px ({space.12}), Fläche {bg.surface}, Rand {border.default}, Inhalt seitlich um {%s} eingerückt."
-        % (APP_BAR_HEIGHT, bp["side"]),
-        "Links App-Icon (%d px, {size.icon-lg}) und Name „Chronos“ in {typography.style.heading-h3}, {text.primary},"
-        " Abstand {space.2}. Das App-Icon ist ein Platzhalter (gestrichelt): der Symbolsatz hat kein App-Symbol,"
-        " ein Logo gibt es nicht; es entscheidet ein Design-System-Task." % ICON_LG,
-        ("Rechts der Menü-Button app-bar.menu: auf Mobil (unter {breakpoint.tablet}) ein sekundärer Icon-Button mit"
-         " circle-user, 40 × 40 px; „Konto“ steht als aria-label."
-         if compact else
-         "Rechts der Menü-Button app-bar.menu „Konto“, sekundär ({border.brand}, {text.brand}). Unter"
-         " {breakpoint.tablet} wird daraus ein Icon-Button mit circle-user."),
-        "Menü: öffnet unter dem Button, rechtsbündig, Breite %d px (kein Token), Fläche {bg.surface}, Rahmen"
-        " {border.default}, Ecken {radius.md}, überlagert den Inhalt, Einträge je {space.10} hoch. Fokus beim"
-        " Öffnen auf dem ersten Eintrag ({focus.ring}). Schließen mit Escape oder Klick daneben; der Fokus kehrt"
-        " zum Button zurück. Ein Schatten ({shadow.md}) ist denkbar, nicht gezeichnet." % APP_BAR_MENU_WIDTH,
-        "Der Menü-Button trägt aria-haspopup und aria-expanded; das Menü role=menu, die Einträge role=menuitem."
-        " Die Einträge liefert die Seite (S29: ein Eintrag „Abmelden“).",
+        "Neue Komponente aus Task 229 (Lagerfeuer). Bildmarke „Glutbogen“ (offener Bogen als Zifferblatt, Zeiger,"
+        " Glutpunkt) und Wortmarke „Chronos“ in {typography.style.heading-h3} ({text.primary}). Die Zeichnung ist"
+        " ein Platzhalter; die Marke liegt als SVG in designs/entwurf/logo/richtung-a (Umsetzung Task 225).",
+        "Staging-Band über dem Logo, mindestens so breit wie das Logo und der Text: Fläche {bg.staging}, Text STAGING in"
+        " {text.on-staging} ({typography.style.caption}, gesperrt, {typography.tracking.band}), Pille. In Produktion"
+        " fehlt das Band, das Logo rückt nach oben. Die Umgebung liefert Task 224 (Instanzkennzeichnung).",
+        "Das Logo ist ein Link zur Startseite (Termine, abgemeldet die Startseite für Abgemeldete) und trägt"
+        " alt „Chronos“; die Bildmarke allein steht in der Rail.",
     ]
-    return Section("Menüleiste", specimens, notes, full_width=True)
+    return Section("Logo mit Staging-Band", specimens, notes)
+
+
+def frame_height(bp):
+    return 420 if frame_kind(bp["width"]) != "bar" else 480
+
+
+def app_frame_section(bp):
+    width, height = bp["width"], frame_height(bp)
+    kind = frame_kind(width)
+    specimens = []
+    for label, auth, active, menu, staging in [
+            ("Angemeldet · Termine aktiv", "in", "termine", False, False),
+            ("Angemeldet · Teams aktiv", "in", "teams", False, False),
+            ("Angemeldet · Konto-Menü geöffnet", "in", "termine", True, False),
+            ("Angemeldet · Staging", "in", "termine", False, True),
+            ("Abgemeldet", "out", None, False, False)]:
+        frame_draw, area = draw_app_frame(width, height, auth, active, menu, staging)
+
+        def draw(pen, x, y, frame_draw=frame_draw, area=area):
+            frame_draw(pen, x, y)
+            draw_content_placeholder(pen, x, y, area, T.px(bp["side"]))
+            return width, height
+        specimens.append(Specimen(label, draw))
+    nav = {"bar": "Leiste unten (schwebend, Abstand {space.2} zum Rand, Höhe {size.bar}, Ecken {radius.2xl})"
+                  " mit den Zielen Termine und Teams; Konto als Icon-Button oben rechts in der Kopfzeile.",
+           "rail": "Rail links, Breite {size.nav-rail}: Bildmarke oben, die Ziele Termine und Teams darunter,"
+                   " Konto unten; keine Kopfzeile.",
+           "sidebar": "Seitenleiste links als Karte, Breite {size.nav-sidebar}: Logo oben, Gruppen Planen (Termine)"
+                      " und Gemeinsam (Teams), Konto unten mit Pfeil."}[kind]
+    notes = [
+        "Neue Komponente aus Task 229 (Lagerfeuer), löst die Menüleiste aus Task 155 ab. Story-Wireframes zeichnen"
+        " den Rahmen nur als Platzhalter mit seinem Namen und rufen diesen Zeichner auf. Die gestrichelte Fläche"
+        " ist der Platz für den Inhalt.",
+        "Navigation: " + nav,
+        "Aktiver Punkt (K-012 Regel 11): Fläche {bg.brand-subtle} mit Rahmen bzw. Balken {border.nav-active},"
+        " Symbol und Beschriftung in {text.brand} und aria-current=\"page\"; inaktiv {text.secondary}."
+        " Beschriftung in {typography.style.nav-compact} bzw. {typography.style.nav}, Symbole {size.icon-lg}.",
+        "Nur vorhandene Bereiche: Termine, Teams, Konto. Weitere Bereiche kommen mit ihrem Feature dazu; „Mehr“"
+        " (ellipsis) erst ab mehr als vier Bereichen (K-012 Abschnitt 5). Keine Platzhalter „Kommt bald“.",
+        "Abgemeldet: nur die Kopfzeile (Höhe {size.bar}) mit Logo und Button „Anmelden“, keine Navigation, auf allen"
+        " Breiten.",
+        "Inhalt: Fläche {bg.page}; ab {breakpoint.tablet} steht der Inhalt mittig in einer Spalte von höchstens"
+        " {size.content-max} im Raum neben der Navigation, darunter in voller Breite mit seitlichem Rand {%s}."
+        % bp["side"],
+        "Konto-Menü (geöffnet): Breite %d px (kein Token), Fläche {bg.surface}, Rahmen {border.default}, Ecken"
+        " {radius.xl}, Eintrag „Abmelden“ mit log-out in {text.brand}, Fokus beim Öffnen auf dem Eintrag"
+        " ({focus.ring}); Escape oder Klick daneben schließt, der Fokus kehrt zum Konto-Knopf zurück. Der Knopf trägt"
+        " aria-haspopup und aria-expanded, das Menü role=menu. Das Menü hat nur „Abmelden“, solange es keine"
+        " Einstellungen gibt." % ACCOUNT_MENU_WIDTH,
+        "Staging: Band über dem Logo (siehe Logo), in Kopfzeile, Rail und Seitenleiste.",
+        "Navigation als nav mit aria-label „Hauptnavigation“; „Zum Inhalt“ springt zum Hauptinhalt. Texte als"
+        " Fluent-Schlüssel nav-appointments, nav-teams, nav-group-plan, nav-group-together, auth-menu, auth-logout, auth-login.",
+    ]
+    return Section("App-Rahmen mit Navigation", specimens, notes, full_width=True)
+
+
+# --- Team-Kachel und „Als Nächstes“-Karte -----------------------------
+
+AVATAR_SIZE = T.px("space.10")
+TILE_MIN_HEIGHT = 72
+TEAM_TILES = ["Leitungsteam", "Jugendkreis", "Technik", "Küche"]
+NEXT_ICON_SIZE = T.px("space.12")
+NEXT_TITLE = ("home.next.empty.title", "Noch keine Termine")
+NEXT_TEXT = ("home.next.empty.text", "Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.")
+NEXT_LABEL = ("home.next", "Als Nächstes")
+
+
+def draw_avatar(pen, x, y, name):
+    """Initiale des Teams in einer weichen Fläche (Teamliste und Team-Kachel)."""
+    pen.rect(x, y, AVATAR_SIZE, AVATAR_SIZE, fill=T.color("bg.brand-subtle"), stroke=T.color("bg.brand-subtle"),
+             radius=T.px("radius.lg"))
+    pen.centered(x, y, AVATAR_SIZE, AVATAR_SIZE, name[0].upper(), "heading-h3", "text.brand")
+    return AVATAR_SIZE, AVATAR_SIZE
+
+
+def draw_team_tile(name, width, state="normal"):
+    def draw(pen, x, y):
+        pad = T.px("space.4")
+        pen.rect(x, y, width, TILE_MIN_HEIGHT, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.xl"))
+        draw_avatar(pen, x + pad, y + (TILE_MIN_HEIGHT - AVATAR_SIZE) / 2, name)
+        line = T.type_style("body-m-semibold")["line"]
+        pen.text(x + pad + AVATAR_SIZE + T.px("space.3"), y + (TILE_MIN_HEIGHT - line) / 2, name,
+                 "body-m-semibold", "text.primary", width=width - 2 * pad - AVATAR_SIZE - T.px("space.3"))
+        if state == "Fokus":
+            ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
+            pen.rect(x - ring, y - ring, width + 2 * ring, TILE_MIN_HEIGHT + 2 * ring, stroke=T.color("focus.ring"),
+                     radius=T.px("radius.xl") + ring, stroke_width=FOCUS_RING_WIDTH)
+        return width, TILE_MIN_HEIGHT
+    return draw
+
+
+def team_tile_section(bp):
+    inner = bp["width"] - 2 * T.px(bp["side"])
+    columns = 1 if frame_kind(bp["width"]) == "bar" else 2
+    gap = T.px("space.3")
+    width = (min(inner, T.px("size.content-max")) - (columns - 1) * gap) / columns
+    specimens = [Specimen("Team-Kachel · normal", draw_team_tile(TEAM_TILES[0], width)),
+                 Specimen("Team-Kachel · Fokus", draw_team_tile(TEAM_TILES[1], width, "Fokus")),
+                 Specimen("Initiale (Teamliste)", lambda pen, x, y: draw_avatar(pen, x, y, TEAM_TILES[2]))]
+    notes = [
+        "Neue Komponente aus Task 229 (Lagerfeuer). Kachel für „Meine Teams“ auf der Startseite: Fläche"
+        " {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Höhe mindestens %d px (kein Token), Innenabstand"
+        " {space.4}, Abstand Initiale–Name {space.3}." % TILE_MIN_HEIGHT,
+        "Initiale: %d × %d px ({space.10}), Fläche {bg.brand-subtle}, Ecken {radius.lg}, erster Buchstabe des Namens"
+        " in {typography.style.heading-h3}, {text.brand}; dekorativ (aria-hidden). Dieselbe Initiale steht in den"
+        " Zeilen der Teamliste (S9)." % (AVATAR_SIZE, AVATAR_SIZE),
+        "Name team.name in {typography.style.body-m-semibold}, {text.primary}, umbrechend. Die ganze Kachel ist ein"
+        " Link zur Teamliste (kein Bedienelement darin), Fokus 2 px {focus.ring}.",
+        "Raster: unter {breakpoint.tablet} eine Spalte, ab {breakpoint.tablet} zwei Spalten, Abstand {space.3}.",
+        "Laden, leer, Fehler: nicht zutreffend, die Startseite zeigt Kacheln nur für vorhandene Teams; ohne Team"
+        " entfällt der Abschnitt.",
+    ]
+    return Section("Team-Kachel", specimens, notes)
+
+
+def draw_next_card(width, state="leer"):
+    def draw(pen, x, y):
+        pad = T.px("space.6")
+        gap = T.px("space.4")
+        inner = width - 2 * pad - NEXT_ICON_SIZE - gap
+        label_h = pen.text(x, y, NEXT_LABEL[1], "body-s-semibold", "text.secondary")[1] + T.px("space.3")
+        y += label_h
+        if state == "laden":
+            h = 2 * pad + NEXT_ICON_SIZE
+        else:
+            _, th = Pen().text(0, 0, NEXT_TITLE[1], "heading-h3", "text.primary", width=inner)
+            _, bh = Pen().text(0, 0, NEXT_TEXT[1], "body-m-regular", "text.secondary", width=inner)
+            h = 2 * pad + max(NEXT_ICON_SIZE, th + T.px("space.1") + bh)
+        pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.2xl"))
+        ix, iy = x + pad, y + pad
+        if state == "laden":
+            pen.rect(ix, iy, NEXT_ICON_SIZE, NEXT_ICON_SIZE, fill=T.color("bg.muted"), stroke=T.color("bg.muted"),
+                     radius=T.px("radius.xl"))
+            bar_x = ix + NEXT_ICON_SIZE + gap
+            for k, frac in enumerate((1, 0.6)):
+                pen.rect(bar_x, iy + T.px("space.2") + k * T.px("space.6"), inner * frac, T.px("space.4"),
+                         fill=T.color("bg.muted"), stroke=T.color("bg.muted"), radius=T.px("radius.md"))
+            pen.text(bar_x, iy + NEXT_ICON_SIZE + T.px("space.2"), "Lädt …", "body-s-regular", "text.muted")
+            return width, label_h + h + T.type_style("body-s-regular")["line"]
+        pen.rect(ix, iy, NEXT_ICON_SIZE, NEXT_ICON_SIZE, fill=T.color("bg.accent"), stroke=T.color("bg.accent"),
+                 radius=T.px("radius.xl"))
+        pen.icon("calendar", ix + (NEXT_ICON_SIZE - ICON_LG) / 2, iy + (NEXT_ICON_SIZE - ICON_LG) / 2, ICON_LG,
+                 "text.on-accent")
+        tx = ix + NEXT_ICON_SIZE + gap
+        _, th = pen.text(tx, iy, NEXT_TITLE[1], "heading-h3", "text.primary", width=inner)
+        pen.text(tx, iy + th + T.px("space.1"), NEXT_TEXT[1], "body-m-regular", "text.secondary", width=inner)
+        return width, label_h + h
+    return draw
+
+
+def next_card_section(bp):
+    width = min(bp["width"] - 2 * T.px(bp["side"]), T.px("size.content-max"))
+    specimens = [Specimen("leer (heute)", draw_next_card(width)),
+                 Specimen("laden", draw_next_card(width, "laden"))]
+    notes = [
+        "Neue Komponente aus Task 229 (Lagerfeuer): die Hervorhebung „Als Nächstes“ auf der Startseite für"
+        " Angemeldete. Über der Karte steht home.next „Als Nächstes“ ({typography.style.body-s-semibold},"
+        " {text.secondary}, Abstand {space.3}).",
+        "Karte: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.6}, Schatten"
+        " {shadow.glow} (nicht gezeichnet). Links Symbolfläche %d × %d px ({space.12}) in {bg.accent}, Ecken"
+        " {radius.xl}, Symbol calendar ({size.icon-lg}) in {text.on-accent}; rechts Titel home.next.empty.title"
+        " ({typography.style.heading-h3}) und Text home.next.empty.text ({text.secondary}), Abstand {space.1}."
+        % (NEXT_ICON_SIZE, NEXT_ICON_SIZE),
+        "Heute gibt es nur den Zustand „leer“ (noch keine Termine). Sobald der Bereich Termine Daten liefert,"
+        " zeigt die Karte den nächsten Termin; das legt der Wireframe zu den Terminen fest (S14, S19).",
+        "Laden: Platzhalterbalken in {bg.muted}, Text „Lädt …“ (role=status, {text.muted}), kein Spinner."
+        " Fehler und Ohne Berechtigung: nicht zutreffend, die Karte zeigt Daten, die die Seite ihr gibt.",
+    ]
+    return Section("„Als Nächstes“-Karte", specimens, notes)
 
 
 # --- Symbole ----------------------------------------------------------
@@ -971,7 +1318,13 @@ SYMBOLS = [
     ("triangle-alert", "Alert Warnung", "text.warning"),
     ("circle-x", "Alert Fehler, Feldfehler", "text.danger"),
     ("x", "Schließen", "text.secondary"),
-    ("circle-user", "Konto-Menü (S29, Ticket 155)", "text.primary"),
+    ("circle-user", "Konto (App-Rahmen)", "text.primary"),
+    ("calendar", "Navigation Termine", "text.secondary"),
+    ("users", "Navigation Teams", "text.secondary"),
+    ("log-out", "Abmelden (Konto-Menü)", "text.brand"),
+    ("chevron-right", "Weiter, Konto-Knopf", "text.secondary"),
+    ("chevron-down", "Unter-Teams einklappen", "text.secondary"),
+    ("arrow-right", "Weiter (Button)", "text.primary"),
     ("plus", "Hinzufügen", "text.primary"),
     ("check", "Bestätigen, Speichern", "text.primary"),
     ("pencil", "Bearbeiten", "text.primary"),
@@ -1006,9 +1359,9 @@ def symbol_section():
         " (aria-hidden). Ein reines Symbol-Bedienelement hat eine Textbeschriftung (aria-label, Fluent-Schlüssel)"
         " und mindestens 24 × 24 px Zielgröße (K-012 Regel 6).",
         "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
-        " circle-user steht im Menü-Button der Menüleiste (S29, Ticket 155).",
-        "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil und refresh-cw {text.primary}; im"
-        " (Icon-)Button gilt dessen Textfarbe.",
+        " circle-user steht im Konto-Knopf des App-Rahmens.",
+        "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil, refresh-cw und arrow-right {text.primary};"
+        " im (Icon-)Button gilt dessen Textfarbe, bei den übrigen Symbolen die in der Beschriftung genannte.",
     ]
     return Section("Symbole", specimens, notes)
 
@@ -1018,7 +1371,7 @@ def symbol_section():
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
             toggle_section(bp), field_section(bp), dialog_section(bp), sheet_section(bp),
-            sheet_stacked_section(bp), app_bar_section(bp), symbol_section()]
+            sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), next_card_section(bp), symbol_section()]
 
 
 STORY_STATES = [
@@ -1037,16 +1390,16 @@ MISSING_TOKENS = "\n".join([
     " ist nicht geprüft.",
     "· Warnung-Alert: border.warning gibt es nicht. Ersatz: {border.default}.",
     "· Deaktiviert: kein eigenes Token. Ersatz: {bg.muted}, {text.muted}, {border.default}.",
-    "· Dialog: kein Token für die Abdunklung der Seite dahinter (overlay.white-20 ist ein Weißschleier);"
-    " sie ist nicht gezeichnet.",
+    "· Dialog: die Abdunklung der Seite dahinter ({overlay.scrim}) ist nicht gezeichnet.",
     "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
     " Griffmaße 40 × 4 px haben kein Token.",
     "· Bottom Sheet mit gestapelten Aktionen: neue Komponente aus Task 185 (Story 12), hier festgelegt.",
     "· Umschalter: neue Komponente aus Task 242 (Story 239), hier festgelegt; Segmenthöhe 40 px ist {space.10}.",
-    "· Menüleiste: neue Komponente aus Task 155 (Story 29), hier festgelegt; Menübreite 160 px hat kein Token,"
-    " das App-Icon ist ein Platzhalter (kein Symbol, kein Logo).",
-    "· Maße ohne Token: Höhe der Bedienelemente 40 px (= {space.10}), Feldbreite 288 px (Hälfte von"
-    " {size.text-max}), Höhe des Textbereichs 96 px.",
+    "· Logo mit Staging-Band, App-Rahmen mit Navigation (Leiste unten, Rail, Seitenleiste), Konto-Menü,"
+    " Team-Kachel und „Als Nächstes“-Karte: neue Komponenten aus Task 229 (Lagerfeuer), hier festgelegt; sie lösen"
+    " die Menüleiste aus Task 155 ab. Ohne Token: Breite des Konto-Menüs 240 px, Höhe der Team-Kachel 72 px,"
+    " Pille der Navigation 56 × 30 px, Bildmarke 32 px (gezeichnet als Platzhalter).",
+    "· Maße ohne Token: Feldbreite 288 px (Hälfte von {size.text-max}), Höhe des Textbereichs 96 px.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",
 ])
 

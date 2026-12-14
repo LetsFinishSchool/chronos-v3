@@ -23,6 +23,9 @@ sources:
   - designs/wireframes/generator/S12-team-loeschen.py
   - issue:#242
   - designs/wireframes/generator/S239-termine-ansehen.py
+  - issue:#130
+  - designs/wireframes/generator/S14-termin-anlegen.py
+  - issue:#229
 confidence: mittel
 last-verified: 2026-12-14
 ---
@@ -101,6 +104,21 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Platzhalter und Varianten:** Zeile „Termine: n“ gestrichelt mit „kommt mit dem Termin-Task 197“; Hinweis „30 Tage wiederherstellbar“ als eigene Variante, bis #35 da ist.
 - **Symbol „Löschen“:** Der Symbolsatz hatte keins; erst Platzhalter `x`, dann auf Wunsch des PO (2026-12-12) Lucide `trash-2` (Papierkorb) in `icons.py` und im S105-Abschnitt „Symbole“ ergänzt (Geometrie aus lucide-static 1.87.0, aus Feather, MIT). K-012 nennt es noch nicht: Vorschlag [trash-2 in K-012](../proposals/2026-12-12-symbol-trash-2.md). Gefahr-Button im Dialog ohne Symbol.
 - Wie bei S9/S10 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## S14 Termin anlegen (#130)
+`S14-termin-anlegen.{excalidraw,svg}`, dreizehn Bildschirme je Rahmen: Terminliste als Kontext (Einstieg, nach dem Anlegen mit Statusmeldung; die Liste selbst zeichnet S239, hier ein gestrichelter Platzhalter), Dialog Normal (Treffen frisch geöffnet, Team-Auswahl geöffnet, Frist oder Marke ausgefüllt), Fehler (Pflichtfelder, Länge und Reihenfolge, Anlegen fehlgeschlagen, Teams nicht ladbar), Laden (Teams laden, Anlegen läuft), Leer (kein Team, Weg „Zu den Teams“), Ohne Berechtigung (Team nicht mehr erlaubt, Warnung-Alert). Das Skript lädt S10 per `importlib` und nutzt dessen `s9`/`s105` und `centered_screen`; Formularzeichner (`field`, `date_time`, `kind_group`, `draw_form`) sind eigen.
+- **Keine neue Komponente.** Datum und Uhrzeit sind Textfelder mit nativem Eingabetyp (zwei nebeneinander, eine Fehlermeldung für die Gruppe), Art ist eine Radiogruppe mit Beschreibung je Option statt der Kacheln des Entwurfs „Ausblick Termine“, die Team-Auswahl ein Auswahlfeld. Als fehlend gemeldet: Kalender- und Uhrsymbol, Zeichenzähler; Verhalten „Sheet höchstens Fensterhöhe, Inhalt scrollt, Titel und Aktionen stehen fest“ ohne eigenes Bild.
+- **Eigene Entscheidungen (PO prüft):** Beginn und Ende haben je Datum und Uhrzeit (der Entwurf hat ein gemeinsames Datum; Termine über Mitternacht sonst unmöglich); bei Frist heißt die Gruppe „Zeitpunkt“, das Ende entfällt, sein Wert bleibt beim Wechsel der Art gespeichert; Team bei genau einem Team vorgewählt; Unter-Teams im Auswahlfeld mit Pfad „Oberteam › Unter-Team“; Ohne Berechtigung nur beim Absenden (Mitgliedschaft nach dem Öffnen verloren), Teamliste lädt neu; Ohne Team ersetzt Text mit „Zu den Teams“ das Formular.
+- **Annahmen der Planung** (im PR zu bestätigen): Titel Pflicht, höchstens 100 Zeichen; Ort optional, höchstens 100; Beschreibung optional, höchstens 2000; Beginn in der Vergangenheit erlaubt. Zeitzone: nur der Hinweis „Alle Zeiten gelten in Europe/Berlin.“, Auswahl kommt mit Ticket 16.
+- Stolpersteine: Statusmeldung nennt den Titel als Beispieltext („Termin „Leitungsrunde“ angelegt.“), ohne `{…}`, weil `check.py` jede Klammer als Token liest; „Task 242“ statt „#242“ (Hex-Prüfung). Wie bei S9/S10/S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## Angleichung an Lagerfeuer (#229)
+S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtung-a/`); Tokens aus #221.
+- **Maße in S105:** `CONTROL` = `size.control` (44 px) für Button, Icon-Button, Felder und Schließen-Knöpfe; Buttons sind Pillen (Ecken = halbe Höhe) in der Schrift `nav` (Nunito), Felder `radius.lg` auf `bg.surface`, Karten/Listen `radius.xl`, Dialog/Sheet/Leerzustand `radius.2xl`. Die Änderung wirkt auf S10, S12, S14 (laden S105 bzw. S9), sie müssen nach jeder S105-Änderung neu erzeugt werden.
+- **Neue S105-Komponenten:** Logo mit Staging-Band (Bildmarke als Platzhalter aus Linien), App-Rahmen (`draw_app_frame(width, height, auth, active, menu_open, staging)` gibt Zeichner und Inhaltsfläche zurück; Leiste unten unter 768 px, Rail ab 768, Seitenleiste ab 1280; abgemeldet nur Kopfzeile), Konto-Menü (nur „Abmelden“), Team-Kachel mit `draw_avatar`, Karte „Als Nächstes“. Die Menüleiste aus #155 (`draw_app_bar`) ist entfallen. Navigation zeigt nur Termine, Teams, Konto (kein „Mehr“, K-012 Abschnitt 5).
+- **Story-Wireframes:** zeichnen den Rahmen über `S105.draw_app_frame`, der Inhalt steht mittig in `size.content-max` (`Inhaltsfläche`). S103 zeigt die Startseite für Angemeldete (Termine: „Als Nächstes“, „Meine Teams“), S29 die Anmeldezustände mit Display-Überschrift und `arrow-right` im Button, S9 Teamliste mit Initiale (Zeilenhöhe 68 px).
+- **Symbole:** `icons.py` um calendar, users, log-out, chevron-right, chevron-down, arrow-right ergänzt (Geometrie aus `@lucide/svelte` 1.89, `rect` von calendar als Pfad). `log-in`, `settings` fehlen weiter in K-012 und werden nicht gezeichnet.
+- **Stolpersteine:** Der Rahmen braucht die Bildschirmhöhe vorab; die Skripte messen den Inhalt mit `Pen()` und rechnen Leiste/Rand dazu. Konto-Menü-Breite 240 px, Kachelhöhe 72 px und Pille 56 × 30 px haben kein Token.
 
 ## S239 Termine ansehen (#242)
 `S239-termine-ansehen.{excalidraw,svg}`, Story #239. Terminliste: Normal kommend, Normal Vergangene (mit Hinweis „gekürzt“ bei mehr als 200 Einträgen, Annahme aus #243), Leer als Mitglied (mit „Termin anlegen“), Leer bei Vergangene (ohne Button), Leer ohne Team (Weg „Zu den Teams“, ohne Kopf-Button und Umschalter), Laden, Fehler. Termin-Detail: Normal als Treffen, abgesagt, Frist/Marke, Laden, Fehler, „nicht gefunden“ (zugleich „Ohne Berechtigung“, gleiche Meldung für unbekannt, fremd, gelöschtes Team). Nicht zutreffend: Liste ohne Berechtigung, Detail leer. Das Skript lädt S105 und S9 per `importlib`; der Layoutteil (Rahmen, Zeilenhöhen) ist wie bei S10 kopiert.

@@ -5,6 +5,8 @@ import { defineConfig } from "vite";
 // Eigener Build ohne SvelteKit: Die Vorschau gehört nicht zum Produktions-Build (`npm run build`).
 export default defineConfig({
   root: "preview",
+  // Die Logos der Kopfzeile liegen in static/, wie im Produktions-Build.
+  publicDir: fileURLToPath(new URL("./static", import.meta.url)),
   plugins: [svelte()],
   build: {
     outDir: "../build-preview",
