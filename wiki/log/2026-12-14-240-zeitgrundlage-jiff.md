@@ -1,0 +1,2 @@
+# [2026-12-14] ingest | Issue #240 Zeitgrundlage jiff
+Modul `chronos_core::time` (`zone` nur eingebettet, `resolve_local` compatible, Mikrosekunden-Brücke, `tzdb_version` im Log von `serve`), Architekturregel gegen `chrono`; neue Seite `code/zeit.md`, ergänzt `cargo-workspace.md` und `sitzungen-und-konten.md`. Befund: die kurze SQL-Form `n * interval '1 microsecond'` ist ab 2^53 µs (Jahr 2255) ungenau.
