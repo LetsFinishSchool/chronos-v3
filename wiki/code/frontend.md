@@ -39,6 +39,9 @@ sources:
   - frontend/app/src/lib/teams/tree.ts
   - frontend/app/src/lib/teams/TeamTree.svelte
   - issue:#233
+  - issue:#222
+  - frontend/app/src/lib/tokens/fonts.css
+  - frontend/e2e/fonts.spec.ts
   - i18n/de/ui.ftl
   - issue:#161
   - issue:#211
@@ -75,7 +78,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-13
+last-verified: 2026-12-14
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -235,6 +238,13 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 - **Vorschau:** Abschnitt „Gestapelte Aktionen“ mit den Auslösern „Gestapelte Aktionen öffnen“ (Text „Team und 3 Unter-Teams löschen“ bricht um) und „Gestapelte Aktionen laden öffnen“ (Haupt-Aktion „Lädt …“). Die Auslöser dürfen nicht „Dialog öffnen“ enthalten (Teilstring-Locator in älteren Tests).
 - **Tests:** `e2e/components/dialog.spec.ts` (Layout 320/768/1280, Tab-Reihenfolge je Breite und beim Wechsel, `busy` mit mehrfachem Escape), axe-Matrix mit beiden geöffneten Dialogen in `preview.spec.ts`. Der Tab-Test der Vorschau zählt nur noch sichtbare Bedienelemente, sonst laufen die Tab-Schritte durch die Bedienelemente geschlossener Dialoge im Kreis. Die Buttons sind 42 px hoch (Zeilenhöhe 24 + 2 × `space.2` + Rand), `min-height` 40 greift erst darunter.
 - Nicht enthalten: Griff und Wischgeste des Bottom Sheets (eigenes Ticket, falls gewünscht).
+
+## Schriften und Bewegung (#222)
+- **Selbst ausgeliefert:** `@fontsource-variable/inter` und `@fontsource-variable/nunito` (exakt gepinnt, OFL-1.1, Lizenztext im Paket) in `app/package.json`. `src/lib/tokens/fonts.css` deklariert `@font-face` (Latin, `wght`, `font-display: swap`) und verweist per bare `url("@fontsource-variable/…/files/…-latin-wght-normal.woff2")` auf die Pakete; Vite legt die WOFF2 mit Hash in `_app/immutable/assets` (unter `immutable`-Cache). Gewählt gegen Dateien in `static/`: Versionen laufen über `npm audit`/Dependabot, keine Lizenzdateien von Hand; die Paket-CSS (alle Teilmengen mit `unicode-range`) wird bewusst nicht importiert. `bundle-size` zählt nur JS/CSS, die Schriften (je ca. 40–50 KB) bleiben außen vor, Grenze unverändert.
+- Eingebunden im Wurzel-Layout und in beiden Vorschau-Einstiegen (`main.ts`, `session-main.ts`). Dieselbe Datei trägt die globale Regel für `prefers-reduced-motion: reduce` (wie `designs/entwurf/gemeinsam/basis.css`: Dauer 1 ms). Ladehülle in `app.html` setzt keine Schrift (Systemschrift, keine Anfrage vor dem Start).
+- Überschriften (`h1` im Layout, `h2` im `Dialog`, `h3` in `Card`) und Menüleiste (`.brand`, Menü-Knopf) setzen `font-family` über `--typography-heading-hN-font-family` bzw. `--typography-nav-font-family`; Fließtext erbt `--typography-family` vom `body`.
+- **Test:** `e2e/fonts.spec.ts` (Projekt `chromium`): alle Anfragen gehen an `127.0.0.1:4318`, beide Familien `loaded`, WOFF2 mit 200; berechnete `font-family`; Übergangsdauer mit `reducedMotion: "reduce"` = `0.001s`.
+- **Stolperstein lokal:** E2E im Projekt `chromium` braucht neben `DATABASE_URL_APP` auch `DATABASE_URL` (psql der Story-Tests) und eine zuvor migrierte Datenbank; Projekt `components` braucht vorher `npm run preview:build`. `cargo run … migrate` ohne vorhandene Tabelle schlägt wegen der `query!`-Makros fehl, dann `SQLX_OFFLINE=true`.
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.
