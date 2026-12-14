@@ -1036,11 +1036,22 @@ def draw_content_placeholder(pen, x, y, area, side, label="Inhalt"):
     pen.centered(cx, y + ay + T.px("space.4"), col, ah - 2 * T.px("space.4"), label, "body-s-regular", "text.muted")
 
 
+def logo_specimen(staging=False, mark_only=False):
+    """Logo in einer Zelle, die das Band einschließt, falls es über die Bildmarke hinausragt."""
+    def draw(pen, x, y):
+        w, h = draw_logo(staging, mark_only)(Pen(), 0, 0)
+        label_w, _ = Pen().text(0, 0, STAGING_LABEL, "caption", "text.on-staging")
+        extra = max(0, (label_w + 2 * T.px("space.2") - w) / 2) if staging else 0
+        draw_logo(staging, mark_only)(pen, x + extra, y)
+        return w + 2 * extra, h
+    return draw
+
+
 def logo_section():
-    specimens = [Specimen("Bild- und Wortmarke · Produktion", draw_logo()),
-                 Specimen("mit Staging-Band", draw_logo(staging=True)),
-                 Specimen("Bildmarke (Rail)", draw_logo(mark_only=True)),
-                 Specimen("Bildmarke mit Staging-Band", draw_logo(staging=True, mark_only=True))]
+    specimens = [Specimen("Bild- und Wortmarke · Produktion", logo_specimen()),
+                 Specimen("mit Staging-Band", logo_specimen(staging=True)),
+                 Specimen("Bildmarke (Rail)", logo_specimen(mark_only=True)),
+                 Specimen("Bildmarke mit Staging-Band", logo_specimen(staging=True, mark_only=True))]
     notes = [
         "Neue Komponente aus Task 229 (Lagerfeuer). Bildmarke „Glutbogen“ (offener Bogen als Zifferblatt, Zeiger,"
         " Glutpunkt) und Wortmarke „Chronos“ in {typography.style.heading-h3} ({text.primary}). Die Zeichnung ist"

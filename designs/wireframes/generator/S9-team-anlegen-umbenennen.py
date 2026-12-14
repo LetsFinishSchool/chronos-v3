@@ -189,7 +189,7 @@ def framed_screen(parts_factory):
 
 
 def framed_dialog(inner):
-    """Dialog über der Seite im App-Rahmen: das Sheet sitzt unten, der Dialog mittig; die Abdunklung der Seite ist nicht gezeichnet."""
+    """Dialog über der Seite im App-Rahmen: Sheet unten, Dialog mittig; die Abdunklung ist nicht gezeichnet."""
     def draw(pen, x, y, bp):
         content = inner(Pen(), 0, 0, bp)
         height = max(MIN_FRAME_HEIGHT, content)
