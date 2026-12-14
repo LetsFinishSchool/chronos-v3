@@ -22,3 +22,6 @@ Bei der Übernahme von Richtung A „Lagerfeuer“ in K-012 (#220) blieben zwei 
 Keine Änderung an Code bis #221/#226; danach Tokentest-Messung und gegebenenfalls Symbolliste im Frontend (`Icon`-Importe).
 
 ## Entscheidung (Mensch)
+
+## Nachtrag 2026-12-14 (#221)
+Tokentest mit Lagerfeuer-Werten gemessen: Kein Paar liegt unter Grenze + 0,15, dunkle `status.*` auf `bg.surface` sind nicht mehr knapp. Regel 7 stimmt damit nicht mehr und kann gestrichen werden (Halbsatz in Regel 9 anpassen).

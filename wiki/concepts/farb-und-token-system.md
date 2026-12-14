@@ -1,13 +1,17 @@
 ---
 title: Farb- und Token-System (aus Figma-Export)
-sources: [designs/tokens/tokens.json, designs/README.md, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, issue:#220, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
+sources: [designs/tokens/tokens.json, designs/README.md, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, issue:#220, issue:#221, frontend/app/src/lib/tokens/, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA), wiki/proposals/2026-11-24-farbschema-wcag-aa.md]
 confidence: mittel
-last-verified: 2026-12-13
+last-verified: 2026-12-14
 ---
 
 # Farb- und Token-System
 
-> Seit 2026-12-13 (#220) beschreibt K-012 das Erscheinungsbild „Lagerfeuer“ (warme Sandtöne, Glutschwarz dunkel, Nunito für Überschriften, neue Tokens `bg.accent`, `bg.staging`, `border.nav-active`, `overlay.scrim`, Layoutmaße, Bewegung). Die Werte kommen mit #221 in `tokens.json`; bis dahin beschreibt diese Seite den Stand der Datei. Siehe [Designentwurf](designentwurf.md).
+> Seit 2026-12-13 (#220) beschreibt K-012 das Erscheinungsbild „Lagerfeuer“; mit #221 (2026-12-14) steht es in `tokens.json`: Primitives `sand`, `ember`, `apricot`, `plum`, `rose`, neue semantische Tokens `bg.accent`, `bg.staging`, `text.on-accent`, `text.on-staging`, `border.nav-active`, dazu `size.*` (Layout, ohne die Termine-Maße `wide-max`, `date-tile*`), `radius.xl|2xl`, `motion.*`, Textstile mit Nunito (Überschriften, Navigation), `shadow.glow`, `gradient.glow`, `overlay.scrim`. Die Abschnitte unten beschreiben großteils den älteren Purple-Stand (Messwerte, Primitives); die Werte der Datei gelten. Siehe [Designentwurf](designentwurf.md).
+>
+> **Tokentest (#221):** `text.on-brand|on-accent|on-staging` stehen nur auf ihrer Partnerfläche (`bg.danger|accent|staging` sind aus „text on backgrounds“ und „icons on backgrounds“ ausgenommen); neue Regeln „text on accent“, „text on staging“, „navigation indicator“ (`border.nav-active` 3 : 1). Der Inverse-Teil von `tokens.mjs` (Richtung B) ist nicht übernommen. Dunkle `status.*` auf `bg.surface` sind unter Lagerfeuer nicht mehr knapp (kein Wert unter Grenze + 0,15); der frühere Test dazu ist allgemeiner gefasst. Regeln nachweislich wirksam: falsche Werte für `text.on-staging`, `text.on-accent`, dunkles `border.nav-active` lassen den Test scheitern.
+>
+> **`generate-css.ts`:** Textstile geben zusätzlich `font-family` (mit Rückfall `system-ui, sans-serif`) und `letter-spacing` aus, `cubicBezier` wird `cubic-bezier(…)`, Verlaufspositionen sind gerundet (`55%` statt `55.00000000000001%`). `--typography-family` heißt jetzt `Inter, system-ui, sans-serif`. Stolperstein: `node designs/entwurf/tools/tokens.mjs --check` meldet `richtung-b/tokens/tokens.css` als veraltet, weil sich die Basis geändert hat; Richtung B ist verworfen, nicht nachgezogen.
 
 > Entscheidung des Nutzers: Kein Figma-Export im Repo. `designs/tokens/tokens.json` ist die von Hand gepflegte Quelle; die Werte wurden aus dem bisherigen Figma-Design übernommen (Variablen-Export und Figma-Datei per MCP, 2026-11-24). Wer die Werte nachprüfen will, braucht Zugriff auf die Figma-Datei „Chronos – App Screens (reduced Color Set)“.
 
