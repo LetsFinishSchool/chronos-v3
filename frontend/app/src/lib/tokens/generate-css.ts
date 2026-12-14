@@ -34,7 +34,7 @@ function shadow(tree: TokenTree, layers: Record<string, string>[]): string {
 }
 
 function gradient(tree: TokenTree, stops: { color: string; position: number }[]): string {
-  const list = stops.map((s) => `${resolveColor(tree, s.color)} ${s.position * 100}%`);
+  const list = stops.map((s) => `${resolveColor(tree, s.color)} ${Number((s.position * 100).toFixed(2))}%`);
   return `linear-gradient(to right, ${list.join(", ")})`;
 }
 

@@ -50,14 +50,32 @@ describe("tokens.css", () => {
       "--gradient-brand: linear-gradient(to right, #9333EA 0%, #BE185D 100%);",
       "--overlay-white-20: #FFFFFF33;",
       "--typography-family: Inter, system-ui, sans-serif;",
-      "--typography-heading-h1-font-family: Inter, system-ui, sans-serif;",
-      "--typography-heading-h1-font-size: 30px;",
-      "--typography-heading-h1-font-weight: 700;",
-      "--typography-heading-h1-line-height: 38px;",
+      "--typography-heading-h1-font-family: Nunito, system-ui, sans-serif;",
+      "--typography-heading-h1-font-size: 32px;",
+      "--typography-heading-h1-font-weight: 800;",
+      "--typography-heading-h1-line-height: 40px;",
+      "--typography-heading-h1-letter-spacing: -0.005em;",
       "--size-text-max: 576px;",
     ]) {
       expect(css).toContain(expected);
     }
+  });
+
+  it("stellt die Tokens von Lagerfeuer bereit", () => {
+    for (const expected of [
+      "--radius-xl: 20px;",
+      "--size-nav-rail: 96px;",
+      "--size-control: 44px;",
+      "--motion-duration-short: 140ms;",
+      "--motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);",
+      "--shadow-glow: 0px 8px 24px -8px #5B47381F, 0px 2px 6px -2px #5B473814;",
+      "--gradient-glow: linear-gradient(to right, #A855F7 0%, #F472A6 55%, #FB9A4B 100%);",
+      "--overlay-scrim: #1A14108C;",
+      "--typography-family-display: Nunito, system-ui, sans-serif;",
+    ]) {
+      expect(css).toContain(expected);
+    }
+    expect(css).not.toMatch(/--size-(wide-max|date-tile)/);
   });
 
   it("legt die Symbolgrößen auf 16, 20 und 24 px fest", () => {
