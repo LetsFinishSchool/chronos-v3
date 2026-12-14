@@ -266,8 +266,10 @@ def page_created(width, bp):
 
 # --- Beispielwerte ---------------------------------------------------------
 
-LONG_TITLE = "Leitungsrunde mit Jahresplanung, Rückblick und Ausblick auf die Winterfahrt der Jugendgruppen"
-LONG_LOCATION = "Gemeindehaus der evangelischen Kirchengemeinde Sankt Markus in der Hauptstraße 12, Saal 2"
+LONG_TITLE = ("Leitungsrunde mit Jahresplanung, Rückblick auf das Jahr, Ausblick auf die Winterfahrt und die"
+              " Planung der Gruppenstunden im Frühjahr")
+LONG_LOCATION = ("Gemeindehaus der evangelischen Kirchengemeinde Sankt Markus in der Hauptstraße 12, großer Saal im"
+                 " Erdgeschoss neben dem Eingang")
 LONG_DESCRIPTION = "Bitte Unterlagen zur Jahresplanung mitbringen und vorab die Protokolle der letzten Runden lesen"
 
 MEETING_FILLED = form(title="Leitungsrunde Dezember", team="Leitungsteam", start=("14.12.2026", "19:00"),
@@ -387,8 +389,8 @@ SCREENS = [
          notes=[
              DIALOG_NOTE,
              "Annahmen der Planung, hier gezeichnet (PR bestätigt oder korrigiert): Titel höchstens 100 Zeichen,"
-             " Ort höchstens 100, Beschreibung höchstens 2000. Die Felder zeigen nur den Anfang des langen"
-             " Werts; Schlüssel appointment.title.error.too-long, appointment.location.error.too-long,"
+             " Ort höchstens 100, Beschreibung höchstens 2000. Titel und Ort haben hier über 100 Zeichen, die"
+             " Beschreibung über 2000 (Beispiel gekürzt); die Felder zeigen nur den Anfang. Schlüssel appointment.title.error.too-long, appointment.location.error.too-long,"
              " appointment.description.error.too-long.",
              "Reihenfolge: appointment.end.error.before-start „Das Ende muss nach dem Beginn liegen.“ Fehler"
              " am Ende (Rahmen {border.danger}); Ende gleich Beginn gilt ebenso als Fehler. Ein Beginn in der"
@@ -465,8 +467,10 @@ SCREENS = [
              "Die Teamliste des Felds lädt neu, das ungültige Team ist abgewählt und der Fokus steht auf dem"
              " Feld Team; alle übrigen Eingaben bleiben. Bleibt kein Team übrig, wechselt der Dialog in den"
              " Zustand Leer (Zeile 12).",
+             "Der Alert steht über den Aktionen und damit im sichtbaren Bereich des Dialogs (Aktionen bleiben"
+             " stehen, Inhalt scrollt); der Fokus auf dem Feld Team ist die zweite Hilfe, nicht die einzige.",
              "Sonst gibt es keine Berechtigungsstufen: jedes Mitglied eines Teams (auch eines Unter-Teams im"
-             " Oberteam) darf Termine anlegen, Gäste und Fremde sehen weder Einstieg noch Dialog.",
+             " Oberteam) darf Termine anlegen (M-002).",
          ]),
 ]
 
