@@ -35,19 +35,4 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Wissen nur im Wiki](lessons/wissen-nur-im-wiki.md): Kein Agenten-Gedächtnis, alles projektgebunden im Wiki
 
 ## Vorschläge an `docs/`
-- [K-012 nach dem Designentwurf](proposals/2026-12-12-designentwurf-k-012.md): Layoutmaße, Bewegung, neue Flächen, aktiver Navigationspunkt, Tokentest-Regeln, Symbole, App-Rahmen als S105-Komponente (angenommen für A, in `docs/` umgesetzt mit #220)
-- [K-012 nach Lagerfeuer: offene Punkte](proposals/2026-12-13-k012-nach-lagerfeuer-offene-punkte.md): Regel 7 stimmt nur für Basiswerte, `circle-user`/`chevron-right` für „Konto“ fehlen, Menü „Mehr“ ohne fette Schrift (offen, nach #221 bzw. vor #226)
-- [Namen von Unter-Teams sichtbar](proposals/2026-12-11-unter-teams-namen-sichtbar.md): `team.list` zeigt Unter-Teams ohne Mitgliedschaft mit Namen und Platz im Baum; angenommen und in M-002 umgesetzt (#214)
-- [Symbol trash-2 in K-012](proposals/2026-12-12-symbol-trash-2.md): Papierkorb für „Löschen“ in die Symboltabelle von K-012 aufnehmen; angenommen (PO 2026-12-13), Übernahme im PR #236
-- [Symbole chevron-right und chevron-down](proposals/2026-12-13-symbole-chevron.md): Ein-/Ausklapp-Knopf im Team-Baum (Wireframe S10, Ticket #233) braucht zwei Winkel im Symbolsatz von K-012; angenommen (PO 2026-12-13), Übernahme in K-012 im PR #236
-- [Symbolsatz Lucide](proposals/2026-12-04-symbolsatz-lucide.md): angenommen und in `docs/` umgesetzt: K-012 um Symbolsatz, Größen, Farbregeln und Regel 8 ergänzt
-- [Gefahr-Button im Dunkelmodus](proposals/2026-12-04-gefahr-button-dunkel.md): `status.danger` mit `text.on-brand` verfehlt dunkel den Kontrast; angenommen: neues Token `bg.danger`, umgesetzt in #121
-- [Operationsnamen englisch](proposals/2026-11-27-operationsnamen-englisch.md): angenommen und in `docs/` umgesetzt: `area.verb` statt `bereich.verb`
-- [Image und Deployment-Form](proposals/2026-11-24-image-und-deployment-widerspruch.md): Kapitel 7 (kustomize) gegen ADR-011 (Helm-Hook); angenommen und in `docs/` umgesetzt: ein Image, Helm statt kustomize
-- [Hell/Dunkel nur System](proposals/2026-11-27-hell-dunkel-nur-system.md): K-012 „manuelle Umschaltung offen“ → nur `prefers-color-scheme`, kein Schalter; angenommen und in `docs/` umgesetzt
-- [Vitest für Frontend-Unit-Tests](proposals/2026-11-27-vitest-fuer-frontend-unit-tests.md): ADR-009 Ebene 1 um Vitest im Frontend ergänzen; erster Fall Tokentest #106; angenommen und in `docs/` umgesetzt
-- [Breakpoints und Textbreite](proposals/2026-11-27-breakpoints-und-textbreite.md): angenommen und in K-012 umgesetzt: `breakpoint.tablet`/`desktop` und `size.text-max`
-- [Code-Namen im Glossar](proposals/2026-11-27-code-namen-im-glossar.md): englische Code-Namen für Verlauf, Akteur, Ereignis u. a.; Ticket #101 nannte deutsche Namen; abgelehnt als veraltet (Vorher-Zustand entfällt, #173)
-- [Outbox-Abarbeitung liegt in core](proposals/2026-11-27-outbox-processing-in-core.md): Kapitel 5 nennt sie beim Worker, ADR-009 erlaubt `sqlx` dort nicht (offen)
-- [Story-Freigabe durch Merge](proposals/2026-12-08-story-freigabe-durch-merge.md): Merge des Wireframe-PRs gilt als PO-Bestätigung der Story (DoR Punkt 8); angenommen und in `docs/` umgesetzt
-- [Entscheidungen Abhängigkeitsprüfung RM-001](proposals/2026-11-27-entscheidungen-abhaengigkeitspruefung.md): Backup-Anbieter, Geräteabos verwerfen, Nachrichten-Zuschnitt, Externe ohne Konto, Termin löschen (offen)
+Zurzeit keine offenen Vorschläge (Ordner `proposals/` enthält nur die Vorlage).

@@ -42,9 +42,9 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
 4. **Fokus:** sichtbarer Fokusrahmen in `focus.ring`, mindestens 2 px, nie verdeckt (SC 2.4.11).
 5. **Verläufe:** Text auf Verläufen nur, wenn jeder Punkt des Verlaufs 4,5 : 1 gegen die Textfarbe erreicht; sonst Text auf Volltonfläche oder Karte.
 6. **Zielgröße:** Bedienelemente mindestens 24 × 24 px oder mit ausreichendem Abstand (SC 2.5.8).
-7. **Dunkle Primärfläche:** `brand.primary` im Dunkelmodus ist nicht auf `bg.muted` einzusetzen (unter 3 : 1).
+7. *(entfallen, PO 2026-12-14: Der Tokentest mit den Lagerfeuer-Werten findet kein Paar mehr, das knapp an der Grenze liegt. Die Nummer bleibt frei, damit die Verweise auf die Regeln 8 bis 12 stimmen.)*
 8. **Symbole:** Ein Symbol ist nie der alleinige Bedeutungsträger (Regel 2). Ein Symbol neben sichtbarem Text ist dekorativ (`aria-hidden="true"`). Ein Bedienelement, das nur ein Symbol zeigt (Icon-Button), hat eine Textbeschriftung (`aria-label` mit Fluent-Schlüssel) und mindestens 24 × 24 px Zielgröße (Regel 6).
-9. **Gefahr-Fläche:** Die gefüllte Gefahr-Fläche (Button „Löschen“) nutzt `bg.danger` mit `text.on-brand`, nicht `status.danger`: dunkel erreicht `status.danger` mit dieser Schrift nur etwa 3,7 : 1. `bg.danger` ist hell red 600, dunkel red 500; wie `brand.primary` nicht auf `bg.muted` einsetzen.
+9. **Gefahr-Fläche:** Die gefüllte Gefahr-Fläche (Button „Löschen“) nutzt `bg.danger` mit `text.on-brand`, nicht `status.danger`: dunkel erreicht `status.danger` mit dieser Schrift nur etwa 3,7 : 1. `bg.danger` ist hell red 600, dunkel red 500.
 10. **Bewegung:** Übergänge und Animationen nur unter `prefers-reduced-motion: no-preference`; ohne diese Einstellung wechseln Ansichten sofort. Keine Information steckt nur in Bewegung.
 11. **Aktiver Navigationspunkt nie nur Farbe:** Der aktive Punkt hat zusätzlich zur Farbe eine Fläche in `bg.brand-subtle` mit Rahmen oder Balken in `border.nav-active` (mindestens 3 : 1), fette Schrift und `aria-current="page"`.
 12. **Eigene Flächen nur mit Partnertext:** Auf `bg.accent` und `bg.staging` steht nur ihr Partnertext (`text.on-accent`, `text.on-staging`), wie auf `bg.danger` nur `text.on-brand` (Regel 9). Andere Texttokens und Symbolfarben werden dort nicht eingesetzt.
@@ -71,6 +71,8 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Alert Fehler | `circle-x` | 24 px | `text.danger` |
 | Schließen (Alert, Dialog, Bottom Sheet) | `x` | 24 px | `text.secondary` |
 | Konto-Menü | `circle-user` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
+| Navigation Konto | `circle-user` | 24 px (Navigation) | `text.secondary`, aktiv `text.brand` |
+| Konto-Knopf der Seitenleiste | `chevron-right` | 16 px (Knopf) | `text.secondary` |
 | Hinzufügen | `plus` | 20 px (Button) | Textfarbe des Buttons |
 | Bestätigen, Speichern | `check` | 20 px (Button) | Textfarbe des Buttons |
 | Bearbeiten | `pencil` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |

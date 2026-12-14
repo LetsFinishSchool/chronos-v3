@@ -2,7 +2,7 @@
 
 Die Geometrie stammt unverändert aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24); das npm-Paket
 @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine
-SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen (siehe wiki/proposals/2026-12-04-symbolsatz-lucide.md).
+SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen (siehe K-012 Abschnitt 5).
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.

@@ -23,6 +23,6 @@ Ziel: [Z-006](../01-ziele/Z-006-bestandsdaten-verlustfrei-uebernehmen.md). Das A
 | Gruppenteilnahme an Termin | Termin gehört dem Team | Termin je beteiligtem Team dupliziert |
 | Mindestteilnehmerzahl, abgeleiteter Terminstatus | entfällt | [F-003](https://github.com/LetsFinishSchool/chronos-v3/issues/13) |
 | Freundschaft | entfällt | |
-| Nachricht | Terminnachricht | bleibt |
-| Geräteabo (Push) | Kanal Web Push | optional |
+| Nachricht | Terminnachricht | bleibt; Tabelle und Migration in RM-001, Operationen und Oberfläche mit F-010 in RM-005 |
+| Geräteabo (Push) | entfällt | Geräteabos werden verworfen; Benutzer melden sich auf ihren Geräten neu an (PO 2026-11-27) |
 | Benachrichtigungseinstellungen | entfällt | Einstellungen werden verworfen, Standardwerte gelten; Benutzer setzen sie neu |

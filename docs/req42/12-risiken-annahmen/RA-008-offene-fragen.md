@@ -29,10 +29,12 @@ Alles mit **(?)** in req42 ist vorläufig. Bündelung:
 
 **Entschieden (Runde 11):** Obergrenze 10 € pro Monat für Zusatzkosten; bei Erreichen pausiert die KI, der Betreiber wird benachrichtigt.
 
+**Entschieden (PO 2026-11-27, Prüfung der Abhängigkeiten von RM-001):** Backup-Ziel ist Hetzner Object Storage (S3-kompatibler EU-Speicher); die Verschlüsselung läuft clientseitig mit restic oder kopia, der Schlüssel liegt im Cluster-Secret, eine Offline-Kopie hat der Product Owner. Geräteabos für Push werden bei der Datenübernahme verworfen ([K-010](../../arc42/08-konzepte/K-010-datenuebernahme.md)). Externe ohne Konto erhalten E-Mail, wenn eine Adresse hinterlegt ist, und Web Push nur mit eigenem Abo auf dem Gerät ([K-003](../../arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md)).
+
 **Noch offen:**
 
 | Bereich | Offene Frage |
 |---|---|
 | KI und Kosten | Datenschutz beim KI-Anbieter im Detail |
 | Kanäle | Messenger-Auswahl später |
-| Betrieb | Backup-Anbieter und Schlüsselverwaltung (Ziel: S3-kompatibler EU-Objektspeicher) |
+| Betrieb | Auftragsverarbeitungsvertrag und Konditionen beim Backup-Anbieter ([#141](https://github.com/LetsFinishSchool/chronos-v3/issues/141)) |
