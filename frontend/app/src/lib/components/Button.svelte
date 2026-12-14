@@ -25,39 +25,37 @@
 <style>
   .button {
     box-sizing: border-box;
-    display: inline-block;
-    text-align: center;
-    text-decoration: none;
-    min-height: var(--space-10);
-    min-width: var(--space-10);
-    padding: var(--space-2) var(--space-4);
-    border: 1px solid transparent;
-    border-radius: var(--radius-md);
-    font-family: inherit;
-    font-size: var(--typography-body-m-semibold-font-size);
-    line-height: var(--typography-body-m-semibold-line-height);
-    font-weight: var(--typography-body-m-semibold-font-weight);
-    cursor: pointer;
-  }
-
-  /* Ein Link zentriert seinen Text nicht von selbst wie ein button; min-height braucht dafür Flex. */
-  a.button {
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    gap: var(--space-2);
+    min-height: var(--size-control);
+    min-width: var(--size-control);
+    padding: var(--space-2) var(--space-5);
+    border: 0;
+    border-radius: var(--radius-full);
+    font-family: var(--typography-nav-font-family), sans-serif;
+    font-size: var(--typography-nav-font-size);
+    line-height: var(--typography-nav-line-height);
+    font-weight: var(--typography-nav-font-weight);
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
   }
 
   .primary {
     background: var(--brand-primary);
     color: var(--text-on-brand);
+    box-shadow: var(--shadow-glow);
   }
 
   .secondary {
     background: var(--bg-surface);
-    border-color: var(--border-brand);
     color: var(--text-brand);
+    box-shadow: inset 0 0 0 2px var(--border-brand);
   }
 
+  /* Gefahr bleibt bei K-012 Regel 9: Fläche bg.danger, kein Glühen. */
   .danger {
     background: var(--bg-danger);
     color: var(--text-on-brand);
@@ -68,15 +66,30 @@
     outline-offset: 2px;
   }
 
-  /* Laden behält die Farben der Variante; nur Deaktiviertes wird grau (Wireframe S105). */
   button:disabled:not([aria-busy="true"]) {
     background: var(--bg-muted);
-    border-color: var(--border-default);
     color: var(--text-muted);
+    box-shadow: none;
     cursor: not-allowed;
   }
 
   button[aria-busy="true"] {
+    background: var(--bg-brand-subtle);
+    color: var(--text-brand);
+    box-shadow: none;
     cursor: progress;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .button {
+      transition:
+        background-color var(--motion-duration-short) var(--motion-easing-standard),
+        box-shadow var(--motion-duration-short) var(--motion-easing-standard),
+        transform var(--motion-duration-short) var(--motion-easing-standard);
+    }
+
+    .primary:not(:disabled):hover {
+      transform: translateY(-2px);
+    }
   }
 </style>

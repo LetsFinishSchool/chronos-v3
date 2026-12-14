@@ -31,15 +31,16 @@
   .field {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: var(--space-2);
     max-width: calc(var(--size-text-max) / 2);
   }
 
   label {
     color: var(--text-primary);
-    font-size: var(--typography-body-s-semibold-font-size);
-    line-height: var(--typography-body-s-semibold-line-height);
-    font-weight: var(--typography-body-s-semibold-font-weight);
+    font-family: var(--typography-nav-font-family), sans-serif;
+    font-size: var(--typography-body-m-semibold-font-size);
+    line-height: var(--typography-body-m-semibold-line-height);
+    font-weight: var(--typography-weight-bold);
   }
 
   .disabled label {
@@ -50,14 +51,19 @@
   .field :global(.control) {
     box-sizing: border-box;
     width: 100%;
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    background: var(--bg-muted);
+    min-height: var(--size-control);
+    padding: 0 var(--space-4);
+    border: 1.5px solid var(--border-control);
+    border-radius: var(--radius-lg);
+    background: var(--bg-surface);
     color: var(--text-primary);
     font-family: inherit;
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
+  }
+
+  .field :global(textarea.control) {
+    padding: var(--space-2) var(--space-4);
   }
 
   .field :global(.control:focus-visible) {
@@ -72,6 +78,7 @@
 
   .field :global(.control:disabled) {
     border-color: var(--border-default);
+    background: var(--bg-muted);
     color: var(--text-muted);
     cursor: not-allowed;
   }

@@ -29,9 +29,3 @@
     </select>
   {/snippet}
 </Field>
-
-<style>
-  select {
-    min-height: var(--space-10);
-  }
-</style>

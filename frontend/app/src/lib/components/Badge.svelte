@@ -1,24 +1,34 @@
 <script lang="ts">
+  import type { LucideIcon } from "@lucide/svelte";
   import type { Snippet } from "svelte";
+  import Icon from "./Icon.svelte";
 
   type Props = {
     variant?: "neutral" | "brand" | "success" | "warning" | "danger";
+    /** Farbe nie allein (K-012 Regel 2): ein Symbol begleitet den Text. */
+    icon?: LucideIcon;
     children: Snippet;
   };
 
-  let { variant = "neutral", children }: Props = $props();
+  let { variant = "neutral", icon, children }: Props = $props();
 </script>
 
-<span class="badge {variant}">{@render children()}</span>
+<span class="badge {variant}">
+  {#if icon}<Icon {icon} size="sm" />{/if}
+  <span>{@render children()}</span>
+</span>
 
 <style>
   .badge {
-    display: inline-block;
-    padding: var(--space-1) var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    padding: calc(var(--space-1) / 2) var(--space-3);
     border-radius: var(--radius-full);
     font-size: var(--typography-body-s-semibold-font-size);
     line-height: var(--typography-body-s-semibold-line-height);
     font-weight: var(--typography-body-s-semibold-font-weight);
+    white-space: nowrap;
   }
 
   .neutral {

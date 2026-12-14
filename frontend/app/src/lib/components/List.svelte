@@ -36,7 +36,9 @@
     list-style: none;
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-glow);
+    overflow: hidden;
     color: var(--text-primary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
@@ -64,6 +66,19 @@
     height: var(--space-3);
     margin-top: var(--space-2);
     background: var(--bg-muted);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-full);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .bar {
+      background: linear-gradient(90deg, var(--bg-muted) 0%, var(--bg-surface) 50%, var(--bg-muted) 100%) 0 0 / 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+  }
+
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
   }
 </style>

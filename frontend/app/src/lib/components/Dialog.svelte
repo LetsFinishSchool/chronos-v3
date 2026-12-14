@@ -4,6 +4,7 @@
   import { MediaQuery } from "svelte/reactivity";
   import { t } from "#lib/i18n";
   import Icon from "./Icon.svelte";
+  import IconButton from "./IconButton.svelte";
 
   type Common = {
     open?: boolean;
@@ -53,11 +54,10 @@
 </script>
 
 <dialog bind:this={dialog} aria-labelledby={titleId} onclose={handleClose} oncancel={handleCancel}>
+  <span class="handle" aria-hidden="true"></span>
   <div class="head">
     <h2 id={titleId}>{title}</h2>
-    <button type="button" class="close" disabled={busy} onclick={() => dialog?.close()} aria-label={t("dialog-close")}>
-      <Icon icon={X} size="lg" />
-    </button>
+    <IconButton label={t("dialog-close")} disabled={busy} onclick={() => dialog?.close()}><Icon icon={X} size="lg" /></IconButton>
   </div>
   <div class="body">{@render children()}</div>
   {#if rest.stackedActions}
@@ -76,17 +76,31 @@
 </dialog>
 
 <style>
+  /* Unter 768 px ein Bottom Sheet am unteren Rand, darüber mittig (Entwurf Lagerfeuer). */
   dialog {
     box-sizing: border-box;
     width: 100%;
     max-width: 100%;
-    padding: var(--space-6);
-    border: 1px solid var(--border-default);
-    border-inline-width: 0;
-    border-radius: 0;
+    margin: auto 0 0;
+    padding: var(--space-3) var(--space-5) calc(var(--space-6) + env(safe-area-inset-bottom));
+    border: 0;
+    border-radius: var(--radius-2xl) var(--radius-2xl) 0 0;
     background: var(--bg-surface);
     color: var(--text-primary);
     box-shadow: var(--shadow-lg);
+  }
+
+  dialog::backdrop {
+    background: var(--overlay-scrim);
+  }
+
+  .handle {
+    display: block;
+    width: var(--space-10);
+    height: var(--space-1);
+    margin: 0 auto var(--space-3);
+    border-radius: var(--radius-full);
+    background: var(--border-control);
   }
 
   /* 768 px ist breakpoint.tablet; Variablen gelten in Media Queries nicht. */
@@ -94,8 +108,39 @@
     dialog {
       width: var(--size-text-max);
       max-width: calc(100% - 2 * var(--space-4));
-      border-inline-width: 1px;
-      border-radius: var(--radius-lg);
+      margin: auto;
+      padding: var(--space-6);
+      border-radius: var(--radius-2xl);
+    }
+
+    .handle {
+      display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] {
+      animation: sheet-in var(--motion-duration-medium) var(--motion-easing-soft);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) and (min-width: 768px) {
+    dialog[open] {
+      animation-name: dialog-in;
+    }
+  }
+
+  @keyframes sheet-in {
+    from {
+      opacity: 0;
+      transform: translateY(32px);
+    }
+  }
+
+  @keyframes dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
     }
   }
 
@@ -114,34 +159,6 @@
     line-height: var(--typography-heading-h2-line-height);
     font-weight: var(--typography-heading-h2-font-weight);
     overflow-wrap: anywhere;
-  }
-
-  .close {
-    flex: none;
-    box-sizing: border-box;
-    width: var(--space-10);
-    height: var(--space-10);
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text-secondary);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  .close:disabled {
-    background: var(--bg-muted);
-    border-color: var(--border-default);
-    color: var(--text-muted);
-    cursor: not-allowed;
-  }
-
-  .close:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
   }
 
   .body {

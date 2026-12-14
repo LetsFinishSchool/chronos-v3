@@ -4,6 +4,7 @@
   import type { Snippet } from "svelte";
   import { t } from "#lib/i18n";
   import Icon from "./Icon.svelte";
+  import IconButton from "./IconButton.svelte";
 
   type Variant = "info" | "success" | "warning" | "danger";
 
@@ -25,9 +26,9 @@
   <span class="symbol"><Icon icon={symbols[variant]} size="lg" /></span>
   <div class="text">{@render children()}</div>
   {#if onclose}
-    <button type="button" class="close" onclick={onclose} aria-label={t("alert-close")}>
-      <Icon icon={X} size="lg" />
-    </button>
+    <span class="close">
+      <IconButton label={t("alert-close")} onclick={onclose}><Icon icon={X} size="lg" /></IconButton>
+    </span>
   {/if}
 </div>
 
@@ -38,9 +39,9 @@
     align-items: flex-start;
     gap: var(--space-3);
     max-width: var(--size-text-max);
-    padding: var(--space-4);
+    padding: var(--space-3) var(--space-3) var(--space-3) var(--space-4);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-md);
+    border-radius: var(--radius-lg);
     color: var(--text-primary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
@@ -81,6 +82,7 @@
 
   .warning {
     background: var(--bg-warning-subtle);
+    border-color: var(--status-warning);
   }
 
   .warning .symbol {
@@ -96,25 +98,10 @@
     color: var(--text-danger);
   }
 
+  /* Der 44-px-Knopf ragt über das Polster hinaus, damit die Meldung nicht höher wird. */
   .close {
     flex: none;
-    box-sizing: border-box;
-    width: var(--space-10);
-    height: var(--space-10);
-    margin: calc(-1 * var(--space-2));
-    border: 1px solid var(--border-control);
-    border-radius: var(--radius-md);
-    background: transparent;
-    color: var(--text-secondary);
     display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 0;
-    cursor: pointer;
-  }
-
-  .close:focus-visible {
-    outline: 2px solid var(--focus-ring);
-    outline-offset: 2px;
+    margin: calc(-1 * var(--space-3)) calc(-1 * var(--space-2)) calc(-1 * var(--space-3)) 0;
   }
 </style>

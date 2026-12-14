@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { Check, CircleX, Clock, Sparkles, TriangleAlert } from "@lucide/svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -18,11 +19,11 @@
   ] as const;
 
   const badges = [
-    { variant: "neutral", text: "Entwurf" },
-    { variant: "brand", text: "Neu" },
-    { variant: "success", text: "Zugesagt" },
-    { variant: "warning", text: "Ausstehend" },
-    { variant: "danger", text: "Abgesagt" },
+    { variant: "neutral", text: "Entwurf", icon: Clock },
+    { variant: "brand", text: "Neu", icon: Sparkles },
+    { variant: "success", text: "Zugesagt", icon: Check },
+    { variant: "warning", text: "Ausstehend", icon: TriangleAlert },
+    { variant: "danger", text: "Abgesagt", icon: CircleX },
   ] as const;
 
   const alerts = [
@@ -89,6 +90,11 @@
     <div class="row">
       {#each badges as { variant, text }}
         <Badge {variant}>{text}</Badge>
+      {/each}
+    </div>
+    <div class="row">
+      {#each badges as { variant, text, icon }}
+        <Badge {variant} {icon}>{text} mit Symbol</Badge>
       {/each}
     </div>
   </section>
@@ -195,7 +201,7 @@
           onclick={() => {
             clicks++;
             stackedOpen = false;
-          }}>Team und 3 Unter-Teams löschen</Button
+          }}>Team und 3 Unter-Teams endgültig löschen</Button
         >
       {/snippet}
       {#snippet secondaryAction()}
