@@ -155,7 +155,7 @@ Ein eigenes Crate statt eines Moduls in `core`, damit Fluent nur hier gebaut wir
 ## chronos-worker
 
 **Zuständig**
-- Outbox abarbeiten (`FOR UPDATE SKIP LOCKED`), Verbraucher je Ereignisart ([K-003](../08-konzepte/K-003-ereignisse-und-benachrichtigung.md)).
+- Outbox abarbeiten über den Zugriff aus `core`: Schleife, Taktung, geordneter Stopp, Verbraucher je Ereignisart ([K-003](../08-konzepte/K-003-ereignisse-und-benachrichtigung.md)). Verbraucher bekommen keine Datenbankverbindung, Datenänderungen laufen über Operationen.
 - Benachrichtigung: Empfänger, Kanalwahl nach Einstellungen und Matrix, Bündelung, Budget beim Planen, Wiederholung, Zustellprotokoll mit Auslöser, Erinnerungsplanung.
 - Zeitauslöser und Wartung, z. B. Sitzungs-Heartbeat alle 6 Stunden und Bereinigung gelöschter Objekte nach 30 Tagen.
 - Änderungen an Fachdaten nur **über Operationen** mit der Akteur-Art Regel, nie am Rahmen vorbei.

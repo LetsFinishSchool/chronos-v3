@@ -4,7 +4,7 @@ Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24
 (calendar, users, log-out, chevron-right, chevron-down, arrow-right) aus @lucide/svelte 1.89.0; das Rechteck von calendar
 steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als
 Linienzüge, weil Excalidraw keine SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
-(siehe wiki/proposals/2026-12-04-symbolsatz-lucide.md).
+(siehe K-012 Abschnitt 5).
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.

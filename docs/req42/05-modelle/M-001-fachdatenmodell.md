@@ -42,7 +42,7 @@ erDiagram
 | Team | Name, optional übergeordnetes Team (Baum, beliebige Tiefe) |
 | Mitgliedschaft | Person in Team; alle Mitglieder gleichberechtigt; Mitgliedschaft erbt nach oben ([M-002](M-002-berechtigungen.md)) |
 | Veranstaltung | Titel, Beschreibung, Zeitraum; gehört einem Team |
-| Termin | Team, optional Veranstaltung, Art (Treffen \| Frist/Marke), Titel, Ort, Beginn, Ende, Status ([M-003](M-003-zustaende.md)) |
+| Termin | Team, optional Veranstaltung, Art (Treffen \| Frist/Marke), Titel, Ort, Beginn, Ende (nur bei Treffen; eine Frist/Marke hat nur einen Zeitpunkt), Zeitzone, Status ([M-003](M-003-zustaende.md)) |
 | Rückmeldung | Person zu Termin: offen \| zugesagt \| abgesagt \| zeitweise, ggf. Hinweis |
 | Terminfindung / Vorschlag / Stimme | Vorschläge mit Zeitraum, Stimmen je Person |
 | Label / Labelzuweisung | Freitext; Person trägt Label für genau einen Bereich (Team, Veranstaltung oder Termin) |

@@ -21,7 +21,7 @@ Aufgeführt sind nur Schnittstellen, deren Art durch Standards oder req42 festst
 | KI-Anbieter | Nur über das Gateway; nur Anbieter mit garantiertem EU-Datenstandort (ADR-006); Monatslimit je Team | Standardmodell nach Prüfkatalog |
 | Ferien-API | Öffentliche API, Antworten werden zwischengespeichert | Anbieter der Daten |
 | Kalender-Apps | `webcal`-URL mit nicht erratbarem, erneuerbarem Token; iCalendar (RFC 5545) | – |
-| Backup-Speicher | S3-kompatibler EU-Objektspeicher, tägliche, clientseitig verschlüsselte Sicherung | – (E-010: Anbieter nach Preis und EU-Standort austauschbar, Schlüssel beim Betreiber) |
+| Backup-Speicher | S3-kompatibler EU-Objektspeicher, tägliche, clientseitig verschlüsselte Sicherung | – (E-010: Hetzner Object Storage, Anbieter nach Preis und EU-Standort austauschbar, Verschlüsselung mit restic oder kopia, Schlüssel beim Betreiber) |
 | Beobachtung | Metriken und Logs mit durchgängiger Korrelations-ID | – (E-012: Bestand im Cluster) |
 | chronos-root | Lesender Zugriff auf Altdaten; Übernahme wiederholbar, ohne Datenverlust im Altsystem | Zugriffsweg, Altschema prüfen (E-017) |
 | Betreiber (Konfiguration) | Konfiguration und Secrets von außen, nie im Repository | Mechanismus |

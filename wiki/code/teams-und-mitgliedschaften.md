@@ -26,7 +26,7 @@ sources:
   - issue:#187
   - issue:#188
   - issue:#189
-  - wiki/proposals/2026-12-11-unter-teams-namen-sichtbar.md
+  - docs/req42/05-modelle/M-002-berechtigungen.md
   - issue:#194
   - crates/domain/src/teams/delete_preview.rs
   - crates/chronos/tests/team_delete_preview.rs
@@ -63,7 +63,7 @@ last-verified: 2026-12-13
 - **Snapshots:** `team_create` und `team_rename` pinnen nur noch die eigene Operation aus `Frame::describe()` (vorher die ganze Liste), sonst ändert jede neue Operation alle älteren Snapshots. `tests/cli.rs` erwartet die Namen der registrierten Operationen und muss pro neuer Operation angepasst werden.
 
 ## Operation `team.list` (#95, Baum #189)
-- **Code:** `crates/domain/src/teams/list.rs` (`TeamList`, `Mode::Read`, Parameter leer `{}`). Antwort `{ "teams": [{ "id", "name", "parent_team_id", "member" }] }` als **flache Liste in Tiefensuche-Reihenfolge**: Wurzeln nach Name, dann Kennung, jedes Kind direkt nach seinem Elternteil, ebenso sortiert. Sichtbar sind die Teams mit Mitgliedschaft (`teams_of`, direkt oder geerbt) und **alle lebenden Unter-Teams** davon beliebiger Tiefe; für Unter-Teams ohne Mitgliedschaft (`member = false`) sind nur Name und Platz im Baum bekannt. Das erweitert M-002 um die Namen von Unter-Teams, Vorschlag: [Unter-Teams-Namen](../proposals/2026-12-11-unter-teams-namen-sichtbar.md) (PO-Festlegung 2026-12-11).
+- **Code:** `crates/domain/src/teams/list.rs` (`TeamList`, `Mode::Read`, Parameter leer `{}`). Antwort `{ "teams": [{ "id", "name", "parent_team_id", "member" }] }` als **flache Liste in Tiefensuche-Reihenfolge**: Wurzeln nach Name, dann Kennung, jedes Kind direkt nach seinem Elternteil, ebenso sortiert. Sichtbar sind die Teams mit Mitgliedschaft (`teams_of`, direkt oder geerbt) und **alle lebenden Unter-Teams** davon beliebiger Tiefe; für Unter-Teams ohne Mitgliedschaft (`member = false`) sind nur Name und Platz im Baum bekannt. Das steht in M-002 („Sichtbarkeit von Unter-Teams“, PO-Festlegung 2026-12-11, #214).
 - **Zwei Abfragen, kein N+1:** `teams_of` liefert die Mitgliedschaftsmenge, `forest_of` (`tree.rs`, nur im Crate sichtbar) holt Menge plus Nachkommen und ordnet sie in **einer** rekursiven Abfrage (Pfad aus Geschwister-Rängen wie bei `descendants_of`, Rang aber nur über die sichtbaren Teams). Die Sortierung bleibt damit in der Datenbank (Kollation wie in `teams_of`/`descendants_of`), nicht in Rust.
 - **`parent_team_id`:** Ist das Elternteil nicht in der Antwort (Wurzel, oder gelöschtes Elternteil über einem lebenden Mitglieds-Team), steht `null`; die Antwort ist immer ein vollständiger Wald, das Frontend braucht keinen Sonderfall. Das Feld ist im Schema **erforderlich und nullable**: `#[schemars(required)]` allein ließ das `null` aus dem Schema fallen (Typ wäre `string`), deshalb `schema_with = "nullable_team_id"`.
 - **Gäste und Regel:** `inherits_membership(kind)` in `membership.rs` (nur `Person`). Alle anderen bekommen ihre konkreten Teams flach, `member = true`, `parent_team_id = null`, keine Unter-Teams, auch wenn ein Gast Mitglied von Ober- und Unter-Team ist. Die Regel steht damit an drei Stellen (`is_member`, `teams_of`, `inherits_membership`); wer sie ändert, ändert alle drei.
