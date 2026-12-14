@@ -100,6 +100,8 @@ fn serve_answers_healthz_and_exits_cleanly_on_sigterm() {
         .env("DATABASE_URL_APP", &url)
         .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
         .env("CHRONOS_LISTEN", "127.0.0.1:0")
+        // Ein strengeres RUST_LOG der Umgebung ließe die Logzeile unten aus und den Test hängen.
+        .env("RUST_LOG", "info")
         .envs(oidc_env(UNREACHABLE_ISSUER))
         .stderr(Stdio::piped())
         .spawn()

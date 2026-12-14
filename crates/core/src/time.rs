@@ -57,7 +57,7 @@ impl std::error::Error for TimeOutOfRange {}
 /// Löst einen IANA-Namen (zum Beispiel `Europe/Berlin`) in eine Zeitzone auf, ausschließlich
 /// über die eingebettete Datenbank.
 pub fn zone(name: &str) -> Result<TimeZone, UnknownTimeZone> {
-    // `jiff::tz::db()` fragte zuerst die Systemdatenbank des Images (ADR-012).
+    // `jiff::tz::db()` fragt zuerst die Systemdatenbank des Images (ADR-012).
     bundled().get(name).map_err(|_| UnknownTimeZone {
         name: name.to_owned(),
     })
@@ -87,7 +87,7 @@ pub fn resolve_local(local: civil::DateTime, zone: &TimeZone) -> Result<Timestam
 ///
 /// Die kürzere Form `'epoch'::timestamptz + $n * interval '1 microsecond'` (Sitzungen) rechnet
 /// in `double precision` und verliert ab 2^53 Mikrosekunden (rund Jahr 2255) Stellen; für Termine
-/// reicht sie daher nicht. `to_timestamp(double)` ist schon heute ungenau.
+/// reicht sie daher nicht.
 pub fn micros(timestamp: Timestamp) -> i64 {
     timestamp.as_microsecond()
 }
