@@ -259,7 +259,7 @@ def page_entry(width, bp):
 
 def page_created(width, bp):
     return [lambda pen, x, y: draw_header(pen, x, y, width, bp),
-            lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_SUCCESS, "Termin „Leitungsrunde“ angelegt.",
+            lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_SUCCESS, "Termin „Leitungsrunde Dezember“ angelegt.",
                                             True)[1],
             lambda pen, x, y: draw_list_placeholder(pen, x, y, width)]
 
@@ -310,7 +310,7 @@ SCREENS = [
          ]),
     dict(caption="Terminliste (Kontext) · Zustand Normal: nach dem Anlegen mit Statusmeldung",
          draw=s10.centered_screen(page_created), notes=[
-             "Statusmeldung appointments.created „Termin „Leitungsrunde“ angelegt.“ (Titel des neuen Termins):"
+             "Statusmeldung appointments.created „Termin „Leitungsrunde Dezember“ angelegt.“ (Titel des neuen Termins):"
              " Alert Erfolg mit Schließen (S105), role=status, Abstand {space.6}.",
              "Der Dialog ist geschlossen, die Liste hat neu geladen und zeigt den neuen Termin (Lade- und"
              " Fehlerzustand der Liste: S239). Fokus zurück auf den Button „Termin anlegen“.",
@@ -390,7 +390,8 @@ SCREENS = [
              DIALOG_NOTE,
              "Annahmen der Planung, hier gezeichnet (PR bestätigt oder korrigiert): Titel höchstens 100 Zeichen,"
              " Ort höchstens 100, Beschreibung höchstens 2000. Titel und Ort haben hier über 100 Zeichen, die"
-             " Beschreibung über 2000 (Beispiel gekürzt); die Felder zeigen nur den Anfang. Schlüssel appointment.title.error.too-long, appointment.location.error.too-long,"
+             " Beschreibung über 2000 (Beispiel gekürzt); die Felder zeigen nur den Anfang. Schlüssel"
+             " appointment.title.error.too-long, appointment.location.error.too-long,"
              " appointment.description.error.too-long.",
              "Reihenfolge: appointment.end.error.before-start „Das Ende muss nach dem Beginn liegen.“ Fehler"
              " am Ende (Rahmen {border.danger}); Ende gleich Beginn gilt ebenso als Fehler. Ein Beginn in der"
