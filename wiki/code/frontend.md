@@ -42,6 +42,10 @@ sources:
   - i18n/de/ui.ftl
   - issue:#161
   - issue:#211
+  - issue:#225
+  - frontend/app/src/lib/shell/Brand.svelte
+  - frontend/app/src/lib/instance.svelte.ts
+  - frontend/e2e/components/brand.spec.ts
   - frontend/app/src/lib/components/Dialog.svelte
   - frontend/e2e/components/dialog.spec.ts
   - frontend/app/src/lib/session-controller.ts
@@ -75,7 +79,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-13
+last-verified: 2026-12-14
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -235,6 +239,12 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 - **Vorschau:** Abschnitt „Gestapelte Aktionen“ mit den Auslösern „Gestapelte Aktionen öffnen“ (Text „Team und 3 Unter-Teams löschen“ bricht um) und „Gestapelte Aktionen laden öffnen“ (Haupt-Aktion „Lädt …“). Die Auslöser dürfen nicht „Dialog öffnen“ enthalten (Teilstring-Locator in älteren Tests).
 - **Tests:** `e2e/components/dialog.spec.ts` (Layout 320/768/1280, Tab-Reihenfolge je Breite und beim Wechsel, `busy` mit mehrfachem Escape), axe-Matrix mit beiden geöffneten Dialogen in `preview.spec.ts`. Der Tab-Test der Vorschau zählt nur noch sichtbare Bedienelemente, sonst laufen die Tab-Schritte durch die Bedienelemente geschlossener Dialoge im Kreis. Die Buttons sind 42 px hoch (Zeilenhöhe 24 + 2 × `space.2` + Rand), `min-height` 40 greift erst darunter.
 - Nicht enthalten: Griff und Wischgeste des Bottom Sheets (eigenes Ticket, falls gewünscht).
+
+## Logo, Favicon und Staging-Band (#225)
+- Logos (`logo-hell`, `logo-dunkel`, `bildmarke`, `favicon`) liegen als Kopie aus `designs/entwurf/logo/richtung-a/` in `frontend/app/static/` und werden von `crates/web` wie jede Datei ausgeliefert; `app.html` verlinkt `%sveltekit.assets%/favicon.svg`. Kein PNG-Fallback: SVG-Favicons gehen in allen aktuellen Browsern, Apple-Touch-Icon und Manifest gehören zur PWA (nicht Teil des Tasks).
+- `shell/Brand.svelte`: `variant` `full` (`<picture>` mit `prefers-color-scheme`) oder `mark`, `staging` setzt das Band darüber (Logo dann 28 statt 32 px, damit die Kopfzeile 48 px hoch bleibt). `alt` ist `app-name`, Band-Text `env-staging`.
+- `getInstance()` in `@chronos/api`; `lib/instance.svelte.ts` lädt einmal beim Erzeugen von `AuthShell`, jeder Fehler heißt „kein Band“. Import-Alias `#lib/instance` (der Alias `#lib/*.svelte` würde `instance.svelte.ts` verfehlen).
+- Komponententest `e2e/components/brand.spec.ts` über `session.html`; der Vorschau-Build kopiert dafür `static/` (`publicDir`). Der Kontrast `text.on-staging` auf `bg.staging` stand schon im Tokentest (#221).
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.
