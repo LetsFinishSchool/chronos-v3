@@ -439,7 +439,7 @@
 <rect x="260.0" y="4860.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="275.0,4882.0 289.0,4882.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="282.0,4875.0 282.0,4889.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="16.0" y="4926" width="288" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="16.0" y="4926" width="288" height="116" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="32.0" y="4959.6">Du bist noch in keinem Team.</tspan></text>
 <rect x="32.0" y="4982" width="245.28799999999998" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="52.167,5004.0 63.834,5004.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1036,7 +1036,7 @@
 <polyline points="1347.143,3986.0 1358.81,3986.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="1352.976,3980.167 1352.976,3991.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1370.976" y="3991.6">Team anlegen</tspan></text>
-<rect x="928.0" y="4030" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="928.0" y="4030" width="576" height="116" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="944.0" y="4063.6">Du bist noch in keinem Team.</tspan></text>
 <rect x="944.0" y="4086" width="245.28799999999998" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="964.167,4108.0 975.834,4108.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1630,7 +1630,7 @@
 <polyline points="2883.143,3966.0 2894.81,3966.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2888.976,3960.167 2888.976,3971.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2906.976" y="3971.6">Team anlegen</tspan></text>
-<rect x="2464.0" y="4010" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="2464.0" y="4010" width="576" height="116" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2480.0" y="4043.6">Du bist noch in keinem Team.</tspan></text>
 <rect x="2480.0" y="4066" width="245.28799999999998" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="2500.167,4088.0 2511.834,4088.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

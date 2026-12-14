@@ -19849,7 +19849,7 @@
    "frameId": "frame-5",
    "roundness": {
     "type": 3,
-    "value": 12
+    "value": 28
    },
    "seed": 435,
    "version": 1,
@@ -45894,7 +45894,7 @@
    "frameId": "frame-572",
    "roundness": {
     "type": 3,
-    "value": 12
+    "value": 28
    },
    "seed": 1033,
    "version": 1,
@@ -71861,7 +71861,7 @@
    "frameId": "frame-1167",
    "roundness": {
     "type": 3,
-    "value": 12
+    "value": 28
    },
    "seed": 1628,
    "version": 1,

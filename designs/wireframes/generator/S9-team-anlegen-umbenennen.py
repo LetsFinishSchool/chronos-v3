@@ -4,7 +4,9 @@ Dieses Skript ist die Quelle von S9-team-anlegen-umbenennen.excalidraw und S9-te
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
 Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
-Die Bausteine (Button, Feldrahmen, Alert, Ladeliste) kommen aus dem Skript S105-basiskomponenten.py.
+Die Bausteine (App-Rahmen, Button, Feldrahmen, Alert, Ladeliste, Initiale) kommen aus dem Skript
+S105-basiskomponenten.py; der Rahmen steht hier als Platzhalter mit seinem Namen, der Inhalt mittig in
+size.content-max (Angleichung an die Richtung „Lagerfeuer“, Task 229).
 
 Aufruf: python3 -I designs/wireframes/generator/S9-team-anlegen-umbenennen.py
 """
@@ -16,7 +18,7 @@ import sys
 GENERATOR_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, GENERATOR_DIR)
 
-from wirelib import ANNOTATION_TEXT, CHROME_STROKE, CHROME_TEXT, Wireframe, measure_text, wrap  # noqa: E402
+from wirelib import ANNOTATION_TEXT, CHROME_TEXT, Wireframe, measure_text, wrap  # noqa: E402
 
 _spec = importlib.util.spec_from_file_location("s105", os.path.join(GENERATOR_DIR, "S105-basiskomponenten.py"))
 s105 = importlib.util.module_from_spec(_spec)
@@ -25,6 +27,7 @@ _spec.loader.exec_module(s105)
 T = s105.T
 Pen = s105.Pen
 BREAKPOINTS = [dict(bp, top="space.8" if bp["name"] == "Mobil" else "space.16") for bp in s105.BREAKPOINTS]
+FRAME_TOP = "space.8"  # Abstand zwischen Kopfzeile oder Seitenrand und Inhalt im App-Rahmen
 
 PRIMARY = s105.BUTTON_VARIANTS[0]
 SECONDARY = s105.BUTTON_VARIANTS[1]
@@ -87,17 +90,20 @@ def draw_header(pen, x, y, width, bp, create_state="normal"):
 def draw_team_list(pen, x, y, width):
     pad = T.px("space.4")
     button_h = button(Pen(), BTN_RENAME, "normal", 0, 0)[1]
-    row_h = button_h + 2 * T.px("space.2")
+    row_h = button_h + 2 * T.px("space.3")
     pen.rect(x, y, width, row_h * len(TEAMS), fill=T.color("bg.surface"), stroke=T.color("border.default"),
-             radius=T.px("radius.lg"))
+             radius=T.px("radius.xl"))
     bw = button_width(BTN_RENAME)
+    name_left = pad + s105.AVATAR_SIZE + T.px("space.3")
     for i, name in enumerate(TEAMS):
         top = y + i * row_h
         if i:
             pen.line(x, top, x + width, top, T.color("border.default"))
-        _, th = Pen().text(0, 0, name, "body-m-regular", "text.primary")
-        pen.text(x + pad, top + (row_h - th) / 2, name, "body-m-regular", "text.primary", width=width - 3 * pad - bw)
-        button(pen, BTN_RENAME, "normal", x + width - pad - bw, top + T.px("space.2"))
+        s105.draw_avatar(pen, x + pad, top + (row_h - s105.AVATAR_SIZE) / 2, name)
+        _, th = Pen().text(0, 0, name, "body-m-semibold", "text.primary")
+        pen.text(x + name_left, top + (row_h - th) / 2, name, "body-m-semibold", "text.primary",
+                 width=width - name_left - 2 * pad - bw)
+        button(pen, BTN_RENAME, "normal", x + width - T.px("space.2") - bw, top + T.px("space.3"))
     return width, row_h * len(TEAMS)
 
 
@@ -107,7 +113,7 @@ def draw_empty(pen, x, y, width):
     _, th = Pen().text(0, 0, text, "body-m-regular", "text.muted", width=width - 2 * pad)
     bh = button(Pen(), BTN_CREATE_FIRST, "normal", 0, 0)[1]
     h = 2 * pad + th + T.px("space.4") + bh
-    pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"), radius=T.px("radius.lg"))
+    pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"), radius=T.px("radius.2xl"))
     pen.text(x + pad, y + pad, text, "body-m-regular", "text.muted", width=width - 2 * pad)
     button(pen, BTN_CREATE_FIRST, "normal", x + pad, y + pad + th + T.px("space.4"))
     return width, h
@@ -156,11 +162,41 @@ def page_error(width, bp):
     return [lambda pen, x, y: draw_header(pen, x, y, width, bp), error]
 
 
-def page_screen(parts_factory):
+MIN_FRAME_HEIGHT = 440
+
+
+def frame_height(bp, content_bottom):
+    """Höhe des Bildschirms: Inhalt plus Platz unter der Leiste bzw. am Seitenende, mindestens MIN_FRAME_HEIGHT."""
+    inset = SCREEN_BOTTOM
+    if s105.frame_kind(bp["width"]) == "bar":
+        inset += s105.BAR_HEIGHT + 2 * s105.FLOAT_GAP
+    return max(MIN_FRAME_HEIGHT, content_bottom + inset)
+
+
+def framed_screen(parts_factory):
+    """Seite im App-Rahmen (Platzhalter, S105), Inhalt mittig in size.content-max; Navigationspunkt Teams aktiv."""
     def draw(pen, x, y, bp):
-        width = content_width(bp)
-        top = T.px(bp["top"])
-        return top + stack(pen, x + T.px(bp["side"]), y + top, parts_factory(width, bp)) + SCREEN_BOTTOM
+        _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", "teams")
+        column = min(aw - 2 * T.px(bp["side"]), T.px("size.content-max"))
+        parts = parts_factory(column, bp)
+        top = ay + T.px(FRAME_TOP)
+        height = frame_height(bp, top + stack(Pen(), 0, 0, parts))
+        draw_frame, _ = s105.draw_app_frame(bp["width"], height, "in", "teams")
+        draw_frame(pen, x, y)
+        stack(pen, x + ax + (aw - column) / 2, y + top, parts)
+        return height
+    return draw
+
+
+def framed_dialog(inner):
+    """Dialog über der Seite im App-Rahmen: das Sheet sitzt unten, der Dialog mittig; die Seite ist abgedunkelt."""
+    def draw(pen, x, y, bp):
+        content = inner(Pen(), 0, 0, bp)
+        height = max(MIN_FRAME_HEIGHT, content)
+        s105.draw_app_frame(bp["width"], height, "in", "teams")[0](pen, x, y)
+        shift = height - content if is_mobile(bp) else (height - content) / 2
+        inner(pen, x, y + shift, bp)
+        return height
     return draw
 
 
@@ -212,6 +248,10 @@ def dialog_screen(title, field, buttons, alert=None):
     return draw
 
 
+def framed_dialog_screen(*args, **kwargs):
+    return framed_dialog(dialog_screen(*args, **kwargs))
+
+
 FOCUS_CREATE = ("Fokus", "Name des Teams", "text.muted")
 ERROR_CREATE = ("Fehler", TOO_LONG_NAME, "text.primary")
 FILLED_RENAME = ("Fokus", RENAME_NAME, "text.primary")
@@ -226,23 +266,23 @@ def actions(submit, state="normal"):
 
 HEADER_NOTE = ("Seitenkopf: h1 teams.title „Meine Teams“ ({typography.style.heading-h1}, {text.primary}); rechts"
                " daneben Button primär teams.create „Team anlegen“ mit Plus-Symbol. Auf Mobil nur das Symbol"
-               " (Icon-Button 40 × 40 px, aria-label aus teams.create), ab Tablet Symbol und Text. Der Button"
+               " (Icon-Button 44 × 44 px, {size.control}, aria-label aus teams.create), ab Tablet Symbol und Text. Der Button"
                " steht in allen Zuständen der Liste.")
 DIALOG_NOTE = ("Mobil: Bottom Sheet am unteren Rand (Griff, volle Breite, Innenabstand {space.6}). Ab Tablet:"
                " Dialog höchstens {size.text-max} breit in der Mitte. Beide aus S105 (Overlay).")
 
 SCREENS = [
-    dict(caption="Teamliste · Zustand Normal (gefüllt)", draw=page_screen(page_list), notes=[
+    dict(caption="Teamliste · Zustand Normal (gefüllt)", draw=framed_screen(page_list), notes=[
         HEADER_NOTE,
-        "Liste: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Trenner {border.default};"
-        " Zeilenhöhe 56 px (Button 40 px + 2 × {space.2}), seitlich {space.4}.",
-        "Zeile: Teamname ({typography.style.body-m-regular}, {text.primary}) links, rechts Icon-Button sekundär"
-        " team.rename mit Stift (aria-label „Umbenennen“) auf allen Breiten. Die Zeile ist nicht anklickbar;"
-        " nur der Icon-Button öffnet den Dialog.",
+        "Liste: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Trenner {border.default};"
+        " Zeilenhöhe 68 px (Button 44 px + 2 × {space.3}), seitlich {space.4}.",
+        "Zeile: Initiale des Teams (aus S105, {space.10} groß) und Teamname ({typography.style.body-m-semibold},"
+        " {text.primary}) links, rechts Icon-Button sekundär team.rename mit Stift (aria-label „Umbenennen“) auf"
+        " allen Breiten. Die Zeile ist nicht anklickbar; nur der Icon-Button öffnet den Dialog.",
         "Die Liste zeigt nur Teams, deren Mitglied die Person ist. Zeilen mit Aktion kennt die Basiskomponente"
         " Liste (S105) nicht (siehe Anmerkungen oben).",
     ]),
-    dict(caption="Teamliste · Zustand Normal (nach Umbenennen: Statusmeldung)", draw=page_screen(page_renamed),
+    dict(caption="Teamliste · Zustand Normal (nach Umbenennen: Statusmeldung)", draw=framed_screen(page_renamed),
          notes=[
              HEADER_NOTE,
              "Statusmeldung team.renamed „Team umbenannt“: Alert Erfolg mit Schließen (S105), Fläche"
@@ -251,28 +291,28 @@ SCREENS = [
              "Der Dialog ist geschlossen, die Liste zeigt den neuen Namen. Fokus zurück auf den Stift der Zeile."
              " Ob die Meldung von selbst verschwindet, legt das Wireframe nicht fest.",
          ]),
-    dict(caption="Teamliste · Zustand Leer", draw=page_screen(page_empty), notes=[
+    dict(caption="Teamliste · Zustand Leer", draw=framed_screen(page_empty), notes=[
         HEADER_NOTE,
-        "Leerzustand: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Innenabstand {space.4};"
+        "Leerzustand: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.4};"
         " Text teams.empty.text „Du bist noch in keinem Team.“ ({typography.style.body-m-regular},"
         " {text.muted}), darunter Button primär teams.empty.create „Erstes Team anlegen“ mit Plus-Symbol.",
         "Beide Buttons öffnen denselben Dialog; der im Kopf bleibt, damit die Kopfzeile in allen Zuständen gleich ist.",
         "Die Basiskomponente Liste kennt nur einen Leertext ohne Aktion (siehe Anmerkungen oben).",
     ]),
-    dict(caption="Teamliste · Zustand Laden", draw=page_screen(page_loading), notes=[
+    dict(caption="Teamliste · Zustand Laden", draw=framed_screen(page_loading), notes=[
         "Liste laden (S105): teams.loading „Lädt …“ (role=status, {typography.style.body-s-regular},"
         " {text.muted}) und Platzhalterbalken in {bg.muted}. Kein Spinner.",
         "Der Button „Team anlegen“ im Kopf ist deaktiviert ({bg.muted}, {text.muted}, {border.default}), bis die"
         " Liste da ist: erst dann steht fest, ob „Erstes Team anlegen“ erscheint.",
     ]),
-    dict(caption="Teamliste · Zustand Fehler (Laden fehlgeschlagen)", draw=page_screen(page_error), notes=[
+    dict(caption="Teamliste · Zustand Fehler (Laden fehlgeschlagen)", draw=framed_screen(page_error), notes=[
         HEADER_NOTE,
         "Alert Fehler ohne Schließen (S105): teams.error „Die Teams konnten nicht geladen werden.“,"
         " Fläche {bg.danger-subtle}, Rahmen {border.danger}, Text {text.danger}.",
         "Button sekundär teams.retry „Erneut versuchen“ mit Symbol (Pfeil im Kreis) im Abstand {space.4} unter"
         " dem Alert lädt die Liste neu; dabei erscheint wieder der Zustand Laden.",
     ]),
-    dict(caption="Dialog Team anlegen · Zustand Normal", draw=dialog_screen(
+    dict(caption="Dialog Team anlegen · Zustand Normal", draw=framed_dialog_screen(
         "Team anlegen", FOCUS_CREATE, actions(BTN_SUBMIT_CREATE)), notes=[
         DIALOG_NOTE,
         "Titel team.create.title „Team anlegen“ ({typography.style.heading-h2}), Schließen dialog.close."
@@ -282,7 +322,7 @@ SCREENS = [
         " Button primär team.create.submit „Anlegen“ mit Plus. Danach ist die Person Mitglied des neuen Teams.",
         "Fokus bleibt im Dialog gefangen, Escape schließt; die Seite dahinter ist inaktiv (inert).",
     ]),
-    dict(caption="Dialog Team anlegen · Zustand Fehler (Feld)", draw=dialog_screen(
+    dict(caption="Dialog Team anlegen · Zustand Fehler (Feld)", draw=framed_dialog_screen(
         "Team anlegen", ERROR_CREATE, actions(BTN_SUBMIT_CREATE)), notes=[
         DIALOG_NOTE,
         "Feldfehler: Rahmen {border.danger} 2 px, darunter Symbol und Meldung team.name.error.too-long"
@@ -291,20 +331,20 @@ SCREENS = [
         "Der Dialog bleibt offen und das Feld behält den Wert (hier 40 Zeichen; das Feld zeigt nur den Anfang)."
         " Geprüft wird beim Absenden.",
     ]),
-    dict(caption="Dialog Team umbenennen · Zustand Normal", draw=dialog_screen(
+    dict(caption="Dialog Team umbenennen · Zustand Normal", draw=framed_dialog_screen(
         "Team umbenennen", FILLED_RENAME, actions(BTN_SUBMIT_RENAME)), notes=[
         DIALOG_NOTE,
         "Wie „Team anlegen“, aber Titel team.rename.title „Team umbenennen“ und Aktion Button primär"
         " team.rename.submit „Speichern“ mit Haken.",
         "Das Feld ist mit dem aktuellen Namen vorbelegt ({text.primary}, Fokus auf dem Feld).",
     ]),
-    dict(caption="Dialog Team umbenennen · Zustand Fehler (Feld)", draw=dialog_screen(
+    dict(caption="Dialog Team umbenennen · Zustand Fehler (Feld)", draw=framed_dialog_screen(
         "Team umbenennen", ERROR_RENAME, actions(BTN_SUBMIT_RENAME)), notes=[
         DIALOG_NOTE,
         "Feldfehler wie beim Anlegen: team.name.error.too-long, Rahmen {border.danger} 2 px, Text"
         " {text.danger}.",
     ]),
-    dict(caption="Dialog Team umbenennen · Zustand Laden (Speichern läuft)", draw=dialog_screen(
+    dict(caption="Dialog Team umbenennen · Zustand Laden (Speichern läuft)", draw=framed_dialog_screen(
         "Team umbenennen", ("deaktiviert", RENAME_NAME, "text.primary"),
         actions(BTN_SUBMIT_RENAME, "laden")), notes=[
         DIALOG_NOTE,
@@ -313,7 +353,7 @@ SCREENS = [
         " Gilt ebenso beim Anlegen.",
         "Die Seite dahinter ist inaktiv, die Buttons der Liste sind damit ebenfalls nicht bedienbar.",
     ]),
-    dict(caption="Dialog Team umbenennen · Zustand Fehler (Speichern fehlgeschlagen)", draw=dialog_screen(
+    dict(caption="Dialog Team umbenennen · Zustand Fehler (Speichern fehlgeschlagen)", draw=framed_dialog_screen(
         "Team umbenennen", ("Normal", RENAME_NAME, "text.primary"), actions(BTN_SUBMIT_RENAME),
         alert="Das Team konnte nicht gespeichert werden. Bitte erneut versuchen."), notes=[
         DIALOG_NOTE,
@@ -334,13 +374,14 @@ MISSING = "\n".join([
     "Für Story 9 im Design-System (Wireframe S105) ergänzt: Button mit Icon, Icon-Button, Bottom Sheet und"
     " gemeinsamer Overlay-Zeichner (Dialog und Sheet); Buttonbreite berücksichtigt die Schriftmessung.",
     "Weiter fehlend (Meldung für einen eigenen Design-System-Task):",
-    "· Listenzeile mit Aktion: die Liste aus S105 kennt nur Titel und Angabe. Hier: Name links, Icon-Button"
-    " rechts, Zeilenhöhe 56 px.",
+    "· Listenzeile mit Aktion: die Liste aus S105 kennt nur Titel und Angabe. Hier: Initiale und Name links,"
+    " Icon-Button rechts, Zeilenhöhe 68 px.",
     "· Seitenkopf mit Hauptaktion: h1 plus Button, kein eigener Baustein. Hier: nebeneinander, auf Mobil nur Symbol.",
     "· Leerzustand mit Aktion: die Liste zeigt nur einen Leertext. Hier: Rahmen {bg.surface} mit Text und Button.",
     "· Dialog mit Formular: der Dialog aus S105 zeigt Text und zwei Aktionen. Hier: Textfeld statt Text,"
     " Fokus beim Öffnen auf dem Feld statt auf dem ersten Button.",
-    "· Abdunklung hinter Dialog und Sheet, Spinner, Zeichenzähler am Feld, Meldung, die von selbst verschwindet.",
+    "· Abdunklung hinter Dialog und Sheet ({overlay.scrim}, nicht gezeichnet), Spinner, Zeichenzähler am Feld,"
+    " Meldung, die von selbst verschwindet.",
 ])
 
 CANVAS_NOTES = [
@@ -350,7 +391,8 @@ CANVAS_NOTES = [
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
-    " Komponenten aus dem Wireframe S105 (Icons, Icon-Button und Bottom Sheet dort ergänzt).",
+    " Komponenten aus dem Wireframe S105 (Icons, Icon-Button und Bottom Sheet dort ergänzt); der App-Rahmen mit"
+    " Navigation ist ein Platzhalter aus S105 (Angleichung an die Richtung „Lagerfeuer“, Task 229).",
     MISSING,
 ]
 
@@ -365,7 +407,9 @@ def screen_height(screen, bp):
 
 
 def notes_text(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}, seitlich {%s}" % (bp["range"], bp["top"], bp["side"])
+    first = ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; Navigationspunkt Teams aktiv),"
+             " Inhalt mittig in höchstens {size.content-max}; Rand oben {%s}, seitlich {%s}"
+             % (bp["range"], FRAME_TOP if "Dialog" not in screen["caption"] else bp["top"], bp["side"]))
     return "\n".join("· " + n for n in [first] + screen["notes"])
 
 
@@ -387,7 +431,6 @@ def draw_breakpoint(wf, bp, x, y):
         wf.text(x + FRAME_PADDING, row_y, screen["caption"], 16, 20, CHROME_TEXT, width=bp["width"] - 2 * FRAME_PADDING,
                 frame=frame)
         top = row_y + caption_height(screen, bp)
-        wf.rect(x, top, bp["width"], height, fill=T.color("bg.page"), stroke=CHROME_STROKE, frame=frame)
         screen["draw"](pen, x, top, bp)
         text = notes_text(screen, bp)
         wf.text(x + bp["width"] + ANNOTATION_GAP, top, text, NOTE_SIZE, NOTE_LINE, ANNOTATION_TEXT,
@@ -400,7 +443,7 @@ def draw_breakpoint(wf, bp, x, y):
 
 def main():
     wf = Wireframe("S9-team-anlegen-umbenennen", "chronos-v3/designs/wireframes/generator/S9-team-anlegen-umbenennen.py")
-    wf.text(0, 0, "S9 Team anlegen und umbenennen: Wireframe zu Ticket 9 (Task 128)", 28, 36, CHROME_TEXT)
+    wf.text(0, 0, "S9 Team anlegen und umbenennen: Wireframe zu Ticket 9 (Task 128, angepasst in Task 229)", 28, 36, CHROME_TEXT)
     y = 44
     for note in CANVAS_NOTES:
         _, h = wf.text(0, y, note, 15, 22, ANNOTATION_TEXT, width=CANVAS_WIDTH)
