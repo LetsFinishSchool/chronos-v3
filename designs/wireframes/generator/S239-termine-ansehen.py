@@ -67,9 +67,11 @@ UPCOMING = [
     ("Mittwoch, 16. Dezember", [
         appt("Gruppenstunde: Waldweihnacht", "Gruppe Wölfe", MEETING, "17:00 – 19:00 Uhr", "Waldparkplatz"),
     ]),
+    ("Donnerstag, 17. Dezember", [
+        appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, "23:59 Uhr"),
+    ]),
     ("Freitag, 18. Dezember", [
         appt("Winterfahrt", "Jugendkreis", MEETING, "18:00 Uhr – So, 20.12., 14:00 Uhr", "Jugendherberge Hohenfels"),
-        appt("Anmeldeschluss Winterfahrt", "Zeltlager 2027", DEADLINE, "23:59 Uhr"),
     ]),
     ("Mittwoch, 23. Dezember", [
         appt("Kassenprüfung", "Vorstand", MEETING, "18:00 – 19:00 Uhr", "Büro", cancelled=True),
@@ -88,7 +90,7 @@ PAST = [
         appt("Elternabend Winterfahrt", "Jugendkreis", MEETING, "18:00 – 19:00 Uhr", "Pfarrsaal", cancelled=True),
     ]),
     ("Samstag, 5. Dezember", [
-        appt("Anmeldestart Winterfahrt", "Zeltlager 2027", DEADLINE, "10:00 Uhr"),
+        appt("Anmeldestart Winterfahrt", "Jugendkreis", DEADLINE, "10:00 Uhr"),
     ]),
 ]
 
@@ -100,8 +102,8 @@ DETAIL_MEETING = appt("Leiterrunde Dezember", "Leitungsteam", MEETING, "", "Geme
 DETAIL_CANCELLED = appt("Kassenprüfung", "Vorstand", MEETING, "", "Büro", cancelled=True,
                         begin="Mittwoch, 23. Dezember 2026, 18:00 Uhr", end="Mittwoch, 23. Dezember 2026, 19:00 Uhr",
                         description="Verschoben auf Januar, neuer Termin folgt.")
-DETAIL_DEADLINE = appt("Anmeldeschluss Winterfahrt", "Zeltlager 2027", DEADLINE, "",
-                       begin="Freitag, 18. Dezember 2026, 23:59 Uhr")
+DETAIL_DEADLINE = appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, "",
+                       begin="Donnerstag, 17. Dezember 2026, 23:59 Uhr")
 DETAIL_LABEL_WIDTH = 128
 DETAIL_ACTIONS = ["Ändern", "Absagen", "Löschen"]
 
@@ -534,7 +536,7 @@ MISSING = "\n".join([
     " wieder.",
     "· Symbole: Der Symbolsatz kennt keine für Zeit („clock“), Ort („map-pin“), Frist („flag“) und abgesagt"
     " („ban“); die Angaben tragen Text, nicht Symbole. Der Winkel nach rechts in der Zeile ist wie in S10 aus zwei"
-    " Linien gebaut (Vorschlag Lucide „chevron-right“, siehe Vorschlag im Wiki).",
+    " Linien gebaut (Vorschlag Lucide „chevron-right“, siehe wiki/proposals/2026-12-13-symbole-chevron.md).",
     "· Warnung-Alert: weiter ohne Token border.warning, Rahmen ersatzweise {border.default}; Info-Alert mit"
     " Ersatzfarben (wie S105).",
 ])

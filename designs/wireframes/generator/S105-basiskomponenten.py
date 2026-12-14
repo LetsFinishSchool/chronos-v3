@@ -553,7 +553,9 @@ def toggle_section(bp):
         "Neue Komponente aus Task 242 (Story 239), hier festgelegt, nicht im Ticket 105. Wechselt zwischen genau"
         " zwei (oder wenigen) Ansichten derselben Daten, etwa kommende und vergangene Termine.",
         "Breite: so breit wie nötig (zwei Segmente zu je etwa 158 px), auf Mobil volle Spaltenbreite, die Segmente"
-        " teilen sie gleich auf, damit nichts über den Rand läuft (Spalte 288 px bei 320 px Rahmenbreite)."
+        " teilen sie gleich auf, damit nichts über den Rand läuft (Spalte 288 px bei 320 px Rahmenbreite). Das ist"
+        " knapp: bei „Vergangene“ bleibt neben Symbol und Text kaum Rand; längere Übersetzungen brauchen kürzere"
+        " Beschriftungen."
         " Segmente gleich breit, Höhe 40 px ({space.10}), innen seitlich {space.4}, Schrift"
         " {typography.style.body-m-semibold}, Ecken {radius.md}. Rahmen und Fläche der Gruppe: {border.control},"
         " {bg.surface}. Beschriftungen toggle.upcoming „Kommend“ und toggle.past „Vergangene“.",
