@@ -54,6 +54,13 @@ team-delete-error = The team could not be deleted. Please try again.
 team-delete-denied = The team no longer exists, or you are no longer a member. The teams are being reloaded.
 team-deleted = Team deleted
 team-tree-not-member = Not a member
+team-tree-collapse = Collapse { $name }
+team-tree-expand = Expand { $name }
+team-tree-descendants =
+    { $count ->
+        [one] { $count } sub-team
+       *[other] { $count } sub-teams
+    }
 auth-login = Sign in
 auth-relogin = Sign in again
 auth-logout = Sign out

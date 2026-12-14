@@ -59,4 +59,22 @@ describe("buildTree", () => {
   it("behandelt ein Team als sein eigenes Elternteil wie eine Wurzel", () => {
     expect(outline(buildTree([entry("A", "A")]))).toEqual(["0:A"]);
   });
+
+  it("zählt die Unter-Teams beliebiger Tiefe, auch ohne Mitgliedschaft", () => {
+    const roots = buildTree([
+      entry("A", null),
+      entry("A1", "A"),
+      entry("A11", "A1", false),
+      entry("A111", "A11", false),
+      entry("A2", "A", false),
+      entry("B", null),
+    ]);
+    const counts = (nodes: TeamNode[]): string[] => nodes.flatMap((node) => [`${node.team.name}:${node.descendantCount}`, ...counts(node.children)]);
+
+    expect(counts(roots)).toEqual(["A:4", "A1:2", "A11:1", "A111:0", "A2:0", "B:0"]);
+  });
+
+  it("zählt bei einem Team ohne Unter-Teams null", () => {
+    expect(buildTree([entry("A", null)])[0]!.descendantCount).toBe(0);
+  });
 });
