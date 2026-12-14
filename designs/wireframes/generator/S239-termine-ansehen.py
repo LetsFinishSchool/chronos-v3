@@ -68,8 +68,8 @@ UPCOMING = [
         appt("Gruppenstunde: Waldweihnacht", "Gruppe Wölfe", MEETING, "17:00 – 19:00 Uhr", "Waldparkplatz"),
     ]),
     ("Freitag, 18. Dezember", [
-        appt("Anmeldeschluss Winterfahrt", "Zeltlager 2027", DEADLINE, "23:59 Uhr"),
         appt("Winterfahrt", "Jugendkreis", MEETING, "18:00 Uhr – So, 20.12., 14:00 Uhr", "Jugendherberge Hohenfels"),
+        appt("Anmeldeschluss Winterfahrt", "Zeltlager 2027", DEADLINE, "23:59 Uhr"),
     ]),
     ("Mittwoch, 23. Dezember", [
         appt("Kassenprüfung", "Vorstand", MEETING, "18:00 – 19:00 Uhr", "Büro", cancelled=True),
@@ -79,7 +79,6 @@ UPCOMING = [
     ]),
 ]
 
-# „Vergangene“: jüngster Tag und jüngster Termin zuerst.
 PAST = [
     ("Freitag, 11. Dezember", [
         appt("Gruppenstunde: Basteln", "Gruppe Wölfe", MEETING, "17:00 – 18:30 Uhr", "Gemeindehaus St. Markus"),
