@@ -17,7 +17,7 @@ import sys
 GENERATOR_DIR = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, GENERATOR_DIR)
 
-from wirelib import (ANNOTATION_TEXT, CHROME_STROKE, CHROME_TEXT, Tokens, Wireframe,  # noqa: E402
+from wirelib import (ANNOTATION_TEXT, CHROME_TEXT, Tokens, Wireframe,  # noqa: E402
                      measure_text, wrap)
 
 # Der Dateiname von S105 enthält einen Bindestrich und ist deshalb nicht per import ladbar.
@@ -35,10 +35,10 @@ BREAKPOINTS = [
     dict(name="Desktop", width=T.px("breakpoint.desktop"), range="Desktop ab {breakpoint.desktop}",
          top="space.12", side="space.12"),
 ]
+PLACEHOLDER_HEIGHT = 200
 SCREEN_HEIGHTS = {"Mobil": 600, "Tablet": 460, "Desktop": 460}
 
 PRIMARY = S105.BUTTON_VARIANTS[0]
-SECONDARY = S105.BUTTON_VARIANTS[1]
 ALERT_INFO, ALERT_WARNING, ALERT_ERROR = (S105.ALERT_VARIANTS[i] for i in (0, 2, 3))
 
 LOGIN = dict(PRIMARY, key="auth-login", sample="Anmelden", icon="arrow-right")
@@ -204,8 +204,9 @@ def draw_content(wf, frame, x, y, width, content, mobile):
             notes.append("Alert %s „%s“: %s" % (item["key"], item["variant"]["sample"], item["extra"]))
             y += h
         else:
-            S105.draw_content_placeholder(pen, 0, 0, (x, y - T.px("space.4"), width, 200), 0, item["sample"])
-            y += 200 - T.px("space.4")
+            pen.rect(x, y, width, PLACEHOLDER_HEIGHT, stroke=S105.CHROME_STROKE, dashed=True)
+            pen.centered(x, y, width, PLACEHOLDER_HEIGHT, item["sample"], "body-s-regular", "text.muted")
+            y += PLACEHOLDER_HEIGHT
     return notes, y
 
 

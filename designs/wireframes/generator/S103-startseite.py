@@ -39,7 +39,7 @@ MIN_SCREEN_HEIGHT = 440
 BOTTOM_ROOM = T.px("space.8")
 
 TEAMS = ["Leitungsteam", "Jugendkreis", "Technik", "Küche"]
-LOGIN = dict(S105.BUTTON_VARIANTS[0], key="start-login", sample="Anmelden", icon="arrow-right")
+LOGIN = dict(S105.BUTTON_VARIANTS[0], key="auth-login", sample="Anmelden", icon="arrow-right")
 HOME_LINK = dict(S105.BUTTON_VARIANTS[1], key="error-not-found-home", sample="Zur Startseite")
 STATUS_LOADING = ("app-loading", "Wird geladen …")
 
@@ -76,11 +76,11 @@ def draw_home_in(pen, x, y, width, bp, with_teams=True, loading=False):
         columns = 1 if mobile(bp) else 2
         gap = T.px("space.3")
         tile_w = (width - (columns - 1) * gap) / columns
-        for i, team in enumerate(TEAMS[:4] if not mobile(bp) else TEAMS[:3]):
+        teams = TEAMS[:3 if mobile(bp) else 4]
+        for i, team in enumerate(teams):
             row, col = divmod(i, columns)
             S105.draw_team_tile(team, tile_w)(pen, x + col * (tile_w + gap), y + row * (S105.TILE_MIN_HEIGHT + gap))
-        shown = 3 if mobile(bp) else 4
-        rows = -(-shown // columns)
+        rows = -(-len(teams) // columns)
         y += rows * S105.TILE_MIN_HEIGHT + (rows - 1) * gap
         notes += ["Abschnitt „Meine Teams“: home-teams-title in {typography.style.heading-h2}, {text.primary}; rechts"
                   " der Link home-teams-all „Alle Teams“ mit chevron-right ({typography.style.nav}, {text.brand}),"
@@ -91,7 +91,7 @@ def draw_home_in(pen, x, y, width, bp, with_teams=True, loading=False):
     return y - top, notes
 
 
-def draw_home_out(pen, x, y, width, bp, alert=None):
+def draw_home_out(pen, x, y, width, bp):
     """Startseite für Abgemeldete: Name, Claim und „Anmelden“; der Claim steht nur hier."""
     top = y
     style = "display-compact" if mobile(bp) else "display"
@@ -104,13 +104,13 @@ def draw_home_out(pen, x, y, width, bp, alert=None):
         "h1 start-title „Chronos“: {typography.style.%s}%s, {text.primary}"
         % (style, " (ab {breakpoint.tablet} {typography.style.display})" if mobile(bp) else ""),
         "Claim start-intro: {typography.style.body-m-regular}, {text.secondary}; er steht nur auf dieser Seite.",
-        "Button primär start-login „Anmelden“ mit arrow-right aus S105. Hinweise nach fehlgeschlagener oder"
+        "Button primär auth-login „Anmelden“ mit arrow-right aus S105. Hinweise nach fehlgeschlagener oder"
         " abgelehnter Anmeldung und nach dem Abmelden stehen über dem Button (siehe S29).",
         "Dekor: schwebende Karten rechts bzw. dahinter (Animation unter prefers-reduced-motion: no-preference),"
         " im Wireframe nicht gezeichnet."]
 
 
-def draw_loading(pen, x, y, width, bp):
+def draw_loading(pen, x, y, _width, bp):
     top = y
     style = "display-compact" if mobile(bp) else "display"
     y += pen.text(x, y, "Chronos", style, "text.primary")[1] + T.px("space.2")

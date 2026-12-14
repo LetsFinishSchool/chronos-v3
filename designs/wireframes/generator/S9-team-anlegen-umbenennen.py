@@ -189,7 +189,7 @@ def framed_screen(parts_factory):
 
 
 def framed_dialog(inner):
-    """Dialog über der Seite im App-Rahmen: das Sheet sitzt unten, der Dialog mittig; die Seite ist abgedunkelt."""
+    """Dialog über der Seite im App-Rahmen: das Sheet sitzt unten, der Dialog mittig; die Abdunklung der Seite ist nicht gezeichnet."""
     def draw(pen, x, y, bp):
         content = inner(Pen(), 0, 0, bp)
         height = max(MIN_FRAME_HEIGHT, content)
@@ -266,7 +266,7 @@ def actions(submit, state="normal"):
 
 HEADER_NOTE = ("Seitenkopf: h1 teams.title „Meine Teams“ ({typography.style.heading-h1}, {text.primary}); rechts"
                " daneben Button primär teams.create „Team anlegen“ mit Plus-Symbol. Auf Mobil nur das Symbol"
-               " (Icon-Button 44 × 44 px, {size.control}, aria-label aus teams.create), ab Tablet Symbol und Text. Der Button"
+               " (Icon-Button, {size.control} im Quadrat, aria-label aus teams.create), ab Tablet Symbol und Text. Der Button"
                " steht in allen Zuständen der Liste.")
 DIALOG_NOTE = ("Mobil: Bottom Sheet am unteren Rand (Griff, volle Breite, Innenabstand {space.6}). Ab Tablet:"
                " Dialog höchstens {size.text-max} breit in der Mitte. Beide aus S105 (Overlay).")

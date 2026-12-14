@@ -625,9 +625,9 @@ def field_section(bp):
     notes = [
         "Feldbreite die Hälfte von {size.text-max} (288 px), auf Mobil die volle Spaltenbreite."
         " Kein Breitentoken vorhanden.",
-        "Feld: Fläche {bg.surface}, Rahmen {border.control}, Ecken {radius.lg}, Höhe 44 px ({size.control})."
+        "Feld: Fläche {bg.surface}, Rahmen {border.control}, Ecken {radius.lg}, Höhe %d px ({size.control})."
         " Beschriftung oben ({typography.style.body-s-semibold}, {text.primary}), Abstand {space.1};"
-        " Platzhalter {typography.style.body-m-regular} in {text.muted}.",
+        " Platzhalter {typography.style.body-m-regular} in {text.muted}." % CONTROL,
         "Textfeld field.text.label „Name“, Textbereich field.textarea.label „Notiz“ (Höhe 96 px), Auswahl"
         " field.select.label „Gruppe“ mit Pfeil {text.secondary}.",
         "Checkbox und Radio: 24 × 24 px, Fläche {bg.surface}, Rahmen {border.control}; gewählt: Punkt"
@@ -692,8 +692,8 @@ def dialog_section(bp):
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
         "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
-        "Schließen-Button dialog.close „Schließen“: 44 × 44 px ({size.control}), rund, Rahmen {border.control}, Symbol"
-        " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls.",
+        "Schließen-Button dialog.close „Schließen“: %d × %d px ({size.control}), rund, Rahmen {border.control}, Symbol"
+        " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls." % (CONTROL, CONTROL),
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
         " dialog.confirm „Absagen“.",
         "Fokus beim Öffnen auf das erste Bedienelement, innerhalb des Dialogs gefangen, danach zurück zum"
@@ -836,7 +836,7 @@ NAV_ITEMS = [dict(key="termine", label="Termine", icon="calendar", group="Planen
              dict(key="teams", label="Teams", icon="users", group="Gemeinsam")]
 ACCOUNT = dict(label="Konto", icon="circle-user")
 ACCOUNT_ITEMS = [dict(label="Abmelden", icon="log-out")]
-SIGN_IN = dict(BUTTON_VARIANTS[1], key="app-frame.login", sample="Anmelden")
+SIGN_IN = dict(BUTTON_VARIANTS[1], sample="Anmelden")
 
 
 def frame_kind(width):
@@ -859,16 +859,19 @@ def draw_logo_mark(pen, x, y, size=LOGO_MARK):
 
 
 def draw_logo(staging=False, mark_only=False):
-    """Bild- und Wortmarke, bei staging mit dem Band darüber in voller Breite des Logos."""
+    """Bild- und Wortmarke, bei staging mit dem Band darüber (mindestens so breit wie das Logo und der Text)."""
     def draw(pen, x, y):
         gap = T.px("space.2")
         word_w, word_h = Pen().text(0, 0, LOGO_WORD, LOGO_WORD_STYLE, "text.primary")
         w = LOGO_MARK if mark_only else LOGO_MARK + gap + word_w
         top = y
         if staging:
-            pen.rect(x, y, w, STAGING_BAND_HEIGHT, fill=T.color("bg.staging"), stroke=T.color("bg.staging"),
+            label_w, _ = Pen().text(0, 0, STAGING_LABEL, "caption", "text.on-staging")
+            band_w = max(w, label_w + 2 * T.px("space.2"))
+            bx = x + (w - band_w) / 2
+            pen.rect(bx, y, band_w, STAGING_BAND_HEIGHT, fill=T.color("bg.staging"), stroke=T.color("bg.staging"),
                      radius=STAGING_BAND_HEIGHT / 2)
-            pen.centered(x, y, w, STAGING_BAND_HEIGHT, STAGING_LABEL, "caption", "text.on-staging")
+            pen.centered(bx, y, band_w, STAGING_BAND_HEIGHT, STAGING_LABEL, "caption", "text.on-staging")
             y += STAGING_BAND_HEIGHT + T.px("space.1")
         draw_logo_mark(pen, x, y)
         if not mark_only:
@@ -981,11 +984,10 @@ def draw_header(pen, x, y, width, side, auth, staging):
     if auth == "out":
         bw, bh = button_size(SIGN_IN["sample"])
         draw_button(SIGN_IN, "normal")(pen, x + width - side - bw, y + (BAR_HEIGHT - bh) / 2)
-        return x + width - side - bw, y + (BAR_HEIGHT - bh) / 2
-    icon = dict(BUTTON_VARIANTS[1], key="app-frame.account", sample="Konto", icon="circle-user", icon_only=True)
+        return
+    icon = dict(BUTTON_VARIANTS[1], sample="Konto", icon="circle-user", icon_only=True)
     bw, bh = button_size(None)
     draw_button(icon, "normal")(pen, x + width - side - bw, y + (BAR_HEIGHT - bh) / 2)
-    return x + width - side - bw, y + (BAR_HEIGHT - bh) / 2
 
 
 def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, staging=False):
@@ -1008,7 +1010,7 @@ def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, 
         pen.rect(x, y, width, height, fill=T.color("bg.page"), stroke=CHROME_STROKE)
         menu_at = None
         if auth == "out" or kind == "bar":
-            tx, ty = draw_header(pen, x, y, width, side, auth, staging)
+            draw_header(pen, x, y, width, side, auth, staging)
             menu_at = (x + width - side - ACCOUNT_MENU_WIDTH, y + BAR_HEIGHT)
         if auth == "in" and kind == "bar":
             draw_nav_bar(pen, x, y + height - BAR_HEIGHT - FLOAT_GAP, width, active)
@@ -1043,7 +1045,7 @@ def logo_section():
         "Neue Komponente aus Task 229 (Lagerfeuer). Bildmarke „Glutbogen“ (offener Bogen als Zifferblatt, Zeiger,"
         " Glutpunkt) und Wortmarke „Chronos“ in {typography.style.heading-h3} ({text.primary}). Die Zeichnung ist"
         " ein Platzhalter; die Marke liegt als SVG in designs/entwurf/logo/richtung-a (Umsetzung Task 225).",
-        "Staging-Band über dem Logo, so breit wie das Logo: Fläche {bg.staging}, Text STAGING in"
+        "Staging-Band über dem Logo, mindestens so breit wie das Logo und der Text: Fläche {bg.staging}, Text STAGING in"
         " {text.on-staging} ({typography.style.caption}, gesperrt, {typography.tracking.band}), Pille. In Produktion"
         " fehlt das Band, das Logo rückt nach oben. Die Umgebung liefert Task 224 (Instanzkennzeichnung).",
         "Das Logo ist ein Link zur Startseite (Termine, abgemeldet die Startseite für Abgemeldete) und trägt"
@@ -1101,7 +1103,7 @@ def app_frame_section(bp):
         " Einstellungen gibt." % ACCOUNT_MENU_WIDTH,
         "Staging: Band über dem Logo (siehe Logo), in Kopfzeile, Rail und Seitenleiste.",
         "Navigation als nav mit aria-label „Hauptnavigation“; „Zum Inhalt“ springt zum Hauptinhalt. Texte als"
-        " Fluent-Schlüssel nav-appointments, nav-teams, nav-group-plan, nav-group-together, account-menu, auth-logout.",
+        " Fluent-Schlüssel nav-appointments, nav-teams, nav-group-plan, nav-group-together, auth-menu, auth-logout, auth-login.",
     ]
     return Section("App-Rahmen mit Navigation", specimens, notes, full_width=True)
 
