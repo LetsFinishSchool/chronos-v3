@@ -13,6 +13,8 @@ sources:
   - Rückmeldung Product Owner 2026-12-13 (Session)
   - issue:#209
   - issues:#220-#229
+  - docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md
+  - designs/README.md
 confidence: mittel
 last-verified: 2026-12-13
 ---
@@ -33,6 +35,8 @@ Ticket 210 (Teil von 209) ersetzt für den App-Rahmen den Wireframe durch einen 
 - Product Owner wählt **A „Lagerfeuer“**; B bleibt als Vergleich im Repository. Logo: neue Marke „Glutbogen“ aus A. Navigation zeigt in Produktion nur vorhandene Bereiche (Termine als Start für Angemeldete, Teams, Konto), keine „Kommt bald“-Platzhalter.
 - Umsetzung als Sub-Issues von Story 209, Reihenfolge über Blocker: #220 K-012 und Entwurfsregeln (`docs/`, vom PO beauftragt) → #221 Tokens und Tokentest → #222 Schriften → #223 Basiskomponenten; #224 Instanzkennzeichnung (`CHRONOS_INSTANCE_LABEL`, `GET /api/v1/instance`, Helm `instanceLabel`) unabhängig → #225 Logo, Favicon, Staging-Band → #226 App-Rahmen mit Navigation → #227 Startseiten, #228 Teamliste und Dialoge; #229 Wireframes S105/S29/S103/S9 an die Richtung anpassen.
 - Ausblick Termine ist in #130 (S14) und #132 (S19) als Vorlage verlinkt, nicht als Vorgabe.
+- #220 erledigt: K-012 beschreibt Lagerfeuer (Schrift, Layoutmaße, Bewegung, neue Tokens, Regeln 10 bis 12, Tokentest, Symbole), `designs/README.md` erklärt `designs/entwurf/` (A gilt, B verworfen) und die Regeln App-Rahmen als S105-Komponente und Bottom Sheet unter 768 px. Bis #221 beschreibt K-012 Tokens, die in `designs/tokens/tokens.json` noch fehlen.
+- Offen nach #220: K-012 Regel 7 („`brand.primary` dunkel nicht auf `bg.muted`, unter 3 : 1“) und der Verweis darauf in Regel 9 gelten nur für die Basis; in A erreicht dunkel purple 400 auf `bg.muted` (ember 750) 5,33 : 1 und `bg.danger` 3,74 : 1. Ebenso fehlen in K-012 `circle-user` als Navigationspunkt „Konto“ und `chevron-right` im Konto-Knopf (siehe [Symbolsatz](symbolsatz.md)), und das Menü „Mehr“ in A macht den aktiven Eintrag nicht fetter (Regel 11 verlangt es). Alles als [Vorschlag](../proposals/2026-12-13-k012-nach-lagerfeuer-offene-punkte.md).
 
 ## Aufbau und Werkzeuge
 - Prototypen: statisches HTML/CSS je Richtung, gemeinsames Verhalten in `gemeinsam/prototyp.js` über Datenattribute (`data-view`, `data-nav`, `data-menu`, `data-teams-state`, `data-dialog`); Zustände in der Adresse (`#/teams?dialog=anlegen&fall=feldfehler-leer&env=staging&steuerung=aus`).
