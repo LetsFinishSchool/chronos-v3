@@ -33,6 +33,7 @@
   .title {
     margin: 0 0 var(--space-2);
     color: var(--text-primary);
+    font-family: var(--typography-heading-h3-font-family), sans-serif;
     font-size: var(--typography-heading-h3-font-size);
     line-height: var(--typography-heading-h3-line-height);
     font-weight: var(--typography-heading-h3-font-weight);

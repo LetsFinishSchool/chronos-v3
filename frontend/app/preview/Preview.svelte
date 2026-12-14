@@ -232,12 +232,14 @@
 
   h1 {
     margin: 0 0 var(--space-4);
+    font-family: var(--typography-heading-h1-font-family), sans-serif;
     font-size: var(--typography-heading-h1-font-size);
     line-height: var(--typography-heading-h1-line-height);
   }
 
   h2 {
     margin: var(--space-8) 0 var(--space-4);
+    font-family: var(--typography-heading-h2-font-family), sans-serif;
     font-size: var(--typography-heading-h2-font-size);
     line-height: var(--typography-heading-h2-line-height);
   }
