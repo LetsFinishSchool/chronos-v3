@@ -21,6 +21,8 @@ sources:
   - designs/README.md (Abschnitt „Fehlende Komponenten“)
   - issue:#185
   - designs/wireframes/generator/S12-team-loeschen.py
+  - issue:#242
+  - designs/wireframes/generator/S239-termine-ansehen.py
   - issue:#130
   - designs/wireframes/generator/S14-termin-anlegen.py
   - issue:#229
@@ -117,3 +119,11 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Story-Wireframes:** zeichnen den Rahmen über `S105.draw_app_frame`, der Inhalt steht mittig in `size.content-max` (`Inhaltsfläche`). S103 zeigt die Startseite für Angemeldete (Termine: „Als Nächstes“, „Meine Teams“), S29 die Anmeldezustände mit Display-Überschrift und `arrow-right` im Button, S9 Teamliste mit Initiale (Zeilenhöhe 68 px).
 - **Symbole:** `icons.py` um calendar, users, log-out, chevron-right, chevron-down, arrow-right ergänzt (Geometrie aus `@lucide/svelte` 1.89, `rect` von calendar als Pfad). `log-in`, `settings` fehlen weiter in K-012 und werden nicht gezeichnet.
 - **Stolpersteine:** Der Rahmen braucht die Bildschirmhöhe vorab; die Skripte messen den Inhalt mit `Pen()` und rechnen Leiste/Rand dazu. Konto-Menü-Breite 240 px, Kachelhöhe 72 px und Pille 56 × 30 px haben kein Token.
+
+## S239 Termine ansehen (#242)
+`S239-termine-ansehen.{excalidraw,svg}`, Story #239. Terminliste: Normal kommend, Normal Vergangene (mit Hinweis „gekürzt“ bei mehr als 200 Einträgen, Annahme aus #243), Leer als Mitglied (mit „Termin anlegen“), Leer bei Vergangene (ohne Button), Leer ohne Team (Weg „Zu den Teams“, ohne Kopf-Button und Umschalter), Laden, Fehler. Termin-Detail: Normal als Treffen, abgesagt, Frist/Marke, Laden, Fehler, „nicht gefunden“ (zugleich „Ohne Berechtigung“, gleiche Meldung für unbekannt, fremd, gelöschtes Team). Nicht zutreffend: Liste ohne Berechtigung, Detail leer. Das Skript lädt S105 und S9 per `importlib`; der Layoutteil (Rahmen, Zeilenhöhen) ist wie bei S10 kopiert.
+- **Neue Komponente in S105: Umschalter** (`draw_toggle_group(selected, state, width=None)`, Abschnitt „Umschalter“): zwei gleich breite Segmente, gewähltes mit Symbol `check` und Text (nicht nur Farbe), `role=radiogroup`. Ohne `width` ca. 158 px je Segment; auf Mobil (Spalte 288 px) läuft das über, deshalb `width`: volle Spaltenbreite, Segmente teilen sie auf. Ausgabe von S9, S10, S12, S29, S103 blieb byte-gleich.
+- **Zeit und Datum (Entscheidung, PO prüft im PR):** Tagesgruppen mit Überschrift (Wochentag, Tag, Monat, Jahr nur wenn nicht laufend); Zeile nur mit Uhrzeit; Treffen als Bereich „19:00 – 21:00 Uhr“, mehrtägig mit Wochentag und Datum am Ende; Frist/Marke nur „23:59 Uhr“ (kein „bis“/„ab“, die Art unterscheidet beides nicht); Detail mit vollem Datum je Angabe und Zeitzone als eigene Zeile bis #16. Vergangene: jüngster zuerst, auch innerhalb eines Tages.
+- **Terminzeile** (Zeit, Titel, Abzeichen Art/„Abgesagt“, Team · Ort, Winkel) und Beschriftung/Wert-Liste sind im Story-Wireframe gezeichnet, keine Komponenten (erst bei Wiederkehr nach S105 heben, etwa Startseite #227). Aufbau auf allen Breiten gleich, weil mehrtägige Zeiten keine feste Zeitspalte tragen. Der Symbolsatz kennt `clock`, `map-pin`, `flag`, `ban` nicht; die Angaben tragen Text.
+- Stolpersteine: `#<Zahl>` in Beschriftungen trifft die Hex-Prüfung (daher „Ticket 239“); Zwischenstände mit unvollständigen Zuständen sind für `check.py` rot, deshalb ein Commit für Skript und Ausgabe; Messen nur mit `Pen()`.
+- Offen: PO-Prüfung im PR (Umschalter als neue Komponente, Zeitdarstellung, „Vergangene“ statt „Kommend und Vergangene“ als Ansicht). Wie bei S9–S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.

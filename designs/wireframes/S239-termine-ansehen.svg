@@ -1,0 +1,1013 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="9192" viewBox="-40 -64 3934.9 9192">
+<rect x="-40" y="-64" width="3934.9" height="9192" fill="#ffffff"/>
+<rect x="0" y="322" width="320" height="8766" fill="none" stroke="#bbbbbb"/>
+<text x="0" y="314" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
+<rect x="832" y="322" width="768" height="7726" fill="none" stroke="#bbbbbb"/>
+<text x="832" y="314" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
+<rect x="2112" y="322" width="1280" height="7686" fill="none" stroke="#bbbbbb"/>
+<text x="2112" y="314" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S239 Termine ansehen: Wireframe zu Ticket 239 (Task 242)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 239 „Termine ansehen“ (Ticket 239). Zu sehen: Terminliste (Normal kommend und Vergangene, Leer in drei Varianten, Laden, Fehler) und Termin-Detail (Normal als Treffen, abgesagt und als Frist/Marke, Laden, Fehler, Nicht gefunden). Nicht Teil: Anlegen (Ticket 14), Ändern und Absagen (Ticket 15), Löschen (Ticket 143), Rückmeldungen, Kalender-Feed, Suche und Filter, Umrechnung auf die Zeitzone der Person (Ticket 16).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus. Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="116.25">Zeit und Datum (Entscheidung dieses Wireframes, der PO prüft im PR): Die Liste gruppiert nach Tag, die Zeile trägt deshalb nur die Uhrzeit; das spart Breite auf 320 px und wiederholt das Datum nicht. Treffen zeigen einen Zeitbereich, Frist/Marke nur die Uhrzeit (kein „bis“ oder „ab“, die Art unterscheidet Frist und Marke nicht). Das Detail nennt das volle Datum je Angabe. Alle Zeiten stehen in der Zeitzone des Termins (Europe/Berlin), bis Ticket 16 sie auf die</tspan><tspan x="0" y="138.25">Person umrechnet; das Detail zeigt die Zeitzone deshalb als Zeile.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="166.25">Aus S105 und S9 wiederverwendet: Button, Icon-Button, Badge, Alert, Liste (laden), Umschalter (neu aus diesem Task), Seitenkopf-Muster aus S9. Fehlt im Design-System (Meldung für spätere Design-System-Tasks, nichts erfunden):</tspan><tspan x="0" y="188.25">· Terminzeile (Zeit, Titel, Abzeichen, Team und Ort, Winkel) und Tagesgruppe: hier aus Liste und Abzeichen zusammengesetzt und im Story-Wireframe gezeichnet, keine Komponente. Absehbar kehrt sie auf der Startseite „Als Nächstes“ und bei Veranstaltungen wieder; wer sie dort braucht, hebt sie dann nach S105.</tspan><tspan x="0" y="210.25">· Beschriftung/Wert-Liste (Detailkarte): ebenfalls hier gezeichnet; kehrt bei Veranstaltung und Terminfindung wieder.</tspan><tspan x="0" y="232.25">· Symbole: Der Symbolsatz kennt keine für Zeit („clock“), Ort („map-pin“), Frist („flag“) und abgesagt („ban“); die Angaben tragen Text, nicht Symbole. Der Winkel nach rechts in der Zeile ist wie in S10 aus zwei Linien gebaut (Vorschlag Lucide „chevron-right“, siehe wiki/proposals/2026-12-13-symbole-chevron.md).</tspan><tspan x="0" y="254.25">· Warnung-Alert: weiter ohne Token border.warning, Rahmen ersatzweise {border.default}; Info-Alert mit Ersatzfarben (wie S105).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="353.6">Terminliste · Zustand Normal</tspan><tspan x="16" y="373.6">(kommend)</tspan></text>
+<rect x="0" y="390" width="320" height="1420" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="453.2">Termine</tspan></text>
+<rect x="260.0" y="420.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,442.0 289.0,442.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,435.0 282.0,449.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="486" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="16.0" y="486" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="48.667,503.0 39.5,512.167 35.334,508.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="511.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="204.0" y="511.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="573.3">Montag, 14. Dezember</tspan></text>
+<rect x="16.0" y="588" width="288" height="148" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="614.9">19:00 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="641.6">Leiterrunde Dezember</tspan></text>
+<rect x="32.0" y="652" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="670.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="698.9">Leitungsteam · Gemeindehaus</tspan><tspan x="32.0" y="718.9">St. Markus</tspan></text>
+<line x1="273.5" y1="657.0" x2="278.5" y2="662.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="662.0" x2="273.5" y2="667.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="779.3">Mittwoch, 16. Dezember</tspan></text>
+<rect x="16.0" y="794" width="288" height="152" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="820.9">17:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="847.6">Gruppenstunde:</tspan><tspan x="32.0" y="871.6">Waldweihnacht</tspan></text>
+<rect x="32.0" y="882" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="900.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="928.9">Gruppe Wölfe · Waldparkplatz</tspan></text>
+<line x1="273.5" y1="865.0" x2="278.5" y2="870.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="870.0" x2="273.5" y2="875.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="989.3">Donnerstag, 17. Dezember</tspan></text>
+<rect x="16.0" y="1004" width="288" height="152" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="1030.9">23:59 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="1057.6">Anmeldeschluss</tspan><tspan x="32.0" y="1081.6">Winterfahrt</tspan></text>
+<rect x="32.0" y="1092" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="1110.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="1138.9">Jugendkreis</tspan></text>
+<line x1="273.5" y1="1075.0" x2="278.5" y2="1080.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="1080.0" x2="273.5" y2="1085.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1199.3">Freitag, 18. Dezember</tspan></text>
+<rect x="16.0" y="1214" width="288" height="168" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="1240.9">18:00 Uhr – So, 20.12.,</tspan><tspan x="32.0" y="1260.9">14:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="1287.6">Winterfahrt</tspan></text>
+<rect x="32.0" y="1298" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="1316.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="1344.9">Jugendkreis · Jugendherberge</tspan><tspan x="32.0" y="1364.9">Hohenfels</tspan></text>
+<line x1="273.5" y1="1293.0" x2="278.5" y2="1298.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="1298.0" x2="273.5" y2="1303.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1425.3">Mittwoch, 23. Dezember</tspan></text>
+<rect x="16.0" y="1440" width="288" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="1466.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="1493.6">Kassenprüfung</tspan></text>
+<rect x="32.0" y="1504" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="1522.9">Treffen</tspan></text>
+<rect x="115.94" y="1504" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="127.94" y="1522.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="1550.9">Vorstand · Büro</tspan></text>
+<line x1="273.5" y1="1499.0" x2="278.5" y2="1504.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="1504.0" x2="273.5" y2="1509.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1611.3">Donnerstag, 7. Januar 2027</tspan></text>
+<rect x="16.0" y="1626" width="288" height="152" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="1652.9">19:00 – 21:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="1679.6">Planungstreffen</tspan><tspan x="32.0" y="1703.6">Zeltlager</tspan></text>
+<rect x="32.0" y="1714" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="1732.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="1760.9">Zeltlager 2027 · Online</tspan></text>
+<line x1="273.5" y1="1697.0" x2="278.5" y2="1702.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="1702.0" x2="273.5" y2="1707.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="404.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="424.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="444.9">· Der App-Rahmen mit Navigation (Ticket 226, Eintrag</tspan><tspan x="344" y="464.9">„Termine“) steht nicht in diesem Wireframe; hier ist nur</tspan><tspan x="344" y="484.9">der Inhalt rechts bzw. unter ihm gezeichnet.</tspan><tspan x="344" y="504.9">· Seitenkopf: h1 appointments.title „Termine“</tspan><tspan x="344" y="524.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="344" y="544.9">Button primär appointments.create „Termin anlegen“ mit</tspan><tspan x="344" y="564.9">Plus-Symbol (S105), auf Mobil nur das Symbol (aria-label</tspan><tspan x="344" y="584.9">aus appointments.create). Er öffnet den Dialog aus S14</tspan><tspan x="344" y="604.9">und erscheint, sobald die Person Mitglied eines Teams</tspan><tspan x="344" y="624.9">ist; die Umsetzung zeigt ihn erst mit dem Dialog (Ticket</tspan><tspan x="344" y="644.9">246).</tspan><tspan x="344" y="664.9">· Umschalter (S105, neu): Gruppe mit aria-label</tspan><tspan x="344" y="684.9">appointments.view „Anzeige“, Segmente</tspan><tspan x="344" y="704.9">appointments.view.upcoming „Kommend“ (Standard) und</tspan><tspan x="344" y="724.9">appointments.view.past „Vergangene“. Er steht unter dem</tspan><tspan x="344" y="744.9">Seitenkopf, auf Mobil in voller Spaltenbreite. Beim</tspan><tspan x="344" y="764.9">Wechsel lädt die Liste neu (Zustand Laden), der Fokus</tspan><tspan x="344" y="784.9">bleibt auf dem Segment.</tspan><tspan x="344" y="804.9">· Kommend heißt: Das Ende (bei Frist/Marke der Beginn)</tspan><tspan x="344" y="824.9">liegt nicht in der Vergangenheit; ein laufendes Treffen</tspan><tspan x="344" y="844.9">bleibt also in der Liste. Sortiert nach Beginn, älteste</tspan><tspan x="344" y="864.9">zuerst.</tspan><tspan x="344" y="884.9">· Gruppiert nach Tag: Überschrift (semantisch h2)</tspan><tspan x="344" y="904.9">appointments.day mit Wochentag, Tag und Monat, das Jahr</tspan><tspan x="344" y="924.9">nur, wenn es nicht das laufende ist</tspan><tspan x="344" y="944.9">({typography.style.heading-h3}, {text.primary}); je Tag</tspan><tspan x="344" y="964.9">eine Liste (S105: Fläche {bg.surface}, Rahmen</tspan><tspan x="344" y="984.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="344" y="1004.9">{border.default}). Ein Termin steht unter dem Tag seines</tspan><tspan x="344" y="1024.9">Beginns in seiner Zeitzone.</tspan><tspan x="344" y="1044.9">· Zeile = Link zum Detail, die ganze Fläche ist</tspan><tspan x="344" y="1064.9">bedienbar: Zeit ({typography.style.body-s-semibold},</tspan><tspan x="344" y="1084.9">{text.secondary}), Titel</tspan><tspan x="344" y="1104.9">({typography.style.body-m-semibold}, {text.primary}, Text</tspan><tspan x="344" y="1124.9">des Links), Abzeichen, darunter Team und Ort</tspan><tspan x="344" y="1144.9">({typography.style.body-s-regular}, {text.secondary}),</tspan><tspan x="344" y="1164.9">rechts ein dekorativer Winkel. Innenabstand {space.4}</tspan><tspan x="344" y="1184.9">seitlich, {space.3} oben und unten. Der Aufbau ist auf</tspan><tspan x="344" y="1204.9">allen Breiten gleich: eine mehrtägige Zeit trägt keine</tspan><tspan x="344" y="1224.9">feste Zeitspalte.</tspan><tspan x="344" y="1244.9">· Art in jedem Eintrag als Abzeichen neutral (S105,</tspan><tspan x="344" y="1264.9">Text): appointment.kind.meeting „Treffen“ oder</tspan><tspan x="344" y="1284.9">appointment.kind.deadline „Frist/Marke“. Ort fehlt,</tspan><tspan x="344" y="1304.9">entfällt er samt Trennpunkt (Anmeldeschluss).</tspan><tspan x="344" y="1324.9">· Abgesagt: zusätzlich Abzeichen Gefahr</tspan><tspan x="344" y="1344.9">appointment.status.cancelled „Abgesagt“</tspan><tspan x="344" y="1364.9">({bg.danger-subtle}, {text.danger}) und Titel in</tspan><tspan x="344" y="1384.9">{text.secondary}. Die Kennzeichnung ist Text, nicht nur</tspan><tspan x="344" y="1404.9">Farbe. Zeit und Ort bleiben lesbar, der Termin bleibt in</tspan><tspan x="344" y="1424.9">der Liste (Kassenprüfung).</tspan><tspan x="344" y="1444.9">· Zeitangaben (Intl.DateTimeFormat, Zeitzone des Termins,</tspan><tspan x="344" y="1464.9">Sprache der Oberfläche): Treffen am selben Tag als</tspan><tspan x="344" y="1484.9">Bereich „19:00 – 21:00 Uhr“; endet es an einem anderen</tspan><tspan x="344" y="1504.9">Tag, trägt das Ende Wochentag und Datum („18:00 Uhr – So,</tspan><tspan x="344" y="1524.9">20.12., 14:00 Uhr“, Winterfahrt); Frist/Marke nur die</tspan><tspan x="344" y="1544.9">Uhrzeit „23:59 Uhr“, ohne „bis“ oder „ab“, weil die Art</tspan><tspan x="344" y="1564.9">Frist und Marke nicht unterscheidet.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1865.6">Terminliste · Zustand Normal</tspan><tspan x="16" y="1885.6">(Vergangene)</tspan></text>
+<rect x="0" y="1902" width="320" height="1006" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1965.2">Termine</tspan></text>
+<rect x="260.0" y="1932.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,1954.0 289.0,1954.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,1947.0 282.0,1961.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="1998" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="60.0" y="2023.6">Kommend</tspan></text>
+<rect x="160.0" y="1998" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="192.667,2015.0 183.5,2024.167 179.334,2020.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="204.0" y="2023.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2085.3">Freitag, 11. Dezember</tspan></text>
+<rect x="16.0" y="2100" width="288" height="148" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="2126.9">17:00 – 18:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="2153.6">Gruppenstunde: Basteln</tspan></text>
+<rect x="32.0" y="2164" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="2182.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="2210.9">Gruppe Wölfe · Gemeindehaus</tspan><tspan x="32.0" y="2230.9">St. Markus</tspan></text>
+<line x1="273.5" y1="2169.0" x2="278.5" y2="2174.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="2174.0" x2="273.5" y2="2179.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2291.3">Mittwoch, 9. Dezember</tspan></text>
+<rect x="16.0" y="2306" width="288" height="256" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="2332.9">19:30 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="2359.6">Vorstandssitzung</tspan></text>
+<rect x="32.0" y="2370" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="2388.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="2416.9">Vorstand · Büro</tspan></text>
+<line x1="273.5" y1="2365.0" x2="278.5" y2="2370.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="2370.0" x2="273.5" y2="2375.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="2460.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="2487.6">Elternabend Winterfahrt</tspan></text>
+<rect x="32.0" y="2498" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="2516.9">Treffen</tspan></text>
+<rect x="115.94" y="2498" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="127.94" y="2516.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="2544.9">Jugendkreis · Pfarrsaal</tspan></text>
+<line x1="16.0" y1="2434" x2="304.0" y2="2434" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="273.5" y1="2493.0" x2="278.5" y2="2498.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="2498.0" x2="273.5" y2="2503.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2605.3">Samstag, 5. Dezember</tspan></text>
+<rect x="16.0" y="2620" width="288" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="2646.9">10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="32.0" y="2673.6">Anmeldestart Winterfahrt</tspan></text>
+<rect x="32.0" y="2684" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="44.0" y="2702.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="32.0" y="2730.9">Jugendkreis</tspan></text>
+<line x1="273.5" y1="2679.0" x2="278.5" y2="2684.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="278.5" y1="2684.0" x2="273.5" y2="2689.0" stroke="#5B4738" stroke-width="2"/>
+<rect x="16.0" y="2772" width="288" height="104" rx="12" fill="#F8F0FF" stroke="#9333EA"/>
+<ellipse cx="44.0" cy="2800.0" rx="10.0" ry="10.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<polyline points="44.0,2804.0 44.0,2800.0" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="44.0" cy="2796.0" rx="1.0" ry="1.0" fill="#1D4ED8" stroke="#1D4ED8"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="68.0" y="2805.6">Es werden nur die 200</tspan><tspan x="68.0" y="2829.6">jüngsten vergangenen</tspan><tspan x="68.0" y="2853.6">Termine angezeigt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1916.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="1936.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="1956.9">· Umschalter auf „Vergangene“: umgekehrte Reihenfolge,</tspan><tspan x="344" y="1976.9">jüngster Termin zuerst, Tage absteigend und auch</tspan><tspan x="344" y="1996.9">innerhalb eines Tages. Aufbau der Zeile, Zeitangaben und</tspan><tspan x="344" y="2016.9">Abzeichen bleiben wie bei „Kommend“; abgesagte Termine</tspan><tspan x="344" y="2036.9">(Elternabend) bleiben sichtbar, die Frist/Marke zeigt</tspan><tspan x="344" y="2056.9">wieder nur die Uhrzeit.</tspan><tspan x="344" y="2076.9">· Gekürzt: Die Liste zeigt höchstens 200 Einträge</tspan><tspan x="344" y="2096.9">(Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein</tspan><tspan x="344" y="2116.9">Alert Info ohne Schließen (S105, Ersatzfarben wie dort</tspan><tspan x="344" y="2136.9">vermerkt) appointments.truncated.past „Es werden nur die</tspan><tspan x="344" y="2156.9">200 jüngsten vergangenen Termine angezeigt.“, bei</tspan><tspan x="344" y="2176.9">„Kommend“ appointments.truncated.upcoming „Es werden nur</tspan><tspan x="344" y="2196.9">die 200 nächsten Termine angezeigt.“. Blättern und</tspan><tspan x="344" y="2216.9">Filtern sind nicht Teil dieser Story.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="2963.6">Terminliste · Zustand Leer</tspan><tspan x="16" y="2983.6">(Mitglied eines Teams)</tspan></text>
+<rect x="0" y="3000" width="320" height="336" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="3063.2">Termine</tspan></text>
+<rect x="260.0" y="3030.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,3052.0 289.0,3052.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,3045.0 282.0,3059.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="3096" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="16.0" y="3096" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="48.667,3113.0 39.5,3122.167 35.334,3118.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="3121.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="204.0" y="3121.6">Vergangene</tspan></text>
+<rect x="16.0" y="3164" width="288" height="140" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="32.0" y="3197.6">Für deine Teams stehen keine</tspan><tspan x="32.0" y="3221.6">Termine an.</tspan></text>
+<rect x="32.0" y="3244" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="52.167,3266.0 63.834,3266.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="58.0,3260.167 58.0,3271.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="76.0" y="3271.6">Termin anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3014.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="3034.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="3054.9">· Leer, Mitglied mindestens eines Teams (Ansicht</tspan><tspan x="344" y="3074.9">„Kommend“): Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="344" y="3094.9">{border.default}) mit Text appointments.empty.text „Für</tspan><tspan x="344" y="3114.9">deine Teams stehen keine Termine an.“</tspan><tspan x="344" y="3134.9">({typography.style.body-m-regular}, {text.muted}) und</tspan><tspan x="344" y="3154.9">Button primär appointments.empty.create „Termin anlegen“</tspan><tspan x="344" y="3174.9">mit Plus-Symbol: Handlungsaufforderung, führt in den</tspan><tspan x="344" y="3194.9">Dialog aus S14. Der Button im Kopf bleibt wie in S9</tspan><tspan x="344" y="3214.9">stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3391.6">Terminliste · Zustand Leer</tspan><tspan x="16" y="3411.6">(Vergangene)</tspan></text>
+<rect x="0" y="3428" width="320" height="276" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="3491.2">Termine</tspan></text>
+<rect x="260.0" y="3458.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,3480.0 289.0,3480.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,3473.0 282.0,3487.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="3524" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="60.0" y="3549.6">Kommend</tspan></text>
+<rect x="160.0" y="3524" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="192.667,3541.0 183.5,3550.167 179.334,3546.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="204.0" y="3549.6">Vergangene</tspan></text>
+<rect x="16.0" y="3592" width="288" height="80" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="32.0" y="3625.6">Es gibt keine vergangenen</tspan><tspan x="32.0" y="3649.6">Termine.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3442.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="3462.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="3482.9">· Leer in der Ansicht „Vergangene“: nur der Text</tspan><tspan x="344" y="3502.9">appointments.empty.past „Es gibt keine vergangenen</tspan><tspan x="344" y="3522.9">Termine.“, ohne Button: Ein neuer Termin läge in der</tspan><tspan x="344" y="3542.9">Zukunft und stünde hier nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="3759.6">Terminliste · Zustand Leer (ohne</tspan><tspan x="16" y="3779.6">Team)</tspan></text>
+<rect x="0" y="3796" width="320" height="268" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="3859.2">Termine</tspan></text>
+<rect x="16.0" y="3892" width="288" height="140" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="32.0" y="3925.6">Termine gehören zu Teams. Du</tspan><tspan x="32.0" y="3949.6">bist noch in keinem Team.</tspan></text>
+<rect x="32.0" y="3972" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="55.632" y="3999.6">Zu den Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="3810.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="3830.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="3850.9">· Leer ohne Team: Text appointments.empty.no-team</tspan><tspan x="344" y="3870.9">„Termine gehören zu Teams. Du bist noch in keinem Team.“</tspan><tspan x="344" y="3890.9">und Button sekundär appointments.empty.teams „Zu den</tspan><tspan x="344" y="3910.9">Teams“ (Link zur Teamliste aus S9, dort wird ein Team</tspan><tspan x="344" y="3930.9">angelegt). Im Kopf fehlen „Termin anlegen“ (ohne Team</tspan><tspan x="344" y="3950.9">gibt es keinen Ort für den Termin) und der Umschalter</tspan><tspan x="344" y="3970.9">(nichts zu wechseln).</tspan><tspan x="344" y="3990.9">· Welche Leervariante gilt, entscheidet die Seite über</tspan><tspan x="344" y="4010.9">team.list: leere Teamliste → ohne Team, sonst Mitglied</tspan><tspan x="344" y="4030.9">(Hinweis für die Umsetzung).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4119.6">Terminliste · Zustand Laden</tspan></text>
+<rect x="0" y="4136" width="320" height="300" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="4199.2">Termine</tspan></text>
+<rect x="260.0" y="4166.0" width="44" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<polyline points="275.0,4188.0 289.0,4188.0" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,4181.0 282.0,4195.0" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="4232" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="16.0" y="4232" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="48.667,4249.0 39.5,4258.167 35.334,4254.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="4257.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="204.0" y="4257.6">Vergangene</tspan></text>
+<rect x="16.0" y="4300" width="288" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="32.0" y="4330.9">Lädt …</tspan></text>
+<rect x="32.0" y="4344" width="179.2" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="32.0" y="4372" width="128.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4150.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="4170.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="4190.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="344" y="4210.9">role=status) mit Platzhalterbalken; „Termin anlegen“ ist</tspan><tspan x="344" y="4230.9">deaktiviert ({bg.muted}, {text.muted}, {border.default}),</tspan><tspan x="344" y="4250.9">solange die Mitgliedschaft nicht bekannt ist. Der</tspan><tspan x="344" y="4270.9">Umschalter bleibt bedienbar. Beim Wechsel</tspan><tspan x="344" y="4290.9">Kommend/Vergangene zeigt nur der Listenbereich diesen</tspan><tspan x="344" y="4310.9">Zustand, der Fokus bleibt auf dem Umschalter.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4491.6">Terminliste · Zustand Fehler</tspan><tspan x="16" y="4511.6">(Laden fehlgeschlagen)</tspan></text>
+<rect x="0" y="4528" width="320" height="336" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="4591.2">Termine</tspan></text>
+<rect x="260.0" y="4558.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,4580.0 289.0,4580.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,4573.0 282.0,4587.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="4624" width="288.0" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="16.0" y="4624" width="144.0" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="48.667,4641.0 39.5,4650.167 35.334,4646.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="4649.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="204.0" y="4649.6">Vergangene</tspan></text>
+<rect x="16.0" y="4692" width="288" height="80" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="4720.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="47.0,4717.0 41.0,4723.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.0,4717.0 47.0,4723.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="68.0" y="4725.6">Die Termine konnten</tspan><tspan x="68.0" y="4749.6">nicht geladen werden.</tspan></text>
+<rect x="16.0" y="4788" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="34.5,4810.0 34.592,4808.827 34.867,4807.682 35.317,4806.595 35.932,4805.592 36.697,4804.697 37.592,4803.932 38.595,4803.317 39.682,4802.867 40.827,4802.592 42.0,4802.5 42.621,4802.526 43.237,4802.6 43.847,4802.72 44.445,4802.886 45.029,4803.098 45.595,4803.354 46.14,4803.652 46.661,4803.991 47.154,4804.369 47.617,4804.783 49.5,4806.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,4802.5 49.5,4806.667 45.333,4806.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,4810.0 49.408,4811.173 49.133,4812.318 48.683,4813.405 48.068,4814.408 47.303,4815.303 46.408,4816.068 45.405,4816.683 44.318,4817.133 43.173,4817.408 42.0,4817.5 41.379,4817.474 40.763,4817.4 40.153,4817.28 39.555,4817.114 38.971,4816.902 38.405,4816.646 37.86,4816.348 37.339,4816.009 36.846,4815.631 36.383,4815.217 34.5,4813.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38.667,4813.333 34.5,4813.333 34.5,4817.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="4815.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4542.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="4562.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="4582.9">· Alert Fehler appointments.error „Die Termine konnten</tspan><tspan x="344" y="4602.9">nicht geladen werden.“ ohne Schließen (S105, role=alert)</tspan><tspan x="344" y="4622.9">und Button sekundär appointments.retry „Erneut versuchen“</tspan><tspan x="344" y="4642.9">mit Symbol refresh-cw; er lädt dieselbe Ansicht (Kommend</tspan><tspan x="344" y="4662.9">oder Vergangene) neu. Kopf und Umschalter bleiben stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4919.6">Termin-Detail · Zustand Normal</tspan><tspan x="16" y="4939.6">(Treffen)</tspan></text>
+<rect x="0" y="4956" width="320" height="972" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="4988" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="5015.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="5087.2">Leiterrunde</tspan><tspan x="16.0" y="5127.2">Dezember</tspan></text>
+<rect x="16.0" y="5148" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="28.0" y="5166.9">Treffen</tspan></text>
+<rect x="16.0" y="5200" width="288" height="576" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5226.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5253.6">Montag, 14. Dezember 2026,</tspan><tspan x="32.0" y="5277.6">19:00 Uhr</tspan></text>
+<line x1="16.0" y1="5296" x2="304.0" y2="5296" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5322.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5349.6">Montag, 14. Dezember 2026,</tspan><tspan x="32.0" y="5373.6">21:00 Uhr</tspan></text>
+<line x1="16.0" y1="5392" x2="304.0" y2="5392" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5418.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5445.6">Europe/Berlin</tspan></text>
+<line x1="16.0" y1="5464" x2="304.0" y2="5464" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5490.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5517.6">Gemeindehaus St. Markus</tspan></text>
+<line x1="16.0" y1="5536" x2="304.0" y2="5536" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5562.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5589.6">Leitungsteam</tspan></text>
+<line x1="16.0" y1="5608" x2="304.0" y2="5608" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="5634.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="5661.6">Rückblick auf die</tspan><tspan x="32.0" y="5685.6">Waldweihnacht, Planung der</tspan><tspan x="32.0" y="5709.6">Winterfahrt und Verteilung</tspan><tspan x="32.0" y="5733.6">der Gruppenstunden im Januar.</tspan><tspan x="32.0" y="5757.6">Bitte Kalender mitbringen.</tspan></text>
+<rect x="16.0" y="5800" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="35.816" y="5827.6">Ändern</tspan></text>
+<rect x="114.512" y="5800" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="134.964" y="5827.6">Absagen</tspan></text>
+<rect x="16.0" y="5852" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="36.452" y="5879.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4970.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="4990.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="5010.9">· Kopf: Button sekundär appointment.back „Alle Termine“</tspan><tspan x="344" y="5030.9">(S105) führt zur Liste und ist auf Mobil der schnelle Weg</tspan><tspan x="344" y="5050.9">zurück. Darunter der Titel als h1</tspan><tspan x="344" y="5070.9">({typography.style.heading-h1}, {text.primary}; lange</tspan><tspan x="344" y="5090.9">Titel brechen um) und die Abzeichen für Art und, falls</tspan><tspan x="344" y="5110.9">abgesagt, „Abgesagt“.</tspan><tspan x="344" y="5130.9">· Angaben in einer Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="344" y="5150.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="344" y="5170.9">{border.default}) als Liste von Beschriftung/Wert-Paaren</tspan><tspan x="344" y="5190.9">(dl): Beschriftung ({typography.style.body-s-semibold},</tspan><tspan x="344" y="5210.9">{text.secondary}), Wert</tspan><tspan x="344" y="5230.9">({typography.style.body-m-regular}, {text.primary}).</tspan><tspan x="344" y="5250.9">Mobil steht die Beschriftung über dem Wert, ab Tablet</tspan><tspan x="344" y="5270.9">links in einer Spalte von 128 px.</tspan><tspan x="344" y="5290.9">· Beginn und Ende mit vollem Datum („Montag, 14. Dezember</tspan><tspan x="344" y="5310.9">2026, 19:00 Uhr“), in der Zeitzone des Termins. Die</tspan><tspan x="344" y="5330.9">Zeitzone steht als eigene Zeile (appointment.time-zone),</tspan><tspan x="344" y="5350.9">solange nicht auf die Person umgerechnet wird (Ticket</tspan><tspan x="344" y="5370.9">16); danach kann sie entfallen oder die Zeitzone der</tspan><tspan x="344" y="5390.9">Person nennen.</tspan><tspan x="344" y="5410.9">· Ort und Beschreibung stehen nur, wenn sie vorhanden</tspan><tspan x="344" y="5430.9">sind. Die Beschreibung behält Zeilenumbrüche und bricht</tspan><tspan x="344" y="5450.9">lange Zeilen um; kein Markdown, keine Links (nicht Teil</tspan><tspan x="344" y="5470.9">der Story).</tspan><tspan x="344" y="5490.9">· Platz für Aktionen unter der Karte: gestrichelte Felder</tspan><tspan x="344" y="5510.9">in Buttongröße für Ändern und Absagen (Story 15) und</tspan><tspan x="344" y="5530.9">Löschen (Ticket 143); in der Oberfläche leer. Kommen die</tspan><tspan x="344" y="5550.9">Aktionen hinzu, ändert sich das Layout nicht. Welche</tspan><tspan x="344" y="5570.9">Aktion bei einem abgesagten Termin steht (etwa</tspan><tspan x="344" y="5590.9">Wiederherstellen), legt Story 15 fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="5983.6">Termin-Detail · Zustand Normal</tspan><tspan x="16" y="6003.6">(abgesagt)</tspan></text>
+<rect x="0" y="6020" width="320" height="964" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="6052" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="6079.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#5B4738" font-weight="bold"><tspan x="16.0" y="6151.2">Kassenprüfung</tspan></text>
+<rect x="16.0" y="6172" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="28.0" y="6190.9">Treffen</tspan></text>
+<rect x="99.94" y="6172" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="111.94" y="6190.9">Abgesagt</tspan></text>
+<rect x="16.0" y="6224" width="288" height="80" rx="12" fill="#FEFCE8" stroke="#F2E2D2"/>
+<polyline points="53.73,6258.0 45.73,6244.0 45.485,6243.657 45.173,6243.374 44.809,6243.162 44.409,6243.03 43.99,6242.986 43.571,6243.03 43.171,6243.162 42.807,6243.374 42.495,6243.657 42.25,6244.0 34.25,6258.0 34.079,6258.384 33.993,6258.795 33.994,6259.214 34.082,6259.625 34.254,6260.008 34.503,6260.346 34.817,6260.625 35.182,6260.833 35.582,6260.96 36.0,6261.0 52.0,6261.0 52.416,6260.956 52.813,6260.826 53.175,6260.617 53.485,6260.337 53.731,6259.999 53.9,6259.617 53.987,6259.208 53.987,6258.791 53.9,6258.382 53.73,6258.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="44.0,6249.0 44.0,6253.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="44.0" cy="6257.0" rx="1.0" ry="1.0" fill="#92400E" stroke="#92400E"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="68.0" y="6257.6">Dieser Termin wurde</tspan><tspan x="68.0" y="6281.6">abgesagt.</tspan></text>
+<rect x="16.0" y="6328" width="288" height="504" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6354.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6381.6">Mittwoch, 23. Dezember 2026,</tspan><tspan x="32.0" y="6405.6">18:00 Uhr</tspan></text>
+<line x1="16.0" y1="6424" x2="304.0" y2="6424" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6450.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6477.6">Mittwoch, 23. Dezember 2026,</tspan><tspan x="32.0" y="6501.6">19:00 Uhr</tspan></text>
+<line x1="16.0" y1="6520" x2="304.0" y2="6520" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6546.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6573.6">Europe/Berlin</tspan></text>
+<line x1="16.0" y1="6592" x2="304.0" y2="6592" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6618.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6645.6">Büro</tspan></text>
+<line x1="16.0" y1="6664" x2="304.0" y2="6664" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6690.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6717.6">Vorstand</tspan></text>
+<line x1="16.0" y1="6736" x2="304.0" y2="6736" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="6762.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="6789.6">Verschoben auf Januar, neuer</tspan><tspan x="32.0" y="6813.6">Termin folgt.</tspan></text>
+<rect x="16.0" y="6856" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="35.816" y="6883.6">Ändern</tspan></text>
+<rect x="114.512" y="6856" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="134.964" y="6883.6">Absagen</tspan></text>
+<rect x="16.0" y="6908" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="36.452" y="6935.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="6034.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="6054.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="6074.9">· Abgesagter Termin: Abzeichen „Abgesagt“ neben der Art,</tspan><tspan x="344" y="6094.9">Titel in {text.secondary} und darüber der Hinweis als</tspan><tspan x="344" y="6114.9">Alert Warnung (S105, ohne Schließen)</tspan><tspan x="344" y="6134.9">appointment.cancelled.notice „Dieser Termin wurde</tspan><tspan x="344" y="6154.9">abgesagt.“ Alle Angaben bleiben lesbar; die Kennzeichnung</tspan><tspan x="344" y="6174.9">ist Text, nicht nur Farbe.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="7039.6">Termin-Detail · Zustand Normal</tspan><tspan x="16" y="7059.6">(Frist/Marke)</tspan></text>
+<rect x="0" y="7076" width="320" height="636" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="7108" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="7135.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="7207.2">Anmeldeschluss</tspan><tspan x="16.0" y="7247.2">Winterfahrt</tspan></text>
+<rect x="16.0" y="7268" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="28.0" y="7286.9">Frist/Marke</tspan></text>
+<rect x="16.0" y="7320" width="288" height="240" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="7346.9">Zeitpunkt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="7373.6">Donnerstag, 17. Dezember</tspan><tspan x="32.0" y="7397.6">2026, 23:59 Uhr</tspan></text>
+<line x1="16.0" y1="7416" x2="304.0" y2="7416" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="7442.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="7469.6">Europe/Berlin</tspan></text>
+<line x1="16.0" y1="7488" x2="304.0" y2="7488" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="32.0" y="7514.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="32.0" y="7541.6">Jugendkreis</tspan></text>
+<rect x="16.0" y="7584" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="35.816" y="7611.6">Ändern</tspan></text>
+<rect x="114.512" y="7584" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="134.964" y="7611.6">Absagen</tspan></text>
+<rect x="16.0" y="7636" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="36.452" y="7663.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="7090.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="7110.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="7130.9">· Frist/Marke: eine Zeile „Zeitpunkt“ (appointment.at)</tspan><tspan x="344" y="7150.9">statt Beginn und Ende. Ohne Ort und ohne Beschreibung</tspan><tspan x="344" y="7170.9">entfallen die Zeilen, es steht kein Platzhalter „–“ da.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="7767.6">Termin-Detail · Zustand Laden</tspan></text>
+<rect x="0" y="7784" width="320" height="236" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="7816" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="7843.6">Alle Termine</tspan></text>
+<rect x="16.0" y="7884" width="288" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="32.0" y="7914.9">Lädt …</tspan></text>
+<rect x="32.0" y="7928" width="179.2" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="32.0" y="7956" width="128.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="7798.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="7818.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="7838.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="344" y="7858.9">role=status); Titel und Karte erscheinen erst mit den</tspan><tspan x="344" y="7878.9">Daten. „Alle Termine“ ist sofort bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="8075.6">Termin-Detail · Zustand Fehler</tspan><tspan x="16" y="8095.6">(Laden fehlgeschlagen)</tspan></text>
+<rect x="0" y="8112" width="320" height="272" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="8144" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="8171.6">Alle Termine</tspan></text>
+<rect x="16.0" y="8212" width="288" height="80" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="44.0" cy="8240.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="47.0,8237.0 41.0,8243.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="41.0,8237.0 47.0,8243.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="68.0" y="8245.6">Der Termin konnte nicht</tspan><tspan x="68.0" y="8269.6">geladen werden.</tspan></text>
+<rect x="16.0" y="8308" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="34.5,8330.0 34.592,8328.827 34.867,8327.682 35.317,8326.595 35.932,8325.592 36.697,8324.697 37.592,8323.932 38.595,8323.317 39.682,8322.867 40.827,8322.592 42.0,8322.5 42.621,8322.526 43.237,8322.6 43.847,8322.72 44.445,8322.886 45.029,8323.098 45.595,8323.354 46.14,8323.652 46.661,8323.991 47.154,8324.369 47.617,8324.783 49.5,8326.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,8322.5 49.5,8326.667 45.333,8326.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="49.5,8330.0 49.408,8331.173 49.133,8332.318 48.683,8333.405 48.068,8334.408 47.303,8335.303 46.408,8336.068 45.405,8336.683 44.318,8337.133 43.173,8337.408 42.0,8337.5 41.379,8337.474 40.763,8337.4 40.153,8337.28 39.555,8337.114 38.971,8336.902 38.405,8336.646 37.86,8336.348 37.339,8336.009 36.846,8335.631 36.383,8335.217 34.5,8333.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="38.667,8333.333 34.5,8333.333 34.5,8337.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="60.0" y="8335.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="8126.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="8146.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="8166.9">· Alert Fehler appointment.error „Der Termin konnte nicht</tspan><tspan x="344" y="8186.9">geladen werden.“ ohne Schließen (role=alert) und Button</tspan><tspan x="344" y="8206.9">sekundär appointment.retry „Erneut versuchen“. Fehler</tspan><tspan x="344" y="8226.9">beim Laden sind Netz- oder Serverfehler; ein unbekannter</tspan><tspan x="344" y="8246.9">oder verborgener Termin ist der nächste Zustand.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="8439.6">Termin-Detail · Zustand Ohne</tspan><tspan x="16" y="8459.6">Berechtigung (nicht gefunden)</tspan></text>
+<rect x="0" y="8476" width="320" height="272" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="16.0" y="8508" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="39.632" y="8535.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="8607.2">Termin nicht</tspan><tspan x="16.0" y="8647.2">gefunden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="16.0" y="8685.6">Prüfe den Link oder wähle einen</tspan><tspan x="16.0" y="8709.6">Termin aus der Liste.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="8490.9">· Mobil: Seite {bg.page}; Rand oben {space.8}; Inhalt</tspan><tspan x="344" y="8510.9">füllt die Breite, seitlich {space.4}</tspan><tspan x="344" y="8530.9">· „Nicht gefunden“ ist hier zugleich der Zustand Ohne</tspan><tspan x="344" y="8550.9">Berechtigung: Der Server antwortet für einen unbekannten</tspan><tspan x="344" y="8570.9">Termin, einen Termin ohne Mitgliedschaft und den Termin</tspan><tspan x="344" y="8590.9">eines gelöschten Teams gleich (not_found), und die Seite</tspan><tspan x="344" y="8610.9">zeigt in allen Fällen dieselbe Meldung, ohne Hinweis auf</tspan><tspan x="344" y="8630.9">seine Existenz.</tspan><tspan x="344" y="8650.9">· h1 appointment.not-found.title „Termin nicht gefunden“</tspan><tspan x="344" y="8670.9">und Text appointment.not-found.text „Prüfe den Link oder</tspan><tspan x="344" y="8690.9">wähle einen Termin aus der Liste.“</tspan><tspan x="344" y="8710.9">({typography.style.body-m-regular}, {text.secondary});</tspan><tspan x="344" y="8730.9">der Weg zurück ist „Alle Termine“. Auch hier steht die</tspan><tspan x="344" y="8750.9">Meldung ohne Alert, es ist kein Fehler des Systems.</tspan></text>
+<rect x="8.0" y="8796" width="304" height="276" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="8818.9">Terminliste, Ohne Berechtigung: nicht</tspan><tspan x="16" y="8838.9">zutreffend. Die Liste enthält nur</tspan><tspan x="16" y="8858.9">Termine, die die Person sehen darf;</tspan><tspan x="16" y="8878.9">die übrigen fehlen ohne Hinweis. Die</tspan><tspan x="16" y="8898.9">Seite selbst steht jeder angemeldeten</tspan><tspan x="16" y="8918.9">Person offen (ohne Team:</tspan><tspan x="16" y="8938.9">Leerzustand).</tspan><tspan x="16" y="8958.9">Termin-Detail, Leer: nicht</tspan><tspan x="16" y="8978.9">zutreffend. Ein Termin hat immer</tspan><tspan x="16" y="8998.9">Titel, Art, Team und Beginn; leere</tspan><tspan x="16" y="9018.9">Angaben (Ort, Beschreibung) lassen</tspan><tspan x="16" y="9038.9">ihre Zeile weg. Der Fall „es gibt</tspan><tspan x="16" y="9058.9">keinen Termin“ ist Nicht gefunden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="353.6">Terminliste · Zustand Normal (kommend)</tspan></text>
+<rect x="832" y="370" width="768" height="1320" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="465.2">Termine</tspan></text>
+<rect x="1307.472" y="432.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1327.639,454.0 1339.306,454.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,448.167 1333.472,459.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1351.472" y="459.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="498" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="928.0" y="498" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="960.667,515.0 951.5,524.167 947.334,520.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="523.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1129.52" y="523.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="585.3">Montag, 14. Dezember</tspan></text>
+<rect x="928.0" y="600" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="626.9">19:00 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="653.6">Leiterrunde Dezember</tspan></text>
+<rect x="944.0" y="664" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="682.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="710.9">Leitungsteam · Gemeindehaus St. Markus</tspan></text>
+<line x1="1473.5" y1="659.0" x2="1478.5" y2="664.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="664.0" x2="1473.5" y2="669.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="771.3">Mittwoch, 16. Dezember</tspan></text>
+<rect x="928.0" y="786" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="812.9">17:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="839.6">Gruppenstunde: Waldweihnacht</tspan></text>
+<rect x="944.0" y="850" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="868.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="896.9">Gruppe Wölfe · Waldparkplatz</tspan></text>
+<line x1="1473.5" y1="845.0" x2="1478.5" y2="850.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="850.0" x2="1473.5" y2="855.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="957.3">Donnerstag, 17. Dezember</tspan></text>
+<rect x="928.0" y="972" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="998.9">23:59 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="1025.6">Anmeldeschluss Winterfahrt</tspan></text>
+<rect x="944.0" y="1036" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="1054.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="1082.9">Jugendkreis</tspan></text>
+<line x1="1473.5" y1="1031.0" x2="1478.5" y2="1036.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="1036.0" x2="1473.5" y2="1041.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="1143.3">Freitag, 18. Dezember</tspan></text>
+<rect x="928.0" y="1158" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="1184.9">18:00 Uhr – So, 20.12., 14:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="1211.6">Winterfahrt</tspan></text>
+<rect x="944.0" y="1222" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="1240.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="1268.9">Jugendkreis · Jugendherberge Hohenfels</tspan></text>
+<line x1="1473.5" y1="1217.0" x2="1478.5" y2="1222.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="1222.0" x2="1473.5" y2="1227.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="1329.3">Mittwoch, 23. Dezember</tspan></text>
+<rect x="928.0" y="1344" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="1370.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="1397.6">Kassenprüfung</tspan></text>
+<rect x="944.0" y="1408" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="1426.9">Treffen</tspan></text>
+<rect x="1027.94" y="1408" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="1039.94" y="1426.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="1454.9">Vorstand · Büro</tspan></text>
+<line x1="1473.5" y1="1403.0" x2="1478.5" y2="1408.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="1408.0" x2="1473.5" y2="1413.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="1515.3">Donnerstag, 7. Januar 2027</tspan></text>
+<rect x="928.0" y="1530" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="1556.9">19:00 – 21:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="1583.6">Planungstreffen Zeltlager</tspan></text>
+<rect x="944.0" y="1594" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="1612.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="1640.9">Zeltlager 2027 · Online</tspan></text>
+<line x1="1473.5" y1="1589.0" x2="1478.5" y2="1594.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="1594.0" x2="1473.5" y2="1599.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="384.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="404.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="424.9">mittig</tspan><tspan x="1624" y="444.9">· Der App-Rahmen mit Navigation (Ticket 226, Eintrag</tspan><tspan x="1624" y="464.9">„Termine“) steht nicht in diesem Wireframe; hier ist nur</tspan><tspan x="1624" y="484.9">der Inhalt rechts bzw. unter ihm gezeichnet.</tspan><tspan x="1624" y="504.9">· Seitenkopf: h1 appointments.title „Termine“</tspan><tspan x="1624" y="524.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="1624" y="544.9">Button primär appointments.create „Termin anlegen“ mit</tspan><tspan x="1624" y="564.9">Plus-Symbol (S105), auf Mobil nur das Symbol (aria-label</tspan><tspan x="1624" y="584.9">aus appointments.create). Er öffnet den Dialog aus S14</tspan><tspan x="1624" y="604.9">und erscheint, sobald die Person Mitglied eines Teams</tspan><tspan x="1624" y="624.9">ist; die Umsetzung zeigt ihn erst mit dem Dialog (Ticket</tspan><tspan x="1624" y="644.9">246).</tspan><tspan x="1624" y="664.9">· Umschalter (S105, neu): Gruppe mit aria-label</tspan><tspan x="1624" y="684.9">appointments.view „Anzeige“, Segmente</tspan><tspan x="1624" y="704.9">appointments.view.upcoming „Kommend“ (Standard) und</tspan><tspan x="1624" y="724.9">appointments.view.past „Vergangene“. Er steht unter dem</tspan><tspan x="1624" y="744.9">Seitenkopf, auf Mobil in voller Spaltenbreite. Beim</tspan><tspan x="1624" y="764.9">Wechsel lädt die Liste neu (Zustand Laden), der Fokus</tspan><tspan x="1624" y="784.9">bleibt auf dem Segment.</tspan><tspan x="1624" y="804.9">· Kommend heißt: Das Ende (bei Frist/Marke der Beginn)</tspan><tspan x="1624" y="824.9">liegt nicht in der Vergangenheit; ein laufendes Treffen</tspan><tspan x="1624" y="844.9">bleibt also in der Liste. Sortiert nach Beginn, älteste</tspan><tspan x="1624" y="864.9">zuerst.</tspan><tspan x="1624" y="884.9">· Gruppiert nach Tag: Überschrift (semantisch h2)</tspan><tspan x="1624" y="904.9">appointments.day mit Wochentag, Tag und Monat, das Jahr</tspan><tspan x="1624" y="924.9">nur, wenn es nicht das laufende ist</tspan><tspan x="1624" y="944.9">({typography.style.heading-h3}, {text.primary}); je Tag</tspan><tspan x="1624" y="964.9">eine Liste (S105: Fläche {bg.surface}, Rahmen</tspan><tspan x="1624" y="984.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="1624" y="1004.9">{border.default}). Ein Termin steht unter dem Tag seines</tspan><tspan x="1624" y="1024.9">Beginns in seiner Zeitzone.</tspan><tspan x="1624" y="1044.9">· Zeile = Link zum Detail, die ganze Fläche ist</tspan><tspan x="1624" y="1064.9">bedienbar: Zeit ({typography.style.body-s-semibold},</tspan><tspan x="1624" y="1084.9">{text.secondary}), Titel</tspan><tspan x="1624" y="1104.9">({typography.style.body-m-semibold}, {text.primary}, Text</tspan><tspan x="1624" y="1124.9">des Links), Abzeichen, darunter Team und Ort</tspan><tspan x="1624" y="1144.9">({typography.style.body-s-regular}, {text.secondary}),</tspan><tspan x="1624" y="1164.9">rechts ein dekorativer Winkel. Innenabstand {space.4}</tspan><tspan x="1624" y="1184.9">seitlich, {space.3} oben und unten. Der Aufbau ist auf</tspan><tspan x="1624" y="1204.9">allen Breiten gleich: eine mehrtägige Zeit trägt keine</tspan><tspan x="1624" y="1224.9">feste Zeitspalte.</tspan><tspan x="1624" y="1244.9">· Art in jedem Eintrag als Abzeichen neutral (S105,</tspan><tspan x="1624" y="1264.9">Text): appointment.kind.meeting „Treffen“ oder</tspan><tspan x="1624" y="1284.9">appointment.kind.deadline „Frist/Marke“. Ort fehlt,</tspan><tspan x="1624" y="1304.9">entfällt er samt Trennpunkt (Anmeldeschluss).</tspan><tspan x="1624" y="1324.9">· Abgesagt: zusätzlich Abzeichen Gefahr</tspan><tspan x="1624" y="1344.9">appointment.status.cancelled „Abgesagt“</tspan><tspan x="1624" y="1364.9">({bg.danger-subtle}, {text.danger}) und Titel in</tspan><tspan x="1624" y="1384.9">{text.secondary}. Die Kennzeichnung ist Text, nicht nur</tspan><tspan x="1624" y="1404.9">Farbe. Zeit und Ort bleiben lesbar, der Termin bleibt in</tspan><tspan x="1624" y="1424.9">der Liste (Kassenprüfung).</tspan><tspan x="1624" y="1444.9">· Zeitangaben (Intl.DateTimeFormat, Zeitzone des Termins,</tspan><tspan x="1624" y="1464.9">Sprache der Oberfläche): Treffen am selben Tag als</tspan><tspan x="1624" y="1484.9">Bereich „19:00 – 21:00 Uhr“; endet es an einem anderen</tspan><tspan x="1624" y="1504.9">Tag, trägt das Ende Wochentag und Datum („18:00 Uhr – So,</tspan><tspan x="1624" y="1524.9">20.12., 14:00 Uhr“, Winterfahrt); Frist/Marke nur die</tspan><tspan x="1624" y="1544.9">Uhrzeit „23:59 Uhr“, ohne „bis“ oder „ab“, weil die Art</tspan><tspan x="1624" y="1564.9">Frist und Marke nicht unterscheidet.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="1745.6">Terminliste · Zustand Normal (Vergangene)</tspan></text>
+<rect x="832" y="1762" width="768" height="994" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="1857.2">Termine</tspan></text>
+<rect x="1307.472" y="1824.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1327.639,1846.0 1339.306,1846.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,1840.167 1333.472,1851.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1351.472" y="1851.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="1890" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="972.0" y="1915.6">Kommend</tspan></text>
+<rect x="1085.52" y="1890" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="1118.187,1907.0 1109.02,1916.167 1104.854,1912.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1129.52" y="1915.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="1977.3">Freitag, 11. Dezember</tspan></text>
+<rect x="928.0" y="1992" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="2018.9">17:00 – 18:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="2045.6">Gruppenstunde: Basteln</tspan></text>
+<rect x="944.0" y="2056" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="2074.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="2102.9">Gruppe Wölfe · Gemeindehaus St. Markus</tspan></text>
+<line x1="1473.5" y1="2051.0" x2="1478.5" y2="2056.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="2056.0" x2="1473.5" y2="2061.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="2163.3">Mittwoch, 9. Dezember</tspan></text>
+<rect x="928.0" y="2178" width="576" height="256" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="2204.9">19:30 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="2231.6">Vorstandssitzung</tspan></text>
+<rect x="944.0" y="2242" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="2260.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="2288.9">Vorstand · Büro</tspan></text>
+<line x1="1473.5" y1="2237.0" x2="1478.5" y2="2242.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="2242.0" x2="1473.5" y2="2247.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="2332.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="2359.6">Elternabend Winterfahrt</tspan></text>
+<rect x="944.0" y="2370" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="2388.9">Treffen</tspan></text>
+<rect x="1027.94" y="2370" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="1039.94" y="2388.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="2416.9">Jugendkreis · Pfarrsaal</tspan></text>
+<line x1="928.0" y1="2306" x2="1504.0" y2="2306" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="1473.5" y1="2365.0" x2="1478.5" y2="2370.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="2370.0" x2="1473.5" y2="2375.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="2477.3">Samstag, 5. Dezember</tspan></text>
+<rect x="928.0" y="2492" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="2518.9">10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="944.0" y="2545.6">Anmeldestart Winterfahrt</tspan></text>
+<rect x="944.0" y="2556" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="956.0" y="2574.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="944.0" y="2602.9">Jugendkreis</tspan></text>
+<line x1="1473.5" y1="2551.0" x2="1478.5" y2="2556.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="1478.5" y1="2556.0" x2="1473.5" y2="2561.0" stroke="#5B4738" stroke-width="2"/>
+<rect x="928.0" y="2644" width="576" height="80" rx="12" fill="#F8F0FF" stroke="#9333EA"/>
+<ellipse cx="956.0" cy="2672.0" rx="10.0" ry="10.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<polyline points="956.0,2676.0 956.0,2672.0" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="956.0" cy="2668.0" rx="1.0" ry="1.0" fill="#1D4ED8" stroke="#1D4ED8"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="980.0" y="2677.6">Es werden nur die 200 jüngsten vergangenen Termine</tspan><tspan x="980.0" y="2701.6">angezeigt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="1776.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="1796.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="1816.9">mittig</tspan><tspan x="1624" y="1836.9">· Umschalter auf „Vergangene“: umgekehrte Reihenfolge,</tspan><tspan x="1624" y="1856.9">jüngster Termin zuerst, Tage absteigend und auch</tspan><tspan x="1624" y="1876.9">innerhalb eines Tages. Aufbau der Zeile, Zeitangaben und</tspan><tspan x="1624" y="1896.9">Abzeichen bleiben wie bei „Kommend“; abgesagte Termine</tspan><tspan x="1624" y="1916.9">(Elternabend) bleiben sichtbar, die Frist/Marke zeigt</tspan><tspan x="1624" y="1936.9">wieder nur die Uhrzeit.</tspan><tspan x="1624" y="1956.9">· Gekürzt: Die Liste zeigt höchstens 200 Einträge</tspan><tspan x="1624" y="1976.9">(Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein</tspan><tspan x="1624" y="1996.9">Alert Info ohne Schließen (S105, Ersatzfarben wie dort</tspan><tspan x="1624" y="2016.9">vermerkt) appointments.truncated.past „Es werden nur die</tspan><tspan x="1624" y="2036.9">200 jüngsten vergangenen Termine angezeigt.“, bei</tspan><tspan x="1624" y="2056.9">„Kommend“ appointments.truncated.upcoming „Es werden nur</tspan><tspan x="1624" y="2076.9">die 200 nächsten Termine angezeigt.“. Blättern und</tspan><tspan x="1624" y="2096.9">Filtern sind nicht Teil dieser Story.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2811.6">Terminliste · Zustand Leer (Mitglied eines Teams)</tspan></text>
+<rect x="832" y="2828" width="768" height="344" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="2923.2">Termine</tspan></text>
+<rect x="1307.472" y="2890.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1327.639,2912.0 1339.306,2912.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,2906.167 1333.472,2917.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1351.472" y="2917.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="2956" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="928.0" y="2956" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="960.667,2973.0 951.5,2982.167 947.334,2978.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="2981.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1129.52" y="2981.6">Vergangene</tspan></text>
+<rect x="928.0" y="3024" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="944.0" y="3057.6">Für deine Teams stehen keine Termine an.</tspan></text>
+<rect x="944.0" y="3080" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="964.167,3102.0 975.834,3102.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="970.0,3096.167 970.0,3107.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="988.0" y="3107.6">Termin anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2842.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="2862.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="2882.9">mittig</tspan><tspan x="1624" y="2902.9">· Leer, Mitglied mindestens eines Teams (Ansicht</tspan><tspan x="1624" y="2922.9">„Kommend“): Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="1624" y="2942.9">{border.default}) mit Text appointments.empty.text „Für</tspan><tspan x="1624" y="2962.9">deine Teams stehen keine Termine an.“</tspan><tspan x="1624" y="2982.9">({typography.style.body-m-regular}, {text.muted}) und</tspan><tspan x="1624" y="3002.9">Button primär appointments.empty.create „Termin anlegen“</tspan><tspan x="1624" y="3022.9">mit Plus-Symbol: Handlungsaufforderung, führt in den</tspan><tspan x="1624" y="3042.9">Dialog aus S14. Der Button im Kopf bleibt wie in S9</tspan><tspan x="1624" y="3062.9">stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3227.6">Terminliste · Zustand Leer (Vergangene)</tspan></text>
+<rect x="832" y="3244" width="768" height="284" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="3339.2">Termine</tspan></text>
+<rect x="1307.472" y="3306.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1327.639,3328.0 1339.306,3328.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,3322.167 1333.472,3333.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1351.472" y="3333.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="3372" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="972.0" y="3397.6">Kommend</tspan></text>
+<rect x="1085.52" y="3372" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="1118.187,3389.0 1109.02,3398.167 1104.854,3394.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1129.52" y="3397.6">Vergangene</tspan></text>
+<rect x="928.0" y="3440" width="576" height="56" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="944.0" y="3473.6">Es gibt keine vergangenen Termine.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3258.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3278.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="3298.9">mittig</tspan><tspan x="1624" y="3318.9">· Leer in der Ansicht „Vergangene“: nur der Text</tspan><tspan x="1624" y="3338.9">appointments.empty.past „Es gibt keine vergangenen</tspan><tspan x="1624" y="3358.9">Termine.“, ohne Button: Ein neuer Termin läge in der</tspan><tspan x="1624" y="3378.9">Zukunft und stünde hier nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3583.6">Terminliste · Zustand Leer (ohne Team)</tspan></text>
+<rect x="832" y="3600" width="768" height="276" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="3695.2">Termine</tspan></text>
+<rect x="928.0" y="3728" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="944.0" y="3761.6">Termine gehören zu Teams. Du bist noch in keinem Team.</tspan></text>
+<rect x="944.0" y="3784" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="967.632" y="3811.6">Zu den Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3614.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3634.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="3654.9">mittig</tspan><tspan x="1624" y="3674.9">· Leer ohne Team: Text appointments.empty.no-team</tspan><tspan x="1624" y="3694.9">„Termine gehören zu Teams. Du bist noch in keinem Team.“</tspan><tspan x="1624" y="3714.9">und Button sekundär appointments.empty.teams „Zu den</tspan><tspan x="1624" y="3734.9">Teams“ (Link zur Teamliste aus S9, dort wird ein Team</tspan><tspan x="1624" y="3754.9">angelegt). Im Kopf fehlen „Termin anlegen“ (ohne Team</tspan><tspan x="1624" y="3774.9">gibt es keinen Ort für den Termin) und der Umschalter</tspan><tspan x="1624" y="3794.9">(nichts zu wechseln).</tspan><tspan x="1624" y="3814.9">· Welche Leervariante gilt, entscheidet die Seite über</tspan><tspan x="1624" y="3834.9">team.list: leere Teamliste → ohne Team, sonst Mitglied</tspan><tspan x="1624" y="3854.9">(Hinweis für die Umsetzung).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3931.6">Terminliste · Zustand Laden</tspan></text>
+<rect x="832" y="3948" width="768" height="332" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="4043.2">Termine</tspan></text>
+<rect x="1307.472" y="4010.0" width="196.528" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<polyline points="1327.639,4032.0 1339.306,4032.0" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,4026.167 1333.472,4037.834" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1351.472" y="4037.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="4076" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="928.0" y="4076" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="960.667,4093.0 951.5,4102.167 947.334,4098.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="4101.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1129.52" y="4101.6">Vergangene</tspan></text>
+<rect x="928.0" y="4144" width="576" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="944.0" y="4174.9">Lädt …</tspan></text>
+<rect x="944.0" y="4188" width="380.79999999999995" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="944.0" y="4216" width="272.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3962.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="3982.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="4002.9">mittig</tspan><tspan x="1624" y="4022.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="1624" y="4042.9">role=status) mit Platzhalterbalken; „Termin anlegen“ ist</tspan><tspan x="1624" y="4062.9">deaktiviert ({bg.muted}, {text.muted}, {border.default}),</tspan><tspan x="1624" y="4082.9">solange die Mitgliedschaft nicht bekannt ist. Der</tspan><tspan x="1624" y="4102.9">Umschalter bleibt bedienbar. Beim Wechsel</tspan><tspan x="1624" y="4122.9">Kommend/Vergangene zeigt nur der Listenbereich diesen</tspan><tspan x="1624" y="4142.9">Zustand, der Fokus bleibt auf dem Umschalter.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4335.6">Terminliste · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="832" y="4352" width="768" height="344" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="4447.2">Termine</tspan></text>
+<rect x="1307.472" y="4414.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1327.639,4436.0 1339.306,4436.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1333.472,4430.167 1333.472,4441.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1351.472" y="4441.6">Termin anlegen</tspan></text>
+<rect x="928.0" y="4480" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="928.0" y="4480" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="960.667,4497.0 951.5,4506.167 947.334,4502.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="4505.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1129.52" y="4505.6">Vergangene</tspan></text>
+<rect x="928.0" y="4548" width="576" height="56" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="956.0" cy="4576.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="959.0,4573.0 953.0,4579.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="953.0,4573.0 959.0,4579.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="980.0" y="4581.6">Die Termine konnten nicht geladen werden.</tspan></text>
+<rect x="928.0" y="4620" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="946.5,4642.0 946.592,4640.827 946.867,4639.682 947.317,4638.595 947.932,4637.592 948.697,4636.697 949.592,4635.932 950.595,4635.317 951.682,4634.867 952.827,4634.592 954.0,4634.5 954.621,4634.526 955.237,4634.6 955.847,4634.72 956.445,4634.886 957.029,4635.098 957.595,4635.354 958.14,4635.652 958.661,4635.991 959.154,4636.369 959.617,4636.783 961.5,4638.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="961.5,4634.5 961.5,4638.667 957.333,4638.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="961.5,4642.0 961.408,4643.173 961.133,4644.318 960.683,4645.405 960.068,4646.408 959.303,4647.303 958.408,4648.068 957.405,4648.683 956.318,4649.133 955.173,4649.408 954.0,4649.5 953.379,4649.474 952.763,4649.4 952.153,4649.28 951.555,4649.114 950.971,4648.902 950.405,4648.646 949.86,4648.348 949.339,4648.009 948.846,4647.631 948.383,4647.217 946.5,4645.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="950.667,4645.333 946.5,4645.333 946.5,4649.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="4647.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4366.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4386.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="4406.9">mittig</tspan><tspan x="1624" y="4426.9">· Alert Fehler appointments.error „Die Termine konnten</tspan><tspan x="1624" y="4446.9">nicht geladen werden.“ ohne Schließen (S105, role=alert)</tspan><tspan x="1624" y="4466.9">und Button sekundär appointments.retry „Erneut versuchen“</tspan><tspan x="1624" y="4486.9">mit Symbol refresh-cw; er lädt dieselbe Ansicht (Kommend</tspan><tspan x="1624" y="4506.9">oder Vergangene) neu. Kopf und Umschalter bleiben stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4751.6">Termin-Detail · Zustand Normal (Treffen)</tspan></text>
+<rect x="832" y="4768" width="768" height="696" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="4832" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="4859.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="4931.2">Leiterrunde Dezember</tspan></text>
+<rect x="928.0" y="4952" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="940.0" y="4970.9">Treffen</tspan></text>
+<rect x="928.0" y="5004" width="576" height="360" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5030.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5033.6">Montag, 14. Dezember 2026, 19:00 Uhr</tspan></text>
+<line x1="928.0" y1="5052" x2="1504.0" y2="5052" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5078.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5081.6">Montag, 14. Dezember 2026, 21:00 Uhr</tspan></text>
+<line x1="928.0" y1="5100" x2="1504.0" y2="5100" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5126.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5129.6">Europe/Berlin</tspan></text>
+<line x1="928.0" y1="5148" x2="1504.0" y2="5148" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5174.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5177.6">Gemeindehaus St. Markus</tspan></text>
+<line x1="928.0" y1="5196" x2="1504.0" y2="5196" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5222.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5225.6">Leitungsteam</tspan></text>
+<line x1="928.0" y1="5244" x2="1504.0" y2="5244" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5270.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5273.6">Rückblick auf die Waldweihnacht, Planung der</tspan><tspan x="1088.0" y="5297.6">Winterfahrt und Verteilung der Gruppenstunden</tspan><tspan x="1088.0" y="5321.6">im Januar.</tspan><tspan x="1088.0" y="5345.6">Bitte Kalender mitbringen.</tspan></text>
+<rect x="928.0" y="5388" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="947.816" y="5415.6">Ändern</tspan></text>
+<rect x="1026.512" y="5388" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1046.964" y="5415.6">Absagen</tspan></text>
+<rect x="1134.7759999999998" y="5388" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1155.2279999999998" y="5415.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="4782.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="4802.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="4822.9">mittig</tspan><tspan x="1624" y="4842.9">· Kopf: Button sekundär appointment.back „Alle Termine“</tspan><tspan x="1624" y="4862.9">(S105) führt zur Liste und ist auf Mobil der schnelle Weg</tspan><tspan x="1624" y="4882.9">zurück. Darunter der Titel als h1</tspan><tspan x="1624" y="4902.9">({typography.style.heading-h1}, {text.primary}; lange</tspan><tspan x="1624" y="4922.9">Titel brechen um) und die Abzeichen für Art und, falls</tspan><tspan x="1624" y="4942.9">abgesagt, „Abgesagt“.</tspan><tspan x="1624" y="4962.9">· Angaben in einer Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="1624" y="4982.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="1624" y="5002.9">{border.default}) als Liste von Beschriftung/Wert-Paaren</tspan><tspan x="1624" y="5022.9">(dl): Beschriftung ({typography.style.body-s-semibold},</tspan><tspan x="1624" y="5042.9">{text.secondary}), Wert</tspan><tspan x="1624" y="5062.9">({typography.style.body-m-regular}, {text.primary}).</tspan><tspan x="1624" y="5082.9">Mobil steht die Beschriftung über dem Wert, ab Tablet</tspan><tspan x="1624" y="5102.9">links in einer Spalte von 128 px.</tspan><tspan x="1624" y="5122.9">· Beginn und Ende mit vollem Datum („Montag, 14. Dezember</tspan><tspan x="1624" y="5142.9">2026, 19:00 Uhr“), in der Zeitzone des Termins. Die</tspan><tspan x="1624" y="5162.9">Zeitzone steht als eigene Zeile (appointment.time-zone),</tspan><tspan x="1624" y="5182.9">solange nicht auf die Person umgerechnet wird (Ticket</tspan><tspan x="1624" y="5202.9">16); danach kann sie entfallen oder die Zeitzone der</tspan><tspan x="1624" y="5222.9">Person nennen.</tspan><tspan x="1624" y="5242.9">· Ort und Beschreibung stehen nur, wenn sie vorhanden</tspan><tspan x="1624" y="5262.9">sind. Die Beschreibung behält Zeilenumbrüche und bricht</tspan><tspan x="1624" y="5282.9">lange Zeilen um; kein Markdown, keine Links (nicht Teil</tspan><tspan x="1624" y="5302.9">der Story).</tspan><tspan x="1624" y="5322.9">· Platz für Aktionen unter der Karte: gestrichelte Felder</tspan><tspan x="1624" y="5342.9">in Buttongröße für Ändern und Absagen (Story 15) und</tspan><tspan x="1624" y="5362.9">Löschen (Ticket 143); in der Oberfläche leer. Kommen die</tspan><tspan x="1624" y="5382.9">Aktionen hinzu, ändert sich das Layout nicht. Welche</tspan><tspan x="1624" y="5402.9">Aktion bei einem abgesagten Termin steht (etwa</tspan><tspan x="1624" y="5422.9">Wiederherstellen), legt Story 15 fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="5519.6">Termin-Detail · Zustand Normal (abgesagt)</tspan></text>
+<rect x="832" y="5536" width="768" height="704" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="5600" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="5627.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#5B4738" font-weight="bold"><tspan x="928.0" y="5699.2">Kassenprüfung</tspan></text>
+<rect x="928.0" y="5720" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="940.0" y="5738.9">Treffen</tspan></text>
+<rect x="1011.94" y="5720" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="1023.94" y="5738.9">Abgesagt</tspan></text>
+<rect x="928.0" y="5772" width="576" height="56" rx="12" fill="#FEFCE8" stroke="#F2E2D2"/>
+<polyline points="965.73,5806.0 957.73,5792.0 957.485,5791.657 957.173,5791.374 956.809,5791.162 956.409,5791.03 955.99,5790.986 955.571,5791.03 955.171,5791.162 954.807,5791.374 954.495,5791.657 954.25,5792.0 946.25,5806.0 946.079,5806.384 945.993,5806.795 945.994,5807.214 946.082,5807.625 946.254,5808.008 946.503,5808.346 946.817,5808.625 947.182,5808.833 947.582,5808.96 948.0,5809.0 964.0,5809.0 964.416,5808.956 964.813,5808.826 965.175,5808.617 965.485,5808.337 965.731,5807.999 965.9,5807.617 965.987,5807.208 965.987,5806.791 965.9,5806.382 965.73,5806.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="956.0,5797.0 956.0,5801.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="956.0" cy="5805.0" rx="1.0" ry="1.0" fill="#92400E" stroke="#92400E"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="980.0" y="5805.6">Dieser Termin wurde abgesagt.</tspan></text>
+<rect x="928.0" y="5852" width="576" height="288" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5878.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5881.6">Mittwoch, 23. Dezember 2026, 18:00 Uhr</tspan></text>
+<line x1="928.0" y1="5900" x2="1504.0" y2="5900" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5926.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5929.6">Mittwoch, 23. Dezember 2026, 19:00 Uhr</tspan></text>
+<line x1="928.0" y1="5948" x2="1504.0" y2="5948" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="5974.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="5977.6">Europe/Berlin</tspan></text>
+<line x1="928.0" y1="5996" x2="1504.0" y2="5996" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6022.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6025.6">Büro</tspan></text>
+<line x1="928.0" y1="6044" x2="1504.0" y2="6044" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6070.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6073.6">Vorstand</tspan></text>
+<line x1="928.0" y1="6092" x2="1504.0" y2="6092" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6118.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6121.6">Verschoben auf Januar, neuer Termin folgt.</tspan></text>
+<rect x="928.0" y="6164" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="947.816" y="6191.6">Ändern</tspan></text>
+<rect x="1026.512" y="6164" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1046.964" y="6191.6">Absagen</tspan></text>
+<rect x="1134.7759999999998" y="6164" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1155.2279999999998" y="6191.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="5550.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="5570.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="5590.9">mittig</tspan><tspan x="1624" y="5610.9">· Abgesagter Termin: Abzeichen „Abgesagt“ neben der Art,</tspan><tspan x="1624" y="5630.9">Titel in {text.secondary} und darüber der Hinweis als</tspan><tspan x="1624" y="5650.9">Alert Warnung (S105, ohne Schließen)</tspan><tspan x="1624" y="5670.9">appointment.cancelled.notice „Dieser Termin wurde</tspan><tspan x="1624" y="5690.9">abgesagt.“ Alle Angaben bleiben lesbar; die Kennzeichnung</tspan><tspan x="1624" y="5710.9">ist Text, nicht nur Farbe.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="6295.6">Termin-Detail · Zustand Normal (Frist/Marke)</tspan></text>
+<rect x="832" y="6312" width="768" height="480" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="6376" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="6403.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="6475.2">Anmeldeschluss Winterfahrt</tspan></text>
+<rect x="928.0" y="6496" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="940.0" y="6514.9">Frist/Marke</tspan></text>
+<rect x="928.0" y="6548" width="576" height="144" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6574.9">Zeitpunkt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6577.6">Donnerstag, 17. Dezember 2026, 23:59 Uhr</tspan></text>
+<line x1="928.0" y1="6596" x2="1504.0" y2="6596" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6622.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6625.6">Europe/Berlin</tspan></text>
+<line x1="928.0" y1="6644" x2="1504.0" y2="6644" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="944.0" y="6670.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="1088.0" y="6673.6">Jugendkreis</tspan></text>
+<rect x="928.0" y="6716" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="947.816" y="6743.6">Ändern</tspan></text>
+<rect x="1026.512" y="6716" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1046.964" y="6743.6">Absagen</tspan></text>
+<rect x="1134.7759999999998" y="6716" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1155.2279999999998" y="6743.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="6326.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="6346.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="6366.9">mittig</tspan><tspan x="1624" y="6386.9">· Frist/Marke: eine Zeile „Zeitpunkt“ (appointment.at)</tspan><tspan x="1624" y="6406.9">statt Beginn und Ende. Ohne Ort und ohne Beschreibung</tspan><tspan x="1624" y="6426.9">entfallen die Zeilen, es steht kein Platzhalter „–“ da.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="6847.6">Termin-Detail · Zustand Laden</tspan></text>
+<rect x="832" y="6864" width="768" height="268" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="6928" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="6955.6">Alle Termine</tspan></text>
+<rect x="928.0" y="6996" width="576" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="944.0" y="7026.9">Lädt …</tspan></text>
+<rect x="944.0" y="7040" width="380.79999999999995" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="944.0" y="7068" width="272.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="6878.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="6898.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="6918.9">mittig</tspan><tspan x="1624" y="6938.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="1624" y="6958.9">role=status); Titel und Karte erscheinen erst mit den</tspan><tspan x="1624" y="6978.9">Daten. „Alle Termine“ ist sofort bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="7187.6">Termin-Detail · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="832" y="7204" width="768" height="280" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="7268" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="7295.6">Alle Termine</tspan></text>
+<rect x="928.0" y="7336" width="576" height="56" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="956.0" cy="7364.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="959.0,7361.0 953.0,7367.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="953.0,7361.0 959.0,7367.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="980.0" y="7369.6">Der Termin konnte nicht geladen werden.</tspan></text>
+<rect x="928.0" y="7408" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="946.5,7430.0 946.592,7428.827 946.867,7427.682 947.317,7426.595 947.932,7425.592 948.697,7424.697 949.592,7423.932 950.595,7423.317 951.682,7422.867 952.827,7422.592 954.0,7422.5 954.621,7422.526 955.237,7422.6 955.847,7422.72 956.445,7422.886 957.029,7423.098 957.595,7423.354 958.14,7423.652 958.661,7423.991 959.154,7424.369 959.617,7424.783 961.5,7426.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="961.5,7422.5 961.5,7426.667 957.333,7426.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="961.5,7430.0 961.408,7431.173 961.133,7432.318 960.683,7433.405 960.068,7434.408 959.303,7435.303 958.408,7436.068 957.405,7436.683 956.318,7437.133 955.173,7437.408 954.0,7437.5 953.379,7437.474 952.763,7437.4 952.153,7437.28 951.555,7437.114 950.971,7436.902 950.405,7436.646 949.86,7436.348 949.339,7436.009 948.846,7435.631 948.383,7435.217 946.5,7433.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="950.667,7433.333 946.5,7433.333 946.5,7437.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="972.0" y="7435.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="7218.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="7238.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="7258.9">mittig</tspan><tspan x="1624" y="7278.9">· Alert Fehler appointment.error „Der Termin konnte nicht</tspan><tspan x="1624" y="7298.9">geladen werden.“ ohne Schließen (role=alert) und Button</tspan><tspan x="1624" y="7318.9">sekundär appointment.retry „Erneut versuchen“. Fehler</tspan><tspan x="1624" y="7338.9">beim Laden sind Netz- oder Serverfehler; ein unbekannter</tspan><tspan x="1624" y="7358.9">oder verborgener Termin ist der nächste Zustand.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="7539.6">Termin-Detail · Zustand Ohne Berechtigung (nicht gefunden)</tspan></text>
+<rect x="832" y="7556" width="768" height="240" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="928.0" y="7620" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="951.632" y="7647.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="928.0" y="7719.2">Termin nicht gefunden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="928.0" y="7757.6">Prüfe den Link oder wähle einen Termin aus der Liste.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="7570.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page}; Rand</tspan><tspan x="1624" y="7590.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="1624" y="7610.9">mittig</tspan><tspan x="1624" y="7630.9">· „Nicht gefunden“ ist hier zugleich der Zustand Ohne</tspan><tspan x="1624" y="7650.9">Berechtigung: Der Server antwortet für einen unbekannten</tspan><tspan x="1624" y="7670.9">Termin, einen Termin ohne Mitgliedschaft und den Termin</tspan><tspan x="1624" y="7690.9">eines gelöschten Teams gleich (not_found), und die Seite</tspan><tspan x="1624" y="7710.9">zeigt in allen Fällen dieselbe Meldung, ohne Hinweis auf</tspan><tspan x="1624" y="7730.9">seine Existenz.</tspan><tspan x="1624" y="7750.9">· h1 appointment.not-found.title „Termin nicht gefunden“</tspan><tspan x="1624" y="7770.9">und Text appointment.not-found.text „Prüfe den Link oder</tspan><tspan x="1624" y="7790.9">wähle einen Termin aus der Liste.“</tspan><tspan x="1624" y="7810.9">({typography.style.body-m-regular}, {text.secondary});</tspan><tspan x="1624" y="7830.9">der Weg zurück ist „Alle Termine“. Auch hier steht die</tspan><tspan x="1624" y="7850.9">Meldung ohne Alert, es ist kein Fehler des Systems.</tspan></text>
+<rect x="840.0" y="7896" width="752" height="136" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="7918.9">Terminliste, Ohne Berechtigung: nicht zutreffend. Die Liste enthält nur Termine, die die Person</tspan><tspan x="848" y="7938.9">sehen darf; die übrigen fehlen ohne Hinweis. Die Seite selbst steht jeder angemeldeten Person</tspan><tspan x="848" y="7958.9">offen (ohne Team: Leerzustand).</tspan><tspan x="848" y="7978.9">Termin-Detail, Leer: nicht zutreffend. Ein Termin hat immer Titel, Art, Team und Beginn; leere</tspan><tspan x="848" y="7998.9">Angaben (Ort, Beschreibung) lassen ihre Zeile weg. Der Fall „es gibt keinen Termin“ ist Nicht</tspan><tspan x="848" y="8018.9">gefunden.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="353.6">Terminliste · Zustand Normal (kommend)</tspan></text>
+<rect x="2112" y="370" width="1280" height="1320" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="465.2">Termine</tspan></text>
+<rect x="2843.472" y="432.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2863.639,454.0 2875.306,454.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,448.167 2869.472,459.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2887.472" y="459.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="498" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="2464.0" y="498" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2496.667,515.0 2487.5,524.167 2483.334,520.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="523.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2665.52" y="523.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="585.3">Montag, 14. Dezember</tspan></text>
+<rect x="2464.0" y="600" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="626.9">19:00 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="653.6">Leiterrunde Dezember</tspan></text>
+<rect x="2480.0" y="664" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="682.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="710.9">Leitungsteam · Gemeindehaus St. Markus</tspan></text>
+<line x1="3009.5" y1="659.0" x2="3014.5" y2="664.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="664.0" x2="3009.5" y2="669.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="771.3">Mittwoch, 16. Dezember</tspan></text>
+<rect x="2464.0" y="786" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="812.9">17:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="839.6">Gruppenstunde: Waldweihnacht</tspan></text>
+<rect x="2480.0" y="850" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="868.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="896.9">Gruppe Wölfe · Waldparkplatz</tspan></text>
+<line x1="3009.5" y1="845.0" x2="3014.5" y2="850.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="850.0" x2="3009.5" y2="855.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="957.3">Donnerstag, 17. Dezember</tspan></text>
+<rect x="2464.0" y="972" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="998.9">23:59 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="1025.6">Anmeldeschluss Winterfahrt</tspan></text>
+<rect x="2480.0" y="1036" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="1054.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="1082.9">Jugendkreis</tspan></text>
+<line x1="3009.5" y1="1031.0" x2="3014.5" y2="1036.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="1036.0" x2="3009.5" y2="1041.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="1143.3">Freitag, 18. Dezember</tspan></text>
+<rect x="2464.0" y="1158" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="1184.9">18:00 Uhr – So, 20.12., 14:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="1211.6">Winterfahrt</tspan></text>
+<rect x="2480.0" y="1222" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="1240.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="1268.9">Jugendkreis · Jugendherberge Hohenfels</tspan></text>
+<line x1="3009.5" y1="1217.0" x2="3014.5" y2="1222.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="1222.0" x2="3009.5" y2="1227.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="1329.3">Mittwoch, 23. Dezember</tspan></text>
+<rect x="2464.0" y="1344" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="1370.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="1397.6">Kassenprüfung</tspan></text>
+<rect x="2480.0" y="1408" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="1426.9">Treffen</tspan></text>
+<rect x="2563.94" y="1408" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="2575.94" y="1426.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="1454.9">Vorstand · Büro</tspan></text>
+<line x1="3009.5" y1="1403.0" x2="3014.5" y2="1408.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="1408.0" x2="3009.5" y2="1413.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="1515.3">Donnerstag, 7. Januar 2027</tspan></text>
+<rect x="2464.0" y="1530" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="1556.9">19:00 – 21:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="1583.6">Planungstreffen Zeltlager</tspan></text>
+<rect x="2480.0" y="1594" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="1612.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="1640.9">Zeltlager 2027 · Online</tspan></text>
+<line x1="3009.5" y1="1589.0" x2="3014.5" y2="1594.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="1594.0" x2="3009.5" y2="1599.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="384.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="404.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="424.9">mittig</tspan><tspan x="3416" y="444.9">· Der App-Rahmen mit Navigation (Ticket 226, Eintrag</tspan><tspan x="3416" y="464.9">„Termine“) steht nicht in diesem Wireframe; hier ist nur</tspan><tspan x="3416" y="484.9">der Inhalt rechts bzw. unter ihm gezeichnet.</tspan><tspan x="3416" y="504.9">· Seitenkopf: h1 appointments.title „Termine“</tspan><tspan x="3416" y="524.9">({typography.style.heading-h1}, {text.primary}); rechts</tspan><tspan x="3416" y="544.9">Button primär appointments.create „Termin anlegen“ mit</tspan><tspan x="3416" y="564.9">Plus-Symbol (S105), auf Mobil nur das Symbol (aria-label</tspan><tspan x="3416" y="584.9">aus appointments.create). Er öffnet den Dialog aus S14</tspan><tspan x="3416" y="604.9">und erscheint, sobald die Person Mitglied eines Teams</tspan><tspan x="3416" y="624.9">ist; die Umsetzung zeigt ihn erst mit dem Dialog (Ticket</tspan><tspan x="3416" y="644.9">246).</tspan><tspan x="3416" y="664.9">· Umschalter (S105, neu): Gruppe mit aria-label</tspan><tspan x="3416" y="684.9">appointments.view „Anzeige“, Segmente</tspan><tspan x="3416" y="704.9">appointments.view.upcoming „Kommend“ (Standard) und</tspan><tspan x="3416" y="724.9">appointments.view.past „Vergangene“. Er steht unter dem</tspan><tspan x="3416" y="744.9">Seitenkopf, auf Mobil in voller Spaltenbreite. Beim</tspan><tspan x="3416" y="764.9">Wechsel lädt die Liste neu (Zustand Laden), der Fokus</tspan><tspan x="3416" y="784.9">bleibt auf dem Segment.</tspan><tspan x="3416" y="804.9">· Kommend heißt: Das Ende (bei Frist/Marke der Beginn)</tspan><tspan x="3416" y="824.9">liegt nicht in der Vergangenheit; ein laufendes Treffen</tspan><tspan x="3416" y="844.9">bleibt also in der Liste. Sortiert nach Beginn, älteste</tspan><tspan x="3416" y="864.9">zuerst.</tspan><tspan x="3416" y="884.9">· Gruppiert nach Tag: Überschrift (semantisch h2)</tspan><tspan x="3416" y="904.9">appointments.day mit Wochentag, Tag und Monat, das Jahr</tspan><tspan x="3416" y="924.9">nur, wenn es nicht das laufende ist</tspan><tspan x="3416" y="944.9">({typography.style.heading-h3}, {text.primary}); je Tag</tspan><tspan x="3416" y="964.9">eine Liste (S105: Fläche {bg.surface}, Rahmen</tspan><tspan x="3416" y="984.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="3416" y="1004.9">{border.default}). Ein Termin steht unter dem Tag seines</tspan><tspan x="3416" y="1024.9">Beginns in seiner Zeitzone.</tspan><tspan x="3416" y="1044.9">· Zeile = Link zum Detail, die ganze Fläche ist</tspan><tspan x="3416" y="1064.9">bedienbar: Zeit ({typography.style.body-s-semibold},</tspan><tspan x="3416" y="1084.9">{text.secondary}), Titel</tspan><tspan x="3416" y="1104.9">({typography.style.body-m-semibold}, {text.primary}, Text</tspan><tspan x="3416" y="1124.9">des Links), Abzeichen, darunter Team und Ort</tspan><tspan x="3416" y="1144.9">({typography.style.body-s-regular}, {text.secondary}),</tspan><tspan x="3416" y="1164.9">rechts ein dekorativer Winkel. Innenabstand {space.4}</tspan><tspan x="3416" y="1184.9">seitlich, {space.3} oben und unten. Der Aufbau ist auf</tspan><tspan x="3416" y="1204.9">allen Breiten gleich: eine mehrtägige Zeit trägt keine</tspan><tspan x="3416" y="1224.9">feste Zeitspalte.</tspan><tspan x="3416" y="1244.9">· Art in jedem Eintrag als Abzeichen neutral (S105,</tspan><tspan x="3416" y="1264.9">Text): appointment.kind.meeting „Treffen“ oder</tspan><tspan x="3416" y="1284.9">appointment.kind.deadline „Frist/Marke“. Ort fehlt,</tspan><tspan x="3416" y="1304.9">entfällt er samt Trennpunkt (Anmeldeschluss).</tspan><tspan x="3416" y="1324.9">· Abgesagt: zusätzlich Abzeichen Gefahr</tspan><tspan x="3416" y="1344.9">appointment.status.cancelled „Abgesagt“</tspan><tspan x="3416" y="1364.9">({bg.danger-subtle}, {text.danger}) und Titel in</tspan><tspan x="3416" y="1384.9">{text.secondary}. Die Kennzeichnung ist Text, nicht nur</tspan><tspan x="3416" y="1404.9">Farbe. Zeit und Ort bleiben lesbar, der Termin bleibt in</tspan><tspan x="3416" y="1424.9">der Liste (Kassenprüfung).</tspan><tspan x="3416" y="1444.9">· Zeitangaben (Intl.DateTimeFormat, Zeitzone des Termins,</tspan><tspan x="3416" y="1464.9">Sprache der Oberfläche): Treffen am selben Tag als</tspan><tspan x="3416" y="1484.9">Bereich „19:00 – 21:00 Uhr“; endet es an einem anderen</tspan><tspan x="3416" y="1504.9">Tag, trägt das Ende Wochentag und Datum („18:00 Uhr – So,</tspan><tspan x="3416" y="1524.9">20.12., 14:00 Uhr“, Winterfahrt); Frist/Marke nur die</tspan><tspan x="3416" y="1544.9">Uhrzeit „23:59 Uhr“, ohne „bis“ oder „ab“, weil die Art</tspan><tspan x="3416" y="1564.9">Frist und Marke nicht unterscheidet.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="1745.6">Terminliste · Zustand Normal (Vergangene)</tspan></text>
+<rect x="2112" y="1762" width="1280" height="994" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="1857.2">Termine</tspan></text>
+<rect x="2843.472" y="1824.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2863.639,1846.0 2875.306,1846.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,1840.167 2869.472,1851.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2887.472" y="1851.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="1890" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2508.0" y="1915.6">Kommend</tspan></text>
+<rect x="2621.52" y="1890" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2654.187,1907.0 2645.02,1916.167 2640.854,1912.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2665.52" y="1915.6">Vergangene</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="1977.3">Freitag, 11. Dezember</tspan></text>
+<rect x="2464.0" y="1992" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="2018.9">17:00 – 18:30 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="2045.6">Gruppenstunde: Basteln</tspan></text>
+<rect x="2480.0" y="2056" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="2074.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="2102.9">Gruppe Wölfe · Gemeindehaus St. Markus</tspan></text>
+<line x1="3009.5" y1="2051.0" x2="3014.5" y2="2056.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="2056.0" x2="3009.5" y2="2061.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="2163.3">Mittwoch, 9. Dezember</tspan></text>
+<rect x="2464.0" y="2178" width="576" height="256" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="2204.9">19:30 – 21:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="2231.6">Vorstandssitzung</tspan></text>
+<rect x="2480.0" y="2242" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="2260.9">Treffen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="2288.9">Vorstand · Büro</tspan></text>
+<line x1="3009.5" y1="2237.0" x2="3014.5" y2="2242.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="2242.0" x2="3009.5" y2="2247.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="2332.9">18:00 – 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="2359.6">Elternabend Winterfahrt</tspan></text>
+<rect x="2480.0" y="2370" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="2388.9">Treffen</tspan></text>
+<rect x="2563.94" y="2370" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="2575.94" y="2388.9">Abgesagt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="2416.9">Jugendkreis · Pfarrsaal</tspan></text>
+<line x1="2464.0" y1="2306" x2="3040.0" y2="2306" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="3009.5" y1="2365.0" x2="3014.5" y2="2370.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="2370.0" x2="3009.5" y2="2375.0" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="2477.3">Samstag, 5. Dezember</tspan></text>
+<rect x="2464.0" y="2492" width="576" height="128" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="2518.9">10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2480.0" y="2545.6">Anmeldestart Winterfahrt</tspan></text>
+<rect x="2480.0" y="2556" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2492.0" y="2574.9">Frist/Marke</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2480.0" y="2602.9">Jugendkreis</tspan></text>
+<line x1="3009.5" y1="2551.0" x2="3014.5" y2="2556.0" stroke="#5B4738" stroke-width="2"/>
+<line x1="3014.5" y1="2556.0" x2="3009.5" y2="2561.0" stroke="#5B4738" stroke-width="2"/>
+<rect x="2464.0" y="2644" width="576" height="80" rx="12" fill="#F8F0FF" stroke="#9333EA"/>
+<ellipse cx="2492.0" cy="2672.0" rx="10.0" ry="10.0" fill="none" stroke="#1D4ED8" stroke-width="2"/>
+<polyline points="2492.0,2676.0 2492.0,2672.0" fill="none" stroke="#1D4ED8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2492.0" cy="2668.0" rx="1.0" ry="1.0" fill="#1D4ED8" stroke="#1D4ED8"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2516.0" y="2677.6">Es werden nur die 200 jüngsten vergangenen Termine</tspan><tspan x="2516.0" y="2701.6">angezeigt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="1776.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="1796.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="1816.9">mittig</tspan><tspan x="3416" y="1836.9">· Umschalter auf „Vergangene“: umgekehrte Reihenfolge,</tspan><tspan x="3416" y="1856.9">jüngster Termin zuerst, Tage absteigend und auch</tspan><tspan x="3416" y="1876.9">innerhalb eines Tages. Aufbau der Zeile, Zeitangaben und</tspan><tspan x="3416" y="1896.9">Abzeichen bleiben wie bei „Kommend“; abgesagte Termine</tspan><tspan x="3416" y="1916.9">(Elternabend) bleiben sichtbar, die Frist/Marke zeigt</tspan><tspan x="3416" y="1936.9">wieder nur die Uhrzeit.</tspan><tspan x="3416" y="1956.9">· Gekürzt: Die Liste zeigt höchstens 200 Einträge</tspan><tspan x="3416" y="1976.9">(Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein</tspan><tspan x="3416" y="1996.9">Alert Info ohne Schließen (S105, Ersatzfarben wie dort</tspan><tspan x="3416" y="2016.9">vermerkt) appointments.truncated.past „Es werden nur die</tspan><tspan x="3416" y="2036.9">200 jüngsten vergangenen Termine angezeigt.“, bei</tspan><tspan x="3416" y="2056.9">„Kommend“ appointments.truncated.upcoming „Es werden nur</tspan><tspan x="3416" y="2076.9">die 200 nächsten Termine angezeigt.“. Blättern und</tspan><tspan x="3416" y="2096.9">Filtern sind nicht Teil dieser Story.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2811.6">Terminliste · Zustand Leer (Mitglied eines Teams)</tspan></text>
+<rect x="2112" y="2828" width="1280" height="344" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="2923.2">Termine</tspan></text>
+<rect x="2843.472" y="2890.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2863.639,2912.0 2875.306,2912.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,2906.167 2869.472,2917.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2887.472" y="2917.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="2956" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="2464.0" y="2956" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2496.667,2973.0 2487.5,2982.167 2483.334,2978.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="2981.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2665.52" y="2981.6">Vergangene</tspan></text>
+<rect x="2464.0" y="3024" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2480.0" y="3057.6">Für deine Teams stehen keine Termine an.</tspan></text>
+<rect x="2480.0" y="3080" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2500.167,3102.0 2511.834,3102.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2506.0,3096.167 2506.0,3107.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2524.0" y="3107.6">Termin anlegen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2842.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="2862.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="2882.9">mittig</tspan><tspan x="3416" y="2902.9">· Leer, Mitglied mindestens eines Teams (Ansicht</tspan><tspan x="3416" y="2922.9">„Kommend“): Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="3416" y="2942.9">{border.default}) mit Text appointments.empty.text „Für</tspan><tspan x="3416" y="2962.9">deine Teams stehen keine Termine an.“</tspan><tspan x="3416" y="2982.9">({typography.style.body-m-regular}, {text.muted}) und</tspan><tspan x="3416" y="3002.9">Button primär appointments.empty.create „Termin anlegen“</tspan><tspan x="3416" y="3022.9">mit Plus-Symbol: Handlungsaufforderung, führt in den</tspan><tspan x="3416" y="3042.9">Dialog aus S14. Der Button im Kopf bleibt wie in S9</tspan><tspan x="3416" y="3062.9">stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3227.6">Terminliste · Zustand Leer (Vergangene)</tspan></text>
+<rect x="2112" y="3244" width="1280" height="284" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="3339.2">Termine</tspan></text>
+<rect x="2843.472" y="3306.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2863.639,3328.0 2875.306,3328.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,3322.167 2869.472,3333.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2887.472" y="3333.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="3372" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2508.0" y="3397.6">Kommend</tspan></text>
+<rect x="2621.52" y="3372" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2654.187,3389.0 2645.02,3398.167 2640.854,3394.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2665.52" y="3397.6">Vergangene</tspan></text>
+<rect x="2464.0" y="3440" width="576" height="56" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2480.0" y="3473.6">Es gibt keine vergangenen Termine.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3258.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3278.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="3298.9">mittig</tspan><tspan x="3416" y="3318.9">· Leer in der Ansicht „Vergangene“: nur der Text</tspan><tspan x="3416" y="3338.9">appointments.empty.past „Es gibt keine vergangenen</tspan><tspan x="3416" y="3358.9">Termine.“, ohne Button: Ein neuer Termin läge in der</tspan><tspan x="3416" y="3378.9">Zukunft und stünde hier nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3583.6">Terminliste · Zustand Leer (ohne Team)</tspan></text>
+<rect x="2112" y="3600" width="1280" height="276" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="3695.2">Termine</tspan></text>
+<rect x="2464.0" y="3728" width="576" height="116" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2480.0" y="3761.6">Termine gehören zu Teams. Du bist noch in keinem Team.</tspan></text>
+<rect x="2480.0" y="3784" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2503.632" y="3811.6">Zu den Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3614.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3634.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="3654.9">mittig</tspan><tspan x="3416" y="3674.9">· Leer ohne Team: Text appointments.empty.no-team</tspan><tspan x="3416" y="3694.9">„Termine gehören zu Teams. Du bist noch in keinem Team.“</tspan><tspan x="3416" y="3714.9">und Button sekundär appointments.empty.teams „Zu den</tspan><tspan x="3416" y="3734.9">Teams“ (Link zur Teamliste aus S9, dort wird ein Team</tspan><tspan x="3416" y="3754.9">angelegt). Im Kopf fehlen „Termin anlegen“ (ohne Team</tspan><tspan x="3416" y="3774.9">gibt es keinen Ort für den Termin) und der Umschalter</tspan><tspan x="3416" y="3794.9">(nichts zu wechseln).</tspan><tspan x="3416" y="3814.9">· Welche Leervariante gilt, entscheidet die Seite über</tspan><tspan x="3416" y="3834.9">team.list: leere Teamliste → ohne Team, sonst Mitglied</tspan><tspan x="3416" y="3854.9">(Hinweis für die Umsetzung).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3931.6">Terminliste · Zustand Laden</tspan></text>
+<rect x="2112" y="3948" width="1280" height="332" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="4043.2">Termine</tspan></text>
+<rect x="2843.472" y="4010.0" width="196.528" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<polyline points="2863.639,4032.0 2875.306,4032.0" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,4026.167 2869.472,4037.834" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2887.472" y="4037.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="4076" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="2464.0" y="4076" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2496.667,4093.0 2487.5,4102.167 2483.334,4098.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="4101.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2665.52" y="4101.6">Vergangene</tspan></text>
+<rect x="2464.0" y="4144" width="576" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="2480.0" y="4174.9">Lädt …</tspan></text>
+<rect x="2480.0" y="4188" width="380.79999999999995" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="2480.0" y="4216" width="272.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3962.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="3982.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="4002.9">mittig</tspan><tspan x="3416" y="4022.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="3416" y="4042.9">role=status) mit Platzhalterbalken; „Termin anlegen“ ist</tspan><tspan x="3416" y="4062.9">deaktiviert ({bg.muted}, {text.muted}, {border.default}),</tspan><tspan x="3416" y="4082.9">solange die Mitgliedschaft nicht bekannt ist. Der</tspan><tspan x="3416" y="4102.9">Umschalter bleibt bedienbar. Beim Wechsel</tspan><tspan x="3416" y="4122.9">Kommend/Vergangene zeigt nur der Listenbereich diesen</tspan><tspan x="3416" y="4142.9">Zustand, der Fokus bleibt auf dem Umschalter.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4335.6">Terminliste · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="2112" y="4352" width="1280" height="344" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="4447.2">Termine</tspan></text>
+<rect x="2843.472" y="4414.0" width="196.528" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="2863.639,4436.0 2875.306,4436.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2869.472,4430.167 2869.472,4441.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2887.472" y="4441.6">Termin anlegen</tspan></text>
+<rect x="2464.0" y="4480" width="315.04" height="44" rx="8" fill="#FFFFFF" stroke="#8A7360"/>
+<rect x="2464.0" y="4480" width="157.52" height="44" rx="8" fill="#F8F0FF" stroke="#9333EA"/>
+<polyline points="2496.667,4497.0 2487.5,4506.167 2483.334,4502.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="4505.6">Kommend</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2665.52" y="4505.6">Vergangene</tspan></text>
+<rect x="2464.0" y="4548" width="576" height="56" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2492.0" cy="4576.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="2495.0,4573.0 2489.0,4579.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2489.0,4573.0 2495.0,4579.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2516.0" y="4581.6">Die Termine konnten nicht geladen werden.</tspan></text>
+<rect x="2464.0" y="4620" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2482.5,4642.0 2482.592,4640.827 2482.867,4639.682 2483.317,4638.595 2483.932,4637.592 2484.697,4636.697 2485.592,4635.932 2486.595,4635.317 2487.682,4634.867 2488.827,4634.592 2490.0,4634.5 2490.621,4634.526 2491.237,4634.6 2491.847,4634.72 2492.445,4634.886 2493.029,4635.098 2493.595,4635.354 2494.14,4635.652 2494.661,4635.991 2495.154,4636.369 2495.617,4636.783 2497.5,4638.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2497.5,4634.5 2497.5,4638.667 2493.333,4638.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2497.5,4642.0 2497.408,4643.173 2497.133,4644.318 2496.683,4645.405 2496.068,4646.408 2495.303,4647.303 2494.408,4648.068 2493.405,4648.683 2492.318,4649.133 2491.173,4649.408 2490.0,4649.5 2489.379,4649.474 2488.763,4649.4 2488.153,4649.28 2487.555,4649.114 2486.971,4648.902 2486.405,4648.646 2485.86,4648.348 2485.339,4648.009 2484.846,4647.631 2484.383,4647.217 2482.5,4645.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2486.667,4645.333 2482.5,4645.333 2482.5,4649.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="4647.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4366.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4386.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="4406.9">mittig</tspan><tspan x="3416" y="4426.9">· Alert Fehler appointments.error „Die Termine konnten</tspan><tspan x="3416" y="4446.9">nicht geladen werden.“ ohne Schließen (S105, role=alert)</tspan><tspan x="3416" y="4466.9">und Button sekundär appointments.retry „Erneut versuchen“</tspan><tspan x="3416" y="4486.9">mit Symbol refresh-cw; er lädt dieselbe Ansicht (Kommend</tspan><tspan x="3416" y="4506.9">oder Vergangene) neu. Kopf und Umschalter bleiben stehen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4751.6">Termin-Detail · Zustand Normal (Treffen)</tspan></text>
+<rect x="2112" y="4768" width="1280" height="696" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="4832" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="4859.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="4931.2">Leiterrunde Dezember</tspan></text>
+<rect x="2464.0" y="4952" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2476.0" y="4970.9">Treffen</tspan></text>
+<rect x="2464.0" y="5004" width="576" height="360" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5030.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5033.6">Montag, 14. Dezember 2026, 19:00 Uhr</tspan></text>
+<line x1="2464.0" y1="5052" x2="3040.0" y2="5052" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5078.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5081.6">Montag, 14. Dezember 2026, 21:00 Uhr</tspan></text>
+<line x1="2464.0" y1="5100" x2="3040.0" y2="5100" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5126.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5129.6">Europe/Berlin</tspan></text>
+<line x1="2464.0" y1="5148" x2="3040.0" y2="5148" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5174.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5177.6">Gemeindehaus St. Markus</tspan></text>
+<line x1="2464.0" y1="5196" x2="3040.0" y2="5196" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5222.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5225.6">Leitungsteam</tspan></text>
+<line x1="2464.0" y1="5244" x2="3040.0" y2="5244" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5270.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5273.6">Rückblick auf die Waldweihnacht, Planung der</tspan><tspan x="2624.0" y="5297.6">Winterfahrt und Verteilung der Gruppenstunden</tspan><tspan x="2624.0" y="5321.6">im Januar.</tspan><tspan x="2624.0" y="5345.6">Bitte Kalender mitbringen.</tspan></text>
+<rect x="2464.0" y="5388" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2483.816" y="5415.6">Ändern</tspan></text>
+<rect x="2562.512" y="5388" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2582.964" y="5415.6">Absagen</tspan></text>
+<rect x="2670.7760000000003" y="5388" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2691.228" y="5415.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="4782.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="4802.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="4822.9">mittig</tspan><tspan x="3416" y="4842.9">· Kopf: Button sekundär appointment.back „Alle Termine“</tspan><tspan x="3416" y="4862.9">(S105) führt zur Liste und ist auf Mobil der schnelle Weg</tspan><tspan x="3416" y="4882.9">zurück. Darunter der Titel als h1</tspan><tspan x="3416" y="4902.9">({typography.style.heading-h1}, {text.primary}; lange</tspan><tspan x="3416" y="4922.9">Titel brechen um) und die Abzeichen für Art und, falls</tspan><tspan x="3416" y="4942.9">abgesagt, „Abgesagt“.</tspan><tspan x="3416" y="4962.9">· Angaben in einer Karte (Fläche {bg.surface}, Rahmen</tspan><tspan x="3416" y="4982.9">{border.default}, Ecken {radius.lg}, Trenner</tspan><tspan x="3416" y="5002.9">{border.default}) als Liste von Beschriftung/Wert-Paaren</tspan><tspan x="3416" y="5022.9">(dl): Beschriftung ({typography.style.body-s-semibold},</tspan><tspan x="3416" y="5042.9">{text.secondary}), Wert</tspan><tspan x="3416" y="5062.9">({typography.style.body-m-regular}, {text.primary}).</tspan><tspan x="3416" y="5082.9">Mobil steht die Beschriftung über dem Wert, ab Tablet</tspan><tspan x="3416" y="5102.9">links in einer Spalte von 128 px.</tspan><tspan x="3416" y="5122.9">· Beginn und Ende mit vollem Datum („Montag, 14. Dezember</tspan><tspan x="3416" y="5142.9">2026, 19:00 Uhr“), in der Zeitzone des Termins. Die</tspan><tspan x="3416" y="5162.9">Zeitzone steht als eigene Zeile (appointment.time-zone),</tspan><tspan x="3416" y="5182.9">solange nicht auf die Person umgerechnet wird (Ticket</tspan><tspan x="3416" y="5202.9">16); danach kann sie entfallen oder die Zeitzone der</tspan><tspan x="3416" y="5222.9">Person nennen.</tspan><tspan x="3416" y="5242.9">· Ort und Beschreibung stehen nur, wenn sie vorhanden</tspan><tspan x="3416" y="5262.9">sind. Die Beschreibung behält Zeilenumbrüche und bricht</tspan><tspan x="3416" y="5282.9">lange Zeilen um; kein Markdown, keine Links (nicht Teil</tspan><tspan x="3416" y="5302.9">der Story).</tspan><tspan x="3416" y="5322.9">· Platz für Aktionen unter der Karte: gestrichelte Felder</tspan><tspan x="3416" y="5342.9">in Buttongröße für Ändern und Absagen (Story 15) und</tspan><tspan x="3416" y="5362.9">Löschen (Ticket 143); in der Oberfläche leer. Kommen die</tspan><tspan x="3416" y="5382.9">Aktionen hinzu, ändert sich das Layout nicht. Welche</tspan><tspan x="3416" y="5402.9">Aktion bei einem abgesagten Termin steht (etwa</tspan><tspan x="3416" y="5422.9">Wiederherstellen), legt Story 15 fest.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="5519.6">Termin-Detail · Zustand Normal (abgesagt)</tspan></text>
+<rect x="2112" y="5536" width="1280" height="704" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="5600" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="5627.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#5B4738" font-weight="bold"><tspan x="2464.0" y="5699.2">Kassenprüfung</tspan></text>
+<rect x="2464.0" y="5720" width="75.94" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2476.0" y="5738.9">Treffen</tspan></text>
+<rect x="2547.94" y="5720" width="83.36" height="28" rx="9999" fill="#FEF2F2" stroke="#FEF2F2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C" font-weight="bold"><tspan x="2559.94" y="5738.9">Abgesagt</tspan></text>
+<rect x="2464.0" y="5772" width="576" height="56" rx="12" fill="#FEFCE8" stroke="#F2E2D2"/>
+<polyline points="2501.73,5806.0 2493.73,5792.0 2493.485,5791.657 2493.173,5791.374 2492.809,5791.162 2492.409,5791.03 2491.99,5790.986 2491.571,5791.03 2491.171,5791.162 2490.807,5791.374 2490.495,5791.657 2490.25,5792.0 2482.25,5806.0 2482.079,5806.384 2481.993,5806.795 2481.994,5807.214 2482.082,5807.625 2482.254,5808.008 2482.503,5808.346 2482.817,5808.625 2483.182,5808.833 2483.582,5808.96 2484.0,5809.0 2500.0,5809.0 2500.416,5808.956 2500.813,5808.826 2501.175,5808.617 2501.485,5808.337 2501.731,5807.999 2501.9,5807.617 2501.987,5807.208 2501.987,5806.791 2501.9,5806.382 2501.73,5806.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2492.0,5797.0 2492.0,5801.0" fill="none" stroke="#92400E" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2492.0" cy="5805.0" rx="1.0" ry="1.0" fill="#92400E" stroke="#92400E"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2516.0" y="5805.6">Dieser Termin wurde abgesagt.</tspan></text>
+<rect x="2464.0" y="5852" width="576" height="288" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5878.9">Beginn</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5881.6">Mittwoch, 23. Dezember 2026, 18:00 Uhr</tspan></text>
+<line x1="2464.0" y1="5900" x2="3040.0" y2="5900" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5926.9">Ende</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5929.6">Mittwoch, 23. Dezember 2026, 19:00 Uhr</tspan></text>
+<line x1="2464.0" y1="5948" x2="3040.0" y2="5948" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="5974.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="5977.6">Europe/Berlin</tspan></text>
+<line x1="2464.0" y1="5996" x2="3040.0" y2="5996" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6022.9">Ort</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6025.6">Büro</tspan></text>
+<line x1="2464.0" y1="6044" x2="3040.0" y2="6044" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6070.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6073.6">Vorstand</tspan></text>
+<line x1="2464.0" y1="6092" x2="3040.0" y2="6092" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6118.9">Beschreibung</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6121.6">Verschoben auf Januar, neuer Termin folgt.</tspan></text>
+<rect x="2464.0" y="6164" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2483.816" y="6191.6">Ändern</tspan></text>
+<rect x="2562.512" y="6164" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2582.964" y="6191.6">Absagen</tspan></text>
+<rect x="2670.7760000000003" y="6164" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2691.228" y="6191.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="5550.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="5570.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="5590.9">mittig</tspan><tspan x="3416" y="5610.9">· Abgesagter Termin: Abzeichen „Abgesagt“ neben der Art,</tspan><tspan x="3416" y="5630.9">Titel in {text.secondary} und darüber der Hinweis als</tspan><tspan x="3416" y="5650.9">Alert Warnung (S105, ohne Schließen)</tspan><tspan x="3416" y="5670.9">appointment.cancelled.notice „Dieser Termin wurde</tspan><tspan x="3416" y="5690.9">abgesagt.“ Alle Angaben bleiben lesbar; die Kennzeichnung</tspan><tspan x="3416" y="5710.9">ist Text, nicht nur Farbe.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="6295.6">Termin-Detail · Zustand Normal (Frist/Marke)</tspan></text>
+<rect x="2112" y="6312" width="1280" height="480" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="6376" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="6403.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="6475.2">Anmeldeschluss Winterfahrt</tspan></text>
+<rect x="2464.0" y="6496" width="105.62" height="28" rx="9999" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2476.0" y="6514.9">Frist/Marke</tspan></text>
+<rect x="2464.0" y="6548" width="576" height="144" rx="12" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6574.9">Zeitpunkt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6577.6">Donnerstag, 17. Dezember 2026, 23:59 Uhr</tspan></text>
+<line x1="2464.0" y1="6596" x2="3040.0" y2="6596" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6622.9">Zeitzone</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6625.6">Europe/Berlin</tspan></text>
+<line x1="2464.0" y1="6644" x2="3040.0" y2="6644" stroke="#F2E2D2" stroke-width="1"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2480.0" y="6670.9">Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2624.0" y="6673.6">Jugendkreis</tspan></text>
+<rect x="2464.0" y="6716" width="90.512" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2483.816" y="6743.6">Ändern</tspan></text>
+<rect x="2562.512" y="6716" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2582.964" y="6743.6">Absagen</tspan></text>
+<rect x="2670.7760000000003" y="6716" width="100.264" height="44" rx="8" fill="none" stroke="#F2E2D2" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2691.228" y="6743.6">Löschen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="6326.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="6346.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="6366.9">mittig</tspan><tspan x="3416" y="6386.9">· Frist/Marke: eine Zeile „Zeitpunkt“ (appointment.at)</tspan><tspan x="3416" y="6406.9">statt Beginn und Ende. Ohne Ort und ohne Beschreibung</tspan><tspan x="3416" y="6426.9">entfallen die Zeilen, es steht kein Platzhalter „–“ da.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="6847.6">Termin-Detail · Zustand Laden</tspan></text>
+<rect x="2112" y="6864" width="1280" height="268" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="6928" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="6955.6">Alle Termine</tspan></text>
+<rect x="2464.0" y="6996" width="576" height="104" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848"><tspan x="2480.0" y="7026.9">Lädt …</tspan></text>
+<rect x="2480.0" y="7040" width="380.79999999999995" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<rect x="2480.0" y="7068" width="272.0" height="16" rx="8" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="6878.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="6898.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="6918.9">mittig</tspan><tspan x="3416" y="6938.9">· Laden: Liste laden aus S105 (list.loading „Lädt …“,</tspan><tspan x="3416" y="6958.9">role=status); Titel und Karte erscheinen erst mit den</tspan><tspan x="3416" y="6978.9">Daten. „Alle Termine“ ist sofort bedienbar.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="7187.6">Termin-Detail · Zustand Fehler (Laden fehlgeschlagen)</tspan></text>
+<rect x="2112" y="7204" width="1280" height="280" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="7268" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="7295.6">Alle Termine</tspan></text>
+<rect x="2464.0" y="7336" width="576" height="56" rx="12" fill="#FEF2F2" stroke="#DC2626"/>
+<ellipse cx="2492.0" cy="7364.0" rx="10.0" ry="10.0" fill="none" stroke="#B91C1C" stroke-width="2"/>
+<polyline points="2495.0,7361.0 2489.0,7367.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2489.0,7361.0 2495.0,7367.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2516.0" y="7369.6">Der Termin konnte nicht geladen werden.</tspan></text>
+<rect x="2464.0" y="7408" width="216.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="2482.5,7430.0 2482.592,7428.827 2482.867,7427.682 2483.317,7426.595 2483.932,7425.592 2484.697,7424.697 2485.592,7423.932 2486.595,7423.317 2487.682,7422.867 2488.827,7422.592 2490.0,7422.5 2490.621,7422.526 2491.237,7422.6 2491.847,7422.72 2492.445,7422.886 2493.029,7423.098 2493.595,7423.354 2494.14,7423.652 2494.661,7423.991 2495.154,7424.369 2495.617,7424.783 2497.5,7426.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2497.5,7422.5 2497.5,7426.667 2493.333,7426.667" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2497.5,7430.0 2497.408,7431.173 2497.133,7432.318 2496.683,7433.405 2496.068,7434.408 2495.303,7435.303 2494.408,7436.068 2493.405,7436.683 2492.318,7437.133 2491.173,7437.408 2490.0,7437.5 2489.379,7437.474 2488.763,7437.4 2488.153,7437.28 2487.555,7437.114 2486.971,7436.902 2486.405,7436.646 2485.86,7436.348 2485.339,7436.009 2484.846,7435.631 2484.383,7435.217 2482.5,7433.333" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2486.667,7433.333 2482.5,7433.333 2482.5,7437.5" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2508.0" y="7435.6">Erneut versuchen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="7218.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="7238.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="7258.9">mittig</tspan><tspan x="3416" y="7278.9">· Alert Fehler appointment.error „Der Termin konnte nicht</tspan><tspan x="3416" y="7298.9">geladen werden.“ ohne Schließen (role=alert) und Button</tspan><tspan x="3416" y="7318.9">sekundär appointment.retry „Erneut versuchen“. Fehler</tspan><tspan x="3416" y="7338.9">beim Laden sind Netz- oder Serverfehler; ein unbekannter</tspan><tspan x="3416" y="7358.9">oder verborgener Termin ist der nächste Zustand.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="7539.6">Termin-Detail · Zustand Ohne Berechtigung (nicht gefunden)</tspan></text>
+<rect x="2112" y="7556" width="1280" height="240" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2464.0" y="7620" width="149.024" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2487.632" y="7647.6">Alle Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2464.0" y="7719.2">Termin nicht gefunden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="2464.0" y="7757.6">Prüfe den Link oder wähle einen Termin aus der Liste.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="7570.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page}; Rand</tspan><tspan x="3416" y="7590.9">oben {space.16}; Inhalt fest {size.text-max} breit und</tspan><tspan x="3416" y="7610.9">mittig</tspan><tspan x="3416" y="7630.9">· „Nicht gefunden“ ist hier zugleich der Zustand Ohne</tspan><tspan x="3416" y="7650.9">Berechtigung: Der Server antwortet für einen unbekannten</tspan><tspan x="3416" y="7670.9">Termin, einen Termin ohne Mitgliedschaft und den Termin</tspan><tspan x="3416" y="7690.9">eines gelöschten Teams gleich (not_found), und die Seite</tspan><tspan x="3416" y="7710.9">zeigt in allen Fällen dieselbe Meldung, ohne Hinweis auf</tspan><tspan x="3416" y="7730.9">seine Existenz.</tspan><tspan x="3416" y="7750.9">· h1 appointment.not-found.title „Termin nicht gefunden“</tspan><tspan x="3416" y="7770.9">und Text appointment.not-found.text „Prüfe den Link oder</tspan><tspan x="3416" y="7790.9">wähle einen Termin aus der Liste.“</tspan><tspan x="3416" y="7810.9">({typography.style.body-m-regular}, {text.secondary});</tspan><tspan x="3416" y="7830.9">der Weg zurück ist „Alle Termine“. Auch hier steht die</tspan><tspan x="3416" y="7850.9">Meldung ohne Alert, es ist kein Fehler des Systems.</tspan></text>
+<rect x="2120.0" y="7896" width="1264" height="96" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="7918.9">Terminliste, Ohne Berechtigung: nicht zutreffend. Die Liste enthält nur Termine, die die Person sehen darf; die übrigen fehlen ohne Hinweis. Die Seite selbst</tspan><tspan x="2128" y="7938.9">steht jeder angemeldeten Person offen (ohne Team: Leerzustand).</tspan><tspan x="2128" y="7958.9">Termin-Detail, Leer: nicht zutreffend. Ein Termin hat immer Titel, Art, Team und Beginn; leere Angaben (Ort, Beschreibung) lassen ihre Zeile weg. Der Fall „es</tspan><tspan x="2128" y="7978.9">gibt keinen Termin“ ist Nicht gefunden.</tspan></text>
+</svg>
