@@ -21,6 +21,7 @@ T = Tokens()
 ICON_SM = T.px("size.icon-sm")
 ICON_MD = T.px("size.icon-md")
 ICON_LG = T.px("size.icon-lg")
+CONTROL = T.px("size.control")  # Höhe von Button und Eingabefeld, K-012 Abschnitt 1
 
 MIN_TARGET = 24  # K-012 Regel 6
 FOCUS_RING_WIDTH = 2  # K-012 Regel 4
@@ -172,7 +173,7 @@ BUTTON_VARIANTS = [
 ]
 BUTTON_STATES = ["normal", "Fokus", "deaktiviert", "laden"]
 BUTTON_LOADING = ("button.loading", "Lädt …")
-BUTTON_STYLE = "body-m-semibold"
+BUTTON_STYLE = "nav"
 
 
 ICON_CELL_WIDTH = 96
@@ -191,13 +192,13 @@ def button_size(label, icon=None, width=None):
     Mit width hat der Button diese Breite und der Text bricht um, die Höhe wächst mit den Zeilen (ohne Symbol).
     """
     style = T.type_style(BUTTON_STYLE)
-    h = style["line"] + 2 * T.px("space.2")
+    h = CONTROL
     assert h >= MIN_TARGET
     if label is None:
         return h, h
     if width:
         assert not icon
-        return width, len(button_lines(label, width)) * style["line"] + 2 * T.px("space.2")
+        return width, max(CONTROL, len(button_lines(label, width)) * style["line"] + 2 * T.px("space.2"))
     w, _ = Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")
     w *= LABEL_RENDER_FACTOR
     if icon:
@@ -216,7 +217,7 @@ def draw_button(variant, state):
         fill = "bg.muted" if disabled else variant["fill"]
         border = "border.default" if disabled else variant["border"]
         text = "text.muted" if disabled else variant["text"]
-        pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=T.px("radius.md"))
+        pen.rect(x, y, w, h, fill=T.color(fill), stroke=T.color(border or fill), radius=h / 2)
         if icon_only:
             if state == "laden":
                 pen.centered(x, y, w, h, "…", BUTTON_STYLE, text)
@@ -227,17 +228,19 @@ def draw_button(variant, state):
             if icon:
                 pen.icon(icon, left, y + (h - ICON_MD) / 2, ICON_MD, text)
                 left += ICON_MD + T.px("space.2")
-                pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, text)
+                pen.text(left, y + (h - T.type_style(BUTTON_STYLE)["line"]) / 2, label, BUTTON_STYLE, text)
             elif variant.get("width"):
                 line_h = T.type_style(BUTTON_STYLE)["line"]
-                for i, line in enumerate(button_lines(label, w)):
-                    pen.centered(x, y + T.px("space.2") + i * line_h, w, line_h, line, BUTTON_STYLE, text)
+                lines = button_lines(label, w)
+                for i, line in enumerate(lines):
+                    pen.centered(x, y + (h - len(lines) * line_h) / 2 + i * line_h, w, line_h, line, BUTTON_STYLE,
+                                 text)
             else:
                 pen.centered(x, y, w, h, label, BUTTON_STYLE, text)
         if state == "Fokus":
             ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
             pen.rect(x - ring, y - ring, w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
-                     radius=T.px("radius.md") + ring, stroke_width=FOCUS_RING_WIDTH)
+                     radius=h / 2 + ring, stroke_width=FOCUS_RING_WIDTH)
         return w, h
     return draw
 
@@ -246,8 +249,8 @@ def button_section():
     specimens = [Specimen("%s · %s" % (v["name"], s), draw_button(v, s))
                  for v in BUTTON_VARIANTS for s in BUTTON_STATES]
     notes = [
-        "Höhe 40 px = Zeile {typography.style.body-m-semibold} + 2 × {space.2}, innen seitlich {space.4},"
-        " Ecken {radius.md}; Zielgröße mindestens 24 × 24 px (K-012 Regel 6).",
+        "Höhe %d px ({size.control}), Schrift {typography.style.nav} (Nunito), innen seitlich {space.4},"
+        " Pille (Ecken {radius.full}); Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % CONTROL,
         "primär button.save „Speichern“: Fläche {brand.primary}, Text {text.on-brand}.",
         "sekundär button.cancel „Abbrechen“: Fläche {bg.surface}, Rahmen {border.brand}, Text {text.brand}.",
         "Gefahr button.delete „Löschen“: Fläche {bg.danger}, Text {text.on-brand}.",
@@ -277,9 +280,9 @@ def icon_button_section():
         "Button mit Icon: Symbol plus ({size.icon-md}, %d px) links vom Text, Abstand {space.2}, sonst wie"
         " Button. Das Symbol ist dekorativ (aria-hidden) und steht nie allein für eine Bedeutung, die der Text"
         " nicht trägt (K-012 Regel 2)." % ICON_MD,
-        "Icon-Button: quadratisch 40 × 40 px, nur das Symbol ({size.icon-lg}, %d px), Farben je Variante wie"
+        "Icon-Button: quadratisch %d × %d px ({size.control}), nur das Symbol ({size.icon-lg}, %d px), Farben je Variante wie"
         " Button. Der Text steht als Schlüssel button.add „Hinzufügen“ bzw. button.edit „Bearbeiten“ im"
-        " aria-label und als Tooltip; Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % ICON_LG,
+        " aria-label und als Tooltip; Zielgröße mindestens 24 × 24 px (K-012 Regel 6)." % (CONTROL, CONTROL, ICON_LG),
         "Nur verwenden, wenn das Symbol eindeutig ist (plus für Hinzufügen, pencil für Bearbeiten, x für"
         " Schließen). Auf Mobil darf ein Button mit eindeutigem Symbol auf das Symbol schrumpfen, statt in"
         " eine neue Zeile zu rutschen; ab Tablet steht Icon + Text.",
@@ -358,19 +361,19 @@ def draw_close_icon(pen, bx, by, close_size, color):
 def draw_alert(variant, closable, width):
     def draw(pen, x, y):
         pad, gap = T.px("space.4"), T.px("space.3")
-        close_size = T.px("space.10")
+        close_size = CONTROL
         assert close_size >= MIN_TARGET
         text_w = width - 2 * pad - ICON_LG - gap - ((close_size + gap) if closable else 0)
         _, text_h = Pen().text(0, 0, variant["sample"], "body-m-regular", "text.primary", width=text_w)
         h = max(text_h + 2 * pad, close_size + 2 * T.px("space.2") if closable else 0)
         pen.rect(x, y, width, h, fill=T.color(variant["fill"]), stroke=T.color(variant["border"]),
-                 radius=T.px("radius.md"))
+                 radius=T.px("radius.lg"))
         pen.icon(variant["symbol"], x + pad, y + pad, ICON_LG, variant["text"])
         pen.text(x + pad + ICON_LG + gap, y + pad, variant["sample"], "body-m-regular", "text.primary",
                  width=text_w)
         if closable:
             bx, by = x + width - T.px("space.2") - close_size, y + T.px("space.2")
-            pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
+            pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=close_size / 2)
             draw_close_icon(pen, bx, by, close_size, "text.secondary")
         return width, h
     return draw
@@ -382,7 +385,7 @@ def alert_section(bp):
                           draw_alert(v, c, width)) for v in ALERT_VARIANTS for c in (True, False)]
     notes = [
         "Breite höchstens {size.text-max}; Innenabstand {space.4}, Abstand Symbol–Text {space.3},"
-        " Ecken {radius.md}, Rahmen 1 px, Text {typography.style.body-m-regular} in {text.primary}.",
+        " Ecken {radius.lg}, Rahmen 1 px, Text {typography.style.body-m-regular} in {text.primary}.",
         "Symbol und Text tragen die Bedeutung, nie die Farbe allein (K-012 Regel 2). Symbol ({size.icon-lg},"
         " %d px, Lucide) info, circle-check, triangle-alert, circle-x; dekorativ (aria-hidden), der Text sagt"
         " dasselbe." % ICON_LG,
@@ -392,9 +395,9 @@ def alert_section(bp):
         "Warnung alert.warning: Fläche {bg.warning-subtle}, Rahmen {border.default}, Symbol {text.warning}."
         " Es gibt kein border.warning.",
         "Fehler alert.error: Fläche {bg.danger-subtle}, Rahmen {border.danger}, Symbol {text.danger}.",
-        "Schließen-Button alert.close „Schließen“ (Beschriftung für Screenreader): %d × %d px ({space.10}),"
-        " Rahmen {border.control}, Symbol x {text.secondary} ({size.icon-lg}). Fokus wie beim Button."
-        % (T.px("space.10"), T.px("space.10")),
+        "Schließen-Button alert.close „Schließen“ (Beschriftung für Screenreader): %d × %d px ({size.control}),"
+        " rund ({radius.full}), Rahmen {border.control}, Symbol x {text.secondary} ({size.icon-lg}). Fokus wie beim Button."
+        % (CONTROL, CONTROL),
     ]
     return Section("Alert", specimens, notes)
 
@@ -414,7 +417,7 @@ def draw_card(with_action, width):
         action = button_size(BUTTON_VARIANTS[1]["sample"]) if with_action else None
         h = 2 * pad + title_h + gap + text_h + ((T.px("space.4") + action[1]) if action else 0)
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.xl"))
         cy = y + pad
         pen.text(x + pad, cy, CARD_TITLE[1], "heading-h3", "text.primary", width=inner)
         cy += title_h + gap
@@ -429,7 +432,7 @@ def card_section(bp):
     width = content_width(bp)
     specimens = [Specimen("ohne Aktion", draw_card(False, width)), Specimen("mit Aktion", draw_card(True, width))]
     notes = [
-        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg},"
+        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl},"
         " Innenabstand {space.4}, Schatten {shadow.sm} (im Wireframe nicht gezeichnet).",
         "Titel card.title „Probe am Samstag“: {typography.style.heading-h3}, {text.primary}.",
         "Inhalt card.text: {typography.style.body-m-regular}, {text.secondary}; Abstand zum Titel {space.2}.",
@@ -462,7 +465,7 @@ def draw_list(kind, width):
         else:
             h = 2 * pad + BODY_S_LINE + T.px("space.2") + 2 * T.px("space.4") + T.px("space.3")
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.xl"))
         if kind == "normal":
             for i, (title, meta) in enumerate(LIST_ITEMS):
                 top = y + i * row_h
@@ -489,7 +492,7 @@ def list_section(bp):
     specimens = [Specimen("normal", draw_list("normal", width)), Specimen("leer", draw_list("leer", width)),
                  Specimen("laden", draw_list("laden", width))]
     notes = [
-        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg},"
+        "Breite höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl},"
         " Trenner {border.default}, Zeilenabstand oben und unten {space.2}, seitlich {space.4}.",
         "normal: Zeile mit Titel ({typography.style.body-m-regular}, {text.primary}) und Angabe"
         " ({typography.style.body-s-regular}, {text.secondary}).",
@@ -516,7 +519,7 @@ FIELD_KINDS = [
     dict(kind="select", name="Auswahl", label="Gruppe", value="Bitte wählen",
          hint="Bestimmt, wer den Termin sieht.", error="Bitte eine Gruppe wählen."),
 ]
-CONTROL_HEIGHT = T.px("space.10")
+CONTROL_HEIGHT = CONTROL
 TEXTAREA_HEIGHT = T.px("space.20") + T.px("space.2") * 2
 CHOICE_SIZE = 24
 FIELD_WIDTH = T.px("size.text-max") // 2
@@ -530,13 +533,13 @@ def draw_control_box(pen, x, y, w, h, state):
     """Rahmen eines Eingabefelds nach Zustand; Fokus und Fehler nach K-012 Regeln 3 und 4."""
     disabled = state == "deaktiviert"
     error = state == "Fehler"
-    pen.rect(x, y, w, h, fill=T.color("bg.muted"),
+    pen.rect(x, y, w, h, fill=T.color("bg.muted" if disabled else "bg.surface"),
              stroke=T.color("border.default" if disabled else "border.danger" if error else "border.control"),
-             radius=T.px("radius.md"), stroke_width=2 if error else 1)
+             radius=T.px("radius.lg"), stroke_width=2 if error else 1)
     if state == "Fokus":
         ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
         pen.rect(x - ring, y - ring, w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
-                 radius=T.px("radius.md") + ring, stroke_width=FOCUS_RING_WIDTH)
+                 radius=T.px("radius.lg") + ring, stroke_width=FOCUS_RING_WIDTH)
 
 
 def draw_choice(pen, x, y, round_, selected, state):
@@ -617,7 +620,7 @@ def field_section(bp):
     notes = [
         "Feldbreite die Hälfte von {size.text-max} (288 px), auf Mobil die volle Spaltenbreite."
         " Kein Breitentoken vorhanden.",
-        "Feld: Fläche {bg.muted}, Rahmen {border.control}, Ecken {radius.md}, Höhe 40 px ({space.10})."
+        "Feld: Fläche {bg.surface}, Rahmen {border.control}, Ecken {radius.lg}, Höhe 44 px ({size.control})."
         " Beschriftung oben ({typography.style.body-s-semibold}, {text.primary}), Abstand {space.1};"
         " Platzhalter {typography.style.body-m-regular} in {text.muted}.",
         "Textfeld field.text.label „Name“, Textbereich field.textarea.label „Notiz“ (Höhe 96 px), Auswahl"
@@ -646,7 +649,7 @@ DIALOG_TEXT = ("dialog.text", "Alle Eingeladenen erhalten eine Nachricht. Das l�
 def draw_dialog(width):
     def draw(pen, x, y):
         pad = T.px("space.6")
-        close_size = T.px("space.10")
+        close_size = CONTROL
         assert close_size >= MIN_TARGET
         inner = width - 2 * pad
         title_w = inner - close_size - T.px("space.2")
@@ -656,10 +659,10 @@ def draw_dialog(width):
         head_h = max(title_h, close_size)
         h = 2 * pad + head_h + T.px("space.3") + text_h + T.px("space.6") + button_h
         pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-                 radius=T.px("radius.lg"))
+                 radius=T.px("radius.2xl"))
         pen.text(x + pad, y + pad, DIALOG_TITLE[1], "heading-h2", "text.primary", width=title_w)
         bx, by = x + width - pad - close_size, y + pad
-        pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=T.px("radius.md"))
+        pen.rect(bx, by, close_size, close_size, stroke=T.color("border.control"), radius=close_size / 2)
         draw_close_icon(pen, bx, by, close_size, "text.secondary")
         ty = y + pad + head_h + T.px("space.3")
         pen.text(x + pad, ty, DIALOG_TEXT[1], "body-m-regular", "text.secondary", width=inner)
@@ -680,11 +683,11 @@ def dialog_section(bp):
     notes = [
         ("Mobil: volle Breite des Rahmens, ohne seitlichen Rand." if full else
          "Breite höchstens {size.text-max}, in der Mitte der Seite (hier links gezeichnet)."),
-        "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Innenabstand {space.6},"
+        "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.6},"
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
         "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
-        "Schließen-Button dialog.close „Schließen“: 40 × 40 px ({space.10}), Rahmen {border.control}, Symbol"
+        "Schließen-Button dialog.close „Schließen“: 44 × 44 px ({size.control}), rund, Rahmen {border.control}, Symbol"
         " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls.",
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
         " dialog.confirm „Absagen“.",
@@ -705,7 +708,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     Gibt (Breite, Höhe) zurück.
     """
     pad = T.px("space.6")
-    close_size = T.px("space.10")
+    close_size = CONTROL
     handle_h = T.px("space.1") if sheet else 0
     inner = width - 2 * pad
     title_w = inner - close_size - T.px("space.2")
@@ -720,7 +723,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
         button_h = button_size("X")[1]
     h = body_dy + body_h + T.px("space.6") + button_h + pad
     pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
-             radius=T.px("radius.lg"))
+             radius=T.px("radius.2xl"))
     if sheet:
         grip_w = T.px("space.10")
         pen.rect(x + (width - grip_w) / 2, y + T.px("space.2"), grip_w, handle_h, fill=T.color("border.control"),
@@ -728,7 +731,7 @@ def draw_overlay(pen, x, y, width, title, body, buttons, sheet=False, busy=False
     pen.text(x + pad, y + pad, title, "heading-h2", "text.primary", width=title_w)
     bx, by = x + width - pad - close_size, y + pad
     pen.rect(bx, by, close_size, close_size, fill=T.color("bg.muted") if busy else "transparent",
-             stroke=T.color("border.default" if busy else "border.control"), radius=T.px("radius.md"))
+             stroke=T.color("border.default" if busy else "border.control"), radius=close_size / 2)
     draw_close_icon(pen, bx, by, close_size, "text.muted" if busy else "text.secondary")
     body(pen, x + pad, y + body_dy, inner)
     actions_top = y + body_dy + body_h + T.px("space.6")
@@ -763,7 +766,7 @@ def sheet_section(bp):
     notes = [
         "Nur auf Mobil. Ab Tablet ({breakpoint.tablet}) steht stattdessen der Dialog. Das Sheet sitzt am unteren"
         " Rand der Seite, volle Breite, Innenabstand {space.6}, Fläche {bg.surface}, Rahmen {border.default},"
-        " Ecken {radius.lg}; unten bündig mit dem Seitenrand (im Wireframe sind alle Ecken gerundet).",
+        " Ecken {radius.2xl}; unten bündig mit dem Seitenrand (im Wireframe sind alle Ecken gerundet).",
         "Griff oben: 40 × 4 px ({space.10} breit), Fläche {border.control}, Rundung {radius.full}. Wischen nach"
         " unten schließt; der Griff ist nicht bedienbar, das Schließen bleibt über den Schließen-Knopf"
         " dialog.close und Escape erreichbar.",
