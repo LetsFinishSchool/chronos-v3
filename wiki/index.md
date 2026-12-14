@@ -38,8 +38,8 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [K-012 nach dem Designentwurf](proposals/2026-12-12-designentwurf-k-012.md): Layoutmaße, Bewegung, neue Flächen, aktiver Navigationspunkt, Tokentest-Regeln, Symbole, App-Rahmen als S105-Komponente (angenommen für A, in `docs/` umgesetzt mit #220)
 - [K-012 nach Lagerfeuer: offene Punkte](proposals/2026-12-13-k012-nach-lagerfeuer-offene-punkte.md): Regel 7 stimmt nur für Basiswerte, `circle-user`/`chevron-right` für „Konto“ fehlen, Menü „Mehr“ ohne fette Schrift (offen, nach #221 bzw. vor #226)
 - [Namen von Unter-Teams sichtbar](proposals/2026-12-11-unter-teams-namen-sichtbar.md): `team.list` zeigt Unter-Teams ohne Mitgliedschaft mit Namen und Platz im Baum; angenommen und in M-002 umgesetzt (#214)
-- [Symbol trash-2 in K-012](proposals/2026-12-12-symbol-trash-2.md): Papierkorb für „Löschen“ in die Symboltabelle von K-012 aufnehmen (offen)
-- [Symbole chevron-right und chevron-down in K-012](proposals/2026-12-13-symbole-chevron.md): Winkel für „Ein-/Ausklappen“ im Team-Baum in die Symboltabelle von K-012 aufnehmen (offen)
+- [Symbol trash-2 in K-012](proposals/2026-12-12-symbol-trash-2.md): Papierkorb für „Löschen“ in die Symboltabelle von K-012 aufnehmen; angenommen (PO 2026-12-13), Übernahme im PR #236
+- [Symbole chevron-right und chevron-down](proposals/2026-12-13-symbole-chevron.md): Ein-/Ausklapp-Knopf im Team-Baum (Wireframe S10, Ticket #233) braucht zwei Winkel im Symbolsatz von K-012; angenommen (PO 2026-12-13), Übernahme in K-012 im PR #236
 - [Symbolsatz Lucide](proposals/2026-12-04-symbolsatz-lucide.md): angenommen und in `docs/` umgesetzt: K-012 um Symbolsatz, Größen, Farbregeln und Regel 8 ergänzt
 - [Gefahr-Button im Dunkelmodus](proposals/2026-12-04-gefahr-button-dunkel.md): `status.danger` mit `text.on-brand` verfehlt dunkel den Kontrast; angenommen: neues Token `bg.danger`, umgesetzt in #121
 - [Operationsnamen englisch](proposals/2026-11-27-operationsnamen-englisch.md): angenommen und in `docs/` umgesetzt: `area.verb` statt `bereich.verb`
