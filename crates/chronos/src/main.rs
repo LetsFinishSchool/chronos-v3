@@ -210,6 +210,11 @@ async fn serve() -> Result<(), Failure> {
     let bound = listener.local_addr().map_err(Failure::Io)?;
     let shutdown = shutdown_signal()?;
     eprintln!("chronos serve: listening on {bound}");
+    // Nach der Adresszeile: Tests und Betriebsskripte lesen die erste Zeile von stderr.
+    info!(
+        tzdb_version = chronos_core::time::tzdb_version(),
+        "embedded time zone database"
+    );
     chronos_web::serve(
         listener,
         &frontend,

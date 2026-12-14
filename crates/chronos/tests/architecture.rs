@@ -7,7 +7,7 @@
 use std::collections::{BTreeMap, BTreeSet};
 use std::path::Path;
 
-use cargo_metadata::MetadataCommand;
+use cargo_metadata::{DependencyKind, MetadataCommand};
 
 /// Quelle: `docs/arc42/05-bausteine/02-crate-zuschnitt.md`, Tabelle „Erlaubte Kanten“.
 const ALLOWED: &[(&str, &[&str])] = &[
@@ -443,5 +443,113 @@ fn ignores_bypass_words_in_comments() {
     assert_eq!(
         bypasses_in("/* kommentar */ let tx = pool.begin();"),
         vec![".begin("]
+    );
+}
+
+/// Der Fachkern rechnet nur mit `jiff` (ADR-012); `chrono` ist den Rändern vorbehalten.
+const CHRONO_FREE: &[&str] = &["chronos-core", "chronos-domain"];
+
+/// Alle Crates, die `root` über Abhängigkeiten erreicht (ohne Dev-Abhängigkeiten), samt
+/// Zwischenstationen. Schlüssel sind Crate-Namen, Versionen spielen für das Verbot keine Rolle.
+fn reachable_from(graph: &Graph, root: &str) -> BTreeSet<String> {
+    let mut seen = BTreeSet::new();
+    let mut open = vec![root.to_owned()];
+    while let Some(krate) = open.pop() {
+        for dep in graph.get(&krate).into_iter().flatten() {
+            if seen.insert(dep.clone()) {
+                open.push(dep.clone());
+            }
+        }
+    }
+    seen
+}
+
+fn crates_using_forbidden(graph: &Graph, roots: &[&str], forbidden: &str) -> Vec<String> {
+    roots
+        .iter()
+        .filter(|root| reachable_from(graph, root).contains(forbidden))
+        .map(|root| format!("`{root}` depends on `{forbidden}`."))
+        .collect()
+}
+
+/// Abhängigkeitsgraph samt Fremdcrates, aus der aufgelösten Lockdatei.
+fn resolved_graph() -> Graph {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../Cargo.toml");
+    let metadata = MetadataCommand::new()
+        .manifest_path(manifest)
+        .other_options(["--locked".to_owned()])
+        .exec()
+        .expect("`cargo metadata` can run");
+    let resolve = metadata.resolve.expect("dependencies are resolved");
+    let names: BTreeMap<_, _> = metadata
+        .packages
+        .iter()
+        .map(|package| (package.id.clone(), package.name.to_string()))
+        .collect();
+    resolve
+        .nodes
+        .iter()
+        .map(|node| {
+            let deps = node
+                .deps
+                .iter()
+                .filter(|dep| {
+                    dep.dep_kinds
+                        .iter()
+                        .any(|kind| kind.kind != DependencyKind::Development)
+                })
+                .map(|dep| names[&dep.pkg].clone())
+                .collect();
+            (names[&node.id].clone(), deps)
+        })
+        .collect()
+}
+
+#[test]
+fn core_and_domain_do_not_depend_on_chrono() {
+    let problems = crates_using_forbidden(&resolved_graph(), CHRONO_FREE, "chrono");
+    assert!(
+        problems.is_empty(),
+        "{}",
+        report(
+            "The domain core must not use `chrono`, only `jiff` (ADR-012, chrono only at the edges):",
+            &problems
+        )
+    );
+}
+
+#[test]
+fn detects_chrono_in_domain_directly_and_through_another_crate() {
+    let direct = graph(&[
+        ("chronos-core", &["jiff"]),
+        ("chronos-domain", &["chronos-core", "chrono"]),
+    ]);
+    assert_eq!(
+        crates_using_forbidden(&direct, CHRONO_FREE, "chrono"),
+        ["`chronos-domain` depends on `chrono`."]
+    );
+
+    let indirect = graph(&[
+        ("chronos-core", &["sqlx"]),
+        ("sqlx", &["sqlx-postgres"]),
+        ("sqlx-postgres", &["chrono"]),
+        ("chronos-domain", &["chronos-core"]),
+    ]);
+    assert_eq!(
+        crates_using_forbidden(&indirect, CHRONO_FREE, "chrono"),
+        [
+            "`chronos-core` depends on `chrono`.",
+            "`chronos-domain` depends on `chrono`."
+        ]
+    );
+
+    let clean = graph(&[
+        ("chronos-core", &["jiff"]),
+        ("chronos-domain", &["chronos-core"]),
+        ("chronos-web", &["chrono"]),
+    ]);
+    assert_eq!(
+        crates_using_forbidden(&clean, CHRONO_FREE, "chrono"),
+        Vec::<String>::new()
     );
 }

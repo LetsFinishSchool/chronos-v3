@@ -41,6 +41,7 @@ Verbindlich ist der [Crate-Zuschnitt](../../docs/arc42/05-bausteine/02-crate-zus
 - Die Positivliste steht als Konstante `ALLOWED` im Test und muss der Tabelle in Kapitel 5 gleichen. Neues Crate = Eintrag in `ALLOWED` **und** Freigabe des Zuschnitts durch den Product Owner.
 - Liest `cargo metadata --no-deps`; zählt jede Kante zwischen Workspace-Crates, auch Dev- und Build-Abhängigkeiten.
 - Prüft: Crates und Positivliste deckungsgleich, keine Kante außerhalb der Liste, keine Zyklen. Die Prüffunktionen haben eigene Tests an gebauten Graphen.
+- **Kein `chrono` im Fachkern** (#240): `core_and_domain_do_not_depend_on_chrono` liest `cargo metadata --locked` mit Auflösung (Fremdcrates, ohne Dev-Abhängigkeiten) und prüft die erreichbaren Crates von `chronos-core` und `chronos-domain`. Siehe [Zeitgrundlage](zeit.md).
 - **Zyklen:** Bei normalen Abhängigkeiten lehnt Cargo selbst ab (`error: cyclic package dependency`), der Test kommt gar nicht zum Laufen. Über **Dev-Abhängigkeiten** erlaubt Cargo Zyklen; die fängt erst der Test (`workspace_has_no_cycles`). Gegenprobe in #99: `chronos-core` mit Dev-Abhängigkeit auf `chronos-domain`.
 
 ## Prüfbefehle
