@@ -111,6 +111,14 @@ describe("tokens.css", () => {
       expect(synthetic).toContain("--motion-easing-soft: cubic-bezier(0.34, 1.3, 0.64, 1);");
     });
 
+    it("rundet Verlaufspositionen ohne Gleitkomma-Reste", () => {
+      const css = generateCss({
+        semantic: { light: {}, dark: {} },
+        gradient: { g: { $type: "gradient", $value: [{ color: "#000000", position: 0.55 }, { color: "#FFFFFF", position: 1 }] } },
+      } as unknown as TokenTree);
+      expect(css).toContain("--gradient-g: linear-gradient(to right, #000000 55%, #FFFFFF 100%);");
+    });
+
     it("schreibt fontWeight und duration als Wert", () => {
       expect(synthetic).toContain("--typography-weight-bold: 700;");
       expect(synthetic).toContain("--motion-duration-short: 140ms;");

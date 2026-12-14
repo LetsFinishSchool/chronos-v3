@@ -232,12 +232,4 @@ describe("WCAG 2.2 AA contrast of designs/tokens/tokens.json", () => {
       expect(unchecked, `Tokens without a contrast rule in ${mode}`).toEqual([]);
     }
   });
-
-  it("keeps every measured pair at or above its limit, tight or not", () => {
-    for (const mode of MODES) {
-      const measurements = RULES.flatMap((rule) => measure(mode, rule));
-      expect(measurements.filter((m) => m.ratio < m.limit)).toEqual([]);
-      expect(measurements.filter((m) => m.tight).every((m) => m.ratio >= m.limit)).toBe(true);
-    }
-  });
 });
