@@ -50,17 +50,17 @@ def mobile(bp):
 
 # --- Inhalte (je Zeichner: (pen, x, y, width, bp) -> (Höhe, Anmerkungen)) ---------
 
-def page_head(pen, x, y, title_key, title):
-    _, h = pen.text(x, y, title, "heading-h1", "text.primary")
+def page_head(pen, x, y, width, title_key, title):
+    _, h = pen.text(x, y, title, "heading-h1", "text.primary", width=width)
     return h, ["h1 %s „%s“: {typography.style.heading-h1}, {text.primary}" % (title_key, title)]
 
 
-def draw_home_in(pen, x, y, width, bp, with_teams=True, loading=False):
+def draw_home_in(pen, x, y, width, bp, with_teams=True):
     """Startseite für Angemeldete = Bereich Termine: „Als Nächstes“, darunter „Meine Teams“."""
     top = y
-    h, notes = page_head(pen, x, y, "appointments-title", "Termine")
+    h, notes = page_head(pen, x, y, width, "appointments-title", "Termine")
     y += h + T.px("space.6")
-    nh = S105.draw_next_card(width, "laden" if loading else "leer")(pen, x, y)[1]
+    nh = S105.draw_next_card(width)(pen, x, y)[1]
     notes.append("„Als Nächstes“-Karte aus S105 (neue Komponente, Task 229): heute der Zustand „Noch keine"
                  " Termine“; Abstand zum Seitenkopf {space.6}, nach unten {space.10}.")
     y += nh + T.px("space.10")
@@ -122,7 +122,7 @@ def draw_loading(pen, x, y, _width, bp):
 
 def draw_not_found(pen, x, y, width, bp):
     top = y
-    h, notes = page_head(pen, x, y, "error-not-found-title", "Seite nicht gefunden")
+    h, notes = page_head(pen, x, y, width, "error-not-found-title", "Seite nicht gefunden")
     y += h + T.px("space.2")
     y += pen.text(x, y, "Diese Adresse gibt es in Chronos nicht.", "body-m-regular", "text.secondary",
                   width=width)[1] + T.px("space.6")
@@ -135,7 +135,7 @@ def draw_not_found(pen, x, y, width, bp):
 
 def draw_home_loading(pen, x, y, width, bp):
     top = y
-    h, notes = page_head(pen, x, y, "appointments-title", "Termine")
+    h, notes = page_head(pen, x, y, width, "appointments-title", "Termine")
     y += h + T.px("space.6")
     nh = S105.draw_next_card(width, "laden")(pen, x, y)[1]
     y += nh + T.px("space.10")
@@ -188,7 +188,7 @@ CANVAS_NOTES = [
     " Navigation) ist die Komponente aus S105 und hier ein Platzhalter.",
 ]
 
-CAPTION_HEIGHT = 32
+CAPTION_HEIGHT = 44
 ROW_GAP = 40
 ANNOTATION_GAP = S105.ANNOTATION_GAP
 ANNOTATION_WIDTH = S105.ANNOTATION_WIDTH
@@ -261,7 +261,8 @@ def draw_breakpoint(wf, bp, x, y):
     annotation_x = x + width + ANNOTATION_GAP
     row_y = y + FRAME_PADDING
     for state, height, row in zip(STATES, heights, rows):
-        wf.text(x + FRAME_PADDING, row_y, state["caption"], 16, CAPTION_HEIGHT, CHROME_TEXT, frame=frame)
+        wf.text(x + FRAME_PADDING, row_y, "\n".join(wrap(state["caption"], width - 2 * FRAME_PADDING, 16)), 16, 20,
+                CHROME_TEXT, frame=frame)
         screen_y = row_y + CAPTION_HEIGHT
         notes = draw_screen(wf, frame, bp, state, x, screen_y, height)
         wf.text(annotation_x, screen_y, "\n".join("· " + n for n in notes), NOTE_SIZE, NOTE_LINE, ANNOTATION_TEXT,

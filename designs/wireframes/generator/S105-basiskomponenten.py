@@ -979,7 +979,7 @@ def draw_account_menu(pen, x, y):
 
 def draw_header(pen, x, y, width, side, auth, staging):
     """Kopfzeile: Logo links; abgemeldet „Anmelden“ rechts, angemeldet auf Mobil das Konto als Icon-Button."""
-    logo_w, logo_h = draw_logo(staging)(Pen(), 0, 0)
+    _, logo_h = draw_logo(staging)(Pen(), 0, 0)
     draw_logo(staging)(pen, x + side, y + (BAR_HEIGHT - logo_h) / 2)
     if auth == "out":
         bw, bh = button_size(SIGN_IN["sample"])
@@ -1278,8 +1278,7 @@ def symbol_section():
         "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
         " circle-user steht im Konto-Knopf des App-Rahmens.",
         "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil, refresh-cw und arrow-right {text.primary};"
-        " im"
-        " (Icon-)Button gilt dessen Textfarbe.",
+        " im (Icon-)Button gilt dessen Textfarbe, bei den übrigen Symbolen die in der Beschriftung genannte.",
     ]
     return Section("Symbole", specimens, notes)
 
