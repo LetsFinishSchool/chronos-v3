@@ -77,9 +77,17 @@ pub fn resolve_local(local: civil::DateTime, zone: &TimeZone) -> Result<Timestam
         .map_err(|_| TimeOutOfRange)
 }
 
-/// Mikrosekunden seit der Epoche, die Form, in der Zeitpunkte an `timestamptz` gehen:
-/// `'epoch'::timestamptz + $n * interval '1 microsecond'`. Exakt, anders als
-/// `to_timestamp(double)`.
+/// Mikrosekunden seit der Epoche, die Form, in der Zeitpunkte an `timestamptz` gehen. SQL für
+/// den Parameter `$n`, exakt über den ganzen Bereich:
+///
+/// ```sql
+/// 'epoch'::timestamptz + $n / 1000000 * interval '1 second'
+///                      + $n % 1000000 * interval '1 microsecond'
+/// ```
+///
+/// Die kürzere Form `'epoch'::timestamptz + $n * interval '1 microsecond'` (Sitzungen) rechnet
+/// in `double precision` und verliert ab 2^53 Mikrosekunden (rund Jahr 2255) Stellen; für Termine
+/// reicht sie daher nicht. `to_timestamp(double)` ist schon heute ungenau.
 pub fn micros(timestamp: Timestamp) -> i64 {
     timestamp.as_microsecond()
 }
