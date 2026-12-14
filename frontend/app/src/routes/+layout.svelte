@@ -3,6 +3,7 @@
   import Router from "#lib/router/Router.svelte";
   import AuthShell from "#lib/shell/AuthShell.svelte";
   import "#lib/tokens/tokens.css";
+  import "#lib/tokens/fonts.css";
 
   let { children } = $props();
 
@@ -44,6 +45,7 @@
 
   :global(h1) {
     margin: 0 0 var(--space-4);
+    font-family: var(--typography-heading-h1-font-family), sans-serif;
     font-size: var(--typography-heading-h1-font-size);
     line-height: var(--typography-heading-h1-line-height);
     font-weight: var(--typography-heading-h1-font-weight);

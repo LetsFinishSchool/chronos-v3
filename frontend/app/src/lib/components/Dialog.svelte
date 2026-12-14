@@ -109,6 +109,7 @@
   h2 {
     min-width: 0;
     margin: 0;
+    font-family: var(--typography-heading-h2-font-family), sans-serif;
     font-size: var(--typography-heading-h2-font-size);
     line-height: var(--typography-heading-h2-line-height);
     font-weight: var(--typography-heading-h2-font-weight);

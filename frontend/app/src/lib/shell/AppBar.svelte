@@ -71,7 +71,7 @@
     border-radius: var(--radius-md);
     background: var(--bg-surface);
     color: var(--text-brand);
-    font-family: inherit;
+    font-family: var(--typography-nav-font-family), sans-serif;
     font-size: var(--typography-body-m-semibold-font-size);
     line-height: var(--typography-body-m-semibold-line-height);
     font-weight: var(--typography-body-m-semibold-font-weight);
