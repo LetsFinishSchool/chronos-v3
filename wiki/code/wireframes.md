@@ -23,6 +23,7 @@ sources:
   - designs/wireframes/generator/S12-team-loeschen.py
   - issue:#130
   - designs/wireframes/generator/S14-termin-anlegen.py
+  - issue:#229
 confidence: mittel
 last-verified: 2026-12-14
 ---
@@ -108,3 +109,11 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Eigene Entscheidungen (PO prüft):** Beginn und Ende haben je Datum und Uhrzeit (der Entwurf hat ein gemeinsames Datum; Termine über Mitternacht sonst unmöglich); bei Frist heißt die Gruppe „Zeitpunkt“, das Ende entfällt, sein Wert bleibt beim Wechsel der Art gespeichert; Team bei genau einem Team vorgewählt; Unter-Teams im Auswahlfeld mit Pfad „Oberteam › Unter-Team“; Ohne Berechtigung nur beim Absenden (Mitgliedschaft nach dem Öffnen verloren), Teamliste lädt neu; Ohne Team ersetzt Text mit „Zu den Teams“ das Formular.
 - **Annahmen der Planung** (im PR zu bestätigen): Titel Pflicht, höchstens 100 Zeichen; Ort optional, höchstens 100; Beschreibung optional, höchstens 2000; Beginn in der Vergangenheit erlaubt. Zeitzone: nur der Hinweis „Alle Zeiten gelten in Europe/Berlin.“, Auswahl kommt mit Ticket 16.
 - Stolpersteine: Statusmeldung nennt den Titel als Beispieltext („Termin „Leitungsrunde“ angelegt.“), ohne `{…}`, weil `check.py` jede Klammer als Token liest; „Task 242“ statt „#242“ (Hex-Prüfung). Wie bei S9/S10/S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## Angleichung an Lagerfeuer (#229)
+S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtung-a/`); Tokens aus #221.
+- **Maße in S105:** `CONTROL` = `size.control` (44 px) für Button, Icon-Button, Felder und Schließen-Knöpfe; Buttons sind Pillen (Ecken = halbe Höhe) in der Schrift `nav` (Nunito), Felder `radius.lg` auf `bg.surface`, Karten/Listen `radius.xl`, Dialog/Sheet/Leerzustand `radius.2xl`. Die Änderung wirkt auf S10, S12, S14 (laden S105 bzw. S9), sie müssen nach jeder S105-Änderung neu erzeugt werden.
+- **Neue S105-Komponenten:** Logo mit Staging-Band (Bildmarke als Platzhalter aus Linien), App-Rahmen (`draw_app_frame(width, height, auth, active, menu_open, staging)` gibt Zeichner und Inhaltsfläche zurück; Leiste unten unter 768 px, Rail ab 768, Seitenleiste ab 1280; abgemeldet nur Kopfzeile), Konto-Menü (nur „Abmelden“), Team-Kachel mit `draw_avatar`, Karte „Als Nächstes“. Die Menüleiste aus #155 (`draw_app_bar`) ist entfallen. Navigation zeigt nur Termine, Teams, Konto (kein „Mehr“, K-012 Abschnitt 5).
+- **Story-Wireframes:** zeichnen den Rahmen über `S105.draw_app_frame`, der Inhalt steht mittig in `size.content-max` (`Inhaltsfläche`). S103 zeigt die Startseite für Angemeldete (Termine: „Als Nächstes“, „Meine Teams“), S29 die Anmeldezustände mit Display-Überschrift und `arrow-right` im Button, S9 Teamliste mit Initiale (Zeilenhöhe 68 px).
+- **Symbole:** `icons.py` um calendar, users, log-out, chevron-right, chevron-down, arrow-right ergänzt (Geometrie aus `@lucide/svelte` 1.89, `rect` von calendar als Pfad). `log-in`, `settings` fehlen weiter in K-012 und werden nicht gezeichnet.
+- **Stolpersteine:** Der Rahmen braucht die Bildschirmhöhe vorab; die Skripte messen den Inhalt mit `Pen()` und rechnen Leiste/Rand dazu. Konto-Menü-Breite 240 px, Kachelhöhe 72 px und Pille 56 × 30 px haben kein Token.
