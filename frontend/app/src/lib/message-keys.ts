@@ -1,6 +1,7 @@
 // Generated, do not edit. Quelle: i18n/de/ui.ftl, erzeugt mit `npm run i18n:keys`.
 export type MessageKey =
   | "app-name"
+  | "env-staging"
   | "app-loading"
   | "start-title"
   | "start-intro"

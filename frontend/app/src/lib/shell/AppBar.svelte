@@ -1,8 +1,10 @@
 <script lang="ts">
   import { CircleUser } from "@lucide/svelte";
   import Icon from "#lib/components/Icon.svelte";
+  import { instance } from "#lib/instance";
   import { t } from "#lib/i18n";
   import { startLogout } from "#lib/session";
+  import Brand from "./Brand.svelte";
 
   const menuId = $props.id();
 
@@ -23,10 +25,7 @@
 />
 
 <header class="bar">
-  <div class="brand">
-    <span class="app-icon" aria-hidden="true"></span>
-    <span class="name">{t("app-name")}</span>
-  </div>
+  <Brand staging={instance.label === "staging"} />
   <div class="account" bind:this={account} onkeydown={(event) => open && event.key === "Escape" && close(true)} role="presentation">
     <button bind:this={trigger} type="button" class="trigger" aria-expanded={open} aria-controls={menuId} onclick={() => (open = !open)}>
       <Icon icon={CircleUser} size="lg" />
@@ -53,26 +52,6 @@
     padding: 0 var(--space-4);
     background: var(--bg-surface);
     border-bottom: 1px solid var(--border-default);
-  }
-
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: var(--space-2);
-    min-width: 0;
-    font-size: var(--typography-body-m-semibold-font-size);
-    line-height: var(--typography-body-m-semibold-line-height);
-    font-weight: var(--typography-body-m-semibold-font-weight);
-  }
-
-  /* Platzhalter, bis es ein Logo gibt (Wireframe S29). */
-  .app-icon {
-    flex: none;
-    width: var(--size-icon-lg);
-    height: var(--size-icon-lg);
-    box-sizing: border-box;
-    border: 1px dashed var(--border-control);
-    border-radius: var(--radius-md);
   }
 
   .account {
