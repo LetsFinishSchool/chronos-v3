@@ -1,7 +1,5 @@
 import { expect, test, type Page } from "@playwright/test";
 
-const ownOrigin = "http://127.0.0.1:4318";
-
 async function loadedFamilies(page: Page): Promise<string[]> {
   return page.evaluate(async () => {
     await document.fonts.ready;
@@ -22,6 +20,7 @@ async function transitionDuration(page: Page): Promise<string> {
 
 test("Schriften kommen aus der eigenen Auslieferung, ohne Anfrage an fremde Hosts", async ({ page }) => {
   const foreign: string[] = [];
+  const ownOrigin = new URL(test.info().project.use.baseURL ?? "http://127.0.0.1:4318").origin;
   const fontResponses: string[] = [];
   page.on("request", (request) => {
     if (!request.url().startsWith(ownOrigin)) foreign.push(request.url());

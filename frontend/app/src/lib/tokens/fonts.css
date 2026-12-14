@@ -16,7 +16,7 @@
   src: url("@fontsource-variable/nunito/files/nunito-latin-wght-normal.woff2") format("woff2-variations");
 }
 
-/* Bewegung nur, wenn das System sie nicht reduziert haben will. */
+/* 1 ms statt 0: animationend und transitionend feuern weiter, Skripte, die darauf warten, bleiben intakt. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
