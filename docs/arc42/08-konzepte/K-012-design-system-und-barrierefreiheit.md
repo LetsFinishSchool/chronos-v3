@@ -83,6 +83,9 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Weiter (Button, etwa „Anmelden“) | `arrow-right` | 20 px (Button) | Textfarbe des Buttons |
 | Hervorhebung „Als Nächstes“ | `calendar` | 24 px | `text.on-accent` auf `bg.accent` |
 | Leere Teamliste | `users` | 24 px | `text.on-accent` auf `bg.accent` |
+| Löschen | `trash-2` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
+| Unter-Teams einklappen (Baum aufgeklappt) | `chevron-down` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
+| Unter-Teams ausklappen (Baum eingeklappt) | `chevron-right` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
 
 ## Risiken
 - Knappe Werte: knappster Wert ist `border.success` auf `bg.page` (hell) mit 3,13 : 1; jede Änderung der Flächen- oder Grauwerte erneut prüfen (der Tokentest tut das).
