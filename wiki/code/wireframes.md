@@ -21,8 +21,10 @@ sources:
   - designs/README.md (Abschnitt „Fehlende Komponenten“)
   - issue:#185
   - designs/wireframes/generator/S12-team-loeschen.py
+  - issue:#130
+  - designs/wireframes/generator/S14-termin-anlegen.py
 confidence: mittel
-last-verified: 2026-12-12
+last-verified: 2026-12-14
 ---
 
 # Wireframe-Generator und Prüfung
@@ -99,3 +101,10 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - **Platzhalter und Varianten:** Zeile „Termine: n“ gestrichelt mit „kommt mit dem Termin-Task 197“; Hinweis „30 Tage wiederherstellbar“ als eigene Variante, bis #35 da ist.
 - **Symbol „Löschen“:** Der Symbolsatz hatte keins; erst Platzhalter `x`, dann auf Wunsch des PO (2026-12-12) Lucide `trash-2` (Papierkorb) in `icons.py` und im S105-Abschnitt „Symbole“ ergänzt (Geometrie aus lucide-static 1.87.0, aus Feather, MIT). K-012 nennt es noch nicht: Vorschlag [trash-2 in K-012](../proposals/2026-12-12-symbol-trash-2.md). Gefahr-Button im Dialog ohne Symbol.
 - Wie bei S9/S10 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## S14 Termin anlegen (#130)
+`S14-termin-anlegen.{excalidraw,svg}`, dreizehn Bildschirme je Rahmen: Terminliste als Kontext (Einstieg, nach dem Anlegen mit Statusmeldung; die Liste selbst zeichnet S239, hier ein gestrichelter Platzhalter), Dialog Normal (Treffen frisch geöffnet, Team-Auswahl geöffnet, Frist oder Marke ausgefüllt), Fehler (Pflichtfelder, Länge und Reihenfolge, Anlegen fehlgeschlagen, Teams nicht ladbar), Laden (Teams laden, Anlegen läuft), Leer (kein Team, Weg „Zu den Teams“), Ohne Berechtigung (Team nicht mehr erlaubt, Warnung-Alert). Das Skript lädt S10 per `importlib` und nutzt dessen `s9`/`s105` und `centered_screen`; Formularzeichner (`field`, `date_time`, `kind_group`, `draw_form`) sind eigen.
+- **Keine neue Komponente.** Datum und Uhrzeit sind Textfelder mit nativem Eingabetyp (zwei nebeneinander, eine Fehlermeldung für die Gruppe), Art ist eine Radiogruppe mit Beschreibung je Option statt der Kacheln des Entwurfs „Ausblick Termine“, die Team-Auswahl ein Auswahlfeld. Als fehlend gemeldet: Kalender- und Uhrsymbol, Zeichenzähler; Verhalten „Sheet höchstens Fensterhöhe, Inhalt scrollt, Titel und Aktionen stehen fest“ ohne eigenes Bild.
+- **Eigene Entscheidungen (PO prüft):** Beginn und Ende haben je Datum und Uhrzeit (der Entwurf hat ein gemeinsames Datum; Termine über Mitternacht sonst unmöglich); bei Frist heißt die Gruppe „Zeitpunkt“, das Ende entfällt, sein Wert bleibt beim Wechsel der Art gespeichert; Team bei genau einem Team vorgewählt; Unter-Teams im Auswahlfeld mit Pfad „Oberteam › Unter-Team“; Ohne Berechtigung nur beim Absenden (Mitgliedschaft nach dem Öffnen verloren), Teamliste lädt neu; Ohne Team ersetzt Text mit „Zu den Teams“ das Formular.
+- **Annahmen der Planung** (im PR zu bestätigen): Titel Pflicht, höchstens 100 Zeichen; Ort optional, höchstens 100; Beschreibung optional, höchstens 2000; Beginn in der Vergangenheit erlaubt. Zeitzone: nur der Hinweis „Alle Zeiten gelten in Europe/Berlin.“, Auswahl kommt mit Ticket 16.
+- Stolpersteine: Statusmeldung nennt den Titel als Beispieltext („Termin „Leitungsrunde“ angelegt.“), ohne `{…}`, weil `check.py` jede Klammer als Token liest; „Task 242“ statt „#242“ (Hex-Prüfung). Wie bei S9/S10/S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
