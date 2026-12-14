@@ -49,7 +49,8 @@ describe("tokens.css", () => {
       "--shadow-sm: 0px 1px 3px 0px #0000001A, 0px 1px 2px -1px #0000001A;",
       "--gradient-brand: linear-gradient(to right, #9333EA 0%, #BE185D 100%);",
       "--overlay-white-20: #FFFFFF33;",
-      "--typography-family: Inter;",
+      "--typography-family: Inter, system-ui, sans-serif;",
+      "--typography-heading-h1-font-family: Inter, system-ui, sans-serif;",
       "--typography-heading-h1-font-size: 30px;",
       "--typography-heading-h1-font-weight: 700;",
       "--typography-heading-h1-line-height: 38px;",
@@ -63,5 +64,38 @@ describe("tokens.css", () => {
     for (const expected of ["--size-icon-sm: 16px;", "--size-icon-md: 20px;", "--size-icon-lg: 24px;"]) {
       expect(css).toContain(expected);
     }
+  });
+
+  describe("Typen aus Lagerfeuer", () => {
+    const synthetic = generateCss({
+      semantic: { light: {}, dark: {} },
+      typography: {
+        style: {
+          nav: {
+            $type: "typography",
+            $value: { fontFamily: "Nunito", fontSize: "16px", lineHeight: "24px", fontWeight: 700, letterSpacing: "0.01em" },
+          },
+        },
+        weight: { bold: { $type: "fontWeight", $value: 700 } },
+      },
+      motion: {
+        "duration-short": { $type: "duration", $value: "140ms" },
+        "easing-soft": { $type: "cubicBezier", $value: [0.34, 1.3, 0.64, 1] },
+      },
+    } as unknown as TokenTree);
+
+    it("schreibt font-family mit Rückfall und letter-spacing eines Textstils", () => {
+      expect(synthetic).toContain("--typography-nav-font-family: Nunito, system-ui, sans-serif;");
+      expect(synthetic).toContain("--typography-nav-letter-spacing: 0.01em;");
+    });
+
+    it("schreibt cubicBezier als cubic-bezier(…)", () => {
+      expect(synthetic).toContain("--motion-easing-soft: cubic-bezier(0.34, 1.3, 0.64, 1);");
+    });
+
+    it("schreibt fontWeight und duration als Wert", () => {
+      expect(synthetic).toContain("--typography-weight-bold: 700;");
+      expect(synthetic).toContain("--motion-duration-short: 140ms;");
+    });
   });
 });
