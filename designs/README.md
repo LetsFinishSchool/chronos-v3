@@ -6,14 +6,22 @@ Entwürfe und Design-Grundlagen für Chronos. Nicht Teil von `docs/`: nichts hie
 |---|---|
 | `tokens/tokens.json` | Design-Tokens im W3C-DTCG-Format: Farben (Primitives, Hell/Dunkel), Abstände, Radien, Typografie, Schatten, Verläufe. Von Hand gepflegte Quelle der Werte. |
 | `wireframes/` | Wireframes je Story als Excalidraw (siehe unten) |
+| `entwurf/` | Designentwurf mit zwei Richtungen als klickbarer Prototyp (siehe unten) |
 
 Es liegt bewusst kein Figma-Export im Repo, nur die extrahierten Werte.
+
+## Designentwurf
+[`entwurf/`](entwurf/README.md) zeigt das Erscheinungsbild als klickbaren Prototyp in zwei Richtungen. **Richtung A „Lagerfeuer“ gilt** (Wahl des Product Owners 2026-12-13, beschrieben in K-012). Richtung B „Kompass“ ist verworfen und bleibt nur zur Nachvollziehbarkeit der Entscheidung im Repo; sie ist keine Vorlage.
+
+Wireframes zeigen weiterhin bewusst schlicht Layout und Zustände; das Aussehen kommt aus Tokens und Komponenten. Solange Richtung A dort noch nicht vollständig übernommen ist, ist [`entwurf/richtung-a/`](entwurf/richtung-a/index.html) die Referenz für das Aussehen.
 
 ## Wireframes
 - Werkzeug: Excalidraw. Pro Story **eine** Datei `wireframes/S<Ticketnummer>-<kurzname>.excalidraw` mit drei beschrifteten Rahmen **Mobil 320 px**, **Tablet 768 px** und **Desktop 1280 px**; daneben der SVG-Export gleichen Namens (für Review im PR ohne Editor).
 - Jeder Rahmen zeigt alle Zustände der Story (normal, leer, laden, Fehler, ohne Berechtigung).
 - Farben und Abstände nur über Token-Namen (`bg.surface`, `text.brand`, `space.4`), nie über Hex-Werte.
 - Das Ticket verlinkt den Pfad im Abschnitt „Hinweise“.
+- **App-Rahmen:** Navigation je Größe, Kopfzeile und Staging-Band sind eine gemeinsame Komponente in S105 (`wireframes/S105-basiskomponenten.excalidraw`). Story-Wireframes zeichnen den Rahmen nur als Platzhalter mit seinem Namen und zeigen den Inhalt in der mittigen Spalte (`size.content-max`).
+- **Dialoge:** unter 768 px (`breakpoint.tablet`) als Bottom Sheet, ab 768 px mittig als Dialog.
 
 ### Fehlende Komponenten
 Fehlt für eine Story eine Komponente, entscheidet der Wireframe-Task selbst, ohne Rückfrage und ohne vorgeschalteten Design-System-Task. Fehlende **Tokens** bleiben ein eigener Task davor.

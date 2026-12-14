@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Plus, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
+  import { SvelteSet } from "svelte/reactivity";
   import type { TeamEntry } from "@chronos/api";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -26,6 +27,8 @@
   let deleteOpen = $state(false);
   let deleting = $state<Team>();
   let notice = $state<string>();
+  // Nur im Seitenzustand: Beim Laden ist alles aufgeklappt, nichts wird gespeichert.
+  const collapsed = new SvelteSet<string>();
   let renamedId: string | undefined;
   // Die Reihenfolge der Löschen-Aktionen beim Öffnen: Nach dem Löschen ist der Auslöser weg, der Fokus geht an den Nachbarn.
   let deleteActions: string[] = [];
@@ -33,6 +36,7 @@
   let deleteTriggered = false;
   let head = $state<HTMLElement>();
   let trigger: Element | null = null;
+  let triggerTeamId: string | undefined;
 
   let latest = 0;
 
@@ -52,6 +56,7 @@
   // `currentTarget` statt `activeElement`: Safari fokussiert Buttons beim Klick nicht.
   function openCreate(event: MouseEvent) {
     trigger = event.currentTarget as Element;
+    triggerTeamId = undefined;
     renamedId = undefined;
     deletedId = undefined;
     deleteTriggered = false;
@@ -64,14 +69,30 @@
     if (deletedId) return focusAfterDeletion(deletedId);
     const renamedAction = renamedId ? document.querySelector(`[data-rename-team="${renamedId}"]`) : null;
     const target = renamedAction ?? trigger;
+    const ancestorToggle = collapsedAncestorToggle();
     if (target?.isConnected) (target as HTMLElement).focus();
+    else if (ancestorToggle) ancestorToggle.focus();
     // Der Auslöser ist verschwunden: Das Team war schon gelöscht, oder das Neuladen schlug fehl und die Seite zeigt den Fehlerzustand.
     else if (deleteTriggered) focusHeading();
     else head?.querySelector("button")?.focus();
   }
 
+  // Ein Oberteam wurde eingeklappt, während der Dialog offen war: Der Auslöser ist nicht mehr im Baum, sichtbar bleibt der Knopf des äußersten eingeklappten Oberteams.
+  function collapsedAncestorToggle(): HTMLElement | null {
+    if (!triggerTeamId || view.kind !== "ready") return null;
+    const parents = new Map(view.teams.map((team) => [team.id, team.parent_team_id]));
+    const seen = new Set<string>();
+    let outermost: string | undefined;
+    for (let id = parents.get(triggerTeamId); id && !seen.has(id); id = parents.get(id)) {
+      seen.add(id);
+      if (collapsed.has(id)) outermost = id;
+    }
+    return outermost ? document.querySelector<HTMLElement>(`[data-toggle-team="${outermost}"]`) : null;
+  }
+
   function openRename(event: MouseEvent, team: Team) {
     trigger = event.currentTarget as Element;
+    triggerTeamId = team.id;
     renaming = team;
     renamedId = undefined;
     deletedId = undefined;
@@ -82,6 +103,7 @@
 
   function openCreateChild(event: MouseEvent, team: Team) {
     trigger = event.currentTarget as Element;
+    triggerTeamId = team.id;
     childParent = team;
     renamedId = undefined;
     deletedId = undefined;
@@ -92,6 +114,7 @@
 
   function openDelete(event: MouseEvent, team: Team) {
     trigger = event.currentTarget as Element;
+    triggerTeamId = team.id;
     deleteActions = [...document.querySelectorAll<HTMLElement>("[data-delete-team]")].map((action) => action.dataset.deleteTeam!);
     deleting = team;
     renamedId = undefined;
@@ -107,6 +130,10 @@
     deletedId = deleting?.id;
     await load({ silent: true });
     await tick();
+  }
+
+  function toggle(team: Team) {
+    if (!collapsed.delete(team.id)) collapsed.add(team.id);
   }
 
   function unavailable() {
@@ -140,6 +167,7 @@
 
   // Wie beim Umbenennen bleibt der Dialog bis zum Neuladen im Ladezustand. Der Auslöser (die Aktion des Oberteams) bleibt im Baum und bekommt den Fokus zurück.
   async function childCreated(team: Team, parent: Team) {
+    collapsed.delete(parent.id);
     notice = t("team-child-created", { name: team.name, parent: parent.name });
     await load({ silent: true });
     await tick();
@@ -204,7 +232,7 @@
       </Button>
     </section>
   {:else}
-    <TeamTree nodes={buildTree(view.teams)} onrename={openRename} oncreatechild={openCreateChild} ondelete={openDelete} />
+    <TeamTree nodes={buildTree(view.teams)} {collapsed} ontoggle={toggle} onrename={openRename} oncreatechild={openCreateChild} ondelete={openDelete} />
   {/if}
 </main>
 
