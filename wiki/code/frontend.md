@@ -45,6 +45,10 @@ sources:
   - i18n/de/ui.ftl
   - issue:#161
   - issue:#211
+  - issue:#225
+  - frontend/app/src/lib/shell/Brand.svelte
+  - frontend/app/src/lib/instance.svelte.ts
+  - frontend/e2e/components/brand.spec.ts
   - frontend/app/src/lib/components/Dialog.svelte
   - frontend/e2e/components/dialog.spec.ts
   - frontend/app/src/lib/session-controller.ts
@@ -242,9 +246,15 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 ## Schriften und Bewegung (#222)
 - **Selbst ausgeliefert:** `@fontsource-variable/inter` und `@fontsource-variable/nunito` (exakt gepinnt, OFL-1.1, Lizenztext im Paket) in `app/package.json`. `src/lib/tokens/fonts.css` deklariert `@font-face` (Latin, `wght`, `font-display: swap`) und verweist per bare `url("@fontsource-variable/…/files/…-latin-wght-normal.woff2")` auf die Pakete; Vite legt die WOFF2 mit Hash in `_app/immutable/assets` (unter `immutable`-Cache). Gewählt gegen Dateien in `static/`: Versionen laufen über `npm audit`/Dependabot, keine Lizenzdateien von Hand; die Paket-CSS (alle Teilmengen mit `unicode-range`) wird bewusst nicht importiert. `bundle-size` zählt nur JS/CSS, die Schriften (je ca. 40–50 KB) bleiben außen vor, Grenze unverändert.
 - Eingebunden im Wurzel-Layout und in beiden Vorschau-Einstiegen (`main.ts`, `session-main.ts`). Dieselbe Datei trägt die globale Regel für `prefers-reduced-motion: reduce` (wie `designs/entwurf/gemeinsam/basis.css`: Dauer 1 ms). Ladehülle in `app.html` setzt keine Schrift (Systemschrift, keine Anfrage vor dem Start).
-- Überschriften (`h1` im Layout, `h2` im `Dialog`, `h3` in `Card`) und Menüleiste (`.brand`, Menü-Knopf) setzen `font-family` über `--typography-heading-hN-font-family` bzw. `--typography-nav-font-family`; Fließtext erbt `--typography-family` vom `body`.
+- Überschriften (`h1` im Layout, `h2` im `Dialog`, `h3` in `Card`) und Menüleiste (Konto-Knopf in `AppBar`) setzen `font-family` über `--typography-heading-hN-font-family` bzw. `--typography-nav-font-family`; Fließtext erbt `--typography-family` vom `body`.
 - **Test:** `e2e/fonts.spec.ts` (Projekt `chromium`): alle Anfragen gehen an `127.0.0.1:4318`, beide Familien `loaded`, WOFF2 mit 200; berechnete `font-family`; Übergangsdauer mit `reducedMotion: "reduce"` = `0.001s`.
 - **Stolperstein lokal:** E2E im Projekt `chromium` braucht neben `DATABASE_URL_APP` auch `DATABASE_URL` (psql der Story-Tests) und eine zuvor migrierte Datenbank; Projekt `components` braucht vorher `npm run preview:build`. `cargo run … migrate` ohne vorhandene Tabelle schlägt wegen der `query!`-Makros fehl, dann `SQLX_OFFLINE=true`.
+
+## Logo, Favicon und Staging-Band (#225)
+- Logos (`logo-hell`, `logo-dunkel`, `bildmarke`, `favicon`) liegen als Kopie aus `designs/entwurf/logo/richtung-a/` in `frontend/app/static/` und werden von `crates/web` wie jede Datei ausgeliefert; `app.html` verlinkt `%sveltekit.assets%/favicon.svg`. Kein PNG-Fallback: SVG-Favicons gehen in allen aktuellen Browsern, Apple-Touch-Icon und Manifest gehören zur PWA (nicht Teil des Tasks).
+- `shell/Brand.svelte`: `variant` `full` (`<picture>` mit `prefers-color-scheme`) oder `mark`, `staging` setzt das Band darüber (Logo dann 28 statt 32 px, damit die Kopfzeile 48 px hoch bleibt). `alt` ist `app-name`, Band-Text `env-staging`.
+- `getInstance()` in `@chronos/api`; `lib/instance.svelte.ts` lädt einmal beim Erzeugen von `AuthShell`, jeder Fehler heißt „kein Band“. Import-Alias `#lib/instance` (der Alias `#lib/*.svelte` würde `instance.svelte.ts` verfehlen).
+- Komponententest `e2e/components/brand.spec.ts` über `session.html`; der Vorschau-Build kopiert dafür `static/` (`publicDir`). Der Kontrast `text.on-staging` auf `bg.staging` stand schon im Tokentest (#221).
 
 ## Stolpersteine
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.

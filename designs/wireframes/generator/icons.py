@@ -1,12 +1,14 @@
 """Symbole des Design-Systems (Lucide) für die Wireframe-Generatoren (nur Standardbibliothek).
 
-Die Geometrie stammt unverändert aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24); das npm-Paket
-@lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine
-SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen (siehe wiki/proposals/2026-12-04-symbolsatz-lucide.md).
+Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24), die später ergänzten Symbole
+(calendar, users, log-out, chevron-right, chevron-down, arrow-right) aus @lucide/svelte 1.89.0; das Rechteck von calendar
+steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als
+Linienzüge, weil Excalidraw keine SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
+(siehe wiki/proposals/2026-12-04-symbolsatz-lucide.md).
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
-  Die Symbole info, check, plus, x, trash-2, triangle-alert (früher alert-triangle) und circle-x (früher x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
+  Die Symbole info, check, plus, x, trash-2, calendar, users, log-out, chevron-right, chevron-down, arrow-right, triangle-alert (früher alert-triangle) und circle-x (früher x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
   Beide Lizenzen verlangen Urheberrechtsvermerk und Erlaubnistext in Kopien; der Wortlaut steht in
   LICENSE-lucide.txt neben diesem Modul (unverändert aus lucide-static 1.87.0).
 """
@@ -54,6 +56,26 @@ LUCIDE = {
         ("path", "M3 6h18"),
         ("path", "M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"),
     ],
+    "calendar": [
+        ("path", "M8 2v3"),
+        ("path", "M16 2v3"),
+        ("path", "M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z"),  # rect x=3 y=3 rx=2
+        ("path", "M3 9h18"),
+    ],
+    "users": [
+        ("path", "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"),
+        ("path", "M16 3.128a4 4 0 0 1 0 7.744"),
+        ("path", "M22 21v-2a4 4 0 0 0-3-3.87"),
+        ("circle", 9, 7, 4),
+    ],
+    "log-out": [
+        ("path", "m16 17 5-5-5-5"),
+        ("path", "M21 12H9"),
+        ("path", "M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"),
+    ],
+    "chevron-right": [("path", "m9 18 6-6-6-6")],
+    "chevron-down": [("path", "m6 9 6 6 6-6")],
+    "arrow-right": [("path", "M5 12h14"), ("path", "m12 5 7 7-7 7")],
 }
 
 _TOKEN = re.compile(r"([MmLlHhVvCcSsAaZz])|(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)")
