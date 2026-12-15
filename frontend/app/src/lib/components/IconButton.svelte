@@ -1,17 +1,18 @@
 <script lang="ts">
   import type { Snippet } from "svelte";
+  import type { HTMLButtonAttributes } from "svelte/elements";
 
-  type Props = {
+  type Props = Omit<HTMLButtonAttributes, "children" | "class" | "type" | "aria-label"> & {
     label: string;
-    onclick: () => void;
-    disabled?: boolean;
+    onclick: (event: MouseEvent) => void;
     children: Snippet;
   };
 
-  let { label, onclick, disabled = false, children }: Props = $props();
+  // Die Seite braucht `currentTarget` als Auslöser für die Fokusrückgabe und `data-*` als Anker; beides reicht `rest` durch.
+  let { label, onclick, disabled = false, children, ...rest }: Props = $props();
 </script>
 
-<button type="button" class="icon-button" aria-label={label} {disabled} {onclick}>{@render children()}</button>
+<button {...rest} type="button" class="icon-button" aria-label={label} {disabled} {onclick}>{@render children()}</button>
 
 <style>
   .icon-button {
