@@ -1,8 +1,8 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "@lucide/svelte";
   import Badge from "#lib/components/Badge.svelte";
-  import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
+  import IconButton from "#lib/components/IconButton.svelte";
   import { t } from "#lib/i18n";
   import type { Team } from "#lib/teams/api";
   import type { TeamNode } from "#lib/teams/tree";
@@ -25,6 +25,11 @@
   const PATH_ANCESTORS = 2;
 
   // Die Pfadzeile erscheint erst ab Ebene 3; dann gibt es immer mehr als `PATH_ANCESTORS` Oberteams, das Präfix „… › “ steht also stets.
+  // Codepunkt statt UTF-16-Einheit, damit Namen mit Emoji am Anfang keine halbe Initiale zeigen.
+  function initial(name: string): string {
+    return (Array.from(name.trim())[0] ?? "").toLocaleUpperCase();
+  }
+
   function path(node: TeamNode): string {
     return `… › ${node.ancestors.slice(-PATH_ANCESTORS).join(" › ")}`;
   }
@@ -53,6 +58,7 @@
               <Icon icon={folded ? ChevronRight : ChevronDown} size="lg" />
             </button>
           {/if}
+          <span class="avatar" class:muted={!node.team.member} data-initial={initial(node.team.name)} aria-hidden="true"></span>
           <span class="name" class:muted={!node.team.member}>{node.team.name}</span>
           {#if folded}
             <span class="hidden-count">{t("team-tree-descendants", { count: node.descendantCount })}</span>
@@ -60,29 +66,23 @@
         </div>
         {#if node.team.member}
           <div class="aside actions">
-            <Button
-              variant="secondary"
+            <IconButton
+              label={t("team-rename-action", { name: node.team.name })}
               data-rename-team={node.team.id}
-              aria-label={t("team-rename-action", { name: node.team.name })}
-              onclick={(event: MouseEvent) => onrename(event, node.team)}
+              onclick={(event) => onrename(event, node.team)}
             >
-              <Icon icon={Pencil} />
-            </Button>
-            <Button
-              variant="secondary"
-              aria-label={t("team-child-create-action", { name: node.team.name })}
-              onclick={(event: MouseEvent) => oncreatechild(event, node.team)}
-            >
-              <Icon icon={Plus} />
-            </Button>
-            <Button
-              variant="secondary"
+              <Icon icon={Pencil} size="lg" />
+            </IconButton>
+            <IconButton label={t("team-child-create-action", { name: node.team.name })} onclick={(event) => oncreatechild(event, node.team)}>
+              <Icon icon={Plus} size="lg" />
+            </IconButton>
+            <IconButton
+              label={t("team-delete-action", { name: node.team.name })}
               data-delete-team={node.team.id}
-              aria-label={t("team-delete-action", { name: node.team.name })}
-              onclick={(event: MouseEvent) => ondelete(event, node.team)}
+              onclick={(event) => ondelete(event, node.team)}
             >
-              <Icon icon={Trash2} />
-            </Button>
+              <Icon icon={Trash2} size="lg" />
+            </IconButton>
           </div>
         {:else}
           <div class="aside"><Badge>{t("team-tree-not-member")}</Badge></div>
@@ -117,10 +117,11 @@
   .tree {
     --max-depth: var(--indent-narrow);
     box-sizing: border-box;
-    max-width: var(--size-text-max);
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-glow);
+    overflow: hidden;
     color: var(--text-primary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
@@ -133,7 +134,8 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-2);
-    padding: var(--space-2) var(--space-4);
+    min-height: 68px;
+    padding: var(--space-3) var(--space-2) var(--space-3) var(--space-4);
     padding-left: var(--slot);
   }
 
@@ -175,14 +177,41 @@
      32 Zeichen ohne Leerzeichen sind breiter als 320 px. */
   .head {
     display: grid;
-    grid-template-columns: var(--space-6) minmax(0, 1fr);
-    column-gap: var(--space-2);
+    grid-template-columns: var(--space-6) var(--space-10) minmax(0, 1fr);
+    align-items: center;
+    column-gap: var(--space-3);
     min-width: 0;
     overflow-wrap: anywhere;
   }
 
-  .head > :not(.toggle) {
+  .path,
+  .hidden-count {
+    grid-column: 2 / -1;
+  }
+
+  .avatar {
     grid-column: 2;
+    grid-row: 2;
+    display: grid;
+    place-items: center;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-lg);
+    background: var(--bg-brand-subtle);
+    color: var(--text-brand);
+    font-family: var(--typography-display-font-family), sans-serif;
+    font-size: var(--typography-heading-h3-font-size);
+    font-weight: var(--typography-display-font-weight);
+  }
+
+  /* Die Initiale kommt aus dem Attribut statt aus Text, damit sie weder in den Namen der Zeile noch in Suchen nach dem Namen gerät. */
+  .avatar::before {
+    content: attr(data-initial);
+  }
+
+  .avatar.muted {
+    background: var(--bg-muted);
+    color: var(--text-secondary);
   }
 
   .toggle {
@@ -205,7 +234,9 @@
   }
 
   .name {
+    grid-column: 3;
     grid-row: 2;
+    font-weight: var(--typography-weight-semibold);
   }
 
   .hidden-count {
@@ -232,7 +263,6 @@
 
   .actions {
     display: flex;
-    gap: var(--space-2);
     align-self: flex-end;
   }
 
