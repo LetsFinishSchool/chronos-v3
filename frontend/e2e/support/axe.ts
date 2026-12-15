@@ -4,12 +4,19 @@ import type { Page } from "@playwright/test";
 const WCAG_22_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
 // axe liest Farben mitten in einer Einblendung (Deckkraft < 1) und meldet dann zu Unrecht `color-contrast`.
-// Endlose Animationen (Skelett-Schimmer, Spinner) enden nie und werden nicht abgewartet.
+// Endlose Animationen (z. B. Schimmer, Spinner) enden nie und werden nicht abgewartet. Beendete Animationen mit
+// `fill-mode` bleiben in `getAnimations()`, ihr `finished` ist schon aufgelöst; deshalb zählen nur laufende.
 async function waitForFiniteAnimations(page: Page): Promise<void> {
   await page.evaluate(async () => {
-    const finite = () => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
-    for (let pending = finite(); pending.length > 0; pending = finite()) {
+    const nextFrame = () => new Promise((resolve) => requestAnimationFrame(resolve));
+    const running = () =>
+      document
+        .getAnimations()
+        .filter((a) => (a.playState === "running" || a.playState === "pending") && a.effect?.getComputedTiming().endTime !== Infinity);
+    await nextFrame();
+    for (let pending = running(); pending.length > 0; pending = running()) {
       await Promise.allSettled(pending.map((a) => a.finished));
+      await nextFrame();
     }
   });
 }
