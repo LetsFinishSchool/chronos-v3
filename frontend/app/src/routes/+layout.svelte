@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { page } from "$app/state";
   import { onMount } from "svelte";
   import Router from "#lib/router/Router.svelte";
   import AuthShell from "#lib/shell/AuthShell.svelte";
@@ -12,7 +13,7 @@
 </script>
 
 <Router />
-<AuthShell>{@render children()}</AuthShell>
+<AuthShell pathname={page.url.pathname}>{@render children()}</AuthShell>
 
 <style>
   :global(body) {

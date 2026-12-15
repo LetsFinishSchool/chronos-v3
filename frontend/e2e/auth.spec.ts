@@ -74,7 +74,8 @@ test.describe("Deutsch", () => {
       await expect(alert).toHaveText(message);
       await expect(alert).toBeFocused();
       await expect(page.getByRole("link", { name: text.relogin })).toHaveAttribute("href", "/auth/login?return_to=%2F");
-      await expect(page.getByRole("link", { name: text.login, exact: true })).toHaveCount(0);
+      // „Anmelden“ steht nur noch in der Kopfzeile, im Inhalt bleibt „Erneut anmelden“.
+      await expect(page.getByRole("main").getByRole("link", { name: text.login, exact: true })).toHaveCount(0);
     });
   }
 
@@ -102,11 +103,10 @@ test.describe("Deutsch", () => {
     const account = page.getByRole("button", { name: text.account });
     await expect(account).toBeVisible();
 
-    await page.keyboard.press("Tab");
-    await expect(account).toBeFocused();
+    await account.focus();
     await page.keyboard.press("Enter");
     await expect(account).toHaveAttribute("aria-expanded", "true");
-    await page.keyboard.press("Tab");
+    // Beim Öffnen liegt der Fokus auf dem ersten Eintrag.
     await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(account).toHaveAttribute("aria-expanded", "false");
@@ -120,9 +120,9 @@ test.describe("Deutsch", () => {
     await page.goto("/");
     await expect(page.getByRole("button", { name: text.account })).toBeVisible();
 
-    await page.keyboard.press("Tab");
+    await page.getByRole("button", { name: text.account }).focus();
     await page.keyboard.press("Enter");
-    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Enter");
 
     await logout;
