@@ -11,8 +11,9 @@ sources:
   - frontend/app/src/lib/components/Icon.svelte
   - issue:#233
   - issue:#220
+  - issue:#269
 confidence: mittel
-last-verified: 2026-12-13
+last-verified: 2026-12-15
 ---
 
 # Symbolsatz (Lucide)
@@ -25,6 +26,8 @@ Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Li
 
 ## Symbolliste
 `info`, `circle-check`, `triangle-alert`, `circle-x` (Alerts, Feldfehler), `x` (Schließen), `circle-user` (Konto-Menü für S29), `plus`, `check`, `pencil`, `refresh-cw`, `trash-2` (Löschen, seit #185 auf Wunsch des PO 2026-12-12 in `icons.py` und S105, seit #236 in K-012). `chevron-right` (eingeklappt) und `chevron-down` (aufgeklappt) für „Ein-/Ausklappen“ im Team-Baum (Entscheidung des PO 2026-12-13, Ticket 233; Größe `lg`, `text.secondary`; seit #236 in K-012). Seit #220 (Richtung „Lagerfeuer“) außerdem in K-012: `calendar`, `users`, `ellipsis` (Navigation, 24 px; „Mehr“ erst ab mehr als vier Bereichen), `log-out` (Menüeintrag, 24 px), `chevron-right` (Link, 16 px), `arrow-right` (Button, 20 px); `size.icon-lg` gilt damit auch für Navigation und Menüeinträge. Der Prototyp nutzt zusätzlich `log-in` am Anmelden-Button, `circle-user` als Navigationspunkt „Konto“ (Leiste, Rail, Seitenleiste in `text.brand`) und `chevron-right` im Konto-Knopf der Seitenleiste; beide stehen seit 2026-12-14 in K-012 Abschnitt 5 (PO-Entscheidung). Neue nur über ein Design-System-Ticket oder Entscheidung des PO.
+
+Seit #269 (PO-Freigabe in der Session 2026-12-15, Auftrag gilt als Freigabe für K-012): `calendar-plus` (Termin anlegen, Button 20 / Icon-Button 24 px), `chevron-left` (Rücklink, 16 px), `clock` und `map-pin` (Zeit und Ort eines Termins, 16 px, `text.secondary`), `ban` (Badge „Termin abgesagt“, 16 px); `users` zusätzlich 16 px für das Team in „Als Nächstes“. Geometrie aus `@lucide/svelte` 1.89.0 (in `node_modules` des Haupt-Checkouts, der Worktree hat keine).
 
 ## Wireframes
 - `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x`, `triangle-alert` und `circle-x` stammen aus Feather (MIT), der Rest ist ISC.

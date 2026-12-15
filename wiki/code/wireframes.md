@@ -27,6 +27,8 @@ sources:
   - designs/wireframes/generator/S14-termin-anlegen.py
   - issue:#229
   - issue:#265
+  - issue:#269
+  - designs/wireframes/generator/S239-terminliste.py
 confidence: mittel
 last-verified: 2026-12-15
 ---
@@ -140,3 +142,10 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Umschalter** (S105) neu gezeichnet: Pillen nebeneinander statt Segmentleiste mit Haken, Auswahl wie die Navigation, keine Vollbreite mehr; Beschriftung „Kommende“/„Vergangene“. Signatur `draw_toggle_group(selected, state)` (Parameter `width` entfallen).
 - **S239** folgt dem Entwurf (`designs/entwurf/richtung-a`, Ausblick Termine): Wochengruppen (Diese/Nächste Woche, Monat; Vergangene: Letzte/Vorletzte Woche) statt Tagesgruppen, Datumskachel 52 px (Detail 68 px) ohne Token, Zeile ohne Winkel, Abzeichen nur für Frist/Marke und Abgesagt, Detail mit Rücklink, großer Kachel, Art und Team über dem Titel. Symbole für Zeit, Ort, Frist, Absage fehlen weiter im Symbolsatz (K-012), der Trennpunkt ersetzt sie. Offen für den PO: Tokens `size.date-tile` und `size.date-tile-large`, Symbole `clock`, `map-pin`, `flag`, `ban`, `chevron-left`.
 
+## S239-terminliste, Liste vom Detail getrennt (#269)
+- Der PO fand S239 nach #265 noch zu weit vom Entwurf; Liste und Detail sind getrennte Wireframes. `S239-terminliste.{excalidraw,svg}` zeigt die Liste, `S239-termine-ansehen` nur noch das Detail (bis #270 es überarbeitet und umbenennt). Das Detail-Skript lädt `appt`, Zeitzone, `error_block`, `centered_screen` und das Rahmenlayout (`draw_breakpoint(wf, bp, x, y, screens, not_applicable)`, `write_wireframe`) aus dem Listen-Skript.
+- **PO-Entscheidungen vor der Umsetzung (2026-12-15):** Liste auf der Startseite `/` ohne „Meine Teams“ (S103 und `Home.svelte` gleicht ein Folge-Task an); „Als Nächstes“ mit dem nächsten nicht abgesagten Termin, ohne Dopplung in der Liste; Link „Vergangene >“ neben „Demnächst“ statt Umschalter; Vergangene als Unterseite mit Rücklink, Wochen- dann Monatsgruppen; Absage wie Entwurf (durchgestrichen, neutrales Badge „Termin abgesagt“ mit `ban`; Rot bleibt der eigenen Antwort aus F-005); Frist/Marke im UI unsichtbar, Zeitpunkt „23:59 Uhr“, Zeiten mit „Uhr“; Antworten (F-005) als gestrichelte Platzhalter in Karte und Zeile; Laden als Skelett. Designziele des PO: nächster Termin sofort, Wochenüberblick, Wer/Wann/Wo, Antworten nah.
+- **Neue S105-Komponenten:** Datumskachel (`draw_date_tile`, 52/68 px ohne Token, aus dem S239-Skript verschoben, geometriegleich), Badge mit optionalem Symbol (`variant["icon"]`, `BADGE_CANCELLED`), „Als Nächstes“-Karte Zustand `termin` (`draw_next_card(width, "termin", appointment, footer)`; `footer` zeichnet einen Bereich der Seite, hier F-005). Helfer `draw_time_place` (clock/map-pin, Ort bricht um, wenn beides nicht in eine Zeile passt). Umschalter aus #242/#265 wird nicht mehr genutzt, bleibt in S105.
+- Fluent-Schlüssel im neuen Wireframe mit Bindestrich wie im Code (`appointments-title`), nicht mit Punkt wie im alten S239.
+- **Stolpersteine:** Mobil bricht die Überschrift „… Zustand Ohne Berechtigung …“ um, `check.py` findet den Zustandsnamen dann nicht mehr; ihn im n/a-Kasten nennen. Unverändertheit von Bildschirmen über Byte-Vergleich (andere Wireframes) bzw. gerenderten Pixelvergleich je Rahmen (Detail nach Verschiebung, Abweichung ≤ 2 Pixel Kantenglättung). Durchstreichen ist eine Linie je umbrochener Titelzeile; die geschätzte Textbreite lässt sie leicht überstehen.
+- Vorschläge: `wiki/proposals/2026-12-15-token-datumskachel.md`, `wiki/proposals/2026-12-15-art-frist-marke-nicht-sichtbar.md` (Story-239-Kriterium „Art“, S14-Radiogruppe).
