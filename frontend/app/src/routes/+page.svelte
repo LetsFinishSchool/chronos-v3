@@ -3,7 +3,7 @@
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import { t } from "#lib/i18n";
-  import { handleLoginClick, loginHref, session } from "#lib/session";
+  import { handleLoginClick, loginHref } from "#lib/session";
 
   // `/?login=…` setzt der Server nach einer gescheiterten Anmeldung (siehe `crates/web/src/auth`).
   const failure = $derived.by(() => {
@@ -33,10 +33,6 @@
     <Button href={loginHref()} onclick={handleLoginClick}>{t("auth-relogin")}</Button>
   {:else}
     <p>{t("start-intro")}</p>
-    <p><a href="/teams">{t("teams-title")}</a></p>
-    {#if session.status === "signed-out"}
-      <Button href={loginHref()} onclick={handleLoginClick}>{t("auth-login")}</Button>
-    {/if}
   {/if}
 </main>
 

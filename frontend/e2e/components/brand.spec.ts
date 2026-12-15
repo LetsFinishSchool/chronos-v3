@@ -5,6 +5,9 @@ import { mockInstance, mockSession } from "../support/auth";
 const PAGE = "/session.html";
 const BAND = { "de-DE": "Staging", "en-GB": "Staging" } as const;
 
+// Die Kopfzeile mit dem Logo gibt es für Angemeldete nur unter 768 px.
+test.use({ viewport: { width: 390, height: 800 } });
+
 for (const locale of ["de-DE", "en-GB"] as const) {
   test.describe(`Logo und Staging-Band, ${locale}`, () => {
     test.use({ locale });

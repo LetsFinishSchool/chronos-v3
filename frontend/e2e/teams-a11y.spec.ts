@@ -418,12 +418,18 @@ test.describe("Dunkelmodus", () => {
   });
 });
 
+/** Die Kopfzeile und der Sprunglink gehören nicht zu diesen Tests; Tab zählt ab der Überschrift. */
+async function startAtContent(page: Page) {
+  await page.getByRole("heading", { level: 1 }).click();
+}
+
 test.describe("Tastatur", () => {
   test("Unter-Team anlegen allein mit der Tastatur", async ({ page }) => {
     await page.route(CREATE, (route) => json(route, { id: "0190a1b2-0000-7000-8000-000000000062", name: "Neu", parent_team_id: TEAMS[0]!.id }));
     await showList(page, "filled");
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -450,6 +456,7 @@ test.describe("Tastatur", () => {
     await showList(page, "filled");
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
     await page.keyboard.press("Enter");
@@ -472,6 +479,7 @@ test.describe("Tastatur", () => {
     await showList(page, "filled");
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -512,6 +520,7 @@ test.describe("Tastatur", () => {
     await page.goto("/teams");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeVisible();
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -549,6 +558,7 @@ test.describe("Tastatur", () => {
     await page.goto("/teams");
     await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeVisible();
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     const toggle = page.getByRole("button", { name: "Jugend einklappen" });
@@ -581,6 +591,7 @@ test.describe("Tastatur", () => {
     await page.goto("/teams");
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
@@ -623,6 +634,7 @@ test.describe("Tastatur", () => {
     await page.goto("/teams");
     await expect(page.getByRole("alert")).toBeVisible();
 
+    await startAtContent(page);
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Erneut versuchen" })).toBeFocused();

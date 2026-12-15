@@ -29,7 +29,7 @@ for (const locale of ["de-DE", "en-GB"] as const) {
         await route.fulfill({ status: 204 });
       });
 
-      await page.goto(SESSION_PAGE);
+      await page.goto(SESSION_PAGE, { waitUntil: "commit" });
 
       await expect(page.getByRole("status").filter({ hasText: text.redirecting })).toBeVisible();
       await expect.poll(() => logins).toEqual([RETURN_TO]);

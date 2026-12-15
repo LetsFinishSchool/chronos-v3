@@ -1,4 +1,5 @@
 import { expect, test, type Page, type Route } from "@playwright/test";
+import { mockSession } from "./support/auth";
 import { chain, createTeamViaApi, entry, treeOutline, uniqueName, type TeamEntry } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
@@ -75,8 +76,10 @@ test.describe("Teamliste", () => {
   });
 
   test("lädt gegen den echten Server ohne Fehler und ist von der Startseite erreichbar", async ({ page }) => {
+    // Der Testmodus des Servers meldet über `/api/v1/session` niemanden an; die Navigation gibt es nur Angemeldeten.
+    await mockSession(page, { authenticated: true });
     await page.goto("/");
-    await page.getByRole("link", { name: "Meine Teams" }).click();
+    await page.getByRole("link", { name: "Teams", exact: true }).click();
 
     await expect(page).toHaveURL(/\/teams$/);
     await expect(page.getByRole("heading", { level: 1, name: "Meine Teams" })).toBeFocused();
