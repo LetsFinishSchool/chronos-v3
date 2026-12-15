@@ -56,11 +56,11 @@
 </script>
 
 <svelte:head>
-  <title>{t("home-title")}</title>
+  <title>{t("nav-appointments")}</title>
 </svelte:head>
 
 <main>
-  <h1>{t("home-title")}</h1>
+  <h1>{t("nav-appointments")}</h1>
 
   <section class="next" aria-labelledby="home-next">
     <h2 class="eyebrow" id="home-next">{t("home-next")}</h2>

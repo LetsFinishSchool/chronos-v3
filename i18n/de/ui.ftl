@@ -3,7 +3,6 @@ env-staging = Staging
 app-loading = Wird geladen …
 start-title = Chronos
 start-intro = Termine im Leitungsteam planen und Rückmeldungen einholen.
-home-title = Termine
 home-next = Als Nächstes
 home-next-empty-title = Noch keine Termine
 home-next-empty-text = Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.

@@ -5,7 +5,6 @@ export type MessageKey =
   | "app-loading"
   | "start-title"
   | "start-intro"
-  | "home-title"
   | "home-next"
   | "home-next-empty-title"
   | "home-next-empty-text"

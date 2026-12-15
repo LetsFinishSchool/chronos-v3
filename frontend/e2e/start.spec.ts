@@ -98,6 +98,15 @@ test.describe("Startseite für Abgemeldete", () => {
     });
   }
 
+  test("der Inhalt ist auf breiten Bildschirmen begrenzt und mittig", async ({ page }) => {
+    await page.setViewportSize({ width: 1800, height: 900 });
+    await mockSession(page, { authenticated: false });
+    await page.goto("/");
+    const box = (await page.locator(".inner").boundingBox())!;
+    expect(box.width).toBeLessThanOrEqual(1040);
+    expect(Math.abs(box.x - (1800 - box.x - box.width))).toBeLessThanOrEqual(1);
+  });
+
   test("die Überschrift ist unter 768 px kompakt, darüber groß", async ({ page }) => {
     await mockSession(page, { authenticated: false });
     // Die Ladehülle aus app.html hat ebenfalls eine h1; erst die der Seite im `main` zählt.

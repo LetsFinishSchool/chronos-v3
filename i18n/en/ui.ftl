@@ -3,7 +3,6 @@ env-staging = Staging
 app-loading = Loading …
 start-title = Chronos
 start-intro = Plan appointments with your leadership team and collect responses.
-home-title = Appointments
 home-next = Up next
 home-next-empty-title = No appointments yet
 home-next-empty-text = As soon as your team plans appointments, you will see here what is coming up next.

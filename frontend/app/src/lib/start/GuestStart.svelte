@@ -50,7 +50,9 @@
 </main>
 
 <style>
+  /* `size.wide-max` des Entwurfs ist (noch) kein Token der App; er gehört zum Ausblick Termine. */
   .start {
+    --start-max: 1040px;
     position: relative;
     overflow: hidden;
     max-width: none;
@@ -101,7 +103,7 @@
     position: relative;
     display: grid;
     gap: var(--space-10);
-    max-width: var(--size-wide-max);
+    max-width: var(--start-max);
     margin: 0 auto;
     padding: var(--space-8) var(--space-4) var(--space-12);
   }
