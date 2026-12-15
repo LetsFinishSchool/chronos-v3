@@ -1,14 +1,16 @@
 """Symbole des Design-Systems (Lucide) für die Wireframe-Generatoren (nur Standardbibliothek).
 
 Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24), die später ergänzten Symbole
-(calendar, users, log-out, chevron-right, chevron-down, arrow-right) aus @lucide/svelte 1.89.0; das Rechteck von calendar
-steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als
+(calendar, users, log-out, chevron-right, chevron-down, arrow-right, clock, map-pin, ban, calendar-plus,
+chevron-left) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als
 Linienzüge, weil Excalidraw keine SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
 (siehe K-012 Abschnitt 5).
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
-  Die Symbole info, check, plus, x, trash-2, calendar, users, log-out, chevron-right, chevron-down, arrow-right, triangle-alert (früher alert-triangle) und circle-x (früher x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
+  Die Symbole info, check, plus, x, trash-2, calendar, users, log-out, chevron-right, chevron-down, arrow-right,
+  chevron-left, clock, map-pin, ban (früher slash), triangle-alert (früher alert-triangle) und circle-x (früher
+  x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
   Beide Lizenzen verlangen Urheberrechtsvermerk und Erlaubnistext in Kopien; der Wortlaut steht in
   LICENSE-lucide.txt neben diesem Modul (unverändert aus lucide-static 1.87.0).
 """
@@ -76,6 +78,21 @@ LUCIDE = {
     "chevron-right": [("path", "m9 18 6-6-6-6")],
     "chevron-down": [("path", "m6 9 6 6 6-6")],
     "arrow-right": [("path", "M5 12h14"), ("path", "m12 5 7 7-7 7")],
+    "chevron-left": [("path", "m15 18-6-6 6-6")],
+    "clock": [("circle", 12, 12, 10), ("path", "M12 6v6l4 2")],
+    "map-pin": [
+        ("path", "M20 10c0 4.993-5.539 10.193-7.399 11.799a1 1 0 0 1-1.202 0C9.539 20.193 4 14.993 4 10a8 8 0 0 1 16 0"),
+        ("circle", 12, 10, 3),
+    ],
+    "ban": [("circle", 12, 12, 10), ("path", "M4.929 4.929 19.07 19.071")],
+    "calendar-plus": [
+        ("path", "M16 18h6"),
+        ("path", "M16 2v3"),
+        ("path", "M19 15v6"),
+        ("path", "M21 11.5V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h8.3"),
+        ("path", "M3 9h18"),
+        ("path", "M8 2v3"),
+    ],
 }
 
 _TOKEN = re.compile(r"([MmLlHhVvCcSsAaZz])|(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)")
