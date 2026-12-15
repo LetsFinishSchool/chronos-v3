@@ -227,7 +227,7 @@ def dialog_screen(body, buttons, title="Termin anlegen", busy=False):
         top = T.px("space.12") if mobile else T.px(bp["top"])
         _, h = s105.draw_overlay(pen, left, y + top, width, title, body, buttons, sheet=mobile, busy=busy)
         return top + h + (0 if mobile else top)
-    return draw
+    return s9.framed_dialog(draw, "termine")
 
 
 def actions(submit_state="normal", cancel_state="normal"):
@@ -300,7 +300,7 @@ SAVE_NOTE = ("Aktionen rechtsbündig, Abstand {space.2}: Button sekundär button
 
 SCREENS = [
     dict(caption="Terminliste (Kontext, gezeichnet im Wireframe S239) · Zustand Normal: Einstieg",
-         draw=s10.centered_screen(page_entry), notes=[
+         draw=s9.framed_screen(page_entry, "termine"), notes=[
              "Nur angedeutet, nicht entworfen: Seitenkopf h1 appointments.title „Termine“"
              " ({typography.style.heading-h1}, {text.primary}) mit Button primär appointments.create „Termin"
              " anlegen“ und Plus-Symbol; auf Mobil nur das Symbol (Icon-Button, aria-label aus"
@@ -309,7 +309,7 @@ SCREENS = [
              " (Task 242); der gestrichelte Kasten steht nur als Platzhalter.",
          ]),
     dict(caption="Terminliste (Kontext) · Zustand Normal: nach dem Anlegen mit Statusmeldung",
-         draw=s10.centered_screen(page_created), notes=[
+         draw=s9.framed_screen(page_created, "termine"), notes=[
              "Statusmeldung appointments.created „Termin „Leitungsrunde Dezember“ angelegt.“ (Titel des neuen Termins):"
              " Alert Erfolg mit Schließen (S105), role=status, Abstand {space.6}.",
              "Der Dialog ist geschlossen, die Liste hat neu geladen und zeigt den neuen Termin (Lade- und"
@@ -504,7 +504,8 @@ CANVAS_NOTES = [
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
-    " Komponenten aus dem Wireframe S105. Vorlage für das Aussehen: Ausblick Termine in designs/entwurf (Richtung A).",
+    " Komponenten aus dem Wireframe S105; der App-Rahmen mit Navigation ist ein Platzhalter aus S105"
+    " (Angleichung an die Richtung „Lagerfeuer“, Task 265). Vorlage für das Aussehen: Ausblick Termine in designs/entwurf (Richtung A).",
     "Festlegungen des Product Owners (2026-12-13): Treffen mit Beginn und Ende, Frist/Marke nur ein Zeitpunkt, das"
     " Formular schaltet die Felder um; keine Zeitzonenauswahl, Hinweis auf Europe/Berlin; Team nur aus eigenen"
     " Mitgliedschaften (auch geerbt), ohne Team ein Weg zu den Teams; nach dem Anlegen schließt der Dialog, die"
@@ -528,7 +529,7 @@ def screen_height(screen, bp):
 
 
 def notes_text(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}, seitlich {%s}" % (bp["range"], bp["top"], bp["side"])
+    first = s9.frame_line(bp, screen["caption"].startswith("Dialog"), "termine")
     return "\n".join("· " + n for n in [first] + screen["notes"])
 
 
