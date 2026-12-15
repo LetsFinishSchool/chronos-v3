@@ -26,8 +26,9 @@ sources:
   - issue:#130
   - designs/wireframes/generator/S14-termin-anlegen.py
   - issue:#229
+  - issue:#265
 confidence: mittel
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 ---
 
 # Wireframe-Generator und Prüfung
@@ -127,3 +128,9 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Terminzeile** (Zeit, Titel, Abzeichen Art/„Abgesagt“, Team · Ort, Winkel) und Beschriftung/Wert-Liste sind im Story-Wireframe gezeichnet, keine Komponenten (erst bei Wiederkehr nach S105 heben, etwa Startseite #227). Aufbau auf allen Breiten gleich, weil mehrtägige Zeiten keine feste Zeitspalte tragen. Der Symbolsatz kennt `clock`, `map-pin`, `flag`, `ban` nicht; die Angaben tragen Text.
 - Stolpersteine: `#<Zahl>` in Beschriftungen trifft die Hex-Prüfung (daher „Ticket 239“); Zwischenstände mit unvollständigen Zuständen sind für `check.py` rot, deshalb ein Commit für Skript und Ausgabe; Messen nur mit `Pen()`.
 - Offen: PO-Prüfung im PR (Umschalter als neue Komponente, Zeitdarstellung, „Vergangene“ statt „Kommend und Vergangene“ als Ansicht). Wie bei S9–S12 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
+
+## S10, S12, S14 und S239 im App-Rahmen (#265)
+- Alle fünf Story-Wireframes (S9, S10, S12, S14, S239) zeigen Seiten und Dialoge im App-Rahmen. In S9 tragen `framed_screen`, `framed_dialog` und `framed_dialog_screen` den Parameter `active` (Standard `"teams"`, S14 und S239 `"termine"`); `framed_dialog_screen(..., active=...)` nimmt ihn nur als Schlüsselwort.
+- Die erste Anmerkung je Rahmen kommt aus `s9.frame_line(bp, dialog, active)`. Wer einen Wireframe auf den Rahmen umstellt, ruft sie, statt den Satz zu kopieren; „Rand oben“ ist bei Dialogen `bp["top"]`, sonst `FRAME_TOP`.
+- Eigene Dialogzeichner (`denied_dialog` in S10, `delete_dialog` in S12, `dialog_screen` in S14) bleiben unverändert und werden außen mit `s9.framed_dialog(...)` umhüllt. `size.text-max` steht nur noch für die Dialogbreite, nicht mehr für die Seitenbreite.
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVGs mit `rsvg-convert` bei 320, 768 und 1280 px angesehen. Keine neuen Komponenten und Tokens.
