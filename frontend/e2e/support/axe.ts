@@ -3,7 +3,19 @@ import type { Page } from "@playwright/test";
 
 const WCAG_22_AA_TAGS = ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"];
 
+// axe liest Farben mitten in einer Einblendung (Deckkraft < 1) und meldet dann zu Unrecht `color-contrast`.
+// Endlose Animationen (Skelett-Schimmer, Spinner) enden nie und werden nicht abgewartet.
+async function waitForFiniteAnimations(page: Page): Promise<void> {
+  await page.evaluate(async () => {
+    const finite = () => document.getAnimations().filter((a) => a.effect?.getComputedTiming().endTime !== Infinity);
+    for (let pending = finite(); pending.length > 0; pending = finite()) {
+      await Promise.allSettled(pending.map((a) => a.finished));
+    }
+  });
+}
+
 export async function expectNoA11yViolations(page: Page): Promise<void> {
+  await waitForFiniteAnimations(page);
   const { violations } = await new AxeBuilder({ page }).withTags(WCAG_22_AA_TAGS).analyze();
   if (violations.length === 0) return;
 
