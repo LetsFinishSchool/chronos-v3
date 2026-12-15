@@ -63,4 +63,10 @@ export type MessageKey =
   | "team-child-create-title"
   | "team-child-create-error"
   | "team-child-create-not-permitted"
-  | "team-child-created";
+  | "team-child-created"
+  | "nav-main"
+  | "nav-appointments"
+  | "nav-teams"
+  | "nav-group-plan"
+  | "nav-group-together"
+  | "skip-to-content";
