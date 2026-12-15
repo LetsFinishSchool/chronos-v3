@@ -1,0 +1,35 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO appointment (team_id, kind, title, description, location, starts_at, ends_at, time_zone) VALUES ($1, $2, $3, $4, $5, 'epoch'::timestamptz + $6::bigint / 1000000 * interval '1 second' + $6::bigint % 1000000 * interval '1 microsecond', 'epoch'::timestamptz + $7::bigint / 1000000 * interval '1 second' + $7::bigint % 1000000 * interval '1 microsecond', $8) RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "993b1bad77898d2a238676fa45b202ba3d8ad668ff628b62a2a5be87590841ac"
+}
