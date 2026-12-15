@@ -243,13 +243,8 @@ def draw_tree(pen, x, y, width, bp, rows=TREE, collapsed_names=()):
 # --- Seiten -----------------------------------------------------------
 
 def centered_screen(parts_factory):
-    """Seite mit Inhalt fester Höchstbreite, mittig auf der Seite (auf Mobil füllt er die Breite bis zum Rand)."""
-    def draw(pen, x, y, bp):
-        width = s9.content_width(bp)
-        top = T.px(bp["top"])
-        left = x + (bp["width"] - width) / 2
-        return top + s9.stack(pen, left, y + top, parts_factory(width, bp)) + SCREEN_BOTTOM
-    return draw
+    """Seite im App-Rahmen (S9), Navigationspunkt Teams."""
+    return s9.framed_screen(parts_factory)
 
 
 def page_tree(collapsed_names=()):
@@ -283,6 +278,9 @@ def denied_dialog(pen, x, y, bp):
     top = T.px("space.12") if mobile else T.px(bp["top"])
     _, h = s105.draw_overlay(pen, left, y + top, width, DIALOG_TITLE, body, [(BTN_CLOSE, "normal")], sheet=mobile)
     return top + h + (0 if mobile else top)
+
+
+framed_denied_dialog = s9.framed_dialog(denied_dialog)
 
 
 # --- Zustände (Zeilen im Rahmen) --------------------------------------
@@ -373,7 +371,7 @@ TITLE_NOTE = ("Titel team.child.create.title „Unter-Team von „Jugendkreis“
               " nennt das übergeordnete Team (Parameter $parent); bei langem Namen bricht er um.")
 
 SCREENS += [
-    dict(caption="Dialog Unter-Team anlegen · Zustand Normal", draw=s9.dialog_screen(
+    dict(caption="Dialog Unter-Team anlegen · Zustand Normal", draw=s9.framed_dialog_screen(
         DIALOG_TITLE, FOCUS_FIELD, s9.actions(BTN_SUBMIT)), notes=[
         DIALOG_NOTE,
         TITLE_NOTE,
@@ -381,26 +379,26 @@ SCREENS += [
         " auf dem Feld ({focus.ring}). Aktionen: Button sekundär button.cancel „Abbrechen“ und Button primär"
         " team.create.submit „Anlegen“ mit Plus.",
     ]),
-    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Feld)", draw=s9.dialog_screen(
+    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Feld)", draw=s9.framed_dialog_screen(
         DIALOG_TITLE, ERROR_FIELD, s9.actions(BTN_SUBMIT)), notes=[
         DIALOG_NOTE,
         "Feldfehler wie in S9: Rahmen {border.danger} 2 px, Meldung team.name.error.too-long in {text.danger};"
         " ebenso team.name.error.required für einen leeren Namen. Der Dialog bleibt offen, das Feld behält den Wert.",
     ]),
-    dict(caption="Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)", draw=s9.dialog_screen(
+    dict(caption="Dialog Unter-Team anlegen · Zustand Laden (Speichern läuft)", draw=s9.framed_dialog_screen(
         DIALOG_TITLE, ("deaktiviert", "Lagerleitung", "text.primary"), s9.actions(BTN_SUBMIT, "laden")), notes=[
         DIALOG_NOTE,
         "Wie in S9: Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), Abbrechen, Feld und Schließen-Knopf"
         " sind deaktiviert ({bg.muted}, {text.muted}, {border.default}); Escape und Wischen wirken nicht.",
     ]),
-    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)", draw=s9.dialog_screen(
+    dict(caption="Dialog Unter-Team anlegen · Zustand Fehler (Speichern fehlgeschlagen)", draw=s9.framed_dialog_screen(
         DIALOG_TITLE, ("Normal", "Lagerleitung", "text.primary"), s9.actions(BTN_SUBMIT),
         alert="Das Team konnte nicht gespeichert werden. Bitte erneut versuchen."), notes=[
         DIALOG_NOTE,
         "Wie in S9: Alert Fehler ohne Schließen team.save.error über den Aktionen, Abstand {space.4}. Der Dialog"
         " bleibt offen, der Name bleibt stehen, „Anlegen“ versucht es erneut.",
     ]),
-    dict(caption="Dialog Unter-Team anlegen · Zustand Ohne Berechtigung", draw=denied_dialog, notes=[
+    dict(caption="Dialog Unter-Team anlegen · Zustand Ohne Berechtigung", draw=framed_denied_dialog, notes=[
         DIALOG_NOTE,
         "Das Oberteam existiert nicht mehr oder die Mitgliedschaft ist weg; der Server antwortet in beiden Fällen"
         " gleich, die Meldung unterscheidet sie deshalb nicht. Alert Warnung ohne Schließen (S105)"
@@ -440,7 +438,8 @@ CANVAS_NOTES = [
     " Speichern fehlgeschlagen, Ohne Berechtigung). Nicht Teil: Löschen (Story 12), Verschieben von Teams.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
-    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.",
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
+    " Der App-Rahmen mit Navigation ist ein Platzhalter aus S105 (Angleichung an die Richtung „Lagerfeuer“, Task 265).",
     MISSING,
 ]
 
@@ -455,12 +454,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}" % (bp["range"], bp["top"])
-    if not screen.get("page"):
-        return first
-    if s9.is_mobile(bp):
-        return first + "; Inhalt füllt die Breite, seitlich {%s}" % bp["side"]
-    return first + "; Inhalt fest {size.text-max} breit und mittig"
+    return s9.frame_line(bp, not screen.get("page"))
 
 
 def notes_text(screen, bp):
