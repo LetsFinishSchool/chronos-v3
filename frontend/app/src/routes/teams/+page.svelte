@@ -1,12 +1,11 @@
 <script lang="ts">
-  import { Plus, RefreshCw } from "@lucide/svelte";
+  import { Plus, RefreshCw, Users } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type { TeamEntry } from "@chronos/api";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
-  import List from "#lib/components/List.svelte";
   import { t } from "#lib/i18n";
   import { listTeams, type Team } from "#lib/teams/api";
   import { buildTree } from "#lib/teams/tree";
@@ -214,7 +213,14 @@
   {/if}
 
   {#if view.kind === "loading"}
-    <List items={[]} emptyText="" loading>{#snippet item()}{/snippet}</List>
+    <div aria-busy="true">
+      <p class="visually-hidden" role="status">{t("list-loading")}</p>
+      <ul class="skeleton-list" aria-hidden="true">
+        {#each [false, true, false] as short}
+          <li><span class="skeleton avatar-skeleton"></span><span class="skeleton line" class:short></span></li>
+        {/each}
+      </ul>
+    </div>
   {:else if view.kind === "error"}
     <div class="stack">
       <Alert variant="danger">{t("teams-error")}</Alert>
@@ -226,6 +232,7 @@
     </div>
   {:else if view.teams.length === 0}
     <section class="empty">
+      <span class="empty-art" aria-hidden="true"><Icon icon={Users} size="lg" /></span>
       <p>{t("teams-empty-text")}</p>
       <Button onclick={openCreate}>
         <span class="create"><Icon icon={Plus} /><span>{t("teams-empty-create")}</span></span>
@@ -247,7 +254,7 @@
     align-items: center;
     justify-content: space-between;
     gap: var(--space-3);
-    margin-bottom: var(--space-4);
+    margin-bottom: var(--space-6);
   }
 
   .head :global(h1) {
@@ -263,7 +270,8 @@
     gap: var(--space-2);
   }
 
-  .label {
+  .label,
+  .visually-hidden {
     position: absolute;
     width: 1px;
     height: 1px;
@@ -304,15 +312,86 @@
 
   .empty {
     box-sizing: border-box;
-    max-width: var(--size-text-max);
-    padding: var(--space-4);
+    display: grid;
+    justify-items: center;
+    gap: var(--space-4);
+    padding: var(--space-10) var(--space-6);
     background: var(--bg-surface);
     border: 1px solid var(--border-default);
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-2xl);
+    text-align: center;
   }
 
   .empty p {
-    margin: 0 0 var(--space-4);
-    color: var(--text-muted);
+    margin: 0;
+    color: var(--text-secondary);
+  }
+
+  .empty-art {
+    display: grid;
+    place-items: center;
+    width: 72px;
+    height: 72px;
+    border-radius: var(--radius-full);
+    background: var(--bg-accent);
+    color: var(--text-on-accent);
+  }
+
+  .skeleton-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    background: var(--bg-surface);
+    border: 1px solid var(--border-default);
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-glow);
+    overflow: hidden;
+  }
+
+  .skeleton-list li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 68px;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .skeleton-list li + li {
+    border-top: 1px solid var(--border-default);
+  }
+
+  .skeleton {
+    background: var(--bg-muted);
+  }
+
+  .avatar-skeleton {
+    flex: none;
+    width: var(--space-10);
+    height: var(--space-10);
+    border-radius: var(--radius-lg);
+  }
+
+  .line {
+    flex: 1;
+    max-width: 220px;
+    height: var(--space-3);
+    border-radius: var(--radius-full);
+  }
+
+  .line.short {
+    max-width: 140px;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .skeleton {
+      background: linear-gradient(90deg, var(--bg-muted) 0%, var(--bg-surface) 50%, var(--bg-muted) 100%) 0 0 / 200% 100%;
+      animation: shimmer 1.4s linear infinite;
+    }
+  }
+
+  @keyframes shimmer {
+    to {
+      background-position: -200% 0;
+    }
   }
 </style>

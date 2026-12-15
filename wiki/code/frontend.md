@@ -50,6 +50,8 @@ sources:
   - issue:#225
   - issue:#226
   - issue:#227
+  - issue:#228
+  - frontend/e2e/teams-design.spec.ts
   - frontend/app/src/lib/shell/Brand.svelte
   - frontend/app/src/lib/instance.svelte.ts
   - frontend/e2e/components/brand.spec.ts
@@ -289,3 +291,9 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Tests:** `e2e/start.spec.ts` (Claim nur abgemeldet, Karten dekorativ, Animation mit und ohne `reducedMotion`, Schriftgrößen, axe de/en hell/dunkel, 320/768/1280 px), `e2e/home.spec.ts` (alle Zustände, Kacheln, Fokus, axe-Matrix Zustand × Farbschema × Breite × Sprache; mit `SCREENSHOT_DIR` legt sie Screenshots ab). `app-frame.spec.ts`: Tab-Reihenfolge braucht `exact: true` für „Teams“ (sonst trifft „Alle Teams“ mit).
 - **Stolpersteine:** Die Ladehülle in `app.html` hat selbst eine `h1`; Tests auf Schrift oder Größe der Seiten-`h1` suchen `main h1`. Playwright-Konfiguration hat feste Ports 4318/4319 und `reuseExistingServer`: Läuft in einem anderen Worktree schon ein Server dort, testet man **dessen** Build. Prüfen mit `ss -ltnp` und `/proc/<pid>/cwd`; als Ausweg eine Kopie der Konfiguration mit anderen Ports (für den Projekt `components` gilt zusätzlich der Port in `vite.preview.config.ts`). Zweite Postgres-Instanz: `docker compose -p <name> -f compose.yaml -f override.yaml` mit `ports: !override`, weil 54329 im Compose-File fest steht. `e2e/start.spec.ts` „Favicon“ war im ersten Lauf nach Serverstart einmal rot (`href` absolut statt `/favicon.svg`), nicht reproduziert; nicht Teil dieses Tasks.
 
+## Teamliste und Team-Dialoge im Stil Lagerfeuer (#228)
+- **Umfang:** Nur Darstellung. `TeamTree.svelte` (Baum aus S10/S12 bleibt, Stil des Entwurfs `teams-*`): Karte `radius.xl` mit `shadow.glow`, Zeilen mindestens 68 px mit Initiale (Avatar `space.10`, `bg.brand-subtle`; ohne Mitgliedschaft `bg.muted`), Name halbfett, Aktionen als `IconButton` (rund, 44 px). Die Dialoge stammen aus #223 und blieben unverändert (Abgleich per Screenshot).
+- **Initiale ohne Text:** Sie steht im Attribut `data-initial` und wird per `::before { content: attr(...) }` gezeigt. So gerät sie weder in den zugänglichen Namen noch in `toHaveText` der Bestandstests (`listitem` hätte sonst „TTechnik“).
+- **`IconButton`:** `onclick` bekommt jetzt das `MouseEvent` (Fokusrückgabe über `currentTarget`), übrige Attribute (`data-rename-team`, `data-delete-team`) werden durchgereicht.
+- **Seite:** Leerzustand mit Symbol `users` im 72-px-Kreis (`bg.accent`), Skelett als eigener Block statt `List loading` (drei Zeilen mit Avatar und Linie, `aria-hidden`; die Statusmeldung `list-loading` bleibt als verborgener Text), Kopf mit 24 px Abstand.
+- **Test:** `e2e/teams-design.spec.ts`: vier Zustände und Dialoge × 320/768/1280 px × hell/dunkel × de/en im **angemeldeten** Rahmen (`mockSession`; die älteren Teams-Tests laufen ohne Sitzung im Gastrahmen), axe und kein horizontales Scrollen. Stolperstein: Mit `reducedMotion: "reduce"` laufen, sonst liest axe mitten in der Dialog-Animation Zwischenfarben (Kontrastverstoß, flaky) und Maße des Bottom Sheets stimmen nicht. `getByRole("status")` trifft zwei Elemente (Router-Ansager plus Ladehinweis).
