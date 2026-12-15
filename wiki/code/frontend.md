@@ -48,6 +48,7 @@ sources:
   - issue:#161
   - issue:#211
   - issue:#225
+  - issue:#226
   - frontend/app/src/lib/shell/Brand.svelte
   - frontend/app/src/lib/instance.svelte.ts
   - frontend/e2e/components/brand.spec.ts
@@ -268,3 +269,14 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 - Neu intern: `IconButton.svelte` (rund, 44 px, Hover `bg.muted`) für Schließen in `Alert` und `Dialog`. `Badge` hat ein optionales `icon`. Alle Schnittstellen sonst unverändert.
 - `Dialog`: unter 768 px Bottom Sheet mit Griff (dekoratives `span`), darüber mittig `radius.2xl`; Animation `sheet-in`/`dialog-in` nur ohne reduzierte Bewegung.
 - Stolpersteine: Ein Button ohne senkrechtes Polster wird bei zwei Zeilen zu knapp, deshalb `padding: space-2 space-5` plus `min-height`. Bei reduzierter Bewegung gilt global `transition-duration: 1ms` (`fonts.css`); E2E-Tests, die Maße oder Farben lesen, brauchen `emulateMedia({ reducedMotion: "reduce" })` und je Messwert ein eigenes Probe-Element. Playwright-Läufe mit `--project=components` (Dateiangabe vor dem Projekt).
+
+## App-Rahmen mit Navigation je Bildschirmgröße (#226)
+Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/lib/shell/`.
+- **Bausteine:** `AuthShell` (Sprunglink, Rahmen, wählt je Sitzungszustand), `AppNav` (angemeldet), `GuestBar` (abgemeldet: Logo und „Anmelden“). Entscheidung PO 2026-12-13: nur vorhandene Bereiche; die Liste `areas` in `AppNav` ist die eine Stelle für neue Bereiche, ab dem fünften Ziel kommt „Mehr“ (Entwurf).
+- **Drei Navigationen im DOM, eine sichtbar:** `header.topbar` (unter 768 px, Logo und Konto-Symbol), `nav.bar` (Leiste unten, ab 768 px dieselbe Komponente als Rail) und `nav.side` (ab 1280 px); die jeweils anderen sind `display: none`, also auch nicht im Zugänglichkeitsbaum (genau ein `nav` „Hauptnavigation“). Konto-Auslöser gibt es je Ort; das Menü wird nur am geöffneten Ort gerendert, **innerhalb** der Navigation (Hinweis aus #210: kein Menü außerhalb einer Landmark). `aria-expanded`, Fokus auf den ersten Eintrag beim Öffnen, Escape (Fenster-Handler) gibt den Fokus an den Auslöser des Ortes zurück, Klick außerhalb schließt.
+- **Aktiv:** `aria-current="page"` nach Pfad (`/` genau, sonst Präfix); der Pfad kommt als Prop `pathname` aus `+layout.svelte` (`$app/state`), weil `AppNav` auch im Vorschau-Build (reines Vite, ohne SvelteKit) läuft.
+- **Inhalt:** `.framed` im `AuthShell` rückt den Inhalt ein (Rail 96 px, Seitenleiste 264 px + 12 px), `main` ist dann mittig in `size.content-max`, unten bleibt Platz für die Leiste. Abgemeldet bleibt `main` links in `size.text-max`.
+- **Sprunglink:** `AuthShell` setzt den Fokus per Klick-Handler auf das erste `main` (Seiten haben je ein eigenes `main`, kein gemeinsamer Anker); er steht auch abgemeldet vor allem anderen.
+- **Startseite:** Der Link zu „Meine Teams“ und der Button „Anmelden“ im Inhalt entfielen (Navigation und Kopfzeile ersetzen sie); „Erneut anmelden“ bleibt.
+- **Tests:** `e2e/app-frame.spec.ts` (Zwei-Klick-Nachweis, aktiver Punkt, kein Scrollen, Tastatur, axe de/en hell/dunkel in drei Breiten); `e2e/teams-a11y.spec.ts` zählt Tab ab der Überschrift (`startAtContent`), weil Sprunglink und Kopfzeile davor stehen; `brand.spec.ts` nutzt 390 px (die Kopfzeile gibt es nur unter 768 px); Tests mit echtem Server und Navigation brauchen `mockSession`, der Testmodus meldet über `/api/v1/session` niemanden an.
+- **Stolpersteine:** Kein `backdrop-filter` an der Kopfzeile, sonst wird `position: fixed` des Menüs zum Kopfzeilen-Kasten. Playwright braucht für lokale Läufe eine Datenbank (`docker compose -p <name> up -d --wait`, danach `chronos migrate` mit `SQLX_OFFLINE=true`). `session.spec.ts` (401-Weiterleitung) war einmal unter voller Parallelität flaky (`goto` wartet auf `load`), einzeln stabil.
