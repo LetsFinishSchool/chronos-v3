@@ -117,8 +117,8 @@ NOTE_LINE = s105.NOTE_LINE
 NOTE_PADDING = s105.NOTE_PADDING
 CANVAS_WIDTH = s105.CANVAS_WIDTH
 
-DATE_TILE = 52  # Maß ohne Token (Entwurf: size.date-tile)
-DATE_TILE_LARGE = 68  # Maß ohne Token (Entwurf: size.date-tile-large)
+DATE_TILE = s105.DATE_TILE
+DATE_TILE_LARGE = s105.DATE_TILE_LARGE
 
 
 # --- Bausteine ----------------------------------------------------------
@@ -138,20 +138,7 @@ def draw_toggle(pen, x, y, width, bp, selected):
     return s105.draw_toggle_group(selected, "normal")(pen, x, y)[1]
 
 
-def draw_date_tile(pen, x, y, when, large=False):
-    """Datumskachel: Wochentag, Tag, Monat; die große trägt die Akzentfläche."""
-    size = DATE_TILE_LARGE if large else DATE_TILE
-    fill, text = ("bg.accent", "text.on-accent") if large else ("bg.muted", "text.primary")
-    secondary = text if large else "text.secondary"
-    pen.rect(x, y, size, size, fill=T.color(fill), stroke=T.color(fill),
-             radius=T.px("radius.xl" if large else "radius.lg"))
-    day_style = "heading-h2" if large else "heading-h3"
-    day_h = T.type_style(day_style)["line"]
-    caption_h = T.type_style("nav-compact")["line"]
-    top = y + (3 if large else 2)
-    pen.centered(x, top, size, caption_h, when[0], "nav-compact", secondary)
-    pen.centered(x, top + caption_h - 2, size, day_h, when[1], day_style, text)
-    pen.centered(x, top + caption_h + day_h - 4, size, caption_h, when[2], "nav-compact", secondary)
+draw_date_tile = s105.draw_date_tile
 
 
 def row_badges(item):

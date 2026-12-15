@@ -314,22 +314,32 @@ BADGE_STYLE = "body-s-semibold"
 
 
 def draw_badge(variant):
+    """variant["icon"] (optional): Lucide-Name, steht in {size.icon-sm} vor dem Text."""
     def draw(pen, x, y):
         tw, th = Pen().text(0, 0, variant["sample"], BADGE_STYLE, variant["text"])
-        w, h = tw + 2 * T.px("space.3"), th + 2 * T.px("space.1")
+        icon_w = ICON_SM + T.px("space.1") if variant.get("icon") else 0
+        w, h = icon_w + tw + 2 * T.px("space.3"), th + 2 * T.px("space.1")
         pen.rect(x, y, w, h, fill=T.color(variant["fill"]), stroke=T.color(variant["fill"]),
                  radius=T.px("radius.full"))
-        pen.text(x + T.px("space.3"), y + T.px("space.1"), variant["sample"], BADGE_STYLE, variant["text"])
+        if icon_w:
+            pen.icon(variant["icon"], x + T.px("space.3"), y + (h - ICON_SM) / 2, ICON_SM, variant["text"])
+        pen.text(x + T.px("space.3") + icon_w, y + T.px("space.1"), variant["sample"], BADGE_STYLE, variant["text"])
         return w, h
     return draw
 
 
+BADGE_CANCELLED = dict(BADGE_VARIANTS[0], name="neutral mit Symbol", key="appointment-cancelled",
+                       sample="Termin abgesagt", icon="ban")
+
+
 def badge_section():
-    specimens = [Specimen(v["name"], draw_badge(v)) for v in BADGE_VARIANTS]
+    specimens = [Specimen(v["name"], draw_badge(v)) for v in BADGE_VARIANTS + [BADGE_CANCELLED]]
     notes = [
         "Rundung {radius.full}, innen {space.1} oben und unten, {space.3} seitlich, Schrift"
         " {typography.style.body-s-semibold}. Nicht bedienbar.",
         "Immer mit Text; die Farbe trägt nie allein die Bedeutung (K-012 Regel 2).",
+        "Symbol (optional, Task 269): vor dem Text in {size.icon-sm}, Farbe wie der Text, Abstand {space.1},"
+        " dekorativ (aria-hidden). Beispiel appointment-cancelled „Termin abgesagt“ mit ban (Terminliste S239).",
         "neutral badge.neutral „Entwurf“: Fläche {bg.muted}, Text {text.secondary}.",
         "Marke badge.brand „Neu“: Fläche {bg.brand-subtle}, Text {text.brand}.",
         "Erfolg badge.success „Zugesagt“: Fläche {bg.success-subtle}, Text {text.success}.",
@@ -1240,7 +1250,91 @@ def team_tile_section(bp):
     return Section("Team-Kachel", specimens, notes)
 
 
-def draw_next_card(width, state="leer"):
+# --- Datumskachel und Terminangaben -------------------------------------
+
+DATE_TILE = 52  # Maß ohne Token (Entwurf: size.date-tile), Vorschlag in wiki/proposals
+DATE_TILE_LARGE = 68  # Maß ohne Token (Entwurf: size.date-tile-large)
+META_STYLE = "body-s-regular"
+
+
+def draw_date_tile(pen, x, y, when, large=False):
+    """Datumskachel: Wochentag, Tag, Monat; die große trägt die Akzentfläche."""
+    size = DATE_TILE_LARGE if large else DATE_TILE
+    fill, text = ("bg.accent", "text.on-accent") if large else ("bg.muted", "text.primary")
+    secondary = text if large else "text.secondary"
+    pen.rect(x, y, size, size, fill=T.color(fill), stroke=T.color(fill),
+             radius=T.px("radius.xl" if large else "radius.lg"))
+    day_style = "heading-h2" if large else "heading-h3"
+    day_h = T.type_style(day_style)["line"]
+    caption_h = T.type_style("nav-compact")["line"]
+    top = y + (3 if large else 2)
+    pen.centered(x, top, size, caption_h, when[0], "nav-compact", secondary)
+    pen.centered(x, top + caption_h - 2, size, day_h, when[1], day_style, text)
+    pen.centered(x, top + caption_h + day_h - 4, size, caption_h, when[2], "nav-compact", secondary)
+
+
+DATE_TILE_SPECIMEN_WIDTH = 200  # Platz für die Beschriftung unter der Kachel
+
+
+def date_tile_specimen(when, large=False):
+    def draw(pen, x, y):
+        draw_date_tile(pen, x, y, when, large)
+        size = DATE_TILE_LARGE if large else DATE_TILE
+        return DATE_TILE_SPECIMEN_WIDTH, size
+    return draw
+
+
+def date_tile_section():
+    specimens = [Specimen("klein (Terminzeile)", date_tile_specimen(("Mo", "14", "Dez"))),
+                 Specimen("groß („Als Nächstes“, Detail)", date_tile_specimen(("Mo", "14", "Dez"), True))]
+    notes = [
+        "Neue Komponente aus Task 269 (Terminliste S239), wie im Entwurf Richtung A: Wochentag, Tag und Monat"
+        " untereinander, mittig. Sie steht in jeder Terminzeile, in „Als Nächstes“ und im Termin-Detail und kehrt"
+        " absehbar bei Veranstaltungen wieder.",
+        "klein: %d × %d px, Fläche {bg.muted}, Ecken {radius.lg}; Wochentag und Monat"
+        " ({typography.style.nav-compact}, {text.secondary}), Tag ({typography.style.heading-h3}, {text.primary})."
+        % (DATE_TILE, DATE_TILE),
+        "groß: %d × %d px, Fläche {bg.accent}, Ecken {radius.xl}, alle Texte {text.on-accent}, Tag"
+        " {typography.style.heading-h2}. Auf {bg.accent} steht nur der Partnertext (K-012 Regel 12)."
+        % (DATE_TILE_LARGE, DATE_TILE_LARGE),
+        "Die Maße haben kein Token (im Entwurf size.date-tile und size.date-tile-large); Vorschlag in"
+        " wiki/proposals, bis dahin feste Werte.",
+        "Barrierefreiheit: Die Kachel ist aria-hidden, das volle Datum steht als Text für Hilfstechnik"
+        " („Montag, 14. Dezember“) bei der Zeit des Termins.",
+    ]
+    return Section("Datumskachel", specimens, notes)
+
+
+def time_place_groups(time, place):
+    return [("clock", time)] + ([("map-pin", place)] if place else [])
+
+
+def draw_time_place(pen, x, y, width, time, place):
+    """Zeit (clock) und Ort (map-pin), {size.icon-sm} vor dem Text; passt beides nicht in eine Zeile, bricht der
+    Ort um. Gibt die Höhe zurück."""
+    icon_gap, group_gap = T.px("space.1"), T.px("space.3")
+    line = T.type_style(META_STYLE)["line"]
+    text_w = width - ICON_SM - icon_gap
+    sizes = [Pen().text(0, 0, text, META_STYLE, "text.secondary", width=text_w) for _, text in
+             time_place_groups(time, place)]
+    one_line = all(h == line for _, h in sizes) and \
+        sum(w + ICON_SM + icon_gap for w, _ in sizes) + group_gap * (len(sizes) - 1) <= width
+    cx, cy, row_h = x, y, 0
+    for (icon, text), (w, h) in zip(time_place_groups(time, place), sizes):
+        if cx > x and not one_line:
+            cx, cy = x, cy + row_h
+        pen.icon(icon, cx, cy + (line - ICON_SM) / 2, ICON_SM, "text.secondary")
+        pen.text(cx + ICON_SM + icon_gap, cy, text, META_STYLE, "text.secondary", width=text_w)
+        cx, row_h = cx + ICON_SM + icon_gap + w + group_gap, max(row_h, h) if one_line else h
+    return cy + row_h - y
+
+
+def draw_next_card(width, state="leer", appointment=None, footer=None):
+    """state: leer, laden oder termin (appointment: when, title, time, place, team). footer(pen, x, y, width) zeichnet
+    unter den Angaben einen Bereich der Seite (etwa Antworten) und gibt seine Höhe zurück."""
+    if state == "termin":
+        return draw_next_card_appointment(width, appointment, footer)
+
     def draw(pen, x, y):
         pad = T.px("space.6")
         gap = T.px("space.4")
@@ -1276,9 +1370,49 @@ def draw_next_card(width, state="leer"):
     return draw
 
 
+def draw_next_card_appointment(width, appointment, footer):
+    def draw(pen, x, y):
+        pad, gap = (T.px("space.4"), T.px("space.3")) if width < 400 else (T.px("space.6"), T.px("space.4"))
+        label_h = pen.text(x, y, NEXT_LABEL[1], "body-s-semibold", "text.secondary")[1] + T.px("space.3")
+        y += label_h
+        text_x = x + pad + DATE_TILE_LARGE + gap
+        text_w = x + width - pad - text_x
+
+        def body(pen_, top):
+            cy = top
+            cy += pen_.text(text_x, cy, appointment["title"], "heading-h3", "text.primary", width=text_w)[1]
+            cy += T.px("space.1")
+            cy += draw_time_place(pen_, text_x, cy, text_w, appointment["time"], appointment["place"])
+            line = T.type_style(META_STYLE)["line"]
+            pen_.icon("users", text_x, cy + (line - ICON_SM) / 2, ICON_SM, "text.secondary")
+            cy += pen_.text(text_x + ICON_SM + T.px("space.1"), cy, appointment["team"], META_STYLE, "text.secondary",
+                            width=text_w - ICON_SM - T.px("space.1"))[1]
+            cy = max(cy, top + DATE_TILE_LARGE)
+            if footer:
+                cy += T.px("space.4")
+                cy += footer(pen_, x + pad, cy, width - 2 * pad)
+            return cy - top
+
+        h = 2 * pad + body(Pen(), 0)
+        pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.2xl"))
+        draw_date_tile(pen, x + pad, y + pad, appointment["when"], large=True)
+        body(pen, y + pad)
+        return width, label_h + h
+    return draw
+
+
+NEXT_SAMPLE = dict(when=("Mo", "14", "Dez"), title="Leiterrunde Dezember", time="19:00 – 21:00 Uhr",
+                   place="Gemeindehaus St. Markus", team="Leitungsteam")
+NEXT_SAMPLE_POINT = dict(when=("Do", "17", "Dez"), title="Anmeldeschluss Winterfahrt", time="23:59 Uhr", place="",
+                         team="Jugendkreis")
+
+
 def next_card_section(bp):
     width = min(bp["width"] - 2 * T.px(bp["side"]), T.px("size.content-max"))
-    specimens = [Specimen("leer (heute)", draw_next_card(width)),
+    specimens = [Specimen("mit Termin", draw_next_card(width, "termin", NEXT_SAMPLE)),
+                 Specimen("mit Termin, Zeitpunkt ohne Ort", draw_next_card(width, "termin", NEXT_SAMPLE_POINT)),
+                 Specimen("leer", draw_next_card(width)),
                  Specimen("laden", draw_next_card(width, "laden"))]
     notes = [
         "Neue Komponente aus Task 229 (Lagerfeuer): die Hervorhebung „Als Nächstes“ auf der Startseite für"
@@ -1289,8 +1423,15 @@ def next_card_section(bp):
         " {radius.xl}, Symbol calendar ({size.icon-lg}) in {text.on-accent}; rechts Titel home.next.empty.title"
         " ({typography.style.heading-h3}) und Text home.next.empty.text ({text.secondary}), Abstand {space.1}."
         % (NEXT_ICON_SIZE, NEXT_ICON_SIZE),
-        "Heute gibt es nur den Zustand „leer“ (noch keine Termine). Sobald der Bereich Termine Daten liefert,"
-        " zeigt die Karte den nächsten Termin; das legt der Wireframe zu den Terminen fest (S14, S19).",
+        "mit Termin (Task 269, Terminliste S239): links die große Datumskachel (S105), rechts Titel"
+        " ({typography.style.heading-h3}, {text.primary}), darunter Zeit mit clock und Ort mit map-pin"
+        " ({typography.style.body-s-regular}, {text.secondary}, Symbole {size.icon-sm}, Abstand {space.1}, zwischen"
+        " Zeit und Ort {space.3}; passt beides nicht in eine Zeile, bricht der Ort um), dann das Team mit users."
+        " Ohne Ort entfällt dessen Angabe. Innenabstand {space.6}, unter {breakpoint.tablet} {space.4}; Abstand"
+        " Kachel–Text {space.4} bzw. {space.3}. Die ganze Karte ist ein Link zum Termin-Detail.",
+        "Unter den Angaben kann die Seite einen eigenen Bereich anfügen (Abstand {space.4}), etwa die Antworten aus"
+        " F-005; die Terminliste zeichnet dort einen Platzhalter.",
+        "leer: keine kommenden Termine.",
         "Laden: Platzhalterbalken in {bg.muted}, Text „Lädt …“ (role=status, {text.muted}), kein Spinner."
         " Fehler und Ohne Berechtigung: nicht zutreffend, die Karte zeigt Daten, die die Seite ihr gibt.",
     ]
@@ -1365,7 +1506,8 @@ def symbol_section():
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
             toggle_section(bp), field_section(bp), dialog_section(bp), sheet_section(bp),
-            sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), next_card_section(bp), symbol_section()]
+            sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), date_tile_section(), next_card_section(bp),
+            symbol_section()]
 
 
 STORY_STATES = [
@@ -1393,6 +1535,9 @@ MISSING_TOKENS = "\n".join([
     " Team-Kachel und „Als Nächstes“-Karte: neue Komponenten aus Task 229 (Lagerfeuer), hier festgelegt; sie lösen"
     " die Menüleiste aus Task 155 ab. Ohne Token: Breite des Konto-Menüs 240 px, Höhe der Team-Kachel 72 px,"
     " Pille der Navigation 56 × 30 px, Bildmarke 32 px (gezeichnet als Platzhalter).",
+    "· Datumskachel, Badge mit Symbol und „Als Nächstes“ mit Termin: aus Task 269 (Terminliste, Story 239), hier"
+    " festgelegt. Ohne Token: Datumskachel %d und %d px (Vorschlag size.date-tile, size.date-tile-large)."
+    % (DATE_TILE, DATE_TILE_LARGE),
     "· Maße ohne Token: Feldbreite 288 px (Hälfte von {size.text-max}), Höhe des Textbereichs 96 px.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",
 ])
