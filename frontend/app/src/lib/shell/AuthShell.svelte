@@ -31,7 +31,7 @@
 {#if signedIn}
   <AppNav {pathname} />
 {:else if session.status === "signed-out"}
-  <GuestBar />
+  <GuestBar {pathname} />
 {/if}
 
 <div class="content" class:framed={signedIn}>

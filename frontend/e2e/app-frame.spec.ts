@@ -98,10 +98,20 @@ for (const size of WIDTHS) {
 
     test("abgemeldet: nur Kopfzeile mit Logo und Anmelden, keine Navigation", async ({ page }) => {
       await mockSession(page, { authenticated: false });
-      await page.goto("/");
+      await page.goto("/unbekannt");
       const header = page.getByRole("banner");
       await expect(header.getByRole("link", { name: "Chronos" })).toBeVisible();
       await expect(header.getByRole("link", { name: text.login })).toBeVisible();
+      await expect(page.getByRole("navigation")).toHaveCount(0);
+      await noHorizontalScroll(page);
+    });
+
+    test("abgemeldet auf der Startseite: Anmelden steht einmal im Inhalt, nicht zusätzlich in der Kopfzeile", async ({ page }) => {
+      await mockSession(page, { authenticated: false });
+      await page.goto("/");
+      await expect(page.getByRole("banner").getByRole("link", { name: "Chronos" })).toBeVisible();
+      await expect(page.getByRole("banner").getByRole("link", { name: text.login })).toHaveCount(0);
+      await expect(page.getByRole("main").getByRole("link", { name: text.login })).toBeVisible();
       await expect(page.getByRole("navigation")).toHaveCount(0);
       await noHorizontalScroll(page);
     });
@@ -122,7 +132,7 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: nav.appointments })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: nav.teams })).toBeFocused();
+    await expect(page.getByRole("link", { name: nav.teams, exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: text.account })).toBeFocused();
   });
@@ -168,7 +178,7 @@ test.describe("Tastatur", () => {
         skip: page.getByRole("link", { name: nav.skip }),
         logo: page.getByRole("link", { name: "Chronos" }),
         appointments: page.getByRole("link", { name: nav.appointments }),
-        teams: page.getByRole("link", { name: nav.teams }),
+        teams: page.getByRole("link", { name: nav.teams, exact: true }),
         account: page.getByRole("button", { name: text.account }),
       };
       for (const key of ORDER[width]) {
