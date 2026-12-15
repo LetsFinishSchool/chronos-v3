@@ -32,7 +32,7 @@
 <polyline points="240.0,825.128 240.974,825.523 241.811,826.158 242.454,826.989 242.858,827.958 242.996,829.0 242.858,830.042 242.454,831.011 241.811,831.842 240.974,832.477 240.0,832.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,843.0 246.0,841.0 245.965,840.475 245.861,839.958 245.691,839.46 245.456,838.989 245.161,838.552 244.812,838.158 244.414,837.814 243.974,837.524 243.5,837.295 243.0,837.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="829.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="861.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="861.2">Teams</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="533.2">Meine Teams</tspan></text>
 <rect x="260.0" y="500.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="275.0,522.0 289.0,522.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -81,7 +81,7 @@
 <polyline points="240.0,1477.128 240.974,1477.523 241.811,1478.158 242.454,1478.989 242.858,1479.958 242.996,1481.0 242.858,1482.042 242.454,1483.011 241.811,1483.842 240.974,1484.477 240.0,1484.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,1495.0 246.0,1493.0 245.965,1492.475 245.861,1491.958 245.691,1491.46 245.456,1490.989 245.161,1490.552 244.812,1490.158 244.414,1489.814 243.974,1489.524 243.5,1489.295 243.0,1489.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="1481.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="1513.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="1513.2">Teams</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1101.2">Meine Teams</tspan></text>
 <rect x="260.0" y="1068.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="275.0,1090.0 289.0,1090.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -137,7 +137,7 @@
 <polyline points="240.0,1989.128 240.974,1989.523 241.811,1990.158 242.454,1990.989 242.858,1991.958 242.996,1993.0 242.858,1994.042 242.454,1995.011 241.811,1995.842 240.974,1996.477 240.0,1996.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,2007.0 246.0,2005.0 245.965,2004.475 245.861,2003.958 245.691,2003.46 245.456,2002.989 245.161,2002.552 244.812,2002.158 244.414,2001.814 243.974,2001.524 243.5,2001.295 243.0,2001.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="1993.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="2025.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="2025.2">Teams</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1733.2">Meine Teams</tspan></text>
 <rect x="260.0" y="1700.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="275.0,1722.0 289.0,1722.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -171,7 +171,7 @@
 <polyline points="240.0,2501.128 240.974,2501.523 241.811,2502.158 242.454,2502.989 242.858,2503.958 242.996,2505.0 242.858,2506.042 242.454,2507.011 241.811,2507.842 240.974,2508.477 240.0,2508.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,2519.0 246.0,2517.0 245.965,2516.475 245.861,2515.958 245.691,2515.46 245.456,2514.989 245.161,2514.552 244.812,2514.158 244.414,2513.814 243.974,2513.524 243.5,2513.295 243.0,2513.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="2505.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="2537.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="2537.2">Teams</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2245.2">Meine Teams</tspan></text>
 <rect x="260.0" y="2212.0" width="44" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
 <polyline points="275.0,2234.0 289.0,2234.0" fill="none" stroke="#6E5848" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -203,7 +203,7 @@
 <polyline points="240.0,3033.128 240.974,3033.523 241.811,3034.158 242.454,3034.989 242.858,3035.958 242.996,3037.0 242.858,3038.042 242.454,3039.011 241.811,3039.842 240.974,3040.477 240.0,3040.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,3051.0 246.0,3049.0 245.965,3048.475 245.861,3047.958 245.691,3047.46 245.456,3046.989 245.161,3046.552 244.812,3046.158 244.414,3045.814 243.974,3045.524 243.5,3045.295 243.0,3045.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="3037.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="3069.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="3069.2">Teams</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2777.2">Meine Teams</tspan></text>
 <rect x="260.0" y="2744.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
 <polyline points="275.0,2766.0 289.0,2766.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -242,7 +242,7 @@
 <polyline points="240.0,3565.128 240.974,3565.523 241.811,3566.158 242.454,3566.989 242.858,3567.958 242.996,3569.0 242.858,3570.042 242.454,3571.011 241.811,3571.842 240.974,3572.477 240.0,3572.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,3583.0 246.0,3581.0 245.965,3580.475 245.861,3579.958 245.691,3579.46 245.456,3578.989 245.161,3578.552 244.812,3578.158 244.414,3577.814 243.974,3577.524 243.5,3577.295 243.0,3577.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="3569.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="3601.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="3601.2">Teams</tspan></text>
 <rect x="0" y="3358" width="320" height="264" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="3366" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="3406.4">Team anlegen</tspan></text>
@@ -283,7 +283,7 @@
 <polyline points="240.0,4097.128 240.974,4097.523 241.811,4098.158 242.454,4098.989 242.858,4099.958 242.996,4101.0 242.858,4102.042 242.454,4103.011 241.811,4103.842 240.974,4104.477 240.0,4104.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,4115.0 246.0,4113.0 245.965,4112.475 245.861,4111.958 245.691,4111.46 245.456,4110.989 245.161,4110.552 244.812,4110.158 244.414,4109.814 243.974,4109.524 243.5,4109.295 243.0,4109.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="4101.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="4133.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="4133.2">Teams</tspan></text>
 <rect x="0" y="3870" width="320" height="284" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="3878" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="3918.4">Team anlegen</tspan></text>
@@ -326,7 +326,7 @@
 <polyline points="240.0,4629.128 240.974,4629.523 241.811,4630.158 242.454,4630.989 242.858,4631.958 242.996,4633.0 242.858,4634.042 242.454,4635.011 241.811,4635.842 240.974,4636.477 240.0,4636.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,4647.0 246.0,4645.0 245.965,4644.475 245.861,4643.958 245.691,4643.46 245.456,4642.989 245.161,4642.552 244.812,4642.158 244.414,4641.814 243.974,4641.524 243.5,4641.295 243.0,4641.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="4633.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="4665.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="4665.2">Teams</tspan></text>
 <rect x="0" y="4422" width="320" height="264" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="4430" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="4470.4">Team umbenennen</tspan></text>
@@ -366,7 +366,7 @@
 <polyline points="240.0,5161.128 240.974,5161.523 241.811,5162.158 242.454,5162.989 242.858,5163.958 242.996,5165.0 242.858,5166.042 242.454,5167.011 241.811,5167.842 240.974,5168.477 240.0,5168.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,5179.0 246.0,5177.0 245.965,5176.475 245.861,5175.958 245.691,5175.46 245.456,5174.989 245.161,5174.552 244.812,5174.158 244.414,5173.814 243.974,5173.524 243.5,5173.295 243.0,5173.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="5165.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="5197.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="5197.2">Teams</tspan></text>
 <rect x="0" y="4934" width="320" height="284" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="4942" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="4982.4">Team umbenennen</tspan></text>
@@ -408,7 +408,7 @@
 <polyline points="240.0,5693.128 240.974,5693.523 241.811,5694.158 242.454,5694.989 242.858,5695.958 242.996,5697.0 242.858,5698.042 242.454,5699.011 241.811,5699.842 240.974,5700.477 240.0,5700.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,5711.0 246.0,5709.0 245.965,5708.475 245.861,5707.958 245.691,5707.46 245.456,5706.989 245.161,5706.552 244.812,5706.158 244.414,5705.814 243.974,5705.524 243.5,5705.295 243.0,5705.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="5697.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="5729.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="5729.2">Teams</tspan></text>
 <rect x="0" y="5486" width="320" height="264" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="5494" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="5534.4">Team umbenennen</tspan></text>
@@ -446,7 +446,7 @@
 <polyline points="240.0,6245.128 240.974,6245.523 241.811,6246.158 242.454,6246.989 242.858,6247.958 242.996,6249.0 242.858,6250.042 242.454,6251.011 241.811,6251.842 240.974,6252.477 240.0,6252.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="246.0,6263.0 246.0,6261.0 245.965,6260.475 245.861,6259.958 245.691,6259.46 245.456,6258.989 245.161,6258.552 244.812,6258.158 244.414,6257.814 243.974,6257.524 243.5,6257.295 243.0,6257.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="233.0" cy="6249.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="220.1" y="6281.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="6281.2">Teams</tspan></text>
 <rect x="0" y="5918" width="320" height="384" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
 <rect x="140.0" y="5926" width="40" height="4" rx="9999" fill="#8A7360" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="24" fill="#2A1F17" font-weight="bold"><tspan x="24" y="5966.4">Team umbenennen</tspan></text>
@@ -487,7 +487,7 @@
 <polyline points="884.0,526.128 884.974,526.523 885.811,527.158 886.454,527.989 886.858,528.958 886.996,530.0 886.858,531.042 886.454,532.011 885.811,532.842 884.974,533.477 884.0,533.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,544.0 890.0,542.0 889.965,541.475 889.861,540.958 889.691,540.46 889.456,539.989 889.161,539.552 888.812,539.158 888.414,538.814 887.974,538.524 887.5,538.295 887.0,538.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="530.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="562.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="562.2">Teams</tspan></text>
 <rect x="852.0" y="764" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="779.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="777.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -537,7 +537,7 @@
 <polyline points="884.0,1078.128 884.974,1078.523 885.811,1079.158 886.454,1079.989 886.858,1080.958 886.996,1082.0 886.858,1083.042 886.454,1084.011 885.811,1084.842 884.974,1085.477 884.0,1085.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,1096.0 890.0,1094.0 889.965,1093.475 889.861,1092.958 889.691,1092.46 889.456,1091.989 889.161,1091.552 888.812,1091.158 888.414,1090.814 887.974,1090.524 887.5,1090.295 887.0,1090.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="1082.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="1114.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="1114.2">Teams</tspan></text>
 <rect x="852.0" y="1316" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="1331.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="1329.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -594,7 +594,7 @@
 <polyline points="884.0,1590.128 884.974,1590.523 885.811,1591.158 886.454,1591.989 886.858,1592.958 886.996,1594.0 886.858,1595.042 886.454,1596.011 885.811,1596.842 884.974,1597.477 884.0,1597.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,1608.0 890.0,1606.0 889.965,1605.475 889.861,1604.958 889.691,1604.46 889.456,1603.989 889.161,1603.552 888.812,1603.158 888.414,1602.814 887.974,1602.524 887.5,1602.295 887.0,1602.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="1594.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="1626.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="1626.2">Teams</tspan></text>
 <rect x="852.0" y="1828" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="1843.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="1841.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -629,7 +629,7 @@
 <polyline points="884.0,2122.128 884.974,2122.523 885.811,2123.158 886.454,2123.989 886.858,2124.958 886.996,2126.0 886.858,2127.042 886.454,2128.011 885.811,2128.842 884.974,2129.477 884.0,2129.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,2140.0 890.0,2138.0 889.965,2137.475 889.861,2136.958 889.691,2136.46 889.456,2135.989 889.161,2135.552 888.812,2135.158 888.414,2134.814 887.974,2134.524 887.5,2134.295 887.0,2134.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="2126.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="2158.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="2158.2">Teams</tspan></text>
 <rect x="852.0" y="2360" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="2375.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="2373.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -662,7 +662,7 @@
 <polyline points="884.0,2634.128 884.974,2634.523 885.811,2635.158 886.454,2635.989 886.858,2636.958 886.996,2638.0 886.858,2639.042 886.454,2640.011 885.811,2640.842 884.974,2641.477 884.0,2641.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,2652.0 890.0,2650.0 889.965,2649.475 889.861,2648.958 889.691,2648.46 889.456,2647.989 889.161,2647.552 888.812,2647.158 888.414,2646.814 887.974,2646.524 887.5,2646.295 887.0,2646.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="2638.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="2670.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="2670.2">Teams</tspan></text>
 <rect x="852.0" y="2872" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="2887.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="2885.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -702,7 +702,7 @@
 <polyline points="884.0,3146.128 884.974,3146.523 885.811,3147.158 886.454,3147.989 886.858,3148.958 886.996,3150.0 886.858,3151.042 886.454,3152.011 885.811,3152.842 884.974,3153.477 884.0,3153.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,3164.0 890.0,3162.0 889.965,3161.475 889.861,3160.958 889.691,3160.46 889.456,3159.989 889.161,3159.552 888.812,3159.158 888.414,3158.814 887.974,3158.524 887.5,3158.295 887.0,3158.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="3150.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="3182.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="3182.2">Teams</tspan></text>
 <rect x="852.0" y="3384" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="3399.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="3397.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -742,7 +742,7 @@
 <polyline points="884.0,3658.128 884.974,3658.523 885.811,3659.158 886.454,3659.989 886.858,3660.958 886.996,3662.0 886.858,3663.042 886.454,3664.011 885.811,3664.842 884.974,3665.477 884.0,3665.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,3676.0 890.0,3674.0 889.965,3673.475 889.861,3672.958 889.691,3672.46 889.456,3671.989 889.161,3671.552 888.812,3671.158 888.414,3670.814 887.974,3670.524 887.5,3670.295 887.0,3670.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="3662.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="3694.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="3694.2">Teams</tspan></text>
 <rect x="852.0" y="3896" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="3911.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="3909.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -784,7 +784,7 @@
 <polyline points="884.0,4170.128 884.974,4170.523 885.811,4171.158 886.454,4171.989 886.858,4172.958 886.996,4174.0 886.858,4175.042 886.454,4176.011 885.811,4176.842 884.974,4177.477 884.0,4177.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,4188.0 890.0,4186.0 889.965,4185.475 889.861,4184.958 889.691,4184.46 889.456,4183.989 889.161,4183.552 888.812,4183.158 888.414,4182.814 887.974,4182.524 887.5,4182.295 887.0,4182.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="4174.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="4206.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="4206.2">Teams</tspan></text>
 <rect x="852.0" y="4408" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="4423.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="4421.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -823,7 +823,7 @@
 <polyline points="884.0,4682.128 884.974,4682.523 885.811,4683.158 886.454,4683.989 886.858,4684.958 886.996,4686.0 886.858,4687.042 886.454,4688.011 885.811,4688.842 884.974,4689.477 884.0,4689.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,4700.0 890.0,4698.0 889.965,4697.475 889.861,4696.958 889.691,4696.46 889.456,4695.989 889.161,4695.552 888.812,4695.158 888.414,4694.814 887.974,4694.524 887.5,4694.295 887.0,4694.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="4686.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="4718.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="4718.2">Teams</tspan></text>
 <rect x="852.0" y="4920" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="4935.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="4933.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -864,7 +864,7 @@
 <polyline points="884.0,5194.128 884.974,5194.523 885.811,5195.158 886.454,5195.989 886.858,5196.958 886.996,5198.0 886.858,5199.042 886.454,5200.011 885.811,5200.842 884.974,5201.477 884.0,5201.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,5212.0 890.0,5210.0 889.965,5209.475 889.861,5208.958 889.691,5208.46 889.456,5207.989 889.161,5207.552 888.812,5207.158 888.414,5206.814 887.974,5206.524 887.5,5206.295 887.0,5206.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="5198.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="5230.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="5230.2">Teams</tspan></text>
 <rect x="852.0" y="5432" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="5447.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="5445.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -901,7 +901,7 @@
 <polyline points="884.0,5706.128 884.974,5706.523 885.811,5707.158 886.454,5707.989 886.858,5708.958 886.996,5710.0 886.858,5711.042 886.454,5712.011 885.811,5712.842 884.974,5713.477 884.0,5713.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="890.0,5724.0 890.0,5722.0 889.965,5721.475 889.861,5720.958 889.691,5720.46 889.456,5719.989 889.161,5719.552 888.812,5719.158 888.414,5718.814 887.974,5718.524 887.5,5718.295 887.0,5718.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="877.0" cy="5710.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#9333EA" font-weight="bold"><tspan x="864.1" y="5742.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="5742.2">Teams</tspan></text>
 <rect x="852.0" y="5992" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
 <ellipse cx="880.0" cy="6007.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="880.0" cy="6005.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
@@ -943,13 +943,12 @@
 <polyline points="2143.0,509.0 2161.0,509.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="517.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="560.9">Gemeinsam</tspan></text>
-<rect x="2128" y="570" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="578" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="570" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,601.0 2156.0,599.0 2155.951,598.374 2155.804,597.764 2155.564,597.184 2155.236,596.649 2154.828,596.172 2154.351,595.764 2153.816,595.436 2153.236,595.196 2152.626,595.049 2152.0,595.0 2146.0,595.0 2145.374,595.049 2144.764,595.196 2144.184,595.436 2143.649,595.764 2143.172,596.172 2142.764,596.649 2142.436,597.184 2142.196,597.764 2142.049,598.374 2142.0,599.0 2142.0,601.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,583.128 2156.974,583.523 2157.811,584.158 2158.454,584.989 2158.858,585.958 2158.996,587.0 2158.858,588.042 2158.454,589.011 2157.811,589.842 2156.974,590.477 2156.0,590.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,601.0 2162.0,599.0 2161.965,598.475 2161.861,597.958 2161.691,597.46 2161.456,596.989 2161.161,596.552 2160.812,596.158 2160.414,595.814 2159.974,595.524 2159.5,595.295 2159.0,595.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="587.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="597.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="597.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="788.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="786.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,796.662 2147.0,795.0 2147.025,794.687 2147.098,794.382 2147.218,794.092 2147.382,793.824 2147.586,793.586 2147.824,793.382 2148.092,793.218 2148.382,793.098 2148.687,793.025 2149.0,793.0 2155.0,793.0 2155.313,793.025 2155.618,793.098 2155.908,793.218 2156.176,793.382 2156.414,793.586 2156.618,793.824 2156.782,794.092 2156.902,794.382 2156.975,794.687 2157.0,795.0 2157.0,796.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -996,13 +995,12 @@
 <polyline points="2143.0,1061.0 2161.0,1061.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="1069.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="1112.9">Gemeinsam</tspan></text>
-<rect x="2128" y="1122" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="1130" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="1122" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,1153.0 2156.0,1151.0 2155.951,1150.374 2155.804,1149.764 2155.564,1149.184 2155.236,1148.649 2154.828,1148.172 2154.351,1147.764 2153.816,1147.436 2153.236,1147.196 2152.626,1147.049 2152.0,1147.0 2146.0,1147.0 2145.374,1147.049 2144.764,1147.196 2144.184,1147.436 2143.649,1147.764 2143.172,1148.172 2142.764,1148.649 2142.436,1149.184 2142.196,1149.764 2142.049,1150.374 2142.0,1151.0 2142.0,1153.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,1135.128 2156.974,1135.523 2157.811,1136.158 2158.454,1136.989 2158.858,1137.958 2158.996,1139.0 2158.858,1140.042 2158.454,1141.011 2157.811,1141.842 2156.974,1142.477 2156.0,1142.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,1153.0 2162.0,1151.0 2161.965,1150.475 2161.861,1149.958 2161.691,1149.46 2161.456,1148.989 2161.161,1148.552 2160.812,1148.158 2160.414,1147.814 2159.974,1147.524 2159.5,1147.295 2159.0,1147.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="1139.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="1149.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="1149.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="1340.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="1338.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,1348.662 2147.0,1347.0 2147.025,1346.687 2147.098,1346.382 2147.218,1346.092 2147.382,1345.824 2147.586,1345.586 2147.824,1345.382 2148.092,1345.218 2148.382,1345.098 2148.687,1345.025 2149.0,1345.0 2155.0,1345.0 2155.313,1345.025 2155.618,1345.098 2155.908,1345.218 2156.176,1345.382 2156.414,1345.586 2156.618,1345.824 2156.782,1346.092 2156.902,1346.382 2156.975,1346.687 2157.0,1347.0 2157.0,1348.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1056,13 +1054,12 @@
 <polyline points="2143.0,1573.0 2161.0,1573.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="1581.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="1624.9">Gemeinsam</tspan></text>
-<rect x="2128" y="1634" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="1642" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="1634" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,1665.0 2156.0,1663.0 2155.951,1662.374 2155.804,1661.764 2155.564,1661.184 2155.236,1660.649 2154.828,1660.172 2154.351,1659.764 2153.816,1659.436 2153.236,1659.196 2152.626,1659.049 2152.0,1659.0 2146.0,1659.0 2145.374,1659.049 2144.764,1659.196 2144.184,1659.436 2143.649,1659.764 2143.172,1660.172 2142.764,1660.649 2142.436,1661.184 2142.196,1661.764 2142.049,1662.374 2142.0,1663.0 2142.0,1665.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,1647.128 2156.974,1647.523 2157.811,1648.158 2158.454,1648.989 2158.858,1649.958 2158.996,1651.0 2158.858,1652.042 2158.454,1653.011 2157.811,1653.842 2156.974,1654.477 2156.0,1654.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,1665.0 2162.0,1663.0 2161.965,1662.475 2161.861,1661.958 2161.691,1661.46 2161.456,1660.989 2161.161,1660.552 2160.812,1660.158 2160.414,1659.814 2159.974,1659.524 2159.5,1659.295 2159.0,1659.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="1651.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="1661.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="1661.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="1852.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="1850.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,1860.662 2147.0,1859.0 2147.025,1858.687 2147.098,1858.382 2147.218,1858.092 2147.382,1857.824 2147.586,1857.586 2147.824,1857.382 2148.092,1857.218 2148.382,1857.098 2148.687,1857.025 2149.0,1857.0 2155.0,1857.0 2155.313,1857.025 2155.618,1857.098 2155.908,1857.218 2156.176,1857.382 2156.414,1857.586 2156.618,1857.824 2156.782,1858.092 2156.902,1858.382 2156.975,1858.687 2157.0,1859.0 2157.0,1860.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1094,13 +1091,12 @@
 <polyline points="2143.0,2105.0 2161.0,2105.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="2113.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="2156.9">Gemeinsam</tspan></text>
-<rect x="2128" y="2166" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="2174" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="2166" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,2197.0 2156.0,2195.0 2155.951,2194.374 2155.804,2193.764 2155.564,2193.184 2155.236,2192.649 2154.828,2192.172 2154.351,2191.764 2153.816,2191.436 2153.236,2191.196 2152.626,2191.049 2152.0,2191.0 2146.0,2191.0 2145.374,2191.049 2144.764,2191.196 2144.184,2191.436 2143.649,2191.764 2143.172,2192.172 2142.764,2192.649 2142.436,2193.184 2142.196,2193.764 2142.049,2194.374 2142.0,2195.0 2142.0,2197.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,2179.128 2156.974,2179.523 2157.811,2180.158 2158.454,2180.989 2158.858,2181.958 2158.996,2183.0 2158.858,2184.042 2158.454,2185.011 2157.811,2185.842 2156.974,2186.477 2156.0,2186.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,2197.0 2162.0,2195.0 2161.965,2194.475 2161.861,2193.958 2161.691,2193.46 2161.456,2192.989 2161.161,2192.552 2160.812,2192.158 2160.414,2191.814 2159.974,2191.524 2159.5,2191.295 2159.0,2191.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="2183.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="2193.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="2193.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="2384.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="2382.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,2392.662 2147.0,2391.0 2147.025,2390.687 2147.098,2390.382 2147.218,2390.092 2147.382,2389.824 2147.586,2389.586 2147.824,2389.382 2148.092,2389.218 2148.382,2389.098 2148.687,2389.025 2149.0,2389.0 2155.0,2389.0 2155.313,2389.025 2155.618,2389.098 2155.908,2389.218 2156.176,2389.382 2156.414,2389.586 2156.618,2389.824 2156.782,2390.092 2156.902,2390.382 2156.975,2390.687 2157.0,2391.0 2157.0,2392.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1130,13 +1126,12 @@
 <polyline points="2143.0,2617.0 2161.0,2617.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="2625.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="2668.9">Gemeinsam</tspan></text>
-<rect x="2128" y="2678" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="2686" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="2678" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,2709.0 2156.0,2707.0 2155.951,2706.374 2155.804,2705.764 2155.564,2705.184 2155.236,2704.649 2154.828,2704.172 2154.351,2703.764 2153.816,2703.436 2153.236,2703.196 2152.626,2703.049 2152.0,2703.0 2146.0,2703.0 2145.374,2703.049 2144.764,2703.196 2144.184,2703.436 2143.649,2703.764 2143.172,2704.172 2142.764,2704.649 2142.436,2705.184 2142.196,2705.764 2142.049,2706.374 2142.0,2707.0 2142.0,2709.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,2691.128 2156.974,2691.523 2157.811,2692.158 2158.454,2692.989 2158.858,2693.958 2158.996,2695.0 2158.858,2696.042 2158.454,2697.011 2157.811,2697.842 2156.974,2698.477 2156.0,2698.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,2709.0 2162.0,2707.0 2161.965,2706.475 2161.861,2705.958 2161.691,2705.46 2161.456,2704.989 2161.161,2704.552 2160.812,2704.158 2160.414,2703.814 2159.974,2703.524 2159.5,2703.295 2159.0,2703.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="2695.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="2705.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="2705.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="2896.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="2894.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,2904.662 2147.0,2903.0 2147.025,2902.687 2147.098,2902.382 2147.218,2902.092 2147.382,2901.824 2147.586,2901.586 2147.824,2901.382 2148.092,2901.218 2148.382,2901.098 2148.687,2901.025 2149.0,2901.0 2155.0,2901.0 2155.313,2901.025 2155.618,2901.098 2155.908,2901.218 2156.176,2901.382 2156.414,2901.586 2156.618,2901.824 2156.782,2902.092 2156.902,2902.382 2156.975,2902.687 2157.0,2903.0 2157.0,2904.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1173,13 +1168,12 @@
 <polyline points="2143.0,3129.0 2161.0,3129.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="3137.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="3180.9">Gemeinsam</tspan></text>
-<rect x="2128" y="3190" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="3198" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="3190" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,3221.0 2156.0,3219.0 2155.951,3218.374 2155.804,3217.764 2155.564,3217.184 2155.236,3216.649 2154.828,3216.172 2154.351,3215.764 2153.816,3215.436 2153.236,3215.196 2152.626,3215.049 2152.0,3215.0 2146.0,3215.0 2145.374,3215.049 2144.764,3215.196 2144.184,3215.436 2143.649,3215.764 2143.172,3216.172 2142.764,3216.649 2142.436,3217.184 2142.196,3217.764 2142.049,3218.374 2142.0,3219.0 2142.0,3221.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,3203.128 2156.974,3203.523 2157.811,3204.158 2158.454,3204.989 2158.858,3205.958 2158.996,3207.0 2158.858,3208.042 2158.454,3209.011 2157.811,3209.842 2156.974,3210.477 2156.0,3210.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,3221.0 2162.0,3219.0 2161.965,3218.475 2161.861,3217.958 2161.691,3217.46 2161.456,3216.989 2161.161,3216.552 2160.812,3216.158 2160.414,3215.814 2159.974,3215.524 2159.5,3215.295 2159.0,3215.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="3207.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="3217.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="3217.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="3408.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="3406.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,3416.662 2147.0,3415.0 2147.025,3414.687 2147.098,3414.382 2147.218,3414.092 2147.382,3413.824 2147.586,3413.586 2147.824,3413.382 2148.092,3413.218 2148.382,3413.098 2148.687,3413.025 2149.0,3413.0 2155.0,3413.0 2155.313,3413.025 2155.618,3413.098 2155.908,3413.218 2156.176,3413.382 2156.414,3413.586 2156.618,3413.824 2156.782,3414.092 2156.902,3414.382 2156.975,3414.687 2157.0,3415.0 2157.0,3416.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1216,13 +1210,12 @@
 <polyline points="2143.0,3641.0 2161.0,3641.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="3649.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="3692.9">Gemeinsam</tspan></text>
-<rect x="2128" y="3702" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="3710" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="3702" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,3733.0 2156.0,3731.0 2155.951,3730.374 2155.804,3729.764 2155.564,3729.184 2155.236,3728.649 2154.828,3728.172 2154.351,3727.764 2153.816,3727.436 2153.236,3727.196 2152.626,3727.049 2152.0,3727.0 2146.0,3727.0 2145.374,3727.049 2144.764,3727.196 2144.184,3727.436 2143.649,3727.764 2143.172,3728.172 2142.764,3728.649 2142.436,3729.184 2142.196,3729.764 2142.049,3730.374 2142.0,3731.0 2142.0,3733.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,3715.128 2156.974,3715.523 2157.811,3716.158 2158.454,3716.989 2158.858,3717.958 2158.996,3719.0 2158.858,3720.042 2158.454,3721.011 2157.811,3721.842 2156.974,3722.477 2156.0,3722.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,3733.0 2162.0,3731.0 2161.965,3730.475 2161.861,3729.958 2161.691,3729.46 2161.456,3728.989 2161.161,3728.552 2160.812,3728.158 2160.414,3727.814 2159.974,3727.524 2159.5,3727.295 2159.0,3727.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="3719.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="3729.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="3729.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="3920.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="3918.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,3928.662 2147.0,3927.0 2147.025,3926.687 2147.098,3926.382 2147.218,3926.092 2147.382,3925.824 2147.586,3925.586 2147.824,3925.382 2148.092,3925.218 2148.382,3925.098 2148.687,3925.025 2149.0,3925.0 2155.0,3925.0 2155.313,3925.025 2155.618,3925.098 2155.908,3925.218 2156.176,3925.382 2156.414,3925.586 2156.618,3925.824 2156.782,3926.092 2156.902,3926.382 2156.975,3926.687 2157.0,3927.0 2157.0,3928.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1261,13 +1254,12 @@
 <polyline points="2143.0,4153.0 2161.0,4153.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="4161.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="4204.9">Gemeinsam</tspan></text>
-<rect x="2128" y="4214" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="4222" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="4214" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,4245.0 2156.0,4243.0 2155.951,4242.374 2155.804,4241.764 2155.564,4241.184 2155.236,4240.649 2154.828,4240.172 2154.351,4239.764 2153.816,4239.436 2153.236,4239.196 2152.626,4239.049 2152.0,4239.0 2146.0,4239.0 2145.374,4239.049 2144.764,4239.196 2144.184,4239.436 2143.649,4239.764 2143.172,4240.172 2142.764,4240.649 2142.436,4241.184 2142.196,4241.764 2142.049,4242.374 2142.0,4243.0 2142.0,4245.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,4227.128 2156.974,4227.523 2157.811,4228.158 2158.454,4228.989 2158.858,4229.958 2158.996,4231.0 2158.858,4232.042 2158.454,4233.011 2157.811,4233.842 2156.974,4234.477 2156.0,4234.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,4245.0 2162.0,4243.0 2161.965,4242.475 2161.861,4241.958 2161.691,4241.46 2161.456,4240.989 2161.161,4240.552 2160.812,4240.158 2160.414,4239.814 2159.974,4239.524 2159.5,4239.295 2159.0,4239.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="4231.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="4241.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="4241.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="4432.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="4430.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,4440.662 2147.0,4439.0 2147.025,4438.687 2147.098,4438.382 2147.218,4438.092 2147.382,4437.824 2147.586,4437.586 2147.824,4437.382 2148.092,4437.218 2148.382,4437.098 2148.687,4437.025 2149.0,4437.0 2155.0,4437.0 2155.313,4437.025 2155.618,4437.098 2155.908,4437.218 2156.176,4437.382 2156.414,4437.586 2156.618,4437.824 2156.782,4438.092 2156.902,4438.382 2156.975,4438.687 2157.0,4439.0 2157.0,4440.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1303,13 +1295,12 @@
 <polyline points="2143.0,4665.0 2161.0,4665.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="4673.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="4716.9">Gemeinsam</tspan></text>
-<rect x="2128" y="4726" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="4734" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="4726" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,4757.0 2156.0,4755.0 2155.951,4754.374 2155.804,4753.764 2155.564,4753.184 2155.236,4752.649 2154.828,4752.172 2154.351,4751.764 2153.816,4751.436 2153.236,4751.196 2152.626,4751.049 2152.0,4751.0 2146.0,4751.0 2145.374,4751.049 2144.764,4751.196 2144.184,4751.436 2143.649,4751.764 2143.172,4752.172 2142.764,4752.649 2142.436,4753.184 2142.196,4753.764 2142.049,4754.374 2142.0,4755.0 2142.0,4757.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,4739.128 2156.974,4739.523 2157.811,4740.158 2158.454,4740.989 2158.858,4741.958 2158.996,4743.0 2158.858,4744.042 2158.454,4745.011 2157.811,4745.842 2156.974,4746.477 2156.0,4746.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,4757.0 2162.0,4755.0 2161.965,4754.475 2161.861,4753.958 2161.691,4753.46 2161.456,4752.989 2161.161,4752.552 2160.812,4752.158 2160.414,4751.814 2159.974,4751.524 2159.5,4751.295 2159.0,4751.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="4743.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="4753.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="4753.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="4944.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="4942.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,4952.662 2147.0,4951.0 2147.025,4950.687 2147.098,4950.382 2147.218,4950.092 2147.382,4949.824 2147.586,4949.586 2147.824,4949.382 2148.092,4949.218 2148.382,4949.098 2148.687,4949.025 2149.0,4949.0 2155.0,4949.0 2155.313,4949.025 2155.618,4949.098 2155.908,4949.218 2156.176,4949.382 2156.414,4949.586 2156.618,4949.824 2156.782,4950.092 2156.902,4950.382 2156.975,4950.687 2157.0,4951.0 2157.0,4952.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1347,13 +1338,12 @@
 <polyline points="2143.0,5177.0 2161.0,5177.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="5185.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="5228.9">Gemeinsam</tspan></text>
-<rect x="2128" y="5238" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="5246" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="5238" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,5269.0 2156.0,5267.0 2155.951,5266.374 2155.804,5265.764 2155.564,5265.184 2155.236,5264.649 2154.828,5264.172 2154.351,5263.764 2153.816,5263.436 2153.236,5263.196 2152.626,5263.049 2152.0,5263.0 2146.0,5263.0 2145.374,5263.049 2144.764,5263.196 2144.184,5263.436 2143.649,5263.764 2143.172,5264.172 2142.764,5264.649 2142.436,5265.184 2142.196,5265.764 2142.049,5266.374 2142.0,5267.0 2142.0,5269.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,5251.128 2156.974,5251.523 2157.811,5252.158 2158.454,5252.989 2158.858,5253.958 2158.996,5255.0 2158.858,5256.042 2158.454,5257.011 2157.811,5257.842 2156.974,5258.477 2156.0,5258.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,5269.0 2162.0,5267.0 2161.965,5266.475 2161.861,5265.958 2161.691,5265.46 2161.456,5264.989 2161.161,5264.552 2160.812,5264.158 2160.414,5263.814 2159.974,5263.524 2159.5,5263.295 2159.0,5263.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="5255.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="5265.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="5265.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="5456.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="5454.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,5464.662 2147.0,5463.0 2147.025,5462.687 2147.098,5462.382 2147.218,5462.092 2147.382,5461.824 2147.586,5461.586 2147.824,5461.382 2148.092,5461.218 2148.382,5461.098 2148.687,5461.025 2149.0,5461.0 2155.0,5461.0 2155.313,5461.025 2155.618,5461.098 2155.908,5461.218 2156.176,5461.382 2156.414,5461.586 2156.618,5461.824 2156.782,5462.092 2156.902,5462.382 2156.975,5462.687 2157.0,5463.0 2157.0,5464.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1387,13 +1377,12 @@
 <polyline points="2143.0,5689.0 2161.0,5689.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="5697.6">Termine</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="5740.9">Gemeinsam</tspan></text>
-<rect x="2128" y="5750" width="232" height="44" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
-<rect x="2128" y="5758" width="3" height="28" rx="0" fill="#9333EA" stroke="#9333EA"/>
+<rect x="2128" y="5750" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
 <polyline points="2156.0,5781.0 2156.0,5779.0 2155.951,5778.374 2155.804,5777.764 2155.564,5777.184 2155.236,5776.649 2154.828,5776.172 2154.351,5775.764 2153.816,5775.436 2153.236,5775.196 2152.626,5775.049 2152.0,5775.0 2146.0,5775.0 2145.374,5775.049 2144.764,5775.196 2144.184,5775.436 2143.649,5775.764 2143.172,5776.172 2142.764,5776.649 2142.436,5777.184 2142.196,5777.764 2142.049,5778.374 2142.0,5779.0 2142.0,5781.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2156.0,5763.128 2156.974,5763.523 2157.811,5764.158 2158.454,5764.989 2158.858,5765.958 2158.996,5767.0 2158.858,5768.042 2158.454,5769.011 2157.811,5769.842 2156.974,5770.477 2156.0,5770.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2162.0,5781.0 2162.0,5779.0 2161.965,5778.475 2161.861,5777.958 2161.691,5777.46 2161.456,5776.989 2161.161,5776.552 2160.812,5776.158 2160.414,5775.814 2159.974,5775.524 2159.5,5775.295 2159.0,5775.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <ellipse cx="2149.0" cy="5767.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2176" y="5777.6">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="5777.6">Teams</tspan></text>
 <ellipse cx="2152.0" cy="6016.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <ellipse cx="2152.0" cy="6014.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
 <polyline points="2147.0,6024.662 2147.0,6023.0 2147.025,6022.687 2147.098,6022.382 2147.218,6022.092 2147.382,6021.824 2147.586,6021.586 2147.824,6021.382 2148.092,6021.218 2148.382,6021.098 2148.687,6021.025 2149.0,6021.0 2155.0,6021.0 2155.313,6021.025 2155.618,6021.098 2155.908,6021.218 2156.176,6021.382 2156.414,6021.586 2156.618,6021.824 2156.782,6022.092 2156.902,6022.382 2156.975,6022.687 2157.0,6023.0 2157.0,6024.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>

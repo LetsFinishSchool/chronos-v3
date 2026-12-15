@@ -956,11 +956,12 @@ def draw_nav_item_bar(pen, x, y, w, item, active):
     """Ziel der Leiste unten und der Rail: Symbol in einer Pille, darunter die Beschriftung."""
     px = x + (w - PILL_WIDTH) / 2
     color = "text.brand" if active else "text.secondary"
+    label_color = "text.primary" if active else "text.secondary"
     pen.rect(px, y, PILL_WIDTH, PILL_HEIGHT, fill=T.color("bg.brand-subtle") if active else "transparent",
              stroke=T.color("border.nav-active") if active else "transparent", radius=PILL_HEIGHT / 2,
              stroke_width=2 if active else 1)
     pen.icon(item["icon"], px + (PILL_WIDTH - ICON_LG) / 2, y + (PILL_HEIGHT - ICON_LG) / 2, ICON_LG, color)
-    pen.centered(x, y + PILL_HEIGHT, w, T.type_style("nav-compact")["line"], item["label"], "nav-compact", color)
+    pen.centered(x, y + PILL_HEIGHT, w, T.type_style("nav-compact")["line"], item["label"], "nav-compact", label_color)
     return PILL_HEIGHT + T.type_style("nav-compact")["line"]
 
 
@@ -1011,16 +1012,14 @@ def draw_sidebar(pen, x, y, height, staging, active, menu_open):
 
 
 def draw_nav_row(pen, x, y, w, item, active, chevron=False):
-    """Zeile der Seitenleiste: Fläche und Balken links für den aktiven Punkt, Symbol, Beschriftung."""
+    """Zeile der Seitenleiste: der aktive Punkt ist eine Pille mit Fläche und Rahmen, Symbol, Beschriftung."""
     color = "text.brand" if active else "text.secondary"
     if active:
-        pen.rect(x, y, w, CONTROL, fill=T.color("bg.brand-subtle"), stroke=T.color("bg.brand-subtle"),
-                 radius=T.px("radius.lg"))
-        pen.rect(x, y + T.px("space.2"), 3, CONTROL - 2 * T.px("space.2"), fill=T.color("border.nav-active"),
-                 stroke=T.color("border.nav-active"))
+        pen.rect(x, y, w, CONTROL, fill=T.color("bg.brand-subtle"), stroke=T.color("border.nav-active"),
+                 radius=CONTROL / 2, stroke_width=2)
     pen.icon(item["icon"], x + T.px("space.3"), y + (CONTROL - ICON_LG) / 2, ICON_LG, color)
     pen.text(x + T.px("space.3") + ICON_LG + T.px("space.3"), y + (CONTROL - T.type_style("nav")["line"]) / 2,
-             item["label"], "nav", color)
+             item["label"], "nav", "text.primary" if active else "text.secondary")
     if chevron:
         pen.icon("chevron-right", x + w - T.px("space.3") - ICON_SM, y + (CONTROL - ICON_SM) / 2, ICON_SM, color)
 
@@ -1169,8 +1168,9 @@ def app_frame_section(bp):
         " den Rahmen nur als Platzhalter mit seinem Namen und rufen diesen Zeichner auf. Die gestrichelte Fläche"
         " ist der Platz für den Inhalt.",
         "Navigation: " + nav,
-        "Aktiver Punkt (K-012 Regel 11): Fläche {bg.brand-subtle} mit Rahmen bzw. Balken {border.nav-active},"
-        " Symbol und Beschriftung in {text.brand} und aria-current=\"page\"; inaktiv {text.secondary}."
+        "Aktiver Punkt (K-012 Regel 11): Pille mit Fläche {bg.brand-subtle} und Rahmen {border.nav-active} 2 px"
+        " (Leiste und Rail um das Symbol, Seitenleiste um die ganze Zeile), Symbol in {text.brand}, Beschriftung"
+        " in {text.primary} und extrabold ({typography.weight.extrabold}, im Wireframe nicht sichtbar), aria-current=\"page\"; inaktiv {text.secondary}."
         " Beschriftung in {typography.style.nav-compact} bzw. {typography.style.nav}, Symbole {size.icon-lg}.",
         "Nur vorhandene Bereiche: Termine, Teams, Konto. Weitere Bereiche kommen mit ihrem Feature dazu; „Mehr“"
         " (ellipsis) erst ab mehr als vier Bereichen (K-012 Abschnitt 5). Keine Platzhalter „Kommt bald“.",
