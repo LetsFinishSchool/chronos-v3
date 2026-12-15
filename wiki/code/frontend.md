@@ -40,6 +40,8 @@ sources:
   - frontend/app/src/lib/teams/TeamTree.svelte
   - issue:#233
   - issue:#222
+  - issue:#223
+  - frontend/app/src/lib/components/IconButton.svelte
   - frontend/app/src/lib/tokens/fonts.css
   - frontend/e2e/fonts.spec.ts
   - i18n/de/ui.ftl
@@ -82,7 +84,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-14
+last-verified: 2026-12-15
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -260,3 +262,9 @@ Server-Seite: [Anmeldung im Web](anmeldung-und-sitzung-web.md). Wireframe `desig
 - **SvelteKit 3 statt 2:** Das Ticket nannte „kit 2“; alle 2.x-Versionen haben offene High-Advisories in `npm audit` (Fix nur in 3.x). Deshalb `@sveltejs/kit` 3.4.1, `adapter-static` 4.0.1, `typescript` 6.0.3 (Kit 3 verlangt TS 6), `vite` 8. Kit 3: keine `svelte.config.js` mehr (Konfiguration im `sveltekit(...)`-Plugin in `vite.config.ts`), `$lib` entfernt (Ersatz `#lib/…` über `imports` in `app/package.json`), `tsconfig` erbt von `$app/tsconfig`.
 - `frontend/app/node_modules/` entsteht (von Kit erzeugtes `$app`) und ist gitignoriert.
 - Postgres-Tests im Agenten-Setup: siehe `code/datenbank-und-migrationen.md` (Socket-Workaround); die `query!`-Makros brauchen eine migrierte Datenbank (`chronos migrate`) oder `SQLX_OFFLINE=true`.
+
+## Basiskomponenten im Stil Lagerfeuer (#223)
+- Alle Basiskomponenten folgen `designs/entwurf/richtung-a/style.css`: `Button` als Pille (`size.control`, Schrift `typography.nav`, primär mit `shadow.glow`, sekundär mit 2-px-Innenrahmen per `box-shadow`, Laden `bg.brand-subtle`), Felder 1,5 px `border.control` und `radius.lg`, `Alert` `radius.lg`, `Card`/`List` `radius.xl` mit `shadow.glow`, Schimmer im Skelett nur unter `prefers-reduced-motion: no-preference`.
+- Neu intern: `IconButton.svelte` (rund, 44 px, Hover `bg.muted`) für Schließen in `Alert` und `Dialog`. `Badge` hat ein optionales `icon`. Alle Schnittstellen sonst unverändert.
+- `Dialog`: unter 768 px Bottom Sheet mit Griff (dekoratives `span`), darüber mittig `radius.2xl`; Animation `sheet-in`/`dialog-in` nur ohne reduzierte Bewegung.
+- Stolpersteine: Ein Button ohne senkrechtes Polster wird bei zwei Zeilen zu knapp, deshalb `padding: space-2 space-5` plus `min-height`. Bei reduzierter Bewegung gilt global `transition-duration: 1ms` (`fonts.css`); E2E-Tests, die Maße oder Farben lesen, brauchen `emulateMedia({ reducedMotion: "reduce" })` und je Messwert ein eigenes Probe-Element. Playwright-Läufe mit `--project=components` (Dateiangabe vor dem Projekt).
