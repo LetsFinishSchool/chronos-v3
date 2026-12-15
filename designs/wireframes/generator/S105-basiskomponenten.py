@@ -511,72 +511,61 @@ def list_section(bp):
 
 # --- Umschalter -------------------------------------------------------
 
-TOGGLE_OPTIONS = [("toggle.upcoming", "Kommend"), ("toggle.past", "Vergangene")]
-TOGGLE_STATES = [("Kommend gewählt", 0, "normal"), ("Vergangene gewählt", 1, "normal"), ("Fokus", 0, "Fokus"),
+TOGGLE_OPTIONS = [("toggle.upcoming", "Kommende"), ("toggle.past", "Vergangene")]
+TOGGLE_STATES = [("Kommende gewählt", 0, "normal"), ("Vergangene gewählt", 1, "normal"), ("Fokus", 0, "Fokus"),
                  ("deaktiviert", 0, "deaktiviert")]
 
 
-def toggle_segment_width():
-    """Alle Segmente sind gleich breit, damit der Wechsel nichts verschiebt; Platz für das Symbol bleibt immer frei."""
-    widest = max(Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")[0] for _, label in TOGGLE_OPTIONS)
-    return widest * LABEL_RENDER_FACTOR + ICON_MD + T.px("space.2") + 2 * T.px("space.4")
+def toggle_chip_width(label):
+    return Pen().text(0, 0, label, BUTTON_STYLE, "text.primary")[0] * LABEL_RENDER_FACTOR + 2 * T.px("space.5")
 
 
-def draw_toggle_group(selected, state, width=None):
-    """Umschalter mit zwei Segmenten; das gewählte trägt Symbol check und Text, nie nur Farbe.
-
-    Mit width füllt die Gruppe diese Breite, die Segmente teilen sie gleich auf (Mobil).
-    """
+def draw_toggle_group(selected, state):
+    """Umschalter aus Pillen nebeneinander; die gewählte trägt Fläche, Rahmen und Schriftgewicht wie der aktive
+    Navigationspunkt, nie nur Farbe."""
     def draw(pen, x, y):
-        seg_w = width / len(TOGGLE_OPTIONS) if width else toggle_segment_width()
-        h = button_size("X")[1]
-        disabled = state == "deaktiviert"
-        pen.rect(x, y, seg_w * len(TOGGLE_OPTIONS), h, fill=T.color("bg.muted" if disabled else "bg.surface"),
-                 stroke=T.color("border.default" if disabled else "border.control"), radius=T.px("radius.md"))
+        gap, disabled = T.px("space.2"), state == "deaktiviert"
+        left = x
         for i, (_, label) in enumerate(TOGGLE_OPTIONS):
-            sx, on = x + i * seg_w, i == selected
-            color = "text.muted" if disabled else "text.brand" if on else "text.primary"
-            if on:
-                pen.rect(sx, y, seg_w, h, fill=T.color("bg.muted" if disabled else "bg.brand-subtle"),
-                         stroke=T.color("border.default" if disabled else "border.brand"), radius=T.px("radius.md"))
-            left = sx + T.px("space.4")
-            if on:
-                pen.icon("check", left, y + (h - ICON_MD) / 2, ICON_MD, color)
-            left += ICON_MD + T.px("space.2")
-            pen.text(left, y + T.px("space.2"), label, BUTTON_STYLE, color)
-        if state == "Fokus":
-            ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
-            fx = x + selected * seg_w
-            pen.rect(fx - ring, y - ring, seg_w + 2 * ring, h + 2 * ring, stroke=T.color("focus.ring"),
-                     radius=T.px("radius.md") + ring, stroke_width=FOCUS_RING_WIDTH)
-        return seg_w * len(TOGGLE_OPTIONS), h
+            w, on = toggle_chip_width(label), i == selected
+            if disabled:
+                fill, stroke, color, width = "bg.muted", "border.default", "text.muted", 2 if on else 1
+            elif on:
+                fill, stroke, color, width = "bg.brand-subtle", "border.nav-active", "text.primary", 2
+            else:
+                fill, stroke, color, width = "bg.surface", "border.control", "text.secondary", 1
+            pen.rect(left, y, w, CONTROL, fill=T.color(fill), stroke=T.color(stroke), radius=CONTROL / 2,
+                     stroke_width=width)
+            pen.centered(left, y, w, CONTROL, label, BUTTON_STYLE, color)
+            if state == "Fokus" and on:
+                ring = FOCUS_GAP + FOCUS_RING_WIDTH / 2
+                pen.rect(left - ring, y - ring, w + 2 * ring, CONTROL + 2 * ring, stroke=T.color("focus.ring"),
+                         radius=CONTROL / 2 + ring, stroke_width=FOCUS_RING_WIDTH)
+            left += w + gap
+        return left - gap - x, CONTROL
     return draw
 
 
 def toggle_section(bp):
     specimens = [Specimen(name, draw_toggle_group(selected, state)) for name, selected, state in TOGGLE_STATES]
-    if bp["name"] == "Mobil":
-        specimens.append(Specimen("volle Breite · Mobil", draw_toggle_group(0, "normal", content_width(bp))))
     notes = [
-        "Neue Komponente aus Task 242 (Story 239), hier festgelegt, nicht im Ticket 105. Wechselt zwischen genau"
-        " zwei (oder wenigen) Ansichten derselben Daten, etwa kommende und vergangene Termine.",
-        "Breite: so breit wie nötig (zwei Segmente zu je etwa 158 px), auf Mobil volle Spaltenbreite, die Segmente"
-        " teilen sie gleich auf, damit nichts über den Rand läuft (Spalte 288 px bei 320 px Rahmenbreite). Das ist"
-        " knapp: bei „Vergangene“ bleibt neben Symbol und Text kaum Rand; längere Übersetzungen brauchen kürzere"
-        " Beschriftungen."
-        " Segmente gleich breit, Höhe 40 px ({space.10}), innen seitlich {space.4}, Schrift"
-        " {typography.style.body-m-semibold}, Ecken {radius.md}. Rahmen und Fläche der Gruppe: {border.control},"
-        " {bg.surface}. Beschriftungen toggle.upcoming „Kommend“ und toggle.past „Vergangene“.",
-        "Gewähltes Segment: Fläche {bg.brand-subtle}, Rahmen {border.brand}, Text {text.brand} und Symbol check"
-        " ({size.icon-md}, 20 px). Das Symbol trägt die Auswahl neben der Farbe (K-012 Regel 2); der Platz dafür"
-        " bleibt in jedem Segment frei, sonst wanderte der Text beim Wechsel.",
-        "Semantik: Gruppe mit role=radiogroup und aria-label (zum Beispiel toggle.label „Anzeige“), Segmente als"
-        " Radiobuttons (aria-checked). Pfeiltasten wählen das Nachbarsegment und wenden es an (ein Tabstopp je"
-        " Gruppe); Fokusrahmen {focus.ring} 2 px im Abstand 2 px um das fokussierte Segment.",
-        "deaktiviert: Fläche {bg.muted}, Text {text.muted}, Rahmen {border.default}; das Symbol zeigt weiter die"
-        " Auswahl. Nicht fokussierbar.",
-        "Zielgröße mindestens 24 × 24 px (K-012 Regel 6). Für höchstens drei kurze Optionen gedacht; passen sie"
-        " nicht nebeneinander in die Breite (320 px), ist das Auswahlfeld die Lösung.",
+        "Neue Komponente aus Task 242 (Story 239), hier festgelegt, nicht im Ticket 105; Form überarbeitet auf Wunsch"
+        " des PO in Task 265. Wechselt zwischen zwei bis drei Ansichten derselben Daten, etwa kommende und"
+        " vergangene Termine. Beschriftungen toggle.upcoming „Kommende“ und toggle.past „Vergangene“.",
+        "Aufbau: Pillen nebeneinander (Abstand {space.2}), je so breit wie ihre Beschriftung plus {space.5} seitlich,"
+        " Höhe {size.control}, Ecken halbe Höhe, Schrift {typography.style.nav}. Sie brechen nie um und sind auch"
+        " bei 320 px nebeneinander schmal genug (zusammen etwa 250 px); es gibt keine Vollbreite.",
+        "Gewählt: Fläche {bg.brand-subtle}, Rahmen {border.nav-active} 2 px, Text {text.primary}, extrabold"
+        " ({typography.weight.extrabold}); dieselbe Markierung wie der aktive Navigationspunkt (K-012 Regel 11), sie"
+        " trägt die Auswahl über Fläche, Rahmenstärke und Gewicht, nicht nur über die Farbe (Regel 2).",
+        "Nicht gewählt: Fläche {bg.surface}, Rahmen {border.control} 1 px, Text {text.secondary}.",
+        "Semantik: Gruppe mit role=radiogroup und aria-label (zum Beispiel toggle.label „Anzeige“), Pillen als"
+        " Radiobuttons (aria-checked). Pfeiltasten wählen die Nachbarpille und wenden sie an (ein Tabstopp je"
+        " Gruppe); Fokusrahmen {focus.ring} 2 px im Abstand 2 px um die fokussierte Pille.",
+        "deaktiviert: Fläche {bg.muted}, Rahmen {border.default}, Text {text.muted}; die gewählte Pille"
+        " behält den 2-px-Rahmen. Nicht fokussierbar.",
+        "Zielgröße {size.control} hoch (K-012 Regel 6). Für höchstens drei kurze Beschriftungen gedacht; passen sie"
+        " nicht nebeneinander in die Breite, ist das Auswahlfeld die Lösung.",
     ]
     return Section("Umschalter", specimens, notes)
 
@@ -1394,7 +1383,7 @@ MISSING_TOKENS = "\n".join([
     "· Icon-Button und Bottom Sheet: neue Komponenten aus Task 128 (Story 9), hier festgelegt, nicht im Ticket 105;"
     " Griffmaße 40 × 4 px haben kein Token.",
     "· Bottom Sheet mit gestapelten Aktionen: neue Komponente aus Task 185 (Story 12), hier festgelegt.",
-    "· Umschalter: neue Komponente aus Task 242 (Story 239), hier festgelegt; Segmenthöhe 40 px ist {space.10}.",
+    "· Umschalter: neue Komponente aus Task 242 (Story 239), hier festgelegt, überarbeitet in Task 265; Pillen {size.control} hoch.",
     "· Logo mit Staging-Band, App-Rahmen mit Navigation (Leiste unten, Rail, Seitenleiste), Konto-Menü,"
     " Team-Kachel und „Als Nächstes“-Karte: neue Komponenten aus Task 229 (Lagerfeuer), hier festgelegt; sie lösen"
     " die Menüleiste aus Task 155 ab. Ohne Token: Breite des Konto-Menüs 240 px, Höhe der Team-Kachel 72 px,"
