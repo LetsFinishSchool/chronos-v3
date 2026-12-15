@@ -109,7 +109,6 @@ DETAIL_ACTIONS = ["Ändern", "Absagen", "Löschen"]
 
 CAPTION_HEIGHT = s105.CAPTION_HEIGHT
 ROW_GAP = s9.ROW_GAP
-SCREEN_BOTTOM = s9.SCREEN_BOTTOM
 ANNOTATION_GAP = s105.ANNOTATION_GAP
 ANNOTATION_WIDTH = s105.ANNOTATION_WIDTH
 FRAME_GAP = s105.FRAME_GAP
@@ -195,13 +194,8 @@ def groups(data, width):
 # --- Seiten Terminliste ---------------------------------------------------
 
 def centered_screen(parts_factory):
-    """Seite mit Inhalt fester Höchstbreite, mittig auf der Seite (auf Mobil füllt er die Breite bis zum Rand)."""
-    def draw(pen, x, y, bp):
-        width = s9.content_width(bp)
-        top = T.px(bp["top"])
-        left = x + (bp["width"] - width) / 2
-        return top + s9.stack(pen, left, y + top, parts_factory(width, bp)) + SCREEN_BOTTOM
-    return draw
+    """Seite im App-Rahmen (S9), Navigationspunkt Termine."""
+    return s9.framed_screen(parts_factory, "termine")
 
 
 def head_parts(width, bp, selected=0, create_state="normal"):
@@ -380,8 +374,6 @@ def page_not_found(width, bp):
 # --- Zustände (Zeilen im Rahmen) ----------------------------------------
 
 LIST_NOTES = [
-    "Der App-Rahmen mit Navigation (Ticket 226, Eintrag „Termine“) steht nicht in diesem Wireframe; hier ist nur"
-    " der Inhalt rechts bzw. unter ihm gezeichnet.",
     "Seitenkopf: h1 appointments.title „Termine“ ({typography.style.heading-h1}, {text.primary}); rechts"
     " Button primär appointments.create „Termin anlegen“ mit Plus-Symbol (S105), auf Mobil nur das Symbol"
     " (aria-label aus appointments.create). Er öffnet den Dialog aus S14 und erscheint, sobald die Person Mitglied"
@@ -549,7 +541,8 @@ CANVAS_NOTES = [
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
-    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.",
+    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026. Der App-Rahmen mit Navigation ist ein Platzhalter"
+    " aus S105 (Angleichung an die Richtung „Lagerfeuer“, Task 265).",
     "Zeit und Datum (Entscheidung dieses Wireframes, der PO prüft im PR): Die Liste gruppiert nach Tag, die Zeile"
     " trägt deshalb nur die Uhrzeit; das spart Breite auf 320 px und wiederholt das Datum nicht. Treffen zeigen"
     " einen Zeitbereich, Frist/Marke nur die Uhrzeit (kein „bis“ oder „ab“, die Art unterscheidet Frist und Marke"
@@ -571,12 +564,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}" % (bp["range"], bp["top"])
-    if not screen.get("page"):
-        return first
-    if s9.is_mobile(bp):
-        return first + "; Inhalt füllt die Breite, seitlich {%s}" % bp["side"]
-    return first + "; Inhalt fest {size.text-max} breit und mittig"
+    return s9.frame_line(bp, not screen.get("page"), "termine")
 
 
 def notes_text(screen, bp):
