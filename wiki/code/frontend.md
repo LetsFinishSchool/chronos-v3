@@ -49,6 +49,8 @@ sources:
   - issue:#211
   - issue:#225
   - issue:#226
+  - issue:#228
+  - frontend/e2e/teams-design.spec.ts
   - frontend/app/src/lib/shell/Brand.svelte
   - frontend/app/src/lib/instance.svelte.ts
   - frontend/e2e/components/brand.spec.ts
@@ -280,3 +282,10 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Startseite:** Der Link zu „Meine Teams“ und der Button „Anmelden“ im Inhalt entfielen (Navigation und Kopfzeile ersetzen sie); „Erneut anmelden“ bleibt.
 - **Tests:** `e2e/app-frame.spec.ts` (Zwei-Klick-Nachweis, aktiver Punkt, kein Scrollen, Tastatur, axe de/en hell/dunkel in drei Breiten); `e2e/teams-a11y.spec.ts` zählt Tab ab der Überschrift (`startAtContent`), weil Sprunglink und Kopfzeile davor stehen; `brand.spec.ts` nutzt 390 px (die Kopfzeile gibt es nur unter 768 px); Tests mit echtem Server und Navigation brauchen `mockSession`, der Testmodus meldet über `/api/v1/session` niemanden an.
 - **Stolpersteine:** Kein `backdrop-filter` an der Kopfzeile, sonst wird `position: fixed` des Menüs zum Kopfzeilen-Kasten. Playwright braucht für lokale Läufe eine Datenbank (`docker compose -p <name> up -d --wait`, danach `chronos migrate` mit `SQLX_OFFLINE=true`). `session.spec.ts` (401-Weiterleitung) wurde unter Parallelität flaky, weil die Seite schon vor `load` weiterleitet; `goto` wartet dort jetzt auf `commit`.
+
+## Teamliste und Team-Dialoge im Stil Lagerfeuer (#228)
+- **Umfang:** Nur Darstellung. `TeamTree.svelte` (Baum aus S10/S12 bleibt, Stil des Entwurfs `teams-*`): Karte `radius.xl` mit `shadow.glow`, Zeilen mindestens 68 px mit Initiale (Avatar `space.10`, `bg.brand-subtle`; ohne Mitgliedschaft `bg.muted`), Name halbfett, Aktionen als `IconButton` (rund, 44 px). Die Dialoge stammen aus #223 und blieben unverändert (Abgleich per Screenshot).
+- **Initiale ohne Text:** Sie steht im Attribut `data-initial` und wird per `::before { content: attr(...) }` gezeigt. So gerät sie weder in den zugänglichen Namen noch in `toHaveText` der Bestandstests (`listitem` hätte sonst „TTechnik“).
+- **`IconButton`:** `onclick` bekommt jetzt das `MouseEvent` (Fokusrückgabe über `currentTarget`), übrige Attribute (`data-rename-team`, `data-delete-team`) werden durchgereicht.
+- **Seite:** Leerzustand mit Symbol `users` im 72-px-Kreis (`bg.accent`), Skelett als eigener Block statt `List loading` (drei Zeilen mit Avatar und Linie, `aria-hidden`; die Statusmeldung `list-loading` bleibt als verborgener Text), Kopf mit 24 px Abstand.
+- **Test:** `e2e/teams-design.spec.ts`: vier Zustände und Dialoge × 320/768/1280 px × hell/dunkel × de/en im **angemeldeten** Rahmen (`mockSession`; die älteren Teams-Tests laufen ohne Sitzung im Gastrahmen), axe und kein horizontales Scrollen. Stolperstein: Mit `reducedMotion: "reduce"` laufen, sonst liest axe mitten in der Dialog-Animation Zwischenfarben (Kontrastverstoß, flaky) und Maße des Bottom Sheets stimmen nicht. `getByRole("status")` trifft zwei Elemente (Router-Ansager plus Ladehinweis).
