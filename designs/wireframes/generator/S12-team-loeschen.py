@@ -208,7 +208,7 @@ def delete_dialog(title, body, buttons, busy=False, alert=None):
         _, h = s105.draw_overlay(pen, left, y + top, width, title, content, buttons, sheet=mobile, busy=busy,
                                  stacked=mobile and len(buttons) > 1)
         return top + h + (0 if mobile else top)
-    return draw
+    return s9.framed_dialog(draw)
 
 
 def alert_of(variant, text):
@@ -400,7 +400,8 @@ CANVAS_NOTES = [
     " Nicht Teil: Wiederherstellen (Ticket 35), Benachrichtigung beim Löschen (entfällt).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
-    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}.",
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
+    " Der App-Rahmen mit Navigation ist ein Platzhalter aus S105 (Angleichung an die Richtung „Lagerfeuer“, Task 265).",
     MISSING,
 ]
 
@@ -415,12 +416,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}" % (bp["range"], bp["top"])
-    if not screen.get("page"):
-        return first
-    if s9.is_mobile(bp):
-        return first + "; Inhalt füllt die Breite, seitlich {%s}" % bp["side"]
-    return first + "; Inhalt fest {size.text-max} breit und mittig"
+    return s9.frame_line(bp, not screen.get("page"))
 
 
 def notes_text(screen, bp):

@@ -173,27 +173,27 @@ def frame_height(bp, content_bottom):
     return max(MIN_FRAME_HEIGHT, content_bottom + inset)
 
 
-def framed_screen(parts_factory):
-    """Seite im App-Rahmen (Platzhalter, S105), Inhalt mittig in size.content-max; Navigationspunkt Teams aktiv."""
+def framed_screen(parts_factory, active="teams"):
+    """Seite im App-Rahmen (Platzhalter, S105), Inhalt mittig in size.content-max; active: Navigationspunkt."""
     def draw(pen, x, y, bp):
-        _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", "teams")
+        _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", active)
         column = min(aw - 2 * T.px(bp["side"]), T.px("size.content-max"))
         parts = parts_factory(column, bp)
         top = ay + T.px(FRAME_TOP)
         height = frame_height(bp, top + stack(Pen(), 0, 0, parts))
-        draw_frame, _ = s105.draw_app_frame(bp["width"], height, "in", "teams")
+        draw_frame, _ = s105.draw_app_frame(bp["width"], height, "in", active)
         draw_frame(pen, x, y)
         stack(pen, x + ax + (aw - column) / 2, y + top, parts)
         return height
     return draw
 
 
-def framed_dialog(inner):
+def framed_dialog(inner, active="teams"):
     """Dialog über der Seite im App-Rahmen: Sheet unten, Dialog mittig; die Abdunklung ist nicht gezeichnet."""
     def draw(pen, x, y, bp):
         content = inner(Pen(), 0, 0, bp)
         height = max(MIN_FRAME_HEIGHT, content)
-        s105.draw_app_frame(bp["width"], height, "in", "teams")[0](pen, x, y)
+        s105.draw_app_frame(bp["width"], height, "in", active)[0](pen, x, y)
         shift = height - content if is_mobile(bp) else (height - content) / 2
         inner(pen, x, y + shift, bp)
         return height
@@ -248,8 +248,8 @@ def dialog_screen(title, field, buttons, alert=None):
     return draw
 
 
-def framed_dialog_screen(*args, **kwargs):
-    return framed_dialog(dialog_screen(*args, **kwargs))
+def framed_dialog_screen(*args, active="teams", **kwargs):
+    return framed_dialog(dialog_screen(*args, **kwargs), active)
 
 
 FOCUS_CREATE = ("Fokus", "Name des Teams", "text.muted")
@@ -406,10 +406,18 @@ def screen_height(screen, bp):
     return screen["draw"](Pen(), 0, 0, bp)
 
 
+NAV_LABELS = {"teams": "Teams", "termine": "Termine"}
+
+
+def frame_line(bp, dialog, active="teams"):
+    """Erste Anmerkung je Rahmen: Seite im App-Rahmen mit aktivem Navigationspunkt, Inhaltsbreite und Rändern."""
+    return ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; Navigationspunkt %s aktiv),"
+            " Inhalt mittig in höchstens {size.content-max}; Rand oben {%s}, seitlich {%s}"
+            % (bp["range"], NAV_LABELS[active], bp["top"] if dialog else FRAME_TOP, bp["side"]))
+
+
 def notes_text(screen, bp):
-    first = ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; Navigationspunkt Teams aktiv),"
-             " Inhalt mittig in höchstens {size.content-max}; Rand oben {%s}, seitlich {%s}"
-             % (bp["range"], FRAME_TOP if "Dialog" not in screen["caption"] else bp["top"], bp["side"]))
+    first = frame_line(bp, "Dialog" in screen["caption"])
     return "\n".join("· " + n for n in [first] + screen["notes"])
 
 

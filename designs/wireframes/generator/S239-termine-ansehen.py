@@ -40,15 +40,13 @@ SECONDARY = s105.BUTTON_VARIANTS[1]
 ALERT_INFO = s105.ALERT_VARIANTS[0]
 ALERT_WARNING = s105.ALERT_VARIANTS[2]
 ALERT_ERROR = s105.ALERT_VARIANTS[3]
-BADGE_NEUTRAL = s105.BADGE_VARIANTS[0]
+BADGE_BRAND = s105.BADGE_VARIANTS[1]
 BADGE_DANGER = s105.BADGE_VARIANTS[4]
 
 BTN_CREATE = dict(PRIMARY, key="appointments.create", sample="Termin anlegen", icon="plus")
 BTN_TEAMS = dict(SECONDARY, key="appointments.empty.teams", sample="Zu den Teams")
 BTN_RETRY = dict(SECONDARY, key="appointments.retry", sample="Erneut versuchen", icon="refresh-cw")
-BTN_BACK = dict(SECONDARY, key="appointment.back", sample="Alle Termine")
-BADGE_MEETING = dict(BADGE_NEUTRAL, key="appointment.kind.meeting", sample="Treffen")
-BADGE_DEADLINE = dict(BADGE_NEUTRAL, key="appointment.kind.deadline", sample="Frist/Marke")
+BADGE_DEADLINE = dict(BADGE_BRAND, key="appointment.kind.deadline", sample="Frist/Marke")
 BADGE_CANCELLED = dict(BADGE_DANGER, key="appointment.status.cancelled", sample="Abgesagt")
 
 TIME_ZONE = "Europe/Berlin"
@@ -56,60 +54,60 @@ MEETING, DEADLINE = "meeting", "deadline"
 
 # Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026. Die Zeitangaben stehen fertig formatiert da;
 # die Oberfläche formatiert mit Intl.DateTimeFormat in der Zeitzone des Termins und der Sprache der Oberfläche.
-def appt(title, team, kind, time, place="", cancelled=False, **detail):
-    return dict(title=title, team=team, kind=kind, time=time, place=place, cancelled=cancelled, **detail)
+def appt(title, team, kind, when, time, place="", cancelled=False, **detail):
+    """when: (Wochentag, Tag, Monat) für die Datumskachel; time: Zeitangabe der Zeile."""
+    return dict(title=title, team=team, kind=kind, when=when, time=time, place=place, cancelled=cancelled, **detail)
 
 
 UPCOMING = [
-    ("Montag, 14. Dezember", [
-        appt("Leiterrunde Dezember", "Leitungsteam", MEETING, "19:00 – 21:00 Uhr", "Gemeindehaus St. Markus"),
+    ("Diese Woche", [
+        appt("Leiterrunde Dezember", "Leitungsteam", MEETING, ("Mo", "14", "Dez"), "19:00 – 21:00 Uhr",
+             "Gemeindehaus St. Markus"),
+        appt("Gruppenstunde: Waldweihnacht", "Gruppe Wölfe", MEETING, ("Mi", "16", "Dez"), "17:00 – 19:00 Uhr",
+             "Waldparkplatz"),
+        appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, ("Do", "17", "Dez"), "23:59 Uhr"),
+        appt("Winterfahrt", "Jugendkreis", MEETING, ("Fr", "18", "Dez"), "18:00 Uhr – So, 20.12., 14:00 Uhr",
+             "Jugendherberge Hohenfels"),
     ]),
-    ("Mittwoch, 16. Dezember", [
-        appt("Gruppenstunde: Waldweihnacht", "Gruppe Wölfe", MEETING, "17:00 – 19:00 Uhr", "Waldparkplatz"),
+    ("Nächste Woche", [
+        appt("Kassenprüfung", "Vorstand", MEETING, ("Mi", "23", "Dez"), "18:00 – 19:00 Uhr", "Büro",
+             cancelled=True),
     ]),
-    ("Donnerstag, 17. Dezember", [
-        appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, "23:59 Uhr"),
-    ]),
-    ("Freitag, 18. Dezember", [
-        appt("Winterfahrt", "Jugendkreis", MEETING, "18:00 Uhr – So, 20.12., 14:00 Uhr", "Jugendherberge Hohenfels"),
-    ]),
-    ("Mittwoch, 23. Dezember", [
-        appt("Kassenprüfung", "Vorstand", MEETING, "18:00 – 19:00 Uhr", "Büro", cancelled=True),
-    ]),
-    ("Donnerstag, 7. Januar 2027", [
-        appt("Planungstreffen Zeltlager", "Zeltlager 2027", MEETING, "19:00 – 21:30 Uhr", "Online"),
+    ("Januar 2027", [
+        appt("Planungstreffen Zeltlager", "Zeltlager 2027", MEETING, ("Do", "7", "Jan"), "19:00 – 21:30 Uhr",
+             "Online"),
     ]),
 ]
 
 PAST = [
-    ("Freitag, 11. Dezember", [
-        appt("Gruppenstunde: Basteln", "Gruppe Wölfe", MEETING, "17:00 – 18:30 Uhr", "Gemeindehaus St. Markus"),
+    ("Letzte Woche", [
+        appt("Gruppenstunde: Basteln", "Gruppe Wölfe", MEETING, ("Fr", "11", "Dez"), "17:00 – 18:30 Uhr",
+             "Gemeindehaus St. Markus"),
+        appt("Vorstandssitzung", "Vorstand", MEETING, ("Mi", "9", "Dez"), "19:30 – 21:00 Uhr", "Büro"),
+        appt("Elternabend Winterfahrt", "Jugendkreis", MEETING, ("Mi", "9", "Dez"), "18:00 – 19:00 Uhr", "Pfarrsaal",
+             cancelled=True),
     ]),
-    ("Mittwoch, 9. Dezember", [
-        appt("Vorstandssitzung", "Vorstand", MEETING, "19:30 – 21:00 Uhr", "Büro"),
-        appt("Elternabend Winterfahrt", "Jugendkreis", MEETING, "18:00 – 19:00 Uhr", "Pfarrsaal", cancelled=True),
-    ]),
-    ("Samstag, 5. Dezember", [
-        appt("Anmeldestart Winterfahrt", "Jugendkreis", DEADLINE, "10:00 Uhr"),
+    ("Vorletzte Woche", [
+        appt("Anmeldestart Winterfahrt", "Jugendkreis", DEADLINE, ("Sa", "5", "Dez"), "10:00 Uhr"),
     ]),
 ]
 
 DESCRIPTION = ("Rückblick auf die Waldweihnacht, Planung der Winterfahrt und Verteilung der Gruppenstunden im Januar."
                "\nBitte Kalender mitbringen.")
-DETAIL_MEETING = appt("Leiterrunde Dezember", "Leitungsteam", MEETING, "", "Gemeindehaus St. Markus",
+DETAIL_MEETING = appt("Leiterrunde Dezember", "Leitungsteam", MEETING, ("Mo", "14", "Dez"), "",
+                      "Gemeindehaus St. Markus",
                       begin="Montag, 14. Dezember 2026, 19:00 Uhr", end="Montag, 14. Dezember 2026, 21:00 Uhr",
                       description=DESCRIPTION)
-DETAIL_CANCELLED = appt("Kassenprüfung", "Vorstand", MEETING, "", "Büro", cancelled=True,
+DETAIL_CANCELLED = appt("Kassenprüfung", "Vorstand", MEETING, ("Mi", "23", "Dez"), "", "Büro", cancelled=True,
                         begin="Mittwoch, 23. Dezember 2026, 18:00 Uhr", end="Mittwoch, 23. Dezember 2026, 19:00 Uhr",
                         description="Verschoben auf Januar, neuer Termin folgt.")
-DETAIL_DEADLINE = appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, "",
+DETAIL_DEADLINE = appt("Anmeldeschluss Winterfahrt", "Jugendkreis", DEADLINE, ("Do", "17", "Dez"), "",
                        begin="Donnerstag, 17. Dezember 2026, 23:59 Uhr")
 DETAIL_LABEL_WIDTH = 128
 DETAIL_ACTIONS = ["Ändern", "Absagen", "Löschen"]
 
 CAPTION_HEIGHT = s105.CAPTION_HEIGHT
 ROW_GAP = s9.ROW_GAP
-SCREEN_BOTTOM = s9.SCREEN_BOTTOM
 ANNOTATION_GAP = s105.ANNOTATION_GAP
 ANNOTATION_WIDTH = s105.ANNOTATION_WIDTH
 FRAME_GAP = s105.FRAME_GAP
@@ -119,7 +117,8 @@ NOTE_LINE = s105.NOTE_LINE
 NOTE_PADDING = s105.NOTE_PADDING
 CANVAS_WIDTH = s105.CANVAS_WIDTH
 
-ROW_ARROW = s105.MIN_TARGET
+DATE_TILE = 52  # Maß ohne Token (Entwurf: size.date-tile)
+DATE_TILE_LARGE = 68  # Maß ohne Token (Entwurf: size.date-tile-large)
 
 
 # --- Bausteine ----------------------------------------------------------
@@ -135,73 +134,89 @@ def draw_header(pen, x, y, width, bp, create_state="normal", create=True):
 
 
 def draw_toggle(pen, x, y, width, bp, selected):
-    """Umschalter „Kommend“ / „Vergangene“; auf Mobil füllt er die Spaltenbreite."""
-    return s105.draw_toggle_group(selected, "normal", width if s9.is_mobile(bp) else None)(pen, x, y)[1]
+    """Umschalter „Kommende“ / „Vergangene“, linksbündig unter dem Seitenkopf."""
+    return s105.draw_toggle_group(selected, "normal")(pen, x, y)[1]
 
 
-def draw_arrow(pen, cx, cy):
-    """Winkel nach rechts: die ganze Zeile führt zum Detail (Link), der Winkel ist dekorativ."""
-    half, color = 5, T.color("text.secondary")
-    pen.line(cx - half / 2, cy - half, cx + half / 2, cy, color, width=2)
-    pen.line(cx + half / 2, cy, cx - half / 2, cy + half, color, width=2)
+def draw_date_tile(pen, x, y, when, large=False):
+    """Datumskachel: Wochentag, Tag, Monat; die große trägt die Akzentfläche."""
+    size = DATE_TILE_LARGE if large else DATE_TILE
+    fill, text = ("bg.accent", "text.on-accent") if large else ("bg.muted", "text.primary")
+    secondary = text if large else "text.secondary"
+    pen.rect(x, y, size, size, fill=T.color(fill), stroke=T.color(fill),
+             radius=T.px("radius.xl" if large else "radius.lg"))
+    day_style = "heading-h2" if large else "heading-h3"
+    day_h = T.type_style(day_style)["line"]
+    caption_h = T.type_style("nav-compact")["line"]
+    top = y + (3 if large else 2)
+    pen.centered(x, top, size, caption_h, when[0], "nav-compact", secondary)
+    pen.centered(x, top + caption_h - 2, size, day_h, when[1], day_style, text)
+    pen.centered(x, top + caption_h + day_h - 4, size, caption_h, when[2], "nav-compact", secondary)
 
 
-def draw_row(pen, x, y, width, item, separator=False):
-    """Eine Terminzeile: Zeit, Titel, Abzeichen (Art, abgesagt), Team und Ort; gibt die Höhe zurück."""
-    pad, pad_y, gap = T.px("space.4"), T.px("space.3"), T.px("space.1")
-    left = x + pad
-    text_w = width - 2 * pad - ROW_ARROW - T.px("space.3")
+def row_badges(item):
+    badges = [BADGE_DEADLINE] if item["kind"] == DEADLINE else []
+    return badges + ([BADGE_CANCELLED] if item["cancelled"] else [])
+
+
+def draw_row(pen, x, y, width, item, bp, separator=False):
+    """Eine Terminzeile: Datumskachel, Titel, Zeit und Ort, Team, Abzeichen; gibt die Höhe zurück."""
+    pad, pad_y, gap = T.px("space.4"), T.px("space.3"), T.px("space.2")
+    left = x + pad + DATE_TILE + T.px("space.3")
+    badges = row_badges(item)
+    badge_w = sum(s105.draw_badge(b)(Pen(), 0, 0)[0] for b in badges) + gap * max(len(badges) - 1, 0)
+    mobile = s9.is_mobile(bp)
+    side = 0 if mobile or not badges else badge_w + T.px("space.3")
+    text_w = x + width - pad - side - left
     title_color = "text.secondary" if item["cancelled"] else "text.primary"
-    badges = [BADGE_MEETING if item["kind"] == MEETING else BADGE_DEADLINE]
-    if item["cancelled"]:
-        badges.append(BADGE_CANCELLED)
-    meta = " · ".join(part for part in (item["team"], item["place"]) if part)
+    meta = " · ".join(part for part in (item["time"], item["place"]) if part)
 
     cy = y + pad_y
-    cy += pen.text(left, cy, item["time"], "body-s-semibold", "text.secondary", width=text_w)[1] + gap
-    cy += pen.text(left, cy, item["title"], "body-m-semibold", title_color, width=text_w)[1] + gap
-    bx = left
-    badge_h = 0
-    for badge in badges:
-        bw, badge_h = s105.draw_badge(badge)(pen, bx, cy)
-        bx += bw + T.px("space.2")
-    cy += badge_h + gap
+    cy += pen.text(left, cy, item["title"], "body-m-semibold", title_color, width=text_w)[1]
     cy += pen.text(left, cy, meta, "body-s-regular", "text.secondary", width=text_w)[1]
-    height = cy + pad_y - y
+    cy += pen.text(left, cy, item["team"], "caption", "text.secondary", width=text_w)[1]
+    if mobile and badges:
+        bx, cy = left, cy + gap
+        for badge in badges:
+            bw, bh = s105.draw_badge(badge)(pen, bx, cy)
+            bx += bw + gap
+        cy += bh
+    height = max(cy, y + pad_y + DATE_TILE) + pad_y - y
     if separator:
         pen.line(x, y, x + width, y, T.color("border.default"))
-    draw_arrow(pen, x + width - pad - ROW_ARROW / 2, y + height / 2)
+    draw_date_tile(pen, x + pad, y + pad_y, item["when"])
+    if badges and not mobile:
+        bx = x + width - pad - badge_w
+        badge_h = s105.draw_badge(badges[0])(Pen(), 0, 0)[1]
+        for badge in badges:
+            bw, _ = s105.draw_badge(badge)(pen, bx, y + (height - badge_h) / 2)
+            bx += bw + gap
     return height
 
 
-def draw_group(pen, x, y, width, heading, items):
-    """Tagesgruppe: Überschrift (h2) und eine Liste mit den Terminen des Tages."""
-    head_h = pen.text(x, y, heading, "heading-h3", "text.primary", width=width)[1]
+def draw_group(pen, x, y, width, heading, items, bp):
+    """Wochengruppe: Überschrift (h2, Großbuchstaben) und eine Liste mit den Terminen der Woche."""
+    head_h = pen.text(x, y, heading.upper(), "nav-compact", "text.secondary", width=width)[1]
     top = y + head_h + T.px("space.2")
-    heights = [draw_row(Pen(), x, 0, width, item) for item in items]
+    heights = [draw_row(Pen(), x, 0, width, item, bp) for item in items]
     pen.rect(x, top, width, sum(heights), fill=T.color("bg.surface"), stroke=T.color("border.default"),
-             radius=T.px("radius.lg"))
+             radius=T.px("radius.xl"))
     for n, (item, h) in enumerate(zip(items, heights)):
-        draw_row(pen, x, top, width, item, separator=n > 0)
+        draw_row(pen, x, top, width, item, bp, separator=n > 0)
         top += h
     return head_h + T.px("space.2") + sum(heights)
 
 
-def groups(data, width):
-    return [lambda pen, x, y, heading=heading, items=items: draw_group(pen, x, y, width, heading, items)
+def groups(data, width, bp):
+    return [lambda pen, x, y, heading=heading, items=items: draw_group(pen, x, y, width, heading, items, bp)
             for heading, items in data]
 
 
 # --- Seiten Terminliste ---------------------------------------------------
 
 def centered_screen(parts_factory):
-    """Seite mit Inhalt fester Höchstbreite, mittig auf der Seite (auf Mobil füllt er die Breite bis zum Rand)."""
-    def draw(pen, x, y, bp):
-        width = s9.content_width(bp)
-        top = T.px(bp["top"])
-        left = x + (bp["width"] - width) / 2
-        return top + s9.stack(pen, left, y + top, parts_factory(width, bp)) + SCREEN_BOTTOM
-    return draw
+    """Seite im App-Rahmen (S9), Navigationspunkt Termine."""
+    return s9.framed_screen(parts_factory, "termine")
 
 
 def head_parts(width, bp, selected=0, create_state="normal"):
@@ -210,7 +225,7 @@ def head_parts(width, bp, selected=0, create_state="normal"):
 
 
 def page_upcoming(width, bp):
-    return head_parts(width, bp) + groups(UPCOMING, width)
+    return head_parts(width, bp) + groups(UPCOMING, width, bp)
 
 
 TRUNCATED_PAST = "Es werden nur die 200 jüngsten vergangenen Termine angezeigt."
@@ -219,7 +234,7 @@ TRUNCATED_PAST = "Es werden nur die 200 jüngsten vergangenen Termine angezeigt.
 def page_past(width, bp):
     def truncated(pen, x, y):
         return s9.draw_alert(pen, x, y, width, ALERT_INFO, TRUNCATED_PAST, False)[1]
-    return head_parts(width, bp, 1) + groups(PAST, width) + [truncated]
+    return head_parts(width, bp, 1) + groups(PAST, width, bp) + [truncated]
 
 
 def draw_empty(pen, x, y, width, text, button=None):
@@ -271,23 +286,30 @@ def page_error(width, bp):
 # --- Seiten Detailansicht -------------------------------------------------
 
 def back_part(pen, x, y):
-    return s9.button(pen, BTN_BACK, "normal", x, y)[1]
+    """Rücklink „Termine“ mit Winkel nach links, {text.brand}."""
+    h = T.type_style("body-m-semibold")["line"]
+    cx, half = x + 6, 5
+    pen.line(cx + half / 2, y + h / 2 - half, cx - half / 2, y + h / 2, T.color("text.brand"), width=2)
+    pen.line(cx - half / 2, y + h / 2, cx + half / 2, y + h / 2 + half, T.color("text.brand"), width=2)
+    pen.text(x + 20, y, "Termine", "body-m-semibold", "text.brand")
+    return h
 
 
-def title_part(width, item):
-    """Titel (h1) mit den Abzeichen für Art und Absage direkt darunter."""
+def title_part(width, item, bp):
+    """Kopf: große Datumskachel, Art und Team, Titel (h1); bei Absage darunter das Abzeichen."""
     def draw(pen, x, y):
+        gap = T.px("space.4")
+        text_x, text_w = x + DATE_TILE_LARGE + gap, width - DATE_TILE_LARGE - gap
+        draw_date_tile(pen, x, y, item["when"], large=True)
+        kind = "Treffen" if item["kind"] == MEETING else "Frist/Marke"
+        cy = y + pen.text(text_x, y, "%s · %s" % (kind, item["team"]), "body-s-semibold", "text.secondary",
+                          width=text_w)[1]
         color = "text.secondary" if item["cancelled"] else "text.primary"
-        top = y
-        y += pen.text(x, y, item["title"], "heading-h1", color, width=width)[1] + T.px("space.3")
-        badges = [BADGE_MEETING if item["kind"] == MEETING else BADGE_DEADLINE]
+        style = "heading-h2" if s9.is_mobile(bp) else "heading-h1"
+        cy += pen.text(text_x, cy, item["title"], style, color, width=text_w)[1]
         if item["cancelled"]:
-            badges.append(BADGE_CANCELLED)
-        h = 0
-        for badge in badges:
-            bw, h = s105.draw_badge(badge)(pen, x, y)
-            x += bw + T.px("space.2")
-        return y + h - top
+            cy += T.px("space.2") + s105.draw_badge(BADGE_CANCELLED)(pen, text_x, cy + T.px("space.2"))[1]
+        return max(cy - y, DATE_TILE_LARGE)
     return draw
 
 
@@ -301,7 +323,6 @@ def detail_rows(item):
     rows.append(("Zeitzone", TIME_ZONE))
     if item["place"]:
         rows.append(("Ort", item["place"]))
-    rows.append(("Team", item["team"]))
     if item.get("description"):
         rows.append(("Beschreibung", item["description"]))
     return rows
@@ -324,7 +345,7 @@ def draw_detail_card(pen, x, y, width, bp, item):
     rows = detail_rows(item)
     heights = [row(Pen(), 0, label, value) for label, value in rows]
     pen.rect(x, y, width, sum(heights), fill=T.color("bg.surface"), stroke=T.color("border.default"),
-             radius=T.px("radius.lg"))
+             radius=T.px("radius.xl"))
     top = y
     for n, ((label, value), h) in enumerate(zip(rows, heights)):
         if n:
@@ -350,7 +371,7 @@ def draw_action_slots(pen, x, y, width):
 
 def page_detail(item, cancelled_notice=False):
     def factory(width, bp):
-        parts = [back_part, title_part(width, item)]
+        parts = [back_part, title_part(width, item, bp)]
         if cancelled_notice:
             parts.append(lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_WARNING,
                                                          "Dieser Termin wurde abgesagt.", False)[1])
@@ -380,8 +401,6 @@ def page_not_found(width, bp):
 # --- Zustände (Zeilen im Rahmen) ----------------------------------------
 
 LIST_NOTES = [
-    "Der App-Rahmen mit Navigation (Ticket 226, Eintrag „Termine“) steht nicht in diesem Wireframe; hier ist nur"
-    " der Inhalt rechts bzw. unter ihm gezeichnet.",
     "Seitenkopf: h1 appointments.title „Termine“ ({typography.style.heading-h1}, {text.primary}); rechts"
     " Button primär appointments.create „Termin anlegen“ mit Plus-Symbol (S105), auf Mobil nur das Symbol"
     " (aria-label aus appointments.create). Er öffnet den Dialog aus S14 und erscheint, sobald die Person Mitglied"
@@ -389,28 +408,35 @@ LIST_NOTES = [
 ]
 
 TOGGLE_NOTE = (
-    "Umschalter (S105, neu): Gruppe mit aria-label appointments.view „Anzeige“, Segmente"
-    " appointments.view.upcoming „Kommend“ (Standard) und appointments.view.past „Vergangene“. Er steht unter dem"
-    " Seitenkopf, auf Mobil in voller Spaltenbreite. Beim Wechsel lädt die Liste neu (Zustand Laden), der Fokus"
-    " bleibt auf dem Segment.")
+    "Umschalter (S105, überarbeitet in Task 265): Pillen mit aria-label appointments.view „Anzeige“,"
+    " appointments.view.upcoming „Kommende“ (Standard) und appointments.view.past „Vergangene“, linksbündig unter dem"
+    " Seitenkopf, auf allen Breiten nebeneinander. Beim Wechsel lädt die Liste neu (Zustand Laden), der Fokus"
+    " bleibt auf der Pille.")
 
 ROW_NOTES = [
-    "Kommend heißt: Das Ende (bei Frist/Marke der Beginn) liegt nicht in der Vergangenheit; ein laufendes Treffen"
+    "Kommende heißt: Das Ende (bei Frist/Marke der Beginn) liegt nicht in der Vergangenheit; ein laufendes Treffen"
     " bleibt also in der Liste. Sortiert nach Beginn, älteste zuerst.",
-    "Gruppiert nach Tag: Überschrift (semantisch h2) appointments.day mit Wochentag, Tag und Monat, das Jahr nur,"
-    " wenn es nicht das laufende ist ({typography.style.heading-h3}, {text.primary}); je Tag eine Liste (S105:"
-    " Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Trenner {border.default}). Ein Termin steht"
-    " unter dem Tag seines Beginns in seiner Zeitzone.",
-    "Zeile = Link zum Detail, die ganze Fläche ist bedienbar: Zeit ({typography.style.body-s-semibold},"
-    " {text.secondary}), Titel ({typography.style.body-m-semibold}, {text.primary}, Text des Links), Abzeichen,"
-    " darunter Team und Ort ({typography.style.body-s-regular}, {text.secondary}), rechts ein dekorativer Winkel."
-    " Innenabstand {space.4} seitlich, {space.3} oben und unten. Der Aufbau ist auf allen Breiten gleich: eine"
-    " mehrtägige Zeit trägt keine feste Zeitspalte.",
-    "Art in jedem Eintrag als Abzeichen neutral (S105, Text): appointment.kind.meeting „Treffen“ oder"
-    " appointment.kind.deadline „Frist/Marke“. Ort fehlt, entfällt er samt Trennpunkt (Anmeldeschluss).",
-    "Abgesagt: zusätzlich Abzeichen Gefahr appointment.status.cancelled „Abgesagt“ ({bg.danger-subtle},"
-    " {text.danger}) und Titel in {text.secondary}. Die Kennzeichnung ist Text, nicht nur Farbe. Zeit und Ort"
-    " bleiben lesbar, der Termin bleibt in der Liste (Kassenprüfung).",
+    "Gruppiert nach Woche wie im Entwurf (designs/entwurf/richtung-a): Überschrift (semantisch h2) in Großbuchstaben"
+    " ({typography.style.nav-compact}, {text.secondary}) appointments.group.this-week „Diese Woche“,"
+    " appointments.group.next-week „Nächste Woche“, danach je Monat („Januar 2027“, Jahr nur, wenn es nicht das"
+    " laufende ist); bei Vergangene „Letzte Woche“, „Vorletzte Woche“, danach je Monat. Je Gruppe eine Liste"
+    " (Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Trenner {border.default}). Ein Termin steht"
+    " in der Woche seines Beginns in seiner Zeitzone; die Woche beginnt am Montag.",
+    "Zeile = Link zum Detail, die ganze Fläche ist bedienbar. Links die Datumskachel (52 px, Maß ohne Token, im"
+    " Entwurf size.date-tile): Fläche {bg.muted}, Ecken {radius.lg}, Wochentag und Monat"
+    " ({typography.style.nav-compact}, {text.secondary}), Tag ({typography.style.heading-h3}, {text.primary}),"
+    " als Text mit der Zeit für Hilfstechnik („Montag, 14. Dezember“), die Kachel selbst aria-hidden. Rechts davon"
+    " Titel ({typography.style.body-m-semibold}, {text.primary}, Text des Links), Zeit und Ort in einer Zeile"
+    " ({typography.style.body-s-regular}, {text.secondary}), darunter das Team ({typography.style.caption},"
+    " {text.secondary}). Innenabstand {space.4} seitlich, {space.3} oben und unten, Abstand Kachel–Text {space.3}.",
+    "Abzeichen: nur Frist/Marke (appointment.kind.deadline, Art Marke {bg.brand-subtle}, {text.brand}) und"
+    " Abgesagt; Treffen ist der Normalfall und trägt keines. Ab Tablet stehen sie rechts in der Zeile, auf Mobil"
+    " unter dem Team. Ort fehlt, entfällt er samt Trennpunkt (Anmeldeschluss). Symbole für Zeit und Ort kennt der"
+    " Symbolsatz nicht, der Trennpunkt ersetzt sie.",
+    "Abgesagt: Abzeichen Gefahr appointment.status.cancelled „Abgesagt“ ({bg.danger-subtle}, {text.danger}) und"
+    " Titel in {text.secondary}; in der Umsetzung zusätzlich durchgestrichen (im Wireframe nicht gezeichnet). Die"
+    " Kennzeichnung ist Text, nicht nur Farbe. Zeit und Ort bleiben lesbar, der Termin bleibt in der Liste"
+    " (Kassenprüfung).",
     "Zeitangaben (Intl.DateTimeFormat, Zeitzone des Termins, Sprache der Oberfläche): Treffen am selben Tag als"
     " Bereich „19:00 – 21:00 Uhr“; endet es an einem anderen Tag, trägt das Ende Wochentag und Datum"
     " („18:00 Uhr – So, 20.12., 14:00 Uhr“, Winterfahrt); Frist/Marke nur die Uhrzeit „23:59 Uhr“, ohne „bis“"
@@ -418,20 +444,20 @@ ROW_NOTES = [
 ]
 
 SCREENS = [
-    dict(caption="Terminliste · Zustand Normal (kommend)", draw=centered_screen(page_upcoming), page=True,
+    dict(caption="Terminliste · Zustand Normal (Kommende)", draw=centered_screen(page_upcoming), page=True,
          notes=LIST_NOTES + [TOGGLE_NOTE] + ROW_NOTES),
     dict(caption="Terminliste · Zustand Normal (Vergangene)", draw=centered_screen(page_past), page=True, notes=[
-        "Umschalter auf „Vergangene“: umgekehrte Reihenfolge, jüngster Termin zuerst, Tage absteigend und auch"
-        " innerhalb eines Tages. Aufbau der Zeile, Zeitangaben und Abzeichen bleiben wie bei „Kommend“; abgesagte"
+        "Umschalter auf „Vergangene“: umgekehrte Reihenfolge, jüngster Termin zuerst, Wochen absteigend und auch"
+        " innerhalb eines Tages. Aufbau der Zeile, Zeitangaben und Abzeichen bleiben wie bei „Kommende“; abgesagte"
         " Termine (Elternabend) bleiben sichtbar, die Frist/Marke zeigt wieder nur die Uhrzeit.",
         "Gekürzt: Die Liste zeigt höchstens 200 Einträge (Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein"
         " Alert Info ohne Schließen (S105, Ersatzfarben wie dort vermerkt) appointments.truncated.past „Es werden"
-        " nur die 200 jüngsten vergangenen Termine angezeigt.“, bei „Kommend“ appointments.truncated.upcoming"
+        " nur die 200 jüngsten vergangenen Termine angezeigt.“, bei „Kommende“ appointments.truncated.upcoming"
         " „Es werden nur die 200 nächsten Termine angezeigt.“. Blättern und Filtern sind nicht Teil dieser Story.",
     ]),
     dict(caption="Terminliste · Zustand Leer (Mitglied eines Teams)", draw=centered_screen(page_empty_member),
          page=True, notes=[
-        "Leer, Mitglied mindestens eines Teams (Ansicht „Kommend“): Karte (Fläche {bg.surface}, Rahmen"
+        "Leer, Mitglied mindestens eines Teams (Ansicht „Kommende“): Karte (Fläche {bg.surface}, Rahmen"
         " {border.default}) mit Text appointments.empty.text „Für deine Teams stehen keine Termine an.“"
         " ({typography.style.body-m-regular}, {text.muted}) und Button primär appointments.empty.create"
         " „Termin anlegen“ mit Plus-Symbol: Handlungsaufforderung, führt in den Dialog aus S14. Der Button im Kopf"
@@ -453,27 +479,29 @@ SCREENS = [
     dict(caption="Terminliste · Zustand Laden", draw=centered_screen(page_loading), page=True, notes=[
         "Laden: Liste laden aus S105 (list.loading „Lädt …“, role=status) mit Platzhalterbalken; „Termin anlegen“"
         " ist deaktiviert ({bg.muted}, {text.muted}, {border.default}), solange die Mitgliedschaft nicht bekannt"
-        " ist. Der Umschalter bleibt bedienbar. Beim Wechsel Kommend/Vergangene zeigt nur der Listenbereich"
+        " ist. Der Umschalter bleibt bedienbar. Beim Wechsel Kommende/Vergangene zeigt nur der Listenbereich"
         " diesen Zustand, der Fokus bleibt auf dem Umschalter.",
     ]),
     dict(caption="Terminliste · Zustand Fehler (Laden fehlgeschlagen)", draw=centered_screen(page_error), page=True,
          notes=[
         "Alert Fehler appointments.error „Die Termine konnten nicht geladen werden.“ ohne Schließen (S105,"
         " role=alert) und Button sekundär appointments.retry „Erneut versuchen“ mit Symbol refresh-cw; er lädt"
-        " dieselbe Ansicht (Kommend oder Vergangene) neu. Kopf und Umschalter bleiben stehen.",
+        " dieselbe Ansicht (Kommende oder Vergangene) neu. Kopf und Umschalter bleiben stehen.",
     ]),
 ]
 
 DETAIL_COMMON = [
-    "Kopf: Button sekundär appointment.back „Alle Termine“ (S105) führt zur Liste und ist auf Mobil der schnelle Weg"
-    " zurück. Darunter der Titel als h1 ({typography.style.heading-h1}, {text.primary}; lange Titel brechen um)"
-    " und die Abzeichen für Art und, falls abgesagt, „Abgesagt“.",
+    "Kopf wie im Entwurf: Rücklink appointment.back „Termine“ mit Winkel nach links ({text.brand},"
+    " {typography.style.body-m-semibold}) führt zur Liste. Darunter die große Datumskachel (68 px, Maß ohne Token,"
+    " im Entwurf size.date-tile-large; Fläche {bg.accent}, Text {text.on-accent}, Ecken {radius.xl}), rechts davon"
+    " Art und Team ({typography.style.body-s-semibold}, {text.secondary}) und der Titel als h1"
+    " ({typography.style.heading-h1}, auf Mobil {typography.style.heading-h2}, {text.primary}; lange Titel brechen um). Bei Absage darunter das Abzeichen.",
 ]
 
 SCREENS += [
     dict(caption="Termin-Detail · Zustand Normal (Treffen)", draw=centered_screen(page_detail(DETAIL_MEETING)),
          page=True, notes=DETAIL_COMMON + [
-        "Angaben in einer Karte (Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.lg}, Trenner"
+        "Angaben in einer Karte (Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Trenner"
         " {border.default}) als Liste von Beschriftung/Wert-Paaren (dl): Beschriftung"
         " ({typography.style.body-s-semibold}, {text.secondary}), Wert ({typography.style.body-m-regular},"
         " {text.primary}). Mobil steht die Beschriftung über dem Wert, ab Tablet links in einer Spalte von 128 px.",
@@ -488,7 +516,7 @@ SCREENS += [
     ]),
     dict(caption="Termin-Detail · Zustand Normal (abgesagt)",
          draw=centered_screen(page_detail(DETAIL_CANCELLED, True)), page=True, notes=[
-        "Abgesagter Termin: Abzeichen „Abgesagt“ neben der Art, Titel in {text.secondary} und darüber der Hinweis"
+        "Abgesagter Termin: Abzeichen „Abgesagt“ unter dem Titel, Titel in {text.secondary} und darunter der Hinweis"
         " als Alert Warnung (S105, ohne Schließen) appointment.cancelled.notice „Dieser Termin wurde abgesagt.“"
         " Alle Angaben bleiben lesbar; die Kennzeichnung ist Text, nicht nur Farbe.",
     ]),
@@ -499,7 +527,7 @@ SCREENS += [
     ]),
     dict(caption="Termin-Detail · Zustand Laden", draw=centered_screen(page_detail_loading), page=True, notes=[
         "Laden: Liste laden aus S105 (list.loading „Lädt …“, role=status); Titel und Karte erscheinen erst mit den"
-        " Daten. „Alle Termine“ ist sofort bedienbar.",
+        " Daten. „Termine“ ist sofort bedienbar.",
     ]),
     dict(caption="Termin-Detail · Zustand Fehler (Laden fehlgeschlagen)", draw=centered_screen(page_detail_error),
          page=True, notes=[
@@ -514,7 +542,7 @@ SCREENS += [
         " Seite zeigt in allen Fällen dieselbe Meldung, ohne Hinweis auf seine Existenz.",
         "h1 appointment.not-found.title „Termin nicht gefunden“ und Text appointment.not-found.text „Prüfe den Link"
         " oder wähle einen Termin aus der Liste.“ ({typography.style.body-m-regular}, {text.secondary}); der Weg"
-        " zurück ist „Alle Termine“. Auch hier steht die Meldung ohne Alert, es ist kein Fehler des Systems.",
+        " zurück ist „Termine“. Auch hier steht die Meldung ohne Alert, es ist kein Fehler des Systems.",
     ]),
 ]
 
@@ -529,14 +557,15 @@ MISSING = "\n".join([
     "Aus S105 und S9 wiederverwendet: Button, Icon-Button, Badge, Alert, Liste (laden), Umschalter (neu aus"
     " diesem Task), Seitenkopf-Muster aus S9. Fehlt im Design-System (Meldung für spätere Design-System-Tasks,"
     " nichts erfunden):",
-    "· Terminzeile (Zeit, Titel, Abzeichen, Team und Ort, Winkel) und Tagesgruppe: hier aus Liste und Abzeichen"
-    " zusammengesetzt und im Story-Wireframe gezeichnet, keine Komponente. Absehbar kehrt sie auf der Startseite"
+    "· Terminzeile (Datumskachel, Titel, Zeit und Ort, Team, Abzeichen) und Wochengruppe: hier aus Liste und"
+    " Abzeichen zusammengesetzt und im Story-Wireframe gezeichnet, keine Komponente; die Datumskachel (52 und 68 px)"
+    " hat kein Token. Absehbar kehrt sie auf der Startseite"
     " „Als Nächstes“ und bei Veranstaltungen wieder; wer sie dort braucht, hebt sie dann nach S105.",
     "· Beschriftung/Wert-Liste (Detailkarte): ebenfalls hier gezeichnet; kehrt bei Veranstaltung und Terminfindung"
     " wieder.",
     "· Symbole: Der Symbolsatz kennt keine für Zeit („clock“), Ort („map-pin“), Frist („flag“) und abgesagt"
-    " („ban“); die Angaben tragen Text, nicht Symbole. Der Winkel nach rechts in der Zeile ist wie in S10 aus zwei"
-    " Linien gebaut (Vorschlag Lucide „chevron-right“, siehe wiki/proposals/2026-12-13-symbole-chevron.md).",
+    " („ban“); die Angaben tragen Text, nicht Symbole (der Entwurf nutzt sie). Der Winkel nach links im Rücklink ist aus zwei"
+    " Linien gebaut (Vorschlag Lucide „chevron-left“).",
     "· Warnung-Alert: weiter ohne Token border.warning, Rahmen ersatzweise {border.default}; Info-Alert mit"
     " Ersatzfarben (wie S105).",
 ])
@@ -549,11 +578,11 @@ CANVAS_NOTES = [
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
-    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.",
-    "Zeit und Datum (Entscheidung dieses Wireframes, der PO prüft im PR): Die Liste gruppiert nach Tag, die Zeile"
-    " trägt deshalb nur die Uhrzeit; das spart Breite auf 320 px und wiederholt das Datum nicht. Treffen zeigen"
-    " einen Zeitbereich, Frist/Marke nur die Uhrzeit (kein „bis“ oder „ab“, die Art unterscheidet Frist und Marke"
-    " nicht). Das Detail nennt das volle Datum je Angabe. Alle Zeiten stehen in der Zeitzone des Termins"
+    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026. Der App-Rahmen mit Navigation ist ein Platzhalter"
+    " aus S105 (Angleichung an die Richtung „Lagerfeuer“, Task 265).",
+    "Zeit und Datum (nach dem Entwurf, Task 265): Die Liste gruppiert nach Woche, die Datumskachel zeigt Wochentag,"
+    " Tag und Monat, die Zeile nur die Uhrzeit. Treffen zeigen einen Zeitbereich, Frist/Marke nur die Uhrzeit (kein"
+    " „bis“ oder „ab“, die Art unterscheidet Frist und Marke nicht). Das Detail nennt das volle Datum je Angabe. Alle Zeiten stehen in der Zeitzone des Termins"
     " (Europe/Berlin), bis Ticket 16 sie auf die Person umrechnet; das Detail zeigt die Zeitzone deshalb als Zeile.",
     MISSING,
 ]
@@ -571,12 +600,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    first = "%s: Seite {bg.page}; Rand oben {%s}" % (bp["range"], bp["top"])
-    if not screen.get("page"):
-        return first
-    if s9.is_mobile(bp):
-        return first + "; Inhalt füllt die Breite, seitlich {%s}" % bp["side"]
-    return first + "; Inhalt fest {size.text-max} breit und mittig"
+    return s9.frame_line(bp, not screen.get("page"), "termine")
 
 
 def notes_text(screen, bp):
