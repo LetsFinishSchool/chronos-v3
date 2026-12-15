@@ -100,6 +100,7 @@
   }
 
   .inner {
+    box-sizing: border-box;
     position: relative;
     display: grid;
     gap: var(--space-10);
