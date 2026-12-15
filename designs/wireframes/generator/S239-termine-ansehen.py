@@ -4,9 +4,9 @@ Dieses Skript ist die Quelle von S239-termine-ansehen.excalidraw und S239-termin
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
 Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
-Die Terminliste steht in S239-terminliste.py; von dort kommen Beispieldaten, Fehlerblock und Rahmenlayout, die
-Bausteine (Button, Badge, Alert, Datumskachel, Ladeliste) aus S105-basiskomponenten.py. Das Detail überarbeitet
-Task 270.
+Die Terminliste steht in S239-terminliste.py; von dort kommen die Hilfen für Beispieldaten, Fehlerblock und
+Rahmenlayout, die Bausteine (Button, Badge, Alert, Datumskachel, Ladeliste) aus S105-basiskomponenten.py. Das
+Detail überarbeitet Task 270.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-termine-ansehen.py
 """

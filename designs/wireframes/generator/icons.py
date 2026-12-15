@@ -2,8 +2,9 @@
 
 Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24), die später ergänzten Symbole
 (calendar, users, log-out, chevron-right, chevron-down, arrow-right, clock, map-pin, ban, calendar-plus,
-chevron-left) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als
-Linienzüge, weil Excalidraw keine SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
+chevron-left) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das npm-Paket
+@lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine SVG-Pfade
+kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
 (siehe K-012 Abschnitt 5).
 
 Lizenz der Symbole:

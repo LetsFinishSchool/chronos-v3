@@ -6,7 +6,8 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Die Bausteine (Button, Badge, Alert, Datumskachel, „Als Nächstes“-Karte, App-Rahmen) kommen aus
 S105-basiskomponenten.py, Seitenkopf-Muster und Stapel aus S9-team-anlegen-umbenennen.py. Das Skript des
-Termin-Details (S239-termine-ansehen.py) lädt Beispieldaten und Rahmenlayout von hier.
+Termin-Details (S239-termine-ansehen.py) lädt die Hilfen für Beispieldaten (appt, Zeitzone) und das Rahmenlayout
+von hier.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-terminliste.py
 """
@@ -396,7 +397,8 @@ UPCOMING_NOTES = [
     " seitlich, {space.3} oben und unten, Abstand Kachel–Text {space.3}. Ohne Ort entfällt dessen Angabe.",
     "Rechts (ab Tablet senkrecht mittig, auf Mobil unter dem Team): bei Treffen der Platz für die Antwort, bei"
     " einem abgesagten Termin das Badge neutral mit Symbol appointment-cancelled „Termin abgesagt“ (ban, S105);"
-    " der Titel ist dann durchgestrichen und {text.secondary} (Kassenprüfung). Rot bleibt frei für die eigene"
+    " der Titel ist dann durchgestrichen und {text.secondary} (Kassenprüfung; im Wireframe nach geschätzter"
+    " Textbreite, die Linie steht deshalb etwas über). Rot bleibt frei für die eigene"
     " Antwort „Abgesagt“ aus F-005. Die Kennzeichnung ist Text, nicht nur Farbe.",
     "Zeit (Intl.DateTimeFormat, Zeitzone des Termins, Sprache der Oberfläche): Treffen als Bereich"
     " „19:00 – 21:00 Uhr“; endet es an einem anderen Tag, trägt das Ende Wochentag und Datum (Winterfahrt);"
@@ -414,7 +416,8 @@ SCREENS = [
         " der Navigationspunkt Termine bleibt aktiv. Oben der Rücklink appointments-back „Termine“ mit chevron-left"
         " ({typography.style.nav}, {text.brand}), darunter h1 appointments-past-title „Vergangene Termine“. Kein"
         " „Termin anlegen“ (ein neuer Termin stünde nicht hier), keine Karte „Als Nächstes“.",
-        "Neueste zuerst, auch innerhalb eines Tages. Gruppen appointments-group-last-week „Letzte Woche“,"
+        "Neueste zuerst, auch innerhalb eines Tages. Gruppenüberschriften hier semantisch h2 (die Unterseite hat kein"
+        " „Demnächst“), sonst wie bei Kommende: appointments-group-last-week „Letzte Woche“,"
         " appointments-group-week-before „Vorletzte Woche“, danach je Monat („November 2026“). Zeile, Zeit,"
         " Absage und Platz für die Antwort wie bei Kommende; abgesagte Termine bleiben sichtbar (Elternabend).",
         "Gekürzt: höchstens 200 Einträge (Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein Alert Info"
@@ -430,6 +433,8 @@ SCREENS = [
         " Seitenkopf (Dialog aus S14).",
         "Der Abschnitt „Demnächst“ entfällt; darunter bleibt der Link appointments-past-link-long „Vergangene"
         " Termine“ mit chevron-right, denn vergangene Termine kann es trotzdem geben.",
+        "Sind alle kommenden Termine abgesagt, zeigt „Als Nächstes“ den Zustand leer und „Demnächst“ die"
+        " abgesagten Termine wie im Zustand Normal.",
         "Gibt es genau einen kommenden Termin, steht er in der Karte, und „Demnächst“ zeigt statt Gruppen den Text"
         " appointments-upcoming-none „Danach steht nichts an.“ ({typography.style.body-m-regular}, {text.muted}).",
     ]),
