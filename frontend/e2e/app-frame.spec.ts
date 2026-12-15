@@ -34,6 +34,9 @@ for (const size of WIDTHS) {
       await signedIn(page);
       await expect(page.getByRole("navigation", { name: nav.main })).toHaveCount(1);
       await noHorizontalScroll(page);
+      await page.goto("/teams");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await noHorizontalScroll(page);
     });
 
     test("Termine, Teams und Abmelden sind in höchstens zwei Klicks erreichbar", async ({ page }) => {
@@ -152,6 +155,28 @@ test.describe("Tastatur", () => {
     await expect(account).toBeFocused();
     await expect(page.getByRole("button", { name: text.logout })).toHaveCount(0);
   });
+
+  const ORDER = {
+    320: ["skip", "logo", "account", "appointments", "teams"],
+    768: ["skip", "logo", "appointments", "teams", "account"],
+  } as const;
+  for (const width of [320, 768] as const) {
+    test(`Tab-Reihenfolge bei ${width} px`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await signedIn(page);
+      const targets = {
+        skip: page.getByRole("link", { name: nav.skip }),
+        logo: page.getByRole("link", { name: "Chronos" }),
+        appointments: page.getByRole("link", { name: nav.appointments }),
+        teams: page.getByRole("link", { name: nav.teams }),
+        account: page.getByRole("button", { name: text.account }),
+      };
+      for (const key of ORDER[width]) {
+        await page.keyboard.press("Tab");
+        await expect(targets[key]).toBeFocused();
+      }
+    });
+  }
 
   for (const size of WIDTHS.filter((s) => s.width < 1280)) {
     test(`Konto-Menü bei ${size.width} px: Escape gibt den Fokus an den sichtbaren Auslöser zurück`, async ({ page }) => {
