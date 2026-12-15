@@ -51,6 +51,7 @@ sources:
   - issue:#226
   - issue:#227
   - issue:#228
+  - issue:#264
   - frontend/e2e/teams-design.spec.ts
   - frontend/app/src/lib/shell/Brand.svelte
   - frontend/app/src/lib/instance.svelte.ts
