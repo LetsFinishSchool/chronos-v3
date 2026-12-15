@@ -23,7 +23,7 @@
     display: flex;
     align-items: flex-start;
     gap: var(--space-2);
-    margin: var(--space-1) 0 0;
+    margin: 0;
     color: var(--text-secondary);
     font-size: var(--typography-body-s-regular-font-size);
     line-height: var(--typography-body-s-regular-line-height);
@@ -31,6 +31,7 @@
 
   .error {
     color: var(--text-danger);
+    font-weight: var(--typography-weight-semibold);
   }
 
   /* Farbe nie allein (K-012 Regel 2): Symbol und Text. */

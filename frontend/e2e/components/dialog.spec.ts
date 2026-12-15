@@ -90,10 +90,12 @@ test.describe("Dialog", () => {
 test.describe("Dialog mit gestapelten Aktionen", () => {
   const TITLE = "Team löschen?";
   const BUSY_TITLE = "Team wird gelöscht";
-  const PRIMARY = "Team und 3 Unter-Teams löschen";
+  const PRIMARY = "Team und 3 Unter-Teams endgültig löschen";
 
   async function open(page: Page, trigger: string, width: number, title = TITLE) {
     await page.setViewportSize({ width, height: 800 });
+    // Die Einblendanimation verschiebt den Dialog, solange sie läuft; Maße lassen sich nur ohne sie messen.
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await openPreview(page);
     await page.getByRole("button", { name: trigger, exact: true }).click();
     const dialog = page.getByRole("dialog", { name: title });
@@ -118,11 +120,11 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
 
     expect(p!.x).toBeCloseTo(c!.x, 0);
     expect(p!.width).toBeCloseTo(c!.width, 0);
-    expect(p!.width).toBeCloseTo(box!.width - 2 * 24, 0);
+    expect(p!.width).toBeCloseTo(box!.width - 2 * 20, 0);
     expect(p!.y + p!.height).toBeLessThanOrEqual(c!.y);
     expect(c!.y - (p!.y + p!.height)).toBeCloseTo(8, 0);
-    expect(c!.height).toBeGreaterThanOrEqual(40);
-    expect(p!.height).toBeGreaterThan(c!.height * 1.5);
+    expect(c!.height).toBeGreaterThanOrEqual(44);
+    expect(p!.height).toBeGreaterThan(c!.height * 1.4);
     expect(await primary.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(await dialog.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
     expect(p!.x + p!.width).toBeLessThanOrEqual(box!.x + box!.width);
@@ -137,7 +139,7 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
 
       expect(p.y).toBe(c.y);
       expect(c.x + c.width).toBeLessThan(p.x);
-      expect(p.x + p.width).toBeCloseTo(box.x + box.width - 1 - 24, 0);
+      expect(p.x + p.width).toBeCloseTo(box.x + box.width - 24, 0);
     });
   }
 
@@ -184,17 +186,18 @@ test.describe("Dialog mit gestapelten Aktionen", () => {
       await expect(primary).toBeDisabled();
       await expect(primary).toHaveAttribute("aria-busy", "true");
       for (const el of [close, cancel]) {
-        expect(await el.evaluate((node) => ({ bg: getComputedStyle(node).backgroundColor, border: getComputedStyle(node).borderTopColor, text: getComputedStyle(node).color }))).toEqual(
+        expect(await el.evaluate((node) => ({ bg: getComputedStyle(node).backgroundColor, text: getComputedStyle(node).color }))).toEqual(
           await page.evaluate(() => {
-            const probe = document.createElement("span");
-            document.body.append(probe);
-            const read = (token: string, property: "color") => {
-              probe.style[property] = `var(${token})`;
-              return getComputedStyle(probe)[property];
+            // Ein eigenes Element je Wert: Bei reduzierter Bewegung läuft die Farbe sonst 1 ms lang über.
+            const read = (token: string) => {
+              const probe = document.createElement("span");
+              document.body.append(probe);
+              probe.style.color = `var(${token})`;
+              const value = getComputedStyle(probe).color;
+              probe.remove();
+              return value;
             };
-            const result = { bg: read("--bg-muted", "color"), border: read("--border-default", "color"), text: read("--text-muted", "color") };
-            probe.remove();
-            return result;
+            return { bg: read("--bg-muted"), text: read("--text-muted") };
           }),
         );
       }

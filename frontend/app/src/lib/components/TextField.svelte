@@ -19,9 +19,3 @@
     <input {...rest} {id} {type} {disabled} class="control" bind:value aria-describedby={describedby} aria-invalid={invalid ? "true" : undefined} />
   {/snippet}
 </Field>
-
-<style>
-  input {
-    min-height: var(--space-10);
-  }
-</style>

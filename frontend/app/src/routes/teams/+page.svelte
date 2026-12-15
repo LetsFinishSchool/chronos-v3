@@ -272,6 +272,14 @@
     white-space: nowrap;
   }
 
+  /* Wie `btn-adaptive` im Entwurf Lagerfeuer: mobil ein runder Knopf nur mit Symbol. */
+  @media not (min-width: 768px) {
+    .head :global(.button) {
+      width: var(--size-control);
+      padding: 0;
+    }
+  }
+
   /* 768 px ist breakpoint.tablet; Variablen gelten in Media Queries nicht. */
   @media (min-width: 768px) {
     .label {
