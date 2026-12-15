@@ -24,12 +24,12 @@
   const INDENT_LEVELS_WIDE = 6;
   const PATH_ANCESTORS = 2;
 
-  // Die Pfadzeile erscheint erst ab Ebene 3; dann gibt es immer mehr als `PATH_ANCESTORS` Oberteams, das Präfix „… › “ steht also stets.
   // Codepunkt statt UTF-16-Einheit, damit Namen mit Emoji am Anfang keine halbe Initiale zeigen.
   function initial(name: string): string {
     return (Array.from(name.trim())[0] ?? "").toLocaleUpperCase();
   }
 
+  // Die Pfadzeile erscheint erst ab Ebene 3; dann gibt es immer mehr als `PATH_ANCESTORS` Oberteams, das Präfix „… › “ steht also stets.
   function path(node: TeamNode): string {
     return `… › ${node.ancestors.slice(-PATH_ANCESTORS).join(" › ")}`;
   }

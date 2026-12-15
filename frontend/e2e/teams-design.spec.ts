@@ -64,8 +64,38 @@ for (const [scheme, locale] of [
         await expectNoHorizontalScroll(page);
         await expectNoA11yViolations(page);
         await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
         await page.locator("main").getByRole("button").first().click();
         await expect(page.getByRole("dialog")).toBeVisible();
+        await expectNoHorizontalScroll(page);
+        await expectNoA11yViolations(page);
+      });
+
+      test(`Unter-Team- und Löschdialog bei ${width} px: axe ohne Verstöße, kein horizontales Scrollen`, async ({ page }) => {
+        await page.route("**/api/v1/operations/team.delete_preview", (route) =>
+          json(route, { id: TEAMS[0]!.id, name: "Technik", sub_teams: 1 }),
+        );
+        await show(page, "filled", width);
+        await page.getByRole("button", { name: /(Unter-Team|sub-team).*Technik/i }).click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await expectNoHorizontalScroll(page);
+        await expectNoA11yViolations(page);
+        await page.keyboard.press("Escape");
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await page.locator("[data-delete-team]").first().click();
+        await expect(page.getByRole("dialog")).toBeVisible();
+        await expect(page.getByRole("dialog").getByRole("button").last()).toBeVisible();
+        await expectNoHorizontalScroll(page);
+        await expectNoA11yViolations(page);
+      });
+
+      test(`Statusmeldung nach dem Umbenennen bei ${width} px: axe ohne Verstöße, kein horizontales Scrollen`, async ({ page }) => {
+        await page.route("**/api/v1/operations/team.rename", (route) => json(route, { id: TEAMS[0]!.id, name: "Technik 2" }));
+        await show(page, "filled", width);
+        await page.locator("[data-rename-team]").first().click();
+        await page.getByRole("dialog").getByRole("button").last().click();
+        await expect(page.getByRole("dialog")).toHaveCount(0);
+        await expect(page.locator(".notice")).toBeVisible();
         await expectNoHorizontalScroll(page);
         await expectNoA11yViolations(page);
       });
@@ -99,7 +129,7 @@ test.describe("Gestaltung nach dem Entwurf Lagerfeuer", () => {
     expect(await rename.evaluate((el) => getComputedStyle(el).borderRadius)).not.toBe("0px");
   });
 
-  test("Leerzustand zeigt das Symbol im Kreis, Fehler den Knopf „Erneut versuchen“", async ({ page }) => {
+  test("Leerzustand zeigt das Symbol im Kreis", async ({ page }) => {
     await show(page, "empty", 768);
     await expect(page.getByRole("button", { name: "Erstes Team anlegen" })).toBeVisible();
     const art = await page.locator(".empty-art").boundingBox();
