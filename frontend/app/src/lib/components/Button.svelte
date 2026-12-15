@@ -81,9 +81,9 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    /* Keine Überblendung der Farben: Beim Wechsel von deaktiviert zu aktiv sprang `color` sofort und der Hintergrund lief nach, kurz mit zu wenig Kontrast. */
     .button {
       transition:
-        background-color var(--motion-duration-short) var(--motion-easing-standard),
         box-shadow var(--motion-duration-short) var(--motion-easing-standard),
         transform var(--motion-duration-short) var(--motion-easing-standard);
     }
