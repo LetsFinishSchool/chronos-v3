@@ -1,43 +1,14 @@
 <script lang="ts">
-  import { page } from "$app/state";
-  import Alert from "#lib/components/Alert.svelte";
-  import Button from "#lib/components/Button.svelte";
-  import { t } from "#lib/i18n";
-  import { handleLoginClick, loginHref } from "#lib/session";
-
-  // `/?login=…` setzt der Server nach einer gescheiterten Anmeldung (siehe `crates/web/src/auth`).
-  const failure = $derived.by(() => {
-    const reason = page.url.searchParams.get("login");
-    return reason === "failed" || reason === "denied" ? reason : undefined;
-  });
-
-  let alert = $state<HTMLElement>();
-
-  $effect(() => {
-    alert?.focus();
-  });
+  import { session } from "#lib/session";
+  import Home from "#lib/start/Home.svelte";
+  import GuestStart from "#lib/start/GuestStart.svelte";
 </script>
 
-<svelte:head>
-  <title>{t("start-title")}</title>
-</svelte:head>
-
-<main>
-  <h1>{t("start-title")}</h1>
-  {#if failure}
-    <div class="notice">
-      <Alert variant={failure === "failed" ? "danger" : "warning"} bind:ref={alert}>
-        {t(failure === "failed" ? "auth-failed" : "auth-denied")}
-      </Alert>
-    </div>
-    <Button href={loginHref()} onclick={handleLoginClick}>{t("auth-relogin")}</Button>
-  {:else}
-    <p>{t("start-intro")}</p>
-  {/if}
-</main>
-
-<style>
-  .notice {
-    margin-bottom: var(--space-4);
-  }
-</style>
+{#if session.status === "signed-in"}
+  <Home />
+{:else if session.status === "signed-out"}
+  <GuestStart />
+{:else}
+  <!-- Bis die Sitzung bekannt ist, zeigt die Seite weder die Startseite für Abgemeldete noch die der Angemeldeten. -->
+  <main aria-busy="true"></main>
+{/if}

@@ -6,13 +6,18 @@
   import { t } from "#lib/i18n";
   import { handleLoginClick, loginHref } from "#lib/session";
   import Brand from "./Brand.svelte";
+
+  let { pathname = "/" }: { pathname?: string } = $props();
 </script>
 
 <header class="bar">
   <a class="brand" href="/"><Brand staging={instance.label === "staging"} /></a>
-  <Button variant="secondary" href={loginHref()} onclick={handleLoginClick}>
-    <Icon icon={LogIn} />{t("auth-login")}
-  </Button>
+  <!-- Die Startseite hat den großen Button „Anmelden“ selbst; zwei Links gleichen Namens wären doppelt. -->
+  {#if pathname !== "/"}
+    <Button variant="secondary" href={loginHref()} onclick={handleLoginClick}>
+      <Icon icon={LogIn} />{t("auth-login")}
+    </Button>
+  {/if}
 </header>
 
 <style>
