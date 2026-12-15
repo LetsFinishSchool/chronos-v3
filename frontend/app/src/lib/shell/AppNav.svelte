@@ -175,7 +175,6 @@
     border-radius: var(--radius-md);
   }
 
-  /* Handy: Kopfzeile mit Logo und Konto; die Leiste unten trägt die Bereiche. */
   .topbar {
     position: sticky;
     top: 0;
