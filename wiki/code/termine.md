@@ -56,7 +56,7 @@ last-verified: 2026-12-17
 ## Operation `appointment.cancel` (#249)
 - **Code:** `appointments/cancel.rs` (`AppointmentCancel`, `Mode::Write`, Scope `Authenticated`). Eingabe `id`, Ausgabe `AppointmentDetail` wie `appointment.get` mit `status = cancelled`. Gilt für Treffen und Frist/Marke.
 - **Berechtigung und Sperren:** Zuerst wird `team_id` ohne Sperre gelesen, dann `lock_member_team` (`FOR UPDATE` auf dem Team, mit Vererbung nach oben), danach der Termin `FOR UPDATE`. Reihenfolge Team vor Termin, wie bei den anderen Operationen. Unbekannter Termin, Nichtmitglied, Gast, Geschwister-Team und gelöschtes Team ergeben `not_found` ohne Parameter.
-- **Idempotent:** Ist der Status schon `cancelled`, kommt der Termin unverändert zurück, ohne `record_change` und ohne Ereignis. Der Status wird erst nach der Sperre gelesen, so schreiben zwei gleichzeitige Absagen nur einmal.
+- **Idempotent:** Ist der Status schon `cancelled`, kommt der Termin unverändert zurück, ohne `record_change` und ohne Ereignis. Der Status wird erst nach der Sperre gelesen, so sollte bei zwei gleichzeitigen Absagen nur eine schreiben (nicht durch einen Test belegt).
 - **Verlauf und Ereignis:** Aktion `appointment.cancel`, Ereignis `appointment.cancelled` mit `id` und `team_id`; die Empfänger ermittelt der Verbraucher (#251, M-004).
 - **Offen:** Der Test „abgesagter Termin lässt sich nicht mit `appointment.update` ändern“ gehört in #248, das beim Merge dieses Tasks noch fehlte. Wiederherstellen (#35) und Löschen (#143) sind nicht Teil.
 - **Tests:** `appointment_cancel.rs` (Absagen mit Verlauf, Ereignis, `get` und `list`, zweites Absagen, Unter-Team-Mitglied, alle `not_found`-Fälle, Probelauf, Schema-Snapshot); `tests/cli.rs` erwartet den Namen.
