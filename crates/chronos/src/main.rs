@@ -13,7 +13,7 @@ use std::time::Duration;
 use chronos_core::db::{self, SchemaError};
 use chronos_core::session::SessionStore;
 use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
-use chronos_worker::{LogConsumer, SystemClock, WorkerConfig, run_heartbeat};
+use chronos_worker::{LogConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge};
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
 use sqlx::migrate::Migrator;
@@ -24,6 +24,7 @@ use tracing::info;
 use tracing_subscriber::EnvFilter;
 
 mod heartbeat_config;
+mod purge_config;
 
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
 // `inventory` in `chronos-core`) gelinkt werden, obwohl `chronos-web` sie
@@ -312,8 +313,11 @@ async fn worker() -> Result<(), Failure> {
     .map_err(Failure::Config)?;
     let heartbeat =
         heartbeat_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    let purge = purge_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
+    // The worker never uses the test principal; the rule actor works in every environment.
+    let frame = Frame::new(pool.clone(), Environment::Production);
     // No domain areas emit events yet: without an entry every event counts as "no consumer".
     let mut registry = ConsumerRegistry::new();
     let logged = std::env::var(ENV_WORKER_LOG_EVENTS).unwrap_or_default();
@@ -322,15 +326,17 @@ async fn worker() -> Result<(), Failure> {
     }
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
+    let purging = run_purge(&frame, &purge, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
-        processing.await;
+        tokio::join!(processing, purging);
         return Ok(());
     };
     let client = auth_config::oidc_client(&identity).map_err(Failure::Config)?;
     let store = SessionStore::new(pool, identity.session_keys);
     tokio::join!(
         processing,
+        purging,
         run_heartbeat(&store, &client, &SystemClock, &heartbeat, shutdown)
     );
     Ok(())

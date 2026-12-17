@@ -642,6 +642,7 @@ fn schema_lists_the_registered_operations() {
             "team.delete",
             "team.delete_preview",
             "team.list",
+            "team.purge_expired",
             "team.rename"
         ]
     );
@@ -735,4 +736,54 @@ fn worker_with_a_half_configured_identity_service_fails_with_a_config_error() {
         stderr.contains("CHRONOS_OIDC_CLIENT_ID is missing"),
         "{stderr}"
     );
+}
+
+/// Has its own database, like the heartbeat test above.
+#[sqlx::test]
+async fn worker_process_purges_expired_teams_and_stops_on_sigterm(pool: PgPool) {
+    let worker = Worker::spawn(&url_of(&pool), &[("CHRONOS_PURGE_INTERVAL_SECS", "1")]);
+    sqlx::query(
+        "INSERT INTO team (name, deleted_at, deletion_group_id) \
+         VALUES ('Alt', now() - interval '31 days', gen_random_uuid())",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let started = Instant::now();
+    while sqlx::query_scalar::<_, i64>("SELECT count(*) FROM team")
+        .fetch_one(&pool)
+        .await
+        .unwrap()
+        > 0
+    {
+        assert!(
+            started.elapsed() < WAIT_LIMIT,
+            "the worker did not purge the team:\n{}",
+            worker.log()
+        );
+        tokio::time::sleep(Duration::from_millis(50)).await;
+    }
+
+    let (status, log) = tokio::task::spawn_blocking(move || worker.terminate())
+        .await
+        .unwrap();
+    assert_eq!(status.code(), Some(0), "log:\n{log}");
+    assert!(log.contains("purge started"), "log:\n{log}");
+    assert!(log.contains("purge stopped"), "log:\n{log}");
+}
+
+#[test]
+fn worker_with_an_invalid_purge_interval_fails_with_a_config_error() {
+    for value in ["0", "soon"] {
+        let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+            .arg("worker")
+            .env("DATABASE_URL_APP", "postgres://unused@localhost/unused")
+            .env("CHRONOS_PURGE_INTERVAL_SECS", value)
+            .output()
+            .expect("the chronos binary starts");
+        assert_eq!(output.status.code(), Some(1), "value {value}");
+        let stderr = String::from_utf8_lossy(&output.stderr);
+        assert!(stderr.contains("CHRONOS_PURGE_INTERVAL_SECS"), "{stderr}");
+    }
 }

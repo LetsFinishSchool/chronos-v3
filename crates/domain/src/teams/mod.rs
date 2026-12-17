@@ -12,6 +12,7 @@ mod delete;
 mod delete_preview;
 mod list;
 mod membership;
+mod purge;
 mod rename;
 mod tree;
 
@@ -20,6 +21,7 @@ pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use membership::{is_member, lock_member_team, lock_member_team_shared, teams_of};
+pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
 

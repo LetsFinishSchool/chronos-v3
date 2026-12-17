@@ -1,0 +1,259 @@
+//! Operation `team.purge_expired` (#193) über den Rahmen gegen echtes PostgreSQL.
+//! Voraussetzung: `docker compose up --wait` sowie `DATABASE_URL` und `DATABASE_URL_APP`.
+
+// Bindet `chronos-domain` ein, damit `team.purge_expired` im Verzeichnis der Operationen steht.
+use axum::body::{Body, to_bytes};
+use axum::http::{Method, Request, StatusCode};
+use chronos_core::{ActorKind, Environment, Frame, Principal, Run};
+use chronos_domain as _;
+use serde_json::{Value, json};
+use sqlx::PgPool;
+use tower::ServiceExt;
+use uuid::Uuid;
+
+async fn add_team(pool: &PgPool, name: &str, parent: Option<Uuid>) -> Uuid {
+    sqlx::query_scalar("INSERT INTO team (name, parent_team_id) VALUES ($1, $2) RETURNING id")
+        .bind(name)
+        .bind(parent)
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+async fn add_member(pool: &PgPool, team: Uuid, person: &Principal) {
+    sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
+        .bind(person.id().uuid())
+        .bind(team)
+        .execute(pool)
+        .await
+        .unwrap();
+}
+
+async fn add_appointment(pool: &PgPool, team: Uuid, status: &str, actor: &Principal) -> Uuid {
+    let id: Uuid = sqlx::query_scalar(
+        "INSERT INTO appointment (team_id, kind, title, starts_at, ends_at, time_zone, status) \
+         VALUES ($1, 'meeting', 'Probe', now(), now() + interval '1 hour', 'Europe/Berlin', $2) \
+         RETURNING id",
+    )
+    .bind(team)
+    .bind(status)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    add_history(pool, "appointment", id, actor).await;
+    id
+}
+
+async fn add_history(pool: &PgPool, kind: &str, object: Uuid, actor: &Principal) {
+    sqlx::query(
+        "INSERT INTO history (actor, action, object_kind, object_id, correlation_id) \
+         VALUES ($1, 'test', $2, $3, $4)",
+    )
+    .bind(actor.id().uuid())
+    .bind(kind)
+    .bind(object)
+    .bind(Uuid::new_v4())
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+/// Löscht ein Team so, als läge das Löschen `days` Tage zurück.
+async fn delete_days_ago(pool: &PgPool, teams: &[Uuid], days: i32) {
+    sqlx::query(
+        "UPDATE team SET deleted_at = now() - make_interval(days => $2), \
+         deletion_group_id = gen_random_uuid() WHERE id = ANY($1)",
+    )
+    .bind(teams)
+    .bind(days)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+async fn count(pool: &PgPool, table: &str) -> i64 {
+    let sql = match table {
+        "team" => "SELECT count(*) FROM team",
+        "membership" => "SELECT count(*) FROM membership",
+        "appointment" => "SELECT count(*) FROM appointment",
+        "history" => "SELECT count(*) FROM history",
+        "outbox" => "SELECT count(*) FROM outbox",
+        other => panic!("unknown table {other}"),
+    };
+    sqlx::query_scalar(sql).fetch_one(pool).await.unwrap()
+}
+
+async fn purge(frame: &Frame) -> Value {
+    frame
+        .execute(
+            &frame.rule_principal(),
+            "team.purge_expired",
+            json!({}),
+            Uuid::new_v4(),
+            Run::Apply,
+        )
+        .await
+        .unwrap()
+        .result
+}
+
+async fn team_names(pool: &PgPool) -> Vec<String> {
+    sqlx::query_scalar("SELECT name FROM team ORDER BY name")
+        .fetch_all(pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn keeps_29_days_and_removes_31_days_with_sub_teams_members_and_history(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let young = add_team(&pool, "Jung", None).await;
+    let old = add_team(&pool, "Alt", None).await;
+    let old_child = add_team(&pool, "Alt-Kind", Some(old)).await;
+    let old_grandchild = add_team(&pool, "Alt-Enkel", Some(old_child)).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    for team in [young, old, old_child, alive] {
+        add_member(&pool, team, &person).await;
+        add_history(&pool, "team", team, &person).await;
+    }
+    add_history(&pool, "team", old_grandchild, &person).await;
+    delete_days_ago(&pool, &[young], 29).await;
+    delete_days_ago(&pool, &[old, old_child, old_grandchild], 31).await;
+    let history_before = count(&pool, "history").await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(result, json!({ "purged_teams": 3 }));
+    assert_eq!(team_names(&pool).await, ["Jung", "Lebend"]);
+    assert_eq!(count(&pool, "membership").await, 2);
+    assert_eq!(count(&pool, "history").await, history_before - 3);
+    let remaining: Vec<Uuid> =
+        sqlx::query_scalar("SELECT object_id FROM history ORDER BY object_id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let mut expected = vec![young, alive];
+    expected.sort();
+    assert_eq!(remaining, expected);
+}
+
+#[sqlx::test]
+async fn removes_appointments_of_an_expired_team_with_their_history(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    add_appointment(&pool, expired, "planned", &person).await;
+    add_appointment(&pool, expired, "cancelled", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    delete_days_ago(&pool, &[expired], 31).await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(result, json!({ "purged_teams": 1 }));
+    assert_eq!(team_names(&pool).await, ["Lebend"]);
+    let appointments: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM appointment")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(appointments, [kept]);
+    let history: Vec<Uuid> = sqlx::query_scalar("SELECT object_id FROM history")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(history, [kept]);
+}
+
+#[sqlx::test]
+async fn reports_neither_history_nor_event_and_a_second_run_finds_nothing(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let old = add_team(&pool, "Alt", None).await;
+    delete_days_ago(&pool, &[old], 40).await;
+
+    let first = purge(&frame).await;
+    let second = purge(&frame).await;
+
+    assert_eq!(first, json!({ "purged_teams": 1 }));
+    assert_eq!(second, json!({ "purged_teams": 0 }));
+    assert_eq!(count(&pool, "history").await, 0);
+    assert_eq!(count(&pool, "outbox").await, 0);
+}
+
+#[sqlx::test]
+async fn two_workers_at_the_same_time_remove_every_team_once_without_error(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let mut expired = Vec::new();
+    for index in 0..20 {
+        let root = add_team(&pool, &format!("Alt {index}"), None).await;
+        let child = add_team(&pool, &format!("Kind {index}"), Some(root)).await;
+        add_appointment(&pool, child, "planned", &person).await;
+        add_member(&pool, root, &person).await;
+        expired.extend([root, child]);
+    }
+    delete_days_ago(&pool, &expired, 31).await;
+
+    let (first, second) = tokio::join!(purge(&frame), purge(&frame));
+
+    let total = first["purged_teams"].as_u64().unwrap() + second["purged_teams"].as_u64().unwrap();
+    assert_eq!(total, 40);
+    for table in ["team", "membership", "appointment", "history"] {
+        assert_eq!(count(&pool, table).await, 0, "{table}");
+    }
+}
+
+#[sqlx::test]
+async fn persons_and_guests_cannot_run_it_and_http_cannot_reach_it(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    let old = add_team(&pool, "Alt", None).await;
+    delete_days_ago(&pool, &[old], 40).await;
+    for actor in [person, guest] {
+        let error = frame
+            .execute(
+                &actor,
+                "team.purge_expired",
+                json!({}),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap_err();
+        assert_eq!(error.code, chronos_core::ErrorCode::NotFound);
+    }
+
+    let app = chronos_web::router(
+        std::path::Path::new("/nonexistent-frontend"),
+        frame,
+        None,
+        None,
+    );
+    let request = Request::builder()
+        .method(Method::POST)
+        .uri("/api/v1/operations/team.purge_expired")
+        .header("content-type", "application/json")
+        .body(Body::from("{}"))
+        .unwrap();
+    let response = app.oneshot(request).await.unwrap();
+    let status = response.status();
+    let body: Value =
+        serde_json::from_slice(&to_bytes(response.into_body(), usize::MAX).await.unwrap()).unwrap();
+
+    assert_eq!(status, StatusCode::NOT_FOUND);
+    assert_eq!(body["code"], "not_found");
+    assert_eq!(count(&pool, "team").await, 1);
+}
+
+#[test]
+fn operation_schema_snapshot() {
+    let operations = Frame::describe();
+    let purge = operations
+        .as_array()
+        .unwrap()
+        .iter()
+        .find(|operation| operation["name"] == "team.purge_expired")
+        .unwrap();
+    insta::assert_json_snapshot!(purge);
+}

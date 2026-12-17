@@ -402,9 +402,11 @@ dependencies = [
  "chronos-adapters",
  "chronos-channels",
  "chronos-core",
+ "serde_json",
  "tokio",
  "tokio-util",
  "tracing",
+ "uuid",
 ]
 
 [[package]]

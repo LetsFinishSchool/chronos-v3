@@ -4,6 +4,7 @@
 #[path = "../operationsrahmen/beispiel.rs"]
 mod beispiel;
 mod heartbeat;
+mod purge;
 mod runtime;
 mod support;
 
