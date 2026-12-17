@@ -12,7 +12,7 @@ Schicht 1 der Abnahme: **Wurde so gebaut, wie spezifiziert?** Der Skill prüft d
 
 1. Story lesen (`gh issue view <N>`) und ihre Tasks (`gh api repos/LetsFinishSchool/chronos-v3/issues/<N>/sub_issues`). Sind Tasks offen, nicht prüfen, sondern sagen, was fehlt.
 2. `git pull`. Der Stand auf `main` ist der Prüfgegenstand.
-3. **Läuft das Gemergte auf staging?** Letzten `deploy`-Lauf des Workflows `ci.yml` auf `main` prüfen (`gh run list --workflow ci.yml --branch main --limit 3`). Ist er rot, läuft oder älter als der letzte Merge der Story: nicht gegen staging prüfen, sondern melden und warten.
+3. **Läuft das Gemergte auf staging?** Letzten `deploy`-Lauf des Workflows `ci.yml` auf `main` prüfen (`gh run list --workflow ci.yml --branch main --limit 3`). Ist er rot, läuft oder älter als der letzte Merge der Story: nicht gegen staging prüfen, sondern melden und warten. Läufe ohne Änderung an Code, Seite oder Chart (nur `docs/`, `wiki/` o. ä.) überspringen `deploy` absichtlich; maßgeblich ist der letzte Lauf, in dem `deploy` lief, und ob er den letzten Code-Merge der Story enthält.
 4. Testzugang: Die Anmeldung übernimmt das Skript `tools/staging-login.mjs`. `node tools/staging-login.mjs user_a` meldet den Testbenutzer über Keycloak an und gibt **nur den Pfad** einer Playwright-Zustandsdatei (`storageState`) aus. Das Passwort liest allein das Skript aus einer Datei außerhalb des Repositorys (Vorlage `tools/staging-login.example.json`, Ablageort steht im Skriptkopf). **Nie** diese Zugangsdatei lesen oder ausgeben; ein Hook blockiert das. Meldet das Skript, dass die Zugangsdatei oder Playwright fehlt, dem PO die Meldung nennen und die Prüfung gegen staging auslassen (Schritt 2 dann nur lokal).
 
 ## 1. Kriterien erfassen

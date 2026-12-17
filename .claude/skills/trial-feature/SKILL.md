@@ -11,7 +11,7 @@ Schicht 2 der Abnahme: **Haben wir das Richtige spezifiziert?** Der Product Owne
 ## 0. Vorbereitung
 
 1. Feature, Stories und Akzeptanzkriterien lesen, dazu die Berichte von `verify-story` (offene Lücken, „Spezifikation unklar“). Ist `verify-story` nicht gelaufen, dem PO sagen und vorschlagen, es zuerst zu tun.
-2. Läuft das Gemergte auf staging? (`gh run list --workflow ci.yml --branch main --limit 3`.) Wenn nicht, warten und melden.
+2. Läuft das Gemergte auf staging? (`gh run list --workflow ci.yml --branch main --limit 3`.) Wenn nicht, warten und melden. (Läufe nur mit Änderungen an `docs/`, `wiki/` o. ä. überspringen `deploy` absichtlich; maßgeblich ist der letzte Lauf mit `deploy`.)
 3. **Erprobungsleitfaden** schreiben und dem PO zeigen (im Terminal, kurz):
    - Adresse von staging, Testbenutzer (`user_a`, `user_b`; Zugangsdaten nicht nennen, sie liegen im Passwortmanager).
    - Ein Szenario aus Nutzersicht, in der Reihenfolge, in der ein Mensch das Feature benutzt: anmelden, Hauptweg, Leerzustand, Fehlerfall, zweiter Benutzer, Mobil (320 px), Tastatur.

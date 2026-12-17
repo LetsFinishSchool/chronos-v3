@@ -8,7 +8,7 @@ sources:
   - deny.toml
   - tools/check-deny-expiry.sh
 confidence: hoch
-last-verified: 2026-11-24
+last-verified: 2026-12-17
 ---
 
 # CI und Lieferkettenprüfung
@@ -23,3 +23,7 @@ last-verified: 2026-11-24
 - Seit #100: Job `test` hat einen PostgreSQL-Service (`tools/db/init-roles.sql` per `psql`), `SQLX_OFFLINE=true` auf Workflow-Ebene, Job `sqlx-offline` prüft `.sqlx` gegen frisch migrierte Datenbank. `sqlx-cli` (`cargo install … --version 0.9.1`) wie `cargo-nextest`/`cargo-deny` von Hand aktuell halten. Details: `datenbank-und-migrationen.md`.
 - Dependabot: `cargo` und `github-actions`, wöchentlich, je eine Gruppe.
 - Seit #101: Job `test` installiert zusätzlich `cargo-insta@1.49.0` (von Hand aktuell halten) und führt `cargo insta test --check --workspace --test-runner nextest --unreferenced=reject` **anstelle** von `cargo nextest run` aus (die Suite läuft nur einmal, auf Wunsch des Product Owners abweichend vom Ticket); offene und verwaiste Snapshots lassen den Job fehlschlagen. `cargo insta` kennt kein `--locked`. Details: `operationsrahmen.md`.
+- **Bereichsabhängige Jobs (2026-12-17):** Job `changes` ruft `tools/ci/changed-areas.sh <Basis>` auf (Basis: `base.sha` des PR bzw. `github.event.before`, holt sie per `git fetch --depth=1`) und liefert `rust`, `frontend`, `chart`, `image`, `deploy`. Jobs tragen `needs: changes` und `if: needs.changes.outputs.<bereich> == 'true'`. Ein reiner `docs/`-, `wiki/`-, Markdown- oder Entwurfs-Commit startet daher weder Rust-Jobs noch die E2E-Tests; `supply-chain` läuft immer.
+  - **Zuordnung:** `crates/`, `Cargo.*`, `.sqlx/`, `tools/db/` → `rust`; `rust`, `frontend/`, `designs/tokens/` → `frontend` (die E2E-Tests starten das Binary und die gebaute Seite, feiner trennt nur eine Testwirkungsanalyse); `i18n/` → `rust` und `image`; Image = Rust, `frontend/`, Dockerfile; `deploy/helm/` → `chart`. Änderung an `.github/workflows/` oder `tools/ci/` und **jede unbekannte Datei** schalten alles ein (sicherer Rückfall), ebenso eine fehlende oder nicht abrufbare Basis (neuer Branch, Force-Push). Neue Verzeichnisse müssen in `classify()` eingetragen werden, sonst läuft immer alles. Test: `tools/ci/changed-areas.test.sh` (läuft im Job `changes` mit).
+  - **Stolpersteine:** `git diff --no-renames`, sonst fällt ein verschobener Pfad am alten Ort durch. Das Skript schreibt direkt nach `$GITHUB_OUTPUT` (keine Pipe), damit ein Absturz den Schritt scheitern lässt statt alle Jobs zu überspringen. Übersprungene Jobs gelten bei GitHub als bestanden (derzeit kein Branchschutz, daher keine erforderlichen Prüfungen). `deploy` läuft mit `!cancelled() && !contains(needs.*.result, 'failure')`, weil sonst ein übersprungener Job das Deployment mit überspringt; ein Chart-Wechsel allein rollt aus, und `image` baut dann auf `main` trotzdem den Tag des Commits (aus dem Cache), weil `helm upgrade` ihn braucht. Auf `main` läuft bei reinen Doku-Commits kein `deploy`: für „läuft das Gemergte auf staging?“ zählt der letzte Lauf, in dem `deploy` lief (Skills `verify-story`, `trial-feature` angepasst).
+  - **Grenze:** Ein Folge-Commit mit nur Doku auf einem PR wertet weiter die Gesamtänderung des PR gegen den Zielzweig aus; trägt der PR Code, laufen alle Jobs erneut. Ein roter Rust-Lauf auf `main` wird von einem nachfolgenden Doku-Push nicht wiederholt.

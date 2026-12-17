@@ -1,0 +1,2 @@
+# [2026-12-17] ingest | CI startet Jobs nur bei Änderung im geprüften Bereich
+Auftrag des Product Owners: E2E-Tests (und die übrigen Jobs) sollen bei reinen Änderungen an `docs/`, `wiki/` o. ä. nicht mehr laufen. Umsetzung: Job `changes` mit `tools/ci/changed-areas.sh` (Test: `changed-areas.test.sh`), Jobs über `needs`/`if` gesteuert, `deploy` tolerant gegen übersprungene Jobs. Seite `code/ci-und-lieferkette.md` ergänzt; Skills `verify-story` und `trial-feature` um den Hinweis ergänzt, dass Doku-Läufe `deploy` überspringen.
