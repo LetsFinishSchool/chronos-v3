@@ -3,6 +3,11 @@ title: Termine (Datenmodell)
 type: code
 sources:
   - issue:#241
+  - issue:#243
+  - crates/domain/src/appointments/list.rs
+  - crates/domain/src/appointments/get.rs
+  - crates/domain/src/appointments/entry.rs
+  - crates/chronos/tests/appointment_read.rs
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-007-mehrsprachigkeit-und-zeitzonen.md
@@ -11,10 +16,10 @@ sources:
   - crates/chronos/tests/appointments_schema.rs
   - crates/chronos/tests/appointments.rs
 confidence: hoch
-last-verified: 2026-12-15
+last-verified: 2026-12-17
 ---
 
-# Termine (Tabelle `appointment`, Modul `appointments`)
+# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`)
 
 - **Tabelle** (Migration `20261215000000_appointment.sql`): `appointment (id, team_id → team, kind, title, description, location, starts_at, ends_at, time_zone, status, created_at)`, Index `(team_id, starts_at)`. Zeiten sind `timestamptz`, `time_zone` ist der IANA-Name, in dem der Termin geplant wurde (PO 2026-12-13: die Zone steht von Anfang an im Termin). Frist/Marke hat nur einen Zeitpunkt (`ends_at IS NULL`).
 - **Bedingungen** (alle benannt, SQLSTATE `23514`): `appointment_kind_known` (`meeting`, `deadline`), `appointment_status_known` (`planned`, `cancelled`), `appointment_title_length` (1 bis 100), `appointment_location_length` (≤ 100), `appointment_description_length` (≤ 2000), jeweils `char_length`, also Unicode-Zeichen; `appointment_time_zone_not_empty`; `appointment_kind_ends_at` (Treffen: Ende vorhanden und nach Beginn, Frist/Marke: kein Ende). Die Längen sind eine Annahme der Planung und werden im Wireframe-PR bestätigt.
@@ -24,3 +29,11 @@ last-verified: 2026-12-15
 - **Prüffunktionen:** `validate_title`, `validate_location`, `validate_description` trimmen, zählen Unicode-Zeichen und liefern `ErrorCode::ValidationError` mit `field`, `reason` (`empty`, `too_long`) und bei zu lang `max`. Nur der Titel darf nicht leer sein. Die Funktionen laufen in den Operationen (#244, #248), `insert_appointment` prüft nicht, die Datenbank schützt.
 - **Nicht geprüft:** ob `time_zone` ein bekannter Name ist (`time::zone`); das gehört in die Operationen.
 - **Tests:** `appointments_schema.rs` (Bedingungen, Fremdschlüssel `23503`, Mehrbyte-Titel mit genau 100 Zeichen), `appointments.rs` (Kreis mit Mikrosekunden, Frist ohne Ende, unbekannte Kennung), Unit-Tests der Prüffunktionen im Modul.
+
+## Lesen: `appointment.list` und `appointment.get` (#243)
+- **Code:** `appointments/list.rs`, `get.rs`, gemeinsamer Antworttyp `AppointmentEntry` samt beider Abfragen in `entry.rs` (`query_as!` auf eine private `Row`). Beide `Mode::Read`, `Scope::Public` (Gäste sehen ihr konkretes Team, wie `team.list`), schreiben weder `history` noch `outbox`.
+- **Mitgliedschaft:** `list` nimmt `teams_of` (nach oben geerbt, Gast nur eigenes Team) und fragt `team_id = ANY(...)`; **nichts nach unten**, das Oberteam sieht fremde Unter-Team-Termine nicht. `get` prüft mit `is_member` **vor** dem Aufbau der Antwort, damit ein Nichtmitglied auch bei defektem Datensatz nur `not_found` sieht. Fremd, unbekannt und Termin eines gelöschten Teams ergeben denselben Fehler (Join auf `team.deleted_at IS NULL`). Der Löschfilter für Termine selbst bleibt #198.
+- **Kommend/vergangen:** `COALESCE(ends_at, starts_at) >= now()` aufsteigend, `past` das Gegenteil absteigend (`starts_at DESC, id`); `LIMIT 201`, davon 200 geliefert, `truncated` bei Rest. Zwei getrennte `query_as!`, weil die Sortierrichtung sonst dynamisches SQL bräuchte. `list` wählt `NULL::text AS description`, um die Beschreibung nicht zu laden.
+- **Zeiten:** `starts_at`/`ends_at` als RFC-3339-Text (UTC, `Timestamp::to_string`), `starts_local`/`ends_local` per `TimeZone::to_datetime` in der Zone des Termins (`YYYY-MM-DDTHH:MM:SS`). `ends_*` sind erforderlich und nullable: `#[schemars(required, schema_with = "nullable_string")]` (gleicher Stolperstein wie bei `team.list`). Eine unbekannte `time_zone` in der Datenbank ergibt `internal`.
+- **Typen:** `AppointmentId`, `AppointmentKind`, `AppointmentStatus` sind jetzt `Serialize`/`JsonSchema` (Enums `snake_case`), ihre Doc-Kommentare englisch, weil sie im Schema landen.
+- **Tests:** `appointment_read.rs` (Vererbung nur nach oben, Gast, Nichtmitglied, laufendes Treffen, Frist, abgesagt, Zeitumrechnung mit Sommerzeit und New York, 200/201 Termine, gleiches `not_found`, kein Verlauf; Schema-Snapshots), `cli.rs` erwartet beide Namen.

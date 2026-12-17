@@ -5,6 +5,145 @@
  */
 export type TeamId = string
 
+export interface AppointmentGetParams {
+/**
+ * Identifier of the appointment.
+ */
+id: string
+}
+/**
+ * An appointment with all details.
+ */
+export interface AppointmentGetResult {
+/**
+ * Free-text description; may be empty.
+ */
+description: string
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of the appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
+/**
+ * Parameters of `appointment.list`.
+ */
+export interface AppointmentListParams {
+/**
+ * `false` (default): appointments that have not ended yet, soonest first. `true`:
+ * appointments that are over, most recent first.
+ */
+past?: boolean
+}
+/**
+ * Appointments of the calling person, at most 200.
+ */
+export interface AppointmentListResult {
+/**
+ * Entries without description, in the order described on the operation.
+ */
+appointments: AppointmentEntry[]
+/**
+ * Whether there are more appointments than the at most 200 returned.
+ */
+truncated: boolean
+}
+/**
+ * An appointment as members see it.
+ */
+export interface AppointmentEntry {
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of the appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
