@@ -8,10 +8,12 @@
   import { startLogout } from "#lib/session";
   import Brand from "./Brand.svelte";
 
-  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together" };
+  // `alsoAt`: weitere genaue Adressen, unter denen der Bereich aktiv ist.
+  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together"; alsoAt?: string[] };
   // Nur vorhandene Bereiche. Ein neuer Bereich trägt sich hier ein; ab dem fünften Ziel braucht die Leiste „Mehr“ (siehe Entwurf).
   const areas: Area[] = [
-    { href: "/", label: "nav-appointments", icon: Calendar, group: "plan" },
+    // Die Startseite zeigt bis zur Umstellung auf die Terminliste (#272) die Übersicht der Termine.
+    { href: "/termine", label: "nav-appointments", icon: Calendar, group: "plan", alsoAt: ["/"] },
     { href: "/teams", label: "nav-teams", icon: Users, group: "together" },
   ];
 
@@ -29,8 +31,8 @@
 
   const staging = $derived(instance.label === "staging");
 
-  function isCurrent(href: string): boolean {
-    return href === "/" ? pathname === "/" : pathname === href || pathname.startsWith(`${href}/`);
+  function isCurrent({ href, alsoAt = [] }: Area): boolean {
+    return alsoAt.includes(pathname) || pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function close(returnFocus: boolean) {
@@ -98,7 +100,7 @@
     <ul aria-labelledby="{id}-{group}">
       {#each areas.filter((area) => area.group === group) as area (area.href)}
         <li>
-          <a class="side-item" href={area.href} aria-current={isCurrent(area.href) ? "page" : undefined}>
+          <a class="side-item" href={area.href} aria-current={isCurrent(area) ? "page" : undefined}>
             <Icon icon={area.icon} size="lg" /><span>{t(area.label)}</span>
           </a>
         </li>
@@ -128,7 +130,7 @@
   <ul>
     {#each areas as area (area.href)}
       <li>
-        <a class="bar-item" href={area.href} aria-current={isCurrent(area.href) ? "page" : undefined}>
+        <a class="bar-item" href={area.href} aria-current={isCurrent(area) ? "page" : undefined}>
           <span class="bar-pill"><Icon icon={area.icon} size="lg" /></span>
           <span class="bar-label">{t(area.label)}</span>
         </a>
