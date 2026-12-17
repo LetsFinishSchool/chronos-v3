@@ -131,7 +131,7 @@ fn validate(params: CreateAppointment) -> Result<NewAppointment, Error> {
     })
 }
 
-fn invalid(field: &str, reason: &str) -> Error {
+pub(super) fn invalid(field: &str, reason: &str) -> Error {
     Error::new(ErrorCode::ValidationError)
         .with("field", field)
         .with("reason", reason)
@@ -140,7 +140,7 @@ fn invalid(field: &str, reason: &str) -> Error {
 /// Form von `YYYY-MM-DDTHH:MM` und `YYYY-MM-DDTHH:MM:SS`, Ziffern und Trenner an festen
 /// Stellen. jiff nähme auch Leerzeichen statt `T`, Versatz, `Z` und Sekundenbruchteile an; das
 /// Format ist enger, damit das Frontend keine Zeitzonenrechnung braucht.
-fn has_local_shape(local: &str) -> bool {
+pub(super) fn has_local_shape(local: &str) -> bool {
     const SEPARATORS: [(usize, u8); 5] = [(4, b'-'), (7, b'-'), (10, b'T'), (13, b':'), (16, b':')];
     let bytes = local.as_bytes();
     matches!(bytes.len(), 16 | 19)
@@ -152,7 +152,7 @@ fn has_local_shape(local: &str) -> bool {
         })
 }
 
-fn resolve(field: &str, local: &str, zone: &TimeZone) -> Result<Timestamp, Error> {
+pub(super) fn resolve(field: &str, local: &str, zone: &TimeZone) -> Result<Timestamp, Error> {
     if !has_local_shape(local) {
         return Err(invalid(field, "invalid"));
     }

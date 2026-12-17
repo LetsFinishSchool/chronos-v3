@@ -228,7 +228,7 @@ LIST_NOTES = {
         " beide Zeiten in einer Zeile („19:00 – 21:00 Uhr · 18:00 – 20:00 Uhr deiner Zeit“): zu lang für 320 px und"
         " mit zwei gleich gewichteten Zeiten. Verworfen: nur der Zonenname als Hinweis ohne zweite Zeit: Die"
         " Person müsste selbst rechnen.",
-        "Frist/Marke: dasselbe mit einem Zeitpunkt (Anmeldeschluss „22:59 Uhr“, Zusatz „23:59 Uhr (Europe/Berlin)“)."
+        "Art „Nur Zeitpunkt“: dasselbe mit einem Zeitpunkt (Anmeldeschluss „22:59 Uhr“, Zusatz „23:59 Uhr (Europe/Berlin)“)."
         " Für Hilfstechnik liest die Zeile Zeit und Zusatz als Text vor; die Zone ist kein aria-hidden.",
         "„Als Nächstes“ (S105) bekommt dieselbe Zusatzzeile unter Zeit und Ort, gleicher Stil; die Umsetzung legt"
         " sie in der Karte an, hier nicht noch einmal gezeichnet.",
@@ -296,7 +296,7 @@ DIALOG_NOTES = {
         " Mo, 14.12., 18:00 – 20:00 Uhr (Europe/London)“ ({typography.style.body-s-semibold}, {text.primary}, Abstand"
         " {space.1} zum Hinweis). Sie zeigt Datum, Zeit und Zone des Geräts, also was die Liste später anzeigt.",
         "Die Zeile ist eine Statusmeldung (role=status, aria-live=polite) und aktualisiert sich beim Ändern von"
-        " Datum, Uhrzeit oder Ende; sie nennt Beginn und Ende, bei einer Frist/Marke nur den Zeitpunkt („Bei dir:"
+        " Datum, Uhrzeit oder Ende; sie nennt Beginn und Ende, bei „Nur Zeitpunkt“ nur den Zeitpunkt („Bei dir:"
         " Mo, 14.12., 22:59 Uhr (Europe/London)“). Sie ist keine Eingabe und kein Feld; die Zone ist nicht wählbar"
         " (Auswahl der Zone des Termins ist nicht Teil dieser Story). Fehlt eine gültige Eingabe, entfällt die Zeile.",
     ],

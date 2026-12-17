@@ -50,8 +50,8 @@ BTN_TEAMS = dict(PRIMARY, key="appointment.teams.go", sample="Zu den Teams")
 BTN_RETRY = dict(s9.BTN_RETRY, key="appointment.teams.retry")
 
 KINDS = [
-    ("Treffen", "Mit Rückmeldung: Beginn und Ende, Mitglieder sagen zu oder ab."),
-    ("Frist oder Marke", "Ohne Rückmeldung: ein Zeitpunkt, zum Beispiel ein Anmeldeschluss."),
+    ("Mit Ende", "Beginn und Ende, Mitglieder sagen zu oder ab."),
+    ("Nur Zeitpunkt", "Ein Zeitpunkt, ohne Ende und ohne Rückmeldung, zum Beispiel ein Anmeldeschluss."),
 ]
 MEETING, DEADLINE = 0, 1
 
@@ -252,7 +252,7 @@ def draw_header(pen, x, y, width, bp):
 def draw_list_placeholder(pen, x, y, width):
     height = T.px("space.20")
     pen.rect(x, y, width, height, stroke=T.color("border.default"), radius=T.px("radius.lg"), dashed=True)
-    pen.text(x + T.px("space.4"), y + T.px("space.4"), "Terminliste: Wireframe S239 (Task 242)",
+    pen.text(x + T.px("space.4"), y + T.px("space.4"), "Terminliste: Wireframes S239-terminliste und S239-termin-detail",
              "body-m-regular", "text.muted", width=width - 2 * T.px("space.4"))
     return height
 
@@ -296,9 +296,9 @@ FIELD_NOTE = ("Felder aus S105: Beschriftung oben ({typography.style.body-s-semi
               " {border.control}, Hinweistext {typography.style.body-s-regular} in {text.secondary}, Abstand"
               " zwischen den Feldern {space.4}. Auf allen Breiten eine Spalte.")
 KIND_NOTE = ("Art: Radiogruppe (S105) appointment.kind.label „Art“ mit zwei Optionen, je mit Beschreibung darunter"
-             " ({typography.style.body-s-regular}, {text.secondary}): appointment.kind.meeting „Treffen“ (mit"
-             " Rückmeldung) und appointment.kind.deadline „Frist oder Marke“ (ohne Rückmeldung). Beim Öffnen ist"
-             " „Treffen“ gewählt.")
+             " ({typography.style.body-s-regular}, {text.secondary}): appointment.kind.ranged „Mit Ende“ (Beginn"
+             " und Ende, mit Rückmeldung) und appointment.kind.point „Nur Zeitpunkt“ (ein Zeitpunkt, ohne Ende und ohne"
+             " Rückmeldung). Beim Öffnen ist „Mit Ende“ gewählt.")
 SAVE_NOTE = ("Aktionen rechtsbündig, Abstand {space.2}: Button sekundär button.cancel „Abbrechen“ und Button"
              " primär appointment.create.submit „Anlegen“ mit Plus. Danach schließt der Dialog, die Terminliste"
              " lädt neu und die Statusmeldung appointments.created bestätigt (Zeile 2).")
@@ -310,8 +310,8 @@ SCREENS = [
              " ({typography.style.heading-h1}, {text.primary}) mit Button primär appointments.create „Termin"
              " anlegen“ und Plus-Symbol; auf Mobil nur das Symbol (Icon-Button, aria-label aus"
              " appointments.create), ab Tablet Symbol und Text. Gleiche Form wie „Team anlegen“ in S9.",
-             "Der Button öffnet den Dialog in allen Zuständen der Liste. Die Liste selbst zeichnet S239"
-             " (Task 242); der gestrichelte Kasten steht nur als Platzhalter.",
+             "Der Button öffnet den Dialog in allen Zuständen der Liste. Die Liste und das Detail zeichnen die"
+             " Wireframes S239-terminliste und S239-termin-detail; der gestrichelte Kasten steht nur als Platzhalter.",
          ]),
     dict(caption="Terminliste (Kontext) · Zustand Normal: nach dem Anlegen mit Statusmeldung",
          draw=s9.framed_screen(page_created, "termine"), notes=[
@@ -320,14 +320,14 @@ SCREENS = [
              "Der Dialog ist geschlossen, die Liste hat neu geladen und zeigt den neuen Termin (Lade- und"
              " Fehlerzustand der Liste: S239). Fokus zurück auf den Button „Termin anlegen“.",
          ]),
-    dict(caption="Dialog Termin anlegen · Zustand Normal: Treffen, frisch geöffnet",
+    dict(caption="Dialog Termin anlegen · Zustand Normal: Mit Ende, frisch geöffnet",
          draw=dialog_screen(form_body(form(state={"title": "Fokus"})), actions()), notes=[
              DIALOG_NOTE, TITLE_NOTE, FIELD_NOTE, KIND_NOTE,
              "Titel appointment.title.label „Titel“ mit Hinweis appointment.title.hint „Höchstens 100"
              " Zeichen.“. Team appointment.team.label „Team“ als Auswahl (S105) mit Platzhalter"
              " appointment.team.placeholder „Bitte wählen“; ist die Person nur in einem Team Mitglied, ist"
              " es vorgewählt.",
-             "Treffen hat Beginn und Ende: Gruppen appointment.start.label „Beginn“ und appointment.end.label"
+             "„Mit Ende“ hat Beginn und Ende: Gruppen appointment.start.label „Beginn“ und appointment.end.label"
              " „Ende“, jede aus einem Datum- und einem Uhrzeitfeld nebeneinander (Textfeld mit nativem"
              " Eingabetyp date und time; Platzhalter zeigt der Browser, Sprachtexte dafür gibt es nicht)."
              " Für Hilfstechnik tragen die Felder appointment.date.label „Datum“ und appointment.time.label"
@@ -339,7 +339,7 @@ SCREENS = [
              " 96 px hoch) mit Hinweis auf die Höchstlänge.",
              SAVE_NOTE,
          ]),
-    dict(caption="Dialog Termin anlegen · Zustand Normal: Treffen, Team-Auswahl geöffnet",
+    dict(caption="Dialog Termin anlegen · Zustand Normal: Mit Ende, Team-Auswahl geöffnet",
          draw=dialog_screen(form_body(form(title="Leitungsrunde Dezember", popup=True,
                                            state={"team": "Fokus"})), actions()), notes=[
              DIALOG_NOTE,
@@ -351,14 +351,14 @@ SCREENS = [
              "Die Liste zeichnet der Browser (natives Auswahlfeld); hier nur skizziert über den Feldern"
              " darunter. Hervorhebung {bg.brand-subtle}.",
          ]),
-    dict(caption="Dialog Termin anlegen · Zustand Normal: Frist oder Marke, ausgefüllt",
+    dict(caption="Dialog Termin anlegen · Zustand Normal: Nur Zeitpunkt, ausgefüllt",
          draw=dialog_screen(form_body(DEADLINE_FILLED), actions()), notes=[
              DIALOG_NOTE,
-             "Frist oder Marke hat nur einen Zeitpunkt: die Gruppe heißt appointment.point.label „Zeitpunkt“,"
-             " „Ende“ entfällt. Frist und Marke sammeln keine Rückmeldungen ein (Beschreibung der Option).",
+             "„Nur Zeitpunkt“ hat nur einen Zeitpunkt: die Gruppe heißt appointment.point.label „Zeitpunkt“,"
+             " „Ende“ entfällt. Ohne Ende gibt es keine Rückmeldungen der Mitglieder (Beschreibung der Option).",
              "Der Wechsel der Art schaltet die Felder um, ohne Eingaben zu verlieren: Titel, Team und Datum und"
              " Uhrzeit des Beginns bleiben, der eingegebene Wert des Endes bleibt gespeichert und kehrt beim"
-             " Zurückwechseln zu „Treffen“ wieder. Der Fokus bleibt auf der Radiogruppe, der Wechsel wird"
+             " Zurückwechseln zu „Mit Ende“ wieder. Der Fokus bleibt auf der Radiogruppe, der Wechsel wird"
              " Hilfstechnik angesagt (aria-live).",
              "Ein Termin hat genau eine Art; sie lässt sich beim Anlegen frei wählen, das Bearbeiten ist nicht"
              " Teil dieser Story.",
@@ -370,7 +370,7 @@ SCREENS = [
                      "start": "Bitte Datum und Uhrzeit angeben.", "end": "Bitte Datum und Uhrzeit angeben."})),
              actions()), notes=[
              DIALOG_NOTE,
-             "Pflicht sind Art (immer gewählt), Titel, Team, Beginn und bei Treffen das Ende. Geprüft wird beim"
+             "Pflicht sind Art (immer gewählt), Titel, Team, Beginn und bei „Mit Ende“ das Ende. Geprüft wird beim"
              " Absenden; der Dialog bleibt offen, alle Eingaben bleiben stehen, der Fokus springt auf das"
              " erste Feld mit Fehler.",
              "Feldfehler: Rahmen {border.danger} 2 px, darunter Symbol circle-x und Meldung in {text.danger},"
@@ -379,7 +379,7 @@ SCREENS = [
              " appointment.start.error.required und appointment.end.error.required „Bitte Datum und Uhrzeit"
              " angeben.“ Bei Datum und Uhrzeit gilt eine Meldung für die Gruppe; beide Felder tragen den"
              " Fehlerrahmen (je Feld wäre die Meldung auf 320 px zu schmal).",
-             "Bei Frist oder Marke entfällt das Ende, die übrigen Meldungen gelten unverändert (Zeitpunkt statt"
+             "Bei „Nur Zeitpunkt“ entfällt das Ende, die übrigen Meldungen gelten unverändert (Zeitpunkt statt"
              " Beginn: appointment.point.error.required, gleicher Text).",
          ]),
     dict(caption="Dialog Termin anlegen · Zustand Fehler: Länge und Reihenfolge",
@@ -503,7 +503,7 @@ MISSING = "\n".join([
 
 CANVAS_NOTES = [
     "Story 14 „Termin anlegen“ (Ticket 14). Zu sehen: Einstieg auf der Terminliste (nur Kontext), Dialog mit Art"
-    " (Treffen oder Frist/Marke), Titel, Team, Beginn und Ende oder Zeitpunkt, Ort und Beschreibung, Feld- und"
+    " (Mit Ende oder Nur Zeitpunkt), Titel, Team, Beginn und Ende oder Zeitpunkt, Ort und Beschreibung, Feld- und"
     " Berechtigungsfehler, Laden, kein Team, Statusmeldung nach dem Anlegen. Nicht Teil: Terminliste (S239),"
     " Serien, Zeitzonenauswahl (Ticket 16), Bearbeiten, Veranstaltung zuordnen.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
@@ -511,7 +511,7 @@ CANVAS_NOTES = [
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}."
     " Komponenten aus dem Wireframe S105; der App-Rahmen mit Navigation ist ein Platzhalter aus S105"
     " (Angleichung an die Richtung „Lagerfeuer“, Task 265). Vorlage für das Aussehen: Ausblick Termine in designs/entwurf (Richtung A).",
-    "Festlegungen des Product Owners (2026-12-13): Treffen mit Beginn und Ende, Frist/Marke nur ein Zeitpunkt, das"
+    "Festlegungen des Product Owners (2026-12-13, Beschriftung 2026-12-17): Zeitbereich mit Beginn und Ende („Mit Ende“) oder nur ein Zeitpunkt, das"
     " Formular schaltet die Felder um; keine Zeitzonenauswahl, Hinweis auf Europe/Berlin; Team nur aus eigenen"
     " Mitgliedschaften (auch geerbt), ohne Team ein Weg zu den Teams; nach dem Anlegen schließt der Dialog, die"
     " Liste lädt neu, eine Statusmeldung bestätigt; unter 768 px Bottom Sheet.",
