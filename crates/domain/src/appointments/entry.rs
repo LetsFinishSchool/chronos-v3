@@ -24,12 +24,19 @@ fn nullable_string(generator: &mut SchemaGenerator) -> Schema {
 #[derive(Debug, Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct AppointmentEntry {
+    /// Identifier of the appointment.
     pub id: AppointmentId,
+    /// Team the appointment belongs to.
     pub team_id: TeamId,
+    /// Name of that team.
     pub team_name: String,
+    /// Meeting (with end) or deadline (single point in time).
     pub kind: AppointmentKind,
+    /// Planned or cancelled.
     pub status: AppointmentStatus,
+    /// Title, 1 to 100 characters.
     pub title: String,
+    /// Location; may be empty.
     pub location: String,
     /// Start as RFC 3339 timestamp in UTC.
     pub starts_at: String,
@@ -89,10 +96,11 @@ impl Row {
     }
 }
 
-/// Upcoming (`past = false`) or past appointments of the given teams. One more than
-/// [`LIST_LIMIT`] rows are fetched so the caller can tell whether there would be more.
+/// Maximum number of entries `appointment.list` returns.
 pub(super) const LIST_LIMIT: i64 = 200;
 
+/// Upcoming (`past = false`) or past appointments of the given teams. One more than
+/// [`LIST_LIMIT`] rows are fetched so the caller can tell whether there would be more.
 pub(super) async fn list_rows(
     connection: &mut PgConnection,
     teams: &[Uuid],

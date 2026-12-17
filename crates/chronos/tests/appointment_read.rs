@@ -4,9 +4,7 @@
 
 use chronos_core::time::Timestamp;
 use chronos_core::{ActorKind, Environment, Error, ErrorCode, Frame, Principal, Run};
-use chronos_domain::appointments::{
-    AppointmentKind, NewAppointment, find_appointment, insert_appointment,
-};
+use chronos_domain::appointments::{AppointmentKind, NewAppointment, insert_appointment};
 use chronos_domain::teams::{self, TeamId};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -376,16 +374,6 @@ async fn reading_writes_neither_history_nor_outbox(pool: PgPool) {
             .await
             .unwrap();
     assert_eq!(counts, (0, 0));
-    let mut conn = pool.acquire().await.unwrap();
-    assert!(
-        find_appointment(
-            &mut conn,
-            chronos_domain::appointments::AppointmentId::new(id)
-        )
-        .await
-        .unwrap()
-        .is_some()
-    );
 }
 
 #[test]

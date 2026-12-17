@@ -8,6 +8,7 @@ expression: operation
   "name": "appointment.list",
   "params": {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `appointment.list`.",
     "properties": {
       "past": {
         "default": false,
@@ -46,12 +47,15 @@ expression: operation
             "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
           },
           "id": {
-            "$ref": "#/$defs/AppointmentId"
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
           },
           "kind": {
-            "$ref": "#/$defs/AppointmentKind"
+            "$ref": "#/$defs/AppointmentKind",
+            "description": "Meeting (with end) or deadline (single point in time)."
           },
           "location": {
+            "description": "Location; may be empty.",
             "type": "string"
           },
           "starts_at": {
@@ -63,12 +67,15 @@ expression: operation
             "type": "string"
           },
           "status": {
-            "$ref": "#/$defs/AppointmentStatus"
+            "$ref": "#/$defs/AppointmentStatus",
+            "description": "Planned or cancelled."
           },
           "team_id": {
-            "$ref": "#/$defs/TeamId"
+            "$ref": "#/$defs/TeamId",
+            "description": "Team the appointment belongs to."
           },
           "team_name": {
+            "description": "Name of that team.",
             "type": "string"
           },
           "time_zone": {
@@ -76,6 +83,7 @@ expression: operation
             "type": "string"
           },
           "title": {
+            "description": "Title, 1 to 100 characters.",
             "type": "string"
           }
         },
@@ -138,8 +146,10 @@ expression: operation
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Appointments of the calling person, at most 200.",
     "properties": {
       "appointments": {
+        "description": "Entries without description, in the order described on the operation.",
         "items": {
           "$ref": "#/$defs/AppointmentEntry"
         },

@@ -15,11 +15,13 @@ pub struct GetAppointment {
     pub id: AppointmentId,
 }
 
+/// An appointment with all details.
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct AppointmentDetail {
     #[serde(flatten)]
     pub appointment: AppointmentEntry,
+    /// Free-text description; may be empty.
     pub description: String,
 }
 
@@ -29,7 +31,7 @@ impl Operation for AppointmentGet {
     type Params = GetAppointment;
     type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.get";
-    const DESCRIPTION: &'static str = "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; for everyone else, an unknown identifier and the appointment of a deleted team the answer is the same `not_found`.";
+    const DESCRIPTION: &'static str = "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &GetAppointment) -> Scope {

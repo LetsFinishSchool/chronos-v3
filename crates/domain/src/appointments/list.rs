@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 use super::entry::{AppointmentEntry, LIST_LIMIT, list_rows};
 use crate::teams::teams_of;
 
+/// Parameters of `appointment.list`.
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct ListAppointments {
@@ -17,9 +18,11 @@ pub struct ListAppointments {
     pub past: bool,
 }
 
+/// Appointments of the calling person, at most 200.
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct AppointmentsListed {
+    /// Entries without description, in the order described on the operation.
     pub appointments: Vec<AppointmentEntry>,
     /// Whether there are more appointments than the at most 200 returned.
     pub truncated: bool,

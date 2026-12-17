@@ -1,5 +1,6 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
-//! Datenbankebene (M-001, M-003, K-007). Die Operationen folgen mit eigenen Tickets.
+//! Datenbankebene (M-001, M-003, K-007) sowie die lesenden Operationen `appointment.list` und
+//! `appointment.get`. Schreibende Operationen folgen mit eigenen Tickets.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
