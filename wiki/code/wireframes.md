@@ -22,7 +22,6 @@ sources:
   - issue:#185
   - designs/wireframes/generator/S12-team-loeschen.py
   - issue:#242
-  - designs/wireframes/generator/S239-termine-ansehen.py (seit #270 S239-termin-detail.py)
   - issue:#130
   - designs/wireframes/generator/S14-termin-anlegen.py
   - issue:#229
@@ -157,4 +156,4 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **PO-Entscheidungen vor der Umsetzung (2026-12-17):** Zeitzone nicht anzeigen, Zeiten in der Zeitzone der Person (K-007; bis #16 Europe/Berlin wie Story 239); Angaben kompakt mit Symbolen (`calendar`, `clock`, `map-pin` in `text.brand`, `size.icon-md`) statt Beschriftung/Wert-Liste, für Hilfstechnik `dl` mit unsichtbaren Beschriftungen; „Bearbeiten“ oben rechts neben dem Rücklink (Mobil nur Stift), daneben Icon-Button „…“ (`ellipsis`) mit Menü für Absagen (Story 15) und Löschen (#143); unten Platz für Rückmeldungen (Deine Antwort #18, Nachrichten #73, Antwortübersicht #19), Desktop zwei Spalten 3 : 2 wie im Entwurf. Aktionen und Rückmeldungen sind gestrichelte Platzhalter.
 - **Eigene Entscheidungen (PO prüft im PR):** Titel auf Mobil `heading-h2` (neben der 68-px-Kachel bleiben ca. 200 px, „Anmeldeschluss“ passt in h1 nicht), sonst h1; über dem Titel nur das Team (Art unsichtbar seit #269); Rücklink „Termine“ wie in der Liste; mehrtägig „Freitag, 18. – Sonntag, 20. Dezember“ und „Fr 18:00 – So 14:00 Uhr“; bei Frist/Marke kein Rückmeldeplatz, Karte bleibt auf Desktop in der linken Spalte; Aktionsplätze nicht in Laden/Fehler/Nicht gefunden.
 - **Technik:** `s9.framed_screen(..., max_width=)` erlaubt eine breitere Spalte (hier `WIDE_MAX` 1040 px ohne Token, Vorschlag `size.wide-max`); `tl.draw_title(..., text_style=)` streicht auch große Titel durch. S9 blieb byte-gleich, die Liste bis auf die Leinwand-Anmerkung mit dem neuen Namen. Symbol `ellipsis` neu in `icons.py` und im S105-Abschnitt „Symbole“; K-012 führt es nur als „Navigation Mehr“, die neuen Verwendungen stehen im Vorschlag `wiki/proposals/2026-12-17-symbole-termin-detail.md`.
-- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` und `magick -crop` je Rahmen angesehen. Keine neue Komponente; Karte „Wann und wo“ im Story-Wireframe gezeichnet.
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` und `magick -crop` je Rahmen angesehen. Keine neue Komponente; Karte „Wann und wo“ im Story-Wireframe gezeichnet, weil sie bisher nur hier vorkommt (Wiederkehr bei Veranstaltungen F-004 ohne Entwurf offen). `s9.frame_line(..., column=)` nennt die Spaltenbreite je Zustand (Schlüssel `column` im Zustand), das Skelett steht auf Desktop in der linken Spalte.

@@ -19,7 +19,7 @@ Symbole, die K-012 Abschnitt 5 so noch nicht führt:
 - `ellipsis` als Icon-Button „Weitere Aktionen“, der ein Menü öffnet. K-012 kennt `ellipsis` nur als
   „Navigation Mehr“.
 
-Die Farbe `text.brand` ist für Symbole erlaubt (K-012 Regel 8, Tokentest „icons on backgrounds“).
+Die Farbe `text.brand` ist für Symbole erlaubt (K-012 Abschnitt 1, Tokentest „icons on backgrounds“).
 
 ## Vorschlag
 Neue Zeilen in der Tabelle von K-012 Abschnitt 5:
