@@ -271,7 +271,10 @@ def draw_skeleton(pen, x, y, width, card_w):
 
 
 def page_loading(width, bp):
-    return [top_row(width, bp, actions=False), lambda pen, x, y: draw_skeleton(pen, x, y, width, main_width(width, bp))]
+    def draw(pen, x, y):
+        h = top_row(width, bp, actions=False)(pen, x, y) + T.px("space.2")
+        return h + draw_skeleton(pen, x, y + h, width, main_width(width, bp))
+    return [draw]
 
 
 def page_error(width, bp):
@@ -299,7 +302,7 @@ DETAIL_NOTES = [
     " der Platz für Button sekundär appointment-edit „Bearbeiten“ mit pencil (Story 15; auf Mobil nur das"
     " Symbol als Icon-Button mit aria-label) und für den Icon-Button appointment-more „Weitere Aktionen“ mit"
     " ellipsis (aria-label, aria-haspopup=menu). Er öffnet ein Menü wie das Konto-Menü (S105) mit „Absagen“"
-    " (Story 15) und „Löschen“ (Story 143); Einträge und Bestätigungen legen S15 und Story 143 fest.",
+    " (Story 15) und „Löschen“ (Story 143); Einträge und Bestätigungen legen Story 15 und Story 143 fest.",
     "Die Aktionsplätze sind gestrichelt und in der Oberfläche leer, bis Story 15 und Story 143 kommen; das"
     " Layout ändert sich dann nicht. Abstand zwischen den Plätzen {space.2}, zum Kopf {space.2}.",
     "Kopf wie im Entwurf: große Datumskachel (S105, %d px ohne Token), rechts davon das Team"
@@ -324,6 +327,7 @@ DETAIL_NOTES = [
     "Unten der Platz für Rückmeldungen (F-005, gestrichelt, in der Oberfläche leer): Deine Antwort (Story 18),"
     " Nachrichten (Story 73), Antwortübersicht (Story 19), Abstand {space.4}. Reihenfolge wie im Entwurf; Mobil und"
     " Tablet untereinander. Die Höhen der Plätze sind beliebig.",
+    "Abstände: zwischen Kopf, Alert (bei Absage) und Karte {space.6}, zwischen Karte und Plätzen {space.4}.",
     "Desktop: zwei Spalten im Verhältnis 3 : 2 (Abstand {space.4}) wie im Entwurf; links Karte, Antwort und"
     " Nachrichten, rechts die Antwortübersicht (PO 2026-12-17).",
 ]

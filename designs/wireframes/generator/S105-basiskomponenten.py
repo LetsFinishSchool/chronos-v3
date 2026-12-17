@@ -1496,7 +1496,8 @@ def symbol_section():
         " und mindestens 24 × 24 px Zielgröße (K-012 Regel 6).",
         "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
         " circle-user steht im Konto-Knopf des App-Rahmens.",
-        "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil, refresh-cw und arrow-right {text.primary};"
+        "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil, refresh-cw, arrow-right, trash-2,"
+        " calendar-plus und ellipsis {text.primary};"
         " im (Icon-)Button gilt dessen Textfarbe, bei den übrigen Symbolen die in der Beschriftung genannte.",
     ]
     return Section("Symbole", specimens, notes)
