@@ -38,5 +38,6 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 
 ## Vorschläge an `docs/`
 - [Tokens der Datumskachel](proposals/2026-12-15-token-datumskachel.md): `size.date-tile` 52 px, `size.date-tile-large` 68 px (#269)
+- [Symbole des Termin-Details](proposals/2026-12-17-symbole-termin-detail.md): calendar/clock/map-pin 20 px `text.brand`, ellipsis als Icon-Button „Weitere Aktionen“ in K-012 (#270)
 - [Spaltenbreite size.wide-max](proposals/2026-12-17-token-spaltenbreite-wide-max.md): 1040 px für das zweispaltige Termin-Detail (#270)
 - [Art Frist/Marke nicht sichtbar](proposals/2026-12-15-art-frist-marke-nicht-sichtbar.md): Story 239 Kriterium „Art“, Glossar, S14 (#269)
