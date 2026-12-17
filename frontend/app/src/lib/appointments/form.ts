@@ -1,6 +1,6 @@
 import type { TeamEntry } from "@chronos/api";
 import { buildTree, type TeamNode } from "#lib/teams/tree";
-import type { AppointmentKindChoice } from "./api";
+import type { AppointmentChanges, AppointmentDetail, AppointmentKindChoice } from "./api";
 
 // Spiegel von `TITLE_MAX_CHARS`, `LOCATION_MAX_CHARS` und `DESCRIPTION_MAX_CHARS` im Server (#241); verbindlich bleibt dessen Prüfung.
 export const TITLE_MAX_CHARS = 100;
@@ -74,4 +74,44 @@ export function teamOptions(teams: readonly TeamEntry[]): TeamOption[] {
   };
   visit(buildTree(teams));
   return options;
+}
+
+/** Ortszeit des Servers (`YYYY-MM-DDTHH:MM:SS`) als Wert für die nativen Felder; Sekunden bleiben nur, wenn sie nicht null sind. */
+function splitLocal(local: string | null): { date: string; time: string } {
+  if (!local) return { date: "", time: "" };
+  const [date = "", time = ""] = local.split("T");
+  return { date, time: time.endsWith(":00") && time.length === 8 ? time.slice(0, 5) : time };
+}
+
+/** Startwerte des Bearbeitens aus dem gespeicherten Termin. */
+export function valuesFromAppointment(appointment: AppointmentDetail): FormValues {
+  const start = splitLocal(appointment.starts_local);
+  const end = splitLocal(appointment.ends_local);
+  return {
+    kind: appointment.kind === "deadline" ? "point" : "ranged",
+    title: appointment.title,
+    teamId: appointment.team_id,
+    startDate: start.date,
+    startTime: start.time,
+    endDate: end.date,
+    endTime: end.time,
+    location: appointment.location,
+    description: appointment.description,
+  };
+}
+
+/** Was sich gegenüber dem Stand beim Öffnen geändert hat; Texte zählen getrimmt, wie der Server sie speichert. */
+export function changesOf(initial: FormValues, current: FormValues): AppointmentChanges {
+  const changes: AppointmentChanges = {};
+  if (current.title.trim() !== initial.title.trim()) changes.title = current.title;
+  if (current.location.trim() !== initial.location.trim()) changes.location = current.location;
+  if (current.description.trim() !== initial.description.trim()) changes.description = current.description;
+
+  const start = localTime(current.startDate, current.startTime);
+  if (start !== localTime(initial.startDate, initial.startTime)) changes.startsLocal = start;
+  if (current.kind === "ranged") {
+    const end = localTime(current.endDate, current.endTime);
+    if (end !== localTime(initial.endDate, initial.endTime)) changes.endsLocal = end;
+  }
+  return changes;
 }
