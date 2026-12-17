@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE appointment SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE id = $1 AND deleted_at IS NULL RETURNING deletion_group_id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "deletion_group_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "deletion_group_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "3f8311ab9ea65ea9ff801e0113365046cf597c55da50ab9b78553879ce7da43b"
+}

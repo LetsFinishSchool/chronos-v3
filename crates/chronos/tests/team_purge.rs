@@ -124,7 +124,10 @@ async fn keeps_29_days_and_removes_31_days_with_sub_teams_members_and_history(po
 
     let result = purge(&frame).await;
 
-    assert_eq!(result, json!({ "purged_teams": 3 }));
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 3, "purged_appointments": 0 })
+    );
     assert_eq!(team_names(&pool).await, ["Jung", "Lebend"]);
     assert_eq!(count(&pool, "membership").await, 2);
     assert_eq!(count(&pool, "history").await, history_before - 3);
@@ -151,7 +154,10 @@ async fn removes_appointments_of_an_expired_team_with_their_history(pool: PgPool
 
     let result = purge(&frame).await;
 
-    assert_eq!(result, json!({ "purged_teams": 1 }));
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 1, "purged_appointments": 2 })
+    );
     assert_eq!(team_names(&pool).await, ["Lebend"]);
     let appointments: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM appointment")
         .fetch_all(&pool)
@@ -165,6 +171,78 @@ async fn removes_appointments_of_an_expired_team_with_their_history(pool: PgPool
     assert_eq!(history, [kept]);
 }
 
+/// Markiert einen Termin so, als läge das Löschen `days` Tage zurück.
+async fn delete_appointment_days_ago(pool: &PgPool, appointment: Uuid, days: i32) {
+    sqlx::query(
+        "UPDATE appointment SET deleted_at = now() - make_interval(days => $2), \
+         deletion_group_id = gen_random_uuid() WHERE id = $1",
+    )
+    .bind(appointment)
+    .bind(days)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+#[sqlx::test]
+async fn removes_individually_deleted_appointments_after_30_days_with_their_history(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let team = add_team(&pool, "Lebend", None).await;
+    let young = add_appointment(&pool, team, "planned", &person).await;
+    let old = add_appointment(&pool, team, "planned", &person).await;
+    let alive = add_appointment(&pool, team, "planned", &person).await;
+    delete_appointment_days_ago(&pool, young, 29).await;
+    delete_appointment_days_ago(&pool, old, 31).await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 0, "purged_appointments": 1 })
+    );
+    let mut expected = vec![young, alive];
+    expected.sort();
+    for table in [
+        "SELECT id FROM appointment ORDER BY id",
+        "SELECT object_id FROM history ORDER BY object_id",
+    ] {
+        let rows: Vec<Uuid> = sqlx::query_scalar(table).fetch_all(&pool).await.unwrap();
+        assert_eq!(rows, expected, "{table}");
+    }
+    assert_eq!(team_names(&pool).await, ["Lebend"]);
+}
+
+#[sqlx::test]
+async fn an_expired_team_leaves_no_appointment_and_other_teams_keep_theirs(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let living_in_expired = add_appointment(&pool, expired, "planned", &person).await;
+    let deleted_in_expired = add_appointment(&pool, expired, "planned", &person).await;
+    let old_in_alive = add_appointment(&pool, alive, "planned", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    delete_appointment_days_ago(&pool, deleted_in_expired, 10).await;
+    delete_appointment_days_ago(&pool, old_in_alive, 45).await;
+    delete_days_ago(&pool, &[expired], 31).await;
+    assert_ne!(living_in_expired, deleted_in_expired);
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 1, "purged_appointments": 3 })
+    );
+    let appointments: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM appointment")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(appointments, [kept]);
+    assert_eq!(team_names(&pool).await, ["Lebend"]);
+    assert_eq!(count(&pool, "history").await, 1);
+}
+
 #[sqlx::test]
 async fn reports_neither_history_nor_event_and_a_second_run_finds_nothing(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
@@ -174,8 +252,14 @@ async fn reports_neither_history_nor_event_and_a_second_run_finds_nothing(pool: 
     let first = purge(&frame).await;
     let second = purge(&frame).await;
 
-    assert_eq!(first, json!({ "purged_teams": 1 }));
-    assert_eq!(second, json!({ "purged_teams": 0 }));
+    assert_eq!(
+        first,
+        json!({ "purged_teams": 1, "purged_appointments": 0 })
+    );
+    assert_eq!(
+        second,
+        json!({ "purged_teams": 0, "purged_appointments": 0 })
+    );
     assert_eq!(count(&pool, "history").await, 0);
     assert_eq!(count(&pool, "outbox").await, 0);
 }
@@ -198,6 +282,9 @@ async fn two_workers_at_the_same_time_remove_every_team_once_without_error(pool:
 
     let total = first["purged_teams"].as_u64().unwrap() + second["purged_teams"].as_u64().unwrap();
     assert_eq!(total, 40);
+    let appointments = first["purged_appointments"].as_u64().unwrap()
+        + second["purged_appointments"].as_u64().unwrap();
+    assert_eq!(appointments, 20);
     for table in ["team", "membership", "appointment", "history"] {
         assert_eq!(count(&pool, table).await, 0, "{table}");
     }

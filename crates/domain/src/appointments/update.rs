@@ -54,7 +54,7 @@ impl Operation for AppointmentUpdate {
     ) -> Result<AppointmentDetail, Error> {
         let caller = ctx.principal().id();
         let team_id = sqlx::query_scalar!(
-            "SELECT team_id FROM appointment WHERE id = $1",
+            "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
             params.id.uuid()
         )
         .fetch_optional(ctx.db())
@@ -68,11 +68,12 @@ impl Operation for AppointmentUpdate {
         // Die Sperre kommt vor dem Lesen: Gleichzeitige Änderungen melden sonst dieselbe
         // Vorher-Zeit und lassen die Kette der Verschiebungen abreißen.
         sqlx::query_scalar!(
-            "SELECT id FROM appointment WHERE id = $1 FOR UPDATE",
+            "SELECT id FROM appointment WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
             params.id.uuid()
         )
-        .fetch_one(ctx.db())
-        .await?;
+        .fetch_optional(ctx.db())
+        .await?
+        .ok_or_else(Error::not_found)?;
         let current = find_appointment(ctx.db(), params.id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?;

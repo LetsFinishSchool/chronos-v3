@@ -455,6 +455,10 @@ export interface TeamPurgeExpiredParams {
 }
 export interface TeamPurgeExpiredResult {
 /**
+ * Number of appointments removed for good, including those of removed teams.
+ */
+purged_appointments: number
+/**
  * Number of teams removed for good.
  */
 purged_teams: number

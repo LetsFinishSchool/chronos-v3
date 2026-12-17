@@ -1125,7 +1125,7 @@
       }
     },
     {
-      "description": "Removes teams deleted more than 30 days ago for good, with their sub-teams, memberships, appointments and history entries; reserved for the rule actor.",
+      "description": "Removes teams and appointments deleted more than 30 days ago for good, with sub-teams, memberships, appointments of removed teams and history entries; reserved for the rule actor.",
       "mode": "write",
       "name": "team.purge_expired",
       "params": {
@@ -1136,6 +1136,12 @@
       "result": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "purged_appointments": {
+            "description": "Number of appointments removed for good, including those of removed teams.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          },
           "purged_teams": {
             "description": "Number of teams removed for good.",
             "format": "uint64",
@@ -1144,7 +1150,8 @@
           }
         },
         "required": [
-          "purged_teams"
+          "purged_teams",
+          "purged_appointments"
         ],
         "title": "TeamsPurged",
         "type": "object"

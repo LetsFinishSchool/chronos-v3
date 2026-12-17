@@ -1,22 +1,23 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT team_id FROM appointment WHERE id = $1",
+  "query": "UPDATE appointment SET deleted_at = now(), deletion_group_id = $2 WHERE team_id = ANY($1) AND deleted_at IS NULL RETURNING id",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "team_id",
+        "name": "id",
         "type_info": "Uuid",
         "origin": {
           "Table": {
             "table": "appointment",
-            "name": "team_id"
+            "name": "id"
           }
         }
       }
     ],
     "parameters": {
       "Left": [
+        "UuidArray",
         "Uuid"
       ]
     },
@@ -24,5 +25,5 @@
       false
     ]
   },
-  "hash": "ef30399fb5cf62a47ce746a3ee6605937456316b13cca6453f0f4d89c8899640"
+  "hash": "ede55c8fa8540639855b91811504198593e1361f840a49da534508d0d79419b9"
 }

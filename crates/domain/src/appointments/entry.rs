@@ -117,7 +117,7 @@ pub(super) async fn list_rows(
                       (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
                FROM appointment a
                JOIN team ON team.id = a.team_id
-               WHERE a.team_id = ANY($1) AND team.deleted_at IS NULL
+               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) < now()
                ORDER BY a.starts_at DESC, a.id
                LIMIT $2"#,
@@ -135,7 +135,7 @@ pub(super) async fn list_rows(
                       (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
                FROM appointment a
                JOIN team ON team.id = a.team_id
-               WHERE a.team_id = ANY($1) AND team.deleted_at IS NULL
+               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) >= now()
                ORDER BY a.starts_at, a.id
                LIMIT $2"#,
@@ -159,7 +159,7 @@ pub(super) async fn get_row(
                   (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
            FROM appointment a
            JOIN team ON team.id = a.team_id
-           WHERE a.id = $1 AND team.deleted_at IS NULL"#,
+           WHERE a.id = $1 AND a.deleted_at IS NULL AND team.deleted_at IS NULL"#,
         id.uuid()
     )
     .fetch_optional(connection)

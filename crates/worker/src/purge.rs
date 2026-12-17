@@ -1,4 +1,4 @@
-//! Purge loop: removes teams that were deleted more than 30 days ago (K-008, #193).
+//! Purge loop: removes teams and appointments that were deleted more than 30 days ago (K-008, #193).
 //!
 //! The worker changes data only through operations (chapter 5), so this loop just calls
 //! `team.purge_expired` as the rule actor. The database decides what is expired.
@@ -54,9 +54,16 @@ async fn purge_once(frame: &Frame) {
         .await;
     match outcome {
         Ok(outcome) => {
-            let purged_teams = outcome.result["purged_teams"].as_u64().unwrap_or(0);
-            if purged_teams > 0 {
-                info!(purged_teams, %correlation_id, "expired teams removed");
+            let purged = |field: &str| outcome.result[field].as_u64().unwrap_or(0);
+            let (purged_teams, purged_appointments) =
+                (purged("purged_teams"), purged("purged_appointments"));
+            if purged_teams > 0 || purged_appointments > 0 {
+                info!(
+                    purged_teams,
+                    purged_appointments,
+                    %correlation_id,
+                    "expired objects removed"
+                );
             }
         }
         Err(failure) => {
