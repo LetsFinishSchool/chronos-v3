@@ -15,6 +15,7 @@
   import { fieldMessage } from "./field-messages";
   import DateTimeFields from "./DateTimeFields.svelte";
   import {
+    CREATE_TIME_ZONE,
     DESCRIPTION_MAX_CHARS,
     LOCATION_MAX_CHARS,
     TITLE_MAX_CHARS,
@@ -23,6 +24,7 @@
     localTime,
     teamOptions,
     validate,
+    zonePreview,
     type FormErrors,
     type FormField,
     type FormValues,
@@ -73,6 +75,7 @@
 
   const empty = $derived(teams.kind === "ready" && teams.options.length === 0);
   const ranged = $derived(values.kind === "ranged");
+  const preview = $derived(zonePreview(values, CREATE_TIME_ZONE));
 
   const kindOptions = $derived([
     { value: "ranged", label: t("appointment-kind-ranged"), description: t("appointment-kind-ranged-hint") },
@@ -273,6 +276,7 @@
         />
       {/if}
       <p class="timezone">{t("appointment-timezone-hint")}</p>
+      {#if preview}<p class="timezone">{preview}</p>{/if}
 
       <TextField
         label={t("appointment-location-label")}

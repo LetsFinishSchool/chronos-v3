@@ -21,6 +21,7 @@
     localTime,
     validate,
     valuesFromAppointment,
+    zonePreview,
     type FormErrors,
     type FormField,
     type FormValues,
@@ -58,6 +59,7 @@
   let session = 0;
 
   const ranged = $derived(values.kind === "ranged");
+  const preview = $derived(appointment ? zonePreview(values, appointment.time_zone) : undefined);
   const message = (field: FormField) => fieldMessage(errors, field, ranged);
 
   function blank(): FormValues {
@@ -218,6 +220,7 @@
         />
       {/if}
       <p class="timezone">{t("appointment-edit-timezone", { zone: appointment.time_zone })}</p>
+      {#if preview}<p class="timezone">{preview}</p>{/if}
 
       <TextField
         label={t("appointment-location-label")}
