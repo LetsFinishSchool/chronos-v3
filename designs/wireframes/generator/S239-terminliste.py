@@ -6,7 +6,7 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Die Bausteine (Button, Badge, Alert, Datumskachel, „Als Nächstes“-Karte, App-Rahmen) kommen aus
 S105-basiskomponenten.py, Seitenkopf-Muster und Stapel aus S9-team-anlegen-umbenennen.py. Das Skript des
-Termin-Details (S239-termine-ansehen.py) lädt die Hilfen für Beispieldaten (appt, Zeitzone) und das Rahmenlayout
+Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt, Zeitzone) und das Rahmenlayout
 von hier.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-terminliste.py
@@ -484,7 +484,7 @@ REUSE = "\n".join([
 
 CANVAS_NOTES = [
     "Story 239 „Termine ansehen“ (Ticket 239), Teil Terminliste (Task 269; das Termin-Detail steht in"
-    " S239-termine-ansehen und folgt mit Task 270). Zu sehen: Kommende als Startseite, Vergangene als Unterseite,"
+    " S239-termin-detail, Task 270). Zu sehen: Kommende als Startseite, Vergangene als Unterseite,"
     " Leer in drei Varianten, Laden, Fehler. Nicht Teil: Anlegen (Ticket 14), Ändern und Absagen (Ticket 15),"
     " Löschen (Ticket 143), Antworten (F-005, nur Platzhalter), Kalender-Feed, Suche und Filter, Umrechnung auf"
     " die Zeitzone der Person (Ticket 16).",

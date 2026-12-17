@@ -1,6 +1,6 @@
 """Wireframe zu Story 239 „Termine ansehen“, Teil Termin-Detail (Task 242, Liste abgetrennt in Task 269).
 
-Dieses Skript ist die Quelle von S239-termine-ansehen.excalidraw und S239-termine-ansehen.svg.
+Dieses Skript ist die Quelle von S239-termin-detail.excalidraw und S239-termin-detail.svg.
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
 Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
@@ -8,7 +8,7 @@ Die Terminliste steht in S239-terminliste.py; von dort kommen die Hilfen für Be
 Rahmenlayout, die Bausteine (Button, Badge, Alert, Datumskachel, Ladeliste) aus S105-basiskomponenten.py. Das
 Detail überarbeitet Task 270.
 
-Aufruf: python3 -I designs/wireframes/generator/S239-termine-ansehen.py
+Aufruf: python3 -I designs/wireframes/generator/S239-termin-detail.py
 """
 import importlib.util
 import os
@@ -265,7 +265,7 @@ CANVAS_NOTES = [
 
 
 def main():
-    tl.write_wireframe("S239-termine-ansehen", "S239 Termin-Detail: Wireframe zu Ticket 239 (Task 242)",
+    tl.write_wireframe("S239-termin-detail", "S239 Termin-Detail: Wireframe zu Ticket 239 (Task 242)",
                        CANVAS_NOTES, SCREENS, NOT_APPLICABLE)
 
 
