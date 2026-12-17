@@ -2,16 +2,17 @@
 
 Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24), die später ergänzten Symbole
 (calendar, users, log-out, chevron-right, chevron-down, arrow-right, clock, map-pin, ban, calendar-plus,
-chevron-left) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das npm-Paket
-@lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine SVG-Pfade
-kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
+chevron-left, ellipsis) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das
+npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine
+SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
 (siehe K-012 Abschnitt 5).
 
 Lizenz der Symbole:
   Lucide: ISC License, Copyright (c) 2026 Lucide Icons and Contributors.
   Die Symbole info, check, plus, x, trash-2, calendar, users, log-out, chevron-right, chevron-down, arrow-right,
-  chevron-left, clock, map-pin, ban (früher slash), triangle-alert (früher alert-triangle) und circle-x (früher
-  x-circle) stammen aus Feather: MIT License, Copyright (c) 2013-present Cole Bemis.
+  chevron-left, clock, map-pin, ban (früher slash), ellipsis (früher more-horizontal), triangle-alert
+  (früher alert-triangle) und circle-x (früher x-circle) stammen aus Feather: MIT License, Copyright (c)
+  2013-present Cole Bemis.
   Beide Lizenzen verlangen Urheberrechtsvermerk und Erlaubnistext in Kopien; der Wortlaut steht in
   LICENSE-lucide.txt neben diesem Modul (unverändert aus lucide-static 1.87.0).
 """
@@ -94,6 +95,7 @@ LUCIDE = {
         ("path", "M3 9h18"),
         ("path", "M8 2v3"),
     ],
+    "ellipsis": [("circle", 12, 12, 1), ("circle", 19, 12, 1), ("circle", 5, 12, 1)],
 }
 
 _TOKEN = re.compile(r"([MmLlHhVvCcSsAaZz])|(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)")

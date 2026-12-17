@@ -6,8 +6,8 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Die Bausteine (Button, Badge, Alert, Datumskachel, „Als Nächstes“-Karte, App-Rahmen) kommen aus
 S105-basiskomponenten.py, Seitenkopf-Muster und Stapel aus S9-team-anlegen-umbenennen.py. Das Skript des
-Termin-Details (S239-termine-ansehen.py) lädt die Hilfen für Beispieldaten (appt, Zeitzone) und das Rahmenlayout
-von hier.
+Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt, MEETING, DEADLINE), Rücklink,
+Titel, Fehlerblock und das Rahmenlayout von hier.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-terminliste.py
 """
@@ -48,7 +48,6 @@ BTN_TEAMS = dict(SECONDARY, key="appointments-empty-teams", sample="Zu den Teams
 BTN_RETRY = dict(SECONDARY, key="appointments-retry", sample="Erneut versuchen", icon="refresh-cw")
 BADGE_CANCELLED = s105.BADGE_CANCELLED
 
-TIME_ZONE = "Europe/Berlin"
 MEETING, DEADLINE = "meeting", "deadline"
 
 
@@ -187,14 +186,14 @@ def draw_trailing(pen, x, y, item):
         draw_slot(pen, x, y, w, h, ANSWER_SLOT)
 
 
-def draw_title(pen, x, y, width, item):
+def draw_title(pen, x, y, width, item, text_style=TITLE_STYLE):
     """Titel; ein abgesagter Termin ist durchgestrichen und in {text.secondary}."""
     color = "text.secondary" if item["cancelled"] else "text.primary"
-    h = pen.text(x, y, item["title"], TITLE_STYLE, color, width=width)[1]
+    h = pen.text(x, y, item["title"], text_style, color, width=width)[1]
     if item["cancelled"]:
-        style = T.type_style(TITLE_STYLE)
+        style = T.type_style(text_style)
         for n, line in enumerate(wrap(item["title"], width, style["size"])):
-            lw = Pen().text(0, 0, line, TITLE_STYLE, color)[0]
+            lw = Pen().text(0, 0, line, text_style, color)[0]
             mid = y + n * style["line"] + style["line"] / 2 + 1
             pen.line(x, mid, x + lw, mid, T.color(color), width=1)
     return h
@@ -484,7 +483,7 @@ REUSE = "\n".join([
 
 CANVAS_NOTES = [
     "Story 239 „Termine ansehen“ (Ticket 239), Teil Terminliste (Task 269; das Termin-Detail steht in"
-    " S239-termine-ansehen und folgt mit Task 270). Zu sehen: Kommende als Startseite, Vergangene als Unterseite,"
+    " S239-termin-detail, Task 270). Zu sehen: Kommende als Startseite, Vergangene als Unterseite,"
     " Leer in drei Varianten, Laden, Fehler. Nicht Teil: Anlegen (Ticket 14), Ändern und Absagen (Ticket 15),"
     " Löschen (Ticket 143), Antworten (F-005, nur Platzhalter), Kalender-Feed, Suche und Filter, Umrechnung auf"
     " die Zeitzone der Person (Ticket 16).",
@@ -514,7 +513,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    return s9.frame_line(bp, not screen.get("page"), "termine")
+    return s9.frame_line(bp, not screen.get("page"), "termine", screen.get("column", "{size.content-max}"))
 
 
 def notes_text(screen, bp):

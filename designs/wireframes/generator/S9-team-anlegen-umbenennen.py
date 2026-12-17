@@ -173,11 +173,12 @@ def frame_height(bp, content_bottom):
     return max(MIN_FRAME_HEIGHT, content_bottom + inset)
 
 
-def framed_screen(parts_factory, active="teams"):
-    """Seite im App-Rahmen (Platzhalter, S105), Inhalt mittig in size.content-max; active: Navigationspunkt."""
+def framed_screen(parts_factory, active="teams", max_width=None):
+    """Seite im App-Rahmen (Platzhalter, S105), Inhalt mittig in size.content-max oder max_width (px); active:
+    Navigationspunkt."""
     def draw(pen, x, y, bp):
         _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", active)
-        column = min(aw - 2 * T.px(bp["side"]), T.px("size.content-max"))
+        column = min(aw - 2 * T.px(bp["side"]), max_width or T.px("size.content-max"))
         parts = parts_factory(column, bp)
         top = ay + T.px(FRAME_TOP)
         height = frame_height(bp, top + stack(Pen(), 0, 0, parts))
@@ -409,11 +410,11 @@ def screen_height(screen, bp):
 NAV_LABELS = {"teams": "Teams", "termine": "Termine"}
 
 
-def frame_line(bp, dialog, active="teams"):
+def frame_line(bp, dialog, active="teams", column="{size.content-max}"):
     """Erste Anmerkung je Rahmen: Seite im App-Rahmen mit aktivem Navigationspunkt, Inhaltsbreite und Rändern."""
     return ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; Navigationspunkt %s aktiv),"
-            " Inhalt mittig in höchstens {size.content-max}; Rand oben {%s}, seitlich {%s}"
-            % (bp["range"], NAV_LABELS[active], bp["top"] if dialog else FRAME_TOP, bp["side"]))
+            " Inhalt mittig in höchstens %s; Rand oben {%s}, seitlich {%s}"
+            % (bp["range"], NAV_LABELS[active], column, bp["top"] if dialog else FRAME_TOP, bp["side"]))
 
 
 def notes_text(screen, bp):

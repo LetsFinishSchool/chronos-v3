@@ -10,7 +10,8 @@ status: offen   # Mensch setzt: angenommen | abgelehnt | zurückgestellt
 Die Datumskachel (Wochentag, Tag, Monat) ist seit Task 269 eine Komponente in S105
 (`designs/wireframes/generator/S105-basiskomponenten.py`, Abschnitt „Datumskachel“). Sie steht in jeder
 Terminzeile (52 px), in „Als Nächstes“ und im Termin-Detail (68 px). Beide Maße haben kein Token; Wireframes
-S239-terminliste und S239-termine-ansehen nennen sie als feste Werte. Der Entwurf Richtung A führt sie schon als
+S239-terminliste und S239-termin-detail (bis Task 270: S239-termine-ansehen) nennen sie als feste Werte. Der
+Entwurf Richtung A führt sie schon als
 `size.date-tile` (52px) und `size.date-tile-large` (68px) in `designs/entwurf/richtung-a/tokens.json`.
 Nach den Regeln in `designs/README.md` werden fehlende Tokens nicht im Wireframe-Task erfunden.
 
