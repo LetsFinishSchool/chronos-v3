@@ -350,6 +350,12 @@
     gap: var(--space-4);
   }
 
+  /* Im Dialog füllen alle Felder die Breite, sonst stünden Titel und Team schmaler als das Paar aus Datum und Uhrzeit. */
+  form :global(.field),
+  form :global(fieldset) {
+    max-width: none;
+  }
+
   .empty p {
     margin: 0;
     color: var(--text-primary);
