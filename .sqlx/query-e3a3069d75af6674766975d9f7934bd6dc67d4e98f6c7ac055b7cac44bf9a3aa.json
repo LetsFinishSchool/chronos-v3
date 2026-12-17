@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "DELETE FROM appointment WHERE team_id = ANY($1)",
+  "query": "DELETE FROM appointment WHERE id = ANY($1)",
   "describe": {
     "columns": [],
     "parameters": {
@@ -10,5 +10,5 @@
     },
     "nullable": []
   },
-  "hash": "73b71a8b16093f1a01a4d6f4f906b760c49090072812ce707efd813023d35856"
+  "hash": "e3a3069d75af6674766975d9f7934bd6dc67d4e98f6c7ac055b7cac44bf9a3aa"
 }

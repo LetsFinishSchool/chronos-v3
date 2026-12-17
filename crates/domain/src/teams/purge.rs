@@ -1,6 +1,6 @@
 //! Endgültiges Entfernen gelöschter Teams nach der Aufbewahrungsfrist (K-004, K-008) durch den
 //! Worker. Die Operation `team.purge_expired` ruft je Objektart eine Funktion auf; spätere
-//! Objektarten (#198 bis #202) hängen ihre Bereinigung an derselben Stelle ein.
+//! Objektarten (#199 bis #202) hängen ihre Bereinigung an derselben Stelle ein.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{Context, Error, Mode, Operation, Scope, register_operation};
@@ -24,22 +24,36 @@ async fn lock_expired_teams(connection: &mut PgConnection) -> Result<Vec<Uuid>, 
     .await
 }
 
-/// Termine samt ihren Verlaufseinträgen. Zuerst, weil `appointment.team_id` auf das Team zeigt.
+/// Termine abgelaufener Teams (Fremdschlüssel `appointment.team_id`) und einzeln gelöschte
+/// Termine nach Ablauf der Frist, samt ihren Verlaufseinträgen. Zuerst, weil
+/// `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in Kennungsreihenfolge
+/// gesperrt, wie bei den Teams.
 async fn purge_appointments(
     connection: &mut PgConnection,
     teams: &[Uuid],
-) -> Result<(), sqlx::Error> {
+) -> Result<u64, sqlx::Error> {
+    let appointments = sqlx::query_scalar!(
+        "SELECT id FROM appointment \
+         WHERE team_id = ANY($1) OR deleted_at < now() - make_interval(days => $2) \
+         ORDER BY id FOR UPDATE",
+        teams,
+        DELETION_RETENTION_DAYS
+    )
+    .fetch_all(&mut *connection)
+    .await?;
+    if appointments.is_empty() {
+        return Ok(0);
+    }
     sqlx::query!(
-        "DELETE FROM history WHERE object_kind = 'appointment' \
-         AND object_id IN (SELECT id FROM appointment WHERE team_id = ANY($1))",
-        teams
+        "DELETE FROM history WHERE object_kind = 'appointment' AND object_id = ANY($1)",
+        &appointments
     )
     .execute(&mut *connection)
     .await?;
-    sqlx::query!("DELETE FROM appointment WHERE team_id = ANY($1)", teams)
+    let removed = sqlx::query!("DELETE FROM appointment WHERE id = ANY($1)", &appointments)
         .execute(connection)
         .await?;
-    Ok(())
+    Ok(removed.rows_affected())
 }
 
 async fn purge_memberships(
@@ -76,6 +90,8 @@ pub struct PurgeExpiredTeams {}
 pub struct TeamsPurged {
     /// Number of teams removed for good.
     pub purged_teams: u64,
+    /// Number of appointments removed for good, including those of removed teams.
+    pub purged_appointments: u64,
 }
 
 pub struct TeamPurgeExpired;
@@ -84,7 +100,7 @@ impl Operation for TeamPurgeExpired {
     type Params = PurgeExpiredTeams;
     type Output = TeamsPurged;
     const NAME: &'static str = "team.purge_expired";
-    const DESCRIPTION: &'static str = "Removes teams deleted more than 30 days ago for good, with their sub-teams, memberships, appointments and history entries; reserved for the rule actor.";
+    const DESCRIPTION: &'static str = "Removes teams and appointments deleted more than 30 days ago for good, with sub-teams, memberships, appointments of removed teams and history entries; reserved for the rule actor.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &PurgeExpiredTeams) -> Scope {
@@ -95,13 +111,17 @@ impl Operation for TeamPurgeExpired {
     // Kennungen wieder festhalten.
     async fn run(ctx: &mut Context<'_>, _: PurgeExpiredTeams) -> Result<TeamsPurged, Error> {
         let teams = lock_expired_teams(ctx.db()).await?;
-        if teams.is_empty() {
-            return Ok(TeamsPurged { purged_teams: 0 });
-        }
-        purge_appointments(ctx.db(), &teams).await?;
-        purge_memberships(ctx.db(), &teams).await?;
-        let purged_teams = purge_teams(ctx.db(), &teams).await?;
-        Ok(TeamsPurged { purged_teams })
+        let purged_appointments = purge_appointments(ctx.db(), &teams).await?;
+        let purged_teams = if teams.is_empty() {
+            0
+        } else {
+            purge_memberships(ctx.db(), &teams).await?;
+            purge_teams(ctx.db(), &teams).await?
+        };
+        Ok(TeamsPurged {
+            purged_teams,
+            purged_appointments,
+        })
     }
 }
 register_operation!(TeamPurgeExpired);
