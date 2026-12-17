@@ -1465,6 +1465,7 @@ SYMBOLS = [
     ("clock", "Zeit eines Termins", "text.secondary"),
     ("map-pin", "Ort eines Termins", "text.secondary"),
     ("ban", "Termin abgesagt (Badge)", "text.secondary"),
+    ("ellipsis", "Weitere Aktionen (Menü, Task 270)", "text.primary"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
 
