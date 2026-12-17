@@ -5,6 +5,69 @@
  */
 export type TeamId = string
 
+export interface AppointmentCancelParams {
+/**
+ * Identifier of the appointment to cancel.
+ */
+id: string
+}
+/**
+ * An appointment with all details.
+ */
+export interface AppointmentCancelResult {
+/**
+ * Free-text description; may be empty.
+ */
+description: string
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of the appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
 export interface AppointmentCreateParams {
 /**
  * Description, at most 2000 characters; may be empty.

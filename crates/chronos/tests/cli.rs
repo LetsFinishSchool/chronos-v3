@@ -633,6 +633,7 @@ fn schema_lists_the_registered_operations() {
     assert_eq!(
         names,
         [
+            "appointment.cancel",
             "appointment.create",
             "appointment.get",
             "appointment.list",
