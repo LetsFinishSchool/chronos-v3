@@ -47,6 +47,10 @@ WIDE_MAX = 1040  # Maß ohne Token (Entwurf: size.wide-max), Vorschlag in wiki/p
 MAIN_SHARE = 3 / 5  # Desktop: Spalten 3fr und 2fr wie im Entwurf
 FACT_STYLE = "body-m-semibold"
 SKELETON_TEXT = "Lädt …"
+SKELETON_TEAM_WIDTH = 120
+SKELETON_TITLE_SHARE = 0.8
+SKELETON_ROW_SHARES = (0.55, 0.4, 0.65)
+SKELETON_BAR_INSET = 4
 
 BTN_EDIT = dict(SECONDARY, key="appointment-edit", sample="Bearbeiten", icon="pencil")
 BTN_MORE = dict(SECONDARY, key="appointment-more", sample="Weitere Aktionen", icon="ellipsis", icon_only=True)
@@ -236,32 +240,33 @@ def skeleton_bar(pen, x, y, w, h):
     pen.rect(x, y, w, h, fill=T.color("bg.muted"), stroke=T.color("bg.muted"), radius=T.px("radius.md"))
 
 
-def draw_skeleton(pen, x, y, width, bp):
+def draw_skeleton(pen, x, y, width):
     """Skelett von Kopf und Angabenkarte in {bg.muted}, darunter „Lädt …“ (role=status)."""
     muted = T.color("bg.muted")
     gap = T.px("space.4")
     text_x, text_w = x + DATE_TILE_LARGE + gap, width - DATE_TILE_LARGE - gap
     pen.rect(x, y, DATE_TILE_LARGE, DATE_TILE_LARGE, fill=muted, stroke=muted, radius=T.px("radius.xl"))
-    skeleton_bar(pen, text_x, y + T.px("space.3"), min(120, text_w * 0.5), T.px("space.3"))
-    skeleton_bar(pen, text_x, y + T.px("space.8"), text_w * 0.8, T.px("space.6"))
+    skeleton_bar(pen, text_x, y + T.px("space.3"), min(SKELETON_TEAM_WIDTH, text_w / 2), T.px("space.3"))
+    skeleton_bar(pen, text_x, y + T.px("space.8"), text_w * SKELETON_TITLE_SHARE, T.px("space.6"))
     top = y + DATE_TILE_LARGE + T.px("space.6")
     pad, line = T.px("space.5"), T.type_style(FACT_STYLE)["line"]
-    rows = 3
+    rows = len(SKELETON_ROW_SHARES)
     card_h = 2 * pad + rows * line + (rows - 1) * T.px("space.3")
     pen.rect(x, top, width, card_h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
              radius=T.px("radius.2xl"))
-    for n, share in enumerate((0.55, 0.4, 0.65)):
+    for n, share in enumerate(SKELETON_ROW_SHARES):
         row_y = top + pad + n * (line + T.px("space.3"))
         pen.rect(x + pad, row_y + (line - ICON_MD) / 2, ICON_MD, ICON_MD, fill=muted, stroke=muted,
                  radius=T.px("radius.md"))
-        skeleton_bar(pen, x + pad + ICON_MD + T.px("space.3"), row_y + 4, (width - 2 * pad) * share, line - 8)
+        skeleton_bar(pen, x + pad + ICON_MD + T.px("space.3"), row_y + SKELETON_BAR_INSET, (width - 2 * pad) * share,
+                     line - 2 * SKELETON_BAR_INSET)
     status_y = top + card_h + T.px("space.2")
     status_h = pen.text(x, status_y, SKELETON_TEXT, "body-s-regular", "text.muted")[1]
     return status_y + status_h - y
 
 
 def page_loading(width, bp):
-    return [top_row(width, bp, actions=False), lambda pen, x, y: draw_skeleton(pen, x, y, width, bp)]
+    return [top_row(width, bp, actions=False), lambda pen, x, y: draw_skeleton(pen, x, y, width)]
 
 
 def page_error(width, bp):

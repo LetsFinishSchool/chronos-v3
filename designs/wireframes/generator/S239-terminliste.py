@@ -6,8 +6,8 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Die Bausteine (Button, Badge, Alert, Datumskachel, „Als Nächstes“-Karte, App-Rahmen) kommen aus
 S105-basiskomponenten.py, Seitenkopf-Muster und Stapel aus S9-team-anlegen-umbenennen.py. Das Skript des
-Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt, Zeitzone) und das Rahmenlayout
-von hier.
+Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt), Rücklink, Titel und das
+Rahmenlayout von hier.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-terminliste.py
 """
@@ -48,7 +48,6 @@ BTN_TEAMS = dict(SECONDARY, key="appointments-empty-teams", sample="Zu den Teams
 BTN_RETRY = dict(SECONDARY, key="appointments-retry", sample="Erneut versuchen", icon="refresh-cw")
 BADGE_CANCELLED = s105.BADGE_CANCELLED
 
-TIME_ZONE = "Europe/Berlin"
 MEETING, DEADLINE = "meeting", "deadline"
 
 
