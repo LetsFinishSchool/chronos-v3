@@ -526,6 +526,199 @@
       }
     },
     {
+      "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
+      "mode": "write",
+      "name": "appointment.update",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "description": {
+            "description": "New description, at most 2000 characters; an empty text clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "ends_local": {
+            "description": "New end as local time, same format. Only a meeting has an end; a deadline refuses it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment to change."
+          },
+          "location": {
+            "description": "New location, at most 100 characters; an empty text clears it.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "starts_local": {
+            "description": "New start as local time in the time zone of the appointment: `YYYY-MM-DDTHH:MM` or\n`YYYY-MM-DDTHH:MM:SS`, no offset.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "title": {
+            "description": "New title, 1 to 100 characters after trimming.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "UpdateAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "AppointmentKind": {
+            "description": "Kind of an appointment.",
+            "oneOf": [
+              {
+                "const": "meeting",
+                "description": "Has a start and an end.",
+                "type": "string"
+              },
+              {
+                "const": "deadline",
+                "description": "Deadline or marker: a single point in time, no end.",
+                "type": "string"
+              }
+            ]
+          },
+          "AppointmentStatus": {
+            "description": "Status of an appointment. Whether it is over follows from its end and is not stored (M-003).",
+            "oneOf": [
+              {
+                "enum": [
+                  "planned"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "cancelled",
+                "description": "Called off; it stays visible, flagged as cancelled.",
+                "type": "string"
+              }
+            ]
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "An appointment with all details.",
+        "properties": {
+          "description": {
+            "description": "Free-text description; may be empty.",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End as RFC 3339 timestamp in UTC; `null` for a deadline."
+          },
+          "ends_local": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
+          },
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
+          },
+          "kind": {
+            "$ref": "#/$defs/AppointmentKind",
+            "description": "Meeting (with end) or deadline (single point in time)."
+          },
+          "location": {
+            "description": "Location; may be empty.",
+            "type": "string"
+          },
+          "starts_at": {
+            "description": "Start as RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "starts_local": {
+            "description": "Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/AppointmentStatus",
+            "description": "Planned or cancelled."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Team the appointment belongs to."
+          },
+          "team_name": {
+            "description": "Name of that team.",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "IANA name of the time zone the appointment was planned in.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title, 1 to 100 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "kind",
+          "status",
+          "title",
+          "location",
+          "starts_at",
+          "ends_at",
+          "time_zone",
+          "starts_local",
+          "ends_local",
+          "description"
+        ],
+        "title": "AppointmentDetail",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
       "mode": "write",
       "name": "team.create",
