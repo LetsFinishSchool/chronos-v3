@@ -19,6 +19,8 @@ import type {
   TeamDeletePreviewResult,
   TeamListParams,
   TeamListResult,
+  TeamPurgeExpiredParams,
+  TeamPurgeExpiredResult,
   TeamRenameParams,
   TeamRenameResult,
 } from "./types.js";
@@ -33,6 +35,7 @@ export interface Operations {
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
   "team.list": { params: TeamListParams; result: TeamListResult };
+  "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
 }
 
@@ -46,5 +49,6 @@ export const operationNames = [
   "team.delete",
   "team.delete_preview",
   "team.list",
+  "team.purge_expired",
   "team.rename",
 ] as const satisfies readonly (keyof Operations)[];

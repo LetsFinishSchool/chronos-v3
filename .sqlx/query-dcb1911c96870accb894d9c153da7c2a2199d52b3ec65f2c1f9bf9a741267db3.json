@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM history WHERE object_kind = 'team' AND object_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "dcb1911c96870accb894d9c153da7c2a2199d52b3ec65f2c1f9bf9a741267db3"
+}

@@ -642,6 +642,7 @@ fn schema_lists_the_registered_operations() {
             "team.delete",
             "team.delete_preview",
             "team.list",
+            "team.purge_expired",
             "team.rename"
         ]
     );

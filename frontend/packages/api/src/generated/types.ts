@@ -450,6 +450,15 @@ name: string
  */
 parent_team_id: (TeamId | null)
 }
+export interface TeamPurgeExpiredParams {
+
+}
+export interface TeamPurgeExpiredResult {
+/**
+ * Number of teams removed for good.
+ */
+purged_teams: number
+}
 export interface TeamRenameParams {
 /**
  * New team name, at most 32 characters after trimming.

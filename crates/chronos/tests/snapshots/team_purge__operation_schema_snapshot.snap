@@ -1,0 +1,30 @@
+---
+source: crates/chronos/tests/team_purge.rs
+expression: purge
+---
+{
+  "description": "Removes teams deleted more than 30 days ago for good, with their sub-teams, memberships, appointments and history entries; reserved for the rule actor.",
+  "mode": "write",
+  "name": "team.purge_expired",
+  "params": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "title": "PurgeExpiredTeams",
+    "type": "object"
+  },
+  "result": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "purged_teams": {
+        "description": "Number of teams removed for good.",
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "purged_teams"
+    ],
+    "title": "TeamsPurged",
+    "type": "object"
+  }
+}
