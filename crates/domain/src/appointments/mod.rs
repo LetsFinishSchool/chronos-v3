@@ -13,6 +13,7 @@ use crate::teams::TeamId;
 
 mod cancel;
 mod create;
+mod delete;
 mod entry;
 mod get;
 mod list;
@@ -20,6 +21,7 @@ mod update;
 
 pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
+pub use delete::{DeletedAppointment, delete_appointment, delete_appointments_of_teams};
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
 pub use list::{AppointmentList, AppointmentsListed, ListAppointments};
