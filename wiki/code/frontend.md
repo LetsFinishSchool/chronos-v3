@@ -7,9 +7,12 @@ sources:
   - issue:#117
   - issue:#245
   - issue:#246
+  - issue:#250
   - frontend/app/src/lib/appointments/AppointmentCreateDialog.svelte
   - frontend/app/src/lib/appointments/form.ts
   - frontend/e2e/appointment-create.spec.ts
+  - frontend/app/src/lib/appointments/AppointmentEditDialog.svelte
+  - frontend/e2e/story-appointment-change.spec.ts
   - frontend/e2e/story-appointment-create.spec.ts
   - issue:#142
   - frontend/packages/api/test/error-codes.test.ts
@@ -331,3 +334,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Komponenten angepasst:** `RadioGroup` kennt `description` je Option (`aria-describedby`); `Dialog` scrollt den Inhalt und lässt Titel und Aktionen stehen (`dialog[open] { display: flex }`, nur offen, sonst bliebe er sichtbar).
 - **Fluent:** Schlüssel `appointment-*` und `appointments-create`/`appointments-created` (Bindestriche statt der Punkte im Wireframe).
 - **Stolpersteine E2E:** Die Teamliste des Test-Principals wächst mit jedem Lauf, ein Team nie vorgewählt annehmen; Teams im Test über `selectOption({ label })` wählen. In Mocks zählt der erste `team.list`-Aufruf der Liste, der zweite dem Dialog. Das Bottom Sheet blendet 32 px verschoben ein: Maße erst mit `reducedMotion: "reduce"` messen. Tab verlässt das modale Dialog-Element in die Browseroberfläche (`activeElement` ist dann `body`). `app-frame.spec.ts` „Leiste unten“ ist im Volllauf selten rot, weil die Teamliste durch parallele Tests wächst; einzeln grün.
+
+## Termin bearbeiten und absagen (#250)
+- **Dateien in `lib/appointments/`:** `AppointmentEditDialog` (lädt beim Öffnen `appointment.get`; Zustände Laden, Ladefehler, nicht verfügbar, abgesagt, Formular), `AppointmentCancelDialog` (`stackedActions`, Fokus auf „Nicht absagen“ über `data-cancel-keep`, Dialog fokussiert sonst den Schließen-Knopf), `AppointmentActions` (Button „Bearbeiten“ und Menü „Weitere Aktionen“, eigenes Menü mit `role=menu`; kein Eintrag „Löschen“, das gehört zu #290), `field-messages.ts` (Meldungen je Feld, von Anlegen und Bearbeiten geteilt). `form.ts`: `valuesFromAppointment`, `changesOf` (nur Geändertes, bei „Nur Zeitpunkt“ nie ein Ende), `formError`. `api.ts`: `updateAppointment` (Fälle `updated`/`invalid`/`cancelled`/`gone`/`failed`), `cancelAppointment`.
+- **Serverfehler:** Ein inzwischen abgesagter Termin kommt als `validation_error` mit `field=status`, `reason=cancelled` (#248), nicht als `state_conflict`; `not_found` heißt „nicht mehr verfügbar“. Abgesagt und nicht verfügbar zeigen im Dialog nur eine Warnung und „Schließen“; die Detailseite lädt dann still neu (`load(id, true)`).
+- **Detailseite:** Nach Speichern oder Absagen ist die Antwort des Servers schon der neue Stand (`applied`), ein Neuladen würde die Aktionen und damit den Fokus entfernen. Die Statusmeldung wird erst nach dem Schließen des Dialogs eingefügt (sonst sagt Hilfstechnik sie nicht an). Fokus danach: „Bearbeiten“ bzw. „Weitere Aktionen“, bei abgesagtem Termin das zweite.
+- **Namen der Aktionen** nennen den Termin (`appointment-edit-named`, `appointment-more-named`, WCAG 2.5.3); Texte `appointment-edit-*`, `appointment-cancel-*`, die Statusmeldung nach dem Absagen heißt `appointment-cancel-done`, weil `appointment-cancelled` das Abzeichen der Liste ist.
+- **Ohne Änderung** schließt „Speichern“ den Dialog ohne Anfrage und ohne Meldung (Wireframe S15).
+- **E2E-Stolpersteine:** `aria-disabled` gilt für Playwright als nicht anklickbar, `click({ force: true })`. Der Rahmen um das Menü-Symbol ist nicht fokussierbar, Fokus zurück auf den Knopf selbst. Tabelle `history` hat keinen Zustand (`new_state`), die geänderten Felder stehen in `outbox.payload->>'changed'` (Leerzeichen nach dem Komma). Hilfen: `e2e/support/appointment-detail.ts`. Tests: `appointment-edit.spec.ts`, `appointment-cancel.spec.ts`, `story-appointment-change.spec.ts`.
