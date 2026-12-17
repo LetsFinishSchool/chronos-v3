@@ -24,6 +24,9 @@ In `designs/tokens/tokens.json` unter `size`:
 
 Danach `tokens:css` laufen lassen und den Wireframe S239-termin-detail auf `{size.wide-max}` umstellen.
 
+In `designs/README.md`, Abschnitt Wireframes, Punkt „App-Rahmen“: „… zeigen den Inhalt in der mittigen Spalte
+(`size.content-max`, zweispaltige Ansichten wie das Termin-Detail `size.wide-max`).“
+
 ## Wirkung
 Eigener Design-System-Task vor der Umsetzung des Termin-Details (#245). Bei 1280 px wirkt das Maß noch nicht (die
 Spalte ist dort 920 px), erst bei breiteren Fenstern. Tokentest unverändert (nur ein Maß).
