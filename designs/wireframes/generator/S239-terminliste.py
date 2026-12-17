@@ -187,14 +187,14 @@ def draw_trailing(pen, x, y, item):
         draw_slot(pen, x, y, w, h, ANSWER_SLOT)
 
 
-def draw_title(pen, x, y, width, item):
+def draw_title(pen, x, y, width, item, text_style=TITLE_STYLE):
     """Titel; ein abgesagter Termin ist durchgestrichen und in {text.secondary}."""
     color = "text.secondary" if item["cancelled"] else "text.primary"
-    h = pen.text(x, y, item["title"], TITLE_STYLE, color, width=width)[1]
+    h = pen.text(x, y, item["title"], text_style, color, width=width)[1]
     if item["cancelled"]:
-        style = T.type_style(TITLE_STYLE)
+        style = T.type_style(text_style)
         for n, line in enumerate(wrap(item["title"], width, style["size"])):
-            lw = Pen().text(0, 0, line, TITLE_STYLE, color)[0]
+            lw = Pen().text(0, 0, line, text_style, color)[0]
             mid = y + n * style["line"] + style["line"] / 2 + 1
             pen.line(x, mid, x + lw, mid, T.color(color), width=1)
     return h
