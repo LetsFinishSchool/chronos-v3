@@ -65,6 +65,16 @@ const SERVER_REASONS = new Map<string, CreateFieldReason>([
   ["not_after_start", "not-after-start"],
 ]);
 
+type Invalid = { kind: "invalid"; field: CreateField; reason: CreateFieldReason };
+
+/** Übersetzt `validation_error` des Servers in ein Formularfeld; `undefined`, wenn Feld oder Grund unbekannt sind. */
+function toInvalid(error: ApiError): Invalid | undefined {
+  if (error.code !== "validation_error") return undefined;
+  const field = SERVER_FIELDS.get(error.params.field ?? "");
+  const reason = SERVER_REASONS.get(error.params.reason ?? "");
+  return field && reason ? { kind: "invalid", field, reason } : undefined;
+}
+
 // `not_found` heißt: unbekanntes Team, keine Mitgliedschaft oder gelöschtes Team (#244), der Server unterscheidet es absichtlich nicht.
 export async function createAppointment(input: NewAppointment, options?: CallOptions): Promise<CreateAppointmentResult> {
   try {
@@ -86,12 +96,65 @@ export async function createAppointment(input: NewAppointment, options?: CallOpt
   } catch (error) {
     if (error instanceof ApiError) {
       if (error.code === "not_found") return { kind: "not-permitted" };
-      if (error.code === "validation_error") {
-        const field = SERVER_FIELDS.get(error.params.field ?? "");
-        const reason = SERVER_REASONS.get(error.params.reason ?? "");
-        if (field && reason) return { kind: "invalid", field, reason };
-      }
+      const invalid = toInvalid(error);
+      if (invalid) return invalid;
     }
+    return { kind: "failed" };
+  }
+}
+
+/** Nur die geänderten Felder; was fehlt, bleibt am Termin, wie es ist. Zeiten als Ortszeit `YYYY-MM-DDTHH:MM`. */
+export type AppointmentChanges = {
+  title?: string;
+  startsLocal?: string;
+  endsLocal?: string;
+  location?: string;
+  description?: string;
+};
+
+export type UpdateAppointmentResult =
+  | { kind: "updated"; appointment: AppointmentDetail }
+  | Invalid
+  // `validation_error` mit `field = status`, `reason = cancelled` (#248): Der Termin wurde inzwischen abgesagt.
+  | { kind: "cancelled" }
+  // Unbekannt, keine Mitgliedschaft oder gelöschtes Team: der Server antwortet in allen Fällen mit `not_found`.
+  | { kind: "gone" }
+  | { kind: "failed" };
+
+export async function updateAppointment(id: string, changes: AppointmentChanges, options?: CallOptions): Promise<UpdateAppointmentResult> {
+  try {
+    const appointment = await call(
+      "appointment.update",
+      {
+        id,
+        ...(changes.title !== undefined ? { title: changes.title.trim() } : {}),
+        ...(changes.startsLocal !== undefined ? { starts_local: changes.startsLocal } : {}),
+        ...(changes.endsLocal !== undefined ? { ends_local: changes.endsLocal } : {}),
+        ...(changes.location !== undefined ? { location: changes.location.trim() } : {}),
+        ...(changes.description !== undefined ? { description: changes.description.trim() } : {}),
+      },
+      options,
+    );
+    return { kind: "updated", appointment };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "not_found") return { kind: "gone" };
+      if (error.code === "validation_error" && error.params.field === "status" && error.params.reason === "cancelled") return { kind: "cancelled" };
+      const invalid = toInvalid(error);
+      if (invalid) return invalid;
+    }
+    return { kind: "failed" };
+  }
+}
+
+export type CancelAppointmentResult = { kind: "cancelled"; appointment: AppointmentDetail } | { kind: "gone" } | { kind: "failed" };
+
+// Ist der Termin schon abgesagt, liefert der Server ihn unverändert zurück (#249); das ist hier kein Fehler.
+export async function cancelAppointment(id: string, options?: CallOptions): Promise<CancelAppointmentResult> {
+  try {
+    return { kind: "cancelled", appointment: await call("appointment.cancel", { id }, options) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "gone" };
     return { kind: "failed" };
   }
 }
