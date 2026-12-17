@@ -29,8 +29,10 @@ sources:
   - issue:#265
   - issue:#269
   - designs/wireframes/generator/S239-terminliste.py
+  - issue:#270
+  - designs/wireframes/generator/S239-termin-detail.py
 confidence: mittel
-last-verified: 2026-12-15
+last-verified: 2026-12-17
 ---
 
 # Wireframe-Generator und Prüfung
@@ -149,3 +151,10 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - Fluent-Schlüssel im neuen Wireframe mit Bindestrich wie im Code (`appointments-title`), nicht mit Punkt wie im alten S239.
 - **Stolpersteine:** Mobil bricht die Überschrift „… Zustand Ohne Berechtigung …“ um, `check.py` findet den Zustandsnamen dann nicht mehr; ihn im n/a-Kasten nennen. Unverändertheit von Bildschirmen über Byte-Vergleich (andere Wireframes) bzw. gerenderten Pixelvergleich je Rahmen (Detail nach Verschiebung, Abweichung ≤ 2 Pixel Kantenglättung). Durchstreichen ist eine Linie je umbrochener Titelzeile; die geschätzte Textbreite lässt sie leicht überstehen.
 - Vorschläge: `wiki/proposals/2026-12-15-token-datumskachel.md`, `wiki/proposals/2026-12-15-art-frist-marke-nicht-sichtbar.md` (Story-239-Kriterium „Art“, S14-Radiogruppe).
+
+## S239-termin-detail, Detail nach Entwurf (#270)
+`S239-termin-detail.{excalidraw,svg}` (per `git mv` aus `S239-termine-ansehen.*`). Zustände: Normal als Treffen, mehrtägig, abgesagt, Frist/Marke, Laden (Skelett), Fehler, Nicht gefunden (= Ohne Berechtigung); Leer nicht zutreffend.
+- **PO-Entscheidungen vor der Umsetzung (2026-12-17):** Zeitzone nicht anzeigen, Zeiten in der Zeitzone der Person (K-007; bis #16 Europe/Berlin wie Story 239); Angaben kompakt mit Symbolen (`calendar`, `clock`, `map-pin` in `text.brand`, `size.icon-md`) statt Beschriftung/Wert-Liste, für Hilfstechnik `dl` mit unsichtbaren Beschriftungen; „Bearbeiten“ oben rechts neben dem Rücklink (Mobil nur Stift), daneben Icon-Button „…“ (`ellipsis`) mit Menü für Absagen (Story 15) und Löschen (#143); unten Platz für Rückmeldungen (Deine Antwort #18, Nachrichten #73, Antwortübersicht #19), Desktop zwei Spalten 3 : 2 wie im Entwurf. Aktionen und Rückmeldungen sind gestrichelte Platzhalter.
+- **Eigene Entscheidungen (PO prüft im PR):** Titel auf Mobil `heading-h2` (neben der 68-px-Kachel bleiben ca. 200 px, „Anmeldeschluss“ passt in h1 nicht), sonst h1; über dem Titel nur das Team (Art unsichtbar seit #269); Rücklink „Termine“ wie in der Liste; mehrtägig „Freitag, 18. – Sonntag, 20. Dezember“ und „Fr 18:00 – So 14:00 Uhr“; bei Frist/Marke kein Rückmeldeplatz, Karte bleibt auf Desktop in der linken Spalte; Aktionsplätze nicht in Laden/Fehler/Nicht gefunden.
+- **Technik:** `s9.framed_screen(..., max_width=)` erlaubt eine breitere Spalte (hier `WIDE_MAX` 1040 px ohne Token, Vorschlag `size.wide-max`); `tl.draw_title(..., text_style=)` streicht auch große Titel durch. S9 und die Liste blieben byte-gleich. Symbol `ellipsis` neu in `icons.py` (stand schon in K-012) und im S105-Abschnitt „Symbole“.
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` und `magick -crop` je Rahmen angesehen. Keine neue Komponente; Karte „Wann und wo“ im Story-Wireframe gezeichnet.

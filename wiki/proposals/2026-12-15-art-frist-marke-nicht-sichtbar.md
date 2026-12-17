@@ -14,8 +14,8 @@ Zeitpunkt erscheint als „23:59 Uhr“, ein Treffen als Zeitbereich „19:00 �
 Dem stehen entgegen:
 - Story 239, Akzeptanzkriterium 3: „Jeder Eintrag zeigt Titel, **Art**, Team, Beginn …“.
 - Wireframe S14 (Dialog „Termin anlegen“, Task 130): Radiogruppe „Treffen“ / „Frist oder Marke“.
-- Wireframe S239-termine-ansehen (Detail): Zeile „Treffen · Team“ bzw. „Frist/Marke · Team“ (überarbeitet mit
-  Task 270).
+- Wireframe S239-termine-ansehen (Detail): Zeile „Treffen · Team“ bzw. „Frist/Marke · Team“. Erledigt mit
+  Task 270: Das Detail heißt jetzt S239-termin-detail und zeigt über dem Titel nur noch das Team.
 - Glossar (`docs/req42/08-terminologie/glossar.md`): Begriff „Frist/Marke“ als Art eines Termins. Als
   Fachbegriff bleibt er richtig; nur die Oberfläche soll ihn nicht zeigen.
 
