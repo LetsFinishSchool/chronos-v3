@@ -84,7 +84,7 @@
     </IconButton>
   </span>
   {#if open}
-    <div id={menuId} class="menu" role="menu" aria-label={t("appointment-more")} data-appointment-menu bind:this={menu}>
+    <div id={menuId} class="menu" role="menu" aria-label={t("appointment-more-named", { title })} data-appointment-menu bind:this={menu}>
       <!-- `aria-disabled` statt `disabled`: Der Eintrag bleibt für Hilfstechnik erreichbar und löst nichts aus. -->
       <button
         type="button"
