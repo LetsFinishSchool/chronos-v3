@@ -1252,8 +1252,8 @@ def team_tile_section(bp):
 
 # --- Datumskachel und Terminangaben -------------------------------------
 
-DATE_TILE = 52  # Maß ohne Token (Entwurf: size.date-tile), Vorschlag in wiki/proposals
-DATE_TILE_LARGE = 68  # Maß ohne Token (Entwurf: size.date-tile-large)
+DATE_TILE = T.px("size.date-tile")
+DATE_TILE_LARGE = T.px("size.date-tile-large")
 META_STYLE = "body-s-regular"
 
 
@@ -1291,14 +1291,12 @@ def date_tile_section():
         "Neue Komponente aus Task 269 (Terminliste S239), wie im Entwurf Richtung A: Wochentag, Tag und Monat"
         " untereinander, mittig. Sie steht in jeder Terminzeile, in „Als Nächstes“ und im Termin-Detail und kehrt"
         " absehbar bei Veranstaltungen wieder.",
-        "klein: %d × %d px, Fläche {bg.muted}, Ecken {radius.lg}; Wochentag und Monat"
+        "klein: {size.date-tile} (%d px), Fläche {bg.muted}, Ecken {radius.lg}; Wochentag und Monat"
         " ({typography.style.nav-compact}, {text.secondary}), Tag ({typography.style.heading-h3}, {text.primary})."
-        % (DATE_TILE, DATE_TILE),
-        "groß: %d × %d px, Fläche {bg.accent}, Ecken {radius.xl}, alle Texte {text.on-accent}, Tag"
+        % DATE_TILE,
+        "groß: {size.date-tile-large} (%d px), Fläche {bg.accent}, Ecken {radius.xl}, alle Texte {text.on-accent}, Tag"
         " {typography.style.heading-h2}. Auf {bg.accent} steht nur der Partnertext (K-012 Regel 12)."
-        % (DATE_TILE_LARGE, DATE_TILE_LARGE),
-        "Die Maße haben kein Token (im Entwurf size.date-tile und size.date-tile-large); Vorschlag in"
-        " wiki/proposals, bis dahin feste Werte.",
+        % DATE_TILE_LARGE,
         "Barrierefreiheit: Die Kachel ist aria-hidden, das volle Datum steht als Text für Hilfstechnik"
         " („Montag, 14. Dezember“) bei der Zeit des Termins.",
     ]
@@ -1538,7 +1536,7 @@ MISSING_TOKENS = "\n".join([
     " die Menüleiste aus Task 155 ab. Ohne Token: Breite des Konto-Menüs 240 px, Höhe der Team-Kachel 72 px,"
     " Pille der Navigation 56 × 30 px, Bildmarke 32 px (gezeichnet als Platzhalter).",
     "· Datumskachel, Badge mit Symbol und „Als Nächstes“ mit Termin: aus Task 269 (Terminliste, Story 239), hier"
-    " festgelegt. Ohne Token: Datumskachel %d und %d px (Vorschlag size.date-tile, size.date-tile-large)."
+    " festgelegt. Datumskachel {size.date-tile} (%d px) und {size.date-tile-large} (%d px)."
     % (DATE_TILE, DATE_TILE_LARGE),
     "· Maße ohne Token: Feldbreite 288 px (Hälfte von {size.text-max}), Höhe des Textbereichs 96 px.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",

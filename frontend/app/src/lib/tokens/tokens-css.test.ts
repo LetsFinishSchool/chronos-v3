@@ -67,6 +67,8 @@ describe("tokens.css", () => {
       "--size-nav-rail: 96px;",
       "--size-control: 44px;",
       "--motion-duration-short: 140ms;",
+      "--size-date-tile: 52px;",
+      "--size-date-tile-large: 68px;",
       "--motion-easing-standard: cubic-bezier(0.2, 0, 0, 1);",
       "--shadow-glow: 0px 8px 24px -8px #5B47381F, 0px 2px 6px -2px #5B473814;",
       "--gradient-glow: linear-gradient(to right, #A855F7 0%, #F472A6 55%, #FB9A4B 100%);",
@@ -75,7 +77,7 @@ describe("tokens.css", () => {
     ]) {
       expect(css).toContain(expected);
     }
-    expect(css).not.toMatch(/--size-(wide-max|date-tile)/);
+    expect(css).not.toMatch(/--size-wide-max/);
   });
 
   it("legt die Symbolgrößen auf 16, 20 und 24 px fest", () => {

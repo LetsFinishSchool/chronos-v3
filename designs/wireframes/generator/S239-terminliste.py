@@ -477,8 +477,7 @@ REUSE = "\n".join([
     "· Terminzeile und Wochengruppe (Kachel, Titel, Zeit und Ort, Team, rechts Abzeichen oder Antwort); sie"
     " kehrt absehbar bei Veranstaltungen wieder, wer sie dort braucht, hebt sie nach S105.",
     "· Skelett der Liste und Platzhalter für F-005 (gestrichelt).",
-    "· Fehlende Tokens (Vorschlag in wiki/proposals, nichts erfunden): Datumskachel 52 und 68 px"
-    " (size.date-tile, size.date-tile-large). Info-Alert mit Ersatzfarben wie in S105.",
+    "· Info-Alert mit Ersatzfarben wie in S105.",
 ])
 
 CANVAS_NOTES = [

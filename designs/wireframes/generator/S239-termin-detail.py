@@ -305,7 +305,7 @@ DETAIL_NOTES = [
     " (Story 15) und „Löschen“ (Story 143); Einträge und Bestätigungen legen Story 15 und Story 143 fest.",
     "Die Aktionsplätze sind gestrichelt und in der Oberfläche leer, bis Story 15 und Story 143 kommen; das"
     " Layout ändert sich dann nicht. Abstand zwischen den Plätzen {space.2}, zum Kopf {space.2}.",
-    "Kopf wie im Entwurf: große Datumskachel (S105, %d px ohne Token), rechts davon das Team"
+    "Kopf wie im Entwurf: große Datumskachel (S105, {size.date-tile-large}, %d px), rechts davon das Team"
     " ({typography.style.body-s-semibold}, {text.secondary}) und der Titel als h1 ({typography.style.heading-h1},"
     " {text.primary}); Kachel und Text senkrecht mittig, Abstand {space.4}. Auf Mobil ist der Titel"
     " {typography.style.heading-h2}: Neben der Kachel bleiben rund 200 px, zusammengesetzte Wörter wie"
@@ -395,9 +395,8 @@ REUSE = "\n".join([
     " Veranstaltungen (F-004) dieselbe Karte brauchen, ist ohne Entwurf offen; zeigt sich das, kommt sie nach"
     " S105.",
     "· Skelett des Details und gestrichelte Plätze für Aktionen und Rückmeldungen.",
-    "· Fehlende Tokens (Vorschlag in wiki/proposals, nichts erfunden): Spaltenbreite %d px (size.wide-max),"
-    " Datumskachel %d px (size.date-tile-large, Vorschlag aus Task 269). Warnung-Alert weiter ohne"
-    " border.warning, Rahmen ersatzweise {border.default} wie in S105." % (WIDE_MAX, DATE_TILE_LARGE),
+    "· Fehlende Tokens (Vorschlag in wiki/proposals, nichts erfunden): Spaltenbreite %d px (size.wide-max)."
+    " Warnung-Alert weiter ohne border.warning, Rahmen ersatzweise {border.default} wie in S105." % WIDE_MAX,
 ])
 
 CANVAS_NOTES = [
