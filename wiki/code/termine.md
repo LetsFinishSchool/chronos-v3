@@ -5,7 +5,10 @@ sources:
   - issue:#241
   - issue:#243
   - issue:#244
+  - issue:#248
   - issue:#249
+  - crates/domain/src/appointments/update.rs
+  - crates/chronos/tests/appointment_update.rs
   - crates/domain/src/appointments/cancel.rs
   - crates/chronos/tests/appointment_cancel.rs
   - crates/domain/src/appointments/list.rs
@@ -25,7 +28,7 @@ confidence: hoch
 last-verified: 2026-12-17
 ---
 
-# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.cancel`)
+# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`)
 
 - **Tabelle** (Migration `20261215000000_appointment.sql`): `appointment (id, team_id → team, kind, title, description, location, starts_at, ends_at, time_zone, status, created_at)`, Index `(team_id, starts_at)`. Zeiten sind `timestamptz`, `time_zone` ist der IANA-Name, in dem der Termin geplant wurde (PO 2026-12-13: die Zone steht von Anfang an im Termin). Frist/Marke hat nur einen Zeitpunkt (`ends_at IS NULL`).
 - **Bedingungen** (alle benannt, SQLSTATE `23514`): `appointment_kind_known` (`meeting`, `deadline`), `appointment_status_known` (`planned`, `cancelled`), `appointment_title_length` (1 bis 100), `appointment_location_length` (≤ 100), `appointment_description_length` (≤ 2000), jeweils `char_length`, also Unicode-Zeichen; `appointment_time_zone_not_empty`; `appointment_kind_ends_at` (Treffen: Ende vorhanden und nach Beginn, Frist/Marke: kein Ende). Die Längen sind eine Annahme der Planung und werden im Wireframe-PR bestätigt.
@@ -53,10 +56,18 @@ last-verified: 2026-12-17
 - **Verlauf und Ereignis:** `record_change` Aktion `appointment.create`, Objekt `appointment`, `new_state` mit `team_id`, `kind`, `title`, `starts_at`; Ereignis `appointment.created` mit `id`, `team_id`, `kind` (keine Empfängerliste, K-003).
 - **Tests:** `appointment_create.rs` (Anlegen mit Verlauf und Ereignis, Frist in anderer Zone, Vergangenheit, Sommerzeit, Unter-Team-Mitglied, alle `not_found`-Fälle auch mit ungültigen Feldern, Rollback über einen Trigger auf `outbox` (die Ereigniszeile schreibt der Rahmen nach `run`), Validierungstabelle, Grenzen mit Mehrbyte-Zeichen, Probelauf, Nebenläufigkeit mit Löschen, Schema-Snapshot); Unit-Tests der Ortszeit-Form in `create.rs`. `tests/cli.rs` erwartet die Namen alphabetisch.
 
+## Operation `appointment.update` (#248)
+- **Code:** `appointments/update.rs` (`AppointmentUpdate`, `Mode::Write`, Scope `Authenticated`). Eingabe `id` und optional `title`, `description`, `location`, `starts_local`, `ends_local`; **Art, Team und Zeitzone sind keine Parameter** (Art-Wechsel würde Rückmeldungen entwerten, Teamwechsel die Sichtbarkeit, Zeitzone folgt mit #16). Fehlt ein Feld, bleibt es; leerer Text leert `description` und `location`. Ausgabe wie `appointment.get` (`AppointmentDetail`). `resolve`, `invalid` und `has_local_shape` kommen aus `create.rs` (jetzt `pub(super)`).
+- **Ablauf:** Team des Termins lesen (unbekannt → `not_found`), `lock_member_team_shared`, dann `SELECT … FOR UPDATE` auf den Termin, **danach** erst `find_appointment`. Abweichung vom Wortlaut des Tickets („`lock_member_team`“): Die geteilte Teamsperre genügt gegen ein gleichzeitiges `team.delete` und serialisiert nicht alle Termine eines Teams; die Kette der Vorher-Zeiten sichert die Terminsperre. Abgesagt → `validation_error` `status`/`cancelled` (nach der Mitgliedschaft, vor allen Feldprüfungen, auch bei unveränderter Eingabe).
+- **Zusammenführen und Prüfen:** Titel, Ort, Beschreibung mit den Funktionen aus #241, Zeiten in der gespeicherten Zone des Termins. Frist/Marke mit `ends_local` (auch leer) → `not_allowed`; Treffen mit leerem `ends_local` → `required` (ein Treffen verliert sein Ende nicht); Ende nicht nach Beginn auf dem **Ergebnis** → `ends_local`/`not_after_start`, auch wenn nur der Beginn geändert wurde. Sommerzeit wie bei `create`.
+- **Unverändert:** Vergleich der zusammengeführten Werte mit dem Bestand (Titel getrimmt, Groß-/Kleinschreibung zählt, Zeiten als Zeitpunkte); ohne Unterschied kein `UPDATE`, kein Verlauf, kein Ereignis, Ergebnis wie `get`.
+- **Verlauf und Ereignis:** Aktion `appointment.update`; Ereignis `appointment.updated` mit `id`, `team_id`, `changed` (Reihenfolge `title`, `description`, `location`, `starts_at`, `ends_at`) und bei geänderter Zeit `previous_starts_at`/`previous_ends_at` (RFC 3339 UTC, `null` bei Frist). Der Verlauf speichert keine Zustände (K-004, `history` hat keine Spalten dafür); `Change.new_state` mit `changed` (und neuen Zeiten) dient nur der Vorschau des Probelaufs.
+- **Tests:** `appointment_update.rs`. Der Nebenläufigkeitstest verzögert jede Änderung mit einem Trigger (`pg_sleep`), sonst bleibt er auch ohne Sperre zufällig grün; mit entfernter Sperre schlägt er fehl (geprüft). `tests/cli.rs` erwartet den Namen.
+
 ## Operation `appointment.cancel` (#249)
 - **Code:** `appointments/cancel.rs` (`AppointmentCancel`, `Mode::Write`, Scope `Authenticated`). Eingabe `id`, Ausgabe `AppointmentDetail` wie `appointment.get` mit `status = cancelled`. Gilt für Treffen und Frist/Marke.
 - **Berechtigung und Sperren:** Zuerst wird `team_id` ohne Sperre gelesen, dann `lock_member_team` (`FOR UPDATE` auf dem Team, mit Vererbung nach oben), danach der Termin `FOR UPDATE`. Reihenfolge Team vor Termin, wie bei den anderen Operationen. Unbekannter Termin, Nichtmitglied, Gast, Geschwister-Team und gelöschtes Team ergeben `not_found` ohne Parameter.
 - **Idempotent:** Ist der Status schon `cancelled`, kommt der Termin unverändert zurück, ohne `record_change` und ohne Ereignis. Der Status wird erst nach der Sperre gelesen, so sollte bei zwei gleichzeitigen Absagen nur eine schreiben (nicht durch einen Test belegt).
 - **Verlauf und Ereignis:** Aktion `appointment.cancel`, Ereignis `appointment.cancelled` mit `id` und `team_id`; die Empfänger ermittelt der Verbraucher (#251, M-004).
-- **Offen:** Der Test „abgesagter Termin lässt sich nicht mit `appointment.update` ändern“ gehört in #248, das beim Merge dieses Tasks noch fehlte. Wiederherstellen (#35) und Löschen (#143) sind nicht Teil.
+- **Abgesagt ist unveränderlich:** `appointment.update` weist einen abgesagten Termin mit `validation_error` (`field = status`, `reason = cancelled`) ab; der Test dazu steht in `appointment_cancel.rs`. Wiederherstellen (#35) und Löschen (#143) sind nicht Teil.
 - **Tests:** `appointment_cancel.rs` (Absagen mit Verlauf, Ereignis, `get` und `list`, zweites Absagen, Unter-Team-Mitglied, alle `not_found`-Fälle, Probelauf, Schema-Snapshot); `tests/cli.rs` erwartet den Namen.

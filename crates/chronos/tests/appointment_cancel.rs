@@ -172,6 +172,30 @@ async fn cancelling_twice_changes_nothing_the_second_time(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn a_cancelled_appointment_cannot_be_changed_with_update(pool: PgPool) {
+    let (frame, caller) = frame_and_caller(&pool).await;
+    let team = insert_team(&pool, "Jugendchor", None).await;
+    insert_membership(&pool, &caller, team).await;
+    let id = insert_appointment(&pool, team).await;
+    cancel(&frame, &caller, id, Run::Apply).await.unwrap();
+
+    let error = call(
+        &frame,
+        &caller,
+        "appointment.update",
+        json!({ "id": id, "title": "Neu" }),
+        Run::Apply,
+    )
+    .await
+    .unwrap_err();
+
+    assert_eq!(error["code"], ErrorCode::ValidationError.as_str());
+    assert_eq!(error["params"]["field"], "status");
+    assert_eq!(error["params"]["reason"], "cancelled");
+    assert_eq!(count(&pool, "history").await, 1);
+}
+
+#[sqlx::test]
 async fn member_of_a_sub_team_cancels_an_appointment_of_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;

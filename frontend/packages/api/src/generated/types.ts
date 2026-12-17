@@ -298,6 +298,90 @@ time_zone: string
  */
 title: string
 }
+export interface AppointmentUpdateParams {
+/**
+ * New description, at most 2000 characters; an empty text clears it.
+ */
+description?: (string | null)
+/**
+ * New end as local time, same format. Only a meeting has an end; a deadline refuses it.
+ */
+ends_local?: (string | null)
+/**
+ * Identifier of the appointment to change.
+ */
+id: string
+/**
+ * New location, at most 100 characters; an empty text clears it.
+ */
+location?: (string | null)
+/**
+ * New start as local time in the time zone of the appointment: `YYYY-MM-DDTHH:MM` or
+ * `YYYY-MM-DDTHH:MM:SS`, no offset.
+ */
+starts_local?: (string | null)
+/**
+ * New title, 1 to 100 characters after trimming.
+ */
+title?: (string | null)
+}
+/**
+ * An appointment with all details.
+ */
+export interface AppointmentUpdateResult {
+/**
+ * Free-text description; may be empty.
+ */
+description: string
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of the appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
