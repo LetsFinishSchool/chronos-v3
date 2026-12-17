@@ -360,6 +360,57 @@
       }
     },
     {
+      "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
+      "mode": "write",
+      "name": "appointment.delete",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment to delete."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "DeleteAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId"
+          },
+          "title": {
+            "description": "Title of the deleted appointment, for the confirmation message.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AppointmentDeleted",
+        "type": "object"
+      }
+    },
+    {
       "description": "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
       "mode": "read",
       "name": "appointment.get",
