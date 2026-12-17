@@ -5,6 +5,7 @@ sources:
   - issue:#103
   - issue:#116
   - issue:#117
+  - issue:#245
   - issue:#142
   - frontend/packages/api/test/error-codes.test.ts
   - frontend/packages/api/test/team-endpunkte.test.ts
@@ -89,7 +90,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-15
+last-verified: 2026-12-17
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -308,3 +309,12 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Tokens:** `size.date-tile` 52 px (Terminzeile) und `size.date-tile-large` 68 px („Als Nächstes“, Termin-Detail) in `designs/tokens/tokens.json` (PO 2026-12-17, Vorschlag `wiki/proposals/2026-12-15-token-datumskachel.md`); `tokens.css` mit `--size-date-tile` und `--size-date-tile-large`. `tokens-css.test.ts` prüft beide Variablen. `T.px("size.date-tile")` in S105 macht aus den Maßen die Wireframe-Werte (S239 nutzt `s105.DATE_TILE`).
 - **Komponente:** `components/DateTile.svelte`, Props `at` (`Date` oder Epochenmikrosekunden), `timeZone` (IANA), `size` (`default` auf `bg.muted`, `large` auf `bg.accent`). Sprache kommt aus `language()` in `#lib/i18n`; der Import muss ohne `.svelte` geschrieben werden (`#lib/i18n.svelte` löst `svelte-check` nicht auf). Drei `Intl.DateTimeFormat` in der Zeitzone (Wochentag kurz, Tag, Monat kurz); die Kachel ist `aria-hidden`, das volle Datum steht der Aufrufer als Text daneben.
 - **Test:** `DateTile.test.ts` rendert per `svelte/server`; ein Termin um 23:30 UTC ist in Berlin der Folgetag. Erwartete Texte hängen von der ICU-Version ab (de: „Mo“, „Dez“, en: „Tue“, „Dec“). Klassen tragen einen Svelte-Hash-Suffix, daher Regex statt exakter Klasse. `tokens.css` per `?raw` nur mit relativem Pfad, `#lib/…css?raw` scheitert im Parser.
+
+## Terminliste und Detail (#245)
+- **Routen:** `/termine` (kommende), `/termine/vergangen` (Unterseite statt Umschalter, nach Wireframe S239 und PO 2026-12-15), `/termine/[id]` (Detail). Die statische Route `vergangen` geht der Kennung vor; der Server liefert für unbekannte Pfade `index.html` (`crates/web`), beide tragen ohne eigene Konfiguration. Die Startseite `/` bleibt bis #272 unverändert; der Navigationspunkt „Termine“ führt nach `/termine` und ist unter `/` ebenfalls aktiv (`alsoAt` in `AppNav.svelte`).
+- **Ordner `lib/appointments/`:** `api.ts` (`listAppointments(past)`, `getAppointment` mit `not_found` als Fall „nicht gefunden“, jeder andere Fehler wirft), `format.ts` (Zeit, Datum, Gruppen), `AppointmentList.svelte` (eine Komponente für beide Listen, Prop `past`), `AppointmentRow`, `AppointmentMeta`, `NextCard`, `AppointmentDetailView`.
+- **Zeit:** Immer `Intl.DateTimeFormat` mit `timeZone` des Termins, nie die des Browsers (E2E-Test mit `timezoneId: "America/New_York"`, Sommer und Winter). „Endet an anderem Tag“ folgt aus den lokalen Zeitstempeln `starts_local`/`ends_local`. In Englisch kommt die Uhrzeit aus `Intl` („07:00 PM“), „Uhr“ steht nur im deutschen Katalog. `formatRange` setzt schmale Leerzeichen (U+2009) um den Strich, `dateText` ersetzt sie.
+- **Gruppen:** Woche Montag bis Sonntag des Beginns in der Zeitzone des Termins; ein laufendes oder früher begonnenes kommendes Treffen zählt zu „Diese Woche“. Das Jahr steht im Monatsnamen nur, wenn es nicht das laufende ist.
+- **Leervarianten:** `appointment.list` leer → `team.list` entscheidet (kein Team: Hinweis mit „Zu den Teams“; sonst „Als Nächstes“ leer mit Link „Vergangene Termine“). Die Teamliste wird nur dann geladen. Die Karte „Als Nächstes“ zeigt den ersten nicht abgesagten Termin und steht nicht noch einmal in der Liste.
+- **Fokus:** Die Überschrift trägt `tabindex="-1"`. Im Detail gibt es beim Seitenwechsel noch keine Überschrift (der Router sucht sie sofort), deshalb fokussiert die Ansicht sie nach dem Laden, sofern der Fokus auf `body` liegt.
+- **E2E-Stolpersteine:** Der Router hat eine dauerhafte `role="status"`-Region; Ladezustände deshalb mit `filter({ hasText: "Lädt …" })` prüfen. Die gemeinsame Datenbank wächst und die Listen kürzen bei 200: Tests legen Termine mit eindeutigem Titelpräfix an und löschen sie am Ende (`support/appointments.ts`); Reihenfolge nur über Links mit diesem Präfix prüfen, denn die Karte „Als Nächstes“ gehört dem frühesten Termin aller Tests. Fremde Teams und Teams ohne Mitgliedschaft entstehen per `psql`-Insert (`insertTeam`, `addMember`). Lokal: eigener Postgres-Container auf anderem Port, `tools/db/init-roles.sql`, `SQLX_OFFLINE=true cargo run -- migrate`.
