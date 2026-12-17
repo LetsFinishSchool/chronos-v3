@@ -1,8 +1,10 @@
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import type { Appointment } from "#lib/appointments/api";
 import { dateText, groupAppointments, timeText } from "#lib/appointments/format";
 import { setLanguage } from "#lib/i18n";
 
+// Die Erkennung folgt `navigator.languages`; in der CI steht dort Englisch.
+beforeEach(() => setLanguage("de"));
 afterEach(() => setLanguage("de"));
 
 function meeting(startsAt: string, endsAt: string | null, startsLocal: string, endsLocal: string | null, zone = "Europe/Berlin"): Appointment {
