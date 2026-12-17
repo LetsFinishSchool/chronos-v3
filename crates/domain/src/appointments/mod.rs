@@ -1,6 +1,7 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
-//! Datenbankebene (M-001, M-003, K-007) sowie die lesenden Operationen `appointment.list` und
-//! `appointment.get`. Schreibende Operationen folgen mit eigenen Tickets.
+//! Datenbankebene (M-001, M-003, K-007), die lesenden Operationen `appointment.list` und
+//! `appointment.get` und die schreibenden Operationen `appointment.create` und
+//! `appointment.update`. Weitere folgen mit eigenen Tickets.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
@@ -15,11 +16,13 @@ mod create;
 mod entry;
 mod get;
 mod list;
+mod update;
 
 pub use create::{AppointmentCreate, CreateAppointment};
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
 pub use list::{AppointmentList, AppointmentsListed, ListAppointments};
+pub use update::{AppointmentUpdate, UpdateAppointment};
 
 /// Höchstlänge des Titels in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TITLE_MAX_CHARS: usize = 100;

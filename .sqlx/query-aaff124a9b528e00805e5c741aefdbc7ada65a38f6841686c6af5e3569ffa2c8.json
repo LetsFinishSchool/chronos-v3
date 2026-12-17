@@ -1,0 +1,19 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE appointment SET title = $2, description = $3, location = $4, starts_at = 'epoch'::timestamptz + $5::bigint / 1000000 * interval '1 second' + $5::bigint % 1000000 * interval '1 microsecond', ends_at = 'epoch'::timestamptz + $6::bigint / 1000000 * interval '1 second' + $6::bigint % 1000000 * interval '1 microsecond' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text",
+        "Text",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aaff124a9b528e00805e5c741aefdbc7ada65a38f6841686c6af5e3569ffa2c8"
+}
