@@ -30,6 +30,7 @@
   let notice = $state<string>();
   let createTrigger: Element | null = null;
   let createdId: string | undefined;
+  let createdTitle = "";
 
   // `silent`: Nach dem Anlegen bleibt die Liste stehen, bis die neue da ist.
   async function load(options: { silent?: boolean } = {}) {
@@ -68,13 +69,15 @@
   // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit `closed` den neuen Eintrag schon findet.
   async function created(appointment: AppointmentDetail) {
     createdId = appointment.id;
-    notice = t("appointments-created", { title: appointment.title });
+    createdTitle = appointment.title;
     await load({ silent: true });
     await tick();
   }
 
   // Der neue Eintrag bekommt den Fokus; steht er nicht in der Liste (zu weit hinten oder gekürzt), bleibt der Auslöser das Ziel.
   function closed() {
+    // Erst jetzt einfügen: Während der Dialog offen ist, ist die Seite dahinter inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
+    if (createdId) notice = t("appointments-created", { title: createdTitle });
     const entry = createdId ? document.querySelector<HTMLElement>(`main a[href="/termine/${createdId}"]`) : null;
     const target = entry ?? createTrigger;
     if (target?.isConnected) (target as HTMLElement).focus();
