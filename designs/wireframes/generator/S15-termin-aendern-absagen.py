@@ -64,6 +64,11 @@ MENU_ITEMS = [
     dict(icon="trash-2", label="Löschen", hint="Entfernt den Termin aus allen Listen.", live=False),
 ]
 
+CANCELLED_MENU_ITEMS = [
+    dict(MENU_ITEMS[0], hint="Der Termin ist bereits abgesagt.", live=False, dashed=False),
+    MENU_ITEMS[1],
+]
+
 READONLY_HINT = "Lässt sich nicht ändern."
 SKELETON_BARS = (0.7, 0.45, 0.6)
 
@@ -99,28 +104,28 @@ def top_row(pen, x, y, width, bp, edit, anchor):
     return CONTROL
 
 
-def menu_layout(width):
+def menu_layout(width, items):
     """Textbreite und Zeilenhöhe je Eintrag; die Erklärung bricht um, wenn das Menü schmal ist."""
     pad = T.px("space.2")
     text_w = width - 2 * pad - T.px("space.2") - ICON_LG - T.px("space.3") - pad
     rows = [2 * pad + T.type_style("nav")["line"] + Pen().text(0, 0, item["hint"], "body-s-regular", "text.secondary",
-                                                                width=text_w)[1] for item in MENU_ITEMS]
+                                                                width=text_w)[1] for item in items]
     return text_w, rows
 
 
-def draw_menu(pen, right, y):
+def draw_menu(pen, right, y, items):
     """Menü „Weitere Aktionen“ im Stil des Konto-Menüs; Fokus beim Öffnen auf dem ersten Eintrag."""
     width = min(MENU_WIDTH, right)
     x = right - width
     pad = T.px("space.2")
-    text_w, rows = menu_layout(width)
+    text_w, rows = menu_layout(width, items)
     pen.rect(x, y, width, 2 * pad + sum(rows), fill=T.color("bg.surface"), stroke=T.color("border.default"),
              radius=T.px("radius.xl"))
     text_x = x + pad + T.px("space.2") + ICON_LG + T.px("space.3")
     top = y + pad
-    for n, (item, row) in enumerate(zip(MENU_ITEMS, rows)):
+    for n, (item, row) in enumerate(zip(items, rows)):
         muted = not item["live"]
-        if muted:
+        if item.get("dashed", muted):
             pen.rect(x + pad, top, width - 2 * pad, row, stroke=T.color("border.default"),
                      radius=T.px("radius.lg"), dashed=True)
         elif n == 0:
@@ -135,7 +140,7 @@ def draw_menu(pen, right, y):
         top += row
 
 
-def detail_factory(item, edit=True, menu=False, notice=None, cancelled_notice=False):
+def detail_factory(item, edit=True, menu=None, notice=None, cancelled_notice=False):
     def factory(width, bp):
         anchor = {}
 
@@ -148,7 +153,7 @@ def detail_factory(item, edit=True, menu=False, notice=None, cancelled_notice=Fa
         def body(pen, x, y):
             h = sd.body_part(width, bp, item)(pen, x, y)
             if menu:
-                draw_menu(pen, anchor["menu"][0], anchor["menu"][1])
+                draw_menu(pen, anchor["menu"][0], anchor["menu"][1], menu)
             return h
 
         parts = [head]
@@ -315,7 +320,7 @@ SCREENS = [
         "Antworten und Nachrichten (F-005) bleiben gestrichelte Plätze wie in S239.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal: Menü „Weitere Aktionen“ geöffnet", page=True, column=sd.COLUMN,
-         draw=sd.detail_screen(detail_factory(DETAIL_MEETING, menu=True)), notes=[
+         draw=sd.detail_screen(detail_factory(DETAIL_MEETING, menu=MENU_ITEMS)), notes=[
         "Das Menü hängt rechtsbündig unter dem Icon-Button, Breite %d px (Maß ohne Token, wie das Konto-Menü in"
         " S105 eine eigene Breite), Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}; Fokus beim"
         " Öffnen auf dem ersten Eintrag ({focus.ring}), Escape schließt und der Fokus kehrt zum Icon-Button"
@@ -459,9 +464,9 @@ SCREENS = [
         " {text.secondary} (wie in S239), darunter Alert Warnung appointment-cancelled-notice mit dem Satz"
         " „Dieser Termin wurde abgesagt. Ein abgesagter Termin wird nicht geändert.“ Die Kennzeichnung ist Text,"
         " nicht nur Farbe, alle Angaben bleiben lesbar.",
-        "Es gibt keine Bearbeiten-Aktion: Der Platz entfällt, nur der Icon-Button „Weitere Aktionen“ bleibt"
-        " (dahinter künftig nur Löschen, Ticket 143; „Absagen“ entfällt). Der Hinweis im Alert ist die einzige"
-        " Erklärung, kein Button „Wiederherstellen“ (Nicht Teil der Story).",
+        "Es gibt keine Bearbeiten-Aktion: Der Platz entfällt, nur der Icon-Button „Weitere Aktionen“ bleibt;"
+        " sein Menü zeigt Zeile 21. Der Hinweis im Alert ist die einzige Erklärung, kein Button"
+        " „Wiederherstellen“ (Nicht Teil der Story).",
         "Rückmeldungen bei einer Absage (Entwurf: „geschlossen“) legt F-005 fest; die Plätze bleiben stehen.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal: nach dem Absagen mit Statusmeldung", page=True,
@@ -486,6 +491,18 @@ SCREENS = [
         " für sie nicht gibt (nicht erst eine abgelehnte Aktion). Meldung wie in S239: h1 appointment-not-found-"
         "title „Termin nicht gefunden“, Weg zurück „Termine“. Das deckt Ohne Berechtigung und „Termin nicht mehr"
         " verfügbar“ auf der Seite ab.",
+    ]),
+    dict(caption="Termin-Detail · Zustand Normal: abgesagter Termin, Menü „Weitere Aktionen“ geöffnet", page=True,
+         column=sd.COLUMN,
+         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=True,
+                                              menu=CANCELLED_MENU_ITEMS)), notes=[
+        "Bei einem abgesagten Termin zeigt das Menü weiter beide Einträge, damit es sich nicht von Termin zu Termin"
+        " verändert: „Absagen“ ist deaktiviert ({text.muted}, aria-disabled, kein gestrichelter Rahmen) mit der"
+        " Erklärung appointment-menu-cancel-done „Der Termin ist bereits abgesagt.“ und löst nichts aus. Fokus beim"
+        " Öffnen auf dem ersten Eintrag; deaktivierte Einträge bleiben für Hilfstechnik erreichbar.",
+        "„Löschen“ bleibt der gestrichelte Platzhalter ({border.default}, {text.muted}) wie in Zeile 2; Löschen"
+        " (Ticket 143) entscheidet, ob ein abgesagter Termin gelöscht werden kann. Vorschlag, PO prüft: statt eines"
+        " deaktivierten Eintrags „Absagen“ ganz wegzulassen.",
     ]),
 ]
 
