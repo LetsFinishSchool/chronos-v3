@@ -90,6 +90,13 @@
     box-shadow: var(--shadow-lg);
   }
 
+  /* Hohe Formulare scrollen im Inhalt; Titel und Aktionen bleiben stehen (Wireframe S14). `display` nur offen, sonst bliebe der geschlossene Dialog sichtbar. */
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+    max-height: calc(100dvh - var(--space-12));
+  }
+
   dialog::backdrop {
     background: var(--overlay-scrim);
   }
@@ -161,8 +168,12 @@
     overflow-wrap: anywhere;
   }
 
+  /* Der Innenabstand hält den Fokusring der Felder am Rand sichtbar, der Außenabstand gleicht ihn aus. */
   .body {
-    margin-top: var(--space-3);
+    min-height: 0;
+    margin: calc(var(--space-3) - var(--space-1)) calc(-1 * var(--space-1)) 0;
+    padding: var(--space-1);
+    overflow-y: auto;
     color: var(--text-secondary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
