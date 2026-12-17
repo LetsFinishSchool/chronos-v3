@@ -48,7 +48,7 @@ ALERT_WARNING = s105.ALERT_VARIANTS[2]
 ALERT_ERROR = s105.ALERT_VARIANTS[3]
 
 MEETING, DEADLINE = tl.MEETING, tl.DEADLINE
-KIND_LABELS = {MEETING: "Treffen", DEADLINE: "Frist oder Marke"}
+KIND_LABELS = {MEETING: "Mit Ende", DEADLINE: "Nur Zeitpunkt"}
 
 BTN_EDIT = sd.BTN_EDIT
 BTN_MORE = sd.BTN_MORE
@@ -338,13 +338,13 @@ SCREENS = [
         " Schließen, S105, role=status) über dem Kopf, Abstand {space.4}. Die Seite zeigt die neuen Werte; der"
         " Fokus kehrt auf „Bearbeiten“ zurück.",
     ]),
-    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Treffen, vorbelegt", draw=edit_dialog(edit_body(
+    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Mit Ende, vorbelegt", draw=edit_dialog(edit_body(
         edit_values(state={"title": "Fokus"}))), notes=[
         DIALOG_NOTE, FORM_NOTE, READONLY_NOTE, SAVE_NOTE,
         "Hat sich nichts geändert, ist „Speichern“ trotzdem bedienbar und schließt den Dialog ohne Anfrage"
         " (Vorschlag, PO prüft).",
     ]),
-    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Treffen verschoben (Beginn und Ende geändert)",
+    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Mit Ende, verschoben (Beginn und Ende geändert)",
          draw=edit_dialog(edit_body(edit_values(start=("21.12.2026", "19:00"), end=("21.12.2026", "21:00"),
                                                 state={"start": "Fokus"}))), notes=[
         DIALOG_NOTE, MOVE_NOTE,
@@ -352,14 +352,14 @@ SCREENS = [
         " wie in S14 appointment.start.label und appointment.end.label; Felder, Hinweise und Fehlermeldungen"
         " gelten unverändert (Zeile 7).",
     ]),
-    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Frist oder Marke, Zeitpunkt verschoben",
+    dict(caption="Dialog Termin bearbeiten · Zustand Normal: Nur Zeitpunkt, verschoben",
          draw=edit_dialog(edit_body(edit_values(kind=DEADLINE, title="Anmeldeschluss Winterfahrt",
                                                 team="Jugendkreis", start=("18.12.2026", "23:59"),
                                                 state={"start": "Fokus"}))), notes=[
         DIALOG_NOTE,
-        "Frist oder Marke hat nur einen Zeitpunkt: Die Gruppe heißt appointment.point.label „Zeitpunkt“, „Ende“"
+        "„Nur Zeitpunkt“ hat nur einen Zeitpunkt: Die Gruppe heißt appointment.point.label „Zeitpunkt“, „Ende“"
         " entfällt. Verschieben ist hier das Ändern dieses einen Zeitpunkts.",
-        "Die Art ist nur zu lesen (hier „Frist oder Marke“): Ein Termin wechselt seine Art nicht; die Felder"
+        "Die Art ist nur zu lesen (hier „Nur Zeitpunkt“): Ein Termin wechselt seine Art nicht; die Felder"
         " ändern sich nie von selbst.",
     ]),
     dict(caption="Dialog Termin bearbeiten · Zustand Fehler: Eingaben ungültig", draw=edit_dialog(edit_body(
@@ -531,7 +531,7 @@ REUSE = "\n".join([
 
 CANVAS_NOTES = [
     "Story 15 „Termin ändern, verschieben und absagen“ (Ticket 15). Zu sehen: Detailseite mit den Aktionen und dem"
-    " Menü, Dialog Bearbeiten (Treffen, verschoben, Frist/Marke, Feld- und Speicherfehler, Laden), Dialog Absagen"
+    " Menü, Dialog Bearbeiten (Mit Ende, verschoben, Nur Zeitpunkt, Feld- und Speicherfehler, Laden), Dialog Absagen"
     " (Bestätigung mit Hinweis auf die Benachrichtigung, Laden, Fehler), der abgesagte Termin in Detail und Liste."
     " Nicht Teil: Löschen (Ticket 143), Wiederherstellen (Ticket 35), Zustellung der Benachrichtigungen (Task 251),"
     " Art, Team und Zeitzone ändern.",
