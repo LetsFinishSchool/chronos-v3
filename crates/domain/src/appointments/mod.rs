@@ -1,6 +1,6 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
-//! Datenbankebene (M-001, M-003, K-007) sowie die lesenden Operationen `appointment.list` und
-//! `appointment.get`. Schreibende Operationen folgen mit eigenen Tickets.
+//! Datenbankebene (M-001, M-003, K-007) sowie die Operationen `appointment.list`,
+//! `appointment.get`, `appointment.create` und `appointment.cancel`.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
@@ -11,11 +11,13 @@ use uuid::Uuid;
 
 use crate::teams::TeamId;
 
+mod cancel;
 mod create;
 mod entry;
 mod get;
 mod list;
 
+pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
