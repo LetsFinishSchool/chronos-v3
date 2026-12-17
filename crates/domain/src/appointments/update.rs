@@ -189,7 +189,7 @@ async fn store(
     .execute(ctx.db())
     .await?;
 
-    let time_changed = changed.iter().any(|field| field.ends_with("_at"));
+    let time_changed = changed.contains(&"starts_at") || changed.contains(&"ends_at");
     // Kein Vorher-Zustand (K-004): Die Vorschau des Probelaufs nennt nur, was sich ändert.
     let mut new_state = json!({ "changed": changed });
     let mut payload = json!({
