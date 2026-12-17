@@ -5,6 +5,9 @@ sources:
   - issue:#241
   - issue:#243
   - issue:#244
+  - issue:#248
+  - crates/domain/src/appointments/update.rs
+  - crates/chronos/tests/appointment_update.rs
   - crates/domain/src/appointments/list.rs
   - crates/domain/src/appointments/get.rs
   - crates/domain/src/appointments/entry.rs
@@ -22,7 +25,7 @@ confidence: hoch
 last-verified: 2026-12-17
 ---
 
-# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`)
+# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`)
 
 - **Tabelle** (Migration `20261215000000_appointment.sql`): `appointment (id, team_id → team, kind, title, description, location, starts_at, ends_at, time_zone, status, created_at)`, Index `(team_id, starts_at)`. Zeiten sind `timestamptz`, `time_zone` ist der IANA-Name, in dem der Termin geplant wurde (PO 2026-12-13: die Zone steht von Anfang an im Termin). Frist/Marke hat nur einen Zeitpunkt (`ends_at IS NULL`).
 - **Bedingungen** (alle benannt, SQLSTATE `23514`): `appointment_kind_known` (`meeting`, `deadline`), `appointment_status_known` (`planned`, `cancelled`), `appointment_title_length` (1 bis 100), `appointment_location_length` (≤ 100), `appointment_description_length` (≤ 2000), jeweils `char_length`, also Unicode-Zeichen; `appointment_time_zone_not_empty`; `appointment_kind_ends_at` (Treffen: Ende vorhanden und nach Beginn, Frist/Marke: kein Ende). Die Längen sind eine Annahme der Planung und werden im Wireframe-PR bestätigt.
@@ -49,3 +52,11 @@ last-verified: 2026-12-17
 - **Zeitzone:** ohne Angabe `DEFAULT_TIME_ZONE`; gespeichert wird der kanonische Name der Datenbank (`america/new_york` → `America/New_York`). Sommerzeit nach `resolve_local`: Eine Ortszeit in der Lücke wird um deren Länge vorgeschoben (02:30 → 03:30), eine Überlappung ergibt den ersten Zeitpunkt.
 - **Verlauf und Ereignis:** `record_change` Aktion `appointment.create`, Objekt `appointment`, `new_state` mit `team_id`, `kind`, `title`, `starts_at`; Ereignis `appointment.created` mit `id`, `team_id`, `kind` (keine Empfängerliste, K-003).
 - **Tests:** `appointment_create.rs` (Anlegen mit Verlauf und Ereignis, Frist in anderer Zone, Vergangenheit, Sommerzeit, Unter-Team-Mitglied, alle `not_found`-Fälle auch mit ungültigen Feldern, Rollback über einen Trigger auf `outbox` (die Ereigniszeile schreibt der Rahmen nach `run`), Validierungstabelle, Grenzen mit Mehrbyte-Zeichen, Probelauf, Nebenläufigkeit mit Löschen, Schema-Snapshot); Unit-Tests der Ortszeit-Form in `create.rs`. `tests/cli.rs` erwartet die Namen alphabetisch.
+
+## Operation `appointment.update` (#248)
+- **Code:** `appointments/update.rs` (`AppointmentUpdate`, `Mode::Write`, Scope `Authenticated`). Eingabe `id` und optional `title`, `description`, `location`, `starts_local`, `ends_local`; **Art, Team und Zeitzone sind keine Parameter** (Art-Wechsel würde Rückmeldungen entwerten, Teamwechsel die Sichtbarkeit, Zeitzone folgt mit #16). Fehlt ein Feld, bleibt es; leerer Text leert `description` und `location`. Ausgabe wie `appointment.get` (`AppointmentDetail`). `resolve`, `invalid` und `has_local_shape` kommen aus `create.rs` (jetzt `pub(super)`).
+- **Ablauf:** Team des Termins lesen (unbekannt → `not_found`), `lock_member_team_shared`, dann `SELECT … FOR UPDATE` auf den Termin, **danach** erst `find_appointment`. Abweichung vom Wortlaut des Tickets („`lock_member_team`“): Die geteilte Teamsperre genügt gegen ein gleichzeitiges `team.delete` und serialisiert nicht alle Termine eines Teams; die Kette der Vorher-Zeiten sichert die Terminsperre. Abgesagt → `validation_error` `status`/`cancelled` (nach der Mitgliedschaft, vor allen Feldprüfungen, auch bei unveränderter Eingabe).
+- **Zusammenführen und Prüfen:** Titel, Ort, Beschreibung mit den Funktionen aus #241, Zeiten in der gespeicherten Zone des Termins. Frist/Marke mit `ends_local` (auch leer) → `not_allowed`; Treffen mit leerem `ends_local` → `required` (ein Treffen verliert sein Ende nicht); Ende nicht nach Beginn auf dem **Ergebnis** → `ends_local`/`not_after_start`, auch wenn nur der Beginn geändert wurde. Sommerzeit wie bei `create`.
+- **Unverändert:** Vergleich der zusammengeführten Werte mit dem Bestand (Titel getrimmt, Groß-/Kleinschreibung zählt, Zeiten als Zeitpunkte); ohne Unterschied kein `UPDATE`, kein Verlauf, kein Ereignis, Ergebnis wie `get`.
+- **Verlauf und Ereignis:** Aktion `appointment.update`; Ereignis `appointment.updated` mit `id`, `team_id`, `changed` (Reihenfolge `title`, `description`, `location`, `starts_at`, `ends_at`) und bei geänderter Zeit `previous_starts_at`/`previous_ends_at` (RFC 3339 UTC, `null` bei Frist). Der Verlauf speichert keine Zustände (K-004, `history` hat keine Spalten dafür); `Change.new_state` mit `changed` (und neuen Zeiten) dient nur der Vorschau des Probelaufs.
+- **Tests:** `appointment_update.rs`. Der Nebenläufigkeitstest verzögert jede Änderung mit einem Trigger (`pg_sleep`), sonst bleibt er auch ohne Sperre zufällig grün; mit entfernter Sperre schlägt er fehl (geprüft). `tests/cli.rs` erwartet den Namen.
