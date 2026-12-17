@@ -10,7 +10,8 @@
   import AppointmentActions from "./AppointmentActions.svelte";
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
-  import { dateText, timeText } from "./format";
+  import { dateText, timeLines, viewZone } from "./format";
+  import ZoneNotice from "./ZoneNotice.svelte";
 
   let { id }: { id: string } = $props();
 
@@ -131,8 +132,9 @@
     <p>{t("appointment-not-found-text")}</p>
   {:else}
     {@const appointment = view.appointment}
+    {@const time = timeLines(appointment, true)}
     <header>
-      <DateTile at={new Date(appointment.starts_at)} timeZone={appointment.time_zone} size="large" />
+      <DateTile at={new Date(appointment.starts_at)} timeZone={viewZone(appointment)} size="large" />
       <div class="heading">
         <p class="team">{appointment.team_name}</p>
         <h1 tabindex="-1" bind:this={heading} class:cancelled>{appointment.title}</h1>
@@ -142,6 +144,7 @@
     {#if cancelled}
       <div class="notice"><Alert variant="warning">{t("appointment-cancelled-notice")}</Alert></div>
     {/if}
+    <ZoneNotice />
 
     <section class="card">
       <dl>
@@ -151,7 +154,10 @@
         </div>
         <div>
           <dt class="sr-only">{t("appointment-time")}</dt>
-          <dd><Icon icon={Clock} size="md" />{timeText(appointment, true)}</dd>
+          <dd>
+            <Icon icon={Clock} size="md" />
+            <span>{time.time}{#if time.inAppointmentZone}<span class="zone">{time.inAppointmentZone}</span>{/if}</span>
+          </dd>
         </div>
         {#if appointment.location}
           <div>
@@ -284,6 +290,14 @@
     line-height: var(--typography-body-m-semibold-line-height);
     font-weight: var(--typography-body-m-semibold-font-weight);
     overflow-wrap: anywhere;
+  }
+
+  .zone {
+    display: block;
+    color: var(--text-secondary);
+    font-size: var(--typography-body-s-regular-font-size);
+    line-height: var(--typography-body-s-regular-line-height);
+    font-weight: var(--typography-body-s-regular-font-weight);
   }
 
   dd :global(svg) {

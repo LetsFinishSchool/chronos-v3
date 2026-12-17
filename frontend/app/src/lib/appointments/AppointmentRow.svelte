@@ -5,6 +5,7 @@
   import { t } from "#lib/i18n";
   import type { Appointment } from "./api";
   import AppointmentMeta from "./AppointmentMeta.svelte";
+  import { viewZone } from "./format";
 
   let { appointment }: { appointment: Appointment } = $props();
 
@@ -12,7 +13,7 @@
 </script>
 
 <a class="row" href="/termine/{appointment.id}">
-  <DateTile at={new Date(appointment.starts_at)} timeZone={appointment.time_zone} />
+  <DateTile at={new Date(appointment.starts_at)} timeZone={viewZone(appointment)} />
   <span class="body">
     <span class="title" class:cancelled>{appointment.title}</span>
     <AppointmentMeta {appointment} />
