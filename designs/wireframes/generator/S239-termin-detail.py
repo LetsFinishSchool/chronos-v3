@@ -304,8 +304,9 @@ DETAIL_NOTES = [
     " Kompakt mit Symbolen statt Beschriftungen (PO 2026-12-17).",
     "Für Hilfstechnik ist die Karte eine Beschreibungsliste (dl) mit unsichtbaren Beschriftungen"
     " appointment-date „Datum“, appointment-time „Zeit“, appointment-place „Ort“; die Symbole sind aria-hidden.",
-    "Zeitzone (PO 2026-12-17): Sie wird nicht angezeigt. Datum und Zeit stehen umgerechnet in der Zeitzone der"
-    " Person (Intl.DateTimeFormat, Sprache der Oberfläche); bis Ticket 16 ist das für alle Europe/Berlin.",
+    "Zeitzone (PO 2026-12-17): Sie wird nicht angezeigt, auch nicht als eigene Zeile. Datum und Zeit stehen in"
+    " der Zeitzone der Person (K-007, Intl.DateTimeFormat, Sprache der Oberfläche); bis Ticket 16 ist das wie in"
+    " Story 239 die Zeitzone des Termins, Europe/Berlin.",
     "Beschreibung unter einer Trennlinie ({border.default}, Abstand {space.3}), {typography.style.body-m-regular},"
     " {text.secondary}; Zeilenumbrüche bleiben, lange Zeilen brechen um, kein Markdown, keine Links. Ohne Ort oder"
     " Beschreibung entfällt die Zeile bzw. der Abschnitt, kein Platzhalter „–“.",
