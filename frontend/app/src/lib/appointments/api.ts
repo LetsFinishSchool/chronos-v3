@@ -24,3 +24,74 @@ export async function getAppointment(id: string, options?: CallOptions): Promise
     throw error;
   }
 }
+
+export type AppointmentKindChoice = "ranged" | "point";
+
+/** Felder des Formulars, die der Server mit `validation_error` beanstanden kann. */
+export type CreateField = "title" | "location" | "description" | "starts" | "ends";
+export type CreateFieldReason = "empty" | "too-long" | "invalid" | "not-after-start";
+
+export type NewAppointment = {
+  teamId: string;
+  kind: AppointmentKindChoice;
+  title: string;
+  /** Ortszeit `YYYY-MM-DDTHH:MM`; die Umrechnung macht der Server. */
+  startsLocal: string;
+  /** Nur bei „Mit Ende“. */
+  endsLocal?: string;
+  location: string;
+  description: string;
+};
+
+export type CreateAppointmentResult =
+  | { kind: "created"; appointment: AppointmentDetail }
+  | { kind: "invalid"; field: CreateField; reason: CreateFieldReason }
+  | { kind: "not-permitted" }
+  | { kind: "failed" };
+
+// Der Server nennt seine Feldnamen (`starts_local`), das Formular seine eigenen.
+const SERVER_FIELDS = new Map<string, CreateField>([
+  ["title", "title"],
+  ["location", "location"],
+  ["description", "description"],
+  ["starts_local", "starts"],
+  ["ends_local", "ends"],
+]);
+
+const SERVER_REASONS = new Map<string, CreateFieldReason>([
+  ["empty", "empty"],
+  ["too_long", "too-long"],
+  ["invalid", "invalid"],
+  ["not_after_start", "not-after-start"],
+]);
+
+// `not_found` heißt: unbekanntes Team, keine Mitgliedschaft oder gelöschtes Team (#244), der Server unterscheidet es absichtlich nicht.
+export async function createAppointment(input: NewAppointment, options?: CallOptions): Promise<CreateAppointmentResult> {
+  try {
+    const ranged = input.kind === "ranged";
+    const appointment = await call(
+      "appointment.create",
+      {
+        team_id: input.teamId,
+        kind: ranged ? "meeting" : "deadline",
+        title: input.title.trim(),
+        starts_local: input.startsLocal,
+        ...(ranged && input.endsLocal ? { ends_local: input.endsLocal } : {}),
+        location: input.location.trim(),
+        description: input.description.trim(),
+      },
+      options,
+    );
+    return { kind: "created", appointment };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "not_found") return { kind: "not-permitted" };
+      if (error.code === "validation_error") {
+        const field = SERVER_FIELDS.get(error.params.field ?? "");
+        const reason = SERVER_REASONS.get(error.params.reason ?? "");
+        if (field && reason) return { kind: "invalid", field, reason };
+      }
+    }
+    return { kind: "failed" };
+  }
+}

@@ -6,6 +6,11 @@ sources:
   - issue:#116
   - issue:#117
   - issue:#245
+  - issue:#246
+  - frontend/app/src/lib/appointments/AppointmentCreateDialog.svelte
+  - frontend/app/src/lib/appointments/form.ts
+  - frontend/e2e/appointment-create.spec.ts
+  - frontend/e2e/story-appointment-create.spec.ts
   - issue:#142
   - frontend/packages/api/test/error-codes.test.ts
   - frontend/packages/api/test/team-endpunkte.test.ts
@@ -318,3 +323,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Leervarianten:** `appointment.list` leer → `team.list` entscheidet (kein Team: Hinweis mit „Zu den Teams“; sonst „Als Nächstes“ leer mit Link „Vergangene Termine“). Die Teamliste wird nur dann geladen. Die Karte „Als Nächstes“ zeigt den ersten nicht abgesagten Termin und steht nicht noch einmal in der Liste.
 - **Fokus:** Die Überschrift trägt `tabindex="-1"`. Im Detail gibt es beim Seitenwechsel noch keine Überschrift (der Router sucht sie sofort), deshalb fokussiert die Ansicht sie nach dem Laden, sofern der Fokus auf `body` liegt.
 - **E2E-Stolpersteine:** Der Router hat eine dauerhafte `role="status"`-Region; Ladezustände deshalb mit `filter({ hasText: "Lädt …" })` prüfen. Die gemeinsame Datenbank wächst und die Listen kürzen bei 200: Tests legen Termine mit eindeutigem Titelpräfix an und löschen sie am Ende (`support/appointments.ts`); Reihenfolge nur über Links mit diesem Präfix prüfen, denn die Karte „Als Nächstes“ gehört dem frühesten Termin aller Tests. Fremde Teams und Teams ohne Mitgliedschaft entstehen per `psql`-Insert (`insertTeam`, `addMember`). Lokal: eigener Postgres-Container auf anderem Port, `tools/db/init-roles.sql`, `SQLX_OFFLINE=true cargo run -- migrate`.
+
+## Dialog „Termin anlegen“ (#246)
+- **Einstieg:** Button „Termin anlegen“ im Seitenkopf von `AppointmentList` (nur kommende Termine, nur bei Mitgliedschaft, im Laden deaktiviert, mobil nur Symbol). Nach dem Anlegen: `oncreated` lädt die Liste still neu (`load({ silent: true })`), `role="status"` meldet den Titel, der Fokus geht auf den Link des neuen Termins, sonst auf den Auslöser.
+- **Dateien in `lib/appointments/`:** `AppointmentCreateDialog.svelte` (Zustände Laden, Ladefehler mit „Erneut versuchen“, leer ohne Team, Serverfehler, `not_found` als Warnung mit Neuladen der Teams), `DateTimeFields.svelte` (native `date`/`time`-Felder, eine Meldung je Gruppe, beide Felder `aria-invalid`), `form.ts` (Prüfung, Unicode-Zählung, `teamOptions` mit Pfad „Oberteam › Unter-Team“, nur `member`), `createAppointment` in `api.ts` (Ergebnisfälle `created`/`invalid`/`not-permitted`/`failed`; Art `ranged` = `meeting`, `point` = `deadline`).
+- **Art-Wechsel:** Alle Werte liegen in einem Zustand, die Felder werden nur ein- und ausgeblendet; das Ende bleibt gemerkt und wird bei „Nur Zeitpunkt“ nicht gesendet. Die Ansage steht in einer `aria-live`-Region. Das Enddatum übernimmt das Beginndatum, solange es nicht eigens gesetzt wurde.
+- **Komponenten angepasst:** `RadioGroup` kennt `description` je Option (`aria-describedby`); `Dialog` scrollt den Inhalt und lässt Titel und Aktionen stehen (`dialog[open] { display: flex }`, nur offen, sonst bliebe er sichtbar).
+- **Fluent:** Schlüssel `appointment-*` und `appointments-create`/`appointments-created` (Bindestriche statt der Punkte im Wireframe).
+- **Stolpersteine E2E:** Die Teamliste des Test-Principals wächst mit jedem Lauf, ein Team nie vorgewählt annehmen; Teams im Test über `selectOption({ label })` wählen. In Mocks zählt der erste `team.list`-Aufruf der Liste, der zweite dem Dialog. Das Bottom Sheet blendet 32 px verschoben ein: Maße erst mit `reducedMotion: "reduce"` messen. Tab verlässt das modale Dialog-Element in die Browseroberfläche (`activeElement` ist dann `body`). `app-frame.spec.ts` „Leiste unten“ ist im Volllauf selten rot, weil die Teamliste durch parallele Tests wächst; einzeln grün.

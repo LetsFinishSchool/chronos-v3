@@ -1,12 +1,13 @@
 <script lang="ts">
-  import { Calendar, ChevronLeft, ChevronRight, RefreshCw } from "@lucide/svelte";
+  import { Calendar, CalendarPlus, ChevronLeft, ChevronRight, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
   import { listTeams } from "#lib/teams/api";
-  import { listAppointments, type Appointment } from "./api";
+  import { listAppointments, type Appointment, type AppointmentDetail } from "./api";
+  import AppointmentCreateDialog from "./AppointmentCreateDialog.svelte";
   import { groupAppointments, type Group } from "./format";
   import AppointmentRow from "./AppointmentRow.svelte";
   import NextCard from "./NextCard.svelte";
@@ -25,9 +26,16 @@
   let alert = $state<HTMLElement>();
   let latest = 0;
 
-  async function load() {
+  let createOpen = $state(false);
+  let notice = $state<string>();
+  let createTrigger: Element | null = null;
+  let createdId: string | undefined;
+  let createdTitle = "";
+
+  // `silent`: Nach dem Anlegen bleibt die Liste stehen, bis die neue da ist.
+  async function load(options: { silent?: boolean } = {}) {
     const mine = ++latest;
-    view = { kind: "loading" };
+    if (!options.silent) view = { kind: "loading" };
     let next: View;
     try {
       const { appointments, truncated } = await listAppointments(past);
@@ -50,6 +58,33 @@
     (heading ?? alert)?.focus();
   }
 
+  // `currentTarget` statt `activeElement`: Safari fokussiert Buttons beim Klick nicht.
+  function openCreate(event: MouseEvent) {
+    createTrigger = event.currentTarget as Element;
+    createdId = undefined;
+    notice = undefined;
+    createOpen = true;
+  }
+
+  // Der Dialog bleibt bis zum Neuladen im Ladezustand, damit `closed` den neuen Eintrag schon findet.
+  async function created(appointment: AppointmentDetail) {
+    createdId = appointment.id;
+    createdTitle = appointment.title;
+    await load({ silent: true });
+    await tick();
+  }
+
+  // Der neue Eintrag bekommt den Fokus; steht er nicht in der Liste (zu weit hinten oder gekürzt), bleibt der Auslöser das Ziel.
+  function closed() {
+    // Erst jetzt einfügen: Während der Dialog offen ist, ist die Seite dahinter inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
+    if (createdId) notice = t("appointments-created", { title: createdTitle });
+    const entry = createdId ? document.querySelector<HTMLElement>(`main a[href="/termine/${createdId}"]`) : null;
+    const target = entry ?? createTrigger;
+    if (target?.isConnected) (target as HTMLElement).focus();
+    else heading?.focus();
+    createdId = undefined;
+  }
+
   onMount(() => void load());
 </script>
 
@@ -61,7 +96,19 @@
   {#if past}
     <a class="back" href="/termine"><Icon icon={ChevronLeft} size="sm" />{t("appointments-back")}</a>
   {/if}
-  <h1 tabindex="-1" bind:this={heading}>{past ? t("appointments-past-title") : t("appointments-title")}</h1>
+  <div class="head">
+    <h1 tabindex="-1" bind:this={heading}>{past ? t("appointments-past-title") : t("appointments-title")}</h1>
+    <!-- Ohne Team gibt es keinen Ort für einen Termin; bis die Mitgliedschaft bekannt ist, bleibt der Button zu. -->
+    {#if !past && (view.kind === "loading" || (view.kind === "ready" && view.member))}
+      <Button disabled={view.kind === "loading"} onclick={openCreate}>
+        <span class="create"><Icon icon={CalendarPlus} /><span class="label">{t("appointments-create")}</span></span>
+      </Button>
+    {/if}
+  </div>
+
+  {#if notice && view.kind !== "loading"}
+    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
+  {/if}
 
   {#if view.kind === "error"}
     <div class="stack">
@@ -129,6 +176,8 @@
   {/if}
 </main>
 
+<AppointmentCreateDialog bind:open={createOpen} oncreated={created} onclose={closed} />
+
 {#snippet groups(list: Group<Appointment>[], level: "h2" | "h3")}
   {#each list as group (group.key)}
     <section class="group" aria-labelledby="group-{group.key}">
@@ -143,6 +192,58 @@
 {/snippet}
 
 <style>
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-4);
+  }
+
+  .head h1 {
+    margin: 0;
+  }
+
+  .create {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-2);
+  }
+
+  .label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  /* Wie auf der Teamliste: mobil ein runder Knopf nur mit Symbol, der Text bleibt als Name erhalten (QA-005). */
+  @media not (min-width: 768px) {
+    .head :global(.button) {
+      width: var(--size-control);
+      padding: 0;
+    }
+  }
+
+  /* 768 px ist breakpoint.tablet; Variablen gelten in Media Queries nicht. */
+  @media (min-width: 768px) {
+    .label {
+      position: static;
+      width: auto;
+      height: auto;
+      overflow: visible;
+      clip-path: none;
+      white-space: normal;
+    }
+  }
+
+  .notice {
+    margin-bottom: var(--space-6);
+  }
+
   h1:focus-visible {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;

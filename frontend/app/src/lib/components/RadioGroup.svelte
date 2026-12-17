@@ -1,7 +1,8 @@
 <script lang="ts">
   import FieldMessage from "./FieldMessage.svelte";
 
-  type Option = { value: string; label: string; disabled?: boolean };
+  // `description` steht unter der Beschriftung und beschreibt die Option für Hilfstechnik.
+  type Option = { value: string; label: string; description?: string; disabled?: boolean };
 
   type Props = {
     label: string;
@@ -34,8 +35,12 @@
         bind:group={value}
         {required}
         disabled={option.disabled}
+        aria-describedby={option.description ? `${id}-${index}-description` : undefined}
       />
-      <label for="{id}-{index}">{option.label}</label>
+      <div class="text">
+        <label for="{id}-{index}">{option.label}</label>
+        {#if option.description}<span class="description" id="{id}-{index}-description">{option.description}</span>{/if}
+      </div>
     </div>
   {/each}
   {#if hasMessage}
@@ -75,6 +80,21 @@
     margin-top: var(--space-2);
   }
 
+  .text {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .description {
+    color: var(--text-secondary);
+    font-size: var(--typography-body-s-regular-font-size);
+    line-height: var(--typography-body-s-regular-line-height);
+  }
+
+  fieldset:disabled .description {
+    color: var(--text-muted);
+  }
+
   label {
     padding-top: calc((var(--space-6) - var(--typography-body-m-regular-line-height)) / 2);
     color: var(--text-primary);
@@ -82,7 +102,7 @@
     line-height: var(--typography-body-m-regular-line-height);
   }
 
-  input:disabled + label {
+  input:disabled + .text label {
     color: var(--text-muted);
   }
 
