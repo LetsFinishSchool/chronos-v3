@@ -34,7 +34,7 @@
 
   function close(returnFocus: boolean) {
     open = false;
-    if (returnFocus) trigger?.focus();
+    if (returnFocus) trigger?.querySelector("button")?.focus();
   }
 
   // Ein deaktivierter Eintrag bleibt für Hilfstechnik erreichbar (`aria-disabled`) und löst nichts aus.
