@@ -43,7 +43,7 @@ for (const size of WIDTHS) {
       await signedIn(page, "/teams");
       // Teams → Termine: ein Klick
       await page.getByRole("navigation", { name: nav.main }).getByRole("link", { name: nav.appointments }).click();
-      await expect(page).toHaveURL(/\/$/);
+      await expect(page).toHaveURL(/\/termine$/);
       // Termine → Teams: ein Klick
       await page.getByRole("navigation", { name: nav.main }).getByRole("link", { name: nav.teams }).click();
       await expect(page).toHaveURL(/\/teams$/);
