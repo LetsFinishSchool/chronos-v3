@@ -32,6 +32,8 @@ sources:
   - designs/wireframes/generator/S239-termin-detail.py
   - issue:#247
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
+  - issue:#288
+  - designs/wireframes/generator/S143-termin-loeschen.py
 confidence: mittel
 last-verified: 2026-12-17
 ---
@@ -177,3 +179,9 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Zone der Person = Zone des Browsers (PO 2026-12-17). `UTC` vom Browser gilt als gültige Zone, nicht als unbekannt.
 - Keine neue Komponente, keine Tokens, keine Symbole. S14 hat dafür den optionalen Schlüssel `zone_preview` in `form()` (Ausgabe ohne ihn unverändert). `check.py` verlangt die Wörter „Normal“ und „Ohne Berechtigung“ am Zeilenanfang der Nicht-zutreffend-Liste, im Rahmentext; bei Umbruch mitten im Ausdruck auf Mobil schlägt die Prüfung fehl.
 - „Als Nächstes“ (S105) ist nicht gezeichnet; die Umsetzung (#285) ergänzt dort dieselbe Zusatzzeile.
+
+## S143 Termin löschen (#288)
+- `S143-termin-loeschen.{excalidraw,svg}`, elf Bildschirme je Rahmen: Menü „…“ mit aktivem „Löschen“ (Termin geplant, Termin abgesagt), Bestätigungsdialog (geplant, abgesagt, Variante mit Hinweis zur Wiederherstellbarkeit, Laden, Fehler, nicht mehr verfügbar), Terminliste nach dem Löschen (Statusmeldung „Termin gelöscht“, auch als Leerzustand), Detail „nicht gefunden“. „Leer“ im Dialog nicht zutreffend.
+- Das Skript lädt S15 (`MENU_ITEMS`, `draw_menu`, `dialog`, `stack_body`, `detail_factory`) und über dessen `sd`/`tl` Detail, Liste und `write_wireframe`; keine neue Komponente, keine neuen Tokens oder Symbole.
+- **Vorschlag (PO prüft im PR):** Löschen und Absagen unterscheiden sich in Menü (eigene Erklärung), Dialogtitel, Gefahr-Button („Termin löschen“) und Text; der Löschen-Dialog bietet den Textlink „Stattdessen absagen“ (bei abgesagtem Termin entfällt er). Hinweis „30 Tage wiederherstellbar“ nur als Variante bis #35. Abgesagte Termine sind löschbar.
+- Stolperstein: Zeilennummern in den Anmerkungen von Hand pflegen (Liste nach dem Löschen ist Zeile 9).
