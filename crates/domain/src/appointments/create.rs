@@ -42,7 +42,7 @@ impl Operation for AppointmentCreate {
     type Params = CreateAppointment;
     type Output = AppointmentView;
     const NAME: &'static str = "appointment.create";
-    const DESCRIPTION: &'static str = "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap moves to the first instant after the gap.";
+    const DESCRIPTION: &'static str = "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &CreateAppointment) -> Scope {
