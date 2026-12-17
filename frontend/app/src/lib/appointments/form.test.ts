@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TeamEntry } from "@chronos/api";
-import { firstError, teamOptions, validate, type FormValues } from "#lib/appointments/form";
+import { changesOf, firstError, formError, teamOptions, validate, valuesFromAppointment, type FormValues } from "#lib/appointments/form";
 
 const valid: FormValues = {
   kind: "ranged",
@@ -78,5 +78,83 @@ describe("teamOptions", () => {
 
   it("nennt den Pfad auch über ein Oberteam ohne Mitgliedschaft", () => {
     expect(teamOptions([team("c", "Fremd", null, false), team("e", "Lager", "c", true)])).toEqual([{ value: "e", label: "Fremd › Lager" }]);
+  });
+});
+
+describe("valuesFromAppointment", () => {
+  const detail = {
+    id: "a1",
+    team_id: "t1",
+    team_name: "Technik",
+    title: "Leiterrunde",
+    description: "Text",
+    location: "Haus",
+    kind: "meeting",
+    status: "planned",
+    starts_at: "2026-12-14T18:00:00Z",
+    ends_at: "2026-12-14T20:00:00Z",
+    starts_local: "2026-12-14T19:00:00",
+    ends_local: "2026-12-14T21:00:00",
+    time_zone: "Europe/Berlin",
+  } as Parameters<typeof valuesFromAppointment>[0];
+
+  it("belegt das Formular aus den Ortszeiten vor, ohne Sekunden", () => {
+    expect(valuesFromAppointment(detail)).toEqual({
+      kind: "ranged",
+      title: "Leiterrunde",
+      teamId: "t1",
+      startDate: "2026-12-14",
+      startTime: "19:00",
+      endDate: "2026-12-14",
+      endTime: "21:00",
+      location: "Haus",
+      description: "Text",
+    });
+  });
+
+  it("lässt bei „Nur Zeitpunkt“ das Ende leer", () => {
+    const values = valuesFromAppointment({ ...detail, kind: "deadline", ends_local: null });
+    expect(values.kind).toBe("point");
+    expect(values.endDate).toBe("");
+    expect(values.endTime).toBe("");
+  });
+
+  it("behält Sekunden, die nicht null sind, damit nichts unbemerkt abgeschnitten wird", () => {
+    expect(valuesFromAppointment({ ...detail, starts_local: "2026-12-14T19:00:30" }).startTime).toBe("19:00:30");
+  });
+});
+
+describe("changesOf", () => {
+  it("ist leer, wenn sich nichts geändert hat", () => {
+    expect(changesOf(valid, { ...valid })).toEqual({});
+  });
+
+  it("meldet Titel und Ort, Leerraum am Rand zählt nicht", () => {
+    expect(changesOf(valid, { ...valid, title: " Leiterrunde ", location: "Haus" })).toEqual({ location: "Haus" });
+    expect(changesOf(valid, { ...valid, title: "Neu" })).toEqual({ title: "Neu" });
+  });
+
+  it("meldet einen geleerten Ort", () => {
+    expect(changesOf({ ...valid, location: "Haus" }, valid)).toEqual({ location: "" });
+  });
+
+  it("meldet Verschieben als Beginn und Ende", () => {
+    expect(changesOf(valid, { ...valid, startDate: "2026-12-21", endDate: "2026-12-21" })).toEqual({
+      startsLocal: "2026-12-21T19:00",
+      endsLocal: "2026-12-21T21:00",
+    });
+  });
+
+  it("sendet bei „Nur Zeitpunkt“ nie ein Ende", () => {
+    const point: FormValues = { ...valid, kind: "point", endDate: "", endTime: "" };
+    expect(changesOf(point, { ...point, startTime: "20:00", endDate: "2030-01-01", endTime: "10:00" })).toEqual({ startsLocal: "2026-12-14T20:00" });
+  });
+});
+
+describe("formError", () => {
+  it("ordnet die Felder des Servers denen des Formulars zu", () => {
+    expect(formError("starts", "invalid")).toEqual({ field: "start", error: "required" });
+    expect(formError("ends", "not-after-start")).toEqual({ field: "end", error: "not-after-start" });
+    expect(formError("title", "too-long")).toEqual({ field: "title", error: "too-long" });
   });
 });
