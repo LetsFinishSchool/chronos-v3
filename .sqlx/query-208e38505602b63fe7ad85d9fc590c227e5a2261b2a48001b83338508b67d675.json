@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT team_id FROM appointment WHERE id = $1",
+  "query": "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "ef30399fb5cf62a47ce746a3ee6605937456316b13cca6453f0f4d89c8899640"
+  "hash": "208e38505602b63fe7ad85d9fc590c227e5a2261b2a48001b83338508b67d675"
 }

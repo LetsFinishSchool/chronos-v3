@@ -38,19 +38,21 @@ impl Operation for AppointmentCancel {
     ) -> Result<AppointmentDetail, Error> {
         let caller = ctx.principal().id();
         let id = params.id;
-        let team_id =
-            sqlx::query_scalar!("SELECT team_id FROM appointment WHERE id = $1", id.uuid())
-                .fetch_optional(ctx.db())
-                .await?
-                .map(TeamId::new)
-                .ok_or_else(Error::not_found)?;
+        let team_id = sqlx::query_scalar!(
+            "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
+            id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .map(TeamId::new)
+        .ok_or_else(Error::not_found)?;
         // Erst das Team, dann der Termin: Dieselbe Reihenfolge nutzen die Operationen, die ein
         // Team ändern, damit sich keine zwei gegenseitig aussperren.
         lock_member_team(ctx.db(), caller, team_id)
             .await?
             .ok_or_else(Error::not_found)?;
         let status = sqlx::query_scalar!(
-            "SELECT status FROM appointment WHERE id = $1 FOR UPDATE",
+            "SELECT status FROM appointment WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
             id.uuid()
         )
         .fetch_optional(ctx.db())

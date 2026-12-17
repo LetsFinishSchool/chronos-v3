@@ -209,7 +209,7 @@ pub async fn find_appointment(
         r#"SELECT id, team_id, kind, title, description, location, time_zone, status,
                   (extract(epoch FROM starts_at) * 1000000)::bigint AS "starts_at_micros!",
                   (extract(epoch FROM ends_at) * 1000000)::bigint AS ends_at_micros
-           FROM appointment WHERE id = $1"#,
+           FROM appointment WHERE id = $1 AND deleted_at IS NULL"#,
         id.uuid()
     )
     .fetch_optional(connection)

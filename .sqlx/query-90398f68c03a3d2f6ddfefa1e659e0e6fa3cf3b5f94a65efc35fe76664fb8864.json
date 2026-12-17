@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                  a.description, a.location, a.time_zone,\n                  (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                  (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros\n           FROM appointment a\n           JOIN team ON team.id = a.team_id\n           WHERE a.id = $1 AND team.deleted_at IS NULL",
+  "query": "SELECT id, team_id, kind, title, description, location, time_zone, status,\n                  (extract(epoch FROM starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                  (extract(epoch FROM ends_at) * 1000000)::bigint AS ends_at_micros\n           FROM appointment WHERE id = $1 AND deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -27,17 +27,6 @@
       },
       {
         "ordinal": 2,
-        "name": "team_name",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "team",
-            "name": "name"
-          }
-        }
-      },
-      {
-        "ordinal": 3,
         "name": "kind",
         "type_info": "Text",
         "origin": {
@@ -48,18 +37,7 @@
         }
       },
       {
-        "ordinal": 4,
-        "name": "status",
-        "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "appointment",
-            "name": "status"
-          }
-        }
-      },
-      {
-        "ordinal": 5,
+        "ordinal": 3,
         "name": "title",
         "type_info": "Text",
         "origin": {
@@ -70,7 +48,7 @@
         }
       },
       {
-        "ordinal": 6,
+        "ordinal": 4,
         "name": "description",
         "type_info": "Text",
         "origin": {
@@ -81,7 +59,7 @@
         }
       },
       {
-        "ordinal": 7,
+        "ordinal": 5,
         "name": "location",
         "type_info": "Text",
         "origin": {
@@ -92,7 +70,7 @@
         }
       },
       {
-        "ordinal": 8,
+        "ordinal": 6,
         "name": "time_zone",
         "type_info": "Text",
         "origin": {
@@ -103,13 +81,24 @@
         }
       },
       {
-        "ordinal": 9,
+        "ordinal": 7,
+        "name": "status",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "status"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
         "name": "starts_at_micros!",
         "type_info": "Int8",
         "origin": "Expression"
       },
       {
-        "ordinal": 10,
+        "ordinal": 9,
         "name": "ends_at_micros",
         "type_info": "Int8",
         "origin": "Expression"
@@ -129,10 +118,9 @@
       false,
       false,
       false,
-      false,
       null,
       null
     ]
   },
-  "hash": "2d5647b72079edb455478d43bfbd9e146436a444065e032f83d56257b4904414"
+  "hash": "90398f68c03a3d2f6ddfefa1e659e0e6fa3cf3b5f94a65efc35fe76664fb8864"
 }

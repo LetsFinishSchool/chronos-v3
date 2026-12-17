@@ -1,16 +1,16 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT status FROM appointment WHERE id = $1 FOR UPDATE",
+  "query": "SELECT id FROM appointment WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
   "describe": {
     "columns": [
       {
         "ordinal": 0,
-        "name": "status",
-        "type_info": "Text",
+        "name": "id",
+        "type_info": "Uuid",
         "origin": {
           "Table": {
             "table": "appointment",
-            "name": "status"
+            "name": "id"
           }
         }
       }
@@ -24,5 +24,5 @@
       false
     ]
   },
-  "hash": "c3fd7838b1af39c06ab3c5a4ab0a7a2818e85ea695251e91ae63935beb5c3ae2"
+  "hash": "67f76650e5eca9e9b09da53e0e1530ae02e6bcdec1964f33714d7ffec6188ee5"
 }
