@@ -167,3 +167,10 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Keine neue Komponente.** Das Menü (`draw_menu`, Erklärung bricht auf Mobil um, Zeilenhöhe wird je Eintrag gemessen) ist im Story-Wireframe gezeichnet, Breite 280 px ohne Token.
 - Stolperstein: Zeilennummern in den Anmerkungen („Zeile 13“) sind von Hand gepflegt; nach Umordnen von `SCREENS` prüfen.
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` je Rahmen angesehen (Mobil).
+
+## S16 Zeiten in der Zeitzone der Person (#284)
+- `S16-zeitzone-anzeige.py` lädt S239-terminliste, S239-termin-detail und S14 und zeichnet Terminliste, Detail und Dialog „Termin anlegen“ als Ausschnitte in je vier Zuständen: Zone gleich, weicht ab, Tagwechsel, Gerätezone unbekannt. Beispiel: Gerät `Europe/London`, Termin `Europe/Berlin`.
+- **Vorschlag (PO bestätigt im PR):** Zeit der Person vorn, bei Abweichung Zusatzzeile „19:00 – 21:00 Uhr (Europe/Berlin)“ (Schlüssel `appointment-time-in-zone`); Datum in der Zusatzzeile nur bei Tagwechsel; Kachel und Wochengruppe folgen der Zone der Person. Unbekannte Gerätezone: Alert Info oben, jede Zeit mit Zone des Termins in Klammern. Dialog: Eingabe bleibt in der Zone des Termins, Zeile „Bei dir: …“ (`appointment-zone-preview`) zeigt die Umrechnung vorab.
+- Zone der Person = Zone des Browsers (PO 2026-12-17). `UTC` vom Browser gilt als gültige Zone, nicht als unbekannt.
+- Keine neue Komponente, keine Tokens, keine Symbole. S14 hat dafür den optionalen Schlüssel `zone_preview` in `form()` (Ausgabe ohne ihn unverändert). `check.py` verlangt die Wörter „Normal“ und „Ohne Berechtigung“ am Zeilenanfang der Nicht-zutreffend-Liste, im Rahmentext; bei Umbruch mitten im Ausdruck auf Mobil schlägt die Prüfung fehl.
+- „Als Nächstes“ (S105) ist nicht gezeichnet; die Umsetzung (#285) ergänzt dort dieselbe Zusatzzeile.
