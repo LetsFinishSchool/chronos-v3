@@ -11,10 +11,12 @@ use uuid::Uuid;
 
 use crate::teams::TeamId;
 
+mod create;
 mod entry;
 mod get;
 mod list;
 
+pub use create::{AppointmentCreate, CreateAppointment};
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
 pub use list::{AppointmentList, AppointmentsListed, ListAppointments};
@@ -104,6 +106,10 @@ impl AppointmentKind {
             "deadline" => Ok(Self::Deadline),
             other => Err(unknown_value("kind", other)),
         }
+    }
+
+    fn from_input(value: &str) -> Option<Self> {
+        Self::from_db(value).ok()
     }
 }
 

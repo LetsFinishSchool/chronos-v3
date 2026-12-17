@@ -5,6 +5,97 @@
  */
 export type TeamId = string
 
+export interface AppointmentCreateParams {
+/**
+ * Description, at most 2000 characters; may be empty.
+ */
+description?: (string | null)
+/**
+ * End as local time, same format. Required for a meeting, not allowed for a deadline.
+ */
+ends_local?: (string | null)
+/**
+ * `meeting` (has an end) or `deadline` (deadline or marker, has no end).
+ */
+kind: string
+/**
+ * Location, at most 100 characters; may be empty.
+ */
+location?: (string | null)
+/**
+ * Start as local time in `time_zone`: `YYYY-MM-DDTHH:MM` or `YYYY-MM-DDTHH:MM:SS`, no offset.
+ */
+starts_local: string
+/**
+ * Team the appointment belongs to; the caller must be a member of it.
+ */
+team_id: string
+/**
+ * IANA time zone name; default `Europe/Berlin`.
+ */
+time_zone?: (string | null)
+/**
+ * Title, 1 to 100 characters after trimming.
+ */
+title: string
+}
+/**
+ * An appointment with all details.
+ */
+export interface AppointmentCreateResult {
+/**
+ * Free-text description; may be empty.
+ */
+description: string
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of the appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
 export interface AppointmentGetParams {
 /**
  * Identifier of the appointment.

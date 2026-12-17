@@ -4,10 +4,13 @@ type: code
 sources:
   - issue:#241
   - issue:#243
+  - issue:#244
   - crates/domain/src/appointments/list.rs
   - crates/domain/src/appointments/get.rs
   - crates/domain/src/appointments/entry.rs
   - crates/chronos/tests/appointment_read.rs
+  - crates/domain/src/appointments/create.rs
+  - crates/chronos/tests/appointment_create.rs
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-007-mehrsprachigkeit-und-zeitzonen.md
@@ -19,7 +22,7 @@ confidence: hoch
 last-verified: 2026-12-17
 ---
 
-# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`)
+# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`)
 
 - **Tabelle** (Migration `20261215000000_appointment.sql`): `appointment (id, team_id → team, kind, title, description, location, starts_at, ends_at, time_zone, status, created_at)`, Index `(team_id, starts_at)`. Zeiten sind `timestamptz`, `time_zone` ist der IANA-Name, in dem der Termin geplant wurde (PO 2026-12-13: die Zone steht von Anfang an im Termin). Frist/Marke hat nur einen Zeitpunkt (`ends_at IS NULL`).
 - **Bedingungen** (alle benannt, SQLSTATE `23514`): `appointment_kind_known` (`meeting`, `deadline`), `appointment_status_known` (`planned`, `cancelled`), `appointment_title_length` (1 bis 100), `appointment_location_length` (≤ 100), `appointment_description_length` (≤ 2000), jeweils `char_length`, also Unicode-Zeichen; `appointment_time_zone_not_empty`; `appointment_kind_ends_at` (Treffen: Ende vorhanden und nach Beginn, Frist/Marke: kein Ende). Die Längen sind eine Annahme der Planung und werden im Wireframe-PR bestätigt.
@@ -37,3 +40,12 @@ last-verified: 2026-12-17
 - **Zeiten:** `starts_at`/`ends_at` als RFC-3339-Text (UTC, `Timestamp::to_string`), `starts_local`/`ends_local` per `TimeZone::to_datetime` in der Zone des Termins (`YYYY-MM-DDTHH:MM:SS`). `ends_*` sind erforderlich und nullable: `#[schemars(required, schema_with = "nullable_string")]` (gleicher Stolperstein wie bei `team.list`). Eine unbekannte `time_zone` in der Datenbank ergibt `internal`.
 - **Typen:** `AppointmentId`, `AppointmentKind`, `AppointmentStatus` sind jetzt `Serialize`/`JsonSchema` (Enums `snake_case`), ihre Doc-Kommentare englisch, weil sie im Schema landen.
 - **Tests:** `appointment_read.rs` (Vererbung nur nach oben, Gast, Nichtmitglied, laufendes Treffen, Frist, abgesagt, Zeitumrechnung mit Sommerzeit und New York, 200/201 Termine, gleiches `not_found`, kein Verlauf; Schema-Snapshots), `cli.rs` erwartet beide Namen.
+
+## Operation `appointment.create` (#244)
+- **Code:** `appointments/create.rs` (`AppointmentCreate`, `Mode::Write`, Scope `Authenticated`). Eingabe `team_id`, `kind` (`meeting`|`deadline`, als `String`, damit eine unbekannte Art `validation_error` statt `invalid_params` ergibt), `title`, optional `description`, `location`, `ends_local`, `time_zone`, dazu `starts_local`. **Ausgabe ist `AppointmentDetail` wie bei `appointment.get`** (inklusive `team_name`): Nach dem Einfügen liest `entry::get_row` den Termin zurück, `into_entry` rechnet die Ortszeiten aus der gespeicherten Zone. Ein eigener Ausgabetyp entfiel, weil #243 zuerst gemergt wurde.
+- **Berechtigung:** `lock_member_team_shared` (`FOR SHARE`, mit Vererbung nach oben), **vor** jeder Feldprüfung; Nichtmitglied, Geschwister-Team, Gast, unbekanntes und gelöschtes Team ergeben `not_found` ohne Parameter. Ein gleichzeitiges `team.delete` hält die Teamzeile; die Anlage wartet, sieht danach `deleted_at` und endet mit `not_found` (Test `creating_in_a_team_that_is_being_deleted_never_leaves_an_appointment`).
+- **Validierung** (Reihenfolge): `kind` (`unknown`), Titel, Ort, Beschreibung (Funktionen aus #241), `time_zone` (`unknown`), `starts_local`/`ends_local` (`invalid`), dann Treffen ohne Ende (`required`), Ende nicht nach Beginn (`not_after_start`, verglichen als Zeitpunkte, nicht als Ortszeiten: in einer Sommerzeitlücke ist `03:15` vor `02:30`), Frist/Marke mit Ende (`not_allowed`). Beginn in der Vergangenheit ist erlaubt.
+- **Format der Ortszeit:** `has_local_shape` prüft Ziffern und Trenner an festen Stellen (16 oder 19 Zeichen). `jiff` allein nähme auch Leerzeichen statt `T`, Versatz (`+01`), `Z` und Sekundenbruchteile an; ein Versatz würde dabei stillschweigend ignoriert.
+- **Zeitzone:** ohne Angabe `DEFAULT_TIME_ZONE`; gespeichert wird der kanonische Name der Datenbank (`america/new_york` → `America/New_York`). Sommerzeit nach `resolve_local`: Eine Ortszeit in der Lücke wird um deren Länge vorgeschoben (02:30 → 03:30), eine Überlappung ergibt den ersten Zeitpunkt.
+- **Verlauf und Ereignis:** `record_change` Aktion `appointment.create`, Objekt `appointment`, `new_state` mit `team_id`, `kind`, `title`, `starts_at`; Ereignis `appointment.created` mit `id`, `team_id`, `kind` (keine Empfängerliste, K-003).
+- **Tests:** `appointment_create.rs` (Anlegen mit Verlauf und Ereignis, Frist in anderer Zone, Vergangenheit, Sommerzeit, Unter-Team-Mitglied, alle `not_found`-Fälle auch mit ungültigen Feldern, Rollback über einen Trigger auf `outbox` (die Ereigniszeile schreibt der Rahmen nach `run`), Validierungstabelle, Grenzen mit Mehrbyte-Zeichen, Probelauf, Nebenläufigkeit mit Löschen, Schema-Snapshot); Unit-Tests der Ortszeit-Form in `create.rs`. `tests/cli.rs` erwartet die Namen alphabetisch.
