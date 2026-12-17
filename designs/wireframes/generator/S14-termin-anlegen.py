@@ -165,7 +165,8 @@ def draw_popup(pen, x, y, width, options, highlighted):
 def form(**overrides):
     """Zustand des Formulars; state und errors sind je Feld (title, team, start, end, location, description)."""
     values = dict(kind=MEETING, title="", team="", start=("", ""), end=("", ""), location="", description="",
-                  state={}, errors={}, disabled=False, team_loading=False, team_retry=False, popup=False)
+                  state={}, errors={}, disabled=False, team_loading=False, team_retry=False, popup=False,
+                  zone_preview=None)
     values.update(overrides)
     return values
 
@@ -191,7 +192,11 @@ def draw_form(pen, x, y, width, f):
     if meeting:
         cy += date_time(pen, x, cy, width, "Ende", f["end"], (off or st.get("end", "normal"),) * 2,
                         er.get("end")) + BLOCK_GAP
-    cy += pen.text(x, cy, TIMEZONE_HINT, "body-s-regular", "text.secondary", width=width)[1] + BLOCK_GAP
+    cy += pen.text(x, cy, TIMEZONE_HINT, "body-s-regular", "text.secondary", width=width)[1]
+    if f["zone_preview"]:
+        cy += T.px("space.1") + pen.text(x, cy + T.px("space.1"), f["zone_preview"], "body-s-semibold",
+                                         "text.primary", width=width)[1]
+    cy += BLOCK_GAP
     cy += field(pen, x, cy, width, "Ort (optional)", f["location"], off or st.get("location", "normal"),
                 hint=LOCATION_HINT, error=er.get("location")) + BLOCK_GAP
     cy += field(pen, x, cy, width, "Beschreibung (optional)", f["description"],
