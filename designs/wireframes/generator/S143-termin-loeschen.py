@@ -166,7 +166,8 @@ SCREENS = [
         " Abbrechen (button.cancel, sekundär). Fokus beim Öffnen auf „Abbrechen“, nicht auf dem Gefahr-Button;"
         " Enter bestätigt nicht von selbst. Kein Tippen des Namens, keine Checkbox (wie Team löschen, S12, und"
         " Absagen, S15).",
-        "Keine Benachrichtigung der Eingeladenen im Dialog: ob und was sie erhalten, ist nicht Teil dieses Tasks.",
+        "Beim Löschen wird niemand benachrichtigt (PO 2026-12-17); der Dialog erwähnt keine Benachrichtigung und keine"
+        " Zahl der Eingeladenen. Beim Absagen ist es anders (S15).",
     ]),
     dict(caption="Dialog Termin löschen · Zustand Normal: Bestätigung, Termin abgesagt", draw=delete_dialog(
         CANCELLED, body_cancelled()), notes=[
@@ -255,7 +256,7 @@ CANVAS_NOTES = [
     " „Löschen“ bei einem geplanten und bei einem abgesagten Termin, Bestätigungsdialog (Normal, Variante mit"
     " Hinweis zur Wiederherstellbarkeit, Laden, Fehler, nicht mehr verfügbar), Terminliste nach dem Löschen (auch"
     " als Leerzustand) und der gelöschte Termin per Link. Nicht Teil: Frontend-Umsetzung, Wiederherstellen"
-    " (Ticket 35), Benachrichtigung der Eingeladenen.",
+    " (Ticket 35). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17).",
     "Vorlage: S15 (Menü, Absagen-Dialog), S12 (Bestätigungsdialog mit Gefahr-Button), S239 (Detail, Liste und"
     " Leerzustand). Eigener Vorschlag dieses Wireframes (PO prüft im PR): Löschen und Absagen unterscheiden sich in"
     " Menü, Dialogtitel, Button und Text; der Löschen-Dialog nennt „Stattdessen absagen“ als Ausweg. Der Hinweis"
