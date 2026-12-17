@@ -126,7 +126,9 @@ test.describe("Story #14: Termin anlegen", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(trigger).toBeFocused();
 
-      await page.keyboard.press("Enter");
+      // Das Öffnen per Enter ist oben belegt; hier genügt ein Klick, ein zweiter Tastendruck direkt nach dem Schließen war auf CI unstet.
+      await trigger.click();
+      await expect(dialog).toBeVisible();
       await dialog.getByRole("textbox", { name: "Titel" }).fill(title);
       await dialog.getByLabel("Team", { exact: true }).selectOption({ label: team.name });
       await fillWhen(dialog, "Beginn", dateInDays(3), "09:00");
