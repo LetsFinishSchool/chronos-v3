@@ -11,17 +11,18 @@
   import TextField from "#lib/components/TextField.svelte";
   import { t } from "#lib/i18n";
   import { listTeams } from "#lib/teams/api";
-  import { createAppointment, type AppointmentDetail, type CreateField, type CreateFieldReason } from "./api";
+  import { createAppointment, type AppointmentDetail } from "./api";
+  import { fieldMessage } from "./field-messages";
   import DateTimeFields from "./DateTimeFields.svelte";
   import {
     DESCRIPTION_MAX_CHARS,
     LOCATION_MAX_CHARS,
     TITLE_MAX_CHARS,
     firstError,
+    formError,
     localTime,
     teamOptions,
     validate,
-    type FieldError,
     type FormErrors,
     type FormField,
     type FormValues,
@@ -78,22 +79,7 @@
     { value: "point", label: t("appointment-kind-point"), description: t("appointment-kind-point-hint") },
   ]);
 
-  const MESSAGES: Record<FormField, Partial<Record<FieldError, () => string>>> = {
-    title: {
-      required: () => t("appointment-title-error-required"),
-      "too-long": () => t("appointment-title-error-too-long", { max: TITLE_MAX_CHARS }),
-    },
-    team: { required: () => t("appointment-team-error-required") },
-    start: { required: () => t(ranged ? "appointment-start-error-required" : "appointment-point-error-required") },
-    end: { required: () => t("appointment-end-error-required"), "not-after-start": () => t("appointment-end-error-before-start") },
-    location: { "too-long": () => t("appointment-location-error-too-long", { max: LOCATION_MAX_CHARS }) },
-    description: { "too-long": () => t("appointment-description-error-too-long", { max: DESCRIPTION_MAX_CHARS }) },
-  };
-
-  function message(field: FormField): string | undefined {
-    const error = errors[field];
-    return error ? MESSAGES[field][error]?.() : undefined;
-  }
+  const message = (field: FormField) => fieldMessage(errors, field, ranged);
 
   $effect(() => {
     if (!open) return;
@@ -166,18 +152,6 @@
     lastStartDate = value;
   }
 
-  const SERVER_FIELDS: Record<CreateField, FormField> = {
-    title: "title",
-    location: "location",
-    description: "description",
-    starts: "start",
-    ends: "end",
-  };
-
-  function serverError(reason: CreateFieldReason): FieldError {
-    return reason === "too-long" || reason === "not-after-start" ? reason : "required";
-  }
-
   async function submit(event: SubmitEvent) {
     event.preventDefault();
     if (busy || teams.kind !== "ready") return;
@@ -208,8 +182,8 @@
       return;
     }
     if (result.kind === "invalid") {
-      const field = SERVER_FIELDS[result.field];
-      errors = { [field]: serverError(result.reason) };
+      const { field, error } = formError(result.field, result.reason);
+      errors = { [field]: error };
     } else if (result.kind === "not-permitted") {
       denied = true;
       await loadTeams();
@@ -218,7 +192,7 @@
     }
     // Die Felder sind erst nach dem nächsten Rendern wieder aktiv; vorher ignoriert focus() sie.
     await tick();
-    if (result.kind === "invalid") focusField(SERVER_FIELDS[result.field]);
+    if (result.kind === "invalid") focusField(formError(result.field, result.reason).field);
     else if (result.kind === "not-permitted") empty ? await focusStart() : focusField("team");
     else failedAlert?.focus();
   }

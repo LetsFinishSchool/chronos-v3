@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { TeamEntry } from "@chronos/api";
-import { changesOf, firstError, teamOptions, validate, valuesFromAppointment, type FormValues } from "#lib/appointments/form";
+import { changesOf, firstError, formError, teamOptions, validate, valuesFromAppointment, type FormValues } from "#lib/appointments/form";
 
 const valid: FormValues = {
   kind: "ranged",
@@ -148,5 +148,13 @@ describe("changesOf", () => {
   it("sendet bei „Nur Zeitpunkt“ nie ein Ende", () => {
     const point: FormValues = { ...valid, kind: "point", endDate: "", endTime: "" };
     expect(changesOf(point, { ...point, startTime: "20:00", endDate: "2030-01-01", endTime: "10:00" })).toEqual({ startsLocal: "2026-12-14T20:00" });
+  });
+});
+
+describe("formError", () => {
+  it("ordnet die Felder des Servers denen des Formulars zu", () => {
+    expect(formError("starts", "invalid")).toEqual({ field: "start", error: "required" });
+    expect(formError("ends", "not-after-start")).toEqual({ field: "end", error: "not-after-start" });
+    expect(formError("title", "too-long")).toEqual({ field: "title", error: "too-long" });
   });
 });

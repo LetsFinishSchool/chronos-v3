@@ -1,6 +1,6 @@
 import type { TeamEntry } from "@chronos/api";
 import { buildTree, type TeamNode } from "#lib/teams/tree";
-import type { AppointmentChanges, AppointmentDetail, AppointmentKindChoice } from "./api";
+import type { AppointmentChanges, AppointmentDetail, AppointmentKindChoice, CreateField, CreateFieldReason } from "./api";
 
 // Spiegel von `TITLE_MAX_CHARS`, `LOCATION_MAX_CHARS` und `DESCRIPTION_MAX_CHARS` im Server (#241); verbindlich bleibt dessen Prüfung.
 export const TITLE_MAX_CHARS = 100;
@@ -114,4 +114,17 @@ export function changesOf(initial: FormValues, current: FormValues): Appointment
     if (end !== localTime(initial.endDate, initial.endTime)) changes.endsLocal = end;
   }
   return changes;
+}
+
+const SERVER_FIELDS: Record<CreateField, FormField> = {
+  title: "title",
+  location: "location",
+  description: "description",
+  starts: "start",
+  ends: "end",
+};
+
+/** Das Feld des Formulars und der Fehler, den eine Ablehnung des Servers dort auslöst. */
+export function formError(field: CreateField, reason: CreateFieldReason): { field: FormField; error: FieldError } {
+  return { field: SERVER_FIELDS[field], error: reason === "too-long" || reason === "not-after-start" ? reason : "required" };
 }

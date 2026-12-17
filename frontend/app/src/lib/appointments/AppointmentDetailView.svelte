@@ -7,6 +7,9 @@
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
   import { getAppointment, type AppointmentDetail } from "./api";
+  import AppointmentActions from "./AppointmentActions.svelte";
+  import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
+  import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
   import { dateText, timeText } from "./format";
 
   let { id }: { id: string } = $props();
@@ -17,11 +20,16 @@
   let heading = $state<HTMLElement>();
   let alert = $state<HTMLElement>();
   let latest = 0;
+  let editOpen = $state(false);
+  let cancelOpen = $state(false);
+  let notice = $state<string>();
+  // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
+  let pendingNotice: string | undefined;
 
-  /** Liefert, ob diese Ladung noch die jüngste ist. */
-  async function load(target: string): Promise<boolean> {
+  /** Liefert, ob diese Ladung noch die jüngste ist. `silent` lässt die Ansicht stehen (der Dialog davor behält so seinen Platz). */
+  async function load(target: string, silent = false): Promise<boolean> {
     const mine = ++latest;
-    view = { kind: "loading" };
+    if (!silent) view = { kind: "loading" };
     let next: View;
     try {
       const result = await getAppointment(target);
@@ -30,8 +38,28 @@
       next = { kind: "error" };
     }
     if (mine !== latest) return false;
+    if (silent && next.kind === "error") return true;
     view = next;
     return true;
+  }
+
+  // Die Antwort des Servers ist schon der neue Stand; ein Neuladen ließe die Aktionen und damit den Fokus verschwinden.
+  function applied(appointment: AppointmentDetail, message: string) {
+    latest += 1;
+    view = { kind: "ready", appointment };
+    pendingNotice = message;
+  }
+
+  // Abgesagt oder nicht mehr verfügbar, während der Dialog offen war: Die Seite dahinter zeigt den neuen Stand.
+  function stale() {
+    void load(id, true);
+  }
+
+  async function dialogClosed(focusSelector: string) {
+    notice = pendingNotice;
+    pendingNotice = undefined;
+    await tick();
+    (document.querySelector<HTMLElement>(focusSelector) ?? heading)?.focus();
   }
 
   // Der Router setzt den Fokus auf die Überschrift, sobald die Seite wechselt; zu dem Zeitpunkt lädt der Termin noch und es gibt keine.
@@ -62,7 +90,27 @@
 </svelte:head>
 
 <main>
-  <a class="back" href="/termine"><Icon icon={ChevronLeft} size="sm" />{t("appointments-back")}</a>
+  <div class="top">
+    <a class="back" href="/termine"><Icon icon={ChevronLeft} size="sm" />{t("appointments-back")}</a>
+    {#if view.kind === "ready"}
+      <AppointmentActions
+        title={view.appointment.title}
+        {cancelled}
+        onedit={() => {
+          notice = undefined;
+          editOpen = true;
+        }}
+        oncancel={() => {
+          notice = undefined;
+          cancelOpen = true;
+        }}
+      />
+    {/if}
+  </div>
+
+  {#if notice && view.kind === "ready"}
+    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
+  {/if}
 
   {#if view.kind === "loading"}
     <div role="status" class="loading">{t("list-loading")}</div>
@@ -117,6 +165,22 @@
       {/if}
     </section>
   {/if}
+
+  <AppointmentEditDialog
+    bind:open={editOpen}
+    {id}
+    onsaved={(appointment) => applied(appointment, t("appointment-updated", { title: appointment.title }))}
+    onstale={stale}
+    onclose={() => dialogClosed("[data-appointment-edit], [data-appointment-more]")}
+  />
+  <AppointmentCancelDialog
+    bind:open={cancelOpen}
+    {id}
+    title={view.kind === "ready" ? view.appointment.title : ""}
+    oncancelled={(appointment) => applied(appointment, t("appointment-cancel-done", { title: appointment.title }))}
+    onstale={stale}
+    onclose={() => dialogClosed("[data-appointment-more]")}
+  />
 </main>
 
 <style>
@@ -137,12 +201,19 @@
     text-decoration: line-through;
   }
 
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-2);
+  }
+
   .back {
     display: inline-flex;
     align-items: center;
     gap: var(--space-1);
     min-height: var(--size-control);
-    margin-bottom: var(--space-2);
     font-family: var(--typography-nav-font-family), sans-serif;
     font-weight: var(--typography-weight-bold);
     text-decoration: none;
@@ -191,6 +262,10 @@
 
   .notice {
     margin-top: var(--space-6);
+  }
+
+  .top + .notice {
+    margin: 0 0 var(--space-4);
   }
 
   dl {

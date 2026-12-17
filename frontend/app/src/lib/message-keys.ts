@@ -167,4 +167,5 @@ export type MessageKey =
   | "appointment-cancel-keep"
   | "appointment-cancel-submit"
   | "appointment-cancel-error"
-  | "appointment-cancel-done";
+  | "appointment-cancel-done"
+  | "appointment-edit-timezone";

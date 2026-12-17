@@ -179,3 +179,4 @@ appointment-cancel-keep = Keep appointment
 appointment-cancel-submit = Cancel appointment
 appointment-cancel-error = The appointment could not be cancelled. Please try again.
 appointment-cancel-done = Appointment “{ $title }” cancelled.
+appointment-edit-timezone = All times are in { $zone }.

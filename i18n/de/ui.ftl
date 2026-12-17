@@ -179,3 +179,4 @@ appointment-cancel-keep = Nicht absagen
 appointment-cancel-submit = Termin absagen
 appointment-cancel-error = Der Termin konnte nicht abgesagt werden. Bitte erneut versuchen.
 appointment-cancel-done = Termin „{ $title }“ abgesagt.
+appointment-edit-timezone = Alle Zeiten gelten in { $zone }.
