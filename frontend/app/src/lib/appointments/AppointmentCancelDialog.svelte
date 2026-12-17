@@ -22,6 +22,8 @@
 
   let { open = $bindable(false), id, title, oncancelled, onstale, onclose }: Props = $props();
 
+  // Der Titel gilt für den Dialog, so wie er beim Öffnen war: Wird der Termin nicht mehr gefunden, lädt die Seite dahinter ohne Titel neu.
+  let shownTitle = $state("");
   let busy = $state(false);
   let failed = $state(false);
   let gone = $state(false);
@@ -33,6 +35,7 @@
     if (!open) return;
     untrack(() => {
       session += 1;
+      shownTitle = title;
       busy = false;
       failed = false;
       gone = false;
@@ -66,7 +69,7 @@
   }
 </script>
 
-<Dialog bind:open stackedActions title={t("appointment-cancel-title", { title })} {busy} {onclose}>
+<Dialog bind:open stackedActions title={t("appointment-cancel-title", { title: shownTitle })} {busy} {onclose}>
   {#if gone}
     <Alert variant="warning">{t("appointment-gone")}</Alert>
   {:else}

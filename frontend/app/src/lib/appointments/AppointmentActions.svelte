@@ -37,7 +37,6 @@
     if (returnFocus) trigger?.querySelector("button")?.focus();
   }
 
-  // Ein deaktivierter Eintrag bleibt für Hilfstechnik erreichbar (`aria-disabled`) und löst nichts aus.
   function choose() {
     close(false);
     oncancel();
@@ -86,6 +85,7 @@
   </span>
   {#if open}
     <div id={menuId} class="menu" role="menu" aria-label={t("appointment-more")} data-appointment-menu bind:this={menu}>
+      <!-- `aria-disabled` statt `disabled`: Der Eintrag bleibt für Hilfstechnik erreichbar und löst nichts aus. -->
       <button
         type="button"
         role="menuitem"

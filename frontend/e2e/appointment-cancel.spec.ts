@@ -81,6 +81,7 @@ test.describe("Termin absagen", () => {
       const dialog = await openCancel(page, fixture.title);
       await dialog.getByRole("button", { name: "Termin absagen" }).click();
       await expect(dialog.getByText("Dieser Termin ist nicht mehr verfügbar.")).toBeVisible();
+      await expect(page.getByRole("dialog", { name: `Termin „${fixture.title}“ absagen?` })).toBeVisible();
       await expect(dialog.getByRole("button", { name: "Termin absagen" })).toHaveCount(0);
       await expect(dialog.getByRole("button", { name: "Schließen" }).last()).toBeFocused();
     } finally {
