@@ -176,14 +176,14 @@ SCREENS = [
         " erklärt, was Löschen zusätzlich bewirkt (appointment-delete-text-cancelled). Titel, Datum, Aktionen wie in"
         " Zeile 3.",
     ]),
-    dict(caption="Dialog Termin löschen · Zustand Normal: Variante mit Hinweis zur Wiederherstellbarkeit",
+    dict(caption="Dialog Termin löschen · Zustand Normal: Variante mit Hinweis zur Wiederherstellbarkeit (erst mit Ticket 35)",
          draw=delete_dialog(PLANNED, body_planned(restore_hint=True)), notes=[
         DIALOG_NOTE,
-        "Variante, erst sinnvoll, wenn „Gelöschtes wiederherstellen“ (Ticket 35) umgesetzt ist: letzter Absatz"
+        "Erst mit Ticket 35, nicht Teil der ersten Umsetzung (PO 2026-12-17): Der Hinweis erscheint nicht, bevor"
+        " „Gelöschtes wiederherstellen“ (Ticket 35) umgesetzt ist. Variante dann: letzter Absatz"
         " appointment-delete-restore „Gelöschte Termine lassen sich 30 Tage lang wiederherstellen.“"
         " ({typography.style.body-s-regular}, {text.secondary}), wie in S12 beim Team. Der Text darf nicht vor"
-        " Ticket 35 erscheinen, sonst verspricht er etwas, das es nicht gibt. Der PO entscheidet im PR, ob er"
-        " sofort erscheint.",
+        " Ticket 35 erscheinen, sonst verspricht er etwas, das es nicht gibt. Die Umsetzung baut ihn nicht.",
     ]),
     dict(caption="Dialog Termin löschen · Zustand Laden: Löschen läuft", draw=delete_dialog(
         PLANNED, body_planned(), [(BTN_CANCEL, "deaktiviert"), (BTN_DELETE_SUBMIT, "laden")], busy=True), notes=[
@@ -260,7 +260,8 @@ CANVAS_NOTES = [
     "Vorlage: S15 (Menü, Absagen-Dialog), S12 (Bestätigungsdialog mit Gefahr-Button), S239 (Detail, Liste und"
     " Leerzustand). Eigener Vorschlag dieses Wireframes (PO prüft im PR): Löschen und Absagen unterscheiden sich in"
     " Menü, Dialogtitel, Button und Text; der Löschen-Dialog nennt „Stattdessen absagen“ als Ausweg. Der Hinweis"
-    " zur Wiederherstellbarkeit (30 Tage) ist eine Variante, bis Ticket 35 umgesetzt ist.",
+    " zur Wiederherstellbarkeit (30 Tage) kommt erst mit Ticket 35 und ist nicht Teil der ersten Umsetzung (PO"
+    " 2026-12-17).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
