@@ -88,6 +88,12 @@ Lucide-Namen, die Wireframes und Komponenten nutzen. Die Größe richtet sich na
 | Löschen | `trash-2` | 24 px (Icon-Button) | Textfarbe des Icon-Buttons |
 | Unter-Teams einklappen (Baum aufgeklappt) | `chevron-down` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
 | Unter-Teams ausklappen (Baum eingeklappt) | `chevron-right` | 24 px (Knopf 24 × 24 px) | `text.secondary` |
+| Termin anlegen | `calendar-plus` | 20 px (Button), 24 px (Icon-Button) | Textfarbe des (Icon-)Buttons |
+| Zurück zur Liste (Rücklink) | `chevron-left` | 16 px (Link) | Textfarbe des Links |
+| Zeit eines Termins | `clock` | 16 px (Fließtext) | `text.secondary` |
+| Ort eines Termins | `map-pin` | 16 px (Fließtext) | `text.secondary` |
+| Team eines Termins („Als Nächstes“) | `users` | 16 px (Fließtext) | `text.secondary` |
+| Termin abgesagt (Badge) | `ban` | 16 px (Badge) | Textfarbe des Badges |
 
 ## Risiken
 - Knappe Werte: knappster Wert ist `border.success` auf `bg.page` (hell) mit 3,13 : 1; jede Änderung der Flächen- oder Grauwerte erneut prüfen (der Tokentest tut das).
