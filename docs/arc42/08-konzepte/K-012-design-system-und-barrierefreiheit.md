@@ -27,6 +27,7 @@ quellen: [req42 QA-005, RB-011, DoD in ticket-typen.md, ADR-007, ADR-009, ADR-01
   - `size.bar` = 64 px: Höhe von Kopfzeile und Leiste unten.
   - `size.nav-rail` = 96 px: Breite der Navigationsleiste ab `breakpoint.tablet`.
   - `size.nav-sidebar` = 264 px: Breite der Seitenleiste ab `breakpoint.desktop`.
+  - `size.date-tile` = 52 px und `size.date-tile-large` = 68 px: Kantenlänge der Datumskachel in der Terminzeile bzw. bei „Als Nächstes“ und im Termin-Detail.
 - Bewegung: `motion.duration-short` (140 ms), `motion.duration-medium` (260 ms), `motion.easing-standard` und `motion.easing-soft` (leichtes Nachschwingen). Übergänge von Bedienelementen und Ansichten nutzen diese Tokens. Dekorative Daueranimationen (etwa schwebende Karten auf der Startseite, Ladeflächen) haben eigene Dauern. Jede Bewegung folgt Regel 10.
 - Weitere Tokens: Abstände (`space.*`, 4-px-Raster), Radien, Schatten, Verläufe und Symbolgrößen (`size.icon-sm|md|lg`).
 - Symbole: Lucide ([lucide.dev](https://lucide.dev), Lizenz ISC, Linienstil), im Frontend über das npm-Paket `@lucide/svelte` (Svelte-5-Komponenten). Nur einzeln und namentlich importierte Symbole (kein `import * as`, keine Auswahl per Zeichenfolge zur Laufzeit), damit nur sie im Bundle landen. Der Satz ist die einzige Symbolquelle; eigene Zeichen entstehen nur nach Entscheidung des Product Owners. Die Liste der verwendeten Symbole steht in Abschnitt 5.

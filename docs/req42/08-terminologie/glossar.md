@@ -20,7 +20,7 @@ Maßgebliche Liste der Fachbegriffe (Begriffe deutsch, Oberfläche deutsch/engli
 | Veranstaltung | Öffentliche, vom Verband ausgerichtete Veranstaltung; bündelt interne Termine | `occasion` |
 | Termin | Interner Zeitpunkt oder Zeitraum eines Teams; Art Treffen oder Frist/Marke | `appointment` |
 | Treffen | Termin mit Rückmeldung | – |
-| Frist/Marke | Termin ohne Rückmeldung, z. B. Anmeldestart/-schluss | – |
+| Frist/Marke | Termin ohne Rückmeldung, z. B. Anmeldestart/-schluss. Interner Begriff, erscheint nicht in der Oberfläche (dort „Nur Zeitpunkt“ im Gegensatz zu „Mit Ende“) | – |
 | Rückmeldung | Antwort: zugesagt, abgesagt, zeitweise, offen | `response` |
 | Zeitweise | Teilnahme nur für einen Teil des Termins | – |
 | Terminfindung | Abstimmung über mehrere Terminvorschläge | `poll` |
