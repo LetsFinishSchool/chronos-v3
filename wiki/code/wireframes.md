@@ -30,6 +30,8 @@ sources:
   - designs/wireframes/generator/S239-terminliste.py
   - issue:#270
   - designs/wireframes/generator/S239-termin-detail.py
+  - issue:#247
+  - designs/wireframes/generator/S15-termin-aendern-absagen.py
 confidence: mittel
 last-verified: 2026-12-17
 ---
@@ -157,3 +159,11 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Eigene Entscheidungen (PO prüft im PR):** Titel auf Mobil `heading-h2` (neben der 68-px-Kachel bleiben ca. 200 px, „Anmeldeschluss“ passt in h1 nicht), sonst h1; über dem Titel nur das Team (Art unsichtbar seit #269); Rücklink „Termine“ wie in der Liste; mehrtägig „Freitag, 18. – Sonntag, 20. Dezember“ und „Fr 18:00 – So 14:00 Uhr“; bei Frist/Marke kein Rückmeldeplatz, Karte bleibt auf Desktop in der linken Spalte; Aktionsplätze nicht in Laden/Fehler/Nicht gefunden.
 - **Technik:** `s9.framed_screen(..., max_width=)` erlaubt eine breitere Spalte (hier `WIDE_MAX` 1040 px ohne Token, Vorschlag `size.wide-max`); `tl.draw_title(..., text_style=)` streicht auch große Titel durch. S9 blieb byte-gleich, die Liste bis auf die Leinwand-Anmerkung mit dem neuen Namen. Symbol `ellipsis` neu in `icons.py` und im S105-Abschnitt „Symbole“; K-012 führt es nur als „Navigation Mehr“, die neuen Verwendungen stehen im Vorschlag `wiki/proposals/2026-12-17-symbole-termin-detail.md`.
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` und `magick -crop` je Rahmen angesehen. Keine neue Komponente; Karte „Wann und wo“ im Story-Wireframe gezeichnet, weil sie bisher nur hier vorkommt (Wiederkehr bei Veranstaltungen F-004 ohne Entwurf offen). `s9.frame_line(..., column=)` nennt die Spaltenbreite je Zustand (Schlüssel `column` im Zustand), das Skelett steht auf Desktop in der linken Spalte.
+
+## S15 Termin ändern, verschieben und absagen (#247)
+`S15-termin-aendern-absagen.{excalidraw,svg}`, einundzwanzig Bildschirme je Rahmen: Detail mit Aktionen (Normal, Menü „…“ geöffnet, nach dem Speichern), Dialog Bearbeiten (Treffen, verschoben, Frist/Marke, Eingaben ungültig, Laden: Termin wird geladen / Speichern läuft, Fehler: Speichern fehlgeschlagen / inzwischen abgesagt, Ohne Berechtigung: nicht mehr verfügbar), Dialog Absagen (Normal, Laden, Fehler, nicht mehr verfügbar), abgesagter Termin in Detail (Aufruf, nach dem Absagen, Menü mit deaktiviertem „Absagen“ und Löschen-Platzhalter) und Liste, Detail „nicht gefunden“. „Leer“ nicht zutreffend, Laden/Fehler der Seite selbst stehen in S239.
+- Das Skript lädt S14 (Formularfelder `field`, `date_time`), S239-termin-detail (Kopf, Karte, `body_part`, `page_not_found`) und über dessen `tl` die Terminliste samt `write_wireframe`; die Dialoge zeichnet `dialog(...)` wie S14, mit `stacked` (nur Mobil) wie S12.
+- **Entscheidungen (PO prüft im PR):** Verschieben = Beginn/Ende ändern, kein eigener Dialog; Art und Team als deaktivierte Felder mit Hinweis; „Absagen“ als Menüeintrag mit Erklärung neben gestricheltem „Löschen“ (Ticket 143); Absagen-Dialog mit Gefahr-Button „Termin absagen“ und „Nicht absagen“ (Fokus darauf), Satz zur Abgrenzung von Löschen; abgesagter Termin: kein „Bearbeiten“, Alert mit Hinweis „wird nicht geändert“; Fehlerfall „inzwischen abgesagt“ als Vorschlag `state_conflict` für Task 248.
+- **Keine neue Komponente.** Das Menü (`draw_menu`, Erklärung bricht auf Mobil um, Zeilenhöhe wird je Eintrag gemessen) ist im Story-Wireframe gezeichnet, Breite 280 px ohne Token.
+- Stolperstein: Zeilennummern in den Anmerkungen („Zeile 13“) sind von Hand gepflegt; nach Umordnen von `SCREENS` prüfen.
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` je Rahmen angesehen (Mobil).
