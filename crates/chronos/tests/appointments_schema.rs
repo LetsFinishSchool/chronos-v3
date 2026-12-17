@@ -243,3 +243,53 @@ async fn rejects_too_long_location_and_description_and_empty_time_zone(pool: PgP
         }
     }
 }
+
+#[sqlx::test]
+async fn deletion_state_is_both_set_or_both_null(pool: PgPool) {
+    let team = insert_team(&pool).await;
+    let id = insert(&pool, Row::meeting(team)).await.unwrap();
+    let state: (bool, bool) =
+        sqlx::query_as("SELECT deleted_at IS NULL, deletion_group_id IS NULL FROM appointment")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        state,
+        (true, true),
+        "living appointments carry no deletion state"
+    );
+
+    for statement in [
+        "UPDATE appointment SET deleted_at = now() WHERE id = $1",
+        "UPDATE appointment SET deletion_group_id = gen_random_uuid() WHERE id = $1",
+    ] {
+        let error = sqlx::query(statement)
+            .bind(id)
+            .execute(&pool)
+            .await
+            .unwrap_err();
+        assert_eq!(
+            sqlstate(&error).as_deref(),
+            Some(CHECK_VIOLATION),
+            "{error}"
+        );
+        assert_eq!(
+            error.as_database_error().and_then(|e| e.constraint()),
+            Some("appointment_deletion_state")
+        );
+    }
+
+    sqlx::query(
+        "UPDATE appointment SET deleted_at = now(), deletion_group_id = gen_random_uuid() \
+         WHERE id = $1",
+    )
+    .bind(id)
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query("UPDATE appointment SET deleted_at = NULL, deletion_group_id = NULL WHERE id = $1")
+        .bind(id)
+        .execute(&pool)
+        .await
+        .unwrap();
+}
