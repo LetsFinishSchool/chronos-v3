@@ -15,9 +15,11 @@
 
   let view = $state<View>({ kind: "loading" });
   let heading = $state<HTMLElement>();
+  let alert = $state<HTMLElement>();
   let latest = 0;
 
-  async function load(target: string): Promise<void> {
+  /** Liefert, ob diese Ladung noch die jüngste ist. */
+  async function load(target: string): Promise<boolean> {
     const mine = ++latest;
     view = { kind: "loading" };
     let next: View;
@@ -27,7 +29,9 @@
     } catch {
       next = { kind: "error" };
     }
-    if (mine === latest) view = next;
+    if (mine !== latest) return false;
+    view = next;
+    return true;
   }
 
   // Der Router setzt den Fokus auf die Überschrift, sobald die Seite wechselt; zu dem Zeitpunkt lädt der Termin noch und es gibt keine.
@@ -41,11 +45,13 @@
   async function retry(): Promise<void> {
     await load(id);
     await tick();
-    heading?.focus();
+    (heading ?? alert)?.focus();
   }
 
   $effect(() => {
-    void load(id).then(focusHeading);
+    void load(id).then((current) => {
+      if (current) void focusHeading();
+    });
   });
 
   const cancelled = $derived(view.kind === "ready" && view.appointment.status === "cancelled");
@@ -66,7 +72,7 @@
     </div>
   {:else if view.kind === "error"}
     <div class="stack">
-      <Alert variant="danger">{t("appointment-error")}</Alert>
+      <Alert variant="danger" bind:ref={alert}>{t("appointment-error")}</Alert>
       <div>
         <Button variant="secondary" onclick={retry}><Icon icon={RefreshCw} />{t("appointments-retry")}</Button>
       </div>

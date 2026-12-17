@@ -1,5 +1,5 @@
 <script lang="ts">
-    import DateTile from "#lib/components/DateTile.svelte";
+  import DateTile from "#lib/components/DateTile.svelte";
   import type { Appointment } from "./api";
   import AppointmentMeta from "./AppointmentMeta.svelte";
 

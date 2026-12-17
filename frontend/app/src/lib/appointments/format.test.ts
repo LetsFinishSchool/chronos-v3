@@ -109,6 +109,15 @@ describe("groupAppointments", () => {
     expect(groupAppointments([late], true, now).map((group) => group.label)).toEqual(["Nächste Woche"]);
   });
 
+  it("führt Termine mit gleichem Schlüssel auch bei verschränkten Zeitzonen in einer Gruppe zusammen", () => {
+    const berlin = meeting("2026-12-21T00:30:00Z", "2026-12-21T01:30:00Z", "2026-12-21T01:30:00", "2026-12-21T02:30:00");
+    const newYork = meeting("2026-12-21T02:00:00Z", "2026-12-21T03:00:00Z", "2026-12-20T21:00:00", "2026-12-20T22:00:00", "America/New_York");
+    const again = meeting("2026-12-21T04:00:00Z", "2026-12-21T05:00:00Z", "2026-12-21T05:00:00", "2026-12-21T06:00:00");
+    const groups = groupAppointments([berlin, newYork, again], true, now);
+    expect(groups.map((group) => group.key)).toEqual([...new Set(groups.map((group) => group.key))]);
+    expect(groups.flatMap((group) => group.items)).toHaveLength(3);
+  });
+
   it("benennt Monate in der Sprache der Oberfläche", () => {
     setLanguage("en");
     expect(groupAppointments([at("2027-01-07")], true, now).map((group) => group.label)).toEqual(["January 2027"]);

@@ -22,6 +22,7 @@
 
   let view = $state<View>({ kind: "loading" });
   let heading = $state<HTMLElement>();
+  let alert = $state<HTMLElement>();
   let latest = 0;
 
   async function load() {
@@ -31,7 +32,7 @@
     try {
       const { appointments, truncated } = await listAppointments(past);
       // Die Teamliste entscheidet nur, welche der beiden Leervarianten gilt; sonst braucht die Seite sie nicht.
-      const member = appointments.length > 0 || (await listTeams()).some((team) => team.member);
+      const member = past || appointments.length > 0 || (await listTeams()).some((team) => team.member);
       // „Als Nächstes“ zeigt den ersten Termin, der nicht abgesagt ist, und steht nicht noch einmal in der Liste darunter.
       const first = past ? undefined : appointments.find((appointment) => appointment.status !== "cancelled");
       const rest = first ? appointments.filter((appointment) => appointment !== first) : appointments;
@@ -46,7 +47,7 @@
   async function retry() {
     await load();
     await tick();
-    heading?.focus();
+    (heading ?? alert)?.focus();
   }
 
   onMount(() => void load());
@@ -64,7 +65,7 @@
 
   {#if view.kind === "error"}
     <div class="stack">
-      <Alert variant="danger">{t("appointments-error")}</Alert>
+      <Alert variant="danger" bind:ref={alert}>{t("appointments-error")}</Alert>
       <div>
         <Button variant="secondary" onclick={retry}><Icon icon={RefreshCw} />{t("appointments-retry")}</Button>
       </div>

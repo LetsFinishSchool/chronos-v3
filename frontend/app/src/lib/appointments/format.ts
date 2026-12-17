@@ -42,7 +42,7 @@ export function timeText(timing: Timing, withWeekdays = false): string {
 /** Datum für Hilfstechnik und Detail: „Montag, 14. Dezember“, bei mehreren Tagen als Bereich; das Jahr nur, wenn es nicht das laufende ist. */
 export function dateText(timing: Timing, now: Date = new Date()): string {
   const zone = timing.time_zone;
-  const year = format(timing.starts_at, zone, { year: "numeric" }) === format(now.toISOString(), zone, { year: "numeric" }) ? {} : { year: "numeric" as const };
+  const year = localDay(timing.starts_at, zone).year === localDay(now, zone).year ? {} : { year: "numeric" as const };
   const options: Intl.DateTimeFormatOptions = { weekday: "long", day: "numeric", month: "long", ...year, timeZone: zone };
   const formatter = new Intl.DateTimeFormat(language(), options);
   const start = new Date(timing.starts_at);
@@ -100,8 +100,9 @@ export function groupAppointments(items: readonly Appointment[], upcoming: boole
       kind === "month"
         ? monthLabel(start.year, start.month, start.year !== today.year)
         : t(GROUP_LABELS[kind]);
-    const last = groups.at(-1);
-    if (last?.key === key) last.items.push(item);
+    // Teams in verschiedenen Zeitzonen können eine Gruppe verschränken; ein Schlüssel kommt trotzdem nur einmal vor.
+    const existing = groups.find((group) => group.key === key);
+    if (existing) existing.items.push(item);
     else groups.push({ key, kind, label, items: [item] });
   }
   return groups;
