@@ -1,12 +1,20 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
 //! Datenbankebene (M-001, M-003, K-007). Die Operationen folgen mit eigenen Tickets.
 
+use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
 use chronos_core::{Error, ErrorCode};
+use serde::Serialize;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::teams::TeamId;
+
+mod create;
+mod view;
+
+pub use create::{AppointmentCreate, CreateAppointment};
+pub use view::AppointmentView;
 
 /// Höchstlänge des Titels in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TITLE_MAX_CHARS: usize = 100;
@@ -53,7 +61,9 @@ fn text_error(field: &str, reason: &str) -> Error {
 }
 
 /// Identifier of an appointment.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, JsonSchema)]
+#[serde(transparent)]
+#[schemars(crate = "chronos_core::schema::schemars")]
 pub struct AppointmentId(Uuid);
 
 impl AppointmentId {
@@ -66,11 +76,13 @@ impl AppointmentId {
     }
 }
 
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(crate = "chronos_core::schema::schemars")]
 pub enum AppointmentKind {
-    /// Hat Beginn und Ende.
+    /// Has a start and an end.
     Meeting,
-    /// Frist oder Marke: nur ein Zeitpunkt, kein Ende.
+    /// Deadline or marker: a single point in time, no end.
     Deadline,
 }
 
@@ -89,10 +101,16 @@ impl AppointmentKind {
             other => Err(unknown_value("kind", other)),
         }
     }
+
+    fn from_input(value: &str) -> Option<Self> {
+        Self::from_db(value).ok()
+    }
 }
 
-/// „Vergangen“ (M-003) wird nicht gespeichert, es ergibt sich aus dem Ende.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Stored status. "Past" (M-003) is not stored, it follows from the end.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[serde(rename_all = "snake_case")]
+#[schemars(crate = "chronos_core::schema::schemars")]
 pub enum AppointmentStatus {
     Planned,
     Cancelled,
