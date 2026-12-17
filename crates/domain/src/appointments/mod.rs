@@ -1,20 +1,25 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
-//! Datenbankebene (M-001, M-003, K-007). Die Operationen folgen mit eigenen Tickets.
+//! Datenbankebene (M-001, M-003, K-007) sowie die lesenden Operationen `appointment.list` und
+//! `appointment.get`. Schreibende Operationen folgen mit eigenen Tickets.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
 use chronos_core::{Error, ErrorCode};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::teams::TeamId;
 
 mod create;
-mod view;
+mod entry;
+mod get;
+mod list;
 
 pub use create::{AppointmentCreate, CreateAppointment};
-pub use view::AppointmentView;
+pub use entry::AppointmentEntry;
+pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
+pub use list::{AppointmentList, AppointmentsListed, ListAppointments};
 
 /// Höchstlänge des Titels in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const TITLE_MAX_CHARS: usize = 100;
@@ -61,7 +66,7 @@ fn text_error(field: &str, reason: &str) -> Error {
 }
 
 /// Identifier of an appointment.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct AppointmentId(Uuid);
@@ -76,6 +81,7 @@ impl AppointmentId {
     }
 }
 
+/// Kind of an appointment.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(crate = "chronos_core::schema::schemars")]
@@ -107,12 +113,13 @@ impl AppointmentKind {
     }
 }
 
-/// Stored status. "Past" (M-003) is not stored, it follows from the end.
+/// Status of an appointment. Whether it is over follows from its end and is not stored (M-003).
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub enum AppointmentStatus {
     Planned,
+    /// Called off; it stays visible, flagged as cancelled.
     Cancelled,
 }
 

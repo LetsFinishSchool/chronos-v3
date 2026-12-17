@@ -1,0 +1,162 @@
+---
+source: crates/chronos/tests/appointment_read.rs
+expression: operation
+---
+{
+  "description": "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
+  "mode": "read",
+  "name": "appointment.get",
+  "params": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the appointment."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "title": "GetAppointment",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "AppointmentKind": {
+        "description": "Kind of an appointment.",
+        "oneOf": [
+          {
+            "const": "meeting",
+            "description": "Has a start and an end.",
+            "type": "string"
+          },
+          {
+            "const": "deadline",
+            "description": "Deadline or marker: a single point in time, no end.",
+            "type": "string"
+          }
+        ]
+      },
+      "AppointmentStatus": {
+        "description": "Status of an appointment. Whether it is over follows from its end and is not stored (M-003).",
+        "oneOf": [
+          {
+            "enum": [
+              "planned"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "description": "Called off; it stays visible, flagged as cancelled.",
+            "type": "string"
+          }
+        ]
+      },
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "An appointment with all details.",
+    "properties": {
+      "description": {
+        "description": "Free-text description; may be empty.",
+        "type": "string"
+      },
+      "ends_at": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "End as RFC 3339 timestamp in UTC; `null` for a deadline."
+      },
+      "ends_local": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
+      },
+      "id": {
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the appointment."
+      },
+      "kind": {
+        "$ref": "#/$defs/AppointmentKind",
+        "description": "Meeting (with end) or deadline (single point in time)."
+      },
+      "location": {
+        "description": "Location; may be empty.",
+        "type": "string"
+      },
+      "starts_at": {
+        "description": "Start as RFC 3339 timestamp in UTC.",
+        "type": "string"
+      },
+      "starts_local": {
+        "description": "Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.",
+        "type": "string"
+      },
+      "status": {
+        "$ref": "#/$defs/AppointmentStatus",
+        "description": "Planned or cancelled."
+      },
+      "team_id": {
+        "$ref": "#/$defs/TeamId",
+        "description": "Team the appointment belongs to."
+      },
+      "team_name": {
+        "description": "Name of that team.",
+        "type": "string"
+      },
+      "time_zone": {
+        "description": "IANA name of the time zone the appointment was planned in.",
+        "type": "string"
+      },
+      "title": {
+        "description": "Title, 1 to 100 characters.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "team_id",
+      "team_name",
+      "kind",
+      "status",
+      "title",
+      "location",
+      "starts_at",
+      "ends_at",
+      "time_zone",
+      "starts_local",
+      "ends_local",
+      "description"
+    ],
+    "title": "AppointmentDetail",
+    "type": "object"
+  }
+}

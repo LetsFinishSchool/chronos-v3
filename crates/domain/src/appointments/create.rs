@@ -9,8 +9,9 @@ use chronos_core::{Change, Context, Error, ErrorCode, Event, Mode, Operation, Sc
 use serde::Deserialize;
 use serde_json::json;
 
+use super::entry::get_row;
 use super::{
-    AppointmentKind, AppointmentView, DEFAULT_TIME_ZONE, NewAppointment, insert_appointment,
+    AppointmentDetail, AppointmentKind, DEFAULT_TIME_ZONE, NewAppointment, insert_appointment,
     validate_description, validate_location, validate_title,
 };
 use crate::teams::{TeamId, lock_member_team_shared};
@@ -40,7 +41,7 @@ pub struct AppointmentCreate;
 
 impl Operation for AppointmentCreate {
     type Params = CreateAppointment;
-    type Output = AppointmentView;
+    type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.create";
     const DESCRIPTION: &'static str = "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).";
     const MODE: Mode = Mode::Write;
@@ -52,7 +53,7 @@ impl Operation for AppointmentCreate {
     async fn run(
         ctx: &mut Context<'_>,
         params: CreateAppointment,
-    ) -> Result<AppointmentView, Error> {
+    ) -> Result<AppointmentDetail, Error> {
         let caller = ctx.principal().id();
         // Vor jeder Feldprüfung, damit Nichtmitglieder nichts über das Team erfahren. Die geteilte
         // Sperre lässt ein gleichzeitiges `team.delete` warten, danach sieht die Prüfung es.
@@ -61,28 +62,34 @@ impl Operation for AppointmentCreate {
         }
         let new = validate(params)?;
         let appointment = insert_appointment(ctx.db(), &new).await?;
-        let view = AppointmentView::new(&appointment)?;
+        let (entry, description) = get_row(ctx.db(), appointment.id)
+            .await?
+            .ok_or(sqlx::Error::RowNotFound)?
+            .into_entry()?;
         ctx.record_change(Change {
             action: "appointment.create".to_owned(),
             object_kind: "appointment".to_owned(),
             object_id: appointment.id.uuid(),
             previous_state: None,
             new_state: Some(json!({
-                "team_id": view.team_id,
-                "kind": view.kind,
-                "title": view.title,
-                "starts_at": view.starts_at,
+                "team_id": entry.team_id,
+                "kind": entry.kind,
+                "title": entry.title,
+                "starts_at": entry.starts_at,
             })),
         })?;
         ctx.emit(Event {
             name: "appointment.created".to_owned(),
             payload: json!({
-                "id": view.id,
-                "team_id": view.team_id,
-                "kind": view.kind,
+                "id": entry.id,
+                "team_id": entry.team_id,
+                "kind": entry.kind,
             }),
         })?;
-        Ok(view)
+        Ok(AppointmentDetail {
+            appointment: entry,
+            description: description.unwrap_or_default(),
+        })
     }
 }
 register_operation!(AppointmentCreate);

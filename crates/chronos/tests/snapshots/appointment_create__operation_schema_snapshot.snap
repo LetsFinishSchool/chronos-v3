@@ -78,6 +78,7 @@ expression: create
         "type": "string"
       },
       "AppointmentKind": {
+        "description": "Kind of an appointment.",
         "oneOf": [
           {
             "const": "meeting",
@@ -92,12 +93,20 @@ expression: create
         ]
       },
       "AppointmentStatus": {
-        "description": "Stored status. \"Past\" (M-003) is not stored, it follows from the end.",
-        "enum": [
-          "planned",
-          "cancelled"
-        ],
-        "type": "string"
+        "description": "Status of an appointment. Whether it is over follows from its end and is not stored (M-003).",
+        "oneOf": [
+          {
+            "enum": [
+              "planned"
+            ],
+            "type": "string"
+          },
+          {
+            "const": "cancelled",
+            "description": "Called off; it stays visible, flagged as cancelled.",
+            "type": "string"
+          }
+        ]
       },
       "TeamId": {
         "description": "Identifier of a team.",
@@ -106,9 +115,10 @@ expression: create
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "description": "An appointment as operations return it. Shared by `appointment.create` and the read\noperations.",
+    "description": "An appointment with all details.",
     "properties": {
       "description": {
+        "description": "Free-text description; may be empty.",
         "type": "string"
       },
       "ends_at": {
@@ -120,7 +130,7 @@ expression: create
             "type": "null"
           }
         ],
-        "description": "End as a UTC instant; `null` for a deadline."
+        "description": "End as RFC 3339 timestamp in UTC; `null` for a deadline."
       },
       "ends_local": {
         "anyOf": [
@@ -131,54 +141,65 @@ expression: create
             "type": "null"
           }
         ],
-        "description": "End as local time in `time_zone`; `null` for a deadline."
+        "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
       },
       "id": {
-        "$ref": "#/$defs/AppointmentId"
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the appointment."
       },
       "kind": {
-        "$ref": "#/$defs/AppointmentKind"
+        "$ref": "#/$defs/AppointmentKind",
+        "description": "Meeting (with end) or deadline (single point in time)."
       },
       "location": {
+        "description": "Location; may be empty.",
         "type": "string"
       },
       "starts_at": {
-        "description": "Start as a UTC instant, RFC 3339 (`2027-03-28T01:30:00Z`).",
+        "description": "Start as RFC 3339 timestamp in UTC.",
         "type": "string"
       },
       "starts_local": {
-        "description": "Start as local time in `time_zone`, `YYYY-MM-DDTHH:MM:SS` without offset.",
+        "description": "Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.",
         "type": "string"
       },
       "status": {
-        "$ref": "#/$defs/AppointmentStatus"
+        "$ref": "#/$defs/AppointmentStatus",
+        "description": "Planned or cancelled."
       },
       "team_id": {
-        "$ref": "#/$defs/TeamId"
+        "$ref": "#/$defs/TeamId",
+        "description": "Team the appointment belongs to."
+      },
+      "team_name": {
+        "description": "Name of that team.",
+        "type": "string"
       },
       "time_zone": {
         "description": "IANA name of the time zone the appointment was planned in.",
         "type": "string"
       },
       "title": {
+        "description": "Title, 1 to 100 characters.",
         "type": "string"
       }
     },
     "required": [
       "id",
       "team_id",
+      "team_name",
       "kind",
       "status",
       "title",
-      "description",
       "location",
       "starts_at",
       "ends_at",
       "time_zone",
       "starts_local",
-      "ends_local"
+      "ends_local",
+      "description"
     ],
-    "title": "AppointmentView",
+    "title": "AppointmentDetail",
     "type": "object"
   }
 }

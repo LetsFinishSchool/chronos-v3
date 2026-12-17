@@ -118,6 +118,7 @@ async fn creates_a_meeting_with_history_and_event_in_one_transaction(pool: PgPoo
         json!({
             "id": id,
             "team_id": team,
+            "team_name": "Jugendchor",
             "kind": "meeting",
             "status": "planned",
             "title": "Probe",

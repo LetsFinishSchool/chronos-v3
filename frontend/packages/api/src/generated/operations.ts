@@ -3,6 +3,10 @@
 import type {
   AppointmentCreateParams,
   AppointmentCreateResult,
+  AppointmentGetParams,
+  AppointmentGetResult,
+  AppointmentListParams,
+  AppointmentListResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -17,6 +21,8 @@ import type {
 
 export interface Operations {
   "appointment.create": { params: AppointmentCreateParams; result: AppointmentCreateResult };
+  "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
+  "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -26,6 +32,8 @@ export interface Operations {
 
 export const operationNames = [
   "appointment.create",
+  "appointment.get",
+  "appointment.list",
   "team.create",
   "team.delete",
   "team.delete_preview",
