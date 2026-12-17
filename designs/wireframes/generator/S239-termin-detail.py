@@ -211,7 +211,7 @@ def body_part(width, bp, item):
             slots = [SLOT_ANSWER, SLOT_MESSAGES, SLOT_OVERVIEW] if feedback else []
             return draw_column(pen, x, y, width, [facts_block] + [feedback_slot(s) for s in slots])
         gap = T.px("space.4")
-        main_w = (width - gap) * MAIN_SHARE
+        main_w = main_width(width, bp)
         main = [facts_block] + ([feedback_slot(SLOT_ANSWER), feedback_slot(SLOT_MESSAGES)] if feedback else [])
         side = [feedback_slot(SLOT_OVERVIEW)] if feedback else []
         return max(draw_column(pen, x, y, main_w, main),
@@ -240,7 +240,12 @@ def skeleton_bar(pen, x, y, w, h):
     pen.rect(x, y, w, h, fill=T.color("bg.muted"), stroke=T.color("bg.muted"), radius=T.px("radius.md"))
 
 
-def draw_skeleton(pen, x, y, width):
+def main_width(width, bp):
+    """Breite der Spalte mit der Angabenkarte: auf Desktop der linke Teil (3 : 2), sonst die ganze Spalte."""
+    return (width - T.px("space.4")) * MAIN_SHARE if is_desktop(bp) else width
+
+
+def draw_skeleton(pen, x, y, width, card_w):
     """Skelett von Kopf und Angabenkarte in {bg.muted}, darunter „Lädt …“ (role=status)."""
     muted = T.color("bg.muted")
     gap = T.px("space.4")
@@ -252,13 +257,13 @@ def draw_skeleton(pen, x, y, width):
     pad, line = T.px("space.5"), T.type_style(FACT_STYLE)["line"]
     rows = len(SKELETON_ROW_SHARES)
     card_h = 2 * pad + rows * line + (rows - 1) * T.px("space.3")
-    pen.rect(x, top, width, card_h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+    pen.rect(x, top, card_w, card_h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
              radius=T.px("radius.2xl"))
     for n, share in enumerate(SKELETON_ROW_SHARES):
         row_y = top + pad + n * (line + T.px("space.3"))
         pen.rect(x + pad, row_y + (line - ICON_MD) / 2, ICON_MD, ICON_MD, fill=muted, stroke=muted,
                  radius=T.px("radius.md"))
-        skeleton_bar(pen, x + pad + ICON_MD + T.px("space.3"), row_y + SKELETON_BAR_INSET, (width - 2 * pad) * share,
+        skeleton_bar(pen, x + pad + ICON_MD + T.px("space.3"), row_y + SKELETON_BAR_INSET, (card_w - 2 * pad) * share,
                      line - 2 * SKELETON_BAR_INSET)
     status_y = top + card_h + T.px("space.2")
     status_h = pen.text(x, status_y, SKELETON_TEXT, "body-s-regular", "text.muted")[1]
@@ -266,7 +271,7 @@ def draw_skeleton(pen, x, y, width):
 
 
 def page_loading(width, bp):
-    return [top_row(width, bp, actions=False), lambda pen, x, y: draw_skeleton(pen, x, y, width)]
+    return [top_row(width, bp, actions=False), lambda pen, x, y: draw_skeleton(pen, x, y, width, main_width(width, bp))]
 
 
 def page_error(width, bp):
@@ -284,24 +289,25 @@ def page_not_found(width, bp):
 
 # --- Zustände (Zeilen im Rahmen) ----------------------------------------
 
+COLUMN = "%d px (Maß ohne Token, im Entwurf size.wide-max; Vorschlag in wiki/proposals)" % WIDE_MAX
+
 DETAIL_NOTES = [
-    "Seite mit eigener Adresse (Vorschlag /termine/<id>), Navigationspunkt Termine bleibt aktiv. Spalte bis"
-    " 1040 px (Maß ohne Token, im Entwurf size.wide-max; Vorschlag in wiki/proposals), auf Desktop also breiter"
-    " als {size.content-max}, damit zwei Spalten Platz haben.",
+    "Seite mit eigener Adresse (Vorschlag /termine/<id>), Navigationspunkt Termine bleibt aktiv. Die Spalte ist"
+    " breiter als {size.content-max}, damit auf Desktop zwei Spalten Platz haben.",
     "Kopfzeile (Höhe {size.control}): links der Rücklink appointments-back „Termine“ mit chevron-left"
     " ({typography.style.nav}, {text.brand}, wie in der Terminliste) zur Liste. Rechts daneben (PO 2026-12-17)"
     " der Platz für Button sekundär appointment-edit „Bearbeiten“ mit pencil (Story 15; auf Mobil nur das"
     " Symbol als Icon-Button mit aria-label) und für den Icon-Button appointment-more „Weitere Aktionen“ mit"
     " ellipsis (aria-label, aria-haspopup=menu). Er öffnet ein Menü wie das Konto-Menü (S105) mit „Absagen“"
-    " (Story 15) und „Löschen“ (Ticket 143); Einträge und Bestätigungen legen S15 und Ticket 143 fest.",
-    "Die Aktionsplätze sind gestrichelt und in der Oberfläche leer, bis Story 15 und Ticket 143 kommen; das"
+    " (Story 15) und „Löschen“ (Story 143); Einträge und Bestätigungen legen S15 und Story 143 fest.",
+    "Die Aktionsplätze sind gestrichelt und in der Oberfläche leer, bis Story 15 und Story 143 kommen; das"
     " Layout ändert sich dann nicht. Abstand zwischen den Plätzen {space.2}, zum Kopf {space.2}.",
-    "Kopf wie im Entwurf: große Datumskachel (S105, 68 px ohne Token), rechts davon das Team"
+    "Kopf wie im Entwurf: große Datumskachel (S105, %d px ohne Token), rechts davon das Team"
     " ({typography.style.body-s-semibold}, {text.secondary}) und der Titel als h1 ({typography.style.heading-h1},"
     " {text.primary}); Kachel und Text senkrecht mittig, Abstand {space.4}. Auf Mobil ist der Titel"
     " {typography.style.heading-h2}: Neben der Kachel bleiben rund 200 px, zusammengesetzte Wörter wie"
     " „Anmeldeschluss“ passen in h1 nicht in eine Zeile (zusätzlich hyphens: auto mit lang=de). Die Art"
-    " (Treffen, Frist/Marke) steht nicht da (PO 2026-12-15).",
+    " (Treffen, Frist/Marke) steht nicht da (PO 2026-12-15)." % DATE_TILE_LARGE,
     "Karte „Wann und wo“ (wie card-soft im Entwurf: {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl},"
     " Innenabstand {space.5}): je Angabe ein Symbol ({size.icon-md}, {text.brand}) und der Wert"
     " ({typography.style.body-m-semibold}, {text.primary}), Abstand {space.3}. calendar Datum („Montag,"
@@ -310,7 +316,7 @@ DETAIL_NOTES = [
     "Für Hilfstechnik ist die Karte eine Beschreibungsliste (dl) mit unsichtbaren Beschriftungen"
     " appointment-date „Datum“, appointment-time „Zeit“, appointment-place „Ort“; die Symbole sind aria-hidden.",
     "Zeitzone (PO 2026-12-17): Sie wird nicht angezeigt, auch nicht als eigene Zeile. Datum und Zeit stehen in"
-    " der Zeitzone der Person (K-007, Intl.DateTimeFormat, Sprache der Oberfläche); bis Ticket 16 ist das wie in"
+    " der Zeitzone der Person (K-007, Intl.DateTimeFormat, Sprache der Oberfläche); bis Story 16 ist das wie in"
     " Story 239 die Zeitzone des Termins, Europe/Berlin.",
     "Beschreibung unter einer Trennlinie ({border.default}, Abstand {space.3}), {typography.style.body-m-regular},"
     " {text.secondary}; Zeilenumbrüche bleiben, lange Zeilen brechen um, kein Markdown, keine Links. Ohne Ort oder"
@@ -324,15 +330,15 @@ DETAIL_NOTES = [
 
 SCREENS = [
     dict(caption="Termin-Detail · Zustand Normal (Treffen)", draw=detail_screen(page_detail(DETAIL_MEETING)),
-         page=True, notes=DETAIL_NOTES),
+         page=True, column=COLUMN, notes=DETAIL_NOTES),
     dict(caption="Termin-Detail · Zustand Normal (mehrtägig)", draw=detail_screen(page_detail(DETAIL_MULTI_DAY)),
-         page=True, notes=[
+         page=True, column=COLUMN, notes=[
         "Treffen über mehrere Tage: Datum als Bereich („Freitag, 18. – Sonntag, 20. Dezember“, über einen"
         " Monatswechsel mit beiden Monaten), Zeit mit Wochentag an beiden Enden („Fr 18:00 – So 14:00 Uhr“). Die"
         " Kachel zeigt den ersten Tag. Ohne Beschreibung entfällt die Trennlinie.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal (abgesagt)", draw=detail_screen(page_detail(DETAIL_CANCELLED)),
-         page=True, notes=[
+         page=True, column=COLUMN, notes=[
         "Abgesagt wie im Entwurf: Titel durchgestrichen und {text.secondary}, darunter über der Karte der Alert"
         " Warnung (S105, ohne Schließen, role=status) appointment-cancelled-notice „Dieser Termin wurde"
         " abgesagt.“ Die Kennzeichnung ist Text, nicht nur Farbe; alle Angaben bleiben lesbar.",
@@ -341,26 +347,26 @@ SCREENS = [
         " fest; die Plätze bleiben hier stehen.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal (Frist/Marke)", draw=detail_screen(page_detail(DETAIL_DEADLINE)),
-         page=True, notes=[
+         page=True, column=COLUMN, notes=[
         "Frist/Marke: Zeit ist ein Zeitpunkt „23:59 Uhr“ ohne Bereich; die Art steht nicht da. Ohne Ort und"
         " Beschreibung entfallen ihre Zeilen.",
         "Fristen und Marken sammeln keine Antworten (F-005): kein Platz für Rückmeldungen. Auf Desktop bleibt die"
         " Karte in der linken Spalte, damit sie nicht breiter ist als bei einem Treffen.",
     ]),
-    dict(caption="Termin-Detail · Zustand Laden", draw=detail_screen(page_loading), page=True, notes=[
+    dict(caption="Termin-Detail · Zustand Laden", draw=detail_screen(page_loading), page=True, column=COLUMN, notes=[
         "Laden als Skelett wie in der Terminliste (PO 2026-12-15): Kachel, Team und Titel als Flächen, die Karte mit"
         " drei Zeilen; alles {bg.muted}, Ecken {radius.xl} bzw. {radius.md}. Darunter list-loading „Lädt …“"
         " ({typography.style.body-s-regular}, {text.muted}, role=status). Kein Spinner.",
         "„Termine“ ist sofort bedienbar. Die Aktionsplätze erscheinen erst mit den Daten.",
     ]),
     dict(caption="Termin-Detail · Zustand Fehler (Laden fehlgeschlagen)", draw=detail_screen(page_error), page=True,
-         notes=[
+         column=COLUMN, notes=[
         "Alert Fehler appointment-error „Der Termin konnte nicht geladen werden.“ ohne Schließen (role=alert) und"
         " Button sekundär appointments-retry „Erneut versuchen“ mit refresh-cw wie in der Terminliste. Fehler beim"
         " Laden sind Netz- oder Serverfehler; ein unbekannter oder verborgener Termin ist der nächste Zustand.",
     ]),
     dict(caption="Termin-Detail · Zustand Ohne Berechtigung (nicht gefunden)", draw=detail_screen(page_not_found),
-         page=True, notes=[
+         page=True, column=COLUMN, notes=[
         "„Nicht gefunden“ ist zugleich der Zustand Ohne Berechtigung: Der Server antwortet für einen unbekannten"
         " Termin, einen Termin ohne Mitgliedschaft und den Termin eines gelöschten Teams gleich (not_found), und die"
         " Seite zeigt in allen Fällen dieselbe Meldung, ohne Hinweis auf seine Existenz.",
@@ -378,21 +384,23 @@ NOT_APPLICABLE = [
 
 REUSE = "\n".join([
     "Aus S105, S9 und der Terminliste wiederverwendet: App-Rahmen, Button (Maße), Alert, Datumskachel, Rücklink,"
-    " durchgestrichener Titel, Fehlerblock. Neu im Symbolsatz der Wireframes: ellipsis (steht seit Task 220 in"
-    " K-012). Im Story-Wireframe gezeichnet, keine Komponenten:",
-    "· Karte „Wann und wo“ (Symbol und Angabe je Zeile); sie kehrt absehbar bei Veranstaltungen wieder, wer sie"
-    " dort braucht, hebt sie nach S105.",
+    " durchgestrichener Titel, Fehlerblock. Neu im Symbolsatz der Wireframes: ellipsis (K-012 nennt es bisher nur"
+    " für die Navigation; Vorschlag für die Symbole des Details in wiki/proposals). Im Story-Wireframe gezeichnet,"
+    " keine Komponenten:",
+    "· Karte „Wann und wo“ (Symbol und Angabe je Zeile): kommt bisher nur im Termin-Detail vor. Ob"
+    " Veranstaltungen (F-004) dieselbe Karte brauchen, ist ohne Entwurf offen; zeigt sich das, kommt sie nach"
+    " S105.",
     "· Skelett des Details und gestrichelte Plätze für Aktionen und Rückmeldungen.",
-    "· Fehlende Tokens (Vorschlag in wiki/proposals, nichts erfunden): Spaltenbreite 1040 px (size.wide-max),"
-    " Datumskachel 68 px (size.date-tile-large, Vorschlag aus Task 269). Warnung-Alert weiter ohne"
-    " border.warning, Rahmen ersatzweise {border.default} wie in S105.",
+    "· Fehlende Tokens (Vorschlag in wiki/proposals, nichts erfunden): Spaltenbreite %d px (size.wide-max),"
+    " Datumskachel %d px (size.date-tile-large, Vorschlag aus Task 269). Warnung-Alert weiter ohne"
+    " border.warning, Rahmen ersatzweise {border.default} wie in S105." % (WIDE_MAX, DATE_TILE_LARGE),
 ])
 
 CANVAS_NOTES = [
     "Story 239 „Termine ansehen“ (Ticket 239), Teil Termin-Detail (Task 270; die Terminliste steht in"
     " S239-terminliste, Task 269). Zu sehen: Normal als Treffen, mehrtägig, abgesagt und als Frist/Marke, Laden,"
-    " Fehler, Nicht gefunden. Nicht Teil: Bearbeiten und Absagen (Story 15), Löschen (Ticket 143), Antworten und"
-    " Nachrichten (F-005, Stories 18, 19, 73; nur Platzhalter), Zeitzone je Team und Termin (Ticket 16).",
+    " Fehler, Nicht gefunden. Nicht Teil: Bearbeiten und Absagen (Story 15), Löschen (Story 143), Antworten und"
+    " Nachrichten (F-005, Stories 18, 19, 73; nur Platzhalter), Zeitzone je Team und Termin (Story 16).",
     "Vorlage: Entwurf Richtung A, Ausblick Termin-Detail (designs/entwurf/richtung-a). Entscheidungen des Product"
     " Owners vom 2026-12-17: Zeitzone nicht anzeigen, Zeiten in die Zeitzone der Person umrechnen; Angaben kompakt"
     " mit Symbolen; „Bearbeiten“ oben rechts neben dem Rücklink, daneben ein Menü „…“ mit Absagen und Löschen;"

@@ -410,11 +410,11 @@ def screen_height(screen, bp):
 NAV_LABELS = {"teams": "Teams", "termine": "Termine"}
 
 
-def frame_line(bp, dialog, active="teams"):
+def frame_line(bp, dialog, active="teams", column="{size.content-max}"):
     """Erste Anmerkung je Rahmen: Seite im App-Rahmen mit aktivem Navigationspunkt, Inhaltsbreite und Rändern."""
     return ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; Navigationspunkt %s aktiv),"
-            " Inhalt mittig in höchstens {size.content-max}; Rand oben {%s}, seitlich {%s}"
-            % (bp["range"], NAV_LABELS[active], bp["top"] if dialog else FRAME_TOP, bp["side"]))
+            " Inhalt mittig in höchstens %s; Rand oben {%s}, seitlich {%s}"
+            % (bp["range"], NAV_LABELS[active], column, bp["top"] if dialog else FRAME_TOP, bp["side"]))
 
 
 def notes_text(screen, bp):

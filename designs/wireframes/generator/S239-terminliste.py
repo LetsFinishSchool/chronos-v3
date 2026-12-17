@@ -6,8 +6,8 @@ Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
 Die Bausteine (Button, Badge, Alert, Datumskachel, „Als Nächstes“-Karte, App-Rahmen) kommen aus
 S105-basiskomponenten.py, Seitenkopf-Muster und Stapel aus S9-team-anlegen-umbenennen.py. Das Skript des
-Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt), Rücklink, Titel und das
-Rahmenlayout von hier.
+Termin-Details (S239-termin-detail.py) lädt die Hilfen für Beispieldaten (appt, MEETING, DEADLINE), Rücklink,
+Titel, Fehlerblock und das Rahmenlayout von hier.
 
 Aufruf: python3 -I designs/wireframes/generator/S239-terminliste.py
 """
@@ -513,7 +513,7 @@ def screen_height(screen, bp):
 
 
 def layout_line(screen, bp):
-    return s9.frame_line(bp, not screen.get("page"), "termine")
+    return s9.frame_line(bp, not screen.get("page"), "termine", screen.get("column", "{size.content-max}"))
 
 
 def notes_text(screen, bp):
