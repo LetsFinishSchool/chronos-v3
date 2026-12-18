@@ -8,7 +8,7 @@
 <text x="2112" y="226" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S30 Profil mit Anzeigename: Wireframe zu Ticket 30 (Task 134)</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 30 „Profil mit Anzeigename“ (Ticket 30, Task 134). Zu sehen: die Seite /profil im App-Rahmen mit einem Formular (Anzeigename, Sprache, ein Speichern-Button), Hinweis zur Datensparsamkeit, das Konto-Menü der Navigation mit Namen sowie den Einträgen „Profil“ und „Abmelden“, alle Zustände von Normal bis abgemeldet. Nicht Teil: Umsetzung der Oberfläche, weitere Profilfelder, neue Tokens und Komponenten.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Festlegungen des Product Owners 2026-12-18 (Ticket 30): Anzeigename ist ein Chronos-Feld, vorbelegt aus Keycloak, Name und Sprache in einem Formular mit einem Button, Sprache ohne Wahl folgt dem Browser, Namensregel wie beim Teamnamen. Eigene Vorschläge (PO prüft im PR): Obergrenze 32 Zeichen, Option „Browsersprache“ im Auswahlfeld, Fehler erst beim Absenden, Meldung „Profil gespeichert“ statt Weiterleitung.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="88.25">Festlegungen des Product Owners 2026-12-18 (Ticket 30): Anzeigename ist ein Chronos-Feld, vorbelegt aus Keycloak, Name und Sprache in einem Formular mit einem Button, Sprache ohne Wahl folgt dem Browser, Namensregel wie beim Teamnamen, Obergrenze 64 Zeichen. Eigene Vorschläge (PO prüft im PR): Option „Browsersprache“ im Auswahlfeld, Fehler erst beim Absenden, Meldung „Profil gespeichert“ statt Weiterleitung.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="116.25">Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus. Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten sind erfunden.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="144.25">Neue Komponenten: keine. Genutzt aus S105: App-Rahmen mit Navigation und Konto-Menü (um Namen und Eintrag „Profil“ erweitert, Parameter account, Standard unverändert), Button (primär, sekundär, Laden), Alert (Erfolg, Fehler), Eingabefeld-Rahmen und Meldung; aus S9 Seitenlayout, aus S239 Fehlerblock und Skelett-Muster.</tspan><tspan x="0" y="166.25">Im Wireframe gezeichnet, keine Komponenten (Regeln in designs/README.md, „Fehlende Komponenten“): Auswahlfeld mit Wert und Winkel (S105 zeichnet es nur als Platzhalterwert), Formular-Skelett aus Balken. Fehlende Tokens und Symbole: keine neuen. Offen wie in S15: Spinner, border.warning.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="265.6">Profil · Zustand Normal: Profil</tspan><tspan x="16" y="285.6">geladen</tspan></text>
@@ -39,7 +39,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="476.9">Anzeigename</tspan></text>
 <rect x="16.0" y="486" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="513.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="548.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="548.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="584.9">Sprache</tspan></text>
 <rect x="16.0" y="594" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="621.6">Deutsch</tspan></text>
@@ -79,7 +79,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1272.9">Anzeigename</tspan></text>
 <rect x="16.0" y="1282" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="1309.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="1344.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="1344.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1380.9">Sprache</tspan></text>
 <rect x="16.0" y="1390" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="1417.6">Deutsch</tspan></text>
@@ -138,7 +138,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2132.9">Anzeigename</tspan></text>
 <rect x="16.0" y="2142" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="2169.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="2204.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="2204.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="2240.9">Sprache</tspan></text>
 <rect x="16.0" y="2250" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="2277.6">Deutsch</tspan></text>
@@ -185,7 +185,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="3012.9">Display name</tspan></text>
 <rect x="16.0" y="3022" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="3049.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="3084.9">At most 32 characters.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="3084.9">At most 64 characters.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="3120.9">Language</tspan></text>
 <rect x="16.0" y="3130" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="3157.6">English</tspan></text>
@@ -225,7 +225,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="16.0" y="3768.9">Anzeigename</tspan></text>
 <rect x="16.0" y="3778" width="288" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="28.0" y="3805.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="3840.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="3840.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="16.0" y="3876.9">Sprache</tspan></text>
 <rect x="16.0" y="3886" width="288" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="28.0" y="3913.6">Deutsch</tspan></text>
@@ -278,7 +278,7 @@
 <polyline points="48.667,4791.0 39.5,4800.167 35.334,4796.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="60.0" y="4801.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="4856.9">Chronos speichert nur deinen</tspan><tspan x="16.0" y="4876.9">Anzeigenamen und deine Sprache.</tspan><tspan x="16.0" y="4896.9">Weitere Daten aus der Anmeldung, etwa</tspan><tspan x="16.0" y="4916.9">die E-Mail-Adresse, speichert Chronos</tspan><tspan x="16.0" y="4936.9">nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4384.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="4404.9">Komponente aus S105; kein Navigationspunkt aktiv, /profil</tspan><tspan x="344" y="4424.9">gehört zum Konto), Inhalt mittig in höchstens</tspan><tspan x="344" y="4444.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4464.9">{space.4}</tspan><tspan x="344" y="4484.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="344" y="4504.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="344" y="4524.9">{border.danger} und darunter circle-x mit</tspan><tspan x="344" y="4544.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="344" y="4564.9">({text.danger}); der Hinweis „Höchstens 32 Zeichen.“</tspan><tspan x="344" y="4584.9">entfällt, solange der Fehler da ist.</tspan><tspan x="344" y="4604.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="344" y="4624.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="344" y="4644.9">wird nichts, auch die Sprache nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4384.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="4404.9">Komponente aus S105; kein Navigationspunkt aktiv, /profil</tspan><tspan x="344" y="4424.9">gehört zum Konto), Inhalt mittig in höchstens</tspan><tspan x="344" y="4444.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="4464.9">{space.4}</tspan><tspan x="344" y="4484.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="344" y="4504.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="344" y="4524.9">{border.danger} und darunter circle-x mit</tspan><tspan x="344" y="4544.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="344" y="4564.9">({text.danger}); der Hinweis „Höchstens 64 Zeichen.“</tspan><tspan x="344" y="4584.9">entfällt, solange der Fehler da ist.</tspan><tspan x="344" y="4604.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="344" y="4624.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="344" y="4644.9">wird nichts, auch die Sprache nicht.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="5109.6">Profil · Zustand Fehler: Name zu</tspan><tspan x="16" y="5129.6">lang</tspan></text>
 <rect x="0" y="5146" width="320" height="704" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="0" y="5146" width="320" height="704" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -306,11 +306,11 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="5273.2">Profil</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="5320.9">Anzeigename</tspan></text>
 <rect x="16.0" y="5330" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="5357.6">Maria Katharina Sophia von Ho…</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="5357.6">Maria Katharina Sophia Charlo…</tspan></text>
 <ellipse cx="24.0" cy="5388.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
 <polyline points="26.0,5386.0 22.0,5390.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="22.0,5386.0 26.0,5390.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40.0" y="5392.9">Der Name darf höchstens 32 Zeichen</tspan><tspan x="40.0" y="5412.9">lang sein.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="40.0" y="5392.9">Der Name darf höchstens 64 Zeichen</tspan><tspan x="40.0" y="5412.9">lang sein.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="5448.9">Sprache</tspan></text>
 <rect x="16.0" y="5458" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="5485.6">Deutsch</tspan></text>
@@ -321,7 +321,7 @@
 <polyline points="48.667,5587.0 39.5,5596.167 35.334,5592.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="60.0" y="5597.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="5652.9">Chronos speichert nur deinen</tspan><tspan x="16.0" y="5672.9">Anzeigenamen und deine Sprache.</tspan><tspan x="16.0" y="5692.9">Weitere Daten aus der Anmeldung, etwa</tspan><tspan x="16.0" y="5712.9">die E-Mail-Adresse, speichert Chronos</tspan><tspan x="16.0" y="5732.9">nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="5160.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="5180.9">Komponente aus S105; kein Navigationspunkt aktiv, /profil</tspan><tspan x="344" y="5200.9">gehört zum Konto), Inhalt mittig in höchstens</tspan><tspan x="344" y="5220.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="5240.9">{space.4}</tspan><tspan x="344" y="5260.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="344" y="5280.9">profile-name-error-too-long „Der Name darf höchstens 32</tspan><tspan x="344" y="5300.9">Zeichen lang sein.“ am Feld. Obergrenze 32 Zeichen als</tspan><tspan x="344" y="5320.9">Annahme, gleich dem Teamnamen (PO legt sie fest). Lange</tspan><tspan x="344" y="5340.9">Eingaben werden im Feld mit „…“ gekürzt gezeichnet, das</tspan><tspan x="344" y="5360.9">Feld scrollt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="5160.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="5180.9">Komponente aus S105; kein Navigationspunkt aktiv, /profil</tspan><tspan x="344" y="5200.9">gehört zum Konto), Inhalt mittig in höchstens</tspan><tspan x="344" y="5220.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="344" y="5240.9">{space.4}</tspan><tspan x="344" y="5260.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="344" y="5280.9">profile-name-error-too-long „Der Name darf höchstens 64</tspan><tspan x="344" y="5300.9">Zeichen lang sein.“ am Feld. Obergrenze 64 Zeichen</tspan><tspan x="344" y="5320.9">(Festlegung PO 2026-12-18). Lange Eingaben werden im Feld</tspan><tspan x="344" y="5340.9">mit „…“ gekürzt gezeichnet, das Feld scrollt.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="5905.6">Profil · Zustand Fehler:</tspan><tspan x="16" y="5925.6">Speichern fehlgeschlagen</tspan></text>
 <rect x="0" y="5942" width="320" height="828" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="0" y="5942" width="320" height="828" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -350,7 +350,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="6116.9">Anzeigename</tspan></text>
 <rect x="16.0" y="6126" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="6153.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="6188.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="6188.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="6224.9">Sprache</tspan></text>
 <rect x="16.0" y="6234" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="6261.6">Deutsch</tspan></text>
@@ -463,7 +463,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="8152.9">Anzeigename</tspan></text>
 <rect x="16.0" y="8162" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="28.0" y="8189.6">Dein Anzeigename</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="8224.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="16.0" y="8224.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="8260.9">Sprache</tspan></text>
 <rect x="16.0" y="8270" width="288" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="28.0" y="8297.6">Deutsch</tspan></text>
@@ -516,7 +516,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="392.9">Anzeigename</tspan></text>
 <rect x="960.0" y="402" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="429.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="464.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="464.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="500.9">Sprache</tspan></text>
 <rect x="960.0" y="510" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="537.6">Deutsch</tspan></text>
@@ -556,7 +556,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="1124.9">Anzeigename</tspan></text>
 <rect x="960.0" y="1134" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="1161.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="1196.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="1196.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="1232.9">Sprache</tspan></text>
 <rect x="960.0" y="1242" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="1269.6">Deutsch</tspan></text>
@@ -615,7 +615,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="1740.9">Anzeigename</tspan></text>
 <rect x="960.0" y="1750" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="1777.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="1812.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="1812.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="1848.9">Sprache</tspan></text>
 <rect x="960.0" y="1858" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="1885.6">Deutsch</tspan></text>
@@ -662,7 +662,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="2356.9">Display name</tspan></text>
 <rect x="960.0" y="2366" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="2393.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="2428.9">At most 32 characters.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="2428.9">At most 64 characters.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="2464.9">Language</tspan></text>
 <rect x="960.0" y="2474" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="2501.6">English</tspan></text>
@@ -702,7 +702,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="960.0" y="2888.9">Anzeigename</tspan></text>
 <rect x="960.0" y="2898" width="608" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="972.0" y="2925.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="2960.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="2960.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="960.0" y="2996.9">Sprache</tspan></text>
 <rect x="960.0" y="3006" width="608" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="972.0" y="3033.6">Deutsch</tspan></text>
@@ -755,7 +755,7 @@
 <polyline points="992.667,3647.0 983.5,3656.167 979.334,3652.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1004.0" y="3657.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="3712.9">Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus</tspan><tspan x="960.0" y="3732.9">der Anmeldung, etwa die E-Mail-Adresse, speichert Chronos nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3324.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="3344.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="3364.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="1624" y="3384.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="1624" y="3404.9">{space.8}, seitlich {space.8}</tspan><tspan x="1624" y="3424.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="1624" y="3444.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="1624" y="3464.9">{border.danger} und darunter circle-x mit</tspan><tspan x="1624" y="3484.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="1624" y="3504.9">({text.danger}); der Hinweis „Höchstens 32 Zeichen.“</tspan><tspan x="1624" y="3524.9">entfällt, solange der Fehler da ist.</tspan><tspan x="1624" y="3544.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="1624" y="3564.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="1624" y="3584.9">wird nichts, auch die Sprache nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3324.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="3344.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="3364.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="1624" y="3384.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="1624" y="3404.9">{space.8}, seitlich {space.8}</tspan><tspan x="1624" y="3424.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="1624" y="3444.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="1624" y="3464.9">{border.danger} und darunter circle-x mit</tspan><tspan x="1624" y="3484.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="1624" y="3504.9">({text.danger}); der Hinweis „Höchstens 64 Zeichen.“</tspan><tspan x="1624" y="3524.9">entfällt, solange der Fehler da ist.</tspan><tspan x="1624" y="3544.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="1624" y="3564.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="1624" y="3584.9">wird nichts, auch die Sprache nicht.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="3825.6">Profil · Zustand Fehler: Name zu lang</tspan></text>
 <rect x="832" y="3842" width="768" height="460" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="832" y="3842" width="768" height="460" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -783,11 +783,11 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="3905.2">Profil</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="3952.9">Anzeigename</tspan></text>
 <rect x="960.0" y="3962" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="3989.6">Maria Katharina Sophia von Hohenlohe-Langenburg</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="3989.6">Maria Katharina Sophia Charlotte Elisabeth von Hohenlohe-Langenbu…</tspan></text>
 <ellipse cx="968.0" cy="4020.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
 <polyline points="970.0,4018.0 966.0,4022.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="966.0,4018.0 970.0,4022.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="984.0" y="4024.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="984.0" y="4024.9">Der Name darf höchstens 64 Zeichen lang sein.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="4060.9">Sprache</tspan></text>
 <rect x="960.0" y="4070" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="4097.6">Deutsch</tspan></text>
@@ -798,7 +798,7 @@
 <polyline points="992.667,4179.0 983.5,4188.167 979.334,4184.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1004.0" y="4189.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="4244.9">Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus</tspan><tspan x="960.0" y="4264.9">der Anmeldung, etwa die E-Mail-Adresse, speichert Chronos nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3856.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="3876.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="3896.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="1624" y="3916.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="1624" y="3936.9">{space.8}, seitlich {space.8}</tspan><tspan x="1624" y="3956.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="1624" y="3976.9">profile-name-error-too-long „Der Name darf höchstens 32</tspan><tspan x="1624" y="3996.9">Zeichen lang sein.“ am Feld. Obergrenze 32 Zeichen als</tspan><tspan x="1624" y="4016.9">Annahme, gleich dem Teamnamen (PO legt sie fest). Lange</tspan><tspan x="1624" y="4036.9">Eingaben werden im Feld mit „…“ gekürzt gezeichnet, das</tspan><tspan x="1624" y="4056.9">Feld scrollt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="3856.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="3876.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="3896.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="1624" y="3916.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="1624" y="3936.9">{space.8}, seitlich {space.8}</tspan><tspan x="1624" y="3956.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="1624" y="3976.9">profile-name-error-too-long „Der Name darf höchstens 64</tspan><tspan x="1624" y="3996.9">Zeichen lang sein.“ am Feld. Obergrenze 64 Zeichen</tspan><tspan x="1624" y="4016.9">(Festlegung PO 2026-12-18). Lange Eingaben werden im Feld</tspan><tspan x="1624" y="4036.9">mit „…“ gekürzt gezeichnet, das Feld scrollt.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="4357.6">Profil · Zustand Fehler: Speichern fehlgeschlagen</tspan></text>
 <rect x="832" y="4374" width="768" height="556" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="832" y="4374" width="768" height="556" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -827,7 +827,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="4484.9">Anzeigename</tspan></text>
 <rect x="960.0" y="4494" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="4521.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="4556.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="4556.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="4592.9">Sprache</tspan></text>
 <rect x="960.0" y="4602" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="4629.6">Deutsch</tspan></text>
@@ -940,7 +940,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="6136.9">Anzeigename</tspan></text>
 <rect x="960.0" y="6146" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="972.0" y="6173.6">Dein Anzeigename</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="6208.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="960.0" y="6208.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="6244.9">Sprache</tspan></text>
 <rect x="960.0" y="6254" width="608" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="972.0" y="6281.6">Deutsch</tspan></text>
@@ -994,7 +994,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="392.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="402" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="429.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="464.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="464.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="500.9">Sprache</tspan></text>
 <rect x="2524.0" y="510" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="537.6">Deutsch</tspan></text>
@@ -1036,7 +1036,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="1124.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="1134" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="1161.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="1196.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="1196.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="1232.9">Sprache</tspan></text>
 <rect x="2524.0" y="1242" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="1269.6">Deutsch</tspan></text>
@@ -1096,7 +1096,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="1740.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="1750" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="1777.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="1812.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="1812.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="1848.9">Sprache</tspan></text>
 <rect x="2524.0" y="1858" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="1885.6">Deutsch</tspan></text>
@@ -1144,7 +1144,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="2356.9">Display name</tspan></text>
 <rect x="2524.0" y="2366" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="2393.6">Maria B.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="2428.9">At most 32 characters.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="2428.9">At most 64 characters.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="2464.9">Language</tspan></text>
 <rect x="2524.0" y="2474" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="2501.6">English</tspan></text>
@@ -1185,7 +1185,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2524.0" y="2888.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="2898" width="720" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2536.0" y="2925.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="2960.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="2960.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2524.0" y="2996.9">Sprache</tspan></text>
 <rect x="2524.0" y="3006" width="720" height="44" rx="12" fill="#FBEFE3" stroke="#F2E2D2"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2536.0" y="3033.6">Deutsch</tspan></text>
@@ -1239,7 +1239,7 @@
 <polyline points="2556.667,3647.0 2547.5,3656.167 2543.334,3652.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2568.0" y="3657.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="3712.9">Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung,</tspan><tspan x="2524.0" y="3732.9">etwa die E-Mail-Adresse, speichert Chronos nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3324.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="3344.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="3364.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="3416" y="3384.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="3416" y="3404.9">{space.8}, seitlich {space.12}</tspan><tspan x="3416" y="3424.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="3416" y="3444.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="3416" y="3464.9">{border.danger} und darunter circle-x mit</tspan><tspan x="3416" y="3484.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="3416" y="3504.9">({text.danger}); der Hinweis „Höchstens 32 Zeichen.“</tspan><tspan x="3416" y="3524.9">entfällt, solange der Fehler da ist.</tspan><tspan x="3416" y="3544.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="3416" y="3564.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="3416" y="3584.9">wird nichts, auch die Sprache nicht.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3324.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="3344.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="3364.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="3416" y="3384.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="3416" y="3404.9">{space.8}, seitlich {space.12}</tspan><tspan x="3416" y="3424.9">· Der Name ist Pflicht (getrimmt, nicht leer, wie beim</tspan><tspan x="3416" y="3444.9">Teamnamen). Das Feld bekommt den Fehlerrahmen</tspan><tspan x="3416" y="3464.9">{border.danger} und darunter circle-x mit</tspan><tspan x="3416" y="3484.9">profile-name-error-empty „Gib einen Anzeigenamen ein.“</tspan><tspan x="3416" y="3504.9">({text.danger}); der Hinweis „Höchstens 64 Zeichen.“</tspan><tspan x="3416" y="3524.9">entfällt, solange der Fehler da ist.</tspan><tspan x="3416" y="3544.9">· Der Fehler erscheint beim Absenden, nicht bei jedem</tspan><tspan x="3416" y="3564.9">Tastendruck. Der Fokus springt auf das Feld. Gespeichert</tspan><tspan x="3416" y="3584.9">wird nichts, auch die Sprache nicht.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="3825.6">Profil · Zustand Fehler: Name zu lang</tspan></text>
 <rect x="2112" y="3842" width="1280" height="460" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="2112" y="3842" width="1280" height="460" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -1268,11 +1268,11 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="3905.2">Profil</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="3952.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="3962" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#DC2626" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="3989.6">Maria Katharina Sophia von Hohenlohe-Langenburg</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="3989.6">Maria Katharina Sophia Charlotte Elisabeth von Hohenlohe-Langenburg-Schillings…</tspan></text>
 <ellipse cx="2532.0" cy="4020.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#B91C1C" stroke-width="2"/>
 <polyline points="2534.0,4018.0 2530.0,4022.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="2530.0,4018.0 2534.0,4022.0" fill="none" stroke="#B91C1C" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="2548.0" y="4024.9">Der Name darf höchstens 32 Zeichen lang sein.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#B91C1C"><tspan x="2548.0" y="4024.9">Der Name darf höchstens 64 Zeichen lang sein.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="4060.9">Sprache</tspan></text>
 <rect x="2524.0" y="4070" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="4097.6">Deutsch</tspan></text>
@@ -1283,7 +1283,7 @@
 <polyline points="2556.667,4179.0 2547.5,4188.167 2543.334,4184.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="2568.0" y="4189.6">Speichern</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="4244.9">Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung,</tspan><tspan x="2524.0" y="4264.9">etwa die E-Mail-Adresse, speichert Chronos nicht.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3856.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="3876.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="3896.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="3416" y="3916.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="3416" y="3936.9">{space.8}, seitlich {space.12}</tspan><tspan x="3416" y="3956.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="3416" y="3976.9">profile-name-error-too-long „Der Name darf höchstens 32</tspan><tspan x="3416" y="3996.9">Zeichen lang sein.“ am Feld. Obergrenze 32 Zeichen als</tspan><tspan x="3416" y="4016.9">Annahme, gleich dem Teamnamen (PO legt sie fest). Lange</tspan><tspan x="3416" y="4036.9">Eingaben werden im Feld mit „…“ gekürzt gezeichnet, das</tspan><tspan x="3416" y="4056.9">Feld scrollt.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="3856.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="3876.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="3896.9">Navigationspunkt aktiv, /profil gehört zum Konto), Inhalt</tspan><tspan x="3416" y="3916.9">mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="3416" y="3936.9">{space.8}, seitlich {space.12}</tspan><tspan x="3416" y="3956.9">· Zu langer Name: Fehlermeldung</tspan><tspan x="3416" y="3976.9">profile-name-error-too-long „Der Name darf höchstens 64</tspan><tspan x="3416" y="3996.9">Zeichen lang sein.“ am Feld. Obergrenze 64 Zeichen</tspan><tspan x="3416" y="4016.9">(Festlegung PO 2026-12-18). Lange Eingaben werden im Feld</tspan><tspan x="3416" y="4036.9">mit „…“ gekürzt gezeichnet, das Feld scrollt.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="4357.6">Profil · Zustand Fehler: Speichern fehlgeschlagen</tspan></text>
 <rect x="2112" y="4374" width="1280" height="532" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="2112" y="4374" width="1280" height="532" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -1313,7 +1313,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="4484.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="4494" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="4521.6">Maria Becker</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="4556.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="4556.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="4592.9">Sprache</tspan></text>
 <rect x="2524.0" y="4602" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="4629.6">Deutsch</tspan></text>
@@ -1429,7 +1429,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="6112.9">Anzeigename</tspan></text>
 <rect x="2524.0" y="6122" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848"><tspan x="2536.0" y="6149.6">Dein Anzeigename</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="6184.9">Höchstens 32 Zeichen.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2524.0" y="6184.9">Höchstens 64 Zeichen.</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="6220.9">Sprache</tspan></text>
 <rect x="2524.0" y="6230" width="720" height="44" rx="12" fill="#FFFFFF" stroke="#8A7360"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17"><tspan x="2536.0" y="6257.6">Deutsch</tspan></text>

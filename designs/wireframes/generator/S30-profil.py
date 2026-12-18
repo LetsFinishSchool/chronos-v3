@@ -43,21 +43,21 @@ BTN_SAVE_EN = dict(BTN_SAVE, sample="Save")
 BTN_RETRY = dict(SECONDARY, key="profile-retry", sample="Erneut versuchen", icon="refresh-cw")
 
 NAME = "Maria Becker"
-NAME_TOO_LONG = "Maria Katharina Sophia von Hohenlohe-Langenburg"
+NAME_TOO_LONG = "Maria Katharina Sophia Charlotte Elisabeth von Hohenlohe-Langenburg-Schillingsfürst"
 ACCOUNT = dict(name=NAME, items=[dict(label="Profil", icon="circle-user"), s105.ACCOUNT_ITEMS[0]])
 
-DE = dict(title="Profil", name="Anzeigename", name_hint="Höchstens 32 Zeichen.", language="Sprache",
+DE = dict(title="Profil", name="Anzeigename", name_hint="Höchstens 64 Zeichen.", language="Sprache",
           language_hint="Gilt nach dem Speichern auf jedem Gerät, auf dem du dich anmeldest.",
           privacy="Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung,"
                   " etwa die E-Mail-Adresse, speichert Chronos nicht.",
           saved="Profil gespeichert", button=BTN_SAVE)
-EN = dict(title="Profile", name="Display name", name_hint="At most 32 characters.", language="Language",
+EN = dict(title="Profile", name="Display name", name_hint="At most 64 characters.", language="Language",
           language_hint="Applies after saving on every device you sign in on.",
           privacy="Chronos only stores your display name and your language. It does not store other data from the"
                   " sign-in, such as your email address.",
           saved="Profile saved", button=BTN_SAVE_EN)
 EMPTY_NAME_ERROR = "Gib einen Anzeigenamen ein."
-LONG_NAME_ERROR = "Der Name darf höchstens 32 Zeichen lang sein."
+LONG_NAME_ERROR = "Der Name darf höchstens 64 Zeichen lang sein."
 SAVE_ERROR = "Das Profil konnte nicht gespeichert werden. Bitte versuche es erneut."
 LOAD_ERROR = "Das Profil konnte nicht geladen werden."
 REDIRECT = "Weiterleitung zur Anmeldung …"
@@ -241,15 +241,14 @@ SCREENS = [
                           name_error=EMPTY_NAME_ERROR)), notes=[
         "Der Name ist Pflicht (getrimmt, nicht leer, wie beim Teamnamen). Das Feld bekommt den Fehlerrahmen"
         " {border.danger} und darunter circle-x mit profile-name-error-empty „Gib einen Anzeigenamen ein.“"
-        " ({text.danger}); der Hinweis „Höchstens 32 Zeichen.“ entfällt, solange der Fehler da ist.",
+        " ({text.danger}); der Hinweis „Höchstens 64 Zeichen.“ entfällt, solange der Fehler da ist.",
         "Der Fehler erscheint beim Absenden, nicht bei jedem Tastendruck. Der Fokus springt auf das Feld. Gespeichert"
         " wird nichts, auch die Sprache nicht.",
     ]),
     dict(caption="Profil · Zustand Fehler: Name zu lang", page=True,
          draw=framed(page(name=NAME_TOO_LONG, name_state="Fehler", name_error=LONG_NAME_ERROR)), notes=[
-        "Zu langer Name: Fehlermeldung profile-name-error-too-long „Der Name darf höchstens 32 Zeichen lang sein.“"
-        " am Feld. Obergrenze 32 Zeichen als Annahme, gleich dem Teamnamen (PO legt sie"
-        " fest). Lange Eingaben werden im Feld mit „…“ gekürzt gezeichnet, das Feld scrollt.",
+        "Zu langer Name: Fehlermeldung profile-name-error-too-long „Der Name darf höchstens 64 Zeichen lang sein.“"
+        " am Feld. Obergrenze 64 Zeichen (Festlegung PO 2026-12-18). Lange Eingaben werden im Feld mit „…“ gekürzt gezeichnet, das Feld scrollt.",
     ]),
     dict(caption="Profil · Zustand Fehler: Speichern fehlgeschlagen", page=True,
          draw=framed(page(save_error=True)), notes=[
@@ -306,7 +305,7 @@ CANVAS_NOTES = [
     " Umsetzung der Oberfläche, weitere Profilfelder, neue Tokens und Komponenten.",
     "Festlegungen des Product Owners 2026-12-18 (Ticket 30): Anzeigename ist ein Chronos-Feld, vorbelegt aus Keycloak,"
     " Name und Sprache in einem Formular mit einem Button, Sprache ohne Wahl folgt dem Browser, Namensregel wie beim"
-    " Teamnamen. Eigene Vorschläge (PO prüft im PR): Obergrenze 32 Zeichen, Option „Browsersprache“ im Auswahlfeld,"
+    " Teamnamen, Obergrenze 64 Zeichen. Eigene Vorschläge (PO prüft im PR): Option „Browsersprache“ im Auswahlfeld,"
     " Fehler erst beim Absenden, Meldung „Profil gespeichert“ statt Weiterleitung.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
