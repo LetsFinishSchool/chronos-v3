@@ -244,6 +244,57 @@ async fn an_expired_team_leaves_no_appointment_and_other_teams_keep_theirs(pool:
 }
 
 #[sqlx::test]
+async fn removes_a_team_deleted_through_team_delete_with_its_appointments_after_31_days(
+    pool: PgPool,
+) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None).await;
+    let child = add_team(&pool, "Chor", Some(root)).await;
+    let other = add_team(&pool, "Band", None).await;
+    add_member(&pool, root, &person).await;
+    add_appointment(&pool, root, "planned", &person).await;
+    add_appointment(&pool, child, "cancelled", &person).await;
+    let kept = add_appointment(&pool, other, "planned", &person).await;
+    frame
+        .execute(
+            &person,
+            "team.delete",
+            json!({ "team_id": root }),
+            Uuid::new_v4(),
+            Run::Apply,
+        )
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE team SET deleted_at = now() - interval '31 days' WHERE deleted_at IS NOT NULL",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "UPDATE appointment SET deleted_at = now() - interval '31 days' \
+         WHERE deleted_at IS NOT NULL",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 2, "purged_appointments": 2 })
+    );
+    assert_eq!(team_names(&pool).await, ["Band"]);
+    let appointments: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM appointment")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(appointments, [kept]);
+}
+
+#[sqlx::test]
 async fn reports_neither_history_nor_event_and_a_second_run_finds_nothing(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let old = add_team(&pool, "Alt", None).await;

@@ -1000,7 +1000,7 @@
       }
     },
     {
-      "description": "Deletes a team together with all its sub-teams (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
       "mode": "write",
       "name": "team.delete",
       "params": {
@@ -1034,6 +1034,12 @@
         },
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "deleted_appointments": {
+            "description": "Number of living appointments of those teams that were deleted with them.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
           "deleted_teams": {
             "description": "Number of teams deleted, including the team itself.",
             "format": "uint",
@@ -1046,14 +1052,15 @@
         },
         "required": [
           "id",
-          "deleted_teams"
+          "deleted_teams",
+          "deleted_appointments"
         ],
         "title": "TeamDeleted",
         "type": "object"
       }
     },
     {
-      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth. Any member may ask, also through a sub-team.",
+      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask, also through a sub-team.",
       "mode": "read",
       "name": "team.delete_preview",
       "params": {
@@ -1087,6 +1094,12 @@
         },
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "appointments": {
+            "description": "Number of living appointments of the team and its living sub-teams that deleting takes with it.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
           "id": {
             "$ref": "#/$defs/TeamId"
           },
@@ -1103,7 +1116,8 @@
         "required": [
           "id",
           "name",
-          "sub_teams"
+          "sub_teams",
+          "appointments"
         ],
         "title": "TeamDeletePreview",
         "type": "object"
