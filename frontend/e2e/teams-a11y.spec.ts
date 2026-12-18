@@ -59,8 +59,8 @@ async function noHorizontalScroll(page: Page) {
 
 const STATES: ListState[] = ["loading", "empty", "error", "filled"];
 
-type DeleteState = "counting" | "count-error" | "ready" | "ready-single" | "delete-error" | "deleting" | "denied" | "deleted";
-const DELETE_STATES: DeleteState[] = ["counting", "count-error", "ready", "ready-single", "delete-error", "deleting", "denied", "deleted"];
+type DeleteState = "counting" | "count-error" | "ready" | "ready-single" | "ready-appointments" | "ready-both" | "delete-error" | "deleting" | "denied" | "deleted";
+const DELETE_STATES: DeleteState[] = ["counting", "count-error", "ready", "ready-single", "ready-appointments", "ready-both", "delete-error", "deleting", "denied", "deleted"];
 
 /** Öffnet den Löschdialog für „Technik“ und bringt ihn in den Zustand; „deleted“ schließt ihn und zeigt die Statusmeldung. */
 async function showDeletion(page: Page, state: DeleteState, name = TEAMS[0]!.name) {
@@ -77,6 +77,10 @@ async function showDeletion(page: Page, state: DeleteState, name = TEAMS[0]!.nam
         return json(route, { code: "not_found", params: {} }, 404);
       case "ready-single":
         return json(route, { id, name, sub_teams: 0, appointments: 0 });
+      case "ready-appointments":
+        return json(route, { id, name, sub_teams: 0, appointments: 5 });
+      case "ready-both":
+        return json(route, { id, name, sub_teams: 3, appointments: 5 });
       default:
         return json(route, { id, name, sub_teams: 3, appointments: 0 });
     }
@@ -132,6 +136,10 @@ const LANGUAGES = [
     deleteText: "und seine 3 Unter-Teams werden gelöscht.",
     deleteSubmit: "Team löschen",
     deleteSubmitChildren: "Team und 3 Unter-Teams löschen",
+    appointmentsText: "hat keine Unter-Teams und wird mit seinen 5 Terminen gelöscht.",
+    appointmentsSubmit: "Team und 5 Termine löschen",
+    bothText: "seine 3 Unter-Teams und 5 Termine werden gelöscht.",
+    bothSubmit: "Team, 3 Unter-Teams und 5 Termine löschen",
   },
   {
     locale: "en-GB",
@@ -162,6 +170,10 @@ const LANGUAGES = [
     deleteText: "and its 3 sub-teams will be deleted.",
     deleteSubmit: "Delete team",
     deleteSubmitChildren: "Delete team and 3 sub-teams",
+    appointmentsText: "has no sub-teams and will be deleted with its 5 appointments.",
+    appointmentsSubmit: "Delete team and 5 appointments",
+    bothText: "its 3 sub-teams and 5 appointments will be deleted.",
+    bothSubmit: "Delete team, 3 sub-teams and 5 appointments",
   },
 ];
 
@@ -230,6 +242,17 @@ for (const language of LANGUAGES) {
         await page.setViewportSize(viewport);
         const dialog = await showDeletion(page, "ready");
         await expect(dialog.getByRole("button", { name: language.deleteSubmitChildren })).toBeEnabled();
+        await expectNoA11yViolations(page);
+      });
+    }
+
+    for (const viewport of VIEWPORTS) {
+      test(`Löschdialog mit Unter-Teams und Terminen (${viewport.name}): axe ohne Verstöße, Aktionen erreichbar`, async ({ page }) => {
+        await page.setViewportSize(viewport);
+        const dialog = await showDeletion(page, "ready-both");
+        await expect(dialog.getByRole("button", { name: language.bothSubmit, exact: true })).toBeEnabled();
+        await expect(dialog.getByRole("button", { name: language.bothSubmit, exact: true })).toBeInViewport();
+        await expect(dialog.getByRole("button", { name: /^(Abbrechen|Cancel)$/ })).toBeInViewport();
         await expectNoA11yViolations(page);
       });
     }
@@ -338,6 +361,14 @@ for (const language of LANGUAGES) {
             break;
           case "ready-single":
             await expect(dialog.getByRole("button", { name: language.deleteSubmit, exact: true })).toBeEnabled();
+            break;
+          case "ready-appointments":
+            await expect(dialog).toContainText(language.appointmentsText);
+            await expect(dialog.getByRole("button", { name: language.appointmentsSubmit, exact: true })).toBeEnabled();
+            break;
+          case "ready-both":
+            await expect(dialog).toContainText(language.bothText);
+            await expect(dialog.getByRole("button", { name: language.bothSubmit, exact: true })).toBeEnabled();
             break;
           case "delete-error":
             await expect(dialog.getByRole("alert")).toContainText(language.deleteError);
