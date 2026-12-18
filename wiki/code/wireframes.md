@@ -34,8 +34,10 @@ sources:
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
+  - issue:#132
+  - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 ---
 
 # Wireframe-Generator und Prüfung
@@ -185,3 +187,8 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Das Skript lädt S15 (`MENU_ITEMS`, `draw_menu`, `dialog`, `stack_body`, `detail_factory`) und über dessen `sd`/`tl` Detail, Liste und `write_wireframe`; keine neue Komponente, keine neuen Tokens oder Symbole.
 - **Vorschlag (PO prüft im PR):** Löschen und Absagen unterscheiden sich in Menü (eigene Erklärung), Dialogtitel, Gefahr-Button („Termin löschen“) und Text; der Löschen-Dialog bietet den Textlink „Stattdessen absagen“ (bei abgesagtem Termin entfällt er). Hinweis „30 Tage wiederherstellbar“ nur als Variante, erst mit #35 und nicht Teil der ersten Umsetzung (PO 2026-12-17). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17), der Dialog erwähnt es nicht. Abgesagte Termine sind löschbar.
 - Stolperstein: Zeilennummern in den Anmerkungen von Hand pflegen (Liste nach dem Löschen ist Zeile 9).
+
+## S19 Antwortübersicht (#132)
+- `S19-antwortuebersicht.py` lädt `S239-termin-detail.py` und ersetzt dessen gestrichelten Platz „Antwortübersicht“ durch eine Karte „Antworten“ (Mobil/Tablet unter Nachrichten, Desktop rechte Spalte). Gruppenzeile je Zugesagt/Abgesagt/Offen als Button mit Symbol, Zahl, Winkel und alphabetischer Namensliste (spaltenweise, bis drei Spalten); über 500 Namen „und N weitere“; gestrichelte Pille für „Zeitweise“ (Story 55).
+- Zustände: Normal (aufgeklappt; eingeklappt mit langer Liste), Leer (noch niemand geantwortet / Team mit einer Person, „Niemand“), Laden (Skelett), Fehler (Alert im Bereich), Ohne Berechtigung (= Seite „Termin nicht gefunden“), „Nur Zeitpunkt“ ohne Bereich.
+- Symbole: `hourglass` (Offen) und `contrast` (Zeitweise) aus dem Entwurf fehlen in `icons.py`; ersatzweise `clock`, „Zeitweise“ ohne Symbol. Keine neuen Tokens oder S105-Komponenten.
