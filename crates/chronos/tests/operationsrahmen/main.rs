@@ -44,7 +44,7 @@ async fn call_over_http(frame: Frame, name: &str) -> (StatusCode, Value) {
         std::path::Path::new("/nonexistent-frontend"),
         frame,
         None,
-        None,
+        chronos_web::Instance::default(),
     );
     let request = Request::builder()
         .method(Method::POST)

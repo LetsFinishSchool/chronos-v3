@@ -272,7 +272,7 @@ async fn remove_expired_cannot_be_run_over_http(pool: PgPool) {
         std::path::Path::new("/nonexistent-frontend"),
         Frame::new(pool.clone(), Environment::Test),
         None,
-        None,
+        chronos_web::Instance::default(),
     );
 
     let response = app

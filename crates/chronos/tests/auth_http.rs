@@ -14,7 +14,7 @@ use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, Mock
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use chronos_core::{Environment, Frame};
-use chronos_web::InstanceLabel;
+use chronos_web::{Instance, InstanceLabel};
 // Bindet `chronos-domain` ein, damit die Team-Operationen im Verzeichnis der Operationen stehen.
 use chronos_domain as _;
 use serde_json::{Value, json};
@@ -75,7 +75,10 @@ impl World {
             Path::new(NO_FRONTEND),
             Frame::new(pool.clone(), environment),
             Some(auth),
-            Some(InstanceLabel::Staging),
+            Instance {
+                label: Some(InstanceLabel::Staging),
+                vapid_public_key: Some(VAPID_PUBLIC_KEY.to_owned()),
+            },
         );
         Self {
             pool,
@@ -778,10 +781,15 @@ async fn the_instance_label_needs_no_session_in_production(pool: PgPool) {
     let reply = world.browser().get("/api/v1/instance").await;
 
     assert_eq!(reply.status, StatusCode::OK);
-    assert_eq!(reply.json(), json!({ "label": "staging" }));
+    assert_eq!(
+        reply.json(),
+        json!({ "label": "staging", "vapidPublicKey": VAPID_PUBLIC_KEY })
+    );
     assert!(reply.set_cookies().is_empty());
     assert_eq!(world.sessions().await, 0);
 }
+
+const VAPID_PUBLIC_KEY: &str = "BPublicKeyForTests";
 
 const BACKCHANNEL_LOGOUT: &str = "/auth/backchannel-logout";
 
