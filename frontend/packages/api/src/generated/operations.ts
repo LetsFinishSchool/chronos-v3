@@ -13,6 +13,10 @@ import type {
   AppointmentListResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
+  PersonGetProfileParams,
+  PersonGetProfileResult,
+  PersonUpdateProfileParams,
+  PersonUpdateProfileResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -34,6 +38,8 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
+  "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
+  "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -49,6 +55,8 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.update",
+  "person.get_profile",
+  "person.update_profile",
   "team.create",
   "team.delete",
   "team.delete_preview",

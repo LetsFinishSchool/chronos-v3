@@ -399,6 +399,48 @@ time_zone: string
  */
 title: string
 }
+/**
+ * No parameters: the operation always reads the profile of the caller.
+ */
+export interface PersonGetProfileParams {
+
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonGetProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
+}
+export interface PersonUpdateProfileParams {
+/**
+ * New display name, at most 64 characters after trimming.
+ */
+display_name: string
+/**
+ * Language tag such as `de` or `en-GB`; `null` means the browser language applies.
+ */
+language?: (string | null)
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonUpdateProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
