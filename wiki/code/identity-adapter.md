@@ -2,6 +2,7 @@
 title: Identity-Adapter (OIDC-Client und Mock)
 type: code
 sources:
+  - issue:#307
   - issue:#157
   - issue:#319
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
@@ -32,5 +33,7 @@ Modul `chronos_adapters::identity`, Trait `IdentityProvider` (`begin_login`, `co
 - Ein ungültiger ID-Token bei der Erneuerung ist `RefreshError::Unavailable` (kein neuer Fehlertyp, der Worker bleibt unverändert): Die Sitzung endet nicht, der Heartbeat wiederholt. **Restrisiko:** Hat der Dienst das Refresh-Token schon rotiert, geht die rotierte Fassung verloren und der nächste Versuch ist `Reused`; wie beim Abbruch in [Sitzungs-Heartbeat](session-heartbeat.md).
 - `Debug` von `Login` und `Refreshed` zeigt nur die Anzahl der Rollen, nie die Namen (Rollen gehören nicht in Logs).
 - Mock: `set_roles(subject, &[..])` (ohne Aufruf fehlt der Claim; falsche Typen über `tweak_id_token`), `set_refresh_without_id_token(true)` für Erneuerungen ohne ID-Token.
+
+**Anzeigename (#307):** `begin_login` fragt den Scope `openid profile` an. `complete_login` liefert `Login.display_name` aus den geprüften Claims des ID-Tokens: `name`, sonst `preferred_username`, getrimmt, leere ignoriert, auf 64 Zeichen (nicht Bytes) gekürzt (`display_name()` in `client.rs`); fehlende oder falsch typisierte Claims ergeben `None`, keinen Fehler. Keine weiteren Claims, nie im Log. Der Refresh liefert keinen Namen (Heartbeat aktualisiert nichts). Im Mock setzt `tweak_id_token` die Claims je Test.
 
 **Mock** (`identity::mock`, Feature `test-support`, auch in den eigenen Tests des Crates): `MockIdentityService::start()` auf freiem Port, `config()`, `follow_login`, `set_fault`, `rotate_to`, `tweak_id_token`, `sign`/`sign_with`, `logout_token_claims`. Testschlüssel: zwei RSA-Schlüssel als DER in `crates/adapters/testdata/` (nur Testdaten) und ein erzeugter EC-Schlüssel. `chronos` aktiviert `test-support` nicht (`cargo tree -p chronos -f '{p} [{f}]'` zeigt `[]`).

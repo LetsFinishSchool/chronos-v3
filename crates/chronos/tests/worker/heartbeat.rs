@@ -131,7 +131,9 @@ impl Fixture {
             .await
             .unwrap();
         let mut conn = self.pool.acquire().await.unwrap();
-        let person = find_or_create_by_subject(&mut conn, subject).await.unwrap();
+        let person = find_or_create_by_subject(&mut conn, subject, None)
+            .await
+            .unwrap();
         let token = self
             .store
             .create(person, Some(&session_id), login.refresh_token.expose(), at)

@@ -313,6 +313,50 @@ async fn callback_sets_the_session_cookie_and_redirects_to_return_to(pool: PgPoo
     assert!(!browser.cookies.contains_key(LOGIN_COOKIE));
 }
 
+async fn stored_display_name(world: &World) -> Option<String> {
+    sqlx::query_scalar("SELECT display_name FROM person WHERE oidc_subject = 'user-1'")
+        .fetch_one(&world.pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn login_prefills_the_display_name_once_and_keycloak_never_overwrites_it(pool: PgPool) {
+    let world = World::new(pool).await;
+    world
+        .mock
+        .tweak_id_token(|claims| claims["name"] = json!("Ada Lovelace"));
+    world.sign_in(&mut world.browser(), None).await;
+    assert_eq!(
+        stored_display_name(&world).await.as_deref(),
+        Some("Ada Lovelace")
+    );
+
+    world
+        .mock
+        .tweak_id_token(|claims| claims["name"] = json!("Augusta King"));
+    world.sign_in(&mut world.browser(), None).await;
+
+    assert_eq!(
+        stored_display_name(&world).await.as_deref(),
+        Some("Ada Lovelace")
+    );
+}
+
+#[sqlx::test]
+async fn login_uses_preferred_username_without_name_and_leaves_null_without_both(pool: PgPool) {
+    let world = World::new(pool).await;
+    world.sign_in(&mut world.browser(), None).await;
+    assert_eq!(stored_display_name(&world).await, None);
+
+    world
+        .mock
+        .tweak_id_token(|claims| claims["preferred_username"] = json!("ada"));
+    world.sign_in(&mut world.browser(), None).await;
+
+    assert_eq!(stored_display_name(&world).await.as_deref(), Some("ada"));
+}
+
 #[sqlx::test]
 async fn second_login_of_the_same_user_is_the_same_person(pool: PgPool) {
     let world = World::new(pool).await;

@@ -54,6 +54,8 @@ pub struct Login {
     pub subject: String,
     /// `sid` of the ID token: the identity service's session, target of back-channel logout.
     pub session_id: String,
+    /// Prefill for the account's display name from the claims `name` or `preferred_username`.
+    pub display_name: Option<String>,
     pub refresh_token: Secret,
     /// Entries of the ID token's `roles` claim; empty if the claim is missing or malformed.
     pub roles: Vec<String>,
@@ -77,7 +79,7 @@ impl fmt::Debug for Login {
             .field("session_id", &self.session_id)
             .field("refresh_token", &self.refresh_token)
             .field("roles", &format_args!("<{} entries>", self.roles.len()))
-            .finish()
+            .finish_non_exhaustive()
     }
 }
 

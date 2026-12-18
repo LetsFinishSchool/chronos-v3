@@ -61,6 +61,48 @@ fn invalid(error: TokenError) -> IdentityError {
 }
 
 #[tokio::test]
+async fn login_url_asks_for_the_profile_scope() {
+    let (_mock, client) = setup().await;
+
+    let request = client.begin_login(REDIRECT).await.unwrap();
+
+    let url = url::Url::parse(&request.url).unwrap();
+    let scope = url
+        .query_pairs()
+        .find(|(name, _)| name == "scope")
+        .map(|(_, value)| value.into_owned())
+        .unwrap();
+    assert_eq!(scope.split(' ').collect::<Vec<_>>(), ["openid", "profile"]);
+}
+
+#[tokio::test]
+async fn login_delivers_the_name_claim_as_display_name() {
+    let (mock, client) = setup().await;
+    mock.tweak_id_token(|claims| {
+        claims["name"] = json!("Ada Lovelace");
+        claims["preferred_username"] = json!("ada");
+    });
+
+    assert_eq!(
+        login(&mock, &client).await.display_name.as_deref(),
+        Some("Ada Lovelace")
+    );
+}
+
+#[tokio::test]
+async fn login_falls_back_to_preferred_username_and_then_to_none() {
+    let (mock, client) = setup().await;
+    mock.tweak_id_token(|claims| claims["preferred_username"] = json!("ada"));
+    assert_eq!(
+        login(&mock, &client).await.display_name.as_deref(),
+        Some("ada")
+    );
+
+    mock.tweak_id_token(|_| {});
+    assert_eq!(login(&mock, &client).await.display_name, None);
+}
+
+#[tokio::test]
 async fn code_flow_with_pkce_returns_subject_session_and_refresh_token() {
     let (mock, client) = setup().await;
     mock.set_user("person-7", "sid-7");

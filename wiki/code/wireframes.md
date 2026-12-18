@@ -34,8 +34,14 @@ sources:
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
+  - issue:#131
+  - designs/wireframes/generator/S18-antwort-setzen.py
+  - issue:#134
+  - designs/wireframes/generator/S30-profil.py
+  - issue:#132
+  - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 ---
 
 # Wireframe-Generator und Prüfung
@@ -105,11 +111,11 @@ Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S
 - Wie bei S9 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
 
 ## S12 Team löschen (#185)
-`S12-team-loeschen.{excalidraw,svg}`, elf Bildschirme je Rahmen: Baum (Normal mit Aktion „Löschen“, Normal nach Löschen mit Statusmeldung „Team gelöscht“, Leer nach Löschen des letzten Teams) und Bestätigungsdialog (Normal ohne Unter-Teams, Normal mit Unter-Teams, Variante mit Hinweis zur Wiederherstellbarkeit, Laden: Zählung lädt und Löschen läuft, Fehler: Zählung nicht ladbar und Löschen fehlgeschlagen, Ohne Berechtigung). „Leer“ im Dialog nicht zutreffend. Das Skript lädt S10 per `importlib` und nutzt dessen `s9`/`s105`-Instanzen.
+`S12-team-loeschen.{excalidraw,svg}`, vierzehn Bildschirme je Rahmen (seit #335; zuvor elf): Baum (Normal mit Aktion „Löschen“, Normal nach Löschen mit Statusmeldung „Team gelöscht“, Leer nach Löschen des letzten Teams) und Bestätigungsdialog (Normal ohne Unter-Teams, Normal mit Unter-Teams, seit #335 drei Normal-Varianten mit Terminen, Variante mit Hinweis zur Wiederherstellbarkeit, Laden: Zählung lädt und Löschen läuft, Fehler: Zählung nicht ladbar und Löschen fehlgeschlagen, Ohne Berechtigung). „Leer“ im Dialog nicht zutreffend. Das Skript lädt S10 per `importlib` und nutzt dessen `s9`/`s105`-Instanzen.
 - **Löschen-Aktion in der Baumzeile:** S10 zeichnet die Zeile über Modulvariablen. S12 setzt `s10.ACTIONS`, `s10.RESERVED_ACTIONS = 0` und ersetzt `s10.draw_actions`, damit die dritte Aktion den in S10 freigehaltenen Platz einnimmt. Ändert sich S10 (Namen dieser Variablen), muss S12 nachgezogen werden.
 - **Neue Komponente in S105:** „Bottom Sheet mit gestapelten Aktionen“ (`draw_overlay(..., stacked=True)`, Button mit fester Breite über `variant["width"]`, Text bricht um). Grund: Der Gefahr-Button nennt die Zählung („Team und 3 Unter-Teams löschen“, 325 px) und passt auf Mobil nicht neben „Abbrechen“ in das Sheet (272 px). Haupt-Aktion oben. Ohne `stacked` bleibt die Ausgabe von S9, S10, S29 und S103 byte-gleich.
 - **„Ausdrücklich“ (Vorschlag, PO prüft):** eigener Dialog, Gefahr-Button benannt nach dem Ergebnis, Fokus beim Öffnen auf „Abbrechen“, kein Tippen des Namens, keine Checkbox. Der Gefahr-Button bleibt ohne Zählung deaktiviert (Fehler bei der Zählung). Zählung enthält alle Unter-Teams, auch solche ohne eigene Mitgliedschaft der Person (PO prüft).
-- **Platzhalter und Varianten:** Zeile „Termine: n“ gestrichelt mit „kommt mit dem Termin-Task 197“; Hinweis „30 Tage wiederherstellbar“ als eigene Variante, bis #35 da ist.
+- **Termine (#335):** Die Zeile „Termine“ (`count_row`, wie „Unter-Teams“) ersetzt den Platzhalter; bei 0 entfällt sie (Vorschlag, wie „Unter-Teams: 0“ nie vorkommt). Dialogvarianten: ohne Termine, ein Termin, mehrere, Unter-Teams und Termine (vierzehn Bildschirme je Rahmen). Gefahr-Button „Team und 1 Termin löschen“ / „Team und 5 Termine löschen“ / „Team, 3 Unter-Teams und 5 Termine löschen“ (Vorschlag, PO bestätigt im PR). Zähl- und Fehlertext nennen Termine. Stolperstein: der längste Button (432 px) passt ab Tablet nicht neben „Abbrechen“ (528 px innen); `delete_dialog` stapelt dann auch im Dialog (`needed > inner`). Hinweis „30 Tage wiederherstellbar“ bleibt Variante, bis #35 da ist. Keine neue Komponente. Fluent: `team.delete.text` und `team.delete.submit` je eine Nachricht mit Auswahl für Ein-/Mehrzahl, Parameter `$children`, `$appointments`.
 - **Symbol „Löschen“:** Der Symbolsatz hatte keins; erst Platzhalter `x`, dann auf Wunsch des PO (2026-12-12) Lucide `trash-2` (Papierkorb) in `icons.py` und im S105-Abschnitt „Symbole“ ergänzt (Geometrie aus lucide-static 1.87.0, aus Feather, MIT). K-012 Abschnitt 5 führt es seit #236. Gefahr-Button im Dialog ohne Symbol.
 - Wie bei S9/S10 nicht im Excalidraw-Editor geöffnet; geprüft über `check.py`, zweiten Lauf ohne Diff und die mit `rsvg-convert` gerenderte SVG.
 
@@ -185,3 +191,20 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Das Skript lädt S15 (`MENU_ITEMS`, `draw_menu`, `dialog`, `stack_body`, `detail_factory`) und über dessen `sd`/`tl` Detail, Liste und `write_wireframe`; keine neue Komponente, keine neuen Tokens oder Symbole.
 - **Vorschlag (PO prüft im PR):** Löschen und Absagen unterscheiden sich in Menü (eigene Erklärung), Dialogtitel, Gefahr-Button („Termin löschen“) und Text; der Löschen-Dialog bietet den Textlink „Stattdessen absagen“ (bei abgesagtem Termin entfällt er). Hinweis „30 Tage wiederherstellbar“ nur als Variante, erst mit #35 und nicht Teil der ersten Umsetzung (PO 2026-12-17). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17), der Dialog erwähnt es nicht. Abgesagte Termine sind löschbar.
 - Stolperstein: Zeilennummern in den Anmerkungen von Hand pflegen (Liste nach dem Löschen ist Zeile 9).
+
+## S18 Antwort setzen und ändern (#131)
+- `S18-antwort-setzen.{excalidraw,svg}`, 19 Bildschirme je Rahmen: Termin-Detail (noch nicht geantwortet hervorgehoben, zugesagt, abgesagt, Laden, Fehler, beim Speichern nicht mehr verfügbar, begonnen mit und ohne Antwort, Termin abgesagt, Nur Zeitpunkt, nicht gefunden), Terminzeile mit Statusbadge, Karte „Als Nächstes“ (noch nicht geantwortet, zugesagt, Laden, Fehler, nicht mehr verfügbar, begonnen, Nur Zeitpunkt). „Leer“ nicht zutreffend (ohne Antwort = „noch nicht geantwortet“).
+- Antwortblock: „Zusage“ (check) und „Absage“ (x) als zwei Buttons, ein Tippen speichert (QA-005: eine Interaktion in Detail und Karte, zwei aus der Zeile). Gewählt: Zusage primär, Absage Gefahr (Rot bleibt der eigenen Absage), sonst sekundär. Nach Beginn oder bei abgesagtem Termin nur ein Statusbadge (Erfolg, Gefahr, neutral „Nicht geantwortet“) und „Der Termin hat begonnen.“ bzw. „… ist abgesagt.“. Die Terminzeile ist ein Link und trägt deshalb nur das Badge, keine Buttons.
+- Technik: Das Skript lädt S239-termin-detail (`sd`) und nutzt dessen `tl`, `s9`, `s105`; es überschreibt `tl.trailing_size`/`tl.draw_trailing` der **eigenen** Modulinstanz (jedes `load()` erzeugt eine neue), die S239-Dateien bleiben unverändert. Beispieldaten der Zeilen brauchen den Schlüssel `answer` (`None`, `yes`, `no`).
+- Keine neuen Tokens oder Komponenten (nicht Teil des Tasks). Als Lücke gemeldet: kein Button-Zustand „gewählt“ (aria-pressed) und keine Erfolgs-Variante in S105; die Zusage ist deshalb primär gefüllt. Gastpfad (#51) nur als Anmerkung, nicht gezeichnet.
+
+## S30 Profil mit Anzeigename (#134)
+- `S30-profil.{excalidraw,svg}`, zwölf Bildschirme je Rahmen: Profil normal, Konto-Menü geöffnet (Name, „Profil“, „Abmelden“), gespeichert (Statusmeldung) auch mit Sprachwechsel auf English, Speichern läuft, Fehler (Name leer, zu lang, Speichern fehlgeschlagen), Profil lädt (Skelett), Profil nicht ladbar, Leer (Konto ohne Namen), Ohne Berechtigung (abgemeldet, Weiterleitung). Das Skript lädt S239-terminliste (und über dessen `s9`/`s105`) und überschreibt `tl.layout_line`, weil `/profil` keinen aktiven Navigationspunkt hat.
+- **Keine neue Komponente.** Das Konto-Menü aus S105 bekam den optionalen Parameter `account` (Name und Einträge) in `draw_app_frame`/`draw_account_menu`; Standardausgabe aller anderen Wireframes blieb byte-gleich. Neu: `draw(pen, x, y, part)` des App-Rahmens kennt `"frame"` und `"menu"`, damit das Menü **nach** dem Seiteninhalt über ihm gezeichnet werden kann (sonst deckt der Inhalt das Menü zu).
+- **Namensgrenze:** 64 Zeichen, vom PO festgelegt (2026-12-18, Ticket 30 und 308; zuerst als Annahme 32 wie beim Teamnamen gezeichnet).
+- **Vorschläge (PO prüft im PR):** Sprachauswahl mit „Browsersprache“, „Deutsch“, „English“ (Eigennamen); Fehler erst beim Absenden; Meldung „Profil gespeichert“ statt Weiterleitung; Hinweis zur Datensparsamkeit als Text unter dem Formular. Auswahlfeld mit Wert und Formular-Skelett sind im Story-Wireframe gezeichnet (S105 kennt das Auswahlfeld nur als Platzhalterwert).
+- Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil und Desktop angesehen.
+## S19 Antwortübersicht (#132)
+- `S19-antwortuebersicht.py` lädt `S239-termin-detail.py` und ersetzt dessen gestrichelten Platz „Antwortübersicht“ durch eine Karte „Antworten“ (Mobil/Tablet unter Nachrichten, Desktop rechte Spalte). Gruppenzeile je Zugesagt/Abgesagt/Offen als Button mit Symbol, Zahl, Winkel und alphabetischer Namensliste (spaltenweise, bis drei Spalten); über 500 Namen „und N weitere“; gestrichelte Pille für „Zeitweise“ (Story 55).
+- Zustände: Normal (aufgeklappt; eingeklappt mit langer Liste), Leer (noch niemand geantwortet / Team mit einer Person, „Niemand“), Laden (Skelett), Fehler (Alert im Bereich), Ohne Berechtigung (= Seite „Termin nicht gefunden“), „Nur Zeitpunkt“ ohne Bereich.
+- Symbole: `hourglass` (Offen) und `contrast` (Zeitweise) aus dem Entwurf fehlen in `icons.py`; ersatzweise `clock`, „Zeitweise“ ohne Symbol. Keine neuen Tokens oder S105-Komponenten.

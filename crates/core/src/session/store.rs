@@ -127,17 +127,19 @@ impl SessionStore {
 
     /// Beendet die Anmeldung beim Identitätsdienst: ordnet `subject` seiner Person zu (legt sie
     /// beim ersten Mal an) und beginnt deren Sitzung. Eine zweite Anmeldung derselben Kennung
-    /// ergibt dieselbe Person mit einer weiteren Sitzung.
+    /// ergibt dieselbe Person mit einer weiteren Sitzung. `display_name` belegt den Namen der
+    /// Person vor, solange sie keinen hat (siehe `find_or_create_by_subject`).
     pub async fn sign_in(
         &self,
         subject: &str,
+        display_name: Option<&str>,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
         now: SystemTime,
     ) -> Result<SessionToken, SessionError> {
         let person = {
             let mut conn = self.pool.acquire().await?;
-            find_or_create_by_subject(&mut conn, subject).await?
+            find_or_create_by_subject(&mut conn, subject, display_name).await?
         };
         self.create(person, oidc_session_id, refresh_token, now)
             .await
