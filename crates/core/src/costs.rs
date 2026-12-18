@@ -173,9 +173,48 @@ impl CostRecorder {
     }
 }
 
+/// What a channel reports about a billable provider call, before the amount is known.
+/// Channels reach cost-causing providers only through a [`CostSink`] (K-005, rule 4).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Cost {
+    /// The person the call is charged to.
+    pub person: PersonId,
+    /// The team, if the call happened for one; `None` charges the person alone.
+    pub team: Option<Uuid>,
+    /// The outbox event that caused the call (K-009 links it to history).
+    pub trigger_event_id: i64,
+    pub provider: String,
+    pub quantity: u64,
+}
+
+/// Receives the costs of provider calls. Kept apart from [`CostRecorder`]: that one stores
+/// finished items with an amount, this is what channels see. The real implementation, which
+/// prices the call and stores a [`CostItem`], comes with #40.
+pub trait CostSink: Send + Sync {
+    fn record(&self, cost: &Cost) -> impl Future<Output = Result<(), CostError>> + Send;
+}
+
+/// Stores nothing and only logs, until the real implementation exists.
+#[derive(Clone, Copy, Debug, Default)]
+pub struct NoopCostSink;
+
+impl CostSink for NoopCostSink {
+    async fn record(&self, cost: &Cost) -> Result<(), CostError> {
+        tracing::info!(
+            person = %cost.person.uuid(),
+            trigger_event_id = cost.trigger_event_id,
+            provider = %cost.provider,
+            quantity = cost.quantity,
+            "cost not recorded: no cost sink is configured"
+        );
+        Ok(())
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    use uuid::Uuid;
 
     #[test]
     fn micro_eur_rejects_negative_values() {
@@ -190,5 +229,18 @@ mod tests {
         let one = MicroEur::new(1).unwrap();
         assert_eq!(max.checked_add(one), None);
         assert_eq!(one.checked_add(one), MicroEur::new(2).ok());
+    }
+
+    #[tokio::test]
+    async fn the_noop_sink_accepts_every_cost() {
+        let cost = Cost {
+            person: PersonId::new(Uuid::new_v4()),
+            team: Some(Uuid::new_v4()),
+            trigger_event_id: 7,
+            provider: "mail".to_owned(),
+            quantity: 1,
+        };
+
+        assert!(NoopCostSink.record(&cost).await.is_ok());
     }
 }
