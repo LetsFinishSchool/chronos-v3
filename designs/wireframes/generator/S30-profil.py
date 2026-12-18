@@ -213,13 +213,13 @@ SCREENS = [
         " Rail bzw. Seitenleiste nach oben. Der Eintrag „Profil“ führt zu /profil. Der Name im Menü zeigt immer den"
         " gespeicherten Namen; nach dem Speichern ist er sofort neu.",
         "Keine neue Komponente: dasselbe Menü, nur um Namen und einen Eintrag erweitert. Ist der Name noch leer"
-        " (Zeile 11), fehlt die Namenszeile und das Menü sieht aus wie in S29.",
+        " (Zeile 11), entfällt die Namenszeile, die Einträge „Profil“ und „Abmelden“ bleiben.",
     ]),
     dict(caption="Profil · Zustand Normal: gespeichert, Statusmeldung", page=True,
          draw=framed(page(name="Maria B.", saved=True)), notes=[
         "Nach erfolgreichem Speichern bleibt die Seite stehen; Alert Erfolg mit Schließen profile-saved „Profil"
         " gespeichert“ (S105, role=status) steht zwischen Überschrift und Formular, Abstand {space.6}. Die Felder"
-        " zeigen die gespeicherten Werte (hier der Name auf „Maria B.“ geändert), das Konto-Menü den neuen Namen.",
+        " zeigen die gespeicherten Werte (hier der Name auf „Maria B.“ geändert), das Konto-Menü (Zeile 2) den neuen Namen.",
         "Der Fokus bleibt am Speichern-Button; die Meldung wird vorgelesen, ohne den Fokus zu nehmen.",
     ]),
     dict(caption="Profil · Zustand Normal: gespeichert, Sprache auf English gewechselt", page=True,
@@ -270,7 +270,7 @@ SCREENS = [
          draw=framed(page(name="Dein Anzeigename", name_color="text.muted")), notes=[
         "Bestehende Konten ohne Namen bekommen ihn beim nächsten Login nachgetragen (Festlegung PO 2026-12-18);"
         " bis dahin ist das Feld leer und zeigt den Platzhalter profile-name-placeholder ({text.muted}). Das Konto-Menü"
-        " zeigt dann keine Namenszeile (Zeile 2). Speichern ohne Namen führt zum Fehler in Zeile 6.",
+        " zeigt dann keine Namenszeile (Menü wie in Zeile 2, nur ohne Namen). Speichern ohne Namen führt zum Fehler in Zeile 6.",
         "Ein Profil ohne Daten gibt es sonst nicht: Ein neues Konto hat den Namen aus Keycloak (Claim name, Rückfall"
         " preferred_username).",
     ]),
