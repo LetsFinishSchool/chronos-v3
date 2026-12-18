@@ -13,6 +13,20 @@ import type {
   AppointmentListResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
+  PersonClearEmailParams,
+  PersonClearEmailResult,
+  PersonNotificationTargetsParams,
+  PersonNotificationTargetsResult,
+  PersonSetEmailParams,
+  PersonSetEmailResult,
+  PushSubscriptionAddParams,
+  PushSubscriptionAddResult,
+  PushSubscriptionListParams,
+  PushSubscriptionListResult,
+  PushSubscriptionRemoveParams,
+  PushSubscriptionRemoveResult,
+  PushSubscriptionRemoveExpiredParams,
+  PushSubscriptionRemoveExpiredResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -34,6 +48,13 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
+  "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
+  "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
+  "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
+  "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
+  "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
+  "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
+  "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -49,6 +70,13 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.update",
+  "person.clear_email",
+  "person.notification_targets",
+  "person.set_email",
+  "push_subscription.add",
+  "push_subscription.list",
+  "push_subscription.remove",
+  "push_subscription.remove_expired",
   "team.create",
   "team.delete",
   "team.delete_preview",
