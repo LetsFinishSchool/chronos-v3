@@ -9,7 +9,6 @@ use chronos_adapters::identity::{
     IdentityError, IdentityProvider, Login, LoginRequest, LogoutTarget, OidcClient, RefreshError,
     Refreshed, Secret, code_from_callback,
 };
-use chronos_core::accounts::find_or_create_by_subject;
 use chronos_core::session::{
     IDLE_TIMEOUT, KEY_LEN, REFRESH_INTERVAL, SessionKeys, SessionStore, SessionToken,
 };
@@ -119,6 +118,15 @@ impl Fixture {
         subject: &str,
         at: SystemTime,
     ) -> (SessionToken, Secret) {
+        self.session_with_operator_flag(subject, at, false).await
+    }
+
+    async fn session_with_operator_flag(
+        &self,
+        subject: &str,
+        at: SystemTime,
+        operator: bool,
+    ) -> (SessionToken, Secret) {
         let session_id = format!("sid-{subject}");
         self.mock.set_user(subject, &session_id);
         let request = self.identity.client.begin_login(REDIRECT).await.unwrap();
@@ -130,13 +138,16 @@ impl Fixture {
             .complete_login(&code, &request.pkce_verifier, &request.nonce, REDIRECT)
             .await
             .unwrap();
-        let mut conn = self.pool.acquire().await.unwrap();
-        let person = find_or_create_by_subject(&mut conn, subject, None)
-            .await
-            .unwrap();
         let token = self
             .store
-            .create(person, Some(&session_id), login.refresh_token.expose(), at)
+            .sign_in(
+                subject,
+                None,
+                operator,
+                Some(&session_id),
+                login.refresh_token.expose(),
+                at,
+            )
             .await
             .unwrap();
         (token, login.refresh_token)
@@ -214,6 +225,90 @@ async fn a_due_session_is_renewed_and_the_rotated_token_is_stored(pool: PgPool) 
     assert_eq!(fixture.step(due + REFRESH_INTERVAL).await, Step::Renewed);
     let principal = fixture.store.resolve(&token, due).await.unwrap();
     assert!(principal.is_some());
+}
+
+async fn is_operator(fixture: &Fixture, token: &SessionToken, at: SystemTime) -> bool {
+    fixture
+        .store
+        .resolve(token, at)
+        .await
+        .unwrap()
+        .unwrap()
+        .is_operator()
+}
+
+#[sqlx::test]
+async fn a_renewal_without_the_operator_role_withdraws_the_rights(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    fixture.mock.set_roles("kc-1", &["chronos-operator"]);
+    let (token, _) = fixture
+        .session_with_operator_flag("kc-1", start(), true)
+        .await;
+    let due = start() + REFRESH_INTERVAL;
+    assert!(is_operator(&fixture, &token, start()).await);
+
+    assert_eq!(fixture.step(due).await, Step::Renewed);
+    assert!(is_operator(&fixture, &token, due).await);
+
+    fixture.mock.set_roles("kc-1", &[]);
+    assert_eq!(fixture.step(due + REFRESH_INTERVAL).await, Step::Renewed);
+    assert!(!is_operator(&fixture, &token, due + REFRESH_INTERVAL).await);
+}
+
+#[sqlx::test]
+async fn a_renewal_with_the_operator_role_grants_the_rights(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    let (token, _) = fixture
+        .session_with_operator_flag("kc-1", start(), false)
+        .await;
+    fixture.mock.set_roles("kc-1", &["chronos-operator"]);
+    let due = start() + REFRESH_INTERVAL;
+
+    assert_eq!(fixture.step(due).await, Step::Renewed);
+
+    assert!(is_operator(&fixture, &token, due).await);
+}
+
+#[sqlx::test]
+async fn a_renewal_without_an_id_token_leaves_the_flag_alone(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    let (token, _) = fixture
+        .session_with_operator_flag("kc-1", start(), true)
+        .await;
+    fixture.mock.set_roles("kc-1", &[]);
+    fixture.mock.set_refresh_without_id_token(true);
+    let due = start() + REFRESH_INTERVAL;
+
+    assert_eq!(fixture.step(due).await, Step::Renewed);
+
+    assert!(is_operator(&fixture, &token, due).await);
+}
+
+#[sqlx::test]
+async fn the_configured_role_name_is_the_one_that_counts(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    let (token, _) = fixture
+        .session_with_operator_flag("kc-1", start(), false)
+        .await;
+    fixture.mock.set_roles("kc-1", &["betrieb"]);
+    let due = start() + REFRESH_INTERVAL;
+    let config = HeartbeatConfig {
+        operator_role: "betrieb".to_owned(),
+        ..HeartbeatConfig::default()
+    };
+
+    let step = refresh_next(
+        &fixture.store,
+        &fixture.identity,
+        &config,
+        due,
+        &CancellationToken::new(),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(step, Step::Renewed);
+    assert!(is_operator(&fixture, &token, due).await);
 }
 
 #[sqlx::test]
