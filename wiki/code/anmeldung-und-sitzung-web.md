@@ -6,6 +6,7 @@ sources:
   - issue:#160
   - issue:#162
   - issue:#224
+  - issue:#307
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
@@ -17,7 +18,7 @@ sources:
   - https://openid.net/specs/openid-connect-backchannel-1_0.html
   - crates/core/src/session/keys.rs
 confidence: hoch
-last-verified: 2026-12-13
+last-verified: 2026-12-18
 ---
 
 # Anmeldung, Abmeldung und Sitzung im Web-Prozess (#158, #160)
@@ -26,7 +27,7 @@ Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte d
 
 ## Endpunkte (Rand des BFF, keine Operationen)
 - `GET /auth/login?return_to=`: `begin_login`, Anmeldezustand verschlüsselt ins Cookie `__Host-chronos_login` (10 Minuten), 303 zum Identitätsdienst. `return_to` nur ein Pfad mit `/` am Anfang, nicht `//`; zusätzlich verboten: `\` und Steuerzeichen (Browser lesen `/\evil.example` als `//evil.example`). Sonst `/`.
-- `GET /auth/callback`: prüft den Anmeldezustand (Cookie vorhanden, entschlüsselbar, nicht abgelaufen) und `state`, tauscht den Code, `SessionStore::sign_in` (Konto anlegen oder finden, Sitzung erzeugen), setzt `__Host-chronos_session`, 303 nach `return_to`. Das Anmeldezustands-Cookie wird in **jedem** Ausgang gelöscht (ein Versuch).
+- `GET /auth/callback`: prüft den Anmeldezustand (Cookie vorhanden, entschlüsselbar, nicht abgelaufen) und `state`, tauscht den Code, `SessionStore::sign_in` (Konto anlegen oder finden, Anzeigename aus `Login.display_name` vorbelegen, solange die Person keinen hat, Sitzung erzeugen; #307), setzt `__Host-chronos_session`, 303 nach `return_to`. Das Anmeldezustands-Cookie wird in **jedem** Ausgang gelöscht (ein Versuch).
 - **Fehlerabbildung** (Ursache nur im Log): `/?login=denied` bei `error` im Callback und bei `IdentityError::Rejected` (Code verweigert); `/?login=failed` bei allem anderen (fremder oder fehlender `state`, fehlendes oder abgelaufenes Cookie, Dienst nicht erreichbar, ungültige Antwort, Datenbankfehler).
 - `POST /auth/logout`: löscht die Sitzung (schlägt das fehl: Fehler 500, Cookie bleibt), löscht das Cookie, 303 zum End-Session-Endpunkt mit Rückkehr nach `/`. Ist der Dienst dort nicht erreichbar, geht es nach `/`. Ohne Sitzung gleicher Ablauf.
 - `POST /auth/backchannel-logout` (#160, OIDC Back-Channel Logout 1.0): ruft **Keycloak** auf, nicht der Browser. Kein Cookie, **keine Origin-Prüfung** (Route steht in `auth::routes` bewusst außerhalb der `require_origin`-Schicht; das signierte Token ist der Nachweis). Körper `application/x-www-form-urlencoded` mit genau einem Feld `logout_token` (höchstens 16 KiB). `IdentityProvider::verify_logout_token` prüft; mit `sid` endet `end_by_oidc_session` (nur diese Sitzungen), nur mit `sub` `end_by_subject` (alle der Person); sind beide da, gilt `sid`. Antworten, alle mit `Cache-Control: no-store` und leerem Körper: 200 (auch für Unbekanntes, idempotent), 400 für alles Ungültige (falscher Inhaltstyp, Feld fehlt oder doppelt, Körper zu groß, Token ungültig), 500 bei Datenbankfehler und wenn der Identitätsdienst für die Schlüssel nicht erreichbar ist (`IdentityError::Unavailable`, Keycloak darf wiederholen). Die Ursache steht nur im Log, nie ein Token. Chronos wiederholt nichts; Sicherheitsnetz ist der Heartbeat ([Sitzungs-Heartbeat](session-heartbeat.md)).

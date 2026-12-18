@@ -675,7 +675,7 @@ async fn worker_process_renews_a_due_session_and_stops_on_sigterm(pool: PgPool) 
         .complete_login(&code, &request.pkce_verifier, &request.nonce, REDIRECT)
         .await
         .unwrap();
-    let person = find_or_create_by_subject(&mut pool.acquire().await.unwrap(), "kc-1")
+    let person = find_or_create_by_subject(&mut pool.acquire().await.unwrap(), "kc-1", None)
         .await
         .unwrap();
     let keys = SessionKeys::new("k1", [("k1".to_owned(), [7; KEY_LEN])]).unwrap();

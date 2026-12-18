@@ -2,12 +2,13 @@
 title: Identity-Adapter (OIDC-Client und Mock)
 type: code
 sources:
+  - issue:#307
   - issue:#157
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
   - crates/adapters/src/identity/
 confidence: mittel
-last-verified: 2026-12-04
+last-verified: 2026-12-18
 ---
 
 # Identity-Adapter (OIDC-Client und Mock)
@@ -24,5 +25,7 @@ Modul `chronos_adapters::identity`, Trait `IdentityProvider` (`begin_login`, `co
 - Fehlerabbildung beim Refresh: nur `invalid_grant` ist `Rejected`/`Reused`, alles andere (auch `invalid_client`, 429) ist `Unavailable`, damit keine Sitzung wegen Konfigurationsfehlern endet. „Reused“ wird am Text der Fehlerbeschreibung („reuse“, „already used“) erkannt, **nicht gegen echten Keycloak geprüft** (▲, manueller Test nach #139).
 - `exp` ist für jedes Token Pflicht; `azp` muss, wenn vorhanden, zur `client_id` passen.
 - Tracing-Test mit Log-Capture: parallele Tests brauchen einen globalen Subscriber, sonst cacht `tracing` „niemand hört zu“.
+
+**Anzeigename (#307):** `begin_login` fragt den Scope `openid profile` an. `complete_login` liefert `Login.display_name` aus den geprüften Claims des ID-Tokens: `name`, sonst `preferred_username`, getrimmt, leere ignoriert, auf 64 Zeichen (nicht Bytes) gekürzt (`display_name()` in `client.rs`); fehlende oder falsch typisierte Claims ergeben `None`, keinen Fehler. Keine weiteren Claims, nie im Log. Der Refresh liefert keinen Namen (Heartbeat aktualisiert nichts). Im Mock setzt `tweak_id_token` die Claims je Test.
 
 **Mock** (`identity::mock`, Feature `test-support`, auch in den eigenen Tests des Crates): `MockIdentityService::start()` auf freiem Port, `config()`, `follow_login`, `set_fault`, `rotate_to`, `tweak_id_token`, `sign`/`sign_with`, `logout_token_claims`. Testschlüssel: zwei RSA-Schlüssel als DER in `crates/adapters/testdata/` (nur Testdaten) und ein erzeugter EC-Schlüssel. `chronos` aktiviert `test-support` nicht (`cargo tree -p chronos -f '{p} [{f}]'` zeigt `[]`).
