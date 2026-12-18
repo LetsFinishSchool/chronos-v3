@@ -525,6 +525,66 @@ async fn creating_under_a_team_that_is_being_deleted_never_leaves_a_live_team_be
     assert_eq!(deleted.unwrap()["deleted_teams"], 3);
 }
 
+#[sqlx::test]
+async fn creating_an_appointment_while_the_team_is_being_deleted_leaves_no_living_appointment(
+    pool: PgPool,
+) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let creator = frame.test_actor(ActorKind::Person).await.unwrap();
+    let deleter = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None, &[&deleter]).await;
+    let child = add_team(&pool, "Chor", Some(root), &[&creator]).await;
+
+    // `appointment.create` hält die geteilte Sperre auf `child` und wartet danach auf den
+    // Verlaufseintrag: dessen Fremdschlüssel auf `person` verträgt sich nicht mit `FOR UPDATE`.
+    let mut holding = pool.begin().await.unwrap();
+    sqlx::query("SELECT id FROM person WHERE id = $1 FOR UPDATE")
+        .bind(creator.id().uuid())
+        .fetch_one(&mut *holding)
+        .await
+        .unwrap();
+    let creating = tokio::spawn({
+        let (frame, creator) = (frame.clone(), creator);
+        async move {
+            execute(
+                &frame,
+                &creator,
+                "appointment.create",
+                json!({
+                    "team_id": child,
+                    "kind": "meeting",
+                    "title": "Probe",
+                    "starts_local": "2027-01-15T18:00",
+                    "ends_local": "2027-01-15T19:00",
+                }),
+                Run::Apply,
+            )
+            .await
+        }
+    });
+    wait_until_statements_wait_for_a_lock(&pool, 1).await;
+
+    // Das Löschen markiert `root` und stößt dann auf die Sperre der Anlage auf `child`.
+    let deleting = tokio::spawn({
+        let (frame, deleter) = (frame.clone(), deleter);
+        async move { delete(&frame, &deleter, root, Run::Apply).await }
+    });
+    wait_until_statements_wait_for_a_lock(&pool, 2).await;
+    holding.commit().await.unwrap();
+    let created = creating.await.unwrap();
+    let deleted = deleting.await.unwrap();
+
+    let living: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM appointment WHERE deleted_at IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(living, 0);
+    // Die Anlage war zuerst an der Sperre; der neue Termin wird dann mitgelöscht.
+    created.unwrap();
+    assert_eq!(deleted.unwrap()["deleted_appointments"], 1);
+}
+
 async fn wait_until_statements_wait_for_a_lock(pool: &PgPool, expected: i64) {
     for _ in 0..100 {
         let waiting: i64 = sqlx::query_scalar(
