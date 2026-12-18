@@ -34,6 +34,8 @@ sources:
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
+  - issue:#131
+  - designs/wireframes/generator/S18-antwort-setzen.py
   - issue:#132
   - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
@@ -188,6 +190,11 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Vorschlag (PO prüft im PR):** Löschen und Absagen unterscheiden sich in Menü (eigene Erklärung), Dialogtitel, Gefahr-Button („Termin löschen“) und Text; der Löschen-Dialog bietet den Textlink „Stattdessen absagen“ (bei abgesagtem Termin entfällt er). Hinweis „30 Tage wiederherstellbar“ nur als Variante, erst mit #35 und nicht Teil der ersten Umsetzung (PO 2026-12-17). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17), der Dialog erwähnt es nicht. Abgesagte Termine sind löschbar.
 - Stolperstein: Zeilennummern in den Anmerkungen von Hand pflegen (Liste nach dem Löschen ist Zeile 9).
 
+## S18 Antwort setzen und ändern (#131)
+- `S18-antwort-setzen.{excalidraw,svg}`, 19 Bildschirme je Rahmen: Termin-Detail (noch nicht geantwortet hervorgehoben, zugesagt, abgesagt, Laden, Fehler, beim Speichern nicht mehr verfügbar, begonnen mit und ohne Antwort, Termin abgesagt, Nur Zeitpunkt, nicht gefunden), Terminzeile mit Statusbadge, Karte „Als Nächstes“ (noch nicht geantwortet, zugesagt, Laden, Fehler, nicht mehr verfügbar, begonnen, Nur Zeitpunkt). „Leer“ nicht zutreffend (ohne Antwort = „noch nicht geantwortet“).
+- Antwortblock: „Zusage“ (check) und „Absage“ (x) als zwei Buttons, ein Tippen speichert (QA-005: eine Interaktion in Detail und Karte, zwei aus der Zeile). Gewählt: Zusage primär, Absage Gefahr (Rot bleibt der eigenen Absage), sonst sekundär. Nach Beginn oder bei abgesagtem Termin nur ein Statusbadge (Erfolg, Gefahr, neutral „Nicht geantwortet“) und „Der Termin hat begonnen.“ bzw. „… ist abgesagt.“. Die Terminzeile ist ein Link und trägt deshalb nur das Badge, keine Buttons.
+- Technik: Das Skript lädt S239-termin-detail (`sd`) und nutzt dessen `tl`, `s9`, `s105`; es überschreibt `tl.trailing_size`/`tl.draw_trailing` der **eigenen** Modulinstanz (jedes `load()` erzeugt eine neue), die S239-Dateien bleiben unverändert. Beispieldaten der Zeilen brauchen den Schlüssel `answer` (`None`, `yes`, `no`).
+- Keine neuen Tokens oder Komponenten (nicht Teil des Tasks). Als Lücke gemeldet: kein Button-Zustand „gewählt“ (aria-pressed) und keine Erfolgs-Variante in S105; die Zusage ist deshalb primär gefüllt. Gastpfad (#51) nur als Anmerkung, nicht gezeichnet.
 ## S19 Antwortübersicht (#132)
 - `S19-antwortuebersicht.py` lädt `S239-termin-detail.py` und ersetzt dessen gestrichelten Platz „Antwortübersicht“ durch eine Karte „Antworten“ (Mobil/Tablet unter Nachrichten, Desktop rechte Spalte). Gruppenzeile je Zugesagt/Abgesagt/Offen als Button mit Symbol, Zahl, Winkel und alphabetischer Namensliste (spaltenweise, bis drei Spalten); über 500 Namen „und N weitere“; gestrichelte Pille für „Zeitweise“ (Story 55).
 - Zustände: Normal (aufgeklappt; eingeklappt mit langer Liste), Leer (noch niemand geantwortet / Team mit einer Person, „Niemand“), Laden (Skelett), Fehler (Alert im Bereich), Ohne Berechtigung (= Seite „Termin nicht gefunden“), „Nur Zeitpunkt“ ohne Bereich.
