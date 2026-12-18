@@ -85,6 +85,8 @@ struct RefreshEntry {
 struct Inner {
     issuer: String,
     user: (String, String),
+    /// Roles per subject, put into the `roles` claim of every ID token issued for it.
+    roles: HashMap<String, Vec<String>>,
     codes: HashMap<String, Code>,
     refresh_tokens: HashMap<String, RefreshEntry>,
     published: Vec<MockKey>,
@@ -237,6 +239,7 @@ impl MockIdentityService {
             inner: Arc::new(Mutex::new(Inner {
                 issuer: issuer.clone(),
                 user: ("user-1".into(), "sid-1".into()),
+                roles: HashMap::new(),
                 codes: HashMap::new(),
                 refresh_tokens: HashMap::new(),
                 published: vec![MockKey::RsaA],
@@ -293,6 +296,17 @@ impl MockIdentityService {
     /// The user the next `authorize` logs in.
     pub fn set_user(&self, subject: &str, session_id: &str) {
         self.with(|inner| inner.user = (subject.into(), session_id.into()));
+    }
+
+    /// Roles of `subject`; the ID tokens of its logins and refreshes carry them as `roles`.
+    /// Without a call the claim is missing.
+    pub fn set_roles(&self, subject: &str, roles: &[&str]) {
+        self.with(|inner| {
+            inner.roles.insert(
+                subject.into(),
+                roles.iter().map(|role| (*role).to_owned()).collect(),
+            );
+        });
     }
 
     /// Makes `key` the one new tokens are signed with and the only one published (key rotation).
@@ -579,6 +593,9 @@ async fn token(
     });
     if let Some(nonce) = nonce {
         claims["nonce"] = json!(nonce);
+    }
+    if let Some(roles) = inner.roles.get(&sub) {
+        claims["roles"] = json!(roles);
     }
     if let Some(tweak) = &inner.id_token_tweak {
         tweak(&mut claims);

@@ -73,6 +73,48 @@ async fn code_flow_with_pkce_returns_subject_session_and_refresh_token() {
 }
 
 #[tokio::test]
+async fn login_returns_the_roles_of_the_claim() {
+    let (mock, client) = setup().await;
+    mock.set_roles("user-1", &["chronos-operator", "x"]);
+
+    assert_eq!(login(&mock, &client).await.roles, ["chronos-operator", "x"]);
+}
+
+#[tokio::test]
+async fn login_without_roles_claim_has_no_roles() {
+    let (mock, client) = setup().await;
+
+    assert!(login(&mock, &client).await.roles.is_empty());
+}
+
+#[tokio::test]
+async fn login_with_a_malformed_roles_claim_has_no_roles_and_warns() {
+    let capture = LogCapture::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::WARN)
+        .with_ansi(false)
+        .with_writer(capture.clone())
+        .finish();
+    let _guard = tracing::subscriber::set_default(subscriber);
+    let (mock, client) = setup().await;
+
+    for malformed in [
+        json!("chronos-operator"),
+        json!(["a", 1]),
+        json!({"a": "b"}),
+    ] {
+        capture.0.lock().unwrap().clear();
+        mock.tweak_id_token(move |claims| claims["roles"] = malformed.clone());
+
+        assert!(login(&mock, &client).await.roles.is_empty());
+
+        let logs = String::from_utf8(capture.0.lock().unwrap().clone()).unwrap();
+        assert!(logs.contains("WARN"), "no warning logged");
+        assert!(!logs.contains("chronos-operator"), "claim content in log");
+    }
+}
+
+#[tokio::test]
 async fn login_url_carries_pkce_state_and_nonce() {
     let (_mock, client) = setup().await;
 

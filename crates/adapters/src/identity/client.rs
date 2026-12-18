@@ -333,6 +333,24 @@ impl OidcClient {
     }
 }
 
+/// Reads the `roles` claim. A claim of the wrong type is not an error: a misconfigured mapper must
+/// not lock anybody out, but it must not grant roles either. The warning names no claim content.
+fn roles_from(claims: &Value) -> Vec<String> {
+    let Some(claim) = claims.get("roles") else {
+        return Vec::new();
+    };
+    let roles = claim.as_array().and_then(|entries| {
+        entries
+            .iter()
+            .map(|entry| entry.as_str().map(str::to_owned))
+            .collect::<Option<Vec<_>>>()
+    });
+    roles.unwrap_or_else(|| {
+        tracing::warn!("`roles` claim of the ID token is not an array of strings, ignored");
+        Vec::new()
+    })
+}
+
 fn pkce_challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()))
 }
@@ -399,6 +417,7 @@ impl IdentityProvider for OidcClient {
             subject: text("sub").ok_or(TokenError::MissingSubject)?,
             session_id: text("sid").ok_or(TokenError::MissingSessionId)?,
             refresh_token: Secret::new(refresh_token),
+            roles: roles_from(&claims),
         })
     }
 
@@ -419,6 +438,7 @@ impl IdentityProvider for OidcClient {
             refresh_token: response
                 .refresh_token
                 .map_or_else(|| refresh_token.clone(), Secret::new),
+            roles: None,
         })
     }
 

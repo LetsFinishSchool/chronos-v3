@@ -55,6 +55,8 @@ pub struct Login {
     /// `sid` of the ID token: the identity service's session, target of back-channel logout.
     pub session_id: String,
     pub refresh_token: Secret,
+    /// Entries of the ID token's `roles` claim; empty if the claim is missing or malformed.
+    pub roles: Vec<String>,
 }
 
 /// Result of a successful refresh.
@@ -62,6 +64,9 @@ pub struct Login {
 pub struct Refreshed {
     /// The rotated token, or the old one if the service did not rotate.
     pub refresh_token: Secret,
+    /// `Some` if the answer carried an ID token with a verified signature (the roles may then be
+    /// empty), `None` if it did not: the caller keeps the roles it has.
+    pub roles: Option<Vec<String>>,
 }
 
 /// Sessions a verified logout token refers to; at least one field is set.
