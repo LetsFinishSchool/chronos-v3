@@ -1,6 +1,7 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
 //! Datenbankebene (M-001, M-003, K-007) sowie die Operationen `appointment.list`,
-//! `appointment.get`, `appointment.create`, `appointment.update` und `appointment.cancel`.
+//! `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel` und
+//! `appointment.delete`.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
@@ -21,7 +22,10 @@ mod update;
 
 pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
-pub use delete::{DeletedAppointment, delete_appointment, delete_appointments_of_teams};
+pub use delete::{
+    AppointmentDelete, AppointmentDeleted, DeleteAppointment, DeletedAppointment,
+    delete_appointment, delete_appointments_of_teams,
+};
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
 pub use list::{AppointmentList, AppointmentsListed, ListAppointments};

@@ -5,6 +5,8 @@ import type {
   AppointmentCancelResult,
   AppointmentCreateParams,
   AppointmentCreateResult,
+  AppointmentDeleteParams,
+  AppointmentDeleteResult,
   AppointmentGetParams,
   AppointmentGetResult,
   AppointmentListParams,
@@ -28,6 +30,7 @@ import type {
 export interface Operations {
   "appointment.cancel": { params: AppointmentCancelParams; result: AppointmentCancelResult };
   "appointment.create": { params: AppointmentCreateParams; result: AppointmentCreateResult };
+  "appointment.delete": { params: AppointmentDeleteParams; result: AppointmentDeleteResult };
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
@@ -42,6 +45,7 @@ export interface Operations {
 export const operationNames = [
   "appointment.cancel",
   "appointment.create",
+  "appointment.delete",
   "appointment.get",
   "appointment.list",
   "appointment.update",

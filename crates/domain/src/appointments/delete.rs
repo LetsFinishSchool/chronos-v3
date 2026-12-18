@@ -1,12 +1,16 @@
 //! Löschzustand für Termine (K-004): markiert einen einzelnen Termin ([`delete_appointment`])
-//! oder alle Termine einiger Teams ([`delete_appointments_of_teams`]) als gelöscht. Die
-//! Operationen darauf (`appointment.delete`, Löschen mit dem Team) folgen in eigenen Tasks.
+//! oder alle Termine einiger Teams ([`delete_appointments_of_teams`]) als gelöscht, dazu die
+//! Operation `appointment.delete`. Löschen mit dem Team folgt in einem eigenen Task.
 
+use chronos_core::schema::JsonSchema;
+use chronos_core::{Change, Context, Error, Event, Mode, Operation, Scope, register_operation};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::AppointmentId;
-use crate::teams::TeamId;
+use crate::teams::{TeamId, lock_member_team};
 
 /// Ergebnis von [`delete_appointment`].
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -51,3 +55,81 @@ pub async fn delete_appointments_of_teams(
     .await?;
     Ok(ids.into_iter().map(AppointmentId::new).collect())
 }
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct DeleteAppointment {
+    /// Identifier of the appointment to delete.
+    pub id: AppointmentId,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct AppointmentDeleted {
+    pub id: AppointmentId,
+    /// Title of the deleted appointment, for the confirmation message.
+    pub title: String,
+}
+
+pub struct AppointmentDelete;
+
+impl Operation for AppointmentDelete {
+    type Params = DeleteAppointment;
+    type Output = AppointmentDeleted;
+    const NAME: &'static str = "appointment.delete";
+    const DESCRIPTION: &'static str = "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_: &DeleteAppointment) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(
+        ctx: &mut Context<'_>,
+        params: DeleteAppointment,
+    ) -> Result<AppointmentDeleted, Error> {
+        let caller = ctx.principal().id();
+        let id = params.id;
+        let team_id = sqlx::query_scalar!(
+            "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
+            id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .map(TeamId::new)
+        .ok_or_else(Error::not_found)?;
+        // Erst das Team, dann der Termin, wie in `cancel` und `update`.
+        lock_member_team(ctx.db(), caller, team_id)
+            .await?
+            .ok_or_else(Error::not_found)?;
+        let title = sqlx::query_scalar!(
+            "SELECT title FROM appointment WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
+            id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .ok_or_else(Error::not_found)?;
+
+        let deleted = delete_appointment(ctx.db(), id)
+            .await?
+            .ok_or_else(Error::not_found)?;
+        ctx.record_change(Change {
+            action: "appointment.delete".to_owned(),
+            object_kind: "appointment".to_owned(),
+            object_id: id.uuid(),
+            previous_state: Some(json!({ "title": title })),
+            new_state: None,
+        })?;
+        // Niemand wird benachrichtigt, das Ereignis hat keinen Verbraucher (PO 2026-12-17).
+        ctx.emit(Event {
+            name: "appointment.deleted".to_owned(),
+            payload: json!({
+                "id": id,
+                "team_id": team_id,
+                "deletion_group_id": deleted.group_id,
+            }),
+        })?;
+        Ok(AppointmentDeleted { id, title })
+    }
+}
+register_operation!(AppointmentDelete);
