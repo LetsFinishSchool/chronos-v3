@@ -7,17 +7,20 @@ sources:
   - issue:#173
   - issue:#96
   - issue:#192
+  - issue:#317
   - crates/core/src/error.rs
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
   - crates/core/src/frame.rs
+  - crates/core/src/actor.rs
+  - crates/core/src/scope.rs
   - crates/core/src/operation.rs
   - crates/core/src/context.rs
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-12-11
+last-verified: 2026-12-18
 ---
 
 # Operationsrahmen (Minimalstand)
@@ -42,6 +45,13 @@ Hintergrundarbeit des Workers (etwa das Bereinigen gelöschter Objekte, #193) l�
 - **`Scope::Rule`** lässt nur die Regel zu. `Public` lässt sie auch zu, `Authenticated` und `Person(id)` lehnen sie ab; `Person(id)` lehnt die Regel auch dann ab, wenn jemand ihre eigene Kennung als `PersonId` angibt. Über HTTP ist eine solche Operation nie ausführbar: Dort gibt es nur Personen (Sitzung oder Test-Principal), die Ablehnung ist `not_found` (404), ohne Anmeldung 401.
 - **Tests:** `Scope`-Unit-Tests in `scope.rs`, im Rahmen-Testbinary `rule_*` mit der Beispieloperation `notes.purge` (`Scope::Rule`, löscht alle Beispielnotizen). Der Snapshot enthält sie; `chronos schema` kennt sie nicht (Beispieloperationen sind nur im Testbinary registriert).
 - **Stolperstein:** Die Zeile der Regel ist immer da. Tests, die `person`-Zeilen zählen, schließen sie aus (`WHERE kind <> 'rule'`); `count(*) FROM person` ist nie 0.
+
+## Betreiber (#317)
+Der Betreiber sieht später die Kosten (F-018); hier nur der Rahmen.
+- **`Principal::is_operator()`:** privates Feld `operator: bool`, Standard `false`. `Principal::operator(id)` ist `pub(crate)` (wie `person`; `compile_fail,E0624`-Doctest). Das Merkmal gibt es nur bei `ActorKind::Person`; `guest` und `rule` setzen es nie. Der Login-Pfad (#320) liest die Keycloak-Rolle und nutzt denselben Weg.
+- **`Scope::Operator`** lässt nur `ActorKind::Person` mit Merkmal zu. Ablehnung ist `not_found`. Ein Betreiber bleibt Person: `Authenticated` und `Person(eigene id)` lassen ihn zu, `Rule` nicht.
+- **`Frame::test_operator()`:** wie `test_principal` in Produktion `test_principal_forbidden`; feste Kennung `Uuid::from_u128(3)` (`…0001` Test-Principal, `…0002` Regel), die `person`-Zeile entsteht erst auf Abruf, `person`-Zähltests sind unberührt.
+- **Tests:** Unit-Tests in `scope.rs`; im Rahmen-Testbinary die Beispieloperation `notes.count` (lesend, `Scope::Operator`, im Snapshot) mit `operator_scope_answers_operators_and_hides_the_rest`.
 
 ## Schemadatei (#117)
 `chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.

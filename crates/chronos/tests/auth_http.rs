@@ -14,7 +14,7 @@ use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, Mock
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
 use chronos_core::{Environment, Frame};
-use chronos_web::InstanceLabel;
+use chronos_web::{Instance, InstanceLabel};
 // Bindet `chronos-domain` ein, damit die Team-Operationen im Verzeichnis der Operationen stehen.
 use chronos_domain as _;
 use serde_json::{Value, json};
@@ -75,7 +75,10 @@ impl World {
             Path::new(NO_FRONTEND),
             Frame::new(pool.clone(), environment),
             Some(auth),
-            Some(InstanceLabel::Staging),
+            Instance {
+                label: Some(InstanceLabel::Staging),
+                vapid_public_key: Some(VAPID_PUBLIC_KEY.to_owned()),
+            },
         );
         Self {
             pool,
@@ -311,6 +314,50 @@ async fn callback_sets_the_session_cookie_and_redirects_to_return_to(pool: PgPoo
     assert_eq!(world.persons().await, 1);
     assert!(browser.cookies.contains_key(SESSION_COOKIE));
     assert!(!browser.cookies.contains_key(LOGIN_COOKIE));
+}
+
+async fn stored_display_name(world: &World) -> Option<String> {
+    sqlx::query_scalar("SELECT display_name FROM person WHERE oidc_subject = 'user-1'")
+        .fetch_one(&world.pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn login_prefills_the_display_name_once_and_keycloak_never_overwrites_it(pool: PgPool) {
+    let world = World::new(pool).await;
+    world
+        .mock
+        .tweak_id_token(|claims| claims["name"] = json!("Ada Lovelace"));
+    world.sign_in(&mut world.browser(), None).await;
+    assert_eq!(
+        stored_display_name(&world).await.as_deref(),
+        Some("Ada Lovelace")
+    );
+
+    world
+        .mock
+        .tweak_id_token(|claims| claims["name"] = json!("Augusta King"));
+    world.sign_in(&mut world.browser(), None).await;
+
+    assert_eq!(
+        stored_display_name(&world).await.as_deref(),
+        Some("Ada Lovelace")
+    );
+}
+
+#[sqlx::test]
+async fn login_uses_preferred_username_without_name_and_leaves_null_without_both(pool: PgPool) {
+    let world = World::new(pool).await;
+    world.sign_in(&mut world.browser(), None).await;
+    assert_eq!(stored_display_name(&world).await, None);
+
+    world
+        .mock
+        .tweak_id_token(|claims| claims["preferred_username"] = json!("ada"));
+    world.sign_in(&mut world.browser(), None).await;
+
+    assert_eq!(stored_display_name(&world).await.as_deref(), Some("ada"));
 }
 
 #[sqlx::test]
@@ -734,10 +781,15 @@ async fn the_instance_label_needs_no_session_in_production(pool: PgPool) {
     let reply = world.browser().get("/api/v1/instance").await;
 
     assert_eq!(reply.status, StatusCode::OK);
-    assert_eq!(reply.json(), json!({ "label": "staging" }));
+    assert_eq!(
+        reply.json(),
+        json!({ "label": "staging", "vapidPublicKey": VAPID_PUBLIC_KEY })
+    );
     assert!(reply.set_cookies().is_empty());
     assert_eq!(world.sessions().await, 0);
 }
+
+const VAPID_PUBLIC_KEY: &str = "BPublicKeyForTests";
 
 const BACKCHANNEL_LOGOUT: &str = "/auth/backchannel-logout";
 

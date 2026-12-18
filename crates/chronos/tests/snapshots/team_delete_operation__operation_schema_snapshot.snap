@@ -3,7 +3,7 @@ source: crates/chronos/tests/team_delete_operation.rs
 expression: delete
 ---
 {
-  "description": "Deletes a team together with all its sub-teams (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+  "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
   "mode": "write",
   "name": "team.delete",
   "params": {
@@ -37,6 +37,12 @@ expression: delete
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
+      "deleted_appointments": {
+        "description": "Number of living appointments of those teams that were deleted with them.",
+        "format": "uint",
+        "minimum": 0,
+        "type": "integer"
+      },
       "deleted_teams": {
         "description": "Number of teams deleted, including the team itself.",
         "format": "uint",
@@ -49,7 +55,8 @@ expression: delete
     },
     "required": [
       "id",
-      "deleted_teams"
+      "deleted_teams",
+      "deleted_appointments"
     ],
     "title": "TeamDeleted",
     "type": "object"

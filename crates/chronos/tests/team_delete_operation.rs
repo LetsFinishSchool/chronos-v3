@@ -54,6 +54,31 @@ async fn delete(frame: &Frame, caller: &Principal, team: Uuid, run: Run) -> Resu
     .await
 }
 
+async fn add_appointment(pool: &PgPool, team: Uuid, title: &str, status: &str) -> Uuid {
+    sqlx::query_scalar(
+        "INSERT INTO appointment (team_id, kind, title, starts_at, ends_at, time_zone, status) \
+         VALUES ($1, 'meeting', $2, now() + interval '1 day', now() + interval '2 days', \
+                 'Europe/Berlin', $3) RETURNING id",
+    )
+    .bind(team)
+    .bind(title)
+    .bind(status)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+/// Löschzustand eines Termins: Zeitpunkt gesetzt, Gruppenkennung.
+async fn appointment_deletion(pool: &PgPool, id: Uuid) -> (bool, Option<Uuid>) {
+    sqlx::query_as(
+        "SELECT deleted_at IS NOT NULL, deletion_group_id FROM appointment WHERE id = $1",
+    )
+    .bind(id)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
 /// Teams ohne Löschzustand, nach Name.
 async fn live_team_names(pool: &PgPool) -> Vec<String> {
     sqlx::query_scalar("SELECT name FROM team WHERE deleted_at IS NULL ORDER BY name")
@@ -105,7 +130,10 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
         .unwrap();
 
     assert!(outcome.applied);
-    assert_eq!(outcome.result, json!({ "id": root, "deleted_teams": 3 }));
+    assert_eq!(
+        outcome.result,
+        json!({ "id": root, "deleted_teams": 3, "deleted_appointments": 0 })
+    );
     assert_eq!(live_team_names(&pool).await, ["Band"]);
     let listed = execute(&frame, &member, "team.list", json!({}), Run::Apply)
         .await
@@ -191,6 +219,101 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn deleting_a_team_deletes_the_appointments_of_it_and_its_sub_teams_with_the_same_group(
+    pool: PgPool,
+) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None, &[&member]).await;
+    let child = add_team(&pool, "Chor", Some(root), &[]).await;
+    let sibling = add_team(&pool, "Band", None, &[&member]).await;
+    let in_root = add_appointment(&pool, root, "Vorstand", "planned").await;
+    let cancelled_in_child = add_appointment(&pool, child, "Probe", "cancelled").await;
+    let planned_in_child = add_appointment(&pool, child, "Konzert", "planned").await;
+    let in_sibling = add_appointment(&pool, sibling, "Auftritt", "planned").await;
+    let earlier = add_appointment(&pool, root, "Früher gelöscht", "planned").await;
+    let earlier_result = execute(
+        &frame,
+        &member,
+        "appointment.delete",
+        json!({ "id": earlier }),
+        Run::Apply,
+    )
+    .await
+    .unwrap();
+    assert_eq!(earlier_result["id"], json!(earlier));
+    let (_, earlier_group) = appointment_deletion(&pool, earlier).await;
+
+    let result = delete(&frame, &member, root, Run::Apply).await.unwrap();
+
+    assert_eq!(
+        result,
+        json!({ "id": root, "deleted_teams": 2, "deleted_appointments": 3 })
+    );
+    let team_group: Uuid = sqlx::query_scalar("SELECT deletion_group_id FROM team WHERE id = $1")
+        .bind(root)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    for id in [in_root, cancelled_in_child, planned_in_child] {
+        assert_eq!(
+            appointment_deletion(&pool, id).await,
+            (true, Some(team_group))
+        );
+    }
+    assert_eq!(appointment_deletion(&pool, in_sibling).await, (false, None));
+    assert_eq!(
+        appointment_deletion(&pool, earlier).await,
+        (true, earlier_group)
+    );
+    assert_ne!(earlier_group, Some(team_group));
+
+    let listed = execute(&frame, &member, "appointment.list", json!({}), Run::Apply)
+        .await
+        .unwrap();
+    let listed_ids: Vec<&Value> = listed["appointments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| &entry["id"])
+        .collect();
+    assert_eq!(listed_ids, [&json!(in_sibling)]);
+    for id in [in_root, cancelled_in_child, planned_in_child] {
+        let error = execute(
+            &frame,
+            &member,
+            "appointment.get",
+            json!({ "id": id }),
+            Run::Apply,
+        )
+        .await
+        .unwrap_err();
+        assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    }
+
+    let appointment_history: i64 = sqlx::query_scalar(
+        "SELECT count(*) FROM history WHERE object_kind = 'appointment' \
+         AND action <> 'appointment.delete'",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(appointment_history, 0);
+    let payload: Value =
+        sqlx::query_scalar("SELECT payload FROM outbox WHERE event = 'team.deleted'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(payload["deleted_appointments"], 3);
+    let appointment_events: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM outbox WHERE event LIKE 'appointment.%'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(appointment_events, 1, "only the earlier single deletion");
+}
+
+#[sqlx::test]
 async fn deleting_a_sub_team_leaves_parent_and_siblings_alive(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
@@ -201,7 +324,10 @@ async fn deleting_a_sub_team_leaves_parent_and_siblings_alive(pool: PgPool) {
 
     let result = delete(&frame, &member, child, Run::Apply).await.unwrap();
 
-    assert_eq!(result, json!({ "id": child, "deleted_teams": 2 }));
+    assert_eq!(
+        result,
+        json!({ "id": child, "deleted_teams": 2, "deleted_appointments": 0 })
+    );
     assert_eq!(live_team_names(&pool).await, ["Alt", "Verein"]);
 }
 
@@ -217,7 +343,10 @@ async fn member_of_only_a_sub_team_deletes_the_parent_team(pool: PgPool) {
         .await
         .unwrap();
 
-    assert_eq!(result, json!({ "id": root, "deleted_teams": 3 }));
+    assert_eq!(
+        result,
+        json!({ "id": root, "deleted_teams": 3, "deleted_appointments": 0 })
+    );
     assert!(live_team_names(&pool).await.is_empty());
 }
 
@@ -301,6 +430,7 @@ async fn dry_run_rolls_back_and_shows_the_same_errors(pool: PgPool) {
     let outsider = frame.test_actor(ActorKind::Person).await.unwrap();
     let root = add_team(&pool, "Verein", None, &[&member]).await;
     let child = add_team(&pool, "Chor", Some(root), &[]).await;
+    let appointment = add_appointment(&pool, child, "Probe", "planned").await;
 
     let outcome = frame
         .execute(
@@ -314,7 +444,10 @@ async fn dry_run_rolls_back_and_shows_the_same_errors(pool: PgPool) {
         .unwrap();
 
     assert!(!outcome.applied);
-    assert_eq!(outcome.result, json!({ "id": root, "deleted_teams": 2 }));
+    assert_eq!(
+        outcome.result,
+        json!({ "id": root, "deleted_teams": 2, "deleted_appointments": 1 })
+    );
     assert_eq!(outcome.changes.len(), 2);
     assert_eq!(outcome.events.len(), 1);
     assert_eq!(
@@ -323,6 +456,10 @@ async fn dry_run_rolls_back_and_shows_the_same_errors(pool: PgPool) {
     );
     assert_eq!(outcome.changes[1].object_id, child);
     assert_nothing_written(&pool).await;
+    assert_eq!(
+        appointment_deletion(&pool, appointment).await,
+        (false, None)
+    );
 
     for (caller, target) in [(&outsider, root), (&member, Uuid::new_v4())] {
         let error = delete(&frame, caller, target, Run::DryRun)
@@ -386,6 +523,66 @@ async fn creating_under_a_team_that_is_being_deleted_never_leaves_a_live_team_be
     // Die Anlage war zuerst an der Sperre; das neue Team wird dann mitgelöscht.
     created.unwrap();
     assert_eq!(deleted.unwrap()["deleted_teams"], 3);
+}
+
+#[sqlx::test]
+async fn creating_an_appointment_while_the_team_is_being_deleted_leaves_no_living_appointment(
+    pool: PgPool,
+) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let creator = frame.test_actor(ActorKind::Person).await.unwrap();
+    let deleter = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None, &[&deleter]).await;
+    let child = add_team(&pool, "Chor", Some(root), &[&creator]).await;
+
+    // `appointment.create` hält die geteilte Sperre auf `child` und wartet danach auf den
+    // Verlaufseintrag: dessen Fremdschlüssel auf `person` verträgt sich nicht mit `FOR UPDATE`.
+    let mut holding = pool.begin().await.unwrap();
+    sqlx::query("SELECT id FROM person WHERE id = $1 FOR UPDATE")
+        .bind(creator.id().uuid())
+        .fetch_one(&mut *holding)
+        .await
+        .unwrap();
+    let creating = tokio::spawn({
+        let (frame, creator) = (frame.clone(), creator);
+        async move {
+            execute(
+                &frame,
+                &creator,
+                "appointment.create",
+                json!({
+                    "team_id": child,
+                    "kind": "meeting",
+                    "title": "Probe",
+                    "starts_local": "2027-01-15T18:00",
+                    "ends_local": "2027-01-15T19:00",
+                }),
+                Run::Apply,
+            )
+            .await
+        }
+    });
+    wait_until_statements_wait_for_a_lock(&pool, 1).await;
+
+    // Das Löschen markiert `root` und stößt dann auf die Sperre der Anlage auf `child`.
+    let deleting = tokio::spawn({
+        let (frame, deleter) = (frame.clone(), deleter);
+        async move { delete(&frame, &deleter, root, Run::Apply).await }
+    });
+    wait_until_statements_wait_for_a_lock(&pool, 2).await;
+    holding.commit().await.unwrap();
+    let created = creating.await.unwrap();
+    let deleted = deleting.await.unwrap();
+
+    let living: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM appointment WHERE deleted_at IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(living, 0);
+    // Die Anlage war zuerst an der Sperre; der neue Termin wird dann mitgelöscht.
+    created.unwrap();
+    assert_eq!(deleted.unwrap()["deleted_appointments"], 1);
 }
 
 async fn wait_until_statements_wait_for_a_lock(pool: &PgPool, expected: i64) {

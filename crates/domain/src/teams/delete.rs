@@ -1,5 +1,6 @@
 //! Löschzustand für Teams (K-004): markiert ein Team samt Unter-Teams als gelöscht
-//! ([`delete_team_tree`]) und die Operation `team.delete`, die darauf aufsetzt. Nur Mitglieder
+//! ([`delete_team_tree`]) und die Operation `team.delete`, die darauf aufsetzt und die Termine
+//! dieser Teams mit derselben Gruppenkennung mitlöscht. Nur Mitglieder
 //! dürfen löschen (M-002); Nichtmitglieder sehen denselben Fehler wie bei einem unbekannten
 //! Team. Transaktion, Verlauf und Outbox trägt der Rahmen.
 
@@ -11,6 +12,7 @@ use sqlx::PgConnection;
 use uuid::Uuid;
 
 use super::{TeamId, lock_member_team};
+use crate::appointments::delete_appointments_of_teams;
 
 /// Ergebnis von [`delete_team_tree`].
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -84,6 +86,8 @@ pub struct TeamDeleted {
     pub id: TeamId,
     /// Number of teams deleted, including the team itself.
     pub deleted_teams: usize,
+    /// Number of living appointments of those teams that were deleted with them.
+    pub deleted_appointments: usize,
 }
 
 pub struct TeamDelete;
@@ -92,7 +96,7 @@ impl Operation for TeamDelete {
     type Params = DeleteTeam;
     type Output = TeamDeleted;
     const NAME: &'static str = "team.delete";
-    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.";
+    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &DeleteTeam) -> Scope {
@@ -105,6 +109,10 @@ impl Operation for TeamDelete {
             .await?
             .ok_or_else(Error::not_found)?;
         let deleted = delete_team_tree(ctx.db(), params.team_id).await?;
+        // Termine bekommen beim Löschen mit dem Team keinen eigenen Verlaufseintrag (wie
+        // Mitgliedschaften); die Gruppenkennung bindet sie an die Löschung.
+        let deleted_appointments =
+            delete_appointments_of_teams(ctx.db(), &deleted.team_ids, deleted.group_id).await?;
 
         let names = sqlx::query!(
             "SELECT id, name FROM team WHERE id = ANY($1)",
@@ -136,11 +144,13 @@ impl Operation for TeamDelete {
                 "name": name,
                 "deletion_group_id": deleted.group_id,
                 "team_ids": deleted.team_ids,
+                "deleted_appointments": deleted_appointments.len(),
             }),
         })?;
         Ok(TeamDeleted {
             id: params.team_id,
             deleted_teams: deleted.team_ids.len(),
+            deleted_appointments: deleted_appointments.len(),
         })
     }
 }

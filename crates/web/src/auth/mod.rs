@@ -325,6 +325,7 @@ async fn finish_login(
         .sessions
         .sign_in(
             &login.subject,
+            login.display_name.as_deref(),
             Some(&login.session_id),
             login.refresh_token.expose(),
             auth.now(),

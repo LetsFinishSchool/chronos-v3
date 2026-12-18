@@ -23,7 +23,7 @@ mod auth;
 mod instance;
 
 pub use auth::{Auth, InvalidPublicUrl};
-pub use instance::{InstanceLabel, UnknownInstanceLabel};
+pub use instance::{Instance, InstanceLabel, UnknownInstanceLabel};
 
 /// Prefix reserved for the API; it never falls back to the SPA shell.
 const API_PREFIX: &str = "/api";
@@ -31,17 +31,12 @@ const API_PREFIX: &str = "/api";
 /// All routes of the web process; the built frontend in `frontend_dir` answers everything else.
 /// Operations run through `frame` (see [`api`]). With `auth` the login endpoints exist
 /// (see [`auth`]); without it (outside production only) nobody can sign in.
-/// `instance` is what `GET /api/v1/instance` reports, `None` for production.
+/// `instance` is what `GET /api/v1/instance` reports, `Instance::default()` for production.
 ///
 /// Unknown page paths get `index.html` with status 200 so the SPA can render its own "not found"
 /// page. Missing assets get a real 404: a stale `index.html` asking for an old hashed script must
 /// not receive HTML.
-pub fn router(
-    frontend_dir: &Path,
-    frame: Frame,
-    auth: Option<Auth>,
-    instance: Option<InstanceLabel>,
-) -> Router {
+pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>, instance: Instance) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
     // Ohne den Schalter antwortet `ServeDir` auf andere Methoden als GET und HEAD selbst mit einem
     // leeren 405 und erreicht den Fallback nie; kodierte `/api`-Pfade bekämen dann kein Fehlerformat.
@@ -198,7 +193,7 @@ pub async fn serve(
     frontend_dir: &Path,
     frame: Frame,
     auth: Option<Auth>,
-    instance: Option<InstanceLabel>,
+    instance: Instance,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
     axum::serve(listener, router(frontend_dir, frame, auth, instance))
@@ -223,7 +218,7 @@ mod tests {
     };
     use tower::ServiceExt;
 
-    use super::{INDEX_FILE, InstanceLabel, decode_path, router, serve};
+    use super::{INDEX_FILE, Instance, InstanceLabel, decode_path, router, serve};
 
     const INDEX_HTML: &str = "<h1>shell</h1>";
     const ASSET: &[u8] = b"console.log('asset');\n";
@@ -264,7 +259,7 @@ mod tests {
     }
 
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(frontend.path(), frame(), None, None)
+        let response = router(frontend.path(), frame(), None, Instance::default())
             .oneshot(
                 Request::builder()
                     .method(method)
@@ -284,16 +279,24 @@ mod tests {
         label: Option<InstanceLabel>,
     ) -> (StatusCode, axum::http::HeaderMap, Vec<u8>) {
         let frontend = Frontend::new("instance");
-        let response = router(frontend.path(), frame(), None, label)
-            .oneshot(
-                Request::builder()
-                    .method(method)
-                    .uri("/api/v1/instance")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            Instance {
+                label,
+                ..Instance::default()
+            },
+        )
+        .oneshot(
+            Request::builder()
+                .method(method)
+                .uri("/api/v1/instance")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
         let status = response.status();
         let headers = response.headers().clone();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
@@ -316,6 +319,38 @@ mod tests {
         assert_eq!(status, StatusCode::OK);
         let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
         assert_eq!(body, serde_json::json!({ "label": "staging" }));
+    }
+
+    #[tokio::test]
+    async fn instance_reports_the_vapid_key_only_when_configured() {
+        let frontend = Frontend::new("instance-vapid");
+        for (key, expected) in [
+            (None, r#"{"label":null}"#),
+            (
+                Some("BKey-1_2"),
+                r#"{"label":null,"vapidPublicKey":"BKey-1_2"}"#,
+            ),
+        ] {
+            let response = router(
+                frontend.path(),
+                frame(),
+                None,
+                Instance {
+                    label: None,
+                    vapid_public_key: key.map(str::to_owned),
+                },
+            )
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/instance")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+            let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
+            assert_eq!(String::from_utf8_lossy(&body), expected);
+        }
     }
 
     #[tokio::test]
@@ -423,7 +458,7 @@ mod tests {
         std::fs::create_dir_all(frontend.path().join("_app/immutable")).unwrap();
         std::fs::write(frontend.path().join("_app/immutable/a.js"), ASSET).unwrap();
         let cache = |path: &'static str| {
-            let app = router(frontend.path(), frame(), None, None);
+            let app = router(frontend.path(), frame(), None, Instance::default());
             async move {
                 let response = app
                     .oneshot(Request::get(path).body(Body::empty()).unwrap())
@@ -484,7 +519,7 @@ mod tests {
         for (key, value) in headers {
             builder = builder.header(*key, *value);
         }
-        let response = router(frontend.path(), frame(), None, None)
+        let response = router(frontend.path(), frame(), None, Instance::default())
             .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
             .await
             .unwrap();
@@ -528,7 +563,7 @@ mod tests {
     #[tokio::test]
     async fn other_methods_on_the_operations_path_get_the_error_format() {
         let frontend = Frontend::new("op-get");
-        let response = router(frontend.path(), frame(), None, None)
+        let response = router(frontend.path(), frame(), None, Instance::default())
             .oneshot(
                 Request::builder()
                     .uri("/api/v1/operations/team.list")
@@ -581,7 +616,7 @@ mod tests {
         let (stop, stopped) = oneshot::channel::<()>();
         let dir = frontend.path().to_owned();
         let server = tokio::spawn(async move {
-            serve(listener, &dir, frame(), None, None, async {
+            serve(listener, &dir, frame(), None, Instance::default(), async {
                 let _ = stopped.await;
             })
             .await

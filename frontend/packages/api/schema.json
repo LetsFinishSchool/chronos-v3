@@ -928,6 +928,303 @@
       }
     },
     {
+      "description": "Removes the notification address and its confirmation of the calling person; a no-op without an address.",
+      "mode": "write",
+      "name": "person.clear_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ClearEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Returns the notification address, whether it is confirmed and the number of push subscriptions of the calling person. Never returns key material.",
+      "mode": "read",
+      "name": "person.notification_targets",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "NotificationTargetsOf",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.",
+      "mode": "write",
+      "name": "person.set_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, at most 254 characters after trimming, exactly one `@`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SetEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Stores a push subscription of the calling person. The same endpoint of the same person updates the subscription; an endpoint of another person, a non-https endpoint or an eleventh subscription is a `validation_error`.",
+      "mode": "write",
+      "name": "push_subscription.add",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "auth": {
+            "description": "Authentication secret of the subscription (base64url).",
+            "type": "string"
+          },
+          "endpoint": {
+            "description": "Push service URL of the subscription; must start with `https://`.",
+            "type": "string"
+          },
+          "p256dh": {
+            "description": "Public key of the subscription (base64url).",
+            "type": "string"
+          },
+          "user_agent": {
+            "default": "",
+            "description": "User agent of the browser, shown to the person to tell devices apart.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ],
+        "title": "AddPushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the stored subscription; unchanged when an existing one was updated.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PushSubscriptionAdded",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Lists the push subscriptions of the calling person, oldest first, without endpoint or key material.",
+      "mode": "read",
+      "name": "push_subscription.list",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ListPushSubscriptions",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PushSubscriptionEntry": {
+            "properties": {
+              "created_at": {
+                "description": "RFC 3339 timestamp in UTC.",
+                "type": "string"
+              },
+              "id": {
+                "description": "Identifier of the subscription, for `push_subscription.remove`.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "user_agent": {
+                "description": "User agent of the browser that subscribed.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "user_agent",
+              "created_at"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "subscriptions": {
+            "description": "Subscriptions of the calling person, oldest first.",
+            "items": {
+              "$ref": "#/$defs/PushSubscriptionEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "subscriptions"
+        ],
+        "title": "PushSubscriptionsListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Removes a push subscription of the calling person. Unknown identifiers and subscriptions of other persons get the same `not_found`.",
+      "mode": "write",
+      "name": "push_subscription.remove",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of one of the caller's own subscriptions.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "RemovePushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the removed subscription.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PushSubscriptionRemoved",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Removes a push subscription the push service reported as gone (404 or 410). Only the worker's rule actor may run it; an already removed subscription is not an error.",
+      "mode": "write",
+      "name": "push_subscription.remove_expired",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of one of the caller's own subscriptions.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "RemovePushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the removed subscription.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PushSubscriptionRemoved",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
       "mode": "write",
       "name": "team.create",
@@ -1000,7 +1297,7 @@
       }
     },
     {
-      "description": "Deletes a team together with all its sub-teams (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
       "mode": "write",
       "name": "team.delete",
       "params": {
@@ -1034,6 +1331,12 @@
         },
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "deleted_appointments": {
+            "description": "Number of living appointments of those teams that were deleted with them.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
           "deleted_teams": {
             "description": "Number of teams deleted, including the team itself.",
             "format": "uint",
@@ -1046,14 +1349,15 @@
         },
         "required": [
           "id",
-          "deleted_teams"
+          "deleted_teams",
+          "deleted_appointments"
         ],
         "title": "TeamDeleted",
         "type": "object"
       }
     },
     {
-      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth. Any member may ask, also through a sub-team.",
+      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask, also through a sub-team.",
       "mode": "read",
       "name": "team.delete_preview",
       "params": {
@@ -1087,6 +1391,12 @@
         },
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
+          "appointments": {
+            "description": "Number of living appointments of the team and its living sub-teams that deleting takes with it.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
           "id": {
             "$ref": "#/$defs/TeamId"
           },
@@ -1103,7 +1413,8 @@
         "required": [
           "id",
           "name",
-          "sub_teams"
+          "sub_teams",
+          "appointments"
         ],
         "title": "TeamDeletePreview",
         "type": "object"
