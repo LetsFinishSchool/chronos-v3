@@ -21,8 +21,8 @@ use chronos_core::{Error, ErrorCode, Frame, Principal, Registration, Run};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
-use crate::InstanceLabel;
 use crate::auth::{Auth, NO_STORE, SessionLookup, require_origin};
+use crate::{Instance, InstanceLabel};
 
 const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
 const SESSION_PATH: &str = "/api/v1/session";
@@ -41,14 +41,10 @@ struct ApiState {
     frame: Frame,
     /// Ohne `Auth` gibt es keine Sitzungen (nur außerhalb der Produktion).
     auth: Option<Arc<Auth>>,
-    instance: Option<InstanceLabel>,
+    instance: Instance,
 }
 
-pub(crate) fn routes(
-    frame: Frame,
-    auth: Option<Arc<Auth>>,
-    instance: Option<InstanceLabel>,
-) -> Router {
+pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>, instance: Instance) -> Router {
     let mut routes = Router::new()
         .route(OPERATIONS_PATH, post(call_operation))
         .route(SESSION_PATH, get(session_state))
@@ -105,13 +101,13 @@ async fn framework_rejections_as_errors(request: Request, next: Next) -> Respons
 }
 
 /// Für das Frontend: Welche Instanz ist das? Öffentlich, auch die Startseite Abgemeldeter fragt
-/// danach; deshalb weder Sitzung noch Akteur und außer dem Namen keine Angabe.
+/// danach; deshalb weder Sitzung noch Akteur und außer Name und öffentlichem Schlüssel keine Angabe.
 async fn instance_label(State(state): State<ApiState>) -> Response {
-    answer(
-        StatusCode::OK,
-        json!({ "label": state.instance.map(InstanceLabel::as_str) }),
-        Uuid::new_v4(),
-    )
+    let mut body = json!({ "label": state.instance.label.map(InstanceLabel::as_str) });
+    if let Some(key) = &state.instance.vapid_public_key {
+        body["vapidPublicKey"] = json!(key);
+    }
+    answer(StatusCode::OK, body, Uuid::new_v4())
 }
 
 /// Für das Frontend: Gibt es eine gültige Sitzung? Immer 200; ob die Person nicht angemeldet

@@ -5,6 +5,15 @@
 
 use std::fmt;
 
+/// Was `GET /api/v1/instance` über diese Instanz verrät. Alles darin ist öffentlich.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Instance {
+    /// `None` für Produktion.
+    pub label: Option<InstanceLabel>,
+    /// Öffentlicher VAPID-Schlüssel für Web-Push; `None`, solange Push nicht eingerichtet ist.
+    pub vapid_public_key: Option<String>,
+}
+
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InstanceLabel {
     Staging,
