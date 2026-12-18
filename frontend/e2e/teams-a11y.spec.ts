@@ -76,9 +76,9 @@ async function showDeletion(page: Page, state: DeleteState, name = TEAMS[0]!.nam
       case "denied":
         return json(route, { code: "not_found", params: {} }, 404);
       case "ready-single":
-        return json(route, { id, name, sub_teams: 0 });
+        return json(route, { id, name, sub_teams: 0, appointments: 0 });
       default:
-        return json(route, { id, name, sub_teams: 3 });
+        return json(route, { id, name, sub_teams: 3, appointments: 0 });
     }
   });
   await page.route(DELETE, (route) => {
@@ -124,8 +124,8 @@ const LANGUAGES = [
     childCreated: "Unter-Team „Neuer Name“ von „Technik“ angelegt.",
     deleteAction: (name: string) => `Team „${name}“ löschen`,
     deleteTitle: (name: string) => `Team „${name}“ löschen?`,
-    counting: "Betroffene Teams werden gezählt …",
-    countError: "Die betroffenen Teams konnten nicht gezählt werden.",
+    counting: "Betroffene Teams und Termine werden gezählt …",
+    countError: "Die betroffenen Teams und Termine konnten nicht gezählt werden.",
     deleteError: "Das Team konnte nicht gelöscht werden.",
     denied: "Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied.",
     deleted: "Team gelöscht",
@@ -154,8 +154,8 @@ const LANGUAGES = [
     childCreated: "Sub-team “Neuer Name” of “Technik” created.",
     deleteAction: (name: string) => `Delete team “${name}”`,
     deleteTitle: (name: string) => `Delete team “${name}”?`,
-    counting: "Counting the affected teams …",
-    countError: "The affected teams could not be counted.",
+    counting: "Counting the affected teams and appointments …",
+    countError: "The affected teams and appointments could not be counted.",
     deleteError: "The team could not be deleted.",
     denied: "The team no longer exists, or you are no longer a member.",
     deleted: "Team deleted",
@@ -583,7 +583,7 @@ test.describe("Tastatur", () => {
     const id = TEAMS[0]!.id;
     let deleted = false;
     await page.route(LIST, (route) => json(route, { teams: deleted ? TEAMS.slice(1) : TEAMS }));
-    await page.route(PREVIEW, (route) => json(route, { id, name: "Technik", sub_teams: 0 }));
+    await page.route(PREVIEW, (route) => json(route, { id, name: "Technik", sub_teams: 0, appointments: 0 }));
     await page.route(DELETE, (route) => {
       deleted = true;
       return json(route, { id, deleted_teams: 1 });

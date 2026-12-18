@@ -62,15 +62,15 @@ export async function renameTeam(teamId: string, name: string, options?: CallOpt
   }
 }
 
-export type TeamDeletionPreview = { team: Team; subTeams: number };
+export type TeamDeletionPreview = { team: Team; subTeams: number; appointments: number };
 
 export type PreviewTeamDeletionResult = { kind: "previewed"; preview: TeamDeletionPreview } | { kind: "not-permitted" } | { kind: "failed" };
 
 // Wie bei `team.rename` antwortet der Server Nichtmitgliedern und bei unbekanntem oder gelöschtem Team gleich mit `not_found` (#194, #195).
 export async function previewTeamDeletion(teamId: string, options?: CallOptions): Promise<PreviewTeamDeletionResult> {
   try {
-    const { id, name, sub_teams } = await call("team.delete_preview", { team_id: teamId }, options);
-    return { kind: "previewed", preview: { team: { id, name }, subTeams: sub_teams } };
+    const { id, name, sub_teams, appointments } = await call("team.delete_preview", { team_id: teamId }, options);
+    return { kind: "previewed", preview: { team: { id, name }, subTeams: sub_teams, appointments } };
   } catch (error) {
     if (error instanceof ApiError && error.code === "not_found") return { kind: "not-permitted" };
     return { kind: "failed" };

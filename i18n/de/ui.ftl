@@ -39,21 +39,46 @@ team-rename-not-permitted = Du bist nicht Mitglied dieses Teams oder das Team gi
 team-renamed = Team umbenannt
 team-delete-action = Team „{ $name }“ löschen
 team-delete-title = Team „{ $name }“ löschen?
-team-delete-text = Das Team „{ $name }“ hat keine Unter-Teams und wird gelöscht.
-team-delete-text-children =
-    Das Team „{ $name }“ und { $count ->
-        [one] sein Unter-Team
-       *[other] seine { $count } Unter-Teams
-    } werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+team-delete-text =
+    { $appointments ->
+        [0] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird gelöscht.
+            [one] Das Team „{ $name }“ und sein Unter-Team werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“ und seine { $children } Unter-Teams werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+        [one] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird mit seinem Termin gelöscht.
+            [one] Das Team „{ $name }“, sein Unter-Team und 1 Termin werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“, seine { $children } Unter-Teams und 1 Termin werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+       *[other] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird mit seinen { $appointments } Terminen gelöscht.
+            [one] Das Team „{ $name }“, sein Unter-Team und { $appointments } Termine werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“, seine { $children } Unter-Teams und { $appointments } Termine werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+    }
 team-delete-children = Unter-Teams
-team-delete-submit = Team löschen
-team-delete-submit-children =
-    Team und { $count } { $count ->
-        [one] Unter-Team
-       *[other] Unter-Teams
-    } löschen
-team-delete-counting = Betroffene Teams werden gezählt …
-team-delete-count-error = Die betroffenen Teams konnten nicht gezählt werden.
+team-delete-appointments = Termine
+team-delete-submit =
+    { $appointments ->
+        [0] { $children ->
+            [0] Team löschen
+            [one] Team und 1 Unter-Team löschen
+           *[other] Team und { $children } Unter-Teams löschen
+        }
+        [one] { $children ->
+            [0] Team und 1 Termin löschen
+            [one] Team, 1 Unter-Team und 1 Termin löschen
+           *[other] Team, { $children } Unter-Teams und 1 Termin löschen
+        }
+       *[other] { $children ->
+            [0] Team und { $appointments } Termine löschen
+            [one] Team, 1 Unter-Team und { $appointments } Termine löschen
+           *[other] Team, { $children } Unter-Teams und { $appointments } Termine löschen
+        }
+    }
+team-delete-counting = Betroffene Teams und Termine werden gezählt …
+team-delete-count-error = Die betroffenen Teams und Termine konnten nicht gezählt werden.
 team-delete-count-retry = Erneut versuchen
 team-delete-error = Das Team konnte nicht gelöscht werden. Bitte erneut versuchen.
 team-delete-denied = Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams werden neu geladen.

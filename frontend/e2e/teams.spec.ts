@@ -842,7 +842,7 @@ const PREVIEW = "**/api/v1/operations/team.delete_preview";
 const DELETE = "**/api/v1/operations/team.delete";
 
 // Ein Server im Kleinen: Die Liste folgt dem, was `team.delete` gelöscht hat, und jeder Aufruf wird festgehalten.
-async function fakeDeletion(page: Page, initial: TeamEntry[], options: { subTeams?: (id: string) => number } = {}) {
+async function fakeDeletion(page: Page, initial: TeamEntry[], options: { subTeams?: (id: string) => number; appointments?: (id: string) => number } = {}) {
   let teams = [...initial];
   const calls = { preview: [] as string[], delete: [] as string[] };
   await page.route(LIST, (route) => json(route, { teams }));
@@ -850,7 +850,7 @@ async function fakeDeletion(page: Page, initial: TeamEntry[], options: { subTeam
     const id = route.request().postDataJSON().team_id as string;
     calls.preview.push(id);
     const team = teams.find((candidate) => candidate.id === id)!;
-    return json(route, { id, name: team.name, sub_teams: options.subTeams?.(id) ?? 0 });
+    return json(route, { id, name: team.name, sub_teams: options.subTeams?.(id) ?? 0, appointments: options.appointments?.(id) ?? 0 });
   });
   await page.route(DELETE, (route) => {
     const id = route.request().postDataJSON().team_id as string;
@@ -966,7 +966,7 @@ test.describe("Team löschen", () => {
 
     const dialog = await openDelete(page, "Alpha");
 
-    await expect(dialog.getByRole("status")).toHaveText("Betroffene Teams werden gezählt …");
+    await expect(dialog.getByRole("status")).toHaveText("Betroffene Teams und Termine werden gezählt …");
     await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeDisabled();
     await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
     await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeEnabled();
@@ -1101,7 +1101,7 @@ test.describe("Team löschen", () => {
 
     const dialog = await openDelete(page, "Alpha");
 
-    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams konnten nicht gezählt werden.");
+    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams und Termine konnten nicht gezählt werden.");
     await expect(dialog.getByRole("button", { name: "Team löschen", exact: true })).toBeDisabled();
     await expect(dialog.getByRole("button", { name: "Abbrechen" })).toBeFocused();
     await expect(dialog).toBeVisible();
@@ -1121,7 +1121,7 @@ test.describe("Team löschen", () => {
     await page.goto("/teams");
 
     const dialog = await openDelete(page, "Alpha");
-    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams konnten nicht gezählt werden.");
+    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams und Termine konnten nicht gezählt werden.");
     await dialog.getByRole("button", { name: "Abbrechen" }).click();
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
@@ -1165,7 +1165,7 @@ test.describe("Team löschen", () => {
       lists += 1;
       return json(route, { teams });
     });
-    await page.route(PREVIEW, (route) => json(route, { id: entry(1, "Alpha").id, name: "Alpha", sub_teams: 0 }));
+    await page.route(PREVIEW, (route) => json(route, { id: entry(1, "Alpha").id, name: "Alpha", sub_teams: 0, appointments: 0 }));
     await page.route(DELETE, (route) => {
       // Jemand anderes war schneller.
       teams = [entry(2, "Beta")];

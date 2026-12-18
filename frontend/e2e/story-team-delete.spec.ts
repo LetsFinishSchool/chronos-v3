@@ -83,11 +83,11 @@ test.describe("Story #12: Team löschen", () => {
 
     await page.getByRole("button", { name: `Team „${name}“ löschen` }).click();
     const dialog = page.getByRole("dialog", { name: `Team „${name}“ löschen?` });
-    await expect(dialog.getByRole("status")).toHaveText("Betroffene Teams werden gezählt …");
+    await expect(dialog.getByRole("status")).toHaveText("Betroffene Teams und Termine werden gezählt …");
     await noHorizontalScroll();
     release();
 
-    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams konnten nicht gezählt werden.");
+    await expect(dialog.getByRole("alert")).toHaveText("Die betroffenen Teams und Termine konnten nicht gezählt werden.");
     await expect(dialog.getByRole("button", { name: "Erneut versuchen" })).toBeVisible();
     await noHorizontalScroll();
     await dialog.getByRole("button", { name: "Erneut versuchen" }).click();
