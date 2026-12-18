@@ -434,11 +434,23 @@ impl IdentityProvider for OidcClient {
                 // Anything but a clear `invalid_grant` must not end a session (ADR-008).
                 TokenFailure::Unavailable | TokenFailure::Other(_) => RefreshError::Unavailable,
             })?;
+        let roles = match &response.id_token {
+            Some(id_token) => {
+                // Same checks as at login. A failure must not end the session (ADR-008), so it
+                // counts like an outage: the roles stay as they are and the heartbeat retries.
+                let claims = self.verified_claims(id_token).await.map_err(|error| {
+                    tracing::warn!(%error, "ID token of a refresh was refused");
+                    RefreshError::Unavailable
+                })?;
+                Some(roles_from(&claims))
+            }
+            None => None,
+        };
         Ok(Refreshed {
             refresh_token: response
                 .refresh_token
                 .map_or_else(|| refresh_token.clone(), Secret::new),
-            roles: None,
+            roles,
         })
     }
 

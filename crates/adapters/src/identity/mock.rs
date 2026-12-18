@@ -93,6 +93,8 @@ struct Inner {
     active: MockKey,
     id_token_signer: (MockKey, KidMode),
     id_token_tweak: Option<ClaimsTweak>,
+    /// The refresh grant answers without `id_token`.
+    refresh_without_id_token: bool,
     fault: Option<Fault>,
     discovery_down: bool,
     discovery_requests: usize,
@@ -246,6 +248,7 @@ impl MockIdentityService {
                 active: MockKey::RsaA,
                 id_token_signer: (MockKey::RsaA, KidMode::Own),
                 id_token_tweak: None,
+                refresh_without_id_token: false,
                 fault: None,
                 discovery_down: false,
                 discovery_requests: 0,
@@ -331,6 +334,11 @@ impl MockIdentityService {
     /// Changes the claims of every ID token the token endpoint issues from now on.
     pub fn tweak_id_token(&self, tweak: impl Fn(&mut Value) + Send + Sync + 'static) {
         self.with(|inner| inner.id_token_tweak = Some(Arc::new(tweak)));
+    }
+
+    /// Makes refreshes answer without an ID token (the refresh token is rotated nevertheless).
+    pub fn set_refresh_without_id_token(&self, without: bool) {
+        self.with(|inner| inner.refresh_without_id_token = without);
     }
 
     pub fn set_fault(&self, fault: Option<Fault>) {
@@ -532,6 +540,7 @@ async fn token(
         );
     }
     let get = |name: &str| form.get(name).map(String::as_str).unwrap_or_default();
+    let is_refresh = get("grant_type") == "refresh_token";
     let mut inner = app.inner.lock().expect("mock state is not poisoned");
     let (sub, sid, nonce) = match get("grant_type") {
         "authorization_code" => {
@@ -601,11 +610,17 @@ async fn token(
         tweak(&mut claims);
     }
     let (key, kid) = inner.id_token_signer.clone();
-    Json(json!({
+    let mut answer = json!({
         "access_token": Uuid::new_v4().to_string(),
         "token_type": "Bearer",
         "id_token": app.keys.sign(key, &kid, &claims),
         "refresh_token": refresh_token,
-    }))
-    .into_response()
+    });
+    if is_refresh && inner.refresh_without_id_token {
+        answer
+            .as_object_mut()
+            .expect("answer is an object")
+            .remove("id_token");
+    }
+    Json(answer).into_response()
 }

@@ -376,6 +376,80 @@ async fn refresh_returns_the_rotated_token() {
 }
 
 #[tokio::test]
+async fn refresh_with_an_id_token_returns_the_roles() {
+    let (mock, client) = setup().await;
+    mock.set_roles("user-1", &["chronos-operator"]);
+    let login = login(&mock, &client).await;
+    assert_eq!(login.roles, ["chronos-operator"]);
+
+    mock.set_roles("user-1", &["other"]);
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+    assert_eq!(refreshed.roles, Some(vec!["other".to_owned()]));
+
+    mock.set_roles("user-1", &[]);
+    let refreshed = client.refresh(&refreshed.refresh_token).await.unwrap();
+    assert_eq!(refreshed.roles, Some(Vec::new()));
+}
+
+#[tokio::test]
+async fn refresh_with_an_id_token_without_roles_claim_returns_an_empty_list() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+
+    assert_eq!(refreshed.roles, Some(Vec::new()));
+}
+
+#[tokio::test]
+async fn refresh_without_an_id_token_leaves_the_roles_open() {
+    let (mock, client) = setup().await;
+    mock.set_roles("user-1", &["chronos-operator"]);
+    let login = login(&mock, &client).await;
+    mock.set_refresh_without_id_token(true);
+
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+
+    assert_eq!(refreshed.roles, None);
+    assert_ne!(refreshed.refresh_token, login.refresh_token);
+}
+
+#[tokio::test]
+async fn refresh_with_a_forged_id_token_is_an_error_and_no_roles_are_taken() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+    // Signed with a key the service does not publish.
+    mock.set_id_token_signer(MockKey::RsaB, KidMode::Fixed(MockKey::RsaA.kid().into()));
+    mock.set_roles("user-1", &["chronos-operator"]);
+
+    let error = client.refresh(&login.refresh_token).await.unwrap_err();
+
+    assert_eq!(error, RefreshError::Unavailable);
+}
+
+#[tokio::test]
+async fn refresh_checks_issuer_and_audience_of_the_id_token() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+    mock.tweak_id_token(|claims| claims["aud"] = json!("another-client"));
+
+    let error = client.refresh(&login.refresh_token).await.unwrap_err();
+
+    assert_eq!(error, RefreshError::Unavailable);
+}
+
+#[tokio::test]
+async fn refresh_with_a_malformed_roles_claim_returns_an_empty_list() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+    mock.tweak_id_token(|claims| claims["roles"] = json!("chronos-operator"));
+
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+
+    assert_eq!(refreshed.roles, Some(Vec::new()));
+}
+
+#[tokio::test]
 async fn refresh_with_invalid_grant_is_rejected() {
     let (mock, client) = setup().await;
     let login = login(&mock, &client).await;
@@ -705,6 +779,7 @@ async fn no_token_or_secret_reaches_logs_or_error_texts() {
         .finish();
     let _guard = tracing::subscriber::set_default(subscriber);
     let (mock, client) = setup().await;
+    mock.set_roles("user-1", &["secret-role-name"]);
 
     let (request, code) = start_login(&mock, &client).await;
     let login = client
@@ -739,6 +814,7 @@ async fn no_token_or_secret_reaches_logs_or_error_texts() {
         super::mock::CLIENT_SECRET,
         &code,
         &logout_token,
+        "secret-role-name",
     ];
     let logs = texts.last().unwrap().clone();
     assert!(!logs.is_empty(), "the capture works");
