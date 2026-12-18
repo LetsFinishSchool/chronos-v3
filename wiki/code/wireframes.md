@@ -34,8 +34,10 @@ sources:
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
+  - issue:#134
+  - designs/wireframes/generator/S30-profil.py
 confidence: mittel
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 ---
 
 # Wireframe-Generator und Prüfung
@@ -185,3 +187,9 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Das Skript lädt S15 (`MENU_ITEMS`, `draw_menu`, `dialog`, `stack_body`, `detail_factory`) und über dessen `sd`/`tl` Detail, Liste und `write_wireframe`; keine neue Komponente, keine neuen Tokens oder Symbole.
 - **Vorschlag (PO prüft im PR):** Löschen und Absagen unterscheiden sich in Menü (eigene Erklärung), Dialogtitel, Gefahr-Button („Termin löschen“) und Text; der Löschen-Dialog bietet den Textlink „Stattdessen absagen“ (bei abgesagtem Termin entfällt er). Hinweis „30 Tage wiederherstellbar“ nur als Variante, erst mit #35 und nicht Teil der ersten Umsetzung (PO 2026-12-17). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17), der Dialog erwähnt es nicht. Abgesagte Termine sind löschbar.
 - Stolperstein: Zeilennummern in den Anmerkungen von Hand pflegen (Liste nach dem Löschen ist Zeile 9).
+
+## S30 Profil mit Anzeigename (#134)
+- `S30-profil.{excalidraw,svg}`, zwölf Bildschirme je Rahmen: Profil normal, Konto-Menü geöffnet (Name, „Profil“, „Abmelden“), gespeichert (Statusmeldung) auch mit Sprachwechsel auf English, Speichern läuft, Fehler (Name leer, zu lang, Speichern fehlgeschlagen), Profil lädt (Skelett), Profil nicht ladbar, Leer (Konto ohne Namen), Ohne Berechtigung (abgemeldet, Weiterleitung). Das Skript lädt S239-terminliste (und über dessen `s9`/`s105`) und überschreibt `tl.layout_line`, weil `/profil` keinen aktiven Navigationspunkt hat.
+- **Keine neue Komponente.** Das Konto-Menü aus S105 bekam den optionalen Parameter `account` (Name und Einträge) in `draw_app_frame`/`draw_account_menu`; Standardausgabe aller anderen Wireframes blieb byte-gleich. Neu: `draw(pen, x, y, part)` des App-Rahmens kennt `"frame"` und `"menu"`, damit das Menü **nach** dem Seiteninhalt über ihm gezeichnet werden kann (sonst deckt der Inhalt das Menü zu).
+- **Vorschläge (PO prüft im PR):** Namensgrenze 32 Zeichen wie beim Teamnamen; Sprachauswahl mit „Browsersprache“, „Deutsch“, „English“ (Eigennamen); Fehler erst beim Absenden; Meldung „Profil gespeichert“ statt Weiterleitung; Hinweis zur Datensparsamkeit als Text unter dem Formular. Auswahlfeld mit Wert und Formular-Skelett sind im Story-Wireframe gezeichnet (S105 kennt das Auswahlfeld nur als Platzhalterwert).
+- Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil und Desktop angesehen.
