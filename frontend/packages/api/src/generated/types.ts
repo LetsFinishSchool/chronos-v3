@@ -425,6 +425,10 @@ team_id: string
 }
 export interface TeamDeleteResult {
 /**
+ * Number of living appointments of those teams that were deleted with them.
+ */
+deleted_appointments: number
+/**
  * Number of teams deleted, including the team itself.
  */
 deleted_teams: number
@@ -437,6 +441,10 @@ export interface TeamDeletePreviewParams {
 team_id: string
 }
 export interface TeamDeletePreviewResult {
+/**
+ * Number of living appointments of the team and its living sub-teams that deleting takes with it.
+ */
+appointments: number
 id: TeamId
 name: string
 /**
