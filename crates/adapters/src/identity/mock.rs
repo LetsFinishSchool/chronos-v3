@@ -85,12 +85,16 @@ struct RefreshEntry {
 struct Inner {
     issuer: String,
     user: (String, String),
+    /// Roles per subject, put into the `roles` claim of every ID token issued for it.
+    roles: HashMap<String, Vec<String>>,
     codes: HashMap<String, Code>,
     refresh_tokens: HashMap<String, RefreshEntry>,
     published: Vec<MockKey>,
     active: MockKey,
     id_token_signer: (MockKey, KidMode),
     id_token_tweak: Option<ClaimsTweak>,
+    /// The refresh grant answers without `id_token`.
+    refresh_without_id_token: bool,
     fault: Option<Fault>,
     discovery_down: bool,
     discovery_requests: usize,
@@ -237,12 +241,14 @@ impl MockIdentityService {
             inner: Arc::new(Mutex::new(Inner {
                 issuer: issuer.clone(),
                 user: ("user-1".into(), "sid-1".into()),
+                roles: HashMap::new(),
                 codes: HashMap::new(),
                 refresh_tokens: HashMap::new(),
                 published: vec![MockKey::RsaA],
                 active: MockKey::RsaA,
                 id_token_signer: (MockKey::RsaA, KidMode::Own),
                 id_token_tweak: None,
+                refresh_without_id_token: false,
                 fault: None,
                 discovery_down: false,
                 discovery_requests: 0,
@@ -295,6 +301,17 @@ impl MockIdentityService {
         self.with(|inner| inner.user = (subject.into(), session_id.into()));
     }
 
+    /// Roles of `subject`; the ID tokens of its logins and refreshes carry them as `roles`.
+    /// Without a call the claim is missing.
+    pub fn set_roles(&self, subject: &str, roles: &[&str]) {
+        self.with(|inner| {
+            inner.roles.insert(
+                subject.into(),
+                roles.iter().map(|role| (*role).to_owned()).collect(),
+            );
+        });
+    }
+
     /// Makes `key` the one new tokens are signed with and the only one published (key rotation).
     pub fn rotate_to(&self, key: MockKey) {
         self.with(|inner| {
@@ -317,6 +334,11 @@ impl MockIdentityService {
     /// Changes the claims of every ID token the token endpoint issues from now on.
     pub fn tweak_id_token(&self, tweak: impl Fn(&mut Value) + Send + Sync + 'static) {
         self.with(|inner| inner.id_token_tweak = Some(Arc::new(tweak)));
+    }
+
+    /// Makes refreshes answer without an ID token (the refresh token is rotated nevertheless).
+    pub fn set_refresh_without_id_token(&self, without: bool) {
+        self.with(|inner| inner.refresh_without_id_token = without);
     }
 
     pub fn set_fault(&self, fault: Option<Fault>) {
@@ -518,6 +540,7 @@ async fn token(
         );
     }
     let get = |name: &str| form.get(name).map(String::as_str).unwrap_or_default();
+    let is_refresh = get("grant_type") == "refresh_token";
     let mut inner = app.inner.lock().expect("mock state is not poisoned");
     let (sub, sid, nonce) = match get("grant_type") {
         "authorization_code" => {
@@ -580,15 +603,24 @@ async fn token(
     if let Some(nonce) = nonce {
         claims["nonce"] = json!(nonce);
     }
+    if let Some(roles) = inner.roles.get(&sub) {
+        claims["roles"] = json!(roles);
+    }
     if let Some(tweak) = &inner.id_token_tweak {
         tweak(&mut claims);
     }
     let (key, kid) = inner.id_token_signer.clone();
-    Json(json!({
+    let mut answer = json!({
         "access_token": Uuid::new_v4().to_string(),
         "token_type": "Bearer",
         "id_token": app.keys.sign(key, &kid, &claims),
         "refresh_token": refresh_token,
-    }))
-    .into_response()
+    });
+    if is_refresh && inner.refresh_without_id_token {
+        answer
+            .as_object_mut()
+            .expect("answer is an object")
+            .remove("id_token");
+    }
+    Json(answer).into_response()
 }

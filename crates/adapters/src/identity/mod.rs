@@ -49,19 +49,47 @@ pub struct LoginRequest {
 }
 
 /// Result of a completed login.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Login {
     pub subject: String,
     /// `sid` of the ID token: the identity service's session, target of back-channel logout.
     pub session_id: String,
+    /// Prefill for the account's display name from the claims `name` or `preferred_username`.
+    pub display_name: Option<String>,
     pub refresh_token: Secret,
+    /// Entries of the ID token's `roles` claim; empty if the claim is missing or malformed.
+    pub roles: Vec<String>,
 }
 
 /// Result of a successful refresh.
-#[derive(Debug, Clone)]
+#[derive(Clone)]
 pub struct Refreshed {
     /// The rotated token, or the old one if the service did not rotate.
     pub refresh_token: Secret,
+    /// `Some` if the answer carried an ID token with a verified signature (the roles may then be
+    /// empty), `None` if it did not: the caller keeps the roles it has.
+    pub roles: Option<Vec<String>>,
+}
+
+// `Debug` shows how many roles there are, never which: roles must not reach logs (#319).
+impl fmt::Debug for Login {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Login")
+            .field("subject", &self.subject)
+            .field("session_id", &self.session_id)
+            .field("refresh_token", &self.refresh_token)
+            .field("roles", &format_args!("<{} entries>", self.roles.len()))
+            .finish_non_exhaustive()
+    }
+}
+
+impl fmt::Debug for Refreshed {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.debug_struct("Refreshed")
+            .field("refresh_token", &self.refresh_token)
+            .field("roles", &self.roles.as_ref().map(|roles| roles.len()))
+            .finish()
+    }
 }
 
 /// Sessions a verified logout token refers to; at least one field is set.

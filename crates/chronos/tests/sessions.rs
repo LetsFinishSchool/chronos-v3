@@ -32,7 +32,9 @@ fn store(pool: &PgPool) -> SessionStore {
 
 async fn person(pool: &PgPool, subject: &str) -> PersonId {
     let mut conn = pool.acquire().await.unwrap();
-    find_or_create_by_subject(&mut conn, subject).await.unwrap()
+    find_or_create_by_subject(&mut conn, subject, None)
+        .await
+        .unwrap()
 }
 
 async fn session_count(pool: &PgPool) -> i64 {
@@ -434,11 +436,11 @@ async fn sign_in_creates_the_person_once_and_a_session_each_time(pool: PgPool) {
     let store = store(&pool);
 
     let first = store
-        .sign_in("kc-1", Some("sid-1"), "refresh-1", start())
+        .sign_in("kc-1", None, Some("sid-1"), "refresh-1", start())
         .await
         .unwrap();
     let second = store
-        .sign_in("kc-1", Some("sid-2"), "refresh-2", start())
+        .sign_in("kc-1", None, Some("sid-2"), "refresh-2", start())
         .await
         .unwrap();
 

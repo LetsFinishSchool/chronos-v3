@@ -333,8 +333,42 @@ impl OidcClient {
     }
 }
 
+/// Reads the `roles` claim. A claim of the wrong type is not an error: a misconfigured mapper must
+/// not lock anybody out, but it must not grant roles either. The warning names no claim content.
+fn roles_from(claims: &Value) -> Vec<String> {
+    let Some(claim) = claims.get("roles") else {
+        return Vec::new();
+    };
+    let roles = claim.as_array().and_then(|entries| {
+        entries
+            .iter()
+            .map(|entry| entry.as_str().map(str::to_owned))
+            .collect::<Option<Vec<_>>>()
+    });
+    roles.unwrap_or_else(|| {
+        tracing::warn!("`roles` claim of the ID token is not an array of strings, ignored");
+        Vec::new()
+    })
+}
+
 fn pkce_challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()))
+}
+
+/// Longest display name Chronos takes over, counted in characters.
+const DISPLAY_NAME_MAX_CHARS: usize = 64;
+
+/// `name`, else `preferred_username`: trimmed, empty ones skipped, cut to the length limit.
+/// A missing or wrongly typed claim is no error (Keycloak decides which claims exist).
+fn display_name(claims: &Value) -> Option<String> {
+    ["name", "preferred_username"]
+        .into_iter()
+        .find_map(|claim| {
+            let value = claims.get(claim)?.as_str()?.trim();
+            let cut: String = value.chars().take(DISPLAY_NAME_MAX_CHARS).collect();
+            let cut = cut.trim_end();
+            (!cut.is_empty()).then(|| cut.to_owned())
+        })
 }
 
 impl IdentityProvider for OidcClient {
@@ -349,7 +383,7 @@ impl IdentityProvider for OidcClient {
             .append_pair("response_type", "code")
             .append_pair("client_id", &self.config.client_id)
             .append_pair("redirect_uri", redirect_uri)
-            .append_pair("scope", "openid")
+            .append_pair("scope", "openid profile")
             .append_pair("state", &state)
             .append_pair("nonce", &nonce)
             .append_pair("code_challenge", &pkce_challenge(&verifier))
@@ -398,7 +432,9 @@ impl IdentityProvider for OidcClient {
         Ok(Login {
             subject: text("sub").ok_or(TokenError::MissingSubject)?,
             session_id: text("sid").ok_or(TokenError::MissingSessionId)?,
+            display_name: display_name(&claims),
             refresh_token: Secret::new(refresh_token),
+            roles: roles_from(&claims),
         })
     }
 
@@ -415,10 +451,23 @@ impl IdentityProvider for OidcClient {
                 // Anything but a clear `invalid_grant` must not end a session (ADR-008).
                 TokenFailure::Unavailable | TokenFailure::Other(_) => RefreshError::Unavailable,
             })?;
+        let roles = match &response.id_token {
+            Some(id_token) => {
+                // Same checks as at login. A failure must not end the session (ADR-008), so it
+                // counts like an outage: the roles stay as they are and the heartbeat retries.
+                let claims = self.verified_claims(id_token).await.map_err(|error| {
+                    tracing::warn!(%error, "ID token of a refresh was refused");
+                    RefreshError::Unavailable
+                })?;
+                Some(roles_from(&claims))
+            }
+            None => None,
+        };
         Ok(Refreshed {
             refresh_token: response
                 .refresh_token
                 .map_or_else(|| refresh_token.clone(), Secret::new),
+            roles,
         })
     }
 
@@ -460,5 +509,69 @@ impl IdentityProvider for OidcClient {
             .append_pair("client_id", &self.config.client_id)
             .append_pair("post_logout_redirect_uri", post_logout_redirect_uri);
         Ok(url.into())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use serde_json::json;
+
+    use super::{DISPLAY_NAME_MAX_CHARS, display_name};
+
+    #[test]
+    fn name_wins_over_preferred_username() {
+        let claims = json!({ "name": "Ada Lovelace", "preferred_username": "ada" });
+        assert_eq!(display_name(&claims).as_deref(), Some("Ada Lovelace"));
+    }
+
+    #[test]
+    fn preferred_username_is_the_fallback() {
+        assert_eq!(
+            display_name(&json!({ "preferred_username": "ada" })).as_deref(),
+            Some("ada")
+        );
+        assert_eq!(
+            display_name(&json!({ "name": "  ", "preferred_username": "ada" })).as_deref(),
+            Some("ada")
+        );
+    }
+
+    #[test]
+    fn missing_empty_or_wrongly_typed_claims_give_none() {
+        assert_eq!(display_name(&json!({})), None);
+        assert_eq!(
+            display_name(&json!({ "name": "", "preferred_username": " \t\n" })),
+            None
+        );
+        assert_eq!(
+            display_name(&json!({ "name": 7, "preferred_username": ["x"] })),
+            None
+        );
+        assert_eq!(display_name(&json!({ "name": null })), None);
+    }
+
+    #[test]
+    fn whitespace_is_trimmed() {
+        assert_eq!(
+            display_name(&json!({ "name": "  Ada  " })).as_deref(),
+            Some("Ada")
+        );
+    }
+
+    #[test]
+    fn long_names_are_cut_by_characters_not_bytes() {
+        let long = "ä".repeat(DISPLAY_NAME_MAX_CHARS + 10);
+        let cut = display_name(&json!({ "name": long })).unwrap();
+        assert_eq!(cut.chars().count(), DISPLAY_NAME_MAX_CHARS);
+        assert!(cut.chars().all(|c| c == 'ä'));
+
+        let spaced = format!("{} tail", "x".repeat(DISPLAY_NAME_MAX_CHARS - 1));
+        assert_eq!(
+            display_name(&json!({ "name": spaced })),
+            Some("x".repeat(DISPLAY_NAME_MAX_CHARS - 1))
+        );
+
+        let exact = "x".repeat(DISPLAY_NAME_MAX_CHARS);
+        assert_eq!(display_name(&json!({ "name": exact.clone() })), Some(exact));
     }
 }
