@@ -272,6 +272,58 @@ mod operationsrahmen {
     }
 
     #[sqlx::test]
+    async fn operator_scope_answers_operators_and_hides_the_rest(pool: PgPool) {
+        let (frame, person) = setup(&pool).await;
+        let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+        let operator = frame.test_operator().await.unwrap();
+        assert!(operator.is_operator());
+        frame
+            .execute(
+                &person,
+                "notes.create",
+                create_params(person),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+
+        let outcome = frame
+            .execute(
+                &operator,
+                "notes.count",
+                json!({}),
+                Uuid::new_v4(),
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        assert_eq!(outcome.result, json!({ "count": 1 }));
+
+        for actor in [person, guest, frame.rule_principal()] {
+            let error = frame
+                .execute(&actor, "notes.count", json!({}), Uuid::new_v4(), Run::Apply)
+                .await
+                .unwrap_err();
+            assert_eq!(error.code, ErrorCode::NotFound);
+        }
+    }
+
+    #[sqlx::test]
+    async fn test_operator_is_created_on_demand_with_a_fixed_id(pool: PgPool) {
+        let (frame, _) = setup(&pool).await;
+        let before = count(&pool, "person").await;
+
+        let first = frame.test_operator().await.unwrap();
+        let second = frame.test_operator().await.unwrap();
+
+        assert_eq!(first, second);
+        assert_eq!(first.id().uuid(), Uuid::from_u128(3));
+        assert_eq!(first.kind(), ActorKind::Person);
+        assert_eq!(count(&pool, "person").await, before + 1);
+    }
+
+    #[sqlx::test]
     async fn history_stores_no_previous_state(pool: PgPool) {
         let columns: Vec<String> = sqlx::query_scalar(
             "SELECT column_name::text FROM information_schema.columns \
@@ -564,6 +616,8 @@ mod operationsrahmen {
         assert_eq!(error.code, ErrorCode::TestPrincipalForbidden);
         let actor = production.test_actor(ActorKind::Guest).await.unwrap_err();
         assert_eq!(actor.code, ErrorCode::TestPrincipalForbidden);
+        let operator = production.test_operator().await.unwrap_err();
+        assert_eq!(operator.code, ErrorCode::TestPrincipalForbidden);
         assert_eq!(count(&pool, "person").await, 0);
     }
 

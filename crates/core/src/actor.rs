@@ -57,10 +57,17 @@ impl ActorKind {
 /// ```compile_fail,E0624
 /// let _ = chronos_core::Principal::rule();
 /// ```
+///
+/// ```compile_fail,E0624
+/// let id = chronos_core::PersonId::new(uuid::Uuid::nil());
+/// let _ = chronos_core::Principal::operator(id);
+/// ```
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Principal {
     id: PersonId,
     kind: ActorKind,
+    /// Betreiber-Merkmal; nur bei `ActorKind::Person` je `true`.
+    operator: bool,
 }
 
 impl Principal {
@@ -68,6 +75,16 @@ impl Principal {
         Self {
             id,
             kind: ActorKind::Person,
+            operator: false,
+        }
+    }
+
+    /// Person mit Betreiber-Merkmal. Gäste und die Regel können es nicht tragen.
+    pub(crate) const fn operator(id: PersonId) -> Self {
+        Self {
+            id,
+            kind: ActorKind::Person,
+            operator: true,
         }
     }
 
@@ -75,6 +92,7 @@ impl Principal {
         Self {
             id,
             kind: ActorKind::Guest,
+            operator: false,
         }
     }
 
@@ -83,6 +101,7 @@ impl Principal {
         Self {
             id: PersonId::new(RULE_ID),
             kind: ActorKind::Rule,
+            operator: false,
         }
     }
 
@@ -92,5 +111,9 @@ impl Principal {
 
     pub const fn kind(&self) -> ActorKind {
         self.kind
+    }
+
+    pub const fn is_operator(&self) -> bool {
+        self.operator
     }
 }

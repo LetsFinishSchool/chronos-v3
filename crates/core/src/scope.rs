@@ -11,6 +11,8 @@ pub enum Scope {
     /// Nur der Akteur „Regel“ (Hintergrundarbeit des Workers). Über HTTP nie erreichbar, weil
     /// HTTP keine Regel anmeldet.
     Rule,
+    /// Nur der Betreiber (eine Person mit Betreiber-Merkmal).
+    Operator,
 }
 
 impl Scope {
@@ -21,6 +23,7 @@ impl Scope {
             // Die Regel ist keine Person, auch wenn jemand ihre Kennung als `PersonId` angibt.
             Self::Person(id) => principal.kind() != ActorKind::Rule && principal.id() == id,
             Self::Rule => principal.kind() == ActorKind::Rule,
+            Self::Operator => principal.kind() == ActorKind::Person && principal.is_operator(),
         }
     }
 }
@@ -68,6 +71,27 @@ mod tests {
         assert!(Scope::Rule.permits(&Principal::rule()));
         assert!(!Scope::Rule.permits(&Principal::person(id())));
         assert!(!Scope::Rule.permits(&Principal::guest(id())));
+    }
+
+    #[test]
+    fn operator_scope_permits_only_operators() {
+        assert!(Scope::Operator.permits(&Principal::operator(id())));
+        assert!(!Scope::Operator.permits(&Principal::person(id())));
+        assert!(!Scope::Operator.permits(&Principal::guest(id())));
+        assert!(!Scope::Operator.permits(&Principal::rule()));
+    }
+
+    #[test]
+    fn operator_is_still_a_person_for_other_scopes() {
+        let operator = Principal::operator(id());
+        assert!(Scope::Authenticated.permits(&operator));
+        assert!(Scope::Person(operator.id()).permits(&operator));
+        assert!(!Scope::Rule.permits(&operator));
+    }
+
+    #[test]
+    fn foreign_person_ids_are_not_operators() {
+        assert!(!Scope::Operator.permits(&Principal::person(PersonId::new(Uuid::from_u128(3)))));
     }
 
     #[test]
