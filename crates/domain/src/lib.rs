@@ -3,5 +3,5 @@
 //! Layout and allowed dependencies: `docs/arc42/05-bausteine/02-crate-zuschnitt.md`.
 
 pub mod appointments;
-pub mod notifications;
+pub mod notification_targets;
 pub mod teams;

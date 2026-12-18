@@ -4,10 +4,10 @@ type: code
 sources:
   - issue:#328
   - crates/chronos/migrations/20261218000000_notification_targets.sql
-  - crates/domain/src/notifications/mod.rs
-  - crates/domain/src/notifications/email.rs
-  - crates/domain/src/notifications/push.rs
-  - crates/domain/src/notifications/targets.rs
+  - crates/domain/src/notification_targets/mod.rs
+  - crates/domain/src/notification_targets/email.rs
+  - crates/domain/src/notification_targets/push.rs
+  - crates/domain/src/notification_targets/targets.rs
   - crates/chronos/tests/notification_targets_schema.rs
   - crates/chronos/tests/person_email.rs
   - crates/chronos/tests/push_subscription.rs
@@ -23,7 +23,7 @@ Gegenstück zur [Zustellung](zustellung.md) (Tabelle `notification`, #315): dort
 
 Wohin Benachrichtigungen gehen: eine E-Mail-Adresse und beliebig viele Push-Abos je Person. Bestätigungsmail und -token (#329), Oberfläche (#331) und das Versenden gehören nicht hierher.
 
-- **Modul:** neues `chronos_domain::notifications` statt `teams` oder Konto-Code: Zustellung ist ein eigener Bereich, den #329 und die Kanäle erweitern. Dateien `email.rs`, `push.rs`, `targets.rs`.
+- **Modul:** neues `chronos_domain::notification_targets` statt `teams` oder Konto-Code. Nicht `notifications`: Das belegt #315 (`notifications.rs`, Tabelle `notification`). Dateien `email.rs`, `push.rs`, `targets.rs`.
 - **Migration:** `person.notify_email`, `notify_email_confirmed_at` (beide `NULL` erlaubt), `person_notify_email_length` (1 bis 254 Zeichen), `person_notify_email_confirmed_needs_address` (CHECK verwirft nur `FALSE`, daher `… IS NULL OR notify_email IS NOT NULL`). Tabelle `push_subscription (id, person, endpoint UNIQUE + CHECK https, p256dh, auth, user_agent, created_at, last_used_at)`. Die Grenze von 10 Abos steht nur im Code.
 - **Scope:** alle Operationen außer `remove_expired` sind `Authenticated` und wirken auf die aufrufende Person (keine Person-Kennung als Parameter); Gäste und Regel bekommen `not_found`.
 - **`person.set_email`:** Prüfung `validate_email` (getrimmt; `empty`, `too_long` mit `max`, `invalid`; genau ein `@` mit nicht leerem Text davor und danach, das ist strenger als das Ticket). Setzt die Bestätigung **immer** zurück, auch bei gleicher Adresse. Ereignis `person.email_changed` mit nur `{ id }`: Verbraucher (#329) liest die Adresse aus `person`. Verlauf: `new_state` nur `{ "changed": ["email"] }`, ohnehin speichert `history` keine Zustände (K-004).
