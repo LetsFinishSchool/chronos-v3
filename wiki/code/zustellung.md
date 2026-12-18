@@ -3,7 +3,7 @@ title: Zustellung (Tabelle notification)
 type: code
 sources:
   - issue:#315
-  - crates/chronos/migrations/20261218000000_notification.sql
+  - crates/chronos/migrations/20261218020000_notification.sql
   - crates/domain/src/notifications.rs
   - crates/chronos/tests/notification.rs
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
