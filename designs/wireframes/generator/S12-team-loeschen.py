@@ -1,4 +1,4 @@
-"""Wireframe zu Story 12 „Team löschen“ (Task 185).
+"""Wireframe zu Story 12 „Team löschen“ (Task 185, Termine ergänzt mit Task 335).
 
 Dieses Skript ist die Quelle von S12-team-loeschen.excalidraw und S12-team-loeschen.svg.
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
@@ -54,6 +54,9 @@ def confirm_button(label):
 
 CONFIRM_PLAIN = confirm_button("Team löschen")
 CONFIRM_CHILDREN = confirm_button("Team und 3 Unter-Teams löschen")
+CONFIRM_ONE_APPOINTMENT = confirm_button("Team und 1 Termin löschen")
+CONFIRM_APPOINTMENTS = confirm_button("Team und 5 Termine löschen")
+CONFIRM_CHILDREN_APPOINTMENTS = confirm_button("Team, 3 Unter-Teams und 5 Termine löschen")
 
 # (Ebene, Name, Mitglied): Tiefensuche-Reihenfolge wie in S10. „Jugendkreis“ hat drei Unter-Teams, eines davon ohne
 # Mitgliedschaft der Person; „Technik“ hat keine.
@@ -69,6 +72,7 @@ TREE = [
 ]
 DELETED = "Jugendkreis"
 DELETED_CHILDREN = 3
+DELETED_APPOINTMENTS = 5
 TREE_AFTER = [row for i, row in enumerate(TREE) if not 2 <= i <= 2 + DELETED_CHILDREN]
 PLAIN_TEAM = "Technik"
 
@@ -130,7 +134,6 @@ DELETED_TEXT = "Team gelöscht"
 
 # --- Bestätigungsdialog -----------------------------------------------
 
-APPOINTMENTS_HINT = "kommt mit dem Termin-Task 197"
 RESTORE_HINT = "Gelöschte Teams lassen sich 30 Tage lang wiederherstellen."
 
 
@@ -142,28 +145,17 @@ def paragraph(text, style="body-m-regular", color="text.primary"):
     return lambda pen, x, y, w: pen.text(x, y, text, style, color, width=w)[1]
 
 
-def children_count(count):
+def count_row(label, count):
+    """Zeile „Bezeichnung  Zahl“ im Dialog (Rahmen, Zahl rechtsbündig)."""
     def draw(pen, x, y, w):
         row_h = 2 * T.px("space.2") + s105.BODY_M_LINE
         pen.rect(x, y, w, row_h, stroke=T.color("border.default"), radius=T.px("radius.md"))
         pad = T.px("space.3")
-        pen.text(x + pad, y + T.px("space.2"), "Unter-Teams", "body-m-regular", "text.secondary")
+        pen.text(x + pad, y + T.px("space.2"), label, "body-m-regular", "text.secondary")
         vw, _ = Pen().text(0, 0, str(count), "body-m-semibold", "text.primary")
         pen.text(x + w - pad - vw, y + T.px("space.2"), str(count), "body-m-semibold", "text.primary")
         return row_h
     return draw
-
-
-def appointments_placeholder(pen, x, y, w):
-    """Platzhalter „Termine: n“, gestrichelt: ausgestaltet wird er mit dem Termin-Task 197."""
-    pad = T.px("space.3")
-    row_h = T.px("space.2") + s105.BODY_M_LINE + s105.BODY_S_LINE + T.px("space.2")
-    pen.rect(x, y, w, row_h, stroke=T.color("border.default"), radius=T.px("radius.md"), dashed=True)
-    pen.text(x + pad, y + T.px("space.2"), "Termine", "body-m-regular", "text.muted")
-    vw, _ = Pen().text(0, 0, "n", "body-m-semibold", "text.muted")
-    pen.text(x + w - pad - vw, y + T.px("space.2"), "n", "body-m-semibold", "text.muted")
-    pen.text(x + pad, y + T.px("space.2") + s105.BODY_M_LINE, APPOINTMENTS_HINT, "body-s-regular", "text.muted")
-    return row_h
 
 
 def stack_body(parts):
@@ -178,18 +170,32 @@ def stack_body(parts):
     return draw
 
 
-def body_children(restore_hint=False):
-    parts = [paragraph("Das Team „%s“ und seine %d Unter-Teams werden gelöscht. Das gilt auch für Unter-Teams,"
-                       " in denen du nicht Mitglied bist." % (DELETED, DELETED_CHILDREN)),
-             children_count(DELETED_CHILDREN), appointments_placeholder]
+def body_text(name, children, appointments):
+    """Satz über dem Zählblock; Einzahl und Mehrzahl wählt Fluent (Parameter $children und $appointments)."""
+    if not children:
+        if not appointments:
+            return "Das Team „%s“ hat keine Unter-Teams und wird gelöscht." % name
+        own = "seinem Termin" if appointments == 1 else "seinen %d Terminen" % appointments
+        return "Das Team „%s“ hat keine Unter-Teams und wird mit %s gelöscht." % (name, own)
+    scope = "seine %d Unter-Teams" % children
+    if appointments:
+        scope = "%s und %d Termine" % (scope, appointments)
+        subject = "Das Team „%s“, %s" % (name, scope)
+    else:
+        subject = "Das Team „%s“ und %s" % (name, scope)
+    return "%s werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist." % subject
+
+
+def body_for(name, children=0, appointments=0, restore_hint=False):
+    """Dialoginhalt: Satz, dann je eine Zeile für Unter-Teams und Termine; eine Zahl 0 hat keine Zeile."""
+    parts = [paragraph(body_text(name, children, appointments))]
+    if children:
+        parts.append(count_row("Unter-Teams", children))
+    if appointments:
+        parts.append(count_row("Termine", appointments))
     if restore_hint:
         parts.append(paragraph(RESTORE_HINT, "body-s-regular", "text.secondary"))
     return stack_body(parts)
-
-
-def body_plain():
-    return stack_body([paragraph("Das Team „%s“ hat keine Unter-Teams und wird gelöscht." % PLAIN_TEAM),
-                       appointments_placeholder])
 
 
 def delete_dialog(title, body, buttons, busy=False, alert=None):
@@ -205,8 +211,11 @@ def delete_dialog(title, body, buttons, busy=False, alert=None):
                 h += T.px("space.4") + alert(p, bx, by + h + T.px("space.4"), bw)
             return h
         top = T.px("space.12") if mobile else T.px(bp["top"])
+        inner = width - 2 * T.px("space.6")
+        needed = sum(s9.button_width(variant) for variant, _ in buttons) + (len(buttons) - 1) * T.px("space.2")
+        stacked = len(buttons) > 1 and (mobile or needed > inner)
         _, h = s105.draw_overlay(pen, left, y + top, width, title, content, buttons, sheet=mobile, busy=busy,
-                                 stacked=mobile and len(buttons) > 1)
+                                 stacked=stacked)
         return top + h + (0 if mobile else top)
     return s9.framed_dialog(draw)
 
@@ -217,7 +226,7 @@ def alert_of(variant, text):
 
 def counting(pen, x, y, w):
     """Zählung lädt: Statustext und zwei Platzhalterbalken (wie die Liste im Zustand Laden, S105)."""
-    h = pen.text(x, y, "Betroffene Teams werden gezählt …", "body-s-regular", "text.muted", width=w)[1]
+    h = pen.text(x, y, "Betroffene Teams und Termine werden gezählt …", "body-s-regular", "text.muted", width=w)[1]
     bar_h = 2 * T.px("space.4")
     for i, share in enumerate((0.7, 0.45)):
         top = y + h + T.px("space.2") + i * (bar_h + T.px("space.3"))
@@ -233,7 +242,7 @@ def count_error(pen, x, y, w):
     return ah + T.px("space.4") + bh
 
 
-COUNT_ERROR_TEXT = "Die betroffenen Teams konnten nicht gezählt werden."
+COUNT_ERROR_TEXT = "Die betroffenen Teams und Termine konnten nicht gezählt werden."
 DELETE_ERROR_TEXT = "Das Team konnte nicht gelöscht werden. Bitte erneut versuchen."
 DENIED_TEXT = s10.DENIED_TEXT
 ACTIONS_CHILDREN = [(BTN_CANCEL, "Fokus"), (CONFIRM_CHILDREN, "normal")]
@@ -281,7 +290,7 @@ SCREENS = [
 
 DIALOG_SCREENS = [
     dict(caption="Dialog Team löschen · Zustand Normal (Team ohne Unter-Teams)", draw=delete_dialog(
-        title_of(PLAIN_TEAM), body_plain(), ACTIONS_PLAIN), notes=[
+        title_of(PLAIN_TEAM), body_for(PLAIN_TEAM), ACTIONS_PLAIN), notes=[
         DIALOG_NOTE,
         "Kurze Variante. Titel team.delete.title „Team „Technik“ löschen?“ ({typography.style.heading-h2}) mit"
         " Teamname, Text team.delete.text „Das Team „Technik“ hat keine Unter-Teams und wird gelöscht.“."
@@ -292,25 +301,56 @@ DIALOG_SCREENS = [
         " ({focus.ring}), nicht auf dem Gefahr-Button; Enter bestätigt nicht von selbst. Kein Tippen des Namens"
         " und keine Checkbox: das ist auf Mobil mühsam und schützt nicht besser, weil die Beschriftung das Ergebnis"
         " schon nennt.",
-        "Zeile „Termine: n“ nur als Platzhalter (gestrichelt) mit Vermerk „kommt mit dem Termin-Task 197“, nicht"
-        " ausgestaltet; sie entfällt, bis Termine existieren. Eine Zeile „Unter-Teams: 0“ gibt es nicht.",
+        "Hat das Team keine Termine, entfällt die Zeile „Termine“ (Vorschlag, der Wireframe entscheidet; kein"
+        " „Keine Termine“), wie es auch keine Zeile „Unter-Teams: 0“ gibt: Der Dialog nennt nur, was mitgelöscht"
+        " wird.",
     ]),
     dict(caption="Dialog Team löschen · Zustand Normal (Team mit Unter-Teams)", draw=delete_dialog(
-        title_of(DELETED), body_children(), ACTIONS_CHILDREN), notes=[
+        title_of(DELETED), body_for(DELETED, DELETED_CHILDREN), ACTIONS_CHILDREN), notes=[
         DIALOG_NOTE,
         "Titel team.delete.title „Team „Jugendkreis“ löschen?“. Text team.delete.text.children nennt Team und"
-        " Zahl der Unter-Teams (Fluent-Mehrzahl, Parameter $name und $count) und, dass auch Unter-Teams ohne"
+        " Zahl der Unter-Teams (Fluent-Mehrzahl, Parameter $name und $children) und, dass auch Unter-Teams ohne"
         " eigene Mitgliedschaft der Person mitgelöscht werden (Vorschlag; der Product Owner prüft, ob das so"
         " gewollt ist).",
         "Darunter die Zahl als Zeile team.delete.children „Unter-Teams  3“ (Rahmen {border.default},"
-        " {radius.md}): gezählt werden alle Unter-Teams, nicht nur die direkten (wie in S10). Zeile „Termine: n“"
-        " als Platzhalter wie oben.",
-        "Gefahr-Button „Team und 3 Unter-Teams löschen“ (team.delete.submit.children, Parameter $count): Die"
+        " {radius.md}): gezählt werden alle Unter-Teams, nicht nur die direkten (wie in S10). Keine Zeile „Termine“,"
+        " weil weder „Jugendkreis“ noch seine Unter-Teams Termine haben.",
+        "Gefahr-Button „Team und 3 Unter-Teams löschen“ (team.delete.submit.children, Parameter $children): Die"
         " Beschriftung nennt die Zählung (Story 12, Kriterium 1). Mobil: die Aktionen stehen untereinander in"
         " voller Breite, die Beschriftung bricht um; ab Tablet nebeneinander.",
     ]),
+    dict(caption="Dialog Team löschen · Zustand Normal (Team ohne Unter-Teams, mit einem Termin)",
+         draw=delete_dialog(title_of(PLAIN_TEAM), body_for(PLAIN_TEAM, 0, 1),
+                            [(BTN_CANCEL, "Fokus"), (CONFIRM_ONE_APPOINTMENT, "normal")]), notes=[
+             DIALOG_NOTE,
+             "Zeile team.delete.appointments „Termine  1“ (Rahmen {border.default}, {radius.md}) unter dem Satz"
+             " team.delete.text.appointments „… wird mit seinem Termin gelöscht.“ (Fluent-Einzahl, Parameter"
+             " $appointments). Gezählt werden die Termine des Teams und aller seiner Unter-Teams (Task 197);"
+             " es gibt keine Zeile „Unter-Teams“.",
+             "Gefahr-Button „Team und 1 Termin löschen“ (team.delete.submit, Parameter $children und"
+             " $appointments, Fluent-Auswahl): Einzahl „1 Termin“, Mehrzahl „5 Termine“. Der Text ist ein Vorschlag;"
+             " der Product Owner bestätigt ihn im PR.",
+         ]),
+    dict(caption="Dialog Team löschen · Zustand Normal (Team ohne Unter-Teams, mit mehreren Terminen)",
+         draw=delete_dialog(title_of(PLAIN_TEAM), body_for(PLAIN_TEAM, 0, DELETED_APPOINTMENTS),
+                            [(BTN_CANCEL, "Fokus"), (CONFIRM_APPOINTMENTS, "normal")]), notes=[
+             DIALOG_NOTE,
+             "Wie oben, Mehrzahl: Satz „… wird mit seinen 5 Terminen gelöscht.“, Zeile „Termine  5“, Gefahr-Button"
+             " „Team und 5 Termine löschen“.",
+         ]),
+    dict(caption="Dialog Team löschen · Zustand Normal (Team mit Unter-Teams und Terminen)", draw=delete_dialog(
+        title_of(DELETED), body_for(DELETED, DELETED_CHILDREN, DELETED_APPOINTMENTS),
+        [(BTN_CANCEL, "Fokus"), (CONFIRM_CHILDREN_APPOINTMENTS, "normal")]), notes=[
+        DIALOG_NOTE,
+        "Beide Zeilen untereinander: „Unter-Teams  3“, dann „Termine  5“. Der Satz nennt beide Zahlen („… seine 3"
+        " Unter-Teams und 5 Termine werden gelöscht. …“).",
+        "Gefahr-Button „Team, 3 Unter-Teams und 5 Termine löschen“ (Vorschlag, der Product Owner bestätigt ihn"
+        " im PR): Die Beschriftung nennt beide Zählungen, damit das Ergebnis ohne den Satz davor klar bleibt. Sie"
+        " ist die längste und passt auch im Dialog ab Tablet nicht neben „Abbrechen“: Dort stehen die Aktionen"
+        " wie im Bottom Sheet untereinander (Hauptaktion oben); die übrigen Varianten stehen nebeneinander.",
+    ]),
     dict(caption="Dialog Team löschen · Zustand Normal (Variante mit Hinweis zur Wiederherstellbarkeit)",
-         draw=delete_dialog(title_of(DELETED), body_children(restore_hint=True), ACTIONS_CHILDREN), notes=[
+         draw=delete_dialog(title_of(DELETED), body_for(DELETED, DELETED_CHILDREN, restore_hint=True), ACTIONS_CHILDREN), notes=[
              DIALOG_NOTE,
              "Variante, über die der Product Owner im PR entscheidet: zusätzlicher Satz team.delete.restorable"
              " „Gelöschte Teams lassen sich 30 Tage lang wiederherstellen.“ ({typography.style.body-s-regular},"
@@ -326,14 +366,14 @@ DIALOG_SCREENS += [
          notes=[
              DIALOG_NOTE,
              "Die Zählung kommt vom Server (team.delete_preview, Ticket 194), bevor der Dialog Zahlen nennen kann:"
-             " Statustext team.delete.counting „Betroffene Teams werden gezählt …“ (role=status,"
+             " Statustext team.delete.counting „Betroffene Teams und Termine werden gezählt …“ (role=status,"
              " {typography.style.body-s-regular}, {text.muted}) und Platzhalterbalken in {bg.muted}, kein Spinner.",
              "Der Gefahr-Button ist deaktiviert ({bg.muted}, {text.muted}, {border.default}) und trägt noch die"
              " allgemeine Beschriftung „Team löschen“, weil die Zahl fehlt. „Abbrechen“ und Schließen sind"
              " bedienbar, Fokus auf „Abbrechen“.",
          ]),
     dict(caption="Dialog Team löschen · Zustand Laden (Löschen läuft)", draw=delete_dialog(
-        title_of(DELETED), body_children(), [(BTN_CANCEL, "deaktiviert"), (CONFIRM_CHILDREN, "laden")], busy=True),
+        title_of(DELETED), body_for(DELETED, DELETED_CHILDREN), [(BTN_CANCEL, "deaktiviert"), (CONFIRM_CHILDREN, "laden")], busy=True),
          notes=[
              DIALOG_NOTE,
              "Gefahr-Button zeigt button.loading „Lädt …“ (aria-busy) ohne Symbol; „Abbrechen“ und der"
@@ -346,14 +386,14 @@ DIALOG_SCREENS += [
         title_of(DELETED), stack_body([count_error]), [(BTN_CANCEL, "normal"), (CONFIRM_PLAIN, "deaktiviert")]),
          notes=[
              DIALOG_NOTE,
-             "Alert Fehler ohne Schließen (S105) team.delete.count-error „Die betroffenen Teams konnten nicht"
-             " gezählt werden.“ ({bg.danger-subtle}, {border.danger}, {text.danger}), darunter Button sekundär"
+             "Alert Fehler ohne Schließen (S105) team.delete.count-error „Die betroffenen Teams und Termine konnten"
+             " nicht gezählt werden.“ ({bg.danger-subtle}, {border.danger}, {text.danger}), darunter Button sekundär"
              " team.delete.count-retry „Erneut versuchen“ mit Symbol, der die Zählung neu lädt (Zustand Laden).",
              "Der Gefahr-Button bleibt deaktiviert: Ohne die Zahl gäbe es keine ausdrückliche Bestätigung"
              " (Story 12, Kriterium 1). Abbrechen und Schließen funktionieren.",
          ]),
     dict(caption="Dialog Team löschen · Zustand Fehler (Löschen fehlgeschlagen)", draw=delete_dialog(
-        title_of(DELETED), body_children(), ACTIONS_CHILDREN, alert=alert_of(ALERT_ERROR, DELETE_ERROR_TEXT)),
+        title_of(DELETED), body_for(DELETED, DELETED_CHILDREN), ACTIONS_CHILDREN, alert=alert_of(ALERT_ERROR, DELETE_ERROR_TEXT)),
          notes=[
              DIALOG_NOTE,
              "Alert Fehler ohne Schließen team.delete.error „Das Team konnte nicht gelöscht werden. Bitte erneut"
@@ -391,12 +431,11 @@ MISSING = "\n".join([
     "· Symbol „trash-2“ (Papierkorb) für „Löschen“ ist auf Wunsch des Product Owners in den Symbolsatz"
     " aufgenommen (S105, Abschnitt Symbole); K-012 nennt es noch nicht (Vorschlag im Wiki). Der Gefahr-Button"
     " im Dialog hat kein Symbol, die Beschriftung trägt die Bedeutung.",
-    "· Zeile „Termine: n“: Platzhalter, bis es Termine gibt (Ticket 197).",
 ])
 
 CANVAS_NOTES = [
     "Story 12 „Team löschen“ (Ticket 12). Zu sehen: Löschen-Aktion im Team-Baum, Bestätigungsdialog (mit und"
-    " ohne Unter-Teams, Variante mit Hinweis zur Wiederherstellbarkeit), Statusmeldung und Baum nach dem Löschen."
+    " ohne Unter-Teams und Termine, Variante mit Hinweis zur Wiederherstellbarkeit), Statusmeldung und Baum nach dem Löschen."
     " Nicht Teil: Wiederherstellen (Ticket 35), Benachrichtigung beim Löschen (entfällt).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
@@ -454,7 +493,7 @@ def draw_breakpoint(wf, bp, x, y):
 
 def main():
     wf = Wireframe("S12-team-loeschen", "chronos-v3/designs/wireframes/generator/S12-team-loeschen.py")
-    wf.text(0, 0, "S12 Team löschen: Wireframe zu Ticket 12 (Task 185)", 28, 36, CHROME_TEXT)
+    wf.text(0, 0, "S12 Team löschen: Wireframe zu Ticket 12 (Task 185, 335)", 28, 36, CHROME_TEXT)
     y = 44
     for note in CANVAS_NOTES:
         _, h = wf.text(0, y, note, 15, 22, ANNOTATION_TEXT, width=CANVAS_WIDTH)
