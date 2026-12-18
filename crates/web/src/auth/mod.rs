@@ -25,7 +25,9 @@ use axum::{
 use chronos_adapters::identity::{
     IdentityError, IdentityProvider, OidcClient, Secret, code_from_callback,
 };
-use chronos_core::session::{SessionError, SessionKeys, SessionStore, SessionToken};
+use chronos_core::session::{
+    DEFAULT_OPERATOR_ROLE, SessionError, SessionKeys, SessionStore, SessionToken,
+};
 use chronos_core::{ErrorCode, Principal};
 use serde::{Deserialize, Serialize};
 
@@ -75,6 +77,7 @@ pub struct Auth {
     keys: SessionKeys,
     /// Herkunft der öffentlichen Adresse, `https://host[:port]`, ohne Pfad.
     origin: String,
+    operator_role: String,
     clock: Clock,
 }
 
@@ -92,8 +95,17 @@ impl Auth {
             sessions,
             keys,
             origin: origin_of(public_url).ok_or(InvalidPublicUrl)?,
+            operator_role: DEFAULT_OPERATOR_ROLE.to_owned(),
             clock: Arc::new(SystemTime::now),
         })
+    }
+
+    /// Name der Rolle im ID-Token, die jemanden zum Betreiber macht (Standard
+    /// [`DEFAULT_OPERATOR_ROLE`]).
+    #[must_use]
+    pub fn with_operator_role(mut self, role: impl Into<String>) -> Self {
+        self.operator_role = role.into();
+        self
     }
 
     #[must_use]
@@ -326,6 +338,7 @@ async fn finish_login(
         .sign_in(
             &login.subject,
             login.display_name.as_deref(),
+            login.roles.contains(&auth.operator_role),
             Some(&login.session_id),
             login.refresh_token.expose(),
             auth.now(),

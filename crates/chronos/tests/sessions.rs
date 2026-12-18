@@ -436,11 +436,11 @@ async fn sign_in_creates_the_person_once_and_a_session_each_time(pool: PgPool) {
     let store = store(&pool);
 
     let first = store
-        .sign_in("kc-1", None, Some("sid-1"), "refresh-1", start())
+        .sign_in("kc-1", None, false, Some("sid-1"), "refresh-1", start())
         .await
         .unwrap();
     let second = store
-        .sign_in("kc-1", None, Some("sid-2"), "refresh-2", start())
+        .sign_in("kc-1", None, false, Some("sid-2"), "refresh-2", start())
         .await
         .unwrap();
 
@@ -455,4 +455,67 @@ async fn sign_in_creates_the_person_once_and_a_session_each_time(pool: PgPool) {
     let a = store.resolve(&first, start()).await.unwrap().unwrap();
     let b = store.resolve(&second, start()).await.unwrap().unwrap();
     assert_eq!(a.id(), b.id());
+}
+
+#[sqlx::test]
+async fn operator_flag_survives_lookup_and_is_set_per_session(pool: PgPool) {
+    let store = store(&pool);
+
+    let operator = store
+        .sign_in("kc-1", None, true, None, "r", start())
+        .await
+        .unwrap();
+    let plain = store
+        .sign_in("kc-1", None, false, None, "r", start())
+        .await
+        .unwrap();
+
+    let operator = store.resolve(&operator, start()).await.unwrap().unwrap();
+    let plain = store.resolve(&plain, start()).await.unwrap().unwrap();
+    assert!(operator.is_operator());
+    assert!(!plain.is_operator());
+    assert_eq!(operator.id(), plain.id());
+}
+
+#[sqlx::test]
+async fn set_operator_on_a_claim_takes_effect_with_the_stored_refresh(pool: PgPool) {
+    let store = store(&pool);
+    let token = store
+        .sign_in("kc-1", None, true, None, "r", start())
+        .await
+        .unwrap();
+    let due = start() + REFRESH_INTERVAL;
+
+    let mut claim = store.claim_due_for_refresh(due).await.unwrap().unwrap();
+    claim.set_operator(false).await.unwrap();
+    claim
+        .store_refreshed("r2", due + REFRESH_INTERVAL)
+        .await
+        .unwrap();
+
+    let principal = store.resolve(&token, due).await.unwrap().unwrap();
+    assert!(!principal.is_operator());
+}
+
+#[sqlx::test]
+async fn a_dropped_claim_keeps_the_operator_flag(pool: PgPool) {
+    let store = store(&pool);
+    let token = store
+        .sign_in("kc-1", None, true, None, "r", start())
+        .await
+        .unwrap();
+    let due = start() + REFRESH_INTERVAL;
+
+    let mut claim = store.claim_due_for_refresh(due).await.unwrap().unwrap();
+    claim.set_operator(false).await.unwrap();
+    drop(claim);
+
+    assert!(
+        store
+            .resolve(&token, due)
+            .await
+            .unwrap()
+            .unwrap()
+            .is_operator()
+    );
 }
