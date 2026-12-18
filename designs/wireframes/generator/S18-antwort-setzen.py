@@ -291,8 +291,134 @@ def detail_extra_screens():
     ]
 
 
+# --- Terminzeile --------------------------------------------------------------
+
+def row_badge(item):
+    """Rechts in der Zeile: bei abgesagtem Termin dessen Badge, bei „Nur Zeitpunkt“ nichts, sonst der Antwortstatus."""
+    if item["cancelled"]:
+        return s105.BADGE_CANCELLED
+    if item["kind"] != sd.MEETING:
+        return None
+    return BADGE_OPEN if item["answer"] is None else BADGE_BY_ANSWER[item["answer"]]
+
+
+def row_trailing_size(item):
+    badge = row_badge(item)
+    return s105.draw_badge(badge)(Pen(), 0, 0) if badge else (0, 0)
+
+
+def row_draw_trailing(pen, x, y, item):
+    badge = row_badge(item)
+    if badge:
+        s105.draw_badge(badge)(pen, x, y)
+
+
+# Die Terminzeile aus S239 zeichnet rechts den Platz für die Antwort; hier steht stattdessen der Antwortstatus.
+tl.trailing_size = row_trailing_size
+tl.draw_trailing = row_draw_trailing
+
+ROWS = [
+    ("Diese Woche", [
+        tl.appt("Gruppenstunde: Waldweihnacht", "Gruppe Wölfe", sd.MEETING, ("Mi", "16", "Dez"), "17:00 – 19:00 Uhr",
+                "Waldparkplatz", answer=None),
+        tl.appt("Anmeldeschluss Winterfahrt", "Jugendkreis", sd.DEADLINE, ("Do", "17", "Dez"), "23:59 Uhr",
+                answer=None),
+        tl.appt("Winterfahrt", "Jugendkreis", sd.MEETING, ("Fr", "18", "Dez"), "18:00 Uhr – So, 20.12., 14:00 Uhr",
+                "Jugendherberge Hohenfels", answer=YES),
+        tl.appt("Weihnachtsfeier Bezirk", "Bezirksleitung", sd.MEETING, ("Di", "22", "Dez"), "19:30 – 22:00 Uhr",
+                "Jugendhaus Mitte", answer=NO),
+        tl.appt("Kassenprüfung", "Vorstand", sd.MEETING, ("Mi", "23", "Dez"), "18:00 – 19:00 Uhr", "Büro",
+                cancelled=True, answer=YES),
+    ]),
+]
+
+
+def rows_page(width, bp):
+    return [tl.section_head(width)] + tl.groups(ROWS, width, bp)
+
+
+# --- Karte „Als Nächstes“ -----------------------------------------------------
+
+NEXT = tl.NEXT
+NEXT_POINT = dict(s105.NEXT_SAMPLE_POINT)
+
+
+def next_page(st, item=NEXT):
+    def factory(width, bp):
+        footer = None if item is NEXT_POINT else (
+            lambda pen, x, y, w: draw_answer_block(pen, x, y, w, st, "body-s-semibold", "text.secondary"))
+        return [tl.head(width, bp), lambda pen, x, y: s105.draw_next_card(width, "termin", item, footer)(pen, x, y)[1]]
+    return tl.centered_screen(factory)
+
+
+ROW_NOTE = (
+    "Terminzeile (S239, Task 269): Rechts steht statt des gestrichelten Platzes der Antwortstatus als Badge (S105)."
+    " Die Zeile ist ein Link zum Detail und enthält keine Buttons (ein Link darf keine Bedienelemente enthalten):"
+    " Antworten geht mit zwei Interaktionen, Zeile antippen und Zusage oder Absage im Detail antippen (QA-005);"
+    " schneller geht es in „Als Nächstes“.")
+NEXT_NOTE = (
+    "Karte „Als Nächstes“ (S105, Zustand mit Termin): Der gestrichelte Bereich „Deine Antwort (F-005)“ mit drei"
+    " Plätzen aus S239 ist jetzt der Antwortblock, Abstand zu den Angaben {space.4}. Überschrift in"
+    " {typography.style.body-s-semibold} ({text.secondary}) wie dort. Die Karte bleibt ein Link zum Detail über den"
+    " Titel (gestreckter Link); die Buttons liegen darüber und sind eigene Ziele.")
+
+
+def list_screens():
+    return [
+        dict(caption="Terminliste · Zustand Normal: Antwort in der Terminzeile", draw=tl.centered_screen(rows_page),
+             page=True, notes=[
+            ROW_NOTE,
+            "Badge je Zeile: Warnung response-status-open „Noch nicht geantwortet“ (hervorgehoben, Gruppenstunde),"
+            " Erfolg response-status-yes „Zugesagt“ (Winterfahrt), Gefahr response-status-no „Abgesagt“ (Weihnachtsfeier;"
+            " Rot bleibt der eigenen Absage). Ab Tablet steht das Badge rechts senkrecht mittig, auf Mobil unter dem"
+            " Team wie das Absage-Badge in S239.",
+            "Bei einem abgesagten Termin (Kassenprüfung) steht wie in S239 nur das Badge „Termin abgesagt“ (neutral,"
+            " ban); die Antwort ist dort nur lesbar und steht im Detail (Zeile „Termin abgesagt“ oben). Termine „Nur"
+            " Zeitpunkt“ (Anmeldeschluss) zeigen nichts, wie in S239.",
+            "Terminzeilen laden und scheitern nicht einzeln: Sie sind Teil der Liste (Skelett und Fehler wie in S239,"
+            " Task 269). Die Antwort ändert sich nach dem Speichern im Detail; beim Zurückgehen lädt die Liste neu.",
+        ]),
+        dict(caption="Terminliste · Zustand Normal: „Als Nächstes“ noch nicht geantwortet", draw=next_page(state()),
+             page=True, notes=[
+            NEXT_NOTE, BLOCK_NOTE,
+            "Hervorhebung wie im Detail, hier ohne gefärbte Karte: Badge Warnung „Noch nicht geantwortet“ in der"
+            " Überschriftzeile (auf 320 px darunter), beide Buttons sekundär. Auf 320 px ist es eine Interaktion bis"
+            " zur gespeicherten Antwort.",
+        ]),
+        dict(caption="Terminliste · Zustand Normal: „Als Nächstes“ zugesagt", draw=next_page(state(YES)), page=True,
+             notes=[CHOICE_NOTE, "Wechsel in der Karte wie im Detail; ohne Badge, die Wahl zeigt der gefüllte Button."]),
+        dict(caption="Terminliste · Zustand Laden: „Als Nächstes“ Antwort wird gespeichert", draw=next_page(state(
+            YES, busy=NO)), page=True, notes=[
+            "Wechsel von Zusage auf Absage im Speichern: Der angetippte Button (Absage) zeigt „Lädt …“ in Gefahr-Farbe,"
+            " der andere ist deaktiviert; response-saving darunter (role=status). Verhalten wie im Detail.",
+            "Das Laden der Liste selbst (Skelett der Karte) bleibt wie in S239.",
+        ]),
+        dict(caption="Terminliste · Zustand Fehler: „Als Nächstes“ Speichern fehlgeschlagen", draw=next_page(state(
+            YES, msg="error")), page=True, notes=[
+            "Alert Fehler response-error in der Karte unter den Buttons; es gilt wieder die bisher gespeicherte Antwort."
+            " Verhalten wie im Detail. Das Fehler-Alert beim Laden der Liste bleibt wie in S239.",
+        ]),
+        dict(caption="Terminliste · Zustand Ohne Berechtigung: „Als Nächstes“ Termin nicht mehr verfügbar",
+             draw=next_page(state(YES, msg="gone")), page=True, notes=[
+            "Alert Warnung response-gone „Dieser Termin ist nicht mehr verfügbar.“ in der Karte, beide Buttons"
+            " deaktiviert; beim nächsten Laden der Liste fehlt der Termin (S239, Terminliste enthält nur sichtbare"
+            " Termine).",
+        ]),
+        dict(caption="Terminliste · Zustand Normal: „Als Nächstes“ Termin hat begonnen", draw=next_page(state(
+            YES, closed="started")), page=True, notes=[
+            "Ein laufendes Treffen bleibt „Als Nächstes“ (S239, Leiterrunde läuft heute). Die Antwort ist nur lesbar:"
+            " Badge Erfolg „Zugesagt“ und response-closed-started „Der Termin hat begonnen.“, keine Buttons. Ohne"
+            " Antwort steht das neutrale Badge „Nicht geantwortet“.",
+        ]),
+        dict(caption="Terminliste · Zustand Normal: „Als Nächstes“ Nur Zeitpunkt (keine Antwort)", draw=next_page(
+            None, NEXT_POINT), page=True, notes=[
+            "Ist der nächste Termin „Nur Zeitpunkt“, entfällt der Antwortbereich (S239); die Karte bleibt sonst gleich.",
+        ]),
+    ]
+
+
 SCREENS = [dict(caption="Termin-Detail · %s" % label, draw=detail_factory(item, st), page=True, column=sd.COLUMN,
-                notes=notes) for label, item, st, notes in DETAIL_SCREENS] + detail_extra_screens()
+                notes=notes) for label, item, st, notes in DETAIL_SCREENS] + detail_extra_screens() + list_screens()
 
 NOT_APPLICABLE = [
     "Leer: nicht zutreffend. Die Antwort hat keinen leeren Zustand: Ohne gespeicherte Antwort ist sie „noch nicht"
