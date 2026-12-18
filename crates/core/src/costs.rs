@@ -133,6 +133,56 @@ impl From<sqlx::Error> for CostError {
     }
 }
 
+/// What a provider call is booked as. All fields are required: there is no default, so a call
+/// cannot be metered without an attribution (K-005).
+///
+/// ```compile_fail,E0063
+/// use chronos_core::costs::CallMeta;
+/// use uuid::Uuid;
+///
+/// let _ = CallMeta {
+///     trigger_name: "appointment.created".to_owned(),
+///     correlation_id: Uuid::nil(),
+///     provider: "mail".to_owned(),
+///     unit: "email".to_owned(),
+/// };
+/// ```
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CallMeta {
+    pub attribution: Attribution,
+    /// Name of the operation or event that caused the call, e.g. `appointment.created`.
+    pub trigger_name: String,
+    /// Links the item to history and events (K-009).
+    pub correlation_id: Uuid,
+    pub provider: String,
+    /// What the quantity counts, e.g. `email`, `message`, `token`.
+    pub unit: String,
+}
+
+/// What the provider charged for one call.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Billing {
+    pub quantity: u64,
+    pub amount: MicroEur,
+}
+
+/// Result of a provider call together with its bill. A failed call may or may not have been
+/// charged; a successful one always is.
+#[derive(Debug)]
+pub enum Metered<T, E> {
+    Succeeded { value: T, billing: Billing },
+    Failed { error: E, billing: Option<Billing> },
+}
+
+/// Result of a metered call: the provider result is always handed back unchanged, next to the
+/// outcome of booking it.
+#[derive(Debug)]
+pub struct Settled<T, E> {
+    pub result: Result<T, E>,
+    /// `Ok(None)`: the call was not charged, nothing to book.
+    pub booking: Result<Option<CostItemId>, CostError>,
+}
+
 /// Stores cost items.
 #[derive(Clone, Debug)]
 pub struct CostRecorder {
@@ -170,6 +220,46 @@ impl CostRecorder {
         .fetch_one(&self.pool)
         .await?;
         Ok(CostItemId(id))
+    }
+
+    /// The hull around every cost-causing provider call (dependency rule 4): runs `call`, books
+    /// the bill if there is one, whether the call succeeded or failed, and returns the call's
+    /// result unchanged. If booking fails, the error is logged with the correlation id and
+    /// returned next to the result, so neither is lost.
+    pub async fn metered<T, E>(
+        &self,
+        meta: CallMeta,
+        call: impl Future<Output = Metered<T, E>>,
+    ) -> Settled<T, E> {
+        let (result, billing, outcome) = match call.await {
+            Metered::Succeeded { value, billing } => (Ok(value), Some(billing), Outcome::Succeeded),
+            Metered::Failed { error, billing } => (Err(error), billing, Outcome::Failed),
+        };
+        let booking = match billing {
+            None => Ok(None),
+            Some(billing) => {
+                let item = CostItem {
+                    attribution: meta.attribution,
+                    trigger_name: meta.trigger_name,
+                    correlation_id: meta.correlation_id,
+                    provider: meta.provider,
+                    unit: meta.unit,
+                    quantity: billing.quantity,
+                    amount: billing.amount,
+                    outcome,
+                };
+                self.record(&item).await.map(Some).inspect_err(|error| {
+                    tracing::error!(
+                        correlation_id = %item.correlation_id,
+                        provider = %item.provider,
+                        trigger = %item.trigger_name,
+                        %error,
+                        "billed provider call could not be booked"
+                    );
+                })
+            }
+        };
+        Settled { result, booking }
     }
 }
 
