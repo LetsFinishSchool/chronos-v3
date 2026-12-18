@@ -31,13 +31,14 @@ sources:
   - crates/domain/src/teams/delete_preview.rs
   - crates/chronos/tests/team_delete_preview.rs
   - issue:#195
+  - issue:#197
   - crates/chronos/tests/team_delete_operation.rs
   - crates/domain/src/teams/membership.rs
   - crates/chronos/migrations/20261212020000_team_hierarchy.sql
   - crates/domain/src/teams/tree.rs
   - crates/chronos/tests/team_tree.rs
 confidence: hoch
-last-verified: 2026-12-13
+last-verified: 2026-12-18
 ---
 
 # Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
@@ -92,11 +93,11 @@ last-verified: 2026-12-13
 - **Tests:** `team_create.rs` (Unter-Team mit Verlauf und Ereignis, Kette über vier Ebenen mit Anlegen durch ein Mitglied nur des Blatts, `not_found`-Fälle ohne Schreibzugriff, Namensregeln, Probelauf), `teams.rs` (`lock_member_team_shared`). Schema-Snapshot und `frontend/packages/api` neu erzeugt.
 
 ## Operation `team.delete_preview` (#194)
-- **Code:** `crates/domain/src/teams/delete_preview.rs` (Strukturen `PreviewTeamDelete`, `TeamDeletePreview`, Operation `TeamDeletePreviewOperation`; Parameter `team_id`; `Mode::Read`, Scope `Authenticated`). Ausgabe `{ id, name, sub_teams }`, `sub_teams` = `descendants_of(...).len()`, also lebende Unter-Teams beliebiger Tiefe ohne das Team selbst. `events` ergänzt #197.
+- **Code:** `crates/domain/src/teams/delete_preview.rs` (Strukturen `PreviewTeamDelete`, `TeamDeletePreview`, Operation `TeamDeletePreviewOperation`; Parameter `team_id`; `Mode::Read`, Scope `Authenticated`). Ausgabe `{ id, name, sub_teams, appointments }`, `sub_teams` = `descendants_of(...).len()`, also lebende Unter-Teams beliebiger Tiefe ohne das Team selbst. `appointments` (seit #197) zählt die lebenden Termine des Teams und dieser Unter-Teams in einer eigenen `query_scalar!` (`team_id = ANY(...) AND deleted_at IS NULL`, lesend ohne Zeilensperre); das Ticket hieß „`events`“, der Name kollidiert mit den Ereignissen der Outbox und der Veranstaltung (F-004).
 - **Warum eigene Operation:** `Run::DryRun` ist über HTTP nicht erreichbar, die Bestätigung braucht die Zahl vor dem Löschen; der Assistent (RB-011) nutzt dieselbe Operation.
 - **Berechtigung:** `is_member` (mit Vererbung nach oben), dann `find_team`. Nichtmitglied, unbekannte und gelöschte Kennung ergeben `not_found`, ein Gast wird schon vom Scope abgelehnt.
 - **Stolperstein:** Nicht `lock_member_team` verwenden. Lesende Operationen laufen in `SET TRANSACTION READ ONLY`, `FOR UPDATE` scheitert dort. Für Lesen also `is_member` plus `find_team`.
-- **Tests:** `crates/chronos/tests/team_delete_preview.rs` (Zählung, zwei Ebenen, gelöschter Ast, Mitglied nur eines Unter-Teams, Geschwister, `not_found` ununterscheidbar, Gast, kein `history`/`outbox`, Schema-Snapshot). `tests/cli.rs` erwartet die Namensliste (jetzt vier Operationen). Keine neue `query!`, `.sqlx` blieb unverändert.
+- **Tests:** `crates/chronos/tests/team_delete_preview.rs` (Zählung, zwei Ebenen, gelöschter Ast, Mitglied nur eines Unter-Teams, Geschwister, `not_found` ununterscheidbar, Gast, kein `history`/`outbox`, Schema-Snapshot). `tests/cli.rs` erwartet die Namensliste (jetzt vier Operationen). `.sqlx` seit #197 mit der Terminzählung; Tests dazu: Zählung über Team, Unter-Team, geschwisterliche, gelöschte Teams und Termine; Mitglied nur eines Unter-Teams sieht nur dessen Zahl.
 
 ## Operation `team.delete` (#195)
 - **Code:** `TeamDelete` in `teams/delete.rs` neben `delete_team_tree` (`Mode::Write`, `Scope::Authenticated`, Parameter `team_id`, Ausgabe `{ id, deleted_teams }`, die Zahl zählt das Team mit). Ablauf: `lock_member_team` (`FOR UPDATE`, Vererbung nach oben), dann `delete_team_tree`. Nichtmitglied, Gast, unbekannte und bereits gelöschte Kennung ergeben `not_found` ohne Parameter. Die Operation verlangt keinen Bestätigungsparameter (Sache der Oberfläche, #196).
@@ -113,3 +114,9 @@ last-verified: 2026-12-13
 
 ## Stolperstein beim lokalen Lauf
 Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer DB scheitert der erste Build an `_sqlx_migrations`; erst `SQLX_OFFLINE=true cargo run -q -p chronos -- migrate`, dann normal bauen. Läuft in einem anderen Worktree schon ein Postgres auf Port 54329, einen eigenen Container mit anderem Host-Port starten (`docker run … -p 127.0.0.1:54333:5432 -v …/init-roles.sql:/docker-entrypoint-initdb.d/10-init-roles.sql:ro`) und beide URLs darauf richten. Der Port von `docker compose` war im Agenten-Setup wieder nicht erreichbar, der Socket-Workaround aus [Datenbankanbindung](datenbank-und-migrationen.md) funktioniert (Container mit `-v /tmp/c92pg:/var/run/postgresql`, `init-roles.sql` als Init-Skript, `?host=/tmp/c92pg` in den URLs).
+
+## Termine mitlöschen (#197)
+- **`team.delete`:** Nach `delete_team_tree` ruft `run` in derselben Transaktion `appointments::delete_appointments_of_teams(conn, &team_ids, group_id)` auf (das Team hält `lock_member_team` schon). Termine bekommen mit demselben `deletion_group_id` wie das Team den Löschzustand, damit sie mit dem Team wiederherstellbar bleiben (#35); früher einzeln gelöschte Termine behalten ihre Gruppe. Ausgabe `{ id, deleted_teams, deleted_appointments }`, Ereignis `team.deleted` zusätzlich mit `deleted_appointments` (Anzahl). **Annahme, vom PO im PR zu bestätigen:** kein eigener Verlaufseintrag je Termin, nur die Zeilen der Teams (wie bei Mitgliedschaften).
+- **Nebenläufigkeit:** `appointment.create` hält `FOR SHARE` auf dem Team des Termins (auch ein Unter-Team). Der `UPDATE` der Ebene in `delete_team_tree` wartet an dieser Zeile, `delete_appointments_of_teams` läuft danach als neue Anweisung (READ COMMITTED) und sieht den Termin. Test `creating_an_appointment_while_the_team_is_being_deleted_leaves_no_living_appointment` (Technik wie bei `team.create`, `person`-Zeile mit `FOR UPDATE` festhalten, auf zwei wartende Sperren warten); ohne den Aufruf schlägt er fehl (geprüft).
+- **Bereinigung:** Nach 31 Tagen entfernt `team.purge_expired` Team und mitgelöschte Termine (Test in `team_purge.rs`); kein neuer Code nötig, siehe [Bereinigung](bereinigung-geloeschter-teams.md).
+- **Schema und Typen:** `team.delete`/`team.delete_preview` im Schema-Snapshot, `frontend/packages/api/schema.json` und `generated/types.ts` neu erzeugt; die Oberfläche nutzt die neuen Felder noch nicht (eigene Tasks).
