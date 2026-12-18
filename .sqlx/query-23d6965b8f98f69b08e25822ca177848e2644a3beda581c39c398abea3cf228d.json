@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notification SET status = 'sent', sent_at = now(), next_attempt_at = NULL, last_error = NULL WHERE id = $1 AND status = 'sending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "23d6965b8f98f69b08e25822ca177848e2644a3beda581c39c398abea3cf228d"
+}
