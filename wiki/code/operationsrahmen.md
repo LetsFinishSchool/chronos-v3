@@ -13,6 +13,8 @@ sources:
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
   - crates/core/src/frame.rs
+  - crates/core/src/actor.rs
+  - crates/core/src/scope.rs
   - crates/core/src/operation.rs
   - crates/core/src/context.rs
   - crates/chronos/tests/operationsrahmen/main.rs
@@ -50,7 +52,6 @@ Der Betreiber sieht später die Kosten (F-018); hier nur der Rahmen.
 - **`Scope::Operator`** lässt nur `ActorKind::Person` mit Merkmal zu. Ablehnung ist `not_found`. Ein Betreiber bleibt Person: `Authenticated` und `Person(eigene id)` lassen ihn zu, `Rule` nicht.
 - **`Frame::test_operator()`:** wie `test_principal` in Produktion `test_principal_forbidden`; feste Kennung `Uuid::from_u128(3)` (`…0001` Test-Principal, `…0002` Regel), die `person`-Zeile entsteht erst auf Abruf, `person`-Zähltests sind unberührt.
 - **Tests:** Unit-Tests in `scope.rs`; im Rahmen-Testbinary die Beispieloperation `notes.count` (lesend, `Scope::Operator`, im Snapshot) mit `operator_scope_answers_operators_and_hides_the_rest`.
-- **Stolperstein:** Läuft schon ein Compose-Postgres eines anderen Worktrees auf Port 54329, scheitert `docker compose up --wait`; dessen Datenbank lässt sich mit denselben URLs mitnutzen (`#[sqlx::test]` legt je Test eine eigene Datenbank an), die Worker-Tests werden dann sehr langsam und einzelne schlagen unter Last fehl.
 
 ## Schemadatei (#117)
 `chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.
