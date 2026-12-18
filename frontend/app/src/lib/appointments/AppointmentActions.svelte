@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Ban, Ellipsis, Pencil } from "@lucide/svelte";
+  import { Ban, Ellipsis, Pencil, Trash2 } from "@lucide/svelte";
   import { tick } from "svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
@@ -12,9 +12,10 @@
     cancelled: boolean;
     onedit: () => void;
     oncancel: () => void;
+    ondelete: () => void;
   };
 
-  let { title, cancelled, onedit, oncancel }: Props = $props();
+  let { title, cancelled, onedit, oncancel, ondelete }: Props = $props();
 
   const menuId = $props.id();
   let open = $state(false);
@@ -37,9 +38,9 @@
     if (returnFocus) trigger?.querySelector("button")?.focus();
   }
 
-  function choose() {
+  function choose(action: () => void) {
     close(false);
-    oncancel();
+    action();
   }
 
   function keydown(event: KeyboardEvent) {
@@ -91,12 +92,19 @@
         role="menuitem"
         class="item"
         aria-disabled={cancelled ? "true" : undefined}
-        onclick={() => !cancelled && choose()}
+        onclick={() => !cancelled && choose(oncancel)}
       >
         <Icon icon={Ban} size="lg" />
         <span class="text">
           <span class="name">{t("appointment-menu-cancel")}</span>
           <span class="hint">{t(cancelled ? "appointment-menu-cancel-done" : "appointment-menu-cancel-hint")}</span>
+        </span>
+      </button>
+      <button type="button" role="menuitem" class="item" onclick={() => choose(ondelete)}>
+        <Icon icon={Trash2} size="lg" />
+        <span class="text">
+          <span class="name">{t("appointment-menu-delete")}</span>
+          <span class="hint">{t("appointment-menu-delete-hint")}</span>
         </span>
       </button>
     </div>

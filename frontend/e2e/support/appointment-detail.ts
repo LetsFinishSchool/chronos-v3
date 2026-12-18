@@ -5,6 +5,7 @@ import { createTeamViaApi, uniqueName } from "./teams";
 export const baseURL = "http://127.0.0.1:4318";
 export const APPOINTMENT_UPDATE = "**/api/v1/operations/appointment.update";
 export const APPOINTMENT_CANCEL = "**/api/v1/operations/appointment.cancel";
+export const APPOINTMENT_DELETE = "**/api/v1/operations/appointment.delete";
 
 export type Fixture = { prefix: string; id: string; title: string; team: { id: string; name: string }; day: string };
 
@@ -48,6 +49,15 @@ export async function openCancel(page: Page, title: string): Promise<Locator> {
   await moreButton(page, title).click();
   await page.getByRole("menuitem", { name: /^Absagen/ }).click();
   const dialog = page.getByRole("dialog", { name: `Termin „${title}“ absagen?` });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Öffnet das Menü und wählt „Löschen“. */
+export async function openDelete(page: Page, title: string): Promise<Locator> {
+  await moreButton(page, title).click();
+  await page.getByRole("menuitem", { name: /^Löschen/ }).click();
+  const dialog = page.getByRole("dialog", { name: `Termin „${title}“ löschen?` });
   await expect(dialog).toBeVisible();
   return dialog;
 }

@@ -1,6 +1,7 @@
 <script lang="ts">
   import { Calendar, ChevronLeft, Clock, MapPin, RefreshCw } from "@lucide/svelte";
   import { tick } from "svelte";
+  import { goto } from "$app/navigation";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import DateTile from "#lib/components/DateTile.svelte";
@@ -9,7 +10,9 @@
   import { getAppointment, type AppointmentDetail } from "./api";
   import AppointmentActions from "./AppointmentActions.svelte";
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
+  import AppointmentDeleteDialog from "./AppointmentDeleteDialog.svelte";
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
+  import { flash } from "./flash";
   import { dateText, timeLines, viewZone } from "./format";
   import ZoneNotice from "./ZoneNotice.svelte";
 
@@ -23,6 +26,9 @@
   let latest = 0;
   let editOpen = $state(false);
   let cancelOpen = $state(false);
+  let deleteOpen = $state(false);
+  // „Stattdessen absagen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
+  let switching = false;
   let notice = $state<string>();
   // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
   let pendingNotice: string | undefined;
@@ -83,6 +89,16 @@
     });
   });
 
+  function whenText(appointment: AppointmentDetail): string {
+    return t("appointment-delete-when", { date: dateText(appointment), time: timeLines(appointment, true).time });
+  }
+
+  // Der Termin ist weg: Die Liste meldet es, die Seite hier gäbe nur „nicht gefunden“ aus.
+  async function deleted() {
+    flash(t("appointment-deleted"));
+    await goto("/termine");
+  }
+
   const cancelled = $derived(view.kind === "ready" && view.appointment.status === "cancelled");
 </script>
 
@@ -104,6 +120,10 @@
         oncancel={() => {
           notice = undefined;
           cancelOpen = true;
+        }}
+        ondelete={() => {
+          notice = undefined;
+          deleteOpen = true;
         }}
       />
     {/if}
@@ -186,6 +206,24 @@
     oncancelled={(appointment) => applied(appointment, t("appointment-cancel-done", { title: appointment.title }))}
     onstale={stale}
     onclose={() => dialogClosed("[data-appointment-more]")}
+  />
+  <AppointmentDeleteDialog
+    bind:open={deleteOpen}
+    {id}
+    title={view.kind === "ready" ? view.appointment.title : ""}
+    when={view.kind === "ready" ? whenText(view.appointment) : ""}
+    {cancelled}
+    ondeleted={deleted}
+    onstale={stale}
+    oninstead={() => {
+      switching = true;
+      deleteOpen = false;
+      cancelOpen = true;
+    }}
+    onclose={() => {
+      if (switching) switching = false;
+      else void dialogClosed("[data-appointment-more]");
+    }}
   />
 </main>
 
