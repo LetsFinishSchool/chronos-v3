@@ -4,6 +4,30 @@ expression: "Frame::describe()"
 ---
 [
   {
+    "description": "Counts all notes; reserved for the operator.",
+    "mode": "read",
+    "name": "notes.count",
+    "params": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "title": "CountNotes",
+      "type": "object"
+    },
+    "result": {
+      "$schema": "https://json-schema.org/draft/2020-12/schema",
+      "properties": {
+        "count": {
+          "format": "int64",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "count"
+      ],
+      "title": "NotesCounted",
+      "type": "object"
+    }
+  },
+  {
     "description": "Creates a note owned by the given person.",
     "mode": "write",
     "name": "notes.create",
