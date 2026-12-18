@@ -15,7 +15,7 @@ use super::targets::{NotificationTargets, targets_of};
 pub const EMAIL_MAX_CHARS: usize = 254;
 
 /// Prüft eine Adresse und gibt sie getrimmt zurück: nicht leer, höchstens
-/// [`EMAIL_MAX_CHARS`] Zeichen, genau ein `@` mit Text davor und danach. Ob die Adresse
+/// [`EMAIL_MAX_CHARS`] Zeichen, ohne Leer- und Steuerzeichen, genau ein `@` mit Text davor und danach. Ob die Adresse
 /// zustellbar ist, zeigt erst die Bestätigung.
 pub fn validate_email(email: &str) -> Result<&str, Error> {
     let trimmed = email.trim();
@@ -24,6 +24,10 @@ pub fn validate_email(email: &str) -> Result<&str, Error> {
     }
     if trimmed.chars().count() > EMAIL_MAX_CHARS {
         return Err(email_error("too_long").with("max", EMAIL_MAX_CHARS.to_string()));
+    }
+    // Whitespace und Steuerzeichen im Innern könnten beim Versand Kopfzeilen einschleusen.
+    if trimmed.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(email_error("invalid"));
     }
     match trimmed.split_once('@') {
         Some((local, domain))

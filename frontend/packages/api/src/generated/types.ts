@@ -472,12 +472,18 @@ p256dh: string
 user_agent?: string
 }
 export interface PushSubscriptionAddResult {
+/**
+ * Identifier of the stored subscription; unchanged when an existing one was updated.
+ */
 id: string
 }
 export interface PushSubscriptionListParams {
 
 }
 export interface PushSubscriptionListResult {
+/**
+ * Subscriptions of the calling person, oldest first.
+ */
 subscriptions: PushSubscriptionEntry[]
 }
 export interface PushSubscriptionEntry {
@@ -485,7 +491,13 @@ export interface PushSubscriptionEntry {
  * RFC 3339 timestamp in UTC.
  */
 created_at: string
+/**
+ * Identifier of the subscription, for `push_subscription.remove`.
+ */
 id: string
+/**
+ * User agent of the browser that subscribed.
+ */
 user_agent: string
 }
 export interface PushSubscriptionRemoveParams {
@@ -495,6 +507,9 @@ export interface PushSubscriptionRemoveParams {
 id: string
 }
 export interface PushSubscriptionRemoveResult {
+/**
+ * Identifier of the removed subscription.
+ */
 id: string
 }
 export interface PushSubscriptionRemoveExpiredParams {
@@ -504,6 +519,9 @@ export interface PushSubscriptionRemoveExpiredParams {
 id: string
 }
 export interface PushSubscriptionRemoveExpiredResult {
+/**
+ * Identifier of the removed subscription.
+ */
 id: string
 }
 export interface TeamCreateParams {

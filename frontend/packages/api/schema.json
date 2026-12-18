@@ -1090,6 +1090,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
+            "description": "Identifier of the stored subscription; unchanged when an existing one was updated.",
             "format": "uuid",
             "type": "string"
           }
@@ -1119,10 +1120,12 @@
                 "type": "string"
               },
               "id": {
+                "description": "Identifier of the subscription, for `push_subscription.remove`.",
                 "format": "uuid",
                 "type": "string"
               },
               "user_agent": {
+                "description": "User agent of the browser that subscribed.",
                 "type": "string"
               }
             },
@@ -1137,6 +1140,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "subscriptions": {
+            "description": "Subscriptions of the calling person, oldest first.",
             "items": {
               "$ref": "#/$defs/PushSubscriptionEntry"
             },
@@ -1173,6 +1177,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
+            "description": "Identifier of the removed subscription.",
             "format": "uuid",
             "type": "string"
           }
@@ -1207,6 +1212,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "id": {
+            "description": "Identifier of the removed subscription.",
             "format": "uuid",
             "type": "string"
           }

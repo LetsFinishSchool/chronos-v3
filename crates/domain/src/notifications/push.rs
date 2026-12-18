@@ -61,6 +61,7 @@ pub struct AddPushSubscription {
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct PushSubscriptionAdded {
+    /// Identifier of the stored subscription; unchanged when an existing one was updated.
     pub id: Uuid,
 }
 
@@ -158,6 +159,7 @@ pub struct RemovePushSubscription {
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct PushSubscriptionRemoved {
+    /// Identifier of the removed subscription.
     pub id: Uuid,
 }
 
@@ -244,7 +246,9 @@ pub struct ListPushSubscriptions {}
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct PushSubscriptionEntry {
+    /// Identifier of the subscription, for `push_subscription.remove`.
     pub id: Uuid,
+    /// User agent of the browser that subscribed.
     pub user_agent: String,
     /// RFC 3339 timestamp in UTC.
     pub created_at: String,
@@ -253,6 +257,7 @@ pub struct PushSubscriptionEntry {
 #[derive(Serialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct PushSubscriptionsListed {
+    /// Subscriptions of the calling person, oldest first.
     pub subscriptions: Vec<PushSubscriptionEntry>,
 }
 

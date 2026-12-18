@@ -4,8 +4,7 @@
 ALTER TABLE person
     ADD COLUMN notify_email text,
     ADD COLUMN notify_email_confirmed_at timestamptz,
-    -- Ein Gast oder eine Regel hat nie eine Adresse; die Länge prüft der Code vorab, die
-    -- Datenbank hält nur die Grenze aus RFC 5321.
+    -- Grenze aus RFC 5321; die genaue Prüfung macht der Code vorab.
     ADD CONSTRAINT person_notify_email_length CHECK (char_length(notify_email) BETWEEN 1 AND 254),
     -- NULL im CHECK lässt durch: Ohne Adresse darf es keine Bestätigung geben.
     ADD CONSTRAINT person_notify_email_confirmed_needs_address

@@ -104,6 +104,9 @@ async fn invalid_addresses_are_refused_with_the_field_email(pool: PgPool) {
         ("a@b@c.org", "invalid"),
         ("@example.org", "invalid"),
         ("anna@", "invalid"),
+        ("a b@example.org", "invalid"),
+        ("a@example.org\nBcc: x@y.org", "invalid"),
+        ("a@exa\tmple.org", "invalid"),
         (too_long.as_str(), "too_long"),
     ];
 
