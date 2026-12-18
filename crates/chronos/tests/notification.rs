@@ -443,7 +443,8 @@ async fn parallel_callers_claim_disjoint_rows(pool: PgPool) {
         .map(|c| c.id.get())
         .collect();
 
+    assert_eq!(ids.len(), 20, "insgesamt genau 20 Übernahmen");
     ids.sort_unstable();
     ids.dedup();
-    assert_eq!(ids.len(), 20, "jede Zeile genau einmal");
+    assert_eq!(ids.len(), 20, "keine Zeile doppelt");
 }
