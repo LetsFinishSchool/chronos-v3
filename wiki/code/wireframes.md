@@ -38,6 +38,8 @@ sources:
   - designs/wireframes/generator/S18-antwort-setzen.py
   - issue:#134
   - designs/wireframes/generator/S30-profil.py
+  - issue:#132
+  - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
 last-verified: 2026-12-18
 ---
@@ -202,3 +204,7 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Namensgrenze:** 64 Zeichen, vom PO festgelegt (2026-12-18, Ticket 30 und 308; zuerst als Annahme 32 wie beim Teamnamen gezeichnet).
 - **Vorschläge (PO prüft im PR):** Sprachauswahl mit „Browsersprache“, „Deutsch“, „English“ (Eigennamen); Fehler erst beim Absenden; Meldung „Profil gespeichert“ statt Weiterleitung; Hinweis zur Datensparsamkeit als Text unter dem Formular. Auswahlfeld mit Wert und Formular-Skelett sind im Story-Wireframe gezeichnet (S105 kennt das Auswahlfeld nur als Platzhalterwert).
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil und Desktop angesehen.
+## S19 Antwortübersicht (#132)
+- `S19-antwortuebersicht.py` lädt `S239-termin-detail.py` und ersetzt dessen gestrichelten Platz „Antwortübersicht“ durch eine Karte „Antworten“ (Mobil/Tablet unter Nachrichten, Desktop rechte Spalte). Gruppenzeile je Zugesagt/Abgesagt/Offen als Button mit Symbol, Zahl, Winkel und alphabetischer Namensliste (spaltenweise, bis drei Spalten); über 500 Namen „und N weitere“; gestrichelte Pille für „Zeitweise“ (Story 55).
+- Zustände: Normal (aufgeklappt; eingeklappt mit langer Liste), Leer (noch niemand geantwortet / Team mit einer Person, „Niemand“), Laden (Skelett), Fehler (Alert im Bereich), Ohne Berechtigung (= Seite „Termin nicht gefunden“), „Nur Zeitpunkt“ ohne Bereich.
+- Symbole: `hourglass` (Offen) und `contrast` (Zeitweise) aus dem Entwurf fehlen in `icons.py`; ersatzweise `clock`, „Zeitweise“ ohne Symbol. Keine neuen Tokens oder S105-Komponenten.
