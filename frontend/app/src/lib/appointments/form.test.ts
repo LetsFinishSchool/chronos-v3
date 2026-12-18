@@ -1,6 +1,7 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TeamEntry } from "@chronos/api";
-import { changesOf, firstError, formError, teamOptions, validate, valuesFromAppointment, type FormValues } from "#lib/appointments/form";
+import { changesOf, firstError, formError, teamOptions, validate, valuesFromAppointment, zonePreview, type FormValues } from "#lib/appointments/form";
+import { setLanguage } from "#lib/i18n";
 
 const valid: FormValues = {
   kind: "ranged",
@@ -156,5 +157,36 @@ describe("formError", () => {
     expect(formError("starts", "invalid")).toEqual({ field: "start", error: "required" });
     expect(formError("ends", "not-after-start")).toEqual({ field: "end", error: "not-after-start" });
     expect(formError("title", "too-long")).toEqual({ field: "title", error: "too-long" });
+  });
+});
+
+describe("zonePreview", () => {
+  const values = { kind: "ranged" as const, title: "", teamId: "", startDate: "2026-12-14", startTime: "19:00", endDate: "2026-12-14", endTime: "21:00", location: "", description: "" };
+  const resolvedOptions = Intl.DateTimeFormat.prototype.resolvedOptions;
+  const browserZone = (timeZone: string) =>
+    vi.spyOn(Intl.DateTimeFormat.prototype, "resolvedOptions").mockImplementation(function (this: Intl.DateTimeFormat) {
+      return { ...resolvedOptions.call(this), timeZone };
+    });
+
+  beforeEach(() => setLanguage("de"));
+  afterEach(() => vi.restoreAllMocks());
+
+  it("rechnet die Eingabe in die Zone der Person um", () => {
+    browserZone("Europe/London");
+    expect(zonePreview(values, "Europe/Berlin")).toBe("Bei dir: Mo., 14.12., 18:00 – 20:00 Uhr (Europe/London)");
+  });
+
+  it("rechnet eine Frist als Zeitpunkt", () => {
+    browserZone("Europe/London");
+    expect(zonePreview({ ...values, kind: "point" }, "Europe/Berlin")).toBe("Bei dir: Mo., 14.12., 18:00 Uhr (Europe/London)");
+  });
+
+  it("zeigt nichts bei gleicher Zone, unvollständiger Eingabe oder Ende vor dem Beginn", () => {
+    browserZone("Europe/Berlin");
+    expect(zonePreview(values, "Europe/Berlin")).toBeUndefined();
+    browserZone("Europe/London");
+    expect(zonePreview({ ...values, startTime: "" }, "Europe/Berlin")).toBeUndefined();
+    expect(zonePreview({ ...values, endTime: "" }, "Europe/Berlin")).toBeUndefined();
+    expect(zonePreview({ ...values, endTime: "18:00" }, "Europe/Berlin")).toBeUndefined();
   });
 });

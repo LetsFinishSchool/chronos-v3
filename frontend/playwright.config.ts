@@ -15,6 +15,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     locale: "de-DE",
+    // Die Oberfläche zeigt Zeiten in der Zone des Browsers; die Tests erwarten Berliner Zeit, solange sie nichts anderes setzen.
+    timezoneId: "Europe/Berlin",
   },
   projects: [
     { name: "chromium", testIgnore: "components/**", use: { ...devices["Desktop Chrome"] } },

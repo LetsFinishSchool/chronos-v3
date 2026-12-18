@@ -11,6 +11,7 @@
   import { groupAppointments, type Group } from "./format";
   import AppointmentRow from "./AppointmentRow.svelte";
   import NextCard from "./NextCard.svelte";
+  import ZoneNotice from "./ZoneNotice.svelte";
 
   // `past`: die Unterseite „Vergangene Termine“, sonst die Liste der kommenden.
   let { past = false }: { past?: boolean } = $props();
@@ -133,6 +134,7 @@
     {#if view.empty}
       <p class="empty">{t("appointments-past-empty")}</p>
     {:else}
+      <ZoneNotice />
       {@render groups(view.groups, "h2")}
       {#if view.truncated}<Alert variant="info">{t("appointments-truncated-past")}</Alert>{/if}
     {/if}
@@ -142,6 +144,7 @@
       <Button variant="secondary" href="/teams">{t("appointments-empty-teams")}</Button>
     </div>
   {:else}
+    {#if !view.empty}<ZoneNotice />{/if}
     <section class="next" aria-labelledby="appointments-next">
       <h2 class="eyebrow" id="appointments-next">{t("home-next")}</h2>
       {#if view.next}

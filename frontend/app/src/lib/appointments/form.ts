@@ -1,11 +1,16 @@
 import type { TeamEntry } from "@chronos/api";
 import { buildTree, type TeamNode } from "#lib/teams/tree";
+import { personPreview } from "./format";
+import { instantFromLocal } from "./zone";
 import type { AppointmentChanges, AppointmentDetail, AppointmentKindChoice, CreateField, CreateFieldReason } from "./api";
 
 // Spiegel von `TITLE_MAX_CHARS`, `LOCATION_MAX_CHARS` und `DESCRIPTION_MAX_CHARS` im Server (#241); verbindlich bleibt dessen Prüfung.
 export const TITLE_MAX_CHARS = 100;
 export const LOCATION_MAX_CHARS = 100;
 export const DESCRIPTION_MAX_CHARS = 2000;
+
+// Neue Termine entstehen in dieser Zone, wie es der Hinweis im Dialog sagt (`appointment-timezone-hint`).
+export const CREATE_TIME_ZONE = "Europe/Berlin";
 
 export type FormValues = {
   kind: AppointmentKindChoice;
@@ -55,6 +60,21 @@ export function validate(values: FormValues): FormErrors {
   if (length(values.location) > LOCATION_MAX_CHARS) errors.location = "too-long";
   if (length(values.description) > DESCRIPTION_MAX_CHARS) errors.description = "too-long";
   return errors;
+}
+
+/** „Bei dir: …“: die eingegebene Zeit in der Zone der Person; leer, solange die Eingabe unvollständig ist oder nichts umzurechnen bleibt. */
+export function zonePreview(values: FormValues, zone: string): string | undefined {
+  const start = localTime(values.startDate, values.startTime);
+  const startsAt = start && instantFromLocal(start, zone);
+  if (!startsAt) return undefined;
+  let endsAt: Date | null = null;
+  if (values.kind === "ranged") {
+    const end = localTime(values.endDate, values.endTime);
+    const parsed = end && instantFromLocal(end, zone);
+    if (!parsed || parsed <= startsAt) return undefined;
+    endsAt = parsed;
+  }
+  return personPreview({ starts_at: startsAt.toISOString(), ends_at: endsAt?.toISOString() ?? null, time_zone: zone });
 }
 
 export function firstError(errors: FormErrors): FormField | undefined {

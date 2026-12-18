@@ -136,39 +136,6 @@ test.describe("Terminliste mit dem echten Server", () => {
       deleteAppointments(prefix);
     }
   });
-
-  // Der Browser steht absichtlich in einer anderen Zone: Maßgeblich ist die Zeitzone des Termins.
-  test.describe("Zeitzone des Termins", () => {
-    test.use({ timezoneId: "America/New_York" });
-
-    test("im Sommer und im Winter steht dieselbe Ortszeit (MESZ und MEZ), auch in der Liste", async ({ page, request }) => {
-      const prefix = `Tz${uniqueName(6)}`;
-      const team = await createTeamViaApi(request, baseURL, uniqueName());
-      try {
-        const summer = await createAppointmentViaApi(request, baseURL, { team_id: team.id, title: `${prefix}Sommer`, kind: "meeting", starts_local: "2030-07-15T19:00:00", ends_local: "2030-07-15T21:00:00" });
-        const winter = await createAppointmentViaApi(request, baseURL, { team_id: team.id, title: `${prefix}Winter`, kind: "meeting", starts_local: "2030-12-16T19:00:00", ends_local: "2030-12-16T21:00:00" });
-        const expected = await page.request.post("/api/v1/operations/appointment.get", { data: { id: summer.id }, headers: { origin: baseURL } });
-        // Der Server hat die Zeit in UTC gespeichert: Sommer 17:00, Winter 18:00.
-        expect((await expected.json()).starts_at).toMatch(/T17:00:00/);
-
-        for (const [id, day] of [
-          [summer.id, "Montag, 15. Juli 2030"],
-          [winter.id, "Montag, 16. Dezember 2030"],
-        ] as const) {
-          await page.goto(`/termine/${id}`);
-          await expect(page.getByRole("definition").nth(0)).toHaveText(day);
-          await expect(page.getByRole("definition").nth(1)).toHaveText("19:00 – 21:00 Uhr");
-        }
-
-        await page.goto("/termine");
-        await expect(appointmentLinks(page, prefix)).toHaveCount(2);
-        await expect(appointmentLinks(page, prefix).filter({ hasText: `${prefix}Sommer` })).toContainText("19:00 – 21:00 Uhr");
-        await expect(appointmentLinks(page, prefix).filter({ hasText: `${prefix}Winter` })).toContainText("19:00 – 21:00 Uhr");
-      } finally {
-        deleteAppointments(prefix);
-      }
-    });
-  });
 });
 
 test.describe("Zustände der Terminliste", () => {
