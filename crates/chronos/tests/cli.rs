@@ -639,6 +639,8 @@ fn schema_lists_the_registered_operations() {
             "appointment.get",
             "appointment.list",
             "appointment.update",
+            "person.get_profile",
+            "person.update_profile",
             "team.create",
             "team.delete",
             "team.delete_preview",
