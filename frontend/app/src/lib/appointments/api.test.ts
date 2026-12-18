@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cancelAppointment, createAppointment, getAppointment, listAppointments, updateAppointment } from "#lib/appointments/api";
+import { cancelAppointment, createAppointment, deleteAppointment, getAppointment, listAppointments, updateAppointment } from "#lib/appointments/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -172,5 +172,25 @@ describe("cancelAppointment", () => {
   it("meldet jeden anderen Fehler als failed", async () => {
     const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
     expect(await cancelAppointment(id, { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("deleteAppointment", () => {
+  it("löscht den Termin", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ id, title: "Leiterrunde" }));
+    expect(await deleteAppointment(id, { fetch })).toEqual({ kind: "deleted" });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/appointment.delete");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ id });
+  });
+
+  it("bildet not_found auf „nicht mehr verfügbar“ ab", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await deleteAppointment(id, { fetch })).toEqual({ kind: "gone" });
+  });
+
+  it("meldet jeden anderen Fehler als failed", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
+    expect(await deleteAppointment(id, { fetch })).toEqual({ kind: "failed" });
+    expect(await deleteAppointment(id, { fetch: vi.fn().mockRejectedValue(new TypeError("offline")) })).toEqual({ kind: "failed" });
   });
 });

@@ -9,6 +9,11 @@ sources:
   - issue:#246
   - issue:#250
   - issue:#285
+  - issue:#290
+  - frontend/app/src/lib/appointments/AppointmentDeleteDialog.svelte
+  - frontend/app/src/lib/appointments/flash.ts
+  - frontend/e2e/appointment-delete.spec.ts
+  - frontend/e2e/story-appointment-delete.spec.ts
   - frontend/app/src/lib/appointments/zone.ts
   - frontend/e2e/appointments-zone.spec.ts
   - frontend/app/src/lib/appointments/AppointmentCreateDialog.svelte
@@ -101,7 +106,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -341,9 +346,15 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Stolpersteine E2E:** Die Teamliste des Test-Principals wächst mit jedem Lauf, ein Team nie vorgewählt annehmen; Teams im Test über `selectOption({ label })` wählen. In Mocks zählt der erste `team.list`-Aufruf der Liste, der zweite dem Dialog. Das Bottom Sheet blendet 32 px verschoben ein: Maße erst mit `reducedMotion: "reduce"` messen. Tab verlässt das modale Dialog-Element in die Browseroberfläche (`activeElement` ist dann `body`). `app-frame.spec.ts` „Leiste unten“ ist im Volllauf selten rot, weil die Teamliste durch parallele Tests wächst; einzeln grün.
 
 ## Termin bearbeiten und absagen (#250)
-- **Dateien in `lib/appointments/`:** `AppointmentEditDialog` (lädt beim Öffnen `appointment.get`; Zustände Laden, Ladefehler, nicht verfügbar, abgesagt, Formular), `AppointmentCancelDialog` (`stackedActions`, Fokus auf „Nicht absagen“ über `data-cancel-keep`, Dialog fokussiert sonst den Schließen-Knopf), `AppointmentActions` (Button „Bearbeiten“ und Menü „Weitere Aktionen“, eigenes Menü mit `role=menu`; kein Eintrag „Löschen“, das gehört zu #290), `field-messages.ts` (Meldungen je Feld, von Anlegen und Bearbeiten geteilt). `form.ts`: `valuesFromAppointment`, `changesOf` (nur Geändertes, bei „Nur Zeitpunkt“ nie ein Ende), `formError`. `api.ts`: `updateAppointment` (Fälle `updated`/`invalid`/`cancelled`/`gone`/`failed`), `cancelAppointment`.
+- **Dateien in `lib/appointments/`:** `AppointmentEditDialog` (lädt beim Öffnen `appointment.get`; Zustände Laden, Ladefehler, nicht verfügbar, abgesagt, Formular), `AppointmentCancelDialog` (`stackedActions`, Fokus auf „Nicht absagen“ über `data-cancel-keep`, Dialog fokussiert sonst den Schließen-Knopf), `AppointmentActions` (Button „Bearbeiten“ und Menü „Weitere Aktionen“, eigenes Menü mit `role=menu`; „Löschen“ seit #290), `field-messages.ts` (Meldungen je Feld, von Anlegen und Bearbeiten geteilt). `form.ts`: `valuesFromAppointment`, `changesOf` (nur Geändertes, bei „Nur Zeitpunkt“ nie ein Ende), `formError`. `api.ts`: `updateAppointment` (Fälle `updated`/`invalid`/`cancelled`/`gone`/`failed`), `cancelAppointment`.
 - **Serverfehler:** Ein inzwischen abgesagter Termin kommt als `validation_error` mit `field=status`, `reason=cancelled` (#248), nicht als `state_conflict`; `not_found` heißt „nicht mehr verfügbar“. Abgesagt und nicht verfügbar zeigen im Dialog nur eine Warnung und „Schließen“; die Detailseite lädt dann still neu (`load(id, true)`).
 - **Detailseite:** Nach Speichern oder Absagen ist die Antwort des Servers schon der neue Stand (`applied`), ein Neuladen würde die Aktionen und damit den Fokus entfernen. Die Statusmeldung wird erst nach dem Schließen des Dialogs eingefügt (sonst sagt Hilfstechnik sie nicht an). Fokus danach: „Bearbeiten“ bzw. „Weitere Aktionen“, bei abgesagtem Termin das zweite.
 - **Namen der Aktionen** nennen den Termin (`appointment-edit-named`, `appointment-more-named`, WCAG 2.5.3); Texte `appointment-edit-*`, `appointment-cancel-*`, die Statusmeldung nach dem Absagen heißt `appointment-cancel-done`, weil `appointment-cancelled` das Abzeichen der Liste ist.
 - **Ohne Änderung** schließt „Speichern“ den Dialog ohne Anfrage und ohne Meldung (Wireframe S15).
 - **E2E-Stolpersteine:** `aria-disabled` gilt für Playwright als nicht anklickbar, `click({ force: true })`. Der Rahmen um das Menü-Symbol ist nicht fokussierbar, Fokus zurück auf den Knopf selbst. Tabelle `history` hat keinen Zustand (`new_state`), die geänderten Felder stehen in `outbox.payload->>'changed'` (Leerzeichen nach dem Komma). Hilfen: `e2e/support/appointment-detail.ts`. Tests: `appointment-edit.spec.ts`, `appointment-cancel.spec.ts`, `story-appointment-change.spec.ts`.
+
+## Termin löschen (#290)
+- **Dateien in `lib/appointments/`:** `AppointmentDeleteDialog` (Aufbau wie `AppointmentCancelDialog`: `stackedActions`, Fokus auf „Abbrechen“ über `data-delete-keep`, Fälle Normal/Laden/Fehler/„nicht mehr verfügbar“; zeigt Titel und Zeit, damit gleiche Titel unterscheidbar sind; ohne den Hinweis „30 Tage wiederherstellbar“, PO 2026-12-17, der kommt mit #35), `flash.ts` (Meldung für die nächste Seite, einmal abholbar), `deleteAppointment` in `api.ts` (`deleted`/`gone`/`failed`). Menü: „Löschen“ steht nach „Absagen“ und ist auch bei abgesagtem Termin aktiv.
+- **Ablauf:** Der Dialog bleibt nach der Antwort im Ladezustand, bis `goto("/termine")` fertig ist; die Detailseite setzt vorher `flash("Termin gelöscht")`. `AppointmentList` holt die Meldung beim Mounten ab, zeigt sie nach dem Laden als Alert (`role=status`) und fokussiert sie (Wireframe S143). Ein späterer Besuch der Liste zeigt sie nicht noch einmal.
+- **„Stattdessen absagen“** (Textlink im Dialog, nur bei nicht abgesagtem Termin) schließt den Löschen-Dialog und öffnet den Absagen-Dialog; `switching` in `AppointmentDetailView` verhindert, dass das Schließen den Fokus auf „Weitere Aktionen“ zurückholt.
+- **Tests:** `appointment-delete.spec.ts` (Abläufe, Fehlerfälle, Tastatur, 320 px), `appointment-delete-a11y.spec.ts` (axe de/en, auch mit Dialog), `story-appointment-delete.spec.ts` (Verlauf `appointment.delete`, Ereignis `appointment.deleted` ohne weitere Ereignisse, `deleted_at` und `deletion_group_id` per `psql`). Stolperstein lokal: `npx playwright test` ohne `--project=chromium` startet auch den Komponenten-Server und scheitert nach 60 s mit „Timed out waiting … webServer“, wenn der nicht erreichbar ist.

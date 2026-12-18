@@ -8,6 +8,7 @@
   import { listTeams } from "#lib/teams/api";
   import { listAppointments, type Appointment, type AppointmentDetail } from "./api";
   import AppointmentCreateDialog from "./AppointmentCreateDialog.svelte";
+  import { takeFlash } from "./flash";
   import { groupAppointments, type Group } from "./format";
   import AppointmentRow from "./AppointmentRow.svelte";
   import NextCard from "./NextCard.svelte";
@@ -29,6 +30,7 @@
 
   let createOpen = $state(false);
   let notice = $state<string>();
+  let noticeRef = $state<HTMLElement>();
   let createTrigger: Element | null = null;
   let createdId: string | undefined;
   let createdTitle = "";
@@ -86,7 +88,15 @@
     createdId = undefined;
   }
 
-  onMount(() => void load());
+  // Eine Meldung der vorigen Seite (Termin gelöscht) bekommt nach dem Laden den Fokus; vorher gäbe es sie noch nicht.
+  onMount(() => {
+    notice = takeFlash();
+    void load().then(async () => {
+      if (!notice) return;
+      await tick();
+      noticeRef?.focus();
+    });
+  });
 </script>
 
 <svelte:head>
@@ -108,7 +118,7 @@
   </div>
 
   {#if notice && view.kind !== "loading"}
-    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
+    <div class="notice"><Alert variant="success" bind:ref={noticeRef} onclose={() => (notice = undefined)}>{notice}</Alert></div>
   {/if}
 
   {#if view.kind === "error"}
