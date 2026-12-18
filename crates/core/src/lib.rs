@@ -6,6 +6,7 @@ pub mod accounts;
 mod actor;
 mod consumer;
 mod context;
+pub mod costs;
 pub mod db;
 mod environment;
 mod error;

@@ -1,0 +1,194 @@
+//! Kostenposten: Einzelposten je kostenverursachendem Aufruf (K-005, RB-010, QA-009).
+
+use std::fmt;
+
+use sqlx::PgPool;
+use uuid::Uuid;
+
+use crate::actor::PersonId;
+
+/// Amount in micro-euros (1 EUR = 1,000,000). Never negative. Only EUR exists; callers convert
+/// foreign currencies before recording.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
+pub struct MicroEur(i64);
+
+/// The given amount is negative.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct NegativeAmount(pub i64);
+
+impl fmt::Display for NegativeAmount {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        write!(f, "amount {} micro-euros is negative", self.0)
+    }
+}
+
+impl std::error::Error for NegativeAmount {}
+
+impl MicroEur {
+    pub const ZERO: Self = Self(0);
+
+    pub const fn new(micro_eur: i64) -> Result<Self, NegativeAmount> {
+        if micro_eur < 0 {
+            Err(NegativeAmount(micro_eur))
+        } else {
+            Ok(Self(micro_eur))
+        }
+    }
+
+    pub const fn get(self) -> i64 {
+        self.0
+    }
+
+    /// `None` on overflow: sums never wrap silently.
+    pub const fn checked_add(self, other: Self) -> Option<Self> {
+        match self.0.checked_add(other.0) {
+            Some(sum) => Some(Self(sum)),
+            None => None,
+        }
+    }
+}
+
+/// Whom a cost item is charged to. There is deliberately no default and no "none" variant:
+/// items that cannot be attributed do not exist (K-005).
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Attribution {
+    Person(PersonId),
+    /// A team id; `core` does not know the domain type `TeamId`.
+    Team(Uuid),
+}
+
+/// Result of the billed call. Failed calls can still be charged.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub enum Outcome {
+    Succeeded,
+    Failed,
+}
+
+impl Outcome {
+    const fn as_db(self) -> &'static str {
+        match self {
+            Self::Succeeded => "succeeded",
+            Self::Failed => "failed",
+        }
+    }
+}
+
+/// Identifier of a stored cost item.
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
+pub struct CostItemId(Uuid);
+
+impl CostItemId {
+    pub const fn uuid(self) -> Uuid {
+        self.0
+    }
+}
+
+/// One billable call to a provider.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct CostItem {
+    pub attribution: Attribution,
+    /// Name of the operation or event that caused the call, e.g. `appointment.created`.
+    pub trigger_name: String,
+    /// Links the item to history and events (K-009).
+    pub correlation_id: Uuid,
+    pub provider: String,
+    /// What `quantity` counts, e.g. `email`, `message`, `token`.
+    pub unit: String,
+    pub quantity: u64,
+    pub amount: MicroEur,
+    pub outcome: Outcome,
+}
+
+/// Why a cost item could not be recorded.
+#[derive(Debug)]
+pub enum CostError {
+    /// The quantity does not fit the database column.
+    QuantityOutOfRange(u64),
+    Database(sqlx::Error),
+}
+
+impl fmt::Display for CostError {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        match self {
+            Self::QuantityOutOfRange(quantity) => {
+                write!(f, "quantity {quantity} is out of range")
+            }
+            Self::Database(error) => write!(f, "cost item not stored: {error}"),
+        }
+    }
+}
+
+impl std::error::Error for CostError {
+    fn source(&self) -> Option<&(dyn std::error::Error + 'static)> {
+        match self {
+            Self::QuantityOutOfRange(_) => None,
+            Self::Database(error) => Some(error),
+        }
+    }
+}
+
+impl From<sqlx::Error> for CostError {
+    fn from(error: sqlx::Error) -> Self {
+        Self::Database(error)
+    }
+}
+
+/// Stores cost items.
+#[derive(Clone, Debug)]
+pub struct CostRecorder {
+    pool: PgPool,
+}
+
+impl CostRecorder {
+    pub const fn new(pool: PgPool) -> Self {
+        Self { pool }
+    }
+
+    /// Stores the item on its own connection, never in the transaction of an operation: the
+    /// provider call has happened and is billed even if the operation rolls back afterwards.
+    pub async fn record(&self, item: &CostItem) -> Result<CostItemId, CostError> {
+        let quantity = i64::try_from(item.quantity)
+            .map_err(|_| CostError::QuantityOutOfRange(item.quantity))?;
+        let (person, team) = match item.attribution {
+            Attribution::Person(person) => (Some(person.uuid()), None),
+            Attribution::Team(team) => (None, Some(team)),
+        };
+        let id: Uuid = sqlx::query_scalar(
+            "INSERT INTO cost_item (person_id, team_id, trigger_name, correlation_id, provider, \
+             unit, quantity, amount_micro_eur, outcome, occurred_at) \
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, now()) RETURNING id",
+        )
+        .bind(person)
+        .bind(team)
+        .bind(&item.trigger_name)
+        .bind(item.correlation_id)
+        .bind(&item.provider)
+        .bind(&item.unit)
+        .bind(quantity)
+        .bind(item.amount.get())
+        .bind(item.outcome.as_db())
+        .fetch_one(&self.pool)
+        .await?;
+        Ok(CostItemId(id))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn micro_eur_rejects_negative_values() {
+        assert_eq!(MicroEur::new(-1), Err(NegativeAmount(-1)));
+        assert_eq!(MicroEur::new(0), Ok(MicroEur::ZERO));
+        assert_eq!(MicroEur::new(i64::MAX).unwrap().get(), i64::MAX);
+    }
+
+    #[test]
+    fn micro_eur_sums_do_not_overflow_silently() {
+        let max = MicroEur::new(i64::MAX).unwrap();
+        let one = MicroEur::new(1).unwrap();
+        assert_eq!(max.checked_add(one), None);
+        assert_eq!(one.checked_add(one), MicroEur::new(2).ok());
+    }
+}
