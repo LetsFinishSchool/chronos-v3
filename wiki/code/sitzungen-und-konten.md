@@ -2,6 +2,7 @@
 title: Sitzungs- und Kontospeicher
 type: code
 sources:
+  - issue:#307
   - issue:#158
   - issue:#156
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
@@ -10,7 +11,7 @@ sources:
   - crates/chronos/migrations/20261204020000_session.sql
   - crates/chronos/tests/sessions.rs
 confidence: hoch
-last-verified: 2026-12-08
+last-verified: 2026-12-18
 ---
 
 # Sitzungs- und Kontospeicher
@@ -18,9 +19,9 @@ last-verified: 2026-12-08
 Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in `crates/core` (Stand #156). OIDC-Protokoll (#157), Cookie und Endpunkte (#158, siehe [Anmeldung im Web](anmeldung-und-sitzung-web.md)) und der Heartbeat-Ablauf (#159, siehe [Sitzungs-Heartbeat](session-heartbeat.md)) bauen darauf auf.
 
 ## Bausteine
-- **`accounts::find_or_create_by_subject(conn, sub) -> PersonId`**: legt beim ersten Login eine Person (`kind = 'person'`) an. `INSERT … ON CONFLICT (oidc_subject) DO NOTHING RETURNING id`, bei Konflikt `SELECT`; schreibt bei Folge-Logins nichts.
+- **`accounts::find_or_create_by_subject(conn, sub, display_name: Option<&str>) -> PersonId`**: legt beim ersten Login eine Person (`kind = 'person'`) mit dem Namen an. `INSERT … ON CONFLICT (oidc_subject) DO NOTHING RETURNING id`; bei Konflikt und vorhandenem Namen aus Keycloak `UPDATE person SET display_name = $2 WHERE oidc_subject = $1 AND display_name IS NULL`, dann `SELECT`. Ein gesetzter Name wird nie überschrieben, ein `NULL`-Bestandskonto bekommt ihn beim nächsten Login (#307). Spalte `person.display_name` (nullable, ohne `CHECK`, Migration `20261218010000_person_display_name.sql`); Lesen und Ändern folgen mit #308.
 - **`session::SessionStore`** (Pool plus `SessionKeys`): `create`, `resolve`, `end`, `end_by_oidc_session`, `end_by_subject`, `delete_expired`, `claim_due_for_refresh`. **Jede Methode bekommt die Uhr als `SystemTime`**, Tests warten nie.
-- **`SessionStore::sign_in(sub, sid, refresh, now)`** (#158): `find_or_create_by_subject` plus `create`.
+- **`SessionStore::sign_in(sub, display_name, sid, refresh, now)`** (#158, Name seit #307): `find_or_create_by_subject` plus `create`.
 - **`SessionToken`**: 256 Bit aus `getrandom`, base64url ohne Auffüllung; `Debug` zeigt den Wert nicht. In der Datenbank steht nur `SHA-256` des Strings. Aus dem Cookie wird es mit `from_cookie_value` gebaut.
 - **`SessionKeys`**: Kennung → 32 Byte plus aktuelle Kennung; `Debug` zeigt nur Kennungen. `SessionKeys::from_spec` liest das Umgebungsformat, `seal_text`/`open_text` verschlüsseln Cookie-Werte (#158).
 - **`RefreshClaim`**: hält eine Transaktion mit `FOR UPDATE SKIP LOCKED`. Verwerfen (Drop) gibt die Zeile unverändert frei.
@@ -39,6 +40,8 @@ Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in 
 `crates/chronos/tests/sessions.rs`, `accounts.rs`, `session_schema.rs` (`#[sqlx::test]`), Krypto und Token als Unit-Tests in `crates/core/src/session/`. Gezielt: `cargo nextest run -p chronos --test sessions`.
 
 ## Stolpersteine
+- **Migrations-Zeitstempel parallel arbeitender Zweige:** Ein geteilter lokaler Postgres, den ein anderer Worktree schon migriert hat, bricht `chronos migrate` mit „previously applied but has been modified“ (gleiche Version, anderer Inhalt) oder wegen fremder Versionen. Eigenen Container starten (`docker run … -p 127.0.0.1:54337:5432 -v tools/db/init-roles.sql:/docker-entrypoint-initdb.d/10-init-roles.sql:ro postgres:19`) und `DATABASE_URL`/`DATABASE_URL_APP` darauf richten. Mehrere `#[sqlx::test]`-Läufe gegen dieselbe Instanz stören sich außerdem („database is being accessed by other users“).
+- **Datenschutz (QA-007):** Der Anzeigename steht in keinem Log; Fehlertexte des Kerns enthalten gebundene Werte nicht.
 - **`aes-gcm` 0.11:** `Nonce` ist `Array<u8, U12>` (ohne Turbofish nutzen, `Nonce::<Aes256Gcm>` ist falsch), `Key::from_slice` ist veraltet (`&(*key).into()`).
 - **Rootless Docker (Port nicht erreichbar):** Ersatz wie in `code/datenbank-und-migrationen.md`: Postgres-Container mit gemountetem Socket-Verzeichnis (`/tmp/c156pg`) und `?host=`-URL; Migration vor dem ersten Bauen mit `sqlx migrate run --source crates/chronos/migrations`, weil `db.rs` ein `query_scalar!` enthält.
 - **Sperrdauer des Anspruchs:** `RefreshClaim` hält Zeilensperre und Pool-Verbindung über den ganzen Keycloak-Aufruf. In der Zeit warten `resolve` (stündliches Schreiben), `end`, `end_by_*` auf dieselbe Sitzung. Der HTTP-Aufruf braucht ein Zeitlimit (der Heartbeat setzt `refresh_timeout`), der Pool genug Verbindungen.
