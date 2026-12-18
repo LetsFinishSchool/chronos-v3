@@ -32,7 +32,7 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [Anmeldung, Abmeldung und Sitzung im Web](code/anmeldung-und-sitzung-web.md): `/auth/login|callback|logout`, `/api/v1/session`, Cookies, Principal-Quelle, Origin-Prüfung, Konfiguration (`CHRONOS_SESSION_KEYS` u. a.), Testmodus, Stolpersteine (#158); `/auth/backchannel-logout` ohne Origin-Prüfung, Antwortcodes (#160); öffentlicher Endpunkt `GET /api/v1/instance` und `CHRONOS_INSTANCE_LABEL` (#224)
 - [Image, Helm-Chart und Deployment](code/image-und-deployment.md): Dockerfile, Chart `deploy/helm/chronos`, Migrationsjob (Hook nur bei Upgrade), TLS über cert-manager (#144), Anmeldung: `oidc`-Werte und von Hand anzulegendes Secret `chronos-oidc` (#162), Limits, CI-Jobs `chart`/`image`/`deploy`, offene Prüfungen; `instanceLabel` nur für Web und nur bei gesetztem Wert (#224)
 
-- [Identity-Adapter](code/identity-adapter.md): OIDC-Client (ring + reqwest, kein openidconnect), Mock-Dienst `test-support`, Fehlerabbildung, Stolpersteine (#157), Scope `profile` und `Login.display_name` (#307)
+- [Identity-Adapter](code/identity-adapter.md): OIDC-Client (ring + reqwest, kein openidconnect), Mock-Dienst `test-support`, Fehlerabbildung, Rollen aus dem ID-Token, Scope `profile` und `Login.display_name`, Stolpersteine (#157, #307, #319)
 - [Sitzungs-Heartbeat im Worker](code/session-heartbeat.md): `refresh_next`/`run_heartbeat`, Wartezeiten aus der Zeit seit `refresh_failed_since`, Stopp mit Gnadenfrist, Alarm, Konfiguration (Annahme, mit #158 abzugleichen), Tests (#159)
 
 ## Lektionen
