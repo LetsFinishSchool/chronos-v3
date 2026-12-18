@@ -422,12 +422,46 @@ SCREENS = [dict(caption="Termin-Detail · %s" % label, draw=detail_factory(item,
 
 NOT_APPLICABLE = [
     "Leer: nicht zutreffend. Die Antwort hat keinen leeren Zustand: Ohne gespeicherte Antwort ist sie „noch nicht"
-    " geantwortet“ (hervorgehoben, siehe Normal).",
+    " geantwortet“ (hervorgehoben, siehe Normal). Die Terminliste ohne Termine (S239) hat keine Antwort.",
     "Ohne Berechtigung: gezeichnet als Termin beim Speichern nicht mehr verfügbar und als Termin nicht gefunden;"
-    " sonst gibt es keine Berechtigungsstufen (M-002).",
+    " sonst gibt es keine Berechtigungsstufen (M-002). Nur die antwortende Person ändert ihre Antwort: Die Oberfläche"
+    " kennt nur die eigene, fremde Antworten zeigt Story 19.",
+    "Mitglied und Externer: gleichwertig (M-002), derselbe Block. Jetzt nur für angemeldete Personen; der Gastpfad"
+    " über Link folgt mit #51 und ist hier nicht gezeichnet.",
 ]
 
-CANVAS_NOTES = []
+REUSE = "\n".join([
+    "Neue Komponenten: keine (nicht Teil dieses Tasks). Genutzt aus S105: Button (primär, sekundär, Gefahr, laden,"
+    " deaktiviert), Badge (neutral, Erfolg, Warnung, Gefahr), Alert (Fehler, Warnung), Datumskachel, „Als Nächstes“"
+    " mit Termin, App-Rahmen; aus S239 Detail, Terminliste, Seitenkopf und Rahmenlayout.",
+    "Im Story-Wireframe gezeichnet, keine Komponenten: Antwortblock aus zwei Buttons mit gewähltem Zustand und der"
+    " Antwortstatus in der Zeile; die Karte „Deine Antwort“ im Detail.",
+    "Anmerkung für den Product Owner (nicht erfunden, Meldung im Ticket): Ein Button mit gewähltem Zustand"
+    " (Umschalter-Button, aria-pressed) ist in S105 nicht als Variante geführt; er ist hier aus vorhandenen"
+    " Varianten zusammengesetzt (gewählt = primär bzw. Gefahr, sonst sekundär). Wiederkehrt das Muster (Zeitweise,"
+    " Story 19, Gastpfad), lohnt ein Design-System-Task. Es fehlen Token und Button-Variante für Erfolg;"
+    " die Zusage ist deshalb primär gefüllt, nicht grün. Warnung-Alert weiter ohne border.warning (Ersatz"
+    " {border.default}, wie in S105).",
+])
+
+CANVAS_NOTES = [
+    "Story 18 „Antwort setzen und ändern“ (Ticket 18, Task 131). Die Antwort ersetzt die gestrichelten Plätze aus"
+    " S239: „Deine Antwort“ im Termin-Detail (Task 270), die Antwort in der Terminzeile und in „Als Nächstes“"
+    " (Task 269). Zu sehen: Normal (noch nicht geantwortet, zugesagt, abgesagt), Laden (wird gespeichert), Fehler"
+    " (Speichern fehlgeschlagen), Ohne Berechtigung (Termin nicht mehr verfügbar, nicht gefunden), Termin hat begonnen,"
+    " Termin abgesagt, Nur Zeitpunkt. Nicht Teil: „Zeitweise“ (RM-003), Antwort per Link ohne Konto (F-002, #51),"
+    " Antwortübersicht (Story 19), Nachrichten (Story 73), Umsetzung der Oberfläche.",
+    "Festlegungen (Product Owner 2026-12-18): Antworten sind Zusage und Absage, kein „zeitweise“, kein Hinweistext."
+    " Jetzt nur für angemeldete Personen; „Mitglied und Externer gleichwertig“ gilt mit dem Gastpfad (#51) später."
+    " Nach Terminbeginn und bei abgesagtem Termin ist die Antwort nur lesbar; Termine „Nur Zeitpunkt“ haben keine"
+    " Antwort. Ziel: auf 320 px höchstens zwei Interaktionen bis zur gespeicherten Antwort (QA-005): in Detail und"
+    " „Als Nächstes“ eine (Zusage oder Absage antippen), aus der Terminzeile zwei (Zeile, dann Antwort).",
+    "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
+    " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
+    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.",
+    REUSE,
+]
 
 
 def main():
