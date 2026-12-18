@@ -188,7 +188,6 @@ def detail_factory(item, st):
 
 
 
-
 # --- Anmerkungen zum Antwortblock ---------------------------------------------
 
 BLOCK_NOTE = (
@@ -266,9 +265,7 @@ def detail_extra_screens():
             "Ab Terminbeginn ist die Antwort nur lesbar (M-003). Statt der Buttons steht das Badge der gegebenen"
             " Antwort (Erfolg „Zugesagt“) rechts der Überschrift, darunter response-closed-started „Der Termin hat"
             " begonnen.“ ({typography.style.body-s-regular}, {text.muted}). Karte neutral, kein Rot, kein Fokus.",
-            "Beginn ist der gespeicherte Beginn des Termins; ein laufendes Treffen bleibt in der Liste (S239). Wer die"
-            " Seite offen hält, sieht die Buttons verschwinden, sobald der Server den Beginn gemeldet hat: Ein"
-            " Speichern danach scheitert mit einem Fehler und die Seite lädt neu.",
+            "Beginn ist der gespeicherte Beginn des Termins; ein laufendes Treffen bleibt in der Liste (S239).",
         ]),
         dict(caption="Termin-Detail · Zustand Normal: Termin hat begonnen, nicht geantwortet (nur lesbar)",
              draw=detail_factory(DETAIL, state(closed="started")), page=True, column=sd.COLUMN, notes=[
