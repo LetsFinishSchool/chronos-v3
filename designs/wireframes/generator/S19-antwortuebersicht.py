@@ -77,7 +77,7 @@ def group_data(zugesagt, abgesagt, offen, offen_more=0):
 DATA_NORMAL = group_data(NAMES_ZUGESAGT, NAMES_ABGESAGT, NAMES_OFFEN)
 DATA_LONG = group_data(NAMES_ZUGESAGT, NAMES_ABGESAGT, NAMES_LONG, MORE_COUNT)
 DATA_NOBODY_ANSWERED = group_data([], [], ["Emma Brandt", "Jonas Keller", "Lena Vogt", "Mia Sommer"])
-DATA_ONE_PERSON = group_data(["Du"], [], [])
+DATA_ONE_PERSON = group_data(["Emma Brandt"], [], [])
 
 
 # --- Bereich ------------------------------------------------------------------
@@ -241,7 +241,7 @@ SCREENS = [
         " Token), spaltenweise gefüllt, damit die Reihenfolge lesbar bleibt.",
         "Wer sieht den Bereich: alle Mitglieder des Teams, ohne Rollen (PO 2026-12-18; Unter-Team-Mitglieder zählen"
         " mit, M-002). „Offen“ sind Team-Mitglieder ohne Antwort. Die eigene Person steht unter ihrem Namen, wie die"
-        " übrigen (Entwurf: „Du“ ist nur Beispiel für Story 18).",
+        " übrigen.",
         "Grundzustand der Gruppen: aufgeklappt. Nach einer Antwort der Person (Story 18) wird der Bereich neu"
         " geladen; Aktualisierungen laufen ohne eigene Meldung.",
         "Vierte Gruppe „Zeitweise“ (Story 55): gestrichelte Pille wie die übrigen Plätze ({border.default},"
