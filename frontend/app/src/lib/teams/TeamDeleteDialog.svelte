@@ -48,6 +48,12 @@
     document.getElementById(cancelId)?.focus();
   }
 
+  // Mit beiden Zahlen stapeln die Aktionen anders; Svelte baut sie dann neu und der Fokus fällt auf den Seitenanfang zurück.
+  async function refocusIfLost() {
+    await tick();
+    if (document.activeElement === document.body) document.getElementById(cancelId)?.focus();
+  }
+
   async function count() {
     if (!team) return;
     const mine = ++session;
@@ -58,6 +64,7 @@
     if (result.kind === "previewed") {
       const { subTeams, appointments } = result.preview;
       phase = { kind: "ready", subTeams, appointments, deleteFailed: false };
+      void refocusIfLost();
     }
     else if (result.kind === "not-permitted") unavailable();
     else {

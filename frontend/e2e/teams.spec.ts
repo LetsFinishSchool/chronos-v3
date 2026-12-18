@@ -1577,3 +1577,171 @@ test.describe("Team-Baum: Führungslinien", () => {
   });
 });
 
+
+// Task #336: Der Löschdialog nennt Unter-Teams und Termine (Wireframe S12), je Sprache mit Ein- und Mehrzahl.
+type CountCase = { children: number; appointments: number; text: string; submit: string; rows: [string, string][] };
+
+const COUNT_CASES: Record<"de" | "en", CountCase[]> = {
+  de: [
+    { children: 0, appointments: 0, text: "Das Team „Alpha“ hat keine Unter-Teams und wird gelöscht.", submit: "Team löschen", rows: [] },
+    {
+      children: 0,
+      appointments: 1,
+      text: "Das Team „Alpha“ hat keine Unter-Teams und wird mit seinem Termin gelöscht.",
+      submit: "Team und 1 Termin löschen",
+      rows: [["Termine", "1"]],
+    },
+    {
+      children: 0,
+      appointments: 5,
+      text: "Das Team „Alpha“ hat keine Unter-Teams und wird mit seinen 5 Terminen gelöscht.",
+      submit: "Team und 5 Termine löschen",
+      rows: [["Termine", "5"]],
+    },
+    { children: 1, appointments: 0, text: "Das Team „Alpha“ und sein Unter-Team werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.", submit: "Team und 1 Unter-Team löschen", rows: [["Unter-Teams", "1"]] },
+    {
+      children: 1,
+      appointments: 1,
+      text: "Das Team „Alpha“, sein Unter-Team und 1 Termin werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.",
+      submit: "Team, 1 Unter-Team und 1 Termin löschen",
+      rows: [
+        ["Unter-Teams", "1"],
+        ["Termine", "1"],
+      ],
+    },
+    {
+      children: 3,
+      appointments: 5,
+      text: "Das Team „Alpha“, seine 3 Unter-Teams und 5 Termine werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.",
+      submit: "Team, 3 Unter-Teams und 5 Termine löschen",
+      rows: [
+        ["Unter-Teams", "3"],
+        ["Termine", "5"],
+      ],
+    },
+  ],
+  en: [
+    { children: 0, appointments: 0, text: "The team “Alpha” has no sub-teams and will be deleted.", submit: "Delete team", rows: [] },
+    {
+      children: 0,
+      appointments: 1,
+      text: "The team “Alpha” has no sub-teams and will be deleted with its appointment.",
+      submit: "Delete team and 1 appointment",
+      rows: [["Appointments", "1"]],
+    },
+    {
+      children: 0,
+      appointments: 5,
+      text: "The team “Alpha” has no sub-teams and will be deleted with its 5 appointments.",
+      submit: "Delete team and 5 appointments",
+      rows: [["Appointments", "5"]],
+    },
+    { children: 1, appointments: 0, text: "The team “Alpha” and its sub-team will be deleted. This also applies to sub-teams you are not a member of.", submit: "Delete team and 1 sub-team", rows: [["Sub-teams", "1"]] },
+    {
+      children: 1,
+      appointments: 1,
+      text: "The team “Alpha”, its sub-team and 1 appointment will be deleted. This also applies to sub-teams you are not a member of.",
+      submit: "Delete team, 1 sub-team and 1 appointment",
+      rows: [
+        ["Sub-teams", "1"],
+        ["Appointments", "1"],
+      ],
+    },
+    {
+      children: 3,
+      appointments: 5,
+      text: "The team “Alpha”, its 3 sub-teams and 5 appointments will be deleted. This also applies to sub-teams you are not a member of.",
+      submit: "Delete team, 3 sub-teams and 5 appointments",
+      rows: [
+        ["Sub-teams", "3"],
+        ["Appointments", "5"],
+      ],
+    },
+  ],
+};
+
+for (const language of ["de", "en"] as const) {
+  test.describe(`Team löschen mit Terminen (${language})`, () => {
+    test.use({ locale: language === "de" ? "de-DE" : "en-GB" });
+    const openAlpha = async (page: Page) => {
+      const label = language === "de" ? "Team „Alpha“ löschen" : "Delete team “Alpha”";
+      await page.getByRole("button", { name: label }).click();
+      const dialog = page.getByRole("dialog", { name: language === "de" ? "Team „Alpha“ löschen?" : "Delete team “Alpha”?" });
+      await expect(dialog).toBeVisible();
+      return dialog;
+    };
+
+    for (const { children, appointments, text, submit, rows } of COUNT_CASES[language]) {
+      test(`${children} Unter-Teams, ${appointments} Termine: Satz, Zeilen und Gefahr-Button`, async ({ page }) => {
+        await fakeDeletion(page, [entry(1, "Alpha")], { subTeams: () => children, appointments: () => appointments });
+        await page.goto("/teams");
+
+        const dialog = await openAlpha(page);
+
+        await expect(dialog.locator("p.text")).toHaveText(text);
+        await expect(dialog.getByRole("term")).toHaveText(rows.map(([term]) => term));
+        await expect(dialog.getByRole("definition")).toHaveText(rows.map(([, count]) => count));
+        await expect(dialog.getByRole("button", { name: submit, exact: true })).toBeEnabled();
+      });
+    }
+
+    test("Löschen schlägt fehl: Zahlen und Fehlermeldung bleiben im Dialog, Löschen lässt sich wiederholen", async ({ page }) => {
+      await fakeDeletion(page, [entry(1, "Alpha")], { subTeams: () => 3, appointments: () => 5 });
+      await page.unroute(DELETE);
+      await page.route(DELETE, (route) => json(route, { code: "internal", params: {} }, 500));
+      await page.goto("/teams");
+
+      const dialog = await openAlpha(page);
+      await dialog.getByRole("button", { name: COUNT_CASES[language][5]!.submit, exact: true }).click();
+
+      await expect(dialog.getByRole("alert")).toHaveText(language === "de" ? "Das Team konnte nicht gelöscht werden. Bitte erneut versuchen." : "The team could not be deleted. Please try again.");
+      await expect(dialog.getByRole("definition")).toHaveText(["3", "5"]);
+      await expect(dialog.getByRole("button", { name: COUNT_CASES[language][5]!.submit, exact: true })).toBeEnabled();
+    });
+  });
+}
+
+test.describe("Team löschen: Anordnung der Aktionen", () => {
+  const button = (page: Page, name: string | RegExp) => page.getByRole("dialog").getByRole("button", { name, exact: typeof name === "string" });
+
+  for (const width of [768, 1280]) {
+    test(`${width} px: mit Unter-Teams und Terminen stehen die Aktionen untereinander, Hauptaktion oben`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await fakeDeletion(page, [entry(1, "Alpha")], { subTeams: () => 3, appointments: () => 5 });
+      await page.goto("/teams");
+      await openDelete(page, "Alpha");
+
+      // Der Dialog blendet beim Öffnen ein; erst danach sind die Maße stabil.
+      await expect
+        .poll(async () => {
+          const primary = (await button(page, "Team, 3 Unter-Teams und 5 Termine löschen").boundingBox())!;
+          const cancel = (await button(page, "Abbrechen").boundingBox())!;
+          return [Math.abs(primary.x - cancel.x) < 1, Math.abs(primary.width - cancel.width) < 1, primary.y + primary.height <= cancel.y];
+        })
+        .toEqual([true, true, true]);
+    });
+
+    test(`${width} px: mit Terminen allein stehen die Aktionen nebeneinander`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 800 });
+      await fakeDeletion(page, [entry(1, "Alpha")], { appointments: () => 5 });
+      await page.goto("/teams");
+      await openDelete(page, "Alpha");
+
+      const primary = (await button(page, "Team und 5 Termine löschen").boundingBox())!;
+      const cancel = (await button(page, "Abbrechen").boundingBox())!;
+      expect(Math.abs(primary.y - cancel.y)).toBeLessThan(2);
+      expect(cancel.x + cancel.width).toBeLessThan(primary.x);
+    });
+  }
+
+  test("Tastaturreihenfolge folgt der Anordnung: gestapelt zuerst die Hauptaktion", async ({ page }) => {
+    await page.setViewportSize({ width: 1280, height: 800 });
+    await fakeDeletion(page, [entry(1, "Alpha")], { subTeams: () => 3, appointments: () => 5 });
+    await page.goto("/teams");
+    await openDelete(page, "Alpha");
+    await expect(button(page, "Abbrechen")).toBeFocused();
+
+    await page.keyboard.press("Shift+Tab");
+    await expect(button(page, "Team, 3 Unter-Teams und 5 Termine löschen")).toBeFocused();
+  });
+});
