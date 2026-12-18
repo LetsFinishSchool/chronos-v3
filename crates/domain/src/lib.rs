@@ -4,4 +4,5 @@
 
 pub mod appointments;
 pub mod notification_targets;
+pub mod notifications;
 pub mod teams;
