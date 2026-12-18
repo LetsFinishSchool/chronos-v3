@@ -158,3 +158,16 @@ export async function cancelAppointment(id: string, options?: CallOptions): Prom
     return { kind: "failed" };
   }
 }
+
+export type DeleteAppointmentResult = { kind: "deleted" } | { kind: "gone" } | { kind: "failed" };
+
+// `not_found` heißt: unbekannt, keine Mitgliedschaft, gelöschtes Team oder schon gelöscht; der Server unterscheidet es absichtlich nicht.
+export async function deleteAppointment(id: string, options?: CallOptions): Promise<DeleteAppointmentResult> {
+  try {
+    await call("appointment.delete", { id }, options);
+    return { kind: "deleted" };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "gone" };
+    return { kind: "failed" };
+  }
+}
