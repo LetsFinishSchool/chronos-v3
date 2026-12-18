@@ -347,7 +347,9 @@ fn display_name(claims: &Value) -> Option<String> {
         .into_iter()
         .find_map(|claim| {
             let value = claims.get(claim)?.as_str()?.trim();
-            (!value.is_empty()).then(|| value.chars().take(DISPLAY_NAME_MAX_CHARS).collect())
+            let cut: String = value.chars().take(DISPLAY_NAME_MAX_CHARS).collect();
+            let cut = cut.trim_end();
+            (!cut.is_empty()).then(|| cut.to_owned())
         })
 }
 
@@ -530,6 +532,12 @@ mod tests {
         let cut = display_name(&json!({ "name": long })).unwrap();
         assert_eq!(cut.chars().count(), DISPLAY_NAME_MAX_CHARS);
         assert!(cut.chars().all(|c| c == 'ä'));
+
+        let spaced = format!("{} tail", "x".repeat(DISPLAY_NAME_MAX_CHARS - 1));
+        assert_eq!(
+            display_name(&json!({ "name": spaced })),
+            Some("x".repeat(DISPLAY_NAME_MAX_CHARS - 1))
+        );
 
         let exact = "x".repeat(DISPLAY_NAME_MAX_CHARS);
         assert_eq!(display_name(&json!({ "name": exact.clone() })), Some(exact));
