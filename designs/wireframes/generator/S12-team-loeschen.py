@@ -1,4 +1,4 @@
-"""Wireframe zu Story 12 „Team löschen“ (Task 185, Termine ergänzt mit Task 335).
+"""Wireframe zu Story 12 „Team löschen“ (Task 185).
 
 Dieses Skript ist die Quelle von S12-team-loeschen.excalidraw und S12-team-loeschen.svg.
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
@@ -146,7 +146,6 @@ def paragraph(text, style="body-m-regular", color="text.primary"):
 
 
 def count_row(label, count):
-    """Zeile „Bezeichnung  Zahl“ im Dialog (Rahmen, Zahl rechtsbündig)."""
     def draw(pen, x, y, w):
         row_h = 2 * T.px("space.2") + s105.BODY_M_LINE
         pen.rect(x, y, w, row_h, stroke=T.color("border.default"), radius=T.px("radius.md"))
@@ -308,14 +307,14 @@ DIALOG_SCREENS = [
     dict(caption="Dialog Team löschen · Zustand Normal (Team mit Unter-Teams)", draw=delete_dialog(
         title_of(DELETED), body_for(DELETED, DELETED_CHILDREN), ACTIONS_CHILDREN), notes=[
         DIALOG_NOTE,
-        "Titel team.delete.title „Team „Jugendkreis“ löschen?“. Text team.delete.text.children nennt Team und"
-        " Zahl der Unter-Teams (Fluent-Mehrzahl, Parameter $name und $children) und, dass auch Unter-Teams ohne"
+        "Titel team.delete.title „Team „Jugendkreis“ löschen?“. Text team.delete.text (eine Fluent-Nachricht für alle Varianten) nennt Team und"
+        " Zahl der Unter-Teams (Fluent-Mehrzahl, Parameter $name, $children, $appointments) und, dass auch Unter-Teams ohne"
         " eigene Mitgliedschaft der Person mitgelöscht werden (Vorschlag; der Product Owner prüft, ob das so"
         " gewollt ist).",
         "Darunter die Zahl als Zeile team.delete.children „Unter-Teams  3“ (Rahmen {border.default},"
         " {radius.md}): gezählt werden alle Unter-Teams, nicht nur die direkten (wie in S10). Keine Zeile „Termine“,"
         " weil weder „Jugendkreis“ noch seine Unter-Teams Termine haben.",
-        "Gefahr-Button „Team und 3 Unter-Teams löschen“ (team.delete.submit.children, Parameter $children): Die"
+        "Gefahr-Button „Team und 3 Unter-Teams löschen“ (team.delete.submit, Parameter $children und $appointments, wie in allen Varianten): Die"
         " Beschriftung nennt die Zählung (Story 12, Kriterium 1). Mobil: die Aktionen stehen untereinander in"
         " voller Breite, die Beschriftung bricht um; ab Tablet nebeneinander.",
     ]),
@@ -324,7 +323,7 @@ DIALOG_SCREENS = [
                             [(BTN_CANCEL, "Fokus"), (CONFIRM_ONE_APPOINTMENT, "normal")]), notes=[
              DIALOG_NOTE,
              "Zeile team.delete.appointments „Termine  1“ (Rahmen {border.default}, {radius.md}) unter dem Satz"
-             " team.delete.text.appointments „… wird mit seinem Termin gelöscht.“ (Fluent-Einzahl, Parameter"
+             " team.delete.text „… wird mit seinem Termin gelöscht.“ (Fluent-Einzahl, Parameter"
              " $appointments). Gezählt werden die Termine des Teams und aller seiner Unter-Teams (Task 197);"
              " es gibt keine Zeile „Unter-Teams“.",
              "Gefahr-Button „Team und 1 Termin löschen“ (team.delete.submit, Parameter $children und"
@@ -342,7 +341,7 @@ DIALOG_SCREENS = [
         title_of(DELETED), body_for(DELETED, DELETED_CHILDREN, DELETED_APPOINTMENTS),
         [(BTN_CANCEL, "Fokus"), (CONFIRM_CHILDREN_APPOINTMENTS, "normal")]), notes=[
         DIALOG_NOTE,
-        "Beide Zeilen untereinander: „Unter-Teams  3“, dann „Termine  5“. Der Satz nennt beide Zahlen („… seine 3"
+        "Satz ebenfalls team.delete.text. Beide Zeilen untereinander: „Unter-Teams  3“, dann „Termine  5“. Der Satz nennt beide Zahlen („… seine 3"
         " Unter-Teams und 5 Termine werden gelöscht. …“).",
         "Gefahr-Button „Team, 3 Unter-Teams und 5 Termine löschen“ (Vorschlag, der Product Owner bestätigt ihn"
         " im PR): Die Beschriftung nennt beide Zählungen, damit das Ergebnis ohne den Satz davor klar bleibt. Sie"
