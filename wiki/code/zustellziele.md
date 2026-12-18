@@ -3,7 +3,7 @@ title: Zustellziele (E-Mail-Adresse und Push-Abos)
 type: code
 sources:
   - issue:#328
-  - crates/chronos/migrations/20261218000000_notification_targets.sql
+  - crates/chronos/migrations/20261218130000_notification_targets.sql
   - crates/domain/src/notification_targets/mod.rs
   - crates/domain/src/notification_targets/email.rs
   - crates/domain/src/notification_targets/push.rs
