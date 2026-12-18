@@ -1086,7 +1086,11 @@ def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, 
     else:
         area = (SIDEBAR_WIDTH, 0, width - SIDEBAR_WIDTH, height)
 
-    def draw(pen, x, y):
+    def draw(pen, x, y, part="all"):
+        """part: \"frame\" ohne Konto-Menü, \"menu\" nur das Menü (zum Zeichnen über dem Seiteninhalt)."""
+        shell = pen
+        if part == "menu":
+            pen = Pen()
         pen.rect(x, y, width, height, fill=T.color("bg.page"), stroke=CHROME_STROKE)
         menu_at = None
         if auth == "out" or kind == "bar":
@@ -1101,8 +1105,8 @@ def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, 
         elif auth == "in" and kind == "sidebar":
             ay = draw_sidebar(pen, x, y, height, staging, active, menu_open)
             menu_at = (x + FLOAT_GAP + T.px("space.2"), ay - FLOAT_GAP - account_menu_height(account))
-        if auth == "in" and menu_open:
-            draw_account_menu(pen, *menu_at, account=account)
+        if auth == "in" and menu_open and part != "frame":
+            draw_account_menu(shell, *menu_at, account=account)
         return width, height
     return draw, area
 
