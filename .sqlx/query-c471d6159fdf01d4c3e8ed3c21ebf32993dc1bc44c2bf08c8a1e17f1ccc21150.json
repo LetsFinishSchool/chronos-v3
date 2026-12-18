@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notification SET status = 'pending', last_error = $3, next_attempt_at = 'epoch'::timestamptz + $2::bigint * interval '1 microsecond' WHERE id = $1 AND status = 'sending'",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c471d6159fdf01d4c3e8ed3c21ebf32993dc1bc44c2bf08c8a1e17f1ccc21150"
+}
