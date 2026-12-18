@@ -54,6 +54,8 @@ pub struct Login {
     pub subject: String,
     /// `sid` of the ID token: the identity service's session, target of back-channel logout.
     pub session_id: String,
+    /// Prefill for the account's display name from the claims `name` or `preferred_username`.
+    pub display_name: Option<String>,
     pub refresh_token: Secret,
 }
 
