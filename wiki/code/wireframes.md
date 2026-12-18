@@ -36,6 +36,8 @@ sources:
   - designs/wireframes/generator/S143-termin-loeschen.py
   - issue:#131
   - designs/wireframes/generator/S18-antwort-setzen.py
+  - issue:#134
+  - designs/wireframes/generator/S30-profil.py
 confidence: mittel
 last-verified: 2026-12-18
 ---
@@ -193,3 +195,10 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Antwortblock: „Zusage“ (check) und „Absage“ (x) als zwei Buttons, ein Tippen speichert (QA-005: eine Interaktion in Detail und Karte, zwei aus der Zeile). Gewählt: Zusage primär, Absage Gefahr (Rot bleibt der eigenen Absage), sonst sekundär. Nach Beginn oder bei abgesagtem Termin nur ein Statusbadge (Erfolg, Gefahr, neutral „Nicht geantwortet“) und „Der Termin hat begonnen.“ bzw. „… ist abgesagt.“. Die Terminzeile ist ein Link und trägt deshalb nur das Badge, keine Buttons.
 - Technik: Das Skript lädt S239-termin-detail (`sd`) und nutzt dessen `tl`, `s9`, `s105`; es überschreibt `tl.trailing_size`/`tl.draw_trailing` der **eigenen** Modulinstanz (jedes `load()` erzeugt eine neue), die S239-Dateien bleiben unverändert. Beispieldaten der Zeilen brauchen den Schlüssel `answer` (`None`, `yes`, `no`).
 - Keine neuen Tokens oder Komponenten (nicht Teil des Tasks). Als Lücke gemeldet: kein Button-Zustand „gewählt“ (aria-pressed) und keine Erfolgs-Variante in S105; die Zusage ist deshalb primär gefüllt. Gastpfad (#51) nur als Anmerkung, nicht gezeichnet.
+
+## S30 Profil mit Anzeigename (#134)
+- `S30-profil.{excalidraw,svg}`, zwölf Bildschirme je Rahmen: Profil normal, Konto-Menü geöffnet (Name, „Profil“, „Abmelden“), gespeichert (Statusmeldung) auch mit Sprachwechsel auf English, Speichern läuft, Fehler (Name leer, zu lang, Speichern fehlgeschlagen), Profil lädt (Skelett), Profil nicht ladbar, Leer (Konto ohne Namen), Ohne Berechtigung (abgemeldet, Weiterleitung). Das Skript lädt S239-terminliste (und über dessen `s9`/`s105`) und überschreibt `tl.layout_line`, weil `/profil` keinen aktiven Navigationspunkt hat.
+- **Keine neue Komponente.** Das Konto-Menü aus S105 bekam den optionalen Parameter `account` (Name und Einträge) in `draw_app_frame`/`draw_account_menu`; Standardausgabe aller anderen Wireframes blieb byte-gleich. Neu: `draw(pen, x, y, part)` des App-Rahmens kennt `"frame"` und `"menu"`, damit das Menü **nach** dem Seiteninhalt über ihm gezeichnet werden kann (sonst deckt der Inhalt das Menü zu).
+- **Namensgrenze:** 64 Zeichen, vom PO festgelegt (2026-12-18, Ticket 30 und 308; zuerst als Annahme 32 wie beim Teamnamen gezeichnet).
+- **Vorschläge (PO prüft im PR):** Sprachauswahl mit „Browsersprache“, „Deutsch“, „English“ (Eigennamen); Fehler erst beim Absenden; Meldung „Profil gespeichert“ statt Weiterleitung; Hinweis zur Datensparsamkeit als Text unter dem Formular. Auswahlfeld mit Wert und Formular-Skelett sind im Story-Wireframe gezeichnet (S105 kennt das Auswahlfeld nur als Platzhalterwert).
+- Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil und Desktop angesehen.

@@ -1023,20 +1023,29 @@ def draw_nav_row(pen, x, y, w, item, active, chevron=False):
         pen.icon("chevron-right", x + w - T.px("space.3") - ICON_SM, y + (CONTROL - ICON_SM) / 2, ICON_SM, color)
 
 
-def account_menu_height():
-    return 2 * T.px("space.3") + T.type_style("body-s-semibold")["line"] + T.px("space.1") \
-        + len(ACCOUNT_ITEMS) * CONTROL
+def account_menu_height(account=None):
+    name_h = T.type_style("body-m-semibold")["line"] + T.px("space.1") if account else 0
+    items = account["items"] if account else ACCOUNT_ITEMS
+    return 2 * T.px("space.3") + T.type_style("body-s-semibold")["line"] + T.px("space.1") + name_h \
+        + len(items) * CONTROL
 
 
-def draw_account_menu(pen, x, y):
-    """Konto-Menü; Fokus beim Öffnen auf dem ersten Eintrag. Gibt (Breite, Höhe) zurück."""
+def draw_account_menu(pen, x, y, account=None):
+    """Konto-Menü; Fokus beim Öffnen auf dem ersten Eintrag. Gibt (Breite, Höhe) zurück.
+
+    account (dict mit name und items) zeigt unter „Konto“ den Anzeigenamen und eigene Einträge; ohne ihn gilt ACCOUNT_ITEMS.
+    """
     pad = T.px("space.3")
-    h = account_menu_height()
+    h = account_menu_height(account)
+    items = account["items"] if account else ACCOUNT_ITEMS
     pen.rect(x, y, ACCOUNT_MENU_WIDTH, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
              radius=T.px("radius.xl"))
     title_h = pen.text(x + pad, y + pad, ACCOUNT["label"], "body-s-semibold", "text.secondary")[1]
     iy = y + pad + title_h + T.px("space.1")
-    for i, item in enumerate(ACCOUNT_ITEMS):
+    if account:
+        iy += pen.text(x + pad, iy, account["name"], "body-m-semibold", "text.primary",
+                       width=ACCOUNT_MENU_WIDTH - 2 * pad)[1] + T.px("space.1")
+    for i, item in enumerate(items):
         row_y = iy + i * CONTROL
         if i == 0:
             pen.rect(x + pad / 2, row_y, ACCOUNT_MENU_WIDTH - pad, CONTROL, stroke=T.color("focus.ring"),
@@ -1060,10 +1069,11 @@ def draw_header(pen, x, y, width, side, auth, staging):
     draw_button(icon, "normal")(pen, x + width - side - bw, y + (BAR_HEIGHT - bh) / 2)
 
 
-def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, staging=False):
+def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, staging=False, account=None):
     """App-Rahmen der Seite im Fenster width × height; gibt (Breite, Höhe, Inhaltsfläche) zurück.
 
     Die Inhaltsfläche (x, y, Breite, Höhe) relativ zum Rahmen ist der Platz für den Seiteninhalt.
+    account: Name und Einträge des geöffneten Konto-Menüs, siehe draw_account_menu.
     """
     kind = frame_kind(width)
     side = T.px("space.4")
@@ -1076,7 +1086,11 @@ def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, 
     else:
         area = (SIDEBAR_WIDTH, 0, width - SIDEBAR_WIDTH, height)
 
-    def draw(pen, x, y):
+    def draw(pen, x, y, part="all"):
+        """part: \"frame\" ohne Konto-Menü, \"menu\" nur das Menü (zum Zeichnen über dem Seiteninhalt)."""
+        shell = pen
+        if part == "menu":
+            pen = Pen()
         pen.rect(x, y, width, height, fill=T.color("bg.page"), stroke=CHROME_STROKE)
         menu_at = None
         if auth == "out" or kind == "bar":
@@ -1087,12 +1101,12 @@ def draw_app_frame(width, height, auth="in", active="termine", menu_open=False, 
         elif auth == "in" and kind == "rail":
             ay = draw_rail(pen, x, y, height, staging, active, menu_open)
             menu_at = (x + RAIL_WIDTH + FLOAT_GAP, ay + PILL_HEIGHT + T.type_style("nav-compact")["line"]
-                       - account_menu_height())
+                       - account_menu_height(account))
         elif auth == "in" and kind == "sidebar":
             ay = draw_sidebar(pen, x, y, height, staging, active, menu_open)
-            menu_at = (x + FLOAT_GAP + T.px("space.2"), ay - FLOAT_GAP - account_menu_height())
-        if auth == "in" and menu_open:
-            draw_account_menu(pen, *menu_at)
+            menu_at = (x + FLOAT_GAP + T.px("space.2"), ay - FLOAT_GAP - account_menu_height(account))
+        if auth == "in" and menu_open and part != "frame":
+            draw_account_menu(shell, *menu_at, account=account)
         return width, height
     return draw, area
 
