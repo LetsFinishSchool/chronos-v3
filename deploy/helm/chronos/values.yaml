@@ -19,6 +19,9 @@ oidc:
   publicUrl: ""
   # Secret with the keys `client-secret` and `session-keys`. The chart never creates it (RB-008).
   existingSecret: ""
+  # Role in the ID token that makes someone the operator. Empty: the variable is not set and
+  # `chronos-operator` applies. Set it only if the Keycloak role has another name.
+  operatorRole: ""
 
 # Marks the instance in the UI (staging band above the logo); only `staging` is valid. Empty
 # for production: the variable is not set at all. Independent of CHRONOS_ENV, which stays
