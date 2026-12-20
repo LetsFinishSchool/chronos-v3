@@ -3,6 +3,7 @@ title: Sitzungs- und Kontospeicher
 type: code
 sources:
   - issue:#307
+  - issue:#320
   - issue:#158
   - issue:#156
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
@@ -11,7 +12,7 @@ sources:
   - crates/chronos/migrations/20261204020000_session.sql
   - crates/chronos/tests/sessions.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-20
 ---
 
 # Sitzungs- und Kontospeicher
@@ -21,7 +22,8 @@ Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in 
 ## Bausteine
 - **`accounts::find_or_create_by_subject(conn, sub, display_name: Option<&str>) -> PersonId`**: legt beim ersten Login eine Person (`kind = 'person'`) mit dem Namen an. `INSERT … ON CONFLICT (oidc_subject) DO NOTHING RETURNING id`; bei Konflikt und vorhandenem Namen aus Keycloak `UPDATE person SET display_name = $2 WHERE oidc_subject = $1 AND display_name IS NULL`, dann `SELECT`. Ein gesetzter Name wird nie überschrieben, ein `NULL`-Bestandskonto bekommt ihn beim nächsten Login (#307). Spalte `person.display_name` (nullable, ohne `CHECK`, Migration `20261218010000_person_display_name.sql`); Lesen und Ändern folgen mit #308.
 - **`session::SessionStore`** (Pool plus `SessionKeys`): `create`, `resolve`, `end`, `end_by_oidc_session`, `end_by_subject`, `delete_expired`, `claim_due_for_refresh`. **Jede Methode bekommt die Uhr als `SystemTime`**, Tests warten nie.
-- **`SessionStore::sign_in(sub, display_name, sid, refresh, now)`** (#158, Name seit #307): `find_or_create_by_subject` plus `create`.
+- **`SessionStore::sign_in(sub, display_name, operator, sid, refresh, now)`** (#158, Name seit #307, `operator` seit #320): `find_or_create_by_subject` plus Anlegen der Sitzung mit dem Betreiber-Merkmal. `create` (ohne Merkmal, für Tests und Bestehendes) legt immer `operator = false` an.
+- **Betreiber-Merkmal (#320):** Spalte `session.operator boolean NOT NULL DEFAULT false` (Migration `20261219000000_session_operator.sql`) gehört zur **Sitzung**, nicht zur Person. `resolve` liest sie und baut `Principal::operator(id)` statt `Principal::person(id)`. `RefreshClaim::set_operator(bool)` schreibt in der Transaktion des Anspruchs und wirkt mit `store_refreshed`; ein verworfener Anspruch lässt das Merkmal unverändert. Rollenname-Standard `DEFAULT_OPERATOR_ROLE = "chronos-operator"`.
 - **`SessionToken`**: 256 Bit aus `getrandom`, base64url ohne Auffüllung; `Debug` zeigt den Wert nicht. In der Datenbank steht nur `SHA-256` des Strings. Aus dem Cookie wird es mit `from_cookie_value` gebaut.
 - **`SessionKeys`**: Kennung → 32 Byte plus aktuelle Kennung; `Debug` zeigt nur Kennungen. `SessionKeys::from_spec` liest das Umgebungsformat, `seal_text`/`open_text` verschlüsseln Cookie-Werte (#158).
 - **`RefreshClaim`**: hält eine Transaktion mit `FOR UPDATE SKIP LOCKED`. Verwerfen (Drop) gibt die Zeile unverändert frei.
