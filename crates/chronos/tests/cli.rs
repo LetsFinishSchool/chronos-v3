@@ -749,6 +749,38 @@ async fn worker_process_renews_a_due_session_and_stops_on_sigterm(pool: PgPool) 
 }
 
 #[test]
+fn serve_with_an_empty_operator_role_fails_before_the_database() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("serve")
+        .env("CHRONOS_FRONTEND_DIR", FRONTEND_FIXTURE)
+        .env_remove("CHRONOS_ENV")
+        .env("DATABASE_URL_APP", "postgres://unused@127.0.0.1:9/unused")
+        .envs(oidc_env(UNREACHABLE_ISSUER))
+        .env("CHRONOS_OPERATOR_ROLE", "")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(
+        stderr.contains("CHRONOS_OPERATOR_ROLE must not be empty"),
+        "{stderr}"
+    );
+}
+
+#[test]
+fn worker_with_an_invalid_operator_role_fails_with_a_config_error() {
+    let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
+        .arg("worker")
+        .env("DATABASE_URL_APP", "postgres://unused@127.0.0.1:9/unused")
+        .env("CHRONOS_OPERATOR_ROLE", "two words")
+        .output()
+        .expect("the chronos binary starts");
+    assert_eq!(output.status.code(), Some(1));
+    let stderr = String::from_utf8_lossy(&output.stderr);
+    assert!(stderr.contains("CHRONOS_OPERATOR_ROLE"), "{stderr}");
+}
+
+#[test]
 fn worker_with_a_half_configured_identity_service_fails_with_a_config_error() {
     let output = Command::new(env!("CARGO_BIN_EXE_chronos"))
         .arg("worker")
