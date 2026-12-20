@@ -1,0 +1,2 @@
+# [2026-12-20] ingest | Issue #316, Kostenerfassung: Hülle und Architekturtest
+`CostRecorder::metered` (Posten auch bei berechnetem Fehlschlag, Buchungsfehler wird mit Korrelations-ID geloggt und zusammen mit dem Ergebnis zurückgegeben) und Architekturtest zu Regel 4 umgesetzt. `wiki/code/kostenerfassung.md` ergänzt. Stolperstein: Auf frischer Datenbank scheitert der erste Build an `query_scalar!`, dann `SQLX_OFFLINE=true cargo run -- migrate`.
