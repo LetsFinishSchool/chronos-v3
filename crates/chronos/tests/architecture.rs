@@ -560,10 +560,10 @@ const COST_CAUSING_CLIENTS: &[&str] = &["reqwest::", "lettre::", "web_push"];
 /// Quellverzeichnisse, in denen kostenverursachende Aufrufe liegen; fehlende werden übersprungen.
 const COST_CAUSING_SOURCES: &[&str] = &["../channels/src", "../adapters/src/ai"];
 
-/// Clients, die `source` nutzt, obwohl die Datei die Hülle `metered(` nicht aufruft.
+/// Clients, die `source` nutzt, obwohl die Datei die Hülle (`.metered(`) nicht aufruft.
 fn unmetered_clients_in(source: &str) -> Vec<&'static str> {
     let code = without_comments(source);
-    if code.contains("metered(") {
+    if code.contains(".metered(") {
         return Vec::new();
     }
     COST_CAUSING_CLIENTS
@@ -634,6 +634,14 @@ fn ignores_cost_causing_clients_and_the_hull_in_comments() {
     );
     assert_eq!(
         unmetered_clients_in("// metered( steht nur im Kommentar\nuse reqwest::Client;"),
+        vec!["reqwest::"]
+    );
+}
+
+#[test]
+fn does_not_mistake_similar_names_for_the_hull() {
+    assert_eq!(
+        unmetered_clients_in("fn metered(x: u8) {}\nuse reqwest::Client;\nis_metered();"),
         vec!["reqwest::"]
     );
 }
