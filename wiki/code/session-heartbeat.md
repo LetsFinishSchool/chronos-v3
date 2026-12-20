@@ -50,3 +50,6 @@ Verbindlich ist ADR-008 Abschnitt 1 („Heartbeat“, „Weicher Ausfall“, „
 - `Duration * u64` gibt es nicht (nur `u32`); Testhelfer `minutes(n)`.
 - Der Mock-Fehler `Timeout` antwortet erst nach 30 s; der Client bricht nach `request_timeout` (Standard 5 s) ab. Tests, die den Stopp prüfen, setzen `request_timeout` hoch.
 - Ein seriell abgearbeiteter Ausfall kostet je Sitzung bis zu `request_timeout`; bei sehr vielen Sitzungen dauert ein Durchgang entsprechend (bei den erwarteten Größen unkritisch, nicht gemessen).
+
+## Betreiber-Merkmal bei der Erneuerung (#320)
+`refresh_next` setzt bei `Refreshed::roles = Some` das Merkmal der Sitzung neu (`RefreshClaim::set_operator(roles.contains(HeartbeatConfig::operator_role))`, wirksam mit `store_refreshed`); `Some(vec![])` entzieht, ohne ID-Token (`None`) bleibt es. Rollenname: `CHRONOS_OPERATOR_ROLE`, siehe [Anmeldung im Web](anmeldung-und-sitzung-web.md).
