@@ -426,7 +426,7 @@ display_name: string
 /**
  * Language tag such as `de` or `en-GB`; `null` means the browser language applies.
  */
-language?: (string | null)
+language: string
 }
 /**
  * The profile of the signed-in person.

@@ -290,15 +290,39 @@ async fn every_call_touches_only_the_own_row(pool: PgPool) {
         (Some("Zweite".into()), Some("en".into()))
     );
     // Es gibt keine Eingabe für eine Personenkennung; eine mitgeschickte wird nie ausgewertet.
-    let _ = call(
+    call(
         &frame,
         &first,
         "person.update_profile",
         json!({ "person_id": second.id().uuid(), "display_name": "X", "language": null }),
         Run::Apply,
     )
-    .await;
+    .await
+    .unwrap();
+    assert_eq!(row(&pool, &first).await, (Some("X".into()), None));
     assert_eq!(row(&pool, &second).await.0, Some("Zweite".into()));
+}
+
+#[sqlx::test]
+async fn a_missing_language_field_is_rejected_instead_of_clearing_the_language(pool: PgPool) {
+    let frame = frame(&pool);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    update(&frame, &person, "Ada", json!("de"), Run::Apply)
+        .await
+        .unwrap();
+
+    let error = call(
+        &frame,
+        &person,
+        "person.update_profile",
+        json!({ "display_name": "Ada" }),
+        Run::Apply,
+    )
+    .await
+    .unwrap_err();
+
+    assert_eq!(error["code"], ErrorCode::InvalidParams.as_str());
+    assert_eq!(row(&pool, &person).await.1, Some("de".into()));
 }
 
 #[sqlx::test]

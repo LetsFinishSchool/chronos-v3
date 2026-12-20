@@ -13,6 +13,8 @@ pub struct UpdateProfile {
     /// New display name, at most 64 characters after trimming.
     pub display_name: String,
     /// Language tag such as `de` or `en-GB`; `null` means the browser language applies.
+    #[schemars(required)]
+    #[serde(deserialize_with = "Option::deserialize")]
     pub language: Option<String>,
 }
 

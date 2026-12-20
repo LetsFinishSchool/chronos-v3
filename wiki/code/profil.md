@@ -33,4 +33,5 @@ Modul `chronos_domain::persons`: Anzeigename (`person.display_name`, #307) und S
 - Neue Operationen müssen in `crates/chronos/tests/cli.rs` (`schema_lists_the_registered_operations`) eingetragen werden; außerdem `.sqlx` (`cargo sqlx prepare --workspace`) und Frontend-Typen (`chronos schema > frontend/packages/api/schema.json`, `npm -w @chronos/api run generate`).
 - Lokal: eigenen Postgres-Container verwenden, `sqlx migrate run --source crates/chronos/migrations`, bevor die Makros bauen (sonst Henne-Ei mit `chronos migrate`).
 - Tests: `cargo nextest run -p chronos -E 'binary(person_profile)'` (`test(...)` filtert nur Testnamen).
+- `language` ist Pflichtfeld der Eingabe (`required`, `deserialize_with`): ein fehlendes Feld ist `invalid_params`, es löscht die Sprache nicht still. Löschen heißt `null`.
 - Offen: Oberfläche und Anwendung der Sprache (#310).

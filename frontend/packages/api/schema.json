@@ -977,14 +977,12 @@
           },
           "language": {
             "description": "Language tag such as `de` or `en-GB`; `null` means the browser language applies.",
-            "type": [
-              "string",
-              "null"
-            ]
+            "type": "string"
           }
         },
         "required": [
-          "display_name"
+          "display_name",
+          "language"
         ],
         "title": "UpdateProfile",
         "type": "object"
