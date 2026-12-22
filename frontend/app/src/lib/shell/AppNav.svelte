@@ -9,12 +9,10 @@
   import { startLogout } from "#lib/session";
   import Brand from "./Brand.svelte";
 
-  // `alsoAt`: weitere genaue Adressen, unter denen der Bereich aktiv ist.
-  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together"; alsoAt?: string[] };
+  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together" };
   // Nur vorhandene Bereiche. Ein neuer Bereich trägt sich hier ein; ab dem fünften Ziel braucht die Leiste „Mehr“ (siehe Entwurf).
   const areas: Area[] = [
-    // Die Startseite zeigt bis zur Umstellung auf die Terminliste (#272) die Übersicht der Termine.
-    { href: "/termine", label: "nav-appointments", icon: Calendar, group: "plan", alsoAt: ["/"] },
+    { href: "/termine", label: "nav-appointments", icon: Calendar, group: "plan" },
     { href: "/teams", label: "nav-teams", icon: Users, group: "together" },
   ];
 
@@ -34,8 +32,8 @@
   const accountName = $derived(profile.displayName?.trim() || undefined);
   const profileCurrent = $derived(pathname === "/profil");
 
-  function isCurrent({ href, alsoAt = [] }: Area): boolean {
-    return alsoAt.includes(pathname) || pathname === href || pathname.startsWith(`${href}/`);
+  function isCurrent({ href }: Area): boolean {
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function close(returnFocus: boolean) {

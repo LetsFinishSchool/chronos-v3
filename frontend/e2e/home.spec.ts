@@ -155,10 +155,19 @@ test.describe("Startseite für Angemeldete", () => {
     await expect(page).toHaveURL(/\/teams$/);
   });
 
-  test("Termine ist in der Navigation der aktive Punkt", async ({ page }) => {
-    await showHome(page, "filled");
-    await expect(page.getByRole("navigation").getByRole("link", { name: "Termine", exact: true })).toHaveAttribute("aria-current", "page");
-  });
+  for (const size of [
+    { width: 320, height: 700 },
+    { width: 768, height: 900 },
+    { width: 1280, height: 800 },
+  ]) {
+    test(`auf der Startseite ist kein Menüpunkt aktiv, ${size.width} px`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await showHome(page, "filled");
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await expect(page.locator("nav [aria-current]")).toHaveCount(0);
+      await expect(page.getByRole("navigation").getByRole("link", { name: "Termine", exact: true }).first()).not.toHaveAttribute("aria-current");
+    });
+  }
 });
 
 const SIZES = [

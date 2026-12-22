@@ -56,7 +56,7 @@ for (const size of WIDTHS) {
     });
 
     test("der aktive Bereich trägt aria-current und ist nicht nur farblich abgesetzt", async ({ page }) => {
-      await signedIn(page);
+      await signedIn(page, "/termine");
       const nav_ = page.getByRole("navigation", { name: nav.main });
       const appointments = nav_.getByRole("link", { name: nav.appointments });
       const teams = nav_.getByRole("link", { name: nav.teams });
