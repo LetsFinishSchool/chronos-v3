@@ -138,9 +138,9 @@ describe("renameTeam", () => {
 });
 
 describe("previewTeamDeletion", () => {
-  it("fragt team.delete_preview mit der Kennung und liefert Team und Zahl der Unter-Teams", async () => {
-    const fetch = vi.fn().mockResolvedValue(reply({ ...team, sub_teams: 3 }));
-    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "previewed", preview: { team, subTeams: 3 } });
+  it("fragt team.delete_preview mit der Kennung und liefert Team, Zahl der Unter-Teams und der Termine", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ ...team, sub_teams: 3, appointments: 5 }));
+    expect(await previewTeamDeletion(team.id, { fetch })).toEqual({ kind: "previewed", preview: { team, subTeams: 3, appointments: 5 } });
     expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.delete_preview");
     expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
   });
