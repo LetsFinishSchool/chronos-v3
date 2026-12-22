@@ -29,7 +29,8 @@ export function createProfileState(deps: ProfileDeps) {
 
   async function run(): Promise<void> {
     const startedAt = saves;
-    state.status = "loading";
+    // Ein erneutes Laden bei schon bekanntem Profil lässt das Formular stehen.
+    if (state.status !== "ready") state.status = "loading";
     try {
       const profile = await deps.get();
       if (startedAt !== saves) return;
@@ -37,7 +38,7 @@ export function createProfileState(deps: ProfileDeps) {
       deps.applyLanguage(profile.language, { fromStorage: true });
       state.status = "ready";
     } catch {
-      if (startedAt === saves) state.status = "error";
+      if (startedAt === saves && state.status !== "ready") state.status = "error";
     }
   }
 

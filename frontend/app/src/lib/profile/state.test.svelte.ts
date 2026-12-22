@@ -64,4 +64,14 @@ describe("Profilzustand", () => {
     await loading;
     expect(store.state).toMatchObject({ displayName: "Neu", language: "de", status: "ready" });
   });
+
+  it("lässt ein bekanntes Profil bei erneutem Laden und Ladefehler stehen", async () => {
+    const get = vi.fn().mockResolvedValueOnce({ displayName: "Maria", language: null }).mockRejectedValueOnce(new Error("x"));
+    const { store } = setup({ get });
+    await store.load();
+    const reload = store.load();
+    expect(store.state.status).toBe("ready");
+    await reload;
+    expect(store.state).toMatchObject({ status: "ready", displayName: "Maria" });
+  });
 });
