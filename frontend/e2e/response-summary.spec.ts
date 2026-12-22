@@ -154,10 +154,44 @@ test.describe("Antwortübersicht im Termin-Detail", () => {
   test("Termin nicht mehr sichtbar: der Bereich verschwindet", async ({ page, request }) => {
     const fixture = await createFixture(request);
     await page.route(SUMMARY, (route) => json(route, { code: "not_found", params: {} }, 404));
+    let gets = 0;
+    page.on("request", (req) => {
+      if (req.url().endsWith("/appointment.get")) gets += 1;
+    });
+    try {
+      await openDetail(page, fixture);
+      await expect.poll(() => gets).toBe(2);
+      await expect(page.getByRole("group", { name: "Deine Antwort" })).toBeVisible();
+      await expect(page.getByRole("heading", { level: 2, name: "Antworten" })).toHaveCount(0);
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  test("Antwortet niemand (responds: false): der Bereich erscheint nicht", async ({ page, request }) => {
+    const fixture = await createFixture(request);
+    const none = { count: 0, people: [] };
+    await page.route(SUMMARY, (route) => json(route, { responds: false, truncated: false, accepted: none, declined: none, open: none }));
     try {
       await openDetail(page, fixture);
       await expect(page.getByRole("group", { name: "Deine Antwort" })).toBeVisible();
       await expect(page.getByRole("heading", { level: 2, name: "Antworten" })).toHaveCount(0);
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  test("Schlägt das stille Neuladen nach der eigenen Antwort fehl, erscheint die Fehlermeldung statt falscher Zahlen", async ({ page, request }) => {
+    const fixture = await createFixture(request);
+    let fail = false;
+    await page.route(SUMMARY, (route) => (fail ? json(route, { code: "internal", params: {} }, 500) : route.continue()));
+    try {
+      await openDetail(page, fixture);
+      await expect(head(page, "Offen")).toHaveText("Offen (1)");
+      fail = true;
+      await yes(page).click();
+      await expect(card(page).getByRole("alert")).toHaveText(/Die Antworten konnten nicht geladen werden\./);
+      await expect(yes(page)).toHaveAttribute("aria-pressed", "true");
     } finally {
       fixture.cleanup();
     }
@@ -173,7 +207,7 @@ test.describe("Antwortübersicht im Termin-Detail", () => {
     }
   });
 
-  test("Namen stehen auf 320 px in einer, auf 1280 px in mehreren Spalten", async ({ page, request }) => {
+  test("Namen stehen auf 320 und 767 px in einer, ab 768 px in mehreren Spalten", async ({ page, request }) => {
     const fixture = await createFixture(request);
     const people = Array.from({ length: 12 }, (_, i) => ({ id: `p${i}`, display_name: `Person ${i}` }));
     await page.route(SUMMARY, (route) =>
@@ -185,6 +219,10 @@ test.describe("Antwortübersicht im Termin-Detail", () => {
       await openDetail(page, fixture);
       await expect(card(page).getByText("Person 11")).toBeVisible();
       expect(await columns()).toBe(1);
+      await page.setViewportSize({ width: 767, height: 800 });
+      await expect.poll(columns).toBe(1);
+      await page.setViewportSize({ width: 768, height: 800 });
+      await expect.poll(columns).toBeGreaterThan(1);
       await page.setViewportSize({ width: 1280, height: 900 });
       await expect.poll(columns).toBeGreaterThan(1);
     } finally {

@@ -155,7 +155,7 @@ test.describe("Antwort setzen und ändern", () => {
 
       queryRows("INSERT INTO response (appointment_id, person_id, status) SELECT :'id', person_id, 'accepted' FROM membership WHERE team_id = :'team'", { id: started, team: fixture.team.id });
       await page.reload();
-      await expect(page.getByText("Zugesagt")).toBeVisible();
+      await expect(page.getByText("Zugesagt", { exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Absage" })).toHaveCount(0);
     } finally {
       fixture.cleanup();

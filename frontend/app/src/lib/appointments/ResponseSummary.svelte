@@ -26,7 +26,7 @@
   let heading = $state<HTMLElement>();
   let latest = 0;
 
-  // `silent`: Beim Neuladen bleibt der alte Stand stehen; ein Fehler dabei ändert nichts.
+  // `silent`: Beim Neuladen bleibt der alte Stand stehen, bis der neue da ist. Ein Fehler dabei zeigt die Fehlermeldung, weil die alten Zahlen sonst still falsch wären.
   async function load(silent: boolean): Promise<void> {
     const mine = ++latest;
     if (!silent) view = { kind: "loading" };
@@ -43,15 +43,15 @@
       onstale();
       return;
     }
-    if (silent && next.kind === "error") return;
     view = next;
   }
 
   let loaded = false;
+  // Die Eigenschaft liest den Zustand der Detailseite; ohne `$derived` liefe die Ladung bei jeder Änderung dort neu (bei `not_found` endlos).
+  const target = $derived(appointmentId);
   $effect(() => {
-    void appointmentId;
+    void target;
     void refresh;
-    // Die erste Ladung zeigt das Skelett, spätere nur den neuen Stand.
     const silent = loaded;
     loaded = true;
     untrack(() => void load(silent));
