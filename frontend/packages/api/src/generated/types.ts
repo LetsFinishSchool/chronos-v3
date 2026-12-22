@@ -9,10 +9,6 @@ export type ResponseStatus = ("accepted" | "declined")
  */
 export type AppointmentId = string
 /**
- * Status of a response. There is no "open" value: a person who has not answered has no row.
- */
-export type ResponseStatus = ("accepted" | "declined")
-/**
  * Identifier of a team.
  */
 export type TeamId = string
