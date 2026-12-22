@@ -1,5 +1,6 @@
 import { render } from "svelte/server";
-import { describe, expect, it } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
+import { setLanguage } from "#lib/i18n";
 import ResponseBlock from "./ResponseBlock.svelte";
 
 const future = new Date(Date.now() + 86_400_000).toISOString();
@@ -11,6 +12,9 @@ function html(over: Record<string, unknown> = {}): string {
 }
 
 const pressed = (out: string, status: string) => new RegExp(`<button[^>]*data-response="${status}"[^>]*aria-pressed="true"`).test(out) || new RegExp(`<button[^>]*aria-pressed="true"[^>]*data-response="${status}"`).test(out);
+
+// Die Startsprache folgt der Locale des Rechners; die Erwartungen sind deutsch.
+beforeEach(() => setLanguage("de"));
 
 describe("ResponseBlock", () => {
   it("zeigt ohne Antwort das Badge „Noch nicht geantwortet“, die Karte hervorgehoben und beide Buttons ungewählt", () => {
