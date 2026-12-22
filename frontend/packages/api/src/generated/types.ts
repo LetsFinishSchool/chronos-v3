@@ -5,6 +5,10 @@
  */
 export type AppointmentId = string
 /**
+ * Status of a response. There is no "open" value: a person who has not answered has no row.
+ */
+export type ResponseStatus = ("accepted" | "declined")
+/**
  * Identifier of a team.
  */
 export type TeamId = string
@@ -523,6 +527,20 @@ export interface PushSubscriptionRemoveExpiredResult {
  * Identifier of the removed subscription.
  */
 id: string
+}
+export interface ResponseSetParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * `accepted` or `declined`. A response cannot be set back to open.
+ */
+status: string
+}
+export interface ResponseSetResult {
+appointment_id: AppointmentId
+status: ResponseStatus
 }
 export interface TeamCreateParams {
 /**
