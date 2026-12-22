@@ -29,6 +29,7 @@
   let filled = false;
   let heading = $state<HTMLElement>();
   let nameField = $state<HTMLElement>();
+  let form = $state<HTMLFormElement>();
 
   const options = $derived([{ value: BROWSER_CHOICE, label: t("profile-language-browser") }, ...languageOptions()]);
 
@@ -63,6 +64,9 @@
     saving = true;
     const result = await saveProfile(name, languageFromChoice(choice));
     saving = false;
+    // Der gesperrte Button hat den Fokus verloren; er kehrt zurück, damit Tastaturbedienung nicht von vorn beginnt.
+    await tick();
+    form?.querySelector<HTMLElement>("button[type=submit]")?.focus();
     if (result.kind === "saved") {
       name = result.profile.displayName ?? name.trim();
       saved = true;
@@ -116,7 +120,7 @@
     {#if failed}
       <div class="notice"><Alert variant="danger">{t("profile-save-error")}</Alert></div>
     {/if}
-    <form onsubmit={submit} novalidate>
+    <form bind:this={form} onsubmit={submit} novalidate>
       <div bind:this={nameField}>
         <TextField
           label={t("profile-name-label")}
