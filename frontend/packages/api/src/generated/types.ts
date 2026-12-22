@@ -420,6 +420,25 @@ email_confirmed: boolean
  */
 push_count: number
 }
+/**
+ * No parameters: the operation always reads the profile of the caller.
+ */
+export interface PersonGetProfileParams {
+
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonGetProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
+}
 export interface PersonNotificationTargetsParams {
 
 }
@@ -456,6 +475,29 @@ email_confirmed: boolean
  * Number of push subscriptions.
  */
 push_count: number
+}
+export interface PersonUpdateProfileParams {
+/**
+ * New display name, at most 64 characters after trimming.
+ */
+display_name: string
+/**
+ * Language tag such as `de` or `en-GB`; `null` means the browser language applies.
+ */
+language: string
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonUpdateProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
 }
 export interface PushSubscriptionAddParams {
 /**

@@ -15,10 +15,14 @@ import type {
   AppointmentUpdateResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
+  PersonGetProfileParams,
+  PersonGetProfileResult,
   PersonNotificationTargetsParams,
   PersonNotificationTargetsResult,
   PersonSetEmailParams,
   PersonSetEmailResult,
+  PersonUpdateProfileParams,
+  PersonUpdateProfileResult,
   PushSubscriptionAddParams,
   PushSubscriptionAddResult,
   PushSubscriptionListParams,
@@ -51,8 +55,10 @@ export interface Operations {
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
+  "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
   "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
+  "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
   "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
   "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
   "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
@@ -74,8 +80,10 @@ export const operationNames = [
   "appointment.list",
   "appointment.update",
   "person.clear_email",
+  "person.get_profile",
   "person.notification_targets",
   "person.set_email",
+  "person.update_profile",
   "push_subscription.add",
   "push_subscription.list",
   "push_subscription.remove",

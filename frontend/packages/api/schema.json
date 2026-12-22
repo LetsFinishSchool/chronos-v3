@@ -967,6 +967,43 @@
       }
     },
     {
+      "description": "Returns the display name and language of the signed-in person. Both are null where nothing is set.",
+      "mode": "read",
+      "name": "person.get_profile",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "No parameters: the operation always reads the profile of the caller.",
+        "title": "GetProfile",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The profile of the signed-in person.",
+        "properties": {
+          "display_name": {
+            "description": "Display name; `null` while none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "description": "Chosen language as a BCP-47-like tag; `null` means the browser language applies.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "display_name",
+          "language"
+        ],
+        "title": "Profile",
+        "type": "object"
+      }
+    },
+    {
       "description": "Returns the notification address, whether it is confirmed and the number of push subscriptions of the calling person. Never returns key material.",
       "mode": "read",
       "name": "person.notification_targets",
@@ -1050,6 +1087,56 @@
           "push_count"
         ],
         "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Sets display name and language of the signed-in person; both fields are always set together. A no-op if both values stay the same.",
+      "mode": "write",
+      "name": "person.update_profile",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "display_name": {
+            "description": "New display name, at most 64 characters after trimming.",
+            "type": "string"
+          },
+          "language": {
+            "description": "Language tag such as `de` or `en-GB`; `null` means the browser language applies.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "display_name",
+          "language"
+        ],
+        "title": "UpdateProfile",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "The profile of the signed-in person.",
+        "properties": {
+          "display_name": {
+            "description": "Display name; `null` while none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "language": {
+            "description": "Chosen language as a BCP-47-like tag; `null` means the browser language applies.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "display_name",
+          "language"
+        ],
+        "title": "Profile",
         "type": "object"
       }
     },
