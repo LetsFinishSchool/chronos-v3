@@ -62,5 +62,7 @@ export function insertAppointment(teamId: string, title: string, startsIn: strin
 
 /** Räumt die Termine eines Tests auf: Die Datenbank wächst sonst mit jedem Lauf, und die Listen kürzen bei 200. */
 export function deleteAppointments(prefix: string): void {
+  // `response` verweist ohne Kaskade auf den Termin.
+  queryRows("DELETE FROM response WHERE appointment_id IN (SELECT id FROM appointment WHERE title LIKE :'pattern')", { pattern: `${prefix}%` });
   queryRows("DELETE FROM appointment WHERE title LIKE :'pattern'", { pattern: `${prefix}%` });
 }
