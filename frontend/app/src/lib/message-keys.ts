@@ -198,4 +198,16 @@ export type MessageKey =
   | "profile-privacy"
   | "profile-save-error"
   | "profile-load-error"
-  | "profile-retry";
+  | "profile-retry"
+  | "response-title"
+  | "response-yes"
+  | "response-no"
+  | "response-status-open"
+  | "response-status-yes"
+  | "response-status-no"
+  | "response-status-none"
+  | "response-saving"
+  | "response-error"
+  | "response-gone"
+  | "response-closed-started"
+  | "response-closed-cancelled";
