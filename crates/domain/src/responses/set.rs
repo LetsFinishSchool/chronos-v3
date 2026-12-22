@@ -77,8 +77,9 @@ impl Operation for ResponseSetOperation {
             return Err(invalid("started"));
         }
 
-        // Die Zeile der Person wird gesperrt, damit zwei gleichzeitige Änderungen derselben
-        // Person den Vorher-Status nicht beide als gleich lesen.
+        // Eine vorhandene Zeile wird gesperrt, damit zwei gleichzeitige Änderungen derselben Person
+        // den Vorher-Status nicht beide als gleich lesen. Fehlt die Zeile noch, sperrt das nichts:
+        // Zwei parallele Erstantworten schreiben dann beide Verlauf und Ereignis.
         let previous = sqlx::query_scalar!(
             "SELECT status FROM response WHERE appointment_id = $1 AND person_id = $2 FOR UPDATE",
             id.uuid(),
