@@ -10,6 +10,10 @@ use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
+mod set;
+
+pub use set::{ResponseSet, ResponseSetOperation, SetResponse};
+
 /// Status of a response. There is no "open" value: a person who has not answered has no row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
@@ -29,7 +33,7 @@ impl ResponseStatus {
         }
     }
 
-    fn from_db(value: &str) -> Result<Self, sqlx::Error> {
+    pub(super) fn from_db(value: &str) -> Result<Self, sqlx::Error> {
         match value {
             "accepted" => Ok(Self::Accepted),
             "declined" => Ok(Self::Declined),

@@ -3,6 +3,9 @@ title: Antworten (Datenmodell)
 type: code
 sources:
   - issue:#300
+  - issue:#301
+  - crates/domain/src/responses/set.rs
+  - crates/chronos/tests/response_set.rs
   - crates/chronos/migrations/20261218140000_response.sql
   - crates/domain/src/responses/mod.rs
   - crates/chronos/tests/responses_schema.rs
@@ -11,10 +14,10 @@ sources:
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
-# Antworten (Tabelle `response`, Modul `responses`)
+# Antworten (Tabelle `response`, Modul `responses`, `response.set`)
 
 - **Tabelle** (Migration `20261218140000_response.sql`): `response (id, appointment_id → appointment, person_id → person, status, created_at, updated_at)`, eindeutig je `(appointment_id, person_id)` (Bedingung `response_appointment_person_key`, `23505`), Index `response_person` auf `person_id`. Bedingung `response_status_known` (`accepted`, `declined`, `23514`).
 - **Festlegungen (PO 2026-12-18):** Nur gegebene Antworten haben eine Zeile; „offen“ ist die Differenz zu den Mitgliedern des Teams (abgeleitet, kein Zustand `open`). „Zeitweise“ kommt später per Migration an der Bedingung. Kein Hinweistext. Löschzustand (#199) und Gast-Schlüssel (#51) folgen per Migration, deshalb der Surrogat-Schlüssel `id` neben dem eindeutigen Paar.
@@ -22,3 +25,12 @@ last-verified: 2026-12-18
 - **Upsert:** `INSERT … ON CONFLICT (appointment_id, person_id) DO UPDATE SET status, updated_at = now()`, danach `find_response`. `created_at` und `id` bleiben. **Stolperstein:** `now()` ist der Beginn der Transaktion; setzt und ändert man innerhalb **einer** Transaktion, ist `updated_at` gleich `created_at`. Der Test arbeitet deshalb mit einzelnen Anweisungen auf einer Verbindung (jede in eigener Transaktion).
 - **Unbekannter Termin oder Person:** der Fremdschlüssel meldet `23503` als `sqlx::Error`; die Operationen prüfen vorher. `find_response` filtert noch nicht nach gelöschten Terminen, weil die Tabelle keinen Löschzustand trägt.
 - **Tests:** `responses_schema.rs` (Status, Eindeutigkeit, Fremdschlüssel, Vorgaben), `responses.rs` (anlegen und ändern, finden, auflisten, Fremdschlüssel über das Modul).
+
+## Operation `response.set` (#301)
+- **Code:** `responses/set.rs` (`ResponseSetOperation`, `Mode::Write`, Scope `Authenticated`, Gäste folgen mit #51). Eingabe `appointment_id`, `status` als `String` (unbekannt → `validation_error` `field: status`, `reason: unknown`; „offen“ ist ebenfalls unbekannt), Ausgabe `{ appointment_id, status }`. Die Antwort gehört immer `ctx.principal()`.
+- **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team_shared` (`FOR SHARE`, geerbt), Status prüfen, Termin `SELECT kind, status, starts_at <= now() … FOR SHARE`, Regeln, Zeile der Person `FOR UPDATE` lesen, nur bei Unterschied `upsert_response`, `record_change` (Aktion `response.set`, Objekt `response`) und Ereignis `response.set` (`appointment_id`, `team_id`, `person_id`, `status`, `previous_status` nullable). Nichtmitglied, Gast, unbekannter oder gelöschter Termin und gelöschtes Team: `not_found` ohne Parameter, auch bei ungültigem Status (Mitgliedschaft zuerst).
+- **Regeln** (`validation_error`, `field: appointment`): `deadline` → `no_response`, abgesagt → `cancelled`, `starts_at <= now()` → `started` (Datenbankzeit, kein Uhr-Mock; Tests setzen Beginn in Vergangenheit/Zukunft). Eine vorhandene Antwort bleibt nach Beginn unverändert.
+- **Sperren:** Absagen und Löschen nehmen das Team `FOR UPDATE` und warten auf die geteilte Sperre; `set` sieht danach den neuen Zustand. Der Test hält eine Transaktion fest (`UPDATE appointment`), wartet auf `wait_event_type = 'Lock'` und bestätigt; ohne das `FOR SHARE` am Termin schlägt er fehl (geprüft).
+- **Kein Verbraucher** für das Ereignis, die Leitung wird nicht benachrichtigt (#23).
+- **Stolperstein:** Unter hoher Rechnerlast stürzte PostgreSQL im Container wiederholt ab (`untracked child process exited with exit code 2`), `#[sqlx::test]` meldete dann `PoolTimedOut`; Tests einzeln mit `-j 1` wiederholen. Parallele Erstantworten derselben Person (keine Zeile zum Sperren) schreiben beide Verlauf und Ereignis mit `previous_status = null`; bewusst hingenommen.
+- **Tests:** `response_set.rs`.
