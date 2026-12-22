@@ -1,5 +1,5 @@
 import { ApiError, call } from "@chronos/api";
-import type { AppointmentEntry, AppointmentGetResult, CallOptions, ResponseStatus } from "@chronos/api";
+import type { AppointmentEntry, AppointmentGetResult, CallOptions, ResponseStatus, ResponseSummaryResult } from "@chronos/api";
 
 export type Appointment = AppointmentEntry;
 export type AppointmentDetail = AppointmentGetResult;
@@ -193,5 +193,19 @@ export async function setResponse(appointmentId: string, status: ResponseStatus,
       }
     }
     return { kind: "failed" };
+  }
+}
+
+export type ResponseSummary = ResponseSummaryResult;
+
+export type GetResponseSummaryResult = { kind: "found"; summary: ResponseSummary } | { kind: "not-found" };
+
+// `not_found` heißt: unbekannt, keine Mitgliedschaft oder gelöschter Termin; jeder andere Fehler bleibt ein Fehler beim Laden.
+export async function getResponseSummary(appointmentId: string, options?: CallOptions): Promise<GetResponseSummaryResult> {
+  try {
+    return { kind: "found", summary: await call("response.summary", { appointment_id: appointmentId }, options) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "not-found" };
+    throw error;
   }
 }

@@ -11,6 +11,10 @@ sources:
   - issue:#285
   - issue:#290
   - issue:#304
+  - issue:#306
+  - frontend/app/src/lib/appointments/ResponseSummary.svelte
+  - frontend/app/src/lib/appointments/summary-view.ts
+  - frontend/e2e/response-summary.spec.ts
   - frontend/app/src/lib/appointments/ResponseBlock.svelte
   - frontend/app/src/lib/appointments/response-state.ts
   - frontend/e2e/response-set.spec.ts
@@ -392,3 +396,12 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Fokus:** Der Button ist beim Speichern `loading` und damit `disabled`, der Browser nimmt ihm den Fokus. Nach dem Speichern oder bei einem Fehler holt `choose` den Fokus per `data-response` zurück; bei `gone` und `closed` bleibt er weg, weil die Buttons verschwinden oder gesperrt sind. Ein Tippen auf die schon gewählte Antwort sendet nichts.
 - **Wahl ohne neue Komponente:** Gewählt ist `aria-pressed` plus `primary` (Zusage) bzw. `danger` (Absage), die andere `secondary`. „Noch nicht geantwortet“ hebt die Karte hervor (`bg.brand-subtle`, `border.brand`). Die Statusmeldung des Wireframes (unsichtbare Live-Region „Zugesagt“) setzt der Task nicht um; `aria-pressed` am fokussierten Button genügt Hilfstechnik.
 - **Tests:** Unit `response-state.test.ts`, `ResponseBlock.test.ts` (nur Server-Rendering, Zustände ohne Interaktion), `api.test.ts`; E2E `response-set.spec.ts` (inklusive axe auf 320 und 1280 px). Stolpersteine: `response` verweist ohne Kaskade auf `appointment`, `deleteAppointments` löscht deshalb zuerst die Antworten. Port 4318 teilen sich parallele Agenten (`reuseExistingServer`); lief dort schon ein Server eines anderen Worktrees, schlugen Tests mit `psql` gegen die eigene Datenbank fehl. Für den Lauf den Port in `playwright.config.ts` und `support/appointment-detail.ts` vorübergehend ändern.
+
+## Antwortübersicht im Termin-Detail (#306)
+- **Dateien in `lib/appointments/`:** `ResponseSummary.svelte` (Karte „Antworten“), `summary-view.ts` (`groupViews`: Zugesagt, Abgesagt, Offen; Ersatzname; `more = count - people.length`), `getResponseSummary` in `api.ts` (Union `found`/`not-found`, andere Fehler werfen). Texte `answers-*` in `i18n/de|en/ui.ftl`.
+- **Zustände:** Die Komponente lädt selbst (`$effect` auf `appointmentId` und `refresh`). Erste Ladung zeigt Skelett und `role="status"`; spätere Ladungen (`refresh` erhöht, nach `onsaved` des Antwortblocks) sind still und lassen den alten Stand stehen, ein Fehler dabei zeigt die Fehlermeldung (alte Zahlen wären sonst still falsch). `not-found` setzt `gone` (Bereich verschwindet, auch wenn der Termin noch sichtbar ist) und ruft `onstale`. `responds === false` blendet den Bereich ebenfalls aus; bei „Nur Zeitpunkt“ rendert die Detailseite die Komponente gar nicht (kein Aufruf).
+- **Einklappen:** Zustand je Gruppe nur in der Komponente (Grundzustand aufgeklappt); der Behälter mit der `id` aus `aria-controls` bleibt im DOM, nur die Namen entfallen. Der Zustand überlebt `refresh`, nicht das Neuladen der Seite.
+- **Namen:** CSS `columns: 3 180px` ab 768 px, darunter eine Spalte. Die Zahl in der Kopfzeile ist immer `count`.
+- **Abweichung vom Wireframe:** Die Detailseite ist einspaltig (`main` höchstens `size.text-max`, `size.wide-max` ist kein Token der App, siehe [Vorschlag](../proposals/2026-12-17-token-spaltenbreite-wide-max.md)). Die Karte steht deshalb auf allen Breiten unter „Deine Antwort“, nicht auf Desktop rechts. Symbole `circle-check`, `circle-x`, `clock`, `chevron-down`, `chevron-right` waren in `Icon`/Lucide und `icons.py` schon vorhanden.
+- **Stolpersteine:** Eine Variable `state` in einer Svelte-Komponente kollidiert mit der Rune `$state` (Typfehler „Block-scoped variable `$state` used before its declaration“); deshalb `view`. Die Seite hat auch ohne unsere Komponente ein `role="status"`; E2E prüft Status deshalb nur innerhalb der Karte.
+- **Tests:** Unit `summary-view.test.ts`, `ResponseSummary.test.ts` (nur Erst-Rendern), `api.test.ts`; E2E `response-summary.spec.ts` (Normal, Aktualisierung mit Fokus, Tastatur, Leer, lange Liste per abgefangener Antwort, Laden, Fehler und Wiederholen, `not_found`, „Nur Zeitpunkt“, Spalten, axe auf 320 und 1280 px). Hilfen `insertPerson` und `insertResponse` in `e2e/support/appointments.ts`. Lokal: eigene Postgres-Instanz auf anderem Port starten (`docker run … -p 127.0.0.1:54306:5432 postgres:19`), `tools/db/init-roles.sql` einspielen, `cargo run -- migrate`.

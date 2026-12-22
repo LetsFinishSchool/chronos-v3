@@ -66,3 +66,14 @@ export function deleteAppointments(prefix: string): void {
   queryRows("DELETE FROM response WHERE appointment_id IN (SELECT id FROM appointment WHERE title LIKE :'pattern')", { pattern: `${prefix}%` });
   queryRows("DELETE FROM appointment WHERE title LIKE :'pattern'", { pattern: `${prefix}%` });
 }
+
+/** Weitere Person mit Anzeigename, optional Mitglied eines Teams. */
+export function insertPerson(displayName: string, teamId?: string): string {
+  const [[id = ""] = []] = queryRows("INSERT INTO person (kind, display_name) VALUES ('person', :'name') RETURNING id", { name: displayName });
+  if (teamId) addMember(id, teamId);
+  return id;
+}
+
+export function insertResponse(appointmentId: string, personId: string, status: "accepted" | "declined"): void {
+  queryRows("INSERT INTO response (appointment_id, person_id, status) VALUES (:'appointment', :'person', :'status')", { appointment: appointmentId, person: personId, status });
+}

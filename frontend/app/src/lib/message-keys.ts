@@ -210,4 +210,12 @@ export type MessageKey =
   | "response-error"
   | "response-gone"
   | "response-closed-started"
-  | "response-closed-cancelled";
+  | "response-closed-cancelled"
+  | "answers-title"
+  | "answers-group-yes"
+  | "answers-group-no"
+  | "answers-group-open"
+  | "answers-nobody"
+  | "answers-more"
+  | "answers-unnamed"
+  | "answers-error";
