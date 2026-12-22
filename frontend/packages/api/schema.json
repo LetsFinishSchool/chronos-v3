@@ -1517,6 +1517,118 @@
       }
     },
     {
+      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment, directly or through a sub-team; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
+      "mode": "read",
+      "name": "response.summary",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `response.summary`.",
+        "properties": {
+          "appointment_id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
+          }
+        },
+        "required": [
+          "appointment_id"
+        ],
+        "title": "SummarizeResponses",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "ResponseGroup": {
+            "description": "People with the same answer.",
+            "properties": {
+              "count": {
+                "description": "Number of all people with this answer, also if `people` is cut off.",
+                "format": "int64",
+                "type": "integer"
+              },
+              "people": {
+                "description": "At most 500 people, sorted by display name (case-insensitive), people without a name\nlast, then by identifier.",
+                "items": {
+                  "$ref": "#/$defs/ResponsePerson"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "count",
+              "people"
+            ],
+            "type": "object"
+          },
+          "ResponsePerson": {
+            "description": "A person in one of the lists.",
+            "properties": {
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "display_name"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Answers to an appointment.",
+        "properties": {
+          "accepted": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "People who will attend."
+          },
+          "declined": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "People who will not attend."
+          },
+          "open": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "Invited people without an answer."
+          },
+          "responds": {
+            "description": "`false` for an appointment without an end (single point in time): nobody answers, all\nlists are empty.",
+            "type": "boolean"
+          },
+          "truncated": {
+            "description": "Whether at least one list holds fewer people than its `count`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "responds",
+          "truncated",
+          "accepted",
+          "declined",
+          "open"
+        ],
+        "title": "ResponseSummary",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
       "mode": "write",
       "name": "team.create",
