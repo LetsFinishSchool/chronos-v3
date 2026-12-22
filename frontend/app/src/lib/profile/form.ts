@@ -29,7 +29,7 @@ export function languageName(tag: string): string {
   try {
     name = new Intl.DisplayNames([tag], { type: "language" }).of(tag) ?? tag;
   } catch {
-    // Ein unbekanntes Tag bleibt als Kennung sichtbar.
+    // Ein ungültiges Tag lässt `Intl.DisplayNames` werfen; die Kennung selbst ist dann der Name.
   }
   return name.charAt(0).toLocaleUpperCase(tag) + name.slice(1);
 }

@@ -328,6 +328,34 @@ for (const width of WIDTHS) {
           await expectNoA11yViolations(page);
         });
 
+        test("axe: Name zu lang, Konto ohne Namen, Sprache gewechselt; kein Überlauf", async ({ page }) => {
+          const overflow = () => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+          await open(page, new FakeProfile({ display_name: null, language: null }));
+          await ready(page, text);
+          await expect(page.getByLabel(text.name)).toHaveValue("");
+          await expectNoA11yViolations(page);
+          await page.getByRole("button", { name: text.account }).click();
+          await expect(page.locator("[data-account-menu] .menu-name")).toHaveCount(0);
+          await expectNoA11yViolations(page);
+          await page.keyboard.press("Escape");
+
+          await page.getByLabel(text.name).evaluate((input: HTMLInputElement) => {
+            input.value = "Maria Katharina Sophia Charlotte Elisabeth von Hohenlohe-Langenburg-Schillingsfürst";
+            input.dispatchEvent(new Event("input", { bubbles: true }));
+          });
+          await page.getByRole("button", { name: text.save }).click();
+          await expect(page.getByLabel(text.name)).toHaveAttribute("aria-invalid", "true");
+          await expectNoA11yViolations(page);
+          expect(await overflow()).toBeLessThanOrEqual(0);
+
+          await page.getByLabel(text.name).fill("Maria B.");
+          await page.getByLabel(text.language).selectOption(locale === "de-DE" ? "en" : "de");
+          await page.getByRole("button", { name: text.save }).click();
+          await expect(page.getByRole("status").filter({ hasText: /Profil gespeichert|Profile saved/ })).toBeVisible();
+          await expectNoA11yViolations(page);
+          expect(await overflow()).toBeLessThanOrEqual(0);
+        });
+
         test("axe: Laden und Profil nicht ladbar", async ({ page }) => {
           const hanging = new FakeProfile();
           hanging.loadHangs = true;
