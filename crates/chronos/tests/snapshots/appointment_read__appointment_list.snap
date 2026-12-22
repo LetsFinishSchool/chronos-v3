@@ -58,6 +58,17 @@ expression: operation
             "description": "Location; may be empty.",
             "type": "string"
           },
+          "my_response": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResponseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Answer of the calling person; `null` if they have not answered (or the appointment asks\nfor no answer)."
+          },
           "starts_at": {
             "description": "Start as RFC 3339 timestamp in UTC.",
             "type": "string"
@@ -99,7 +110,8 @@ expression: operation
           "ends_at",
           "time_zone",
           "starts_local",
-          "ends_local"
+          "ends_local",
+          "my_response"
         ],
         "type": "object"
       },
@@ -135,6 +147,21 @@ expression: operation
           {
             "const": "cancelled",
             "description": "Called off; it stays visible, flagged as cancelled.",
+            "type": "string"
+          }
+        ]
+      },
+      "ResponseStatus": {
+        "description": "Status of a response. There is no \"open\" value: a person who has not answered has no row.",
+        "oneOf": [
+          {
+            "const": "accepted",
+            "description": "The person will attend.",
+            "type": "string"
+          },
+          {
+            "const": "declined",
+            "description": "The person will not attend.",
             "type": "string"
           }
         ]

@@ -33,7 +33,7 @@ impl ResponseStatus {
         }
     }
 
-    pub(super) fn from_db(value: &str) -> Result<Self, sqlx::Error> {
+    pub(crate) fn from_db(value: &str) -> Result<Self, sqlx::Error> {
         match value {
             "accepted" => Ok(Self::Accepted),
             "declined" => Ok(Self::Declined),

@@ -8,7 +8,10 @@ use serde::Serialize;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+use chronos_core::PersonId;
+
 use super::{AppointmentId, AppointmentKind, AppointmentStatus};
+use crate::responses::ResponseStatus;
 use crate::teams::TeamId;
 
 /// Format of the `*_local` fields: local time without offset.
@@ -18,6 +21,10 @@ const LOCAL_FORMAT: &str = "%Y-%m-%dT%H:%M:%S";
 // das `null` aus dem Schema fallen.
 fn nullable_string(generator: &mut SchemaGenerator) -> Schema {
     json_schema!({ "anyOf": [generator.subschema_for::<String>(), { "type": "null" }] })
+}
+
+fn nullable_response_status(generator: &mut SchemaGenerator) -> Schema {
+    json_schema!({ "anyOf": [generator.subschema_for::<ResponseStatus>(), { "type": "null" }] })
 }
 
 /// An appointment as members see it.
@@ -50,6 +57,10 @@ pub struct AppointmentEntry {
     /// End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
     #[schemars(required, schema_with = "nullable_string")]
     pub ends_local: Option<String>,
+    /// Answer of the calling person; `null` if they have not answered (or the appointment asks
+    /// for no answer).
+    #[schemars(required, schema_with = "nullable_response_status")]
+    pub my_response: Option<ResponseStatus>,
 }
 
 /// Row of the shared queries; `description` is only filled by `appointment.get`.
@@ -65,6 +76,7 @@ pub(super) struct Row {
     time_zone: String,
     starts_at_micros: i64,
     ends_at_micros: Option<i64>,
+    my_response: Option<String>,
 }
 
 fn invalid(what: &str) -> Error {
@@ -91,6 +103,10 @@ impl Row {
             time_zone: self.time_zone,
             starts_local: local(starts_at),
             ends_local: ends_at.map(local),
+            my_response: self
+                .my_response
+                .map(|status| ResponseStatus::from_db(&status).map_err(|_| invalid("response")))
+                .transpose()?,
         };
         Ok((entry, self.description))
     }
@@ -103,6 +119,7 @@ pub(super) const LIST_LIMIT: i64 = 200;
 /// [`LIST_LIMIT`] rows are fetched so the caller can tell whether there would be more.
 pub(super) async fn list_rows(
     connection: &mut PgConnection,
+    person: PersonId,
     teams: &[Uuid],
     past: bool,
 ) -> Result<Vec<Row>, sqlx::Error> {
@@ -114,15 +131,18 @@ pub(super) async fn list_rows(
             r#"SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,
                       NULL::text AS description, a.location, a.time_zone,
                       (extract(epoch FROM a.starts_at) * 1000000)::bigint AS "starts_at_micros!",
-                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
+                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,
+                      r.status AS "my_response?"
                FROM appointment a
                JOIN team ON team.id = a.team_id
+               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3
                WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) < now()
                ORDER BY a.starts_at DESC, a.id
                LIMIT $2"#,
             teams,
-            LIST_LIMIT + 1
+            LIST_LIMIT + 1,
+            person.uuid()
         )
         .fetch_all(connection)
         .await
@@ -132,15 +152,18 @@ pub(super) async fn list_rows(
             r#"SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,
                       NULL::text AS description, a.location, a.time_zone,
                       (extract(epoch FROM a.starts_at) * 1000000)::bigint AS "starts_at_micros!",
-                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
+                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,
+                      r.status AS "my_response?"
                FROM appointment a
                JOIN team ON team.id = a.team_id
+               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3
                WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) >= now()
                ORDER BY a.starts_at, a.id
                LIMIT $2"#,
             teams,
-            LIST_LIMIT + 1
+            LIST_LIMIT + 1,
+            person.uuid()
         )
         .fetch_all(connection)
         .await
@@ -149,6 +172,7 @@ pub(super) async fn list_rows(
 
 pub(super) async fn get_row(
     connection: &mut PgConnection,
+    person: PersonId,
     id: AppointmentId,
 ) -> Result<Option<Row>, sqlx::Error> {
     sqlx::query_as!(
@@ -156,11 +180,14 @@ pub(super) async fn get_row(
         r#"SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,
                   a.description, a.location, a.time_zone,
                   (extract(epoch FROM a.starts_at) * 1000000)::bigint AS "starts_at_micros!",
-                  (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros
+                  (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,
+                  r.status AS "my_response?"
            FROM appointment a
            JOIN team ON team.id = a.team_id
+           LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $2
            WHERE a.id = $1 AND a.deleted_at IS NULL AND team.deleted_at IS NULL"#,
-        id.uuid()
+        id.uuid(),
+        person.uuid()
     )
     .fetch_optional(connection)
     .await
