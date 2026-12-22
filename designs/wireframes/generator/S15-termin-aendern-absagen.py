@@ -183,6 +183,13 @@ def list_factory(width, bp):
     return [tl.head(width, bp)] + tl.groups([("Nächste Woche", tl.UPCOMING[1][1])], width, bp)
 
 
+def reinstated_list_factory(width, bp):
+    week = [tl.UPCOMING[1][1][0], tl.appt(DETAIL_REINSTATED["title"], DETAIL_REINSTATED["team"], MEETING,
+                                           DETAIL_REINSTATED["when"], DETAIL_REINSTATED["time"],
+                                           DETAIL_REINSTATED["place"])]
+    return [tl.head(width, bp)] + tl.groups([("Nächste Woche", week)], width, bp)
+
+
 # --- Dialoge ----------------------------------------------------------------
 
 def dialog(title, body, buttons, busy=False, stacked=False):
@@ -611,6 +618,33 @@ SCREENS = [
         " lädt neu (Zeile 29). Ob der Server das als Erfolg mit Kennzeichen (Vorschlag für Task 357: Antwort"
         " nennt, ob sich etwas geändert hat) oder als eigenen Fehlercode meldet, legt Task 357 fest.",
     ]),
+    dict(caption="Termin-Detail · Zustand Normal: Absage zurückgenommen, mit Statusmeldung", page=True,
+         column=sd.COLUMN,
+         draw=sd.detail_screen(detail_factory(DETAIL_REINSTATED, notice=NOTICE_REINSTATED)), notes=[
+        "Nach dem Zurücknehmen (Dialog Zeile 22 oder Sofortaktion) ist der Termin wieder geplant: Titel nicht mehr"
+        " durchgestrichen ({text.primary}), der Alert „abgesagt“ entfällt, „Bearbeiten“ ist wieder da. Es bleibt"
+        " keine Kennzeichnung „abgesagt“ und keine Spur im Kopf; der Verlauf mit Akteur und Zeitpunkt steht im"
+        " Änderungsverlauf (Story 354), nicht auf dieser Seite.",
+        "Statusmeldung appointment-reinstated „Absage von „Kassenprüfung“ zurückgenommen. Der Termin ist wieder"
+        " geplant.“ (Alert Erfolg mit Schließen, S105, role=status) über dem Kopf, Abstand {space.4}. Der Fokus"
+        " kehrt auf „Bearbeiten“ zurück (bei einer Sofortaktion auf den Icon-Button „Weitere Aktionen“).",
+    ]),
+    dict(caption="Termin-Detail · Zustand Normal: wieder geplant, Menü „Weitere Aktionen“ geöffnet", page=True,
+         column=sd.COLUMN,
+         draw=sd.detail_screen(detail_factory(DETAIL_REINSTATED, menu=PLANNED_MENU_ITEMS)), notes=[
+        "Der zurückgenommene Termin hat wieder alle Aktionen eines geplanten Termins: „Bearbeiten“ (Zeile 4),"
+        " „Absagen“ (Dialog Zeile 13) und „Löschen“ (S143). „Absage zurücknehmen“ ist aus dem Menü verschwunden,"
+        " Absagen und Zurücknehmen stehen nie zugleich da (Zeile 21). Beschriftungen und Erklärungen wie in"
+        " Zeile 2; Löschen ist seit Ticket 143 aktiv (kein gestrichelter Platz mehr).",
+    ]),
+    dict(caption="Terminliste · Zustand Normal: Absage zurückgenommen", draw=tl.centered_screen(
+        reinstated_list_factory), notes=[
+        "Die Liste aus Zeile 19, nachdem die Absage zurückgenommen wurde: „Kassenprüfung“ steht an derselben"
+        " Stelle (Sortierung nach Beginn) ohne Abzeichen und ohne Durchstreichung, Zeit, Ort und Team unverändert."
+        " Die Liste lädt nach dem Zurücknehmen neu; in der Zeile gibt es keine Aktion.",
+        "Auch „Als Nächstes“ (S105) zählt den Termin wieder mit, sofern er der erste kommende nicht abgesagte"
+        " Termin ist (S239).",
+    ]),
 ]
 
 NOT_APPLICABLE = [
@@ -618,8 +652,12 @@ NOT_APPLICABLE = [
     " keine leere Liste und kein leeres Formular. Die Terminliste ohne Termine zeichnet S239.",
     "Laden und Fehler der Detailseite selbst (Termin wird geladen, Laden fehlgeschlagen): wie in S239 (Task 270);"
     " hier gezeichnet sind das Laden, Speichern und Absagen in den Dialogen (Zeilen 8, 9, 14 und 15).",
-    "Ohne Berechtigung: Nicht gefunden auf der Seite (Zeile 20) und „Termin nicht mehr verfügbar“ in beiden Dialogen"
-    " (Zeilen 12 und 16); sonst gibt es keine Berechtigungsstufen (M-002).",
+    "Ohne Berechtigung: Nicht gefunden auf der Seite (Zeile 20) und „Termin nicht mehr verfügbar“ in den Dialogen"
+    " Bearbeiten, Absagen und Absage zurücknehmen (Zeilen 12, 16 und 25); sonst gibt es keine Berechtigungsstufen"
+    " (M-002). Wer den Termin nicht sehen darf, sieht „Absage zurücknehmen“ nie: Die Aktion fehlt, weil die Seite"
+    " fehlt (Zeile 20).",
+    "Laden der Aktion „Absage zurücknehmen“: Zeile 23; Leerzustand der Dialoge nicht zutreffend, weil der Termin"
+    " feststeht.",
 ]
 
 REUSE = "\n".join([
@@ -633,6 +671,9 @@ REUSE = "\n".join([
     " zu früh.",
     "· Nur zu lesende Felder (Art, Team): deaktivierte Felder aus S105 mit Hinweis; eine eigene Variante „nur"
     " lesbar“ wäre Optik.",
+    "· Symbol für „Absage zurücknehmen“: refresh-cw als Ersatz, weil der Symbolsatz kein Rückgängig-Symbol hat;"
+    " passender wäre rotate-ccw oder undo-2 (Lucide). Neue Symbole nur über ein Design-System-Ticket (K-012),"
+    " deshalb als Vorschlag, nicht gezeichnet.",
     "· Offen fehlend: border.warning und Spinner (wie in S9 und S14), Menübreite %d px ohne Token." % MENU_WIDTH,
 ])
 
@@ -642,6 +683,10 @@ CANVAS_NOTES = [
     " (Bestätigung mit Hinweis auf die Benachrichtigung, Laden, Fehler), der abgesagte Termin in Detail und Liste."
     " Nicht Teil: Löschen (Ticket 143), Wiederherstellen (Ticket 35), Zustellung der Benachrichtigungen (Task 251),"
     " Art, Team und Zeitzone ändern.",
+    "Ergänzt für Story 354 (Task 356): Absage zurücknehmen im Menü des abgesagten Termins (Zeile 21), Dialog mit"
+    " Normal, Laden, Serverfehler, nicht mehr verfügbar und schon geplant (Zeilen 22 bis 26), danach Detail mit"
+    " Statusmeldung, Menü des geplanten Termins und Terminliste ohne Kennzeichnung (Zeilen 27 bis 29). Vorschlag zur"
+    " Entscheidung des PO in Zeile 22: Bestätigungsdialog (empfohlen) oder Sofortaktion.",
     "Vorlage: S14 (Formular), S239 (Detail und Liste, Task 270 und 269), S12 (Bestätigungsdialog mit gestapelten"
     " Aktionen). Planungsannahmen der Story: Art und Team sind nicht änderbar, ein abgesagter Termin ist nicht"
     " änderbar. Eigene Entscheidungen dieses Wireframes (PO prüft): Verschieben ist das Ändern von Beginn und Ende"
