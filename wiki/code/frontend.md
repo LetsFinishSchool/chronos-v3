@@ -10,6 +10,10 @@ sources:
   - issue:#250
   - issue:#285
   - issue:#290
+  - issue:#304
+  - frontend/app/src/lib/appointments/ResponseBlock.svelte
+  - frontend/app/src/lib/appointments/response-state.ts
+  - frontend/e2e/response-set.spec.ts
   - frontend/app/src/lib/appointments/AppointmentDeleteDialog.svelte
   - frontend/app/src/lib/appointments/flash.ts
   - frontend/e2e/appointment-delete.spec.ts
@@ -381,3 +385,10 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Wireframe vor Ticketwortlaut:** Die Auswahl heißt „Browsersprache“ (Ticket: „Wie der Browser“), das Konto-Menü zeigt die Überschrift „Konto“ plus Namenszeile (`.menu-name`, `title`, abgeschnitten) und den Link „Profil“; der Auslöser behält den Namen „Konto“. Beim Öffnen bekommt „Profil“ den Fokus.
 - **Abweichung im API-Typ:** Das erzeugte Schema von `person.update_profile` verliert die Null bei `language` (Typ `string`, der Server nimmt `null`); `updateProfile` setzt deshalb eine Typzusicherung. Server und Schema gehören zu #308, dort nachzuziehen.
 - **Tests:** Vitest für Form, Client und Zustand; `e2e/profile.spec.ts`. Der feste Test-Principal gehört allen parallel laufenden Dateien, eine gespeicherte Sprache `en` würde deren Oberfläche umstellen. Darum bildet `support/profile.ts` (`FakeProfile`) die Operationen per `page.route` nach; nur ein Test läuft gegen den echten Server und bleibt bei Sprache `de` (der Name bleibt danach gesetzt). `fill` beachtet `maxlength`, zu lange Werte per `evaluate` und `input`-Ereignis setzen. Der gesperrte Speichern-Button verliert den Fokus; die Seite gibt ihn nach der Antwort zurück.
+
+## Antwort setzen und ändern (#304)
+- **Dateien in `lib/appointments/`:** `ResponseBlock.svelte` (Karte „Deine Antwort“ mit Zusage/Absage), `response-state.ts` (`blockView`: `hidden` bei „Nur Zeitpunkt“, `readonly` bei abgesagtem oder begonnenem Termin nach der Browseruhr, sonst `editable`), `setResponse` in `api.ts`. Die Detailseite bindet den Block unter der Karte „Wann und wo“ ein; `responded(status)` setzt `my_response` in der Ansicht, ohne neu zu laden.
+- **Union von `setResponse`:** `saved` (mit `status`), `closed` (`reason` `started`/`cancelled` aus `validation_error` mit `field=appointment`), `gone` (`not_found`), `failed` (alles andere, auch `reason=no_response`). Meldet der Server `closed`, zeigt der Block sofort den nur lesbaren Zustand (`serverClosed`), ohne die Seite neu zu laden.
+- **Fokus:** Der Button ist beim Speichern `loading` und damit `disabled`, der Browser nimmt ihm den Fokus. Nach dem Speichern oder bei einem Fehler holt `choose` den Fokus per `data-response` zurück; bei `gone` und `closed` bleibt er weg, weil die Buttons verschwinden oder gesperrt sind. Ein Tippen auf die schon gewählte Antwort sendet nichts.
+- **Wahl ohne neue Komponente:** Gewählt ist `aria-pressed` plus `primary` (Zusage) bzw. `danger` (Absage), die andere `secondary`. „Noch nicht geantwortet“ hebt die Karte hervor (`bg.brand-subtle`, `border.brand`). Die Statusmeldung des Wireframes (unsichtbare Live-Region „Zugesagt“) setzt der Task nicht um; `aria-pressed` am fokussierten Button genügt Hilfstechnik.
+- **Tests:** Unit `response-state.test.ts`, `ResponseBlock.test.ts` (nur Server-Rendering, Zustände ohne Interaktion), `api.test.ts`; E2E `response-set.spec.ts` (inklusive axe auf 320 und 1280 px). Stolpersteine: `response` verweist ohne Kaskade auf `appointment`, `deleteAppointments` löscht deshalb zuerst die Antworten. Port 4318 teilen sich parallele Agenten (`reuseExistingServer`); lief dort schon ein Server eines anderen Worktrees, schlugen Tests mit `psql` gegen die eigene Datenbank fehl. Für den Lauf den Port in `playwright.config.ts` und `support/appointment-detail.ts` vorübergehend ändern.
