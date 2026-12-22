@@ -38,6 +38,10 @@ sources:
   - issue:#122
   - issue:#168
   - issue:#97
+  - issue:#310
+  - frontend/app/src/lib/profile/state.svelte.ts
+  - frontend/app/src/routes/profil/+page.svelte
+  - frontend/e2e/profile.spec.ts
   - frontend/app/src/routes/teams/+page.svelte
   - frontend/app/src/lib/teams/
   - frontend/e2e/teams.spec.ts
@@ -107,7 +111,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-19
+last-verified: 2026-12-22
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -369,3 +373,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Ablauf:** Der Dialog bleibt nach der Antwort im Ladezustand, bis `goto("/termine")` fertig ist; die Detailseite setzt vorher `flash("Termin gelöscht")`. `AppointmentList` holt die Meldung beim Mounten ab, zeigt sie nach dem Laden als Alert (`role=status`) und fokussiert sie (Wireframe S143). Ein späterer Besuch der Liste zeigt sie nicht noch einmal.
 - **„Stattdessen absagen“** (Textlink im Dialog, nur bei nicht abgesagtem Termin) schließt den Löschen-Dialog und öffnet den Absagen-Dialog; `switching` in `AppointmentDetailView` verhindert, dass das Schließen den Fokus auf „Weitere Aktionen“ zurückholt.
 - **Tests:** `appointment-delete.spec.ts` (Abläufe, Fehlerfälle, Tastatur, 320 px), `appointment-delete-a11y.spec.ts` (axe de/en, auch mit Dialog), `story-appointment-delete.spec.ts` (Verlauf `appointment.delete`, Ereignis `appointment.deleted` ohne weitere Ereignisse, `deleted_at` und `deletion_group_id` per `psql`). Stolperstein lokal: `npx playwright test` ohne `--project=chromium` startet auch den Komponenten-Server und scheitert nach 60 s mit „Timed out waiting … webServer“, wenn der nicht erreichbar ist.
+
+## Profilseite und Sprache (#310)
+- **Dateien:** `lib/profile/` mit `api.ts` (`getProfile`, `updateProfile` mit Ergebnisarten `saved`/`invalid-name`/`failed`), `form.ts` (Namensprüfung wie der Server, 64 Unicode-Zeichen; Sprachnamen über `Intl.DisplayNames` in der eigenen Sprache), `state.svelte.ts` (Fabrik `createProfileState`, testbar mit Fakes) und `profile.svelte.ts` (die eine Instanz, Importpfad `#lib/profile`, dafür steht ein eigener Eintrag in `imports` der `package.json` wie bei `#lib/session`). Seite `routes/profil/+page.svelte`.
+- **Seitenzustand:** `profile` (`status` idle/loading/ready/error, `displayName`, `language`) wird von Seite und `AppNav` gelesen. `AuthShell` ruft nach der Anmeldung einmal `startProfile()`; Ladefehler zeigen dort nichts. Gleichzeitige Ladeaufrufe teilen sich eine Anfrage; eine Ladeantwort, die vor einem Speichern abgeschickt wurde, wird verworfen. Ein erneutes Laden bei bekanntem Profil lässt das Formular stehen (kein Skelett).
+- **Sprache:** Beim Start gilt eine gespeicherte Sprache nur, wenn `availableLanguages()` sie kennt, sonst bleibt die Browsersprache. Nach dem Speichern wendet `setLanguage` sie sofort an, `null` ruft `useBrowserLanguage()` (Browsersprache, Rückfall `de`).
+- **Wireframe vor Ticketwortlaut:** Die Auswahl heißt „Browsersprache“ (Ticket: „Wie der Browser“), das Konto-Menü zeigt die Überschrift „Konto“ plus Namenszeile (`.menu-name`, `title`, abgeschnitten) und den Link „Profil“; der Auslöser behält den Namen „Konto“. Beim Öffnen bekommt „Profil“ den Fokus.
+- **Abweichung im API-Typ:** Das erzeugte Schema von `person.update_profile` verliert die Null bei `language` (Typ `string`, der Server nimmt `null`); `updateProfile` setzt deshalb eine Typzusicherung. Server und Schema gehören zu #308, dort nachzuziehen.
+- **Tests:** Vitest für Form, Client und Zustand; `e2e/profile.spec.ts`. Der feste Test-Principal gehört allen parallel laufenden Dateien, eine gespeicherte Sprache `en` würde deren Oberfläche umstellen. Darum bildet `support/profile.ts` (`FakeProfile`) die Operationen per `page.route` nach; nur ein Test läuft gegen den echten Server und bleibt bei Sprache `de` (der Name bleibt danach gesetzt). `fill` beachtet `maxlength`, zu lange Werte per `evaluate` und `input`-Ereignis setzen. Der gesperrte Speichern-Button verliert den Fokus; die Seite gibt ihn nach der Antwort zurück.
