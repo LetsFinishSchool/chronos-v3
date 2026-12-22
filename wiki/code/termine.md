@@ -8,6 +8,7 @@ sources:
   - issue:#248
   - issue:#249
   - issue:#289
+  - issue:#302
   - crates/domain/src/appointments/update.rs
   - crates/chronos/tests/appointment_update.rs
   - crates/domain/src/appointments/cancel.rs
@@ -32,7 +33,7 @@ sources:
   - crates/chronos/tests/appointment_delete.rs
   - crates/chronos/tests/appointment_delete_operation.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
 # Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`)
@@ -53,6 +54,12 @@ last-verified: 2026-12-18
 - **Zeiten:** `starts_at`/`ends_at` als RFC-3339-Text (UTC, `Timestamp::to_string`), `starts_local`/`ends_local` per `TimeZone::to_datetime` in der Zone des Termins (`YYYY-MM-DDTHH:MM:SS`). `ends_*` sind erforderlich und nullable: `#[schemars(required, schema_with = "nullable_string")]` (gleicher Stolperstein wie bei `team.list`). Eine unbekannte `time_zone` in der Datenbank ergibt `internal`.
 - **Typen:** `AppointmentId`, `AppointmentKind`, `AppointmentStatus` sind jetzt `Serialize`/`JsonSchema` (Enums `snake_case`), ihre Doc-Kommentare englisch, weil sie im Schema landen.
 - **Tests:** `appointment_read.rs` (Vererbung nur nach oben, Gast, Nichtmitglied, laufendes Treffen, Frist, abgesagt, Zeitumrechnung mit Sommerzeit und New York, 200/201 Termine, gleiches `not_found`, kein Verlauf; Schema-Snapshots), `cli.rs` erwartet beide Namen.
+
+## Eigene Antwort `my_response` (#302)
+- **Feld:** `AppointmentEntry.my_response` (`accepted` | `declined` | `null`, Typ `ResponseStatus` aus `responses`), erforderlich und nullable (`schema_with = "nullable_response_status"`, Stolperstein wie bei `ends_*`). `null` heißt „nicht geantwortet“ und gilt auch für Termine ohne Rückmeldung (Frist/Marke) und für Gäste (bis #51); die Oberfläche unterscheidet über die Art. Das Feld steht auch in `create`, `update` und `cancel` (über `AppointmentDetail`).
+- **Abfrage:** `LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $n` in `list_rows` (beide Richtungen) und `get_row`, die Person kommt als Parameter vom Aufrufer (`ctx.principal().id()`). Der Schlüssel `(appointment_id, person_id)` ist eindeutig, deshalb kommt je Termin genau eine Zeile; Antworten anderer Personen erscheinen nie.
+- **Stolperstein sqlx:** Ohne `"my_response?"` im SELECT ergab `query_as!` für die LEFT-JOIN-Spalte `UnexpectedNullError` bei Terminen ohne Antwort (aufgefallen erst in `team_delete_operation`, nicht in den Lesetests). Nullable-Override setzen.
+- **Tests:** `appointment_read.rs` (`my_response_is_the_answer_of_the_caller_and_never_of_someone_else` mit drei Personen, `guest_has_no_response`), Erwartungen in `appointment_create/update.rs`, Schema-Snapshots.
 
 ## Operation `appointment.create` (#244)
 - **Code:** `appointments/create.rs` (`AppointmentCreate`, `Mode::Write`, Scope `Authenticated`). Eingabe `team_id`, `kind` (`meeting`|`deadline`, als `String`, damit eine unbekannte Art `validation_error` statt `invalid_params` ergibt), `title`, optional `description`, `location`, `ends_local`, `time_zone`, dazu `starts_local`. **Ausgabe ist `AppointmentDetail` wie bei `appointment.get`** (inklusive `team_name`): Nach dem Einfügen liest `entry::get_row` den Termin zurück, `into_entry` rechnet die Ortszeiten aus der gespeicherten Zone. Ein eigener Ausgabetyp entfiel, weil #243 zuerst gemergt wurde.
