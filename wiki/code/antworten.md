@@ -10,6 +10,9 @@ sources:
   - crates/domain/src/responses/mod.rs
   - crates/chronos/tests/responses_schema.rs
   - crates/chronos/tests/responses.rs
+  - issue:#303
+  - crates/domain/src/responses/summary.rs
+  - crates/chronos/tests/response_summary.rs
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
@@ -34,3 +37,11 @@ last-verified: 2026-12-22
 - **Kein Verbraucher** für das Ereignis, die Leitung wird nicht benachrichtigt (#23).
 - **Stolperstein:** Unter hoher Rechnerlast stürzte PostgreSQL im Container wiederholt ab (`untracked child process exited with exit code 2`), `#[sqlx::test]` meldete dann `PoolTimedOut`; Tests einzeln mit `-j 1` wiederholen. Parallele Erstantworten derselben Person (keine Zeile zum Sperren) schreiben beide Verlauf und Ereignis mit `previous_status = null`; bewusst hingenommen.
 - **Tests:** `response_set.rs`.
+
+## Operation `response.summary` (#303)
+
+- **Modul** `responses/summary.rs`, Scope `Authenticated` (Gäste ergeben `not_found`), `Mode::Read`, kein Verlauf, kein Ereignis. Eingabe `appointment_id`; Ausgabe `responds`, `truncated`, `accepted`/`declined`/`open` je mit `count` und `people` (`id`, `display_name` nullable).
+- **Ablauf:** Termin samt Team lebend suchen (sonst `not_found`), dann `is_member` des Aufrufers (sonst dasselbe `not_found`), dann eine Abfrage mit Fensterfunktionen. Termin ohne Ende: `responds: false`, alle Listen leer, keine Abfrage der Personen.
+- **Eingeladene:** Personen (`person.kind = 'person'`, Gäste nicht) mit Zeile in `membership` im Team oder einem lebenden Unter-Team, je Person einmal (`DISTINCT`). Antworten verbindet die Abfrage von den Eingeladenen aus (`LEFT JOIN response`); Antworten Ausgeschiedener erscheinen deshalb nirgends, `open` = ohne Zeile.
+- **Sortierung:** `lower(display_name) NULLS LAST, id`; höchstens 500 Personen je Liste (`PEOPLE_LIMIT`), `count` ist die volle Zahl, `truncated` gilt, sobald eine Liste kürzer als ihr `count` ist.
+- **Tests:** `response_summary.rs` (gemischt und sortiert, Unter-Teams ohne Doppelte, Ehemalige und gelöschtes Unter-Team, Termin ohne Ende, `not_found` für Nichtmitglied/Gast/gelöscht/unbekannt, 601 Personen für `truncated`, Schema-Snapshot). Stolperstein: Weiches Löschen setzt `deleted_at` und `deletion_group_id` zusammen (Bedingung `*_deletion_state`).
