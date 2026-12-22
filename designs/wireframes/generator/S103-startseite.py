@@ -1,4 +1,5 @@
-"""Wireframe der Startseite zu Ticket 103 (Task 114), angepasst an die Richtung „Lagerfeuer“ (Task 229).
+"""Wireframe der Startseite zu Ticket 103 (Task 114), angepasst an die Richtung „Lagerfeuer“ (Task 229)
+und an den nächsten Termin mit „Alle Termine“ ohne aktiven Menüpunkt (Task 272).
 
 Dieses Skript ist die Quelle von S103-startseite.excalidraw und S103-startseite.svg.
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
@@ -24,6 +25,11 @@ _spec = importlib.util.spec_from_file_location("s105", os.path.join(GENERATOR_DI
 S105 = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(S105)
 
+# Terminliste (S239): Beispieltermin und Platzhalter für die Antworten (F-005) kommen von dort.
+_spec = importlib.util.spec_from_file_location("s239", os.path.join(GENERATOR_DIR, "S239-terminliste.py"))
+S239 = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(S239)
+
 T = S105.T
 Pen = S105.Pen
 
@@ -42,6 +48,14 @@ TEAMS = ["Leitungsteam", "Jugendkreis", "Technik", "Küche"]
 LOGIN = dict(S105.BUTTON_VARIANTS[0], key="auth-login", sample="Anmelden", icon="arrow-right")
 HOME_LINK = dict(S105.BUTTON_VARIANTS[1], key="error-not-found-home", sample="Zur Startseite")
 STATUS_LOADING = ("app-loading", "Wird geladen …")
+HOME_TITLE = ("home-title", "Startseite")
+ALL_APPOINTMENTS = ("home-appointments-all", "Alle Termine")
+ALL_TEAMS = ("home-teams-all", "Alle Teams")
+RETRY_NEXT = dict(S105.BUTTON_VARIANTS[1], key="home-next-retry", sample="Erneut versuchen", icon="refresh-cw")
+RETRY_TEAMS = dict(S105.BUTTON_VARIANTS[1], key="home-teams-retry", sample="Erneut versuchen", icon="refresh-cw")
+ALERT_ERROR = S105.ALERT_VARIANTS[3]
+NEXT_ERROR = "Der nächste Termin konnte nicht geladen werden."
+TEAMS_ERROR = "Deine Teams konnten nicht geladen werden."
 
 
 def mobile(bp):
@@ -55,24 +69,41 @@ def page_head(pen, x, y, width, title_key, title):
     return h, ["h1 %s „%s“: {typography.style.heading-h1}, {text.primary}" % (title_key, title)]
 
 
-def draw_home_in(pen, x, y, width, bp, with_teams=True):
-    """Startseite für Angemeldete = Bereich Termine: „Als Nächstes“, darunter „Meine Teams“."""
-    top = y
-    h, notes = page_head(pen, x, y, width, "appointments-title", "Termine")
-    y += h + T.px("space.6")
-    nh = S105.draw_next_card(width)(pen, x, y)[1]
-    notes.append("„Als Nächstes“-Karte aus S105 (neue Komponente, Task 229): heute der Zustand „Noch keine"
-                 " Termine“; Abstand zum Seitenkopf {space.6}, nach unten {space.10}.")
-    y += nh + T.px("space.10")
-    if with_teams:
-        title_h = pen.text(x, y, "Meine Teams", "heading-h2", "text.primary")[1]
-        link = "Alle Teams"
-        lw, lh = Pen().text(0, 0, link, "nav", "text.brand")
-        lx = x + width - lw - S105.ICON_SM - T.px("space.1")
-        pen.text(lx, y + (title_h - lh) / 2, link, "nav", "text.brand")
-        pen.icon("chevron-right", lx + lw + T.px("space.1"), y + (title_h - S105.ICON_SM) / 2, S105.ICON_SM,
-                 "text.brand")
-        y += title_h + T.px("space.4")
+def draw_all_link(pen, right, y, line, label):
+    """Textlink „Alle …“ mit chevron-right ({text.brand}), rechtsbündig bei right, senkrecht mittig zur Zeile line."""
+    lw, lh = Pen().text(0, 0, label, "nav", "text.brand")
+    lx = right - lw - S105.ICON_SM - T.px("space.1")
+    pen.text(lx, y + (line - lh) / 2, label, "nav", "text.brand")
+    pen.icon("chevron-right", lx + lw + T.px("space.1"), y + (line - S105.ICON_SM) / 2, S105.ICON_SM, "text.brand")
+
+
+def draw_error(pen, x, y, width, text, retry):
+    ah = S105.draw_alert(dict(ALERT_ERROR, sample=text), False, width)(pen, x, y)[1]
+    bh = S105.draw_button(retry, "normal")(pen, x, y + ah + T.px("space.4"))[1]
+    return ah + T.px("space.4") + bh
+
+
+def draw_next_section(pen, x, y, width, state, appointment=None, footer=None):
+    """„Als Nächstes“ mit „Alle Termine“ rechts auf der Zeile der Überschrift; state: termin, leer, laden, fehler."""
+    label_line = T.type_style("body-s-semibold")["line"]
+    draw_all_link(pen, x + width, y, label_line, ALL_APPOINTMENTS[1])
+    if state == "fehler":
+        h = pen.text(x, y, S105.NEXT_LABEL[1], "body-s-semibold", "text.secondary")[1] + T.px("space.3")
+        return h + draw_error(pen, x, y + h, width, NEXT_ERROR, RETRY_NEXT)
+    return S105.draw_next_card(width, state, appointment, footer)(pen, x, y)[1]
+
+
+def draw_teams_section(pen, x, y, width, bp, state="liste"):
+    """„Meine Teams“ mit „Alle Teams“; state: liste, laden, fehler."""
+    title_h = pen.text(x, y, "Meine Teams", "heading-h2", "text.primary")[1]
+    draw_all_link(pen, x + width, y, title_h, ALL_TEAMS[1])
+    y0 = y
+    y += title_h + T.px("space.4")
+    if state == "laden":
+        y += S105.draw_list("laden", width)(pen, x, y)[1]
+    elif state == "fehler":
+        y += draw_error(pen, x, y, width, TEAMS_ERROR, RETRY_TEAMS)
+    else:
         columns = 1 if mobile(bp) else 2
         gap = T.px("space.3")
         tile_w = (width - (columns - 1) * gap) / columns
@@ -82,13 +113,40 @@ def draw_home_in(pen, x, y, width, bp, with_teams=True):
             S105.draw_team_tile(team, tile_w)(pen, x + col * (tile_w + gap), y + row * (S105.TILE_MIN_HEIGHT + gap))
         rows = -(-len(teams) // columns)
         y += rows * S105.TILE_MIN_HEIGHT + (rows - 1) * gap
-        notes += ["Abschnitt „Meine Teams“: home-teams-title in {typography.style.heading-h2}, {text.primary}; rechts"
-                  " der Link home-teams-all „Alle Teams“ mit chevron-right ({typography.style.nav}, {text.brand}),"
-                  " Ziel Teamliste (S9).",
-                  "Team-Kacheln aus S105 (neue Komponente, Task 229): höchstens vier Teams, unter"
-                  " {breakpoint.tablet} eine Spalte, darunter zwei Spalten; jede Kachel führt zur Teamliste.",
-                  "Hat die Person kein Team, entfällt der Abschnitt „Meine Teams“ (siehe Zustand „ohne Teams“)."]
-    return y - top, notes
+    return y - y0
+
+
+NEXT_NOTES = [
+    "„Als Nächstes“: Überschrift home-next ({typography.style.body-s-semibold}, {text.secondary}), rechts auf"
+    " derselben Zeile der Link %s „%s“ mit chevron-right ({typography.style.nav}, {text.brand}), Form wie"
+    " „Alle Teams“; Ziel ist die Terminliste (S239). Er steht in jedem Zustand von „Als Nächstes“."
+    % ALL_APPOINTMENTS,
+    "Die Karte ist die Komponente aus S105 (Zustand mit Termin) und ein Link zum Termin-Detail (S239). Sie zeigt den"
+    " ersten kommenden Termin, der nicht abgesagt ist, Zeit in der Zeitzone der Person. Der Platz für die Antwort"
+    " bleibt der gestrichelte Platzhalter aus Task 269 (F-005, Task 305).",
+]
+TEAMS_NOTES = [
+    "Abschnitt „Meine Teams“: home-teams-title in {typography.style.heading-h2}, {text.primary}; rechts"
+    " der Link home-teams-all „Alle Teams“ mit chevron-right ({typography.style.nav}, {text.brand}),"
+    " Ziel Teamliste (S9).",
+    "Team-Kacheln aus S105: höchstens vier Teams, unter {breakpoint.tablet} eine Spalte, darunter zwei Spalten;"
+    " jede Kachel führt zur Teamliste.",
+]
+TITLE_NOTE = ("h1 %s „%s“: {typography.style.heading-h1}, {text.primary}. Seitentitel des Dokuments:"
+              " „%s – Chronos“. Vorschlag (PO prüft im PR): Auf / ist kein Menüpunkt ausgewählt, deshalb passt weder"
+              " „Termine“ noch „Teams“; das Logo im App-Rahmen führt hierher." % (HOME_TITLE + (HOME_TITLE[1],)))
+
+
+def draw_home_in(pen, x, y, width, bp, next_state="termin", appointment=S239.NEXT, footer=S239.draw_answers,
+                 teams="liste"):
+    """Startseite für Angemeldete: Überschrift, „Als Nächstes“, darunter „Meine Teams“ (teams: liste, laden,
+    fehler oder keine; ohne Teams entfällt der Abschnitt)."""
+    top = y
+    y += pen.text(x, y, HOME_TITLE[1], "heading-h1", "text.primary", width=width)[1] + T.px("space.6")
+    y += draw_next_section(pen, x, y, width, next_state, appointment, footer) + T.px("space.10")
+    if teams != "keine":
+        y += draw_teams_section(pen, x, y, width, bp, teams)
+    return y - top, [TITLE_NOTE] + NEXT_NOTES + ([] if teams == "keine" else TEAMS_NOTES)
 
 
 def draw_home_out(pen, x, y, width, bp):
@@ -133,27 +191,34 @@ def draw_not_found(pen, x, y, width, bp):
         % (HOME_LINK["key"], HOME_LINK["sample"])]
 
 
-def draw_home_loading(pen, x, y, width, bp):
-    top = y
-    h, notes = page_head(pen, x, y, width, "appointments-title", "Termine")
-    y += h + T.px("space.6")
-    nh = S105.draw_next_card(width, "laden")(pen, x, y)[1]
-    y += nh + T.px("space.10")
-    y += pen.text(x, y, "Meine Teams", "heading-h2", "text.primary")[1] + T.px("space.4")
-    y += S105.draw_list("laden", width)(pen, x, y)[1]
-    return y - top, notes + [
-        "„Als Nächstes“ und „Meine Teams“ laden getrennt: Platzhalter in {bg.muted}, „Lädt …“ (role=status),"
-        " kein Spinner (S105)."]
+def home(**kwargs):
+    return lambda pen, x, y, w, bp: draw_home_in(pen, x, y, w, bp, **kwargs)
 
 
 STATES = [
-    dict(caption="Zustand: Normal, angemeldet", auth="in", active="termine", draw=draw_home_in, notes=[
-        "Startseite für Angemeldete ist der Bereich Termine (Entscheidung Product Owner 2026-12-13). Der Claim"
-        " entfällt; das Logo im App-Rahmen führt hierher.",
+    dict(caption="Zustand: Normal, angemeldet, mit Termin", auth="in", active=None, draw=home(), notes=[
+        "Startseite für Angemeldete: Kein Menüpunkt ist ausgewählt (Seitenleiste, Rail und Leiste). Der Claim entfällt;"
+        " das Logo im App-Rahmen führt hierher. Die Entscheidung vom 2026-12-15 (Startseite = Terminliste, ohne"
+        " „Meine Teams“) ist ersetzt (PO 2026-12-22).",
     ]),
-    dict(caption="Zustand: Normal, angemeldet, ohne Teams", auth="in", active="termine",
-         draw=lambda pen, x, y, w, bp: draw_home_in(pen, x, y, w, bp, with_teams=False), notes=[
-             "Ohne Team zeigt die Seite nur „Als Nächstes“. Die Teamliste (S9) bietet dann"
+    dict(caption="Zustand: Normal, angemeldet, nächster Termin läuft", auth="in", active=None, draw=home(), notes=[
+        "Ein laufendes Treffen bleibt „Als Nächstes“ (wie in S239), die Karte sieht gleich aus (hier: Montag 19:30 Uhr"
+        " bei 19:00 – 21:00 Uhr). Die Antwort ist dann nur lesbar (S18); die Karte trägt keine eigene Kennzeichnung.",
+    ]),
+    dict(caption="Zustand: Normal, angemeldet, Nur Zeitpunkt", auth="in", active=None,
+         draw=home(appointment=S105.NEXT_SAMPLE_POINT, footer=None), notes=[
+             "Termin „Nur Zeitpunkt“: nur eine Uhrzeit („23:59 Uhr“), kein Ort; ohne Antwortbereich, denn er sammelt"
+             " keine Antworten. Kachel und Aufbau wie in S239.",
+         ]),
+    dict(caption="Zustand: Leer, angemeldet, ohne kommenden Termin", auth="in", active=None,
+         draw=home(next_state="leer", appointment=None, footer=None), notes=[
+             "Leerzustand der Karte (S105): home-next-empty-title und home-next-empty-text. Dasselbe gilt, wenn"
+             " alle geladenen kommenden Termine abgesagt sind: Es gibt keinen nicht abgesagten Termin, die Karte ist"
+             " leer; der Link „Alle Termine“ zeigt die abgesagten (Vorschlag, PO prüft im PR).",
+         ]),
+    dict(caption="Zustand: Leer, angemeldet, ohne Teams", auth="in", active=None,
+         draw=home(next_state="leer", appointment=None, footer=None, teams="keine"), notes=[
+             "Ohne Team entfällt „Meine Teams“, „Als Nächstes“ zeigt den Leerzustand. Die Teamliste (S9) bietet dann"
              " „Erstes Team anlegen“ an.",
          ]),
     dict(caption="Zustand: Normal, abgemeldet", auth="out", active=None, draw=draw_home_out, notes=[
@@ -165,9 +230,23 @@ STATES = [
         " Skeleton-Komponente.",
         "Texte stehen statisch in index.html, nicht über t(). Wert aus dem Katalog übernehmen (V-3, Hinweis an Ticket 103).",
     ]),
-    dict(caption="Zustand: Laden, angemeldet", auth="in", active="termine", draw=draw_home_loading, notes=[
-        "Die Navigation steht sofort, der Inhalt lädt.",
-    ]),
+    dict(caption="Zustand: Laden, angemeldet", auth="in", active=None,
+         draw=home(next_state="laden", appointment=None, footer=None, teams="laden"), notes=[
+             "Die Navigation steht sofort, der Inhalt lädt. „Als Nächstes“ und „Meine Teams“ laden getrennt:"
+             " Platzhalter in {bg.muted}, „Lädt …“ (role=status), kein Spinner (S105). Die Links stehen schon.",
+         ]),
+    dict(caption="Zustand: Fehler, angemeldet, Termine nicht geladen", auth="in", active=None,
+         draw=home(next_state="fehler", appointment=None, footer=None), notes=[
+             "Ist nur „Als Nächstes“ fehlgeschlagen, bleibt „Meine Teams“ unberührt: Alert Fehler (S105,"
+             " role=alert) %s und Button sekundär %s „%s“ mit refresh-cw lädt nur diesen Abschnitt neu."
+             % (NEXT_ERROR, RETRY_NEXT["key"], RETRY_NEXT["sample"]),
+         ]),
+    dict(caption="Zustand: Fehler, angemeldet, Teams nicht geladen", auth="in", active=None,
+         draw=home(teams="fehler"), notes=[
+             "Ist nur „Meine Teams“ fehlgeschlagen, bleibt die Karte unberührt: Alert Fehler %s und Button"
+             " sekundär %s „%s“ laden nur diesen Abschnitt neu. Fällt beides aus, erscheinen beide Hinweise."
+             % (TEAMS_ERROR, RETRY_TEAMS["key"], RETRY_TEAMS["sample"]),
+         ]),
     dict(caption="Zustand: Fehler (Adresse unbekannt)", auth="in", active=None, draw=draw_not_found, notes=[
         "Gilt für jede unbekannte Adresse; die Seite hat ein eigenes h1. Kein Navigationspunkt ist aktiv.",
         "Auch ohne Sitzung gilt die Seite; der App-Rahmen ist dann der abgemeldete (nur Kopfzeile).",
@@ -175,7 +254,6 @@ STATES = [
 ]
 
 NOT_APPLICABLE = [
-    "Leer: nicht zutreffend. Ohne Termine zeigt „Als Nächstes“ den Text „Noch keine Termine“ (Zustand Normal).",
     "Ohne Berechtigung: nicht zutreffend. Wer nicht angemeldet ist, sieht die Startseite für Abgemeldete.",
 ]
 
@@ -275,7 +353,7 @@ def draw_breakpoint(wf, bp, x, y):
 
 def main():
     wf = Wireframe("S103-startseite", "chronos-v3/designs/wireframes/generator/S103-startseite.py")
-    wf.text(0, 0, "S103 Startseite: Wireframe zu Ticket 103 (Task 114, angepasst in Task 229)", 28, 36, CHROME_TEXT)
+    wf.text(0, 0, "S103 Startseite: Wireframe zu Ticket 103 (Task 114, angepasst in Task 229 und 272)", 28, 36, CHROME_TEXT)
     y = 44
     for note in CANVAS_NOTES:
         _, h = wf.text(0, y, note, 15, 22, ANNOTATION_TEXT, width=CANVAS_WIDTH)
