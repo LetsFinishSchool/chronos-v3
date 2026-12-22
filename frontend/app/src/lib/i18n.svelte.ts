@@ -24,7 +24,6 @@ export function setLanguage(tag: string): void {
   if (typeof document !== "undefined") document.documentElement.lang = tag;
 }
 
-/** Die Sprachen mit Katalog. */
 export function availableLanguages(): readonly string[] {
   return available;
 }

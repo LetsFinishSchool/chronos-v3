@@ -352,7 +352,6 @@
   .menu-item {
     box-sizing: border-box;
     display: flex;
-    text-decoration: none;
     align-items: center;
     gap: var(--space-3);
     width: 100%;
@@ -363,6 +362,7 @@
     font-size: var(--typography-nav-font-size);
     font-weight: var(--typography-nav-font-weight);
     text-align: left;
+    text-decoration: none;
   }
 
   .menu-item :global(svg) {

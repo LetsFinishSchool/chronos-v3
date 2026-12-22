@@ -133,6 +133,10 @@ test.describe("Profilseite", () => {
     await page.getByLabel(DE.language).selectOption("en");
     await page.getByRole("button", { name: DE.save }).click();
     await expect(page.getByRole("alert")).toContainText(DE.saveError);
+    // Wireframe S30: Die Meldung steht zwischen Feldern und Button.
+    const alertBox = (await page.getByRole("alert").boundingBox())!;
+    expect(alertBox.y).toBeGreaterThan((await page.getByLabel(DE.language).boundingBox())!.y);
+    expect(alertBox.y).toBeLessThan((await page.getByRole("button", { name: DE.save }).boundingBox())!.y);
     await expect(page.getByLabel(DE.name)).toHaveValue("Maria B.");
     await expect(page.getByLabel(DE.language)).toHaveValue("en");
     await expect(page.getByRole("heading", { level: 1, name: DE.title })).toBeVisible();
@@ -254,6 +258,29 @@ for (const width of WIDTHS) {
       await expect(page.getByRole("link", { name: DE.title })).toHaveAttribute("aria-current", "page");
       await page.keyboard.press("Tab");
       await expect(page.getByRole("button", { name: DE.logout })).toBeFocused();
+    });
+
+    test("Formular per Tastatur: Tab-Reihenfolge, Enter im Namensfeld speichert", async ({ page }) => {
+      const fake = await open(page);
+      await ready(page);
+      await page.getByLabel(DE.name).focus();
+      await page.keyboard.press("Tab");
+      await expect(page.getByLabel(DE.language)).toBeFocused();
+      await page.keyboard.press("Tab");
+      await expect(page.getByRole("button", { name: DE.save })).toBeFocused();
+      await page.getByLabel(DE.name).fill("Tastatur");
+      await page.keyboard.press("Enter");
+      await expect(page.getByText(DE.saved)).toBeVisible();
+      expect(fake.updates).toEqual([{ display_name: "Tastatur", language: null }]);
+    });
+
+    test("axe: Speichern läuft", async ({ page }) => {
+      const fake = await open(page);
+      await ready(page);
+      fake.nextUpdates.push(() => new Promise(() => {}));
+      await page.getByRole("button", { name: DE.save }).click();
+      await expect(page.getByRole("button", { name: "Lädt …" })).toBeDisabled();
+      await expectNoA11yViolations(page);
     });
 
     test("langer Name wird im Menü abgeschnitten und bleibt als Titel erhalten", async ({ page }) => {

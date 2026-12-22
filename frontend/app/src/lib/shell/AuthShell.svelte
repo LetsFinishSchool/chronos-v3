@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { onDestroy, type Snippet } from "svelte";
+  import { onDestroy, untrack, type Snippet } from "svelte";
   import { initInstance } from "#lib/instance";
   import { t } from "#lib/i18n";
   import { startProfile } from "#lib/profile";
@@ -28,7 +28,7 @@
 
   // Die gespeicherte Sprache gilt ab dem Start auf jedem Gerät; Fehler dabei zeigen nichts (Browsersprache bleibt).
   $effect(() => {
-    if (signedIn) startProfile();
+    if (signedIn) untrack(startProfile);
   });
 </script>
 

@@ -13,7 +13,6 @@ export function validateDisplayName(raw: string): NameError | undefined {
   return undefined;
 }
 
-/** Wert der Auswahl für „Wie der Browser“ (gespeichert als `null`). */
 export const BROWSER_CHOICE = "";
 
 export function languageChoice(language: string | null): string {

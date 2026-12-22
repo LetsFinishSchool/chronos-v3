@@ -117,9 +117,6 @@
     {#if saved}
       <div class="notice"><Alert variant="success" onclose={() => (saved = false)}>{t("profile-saved")}</Alert></div>
     {/if}
-    {#if failed}
-      <div class="notice"><Alert variant="danger">{t("profile-save-error")}</Alert></div>
-    {/if}
     <form bind:this={form} onsubmit={submit} novalidate>
       <div bind:this={nameField}>
         <TextField
@@ -135,6 +132,9 @@
         />
       </div>
       <Select label={t("profile-language-label")} {options} bind:value={choice} hint={t("profile-language-hint")} disabled={saving} onchange={edited} />
+      {#if failed}
+        <Alert variant="danger">{t("profile-save-error")}</Alert>
+      {/if}
       <div>
         <Button type="submit" loading={saving}>{#if saving}{t("list-loading")}{:else}<span class="inline"><Icon icon={Check} />{t("profile-save")}</span>{/if}</Button>
       </div>

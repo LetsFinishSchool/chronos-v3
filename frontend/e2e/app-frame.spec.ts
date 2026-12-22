@@ -159,6 +159,8 @@ test.describe("Tastatur", () => {
     await account.focus();
     await page.keyboard.press("Enter");
     await expect(account).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(account).toHaveAttribute("aria-expanded", "false");
@@ -194,7 +196,7 @@ test.describe("Tastatur", () => {
       await signedIn(page);
       const account = page.getByRole("button", { name: text.account });
       await account.click();
-      await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
+      await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(account).toBeFocused();
     });

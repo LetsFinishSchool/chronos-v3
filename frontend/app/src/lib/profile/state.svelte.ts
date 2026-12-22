@@ -42,7 +42,6 @@ export function createProfileState(deps: ProfileDeps) {
     }
   }
 
-  /** Lädt das Profil; gleichzeitige Aufrufe teilen sich eine Anfrage. Ein Fehler setzt nur den Status. */
   function load(): Promise<void> {
     inflight ??= run().finally(() => {
       inflight = undefined;
@@ -53,7 +52,6 @@ export function createProfileState(deps: ProfileDeps) {
   return {
     state,
     load,
-    /** Einmal beim Start der angemeldeten Oberfläche. */
     start(): void {
       if (state.status === "idle") void load();
     },
