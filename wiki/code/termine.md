@@ -9,6 +9,9 @@ sources:
   - issue:#249
   - issue:#289
   - issue:#302
+  - issue:#357
+  - crates/domain/src/appointments/reinstate.rs
+  - crates/chronos/tests/appointment_reinstate.rs
   - crates/domain/src/appointments/update.rs
   - crates/chronos/tests/appointment_update.rs
   - crates/domain/src/appointments/cancel.rs

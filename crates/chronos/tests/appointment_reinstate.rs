@@ -391,9 +391,9 @@ async fn reinstate_waits_for_a_concurrent_delete_and_then_reports_not_found(pool
     assert_eq!(count(&pool, "history").await, 0);
 }
 
-/// Zurücknehmen und Absagen laufen gleichzeitig: Das Absagen hält die Zeile, das
-/// Zurücknehmen liest danach und führt den Wechsel auf `planned` aus; es gibt genau zwei
-/// Verlaufseinträge in dieser Reihenfolge und nie einen Zustand dazwischen.
+/// Eine festgehaltene Transaktion sagt den Termin ab und hält die Zeile. Das Zurücknehmen muss
+/// warten, danach den abgesagten Stand lesen und auf `planned` zurücksetzen (ein Verlaufseintrag);
+/// ohne `FOR UPDATE` läse es den alten Status `planned` und täte nichts.
 #[sqlx::test]
 async fn reinstate_waits_for_a_concurrent_cancel_and_applies_afterwards(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
