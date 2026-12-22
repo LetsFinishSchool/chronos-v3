@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ResponseStatus } from "@chronos/api";
   import { Calendar, ChevronLeft, Clock, MapPin, RefreshCw } from "@lucide/svelte";
   import { tick } from "svelte";
   import { goto } from "$app/navigation";
@@ -14,6 +15,7 @@
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
   import { flash } from "./flash";
   import { dateText, timeLines, viewZone } from "./format";
+  import ResponseBlock from "./ResponseBlock.svelte";
   import ZoneNotice from "./ZoneNotice.svelte";
 
   let { id }: { id: string } = $props();
@@ -55,6 +57,13 @@
     latest += 1;
     view = { kind: "ready", appointment };
     pendingNotice = message;
+  }
+
+  // Die Antwort des Servers ist gespeichert; ein Neuladen ließe den Fokus vom Button verschwinden.
+  function responded(status: ResponseStatus) {
+    if (view.kind !== "ready") return;
+    latest += 1;
+    view = { kind: "ready", appointment: { ...view.appointment, my_response: status } };
   }
 
   // Abgesagt oder nicht mehr verfügbar, während der Dialog offen war: Die Seite dahinter zeigt den neuen Stand.
@@ -190,6 +199,8 @@
         <p class="description">{appointment.description}</p>
       {/if}
     </section>
+
+    <ResponseBlock {appointment} onsaved={responded} onstale={stale} />
   {/if}
 
   <AppointmentEditDialog
