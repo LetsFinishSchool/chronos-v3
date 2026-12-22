@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cancelAppointment, createAppointment, deleteAppointment, getAppointment, listAppointments, updateAppointment } from "#lib/appointments/api";
+import { cancelAppointment, createAppointment, deleteAppointment, getAppointment, listAppointments, setResponse, updateAppointment } from "#lib/appointments/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -193,5 +193,37 @@ describe("deleteAppointment", () => {
     const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
     expect(await deleteAppointment(id, { fetch })).toEqual({ kind: "failed" });
     expect(await deleteAppointment(id, { fetch: vi.fn().mockRejectedValue(new TypeError("offline")) })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("setResponse", () => {
+  it("speichert die Antwort und liefert den Status des Servers", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ appointment_id: id, status: "accepted" }));
+    expect(await setResponse(id, "accepted", { fetch })).toEqual({ kind: "saved", status: "accepted" });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/response.set");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ appointment_id: id, status: "accepted" });
+  });
+
+  it.each(["started", "cancelled"] as const)("bildet validation_error %s auf „closed“ ab", async (reason) => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "appointment", reason } }, 422));
+    expect(await setResponse(id, "declined", { fetch })).toEqual({ kind: "closed", reason });
+  });
+
+  it("bildet not_found auf „nicht mehr verfügbar“ ab", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await setResponse(id, "accepted", { fetch })).toEqual({ kind: "gone" });
+  });
+
+  it("meldet no_response (Nur Zeitpunkt) als failed", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "appointment", reason: "no_response" } }, 422));
+    expect(await setResponse(id, "accepted", { fetch })).toEqual({ kind: "failed" });
+  });
+
+  it("meldet einen anderen Feldfehler, Serverfehler und Netzfehler als failed", async () => {
+    const other = vi.fn().mockResolvedValue(reply({ code: "validation_error", params: { field: "status", reason: "unknown" } }, 422));
+    expect(await setResponse(id, "accepted", { fetch: other })).toEqual({ kind: "failed" });
+    const server = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
+    expect(await setResponse(id, "accepted", { fetch: server })).toEqual({ kind: "failed" });
+    expect(await setResponse(id, "accepted", { fetch: vi.fn().mockRejectedValue(new TypeError("offline")) })).toEqual({ kind: "failed" });
   });
 });
