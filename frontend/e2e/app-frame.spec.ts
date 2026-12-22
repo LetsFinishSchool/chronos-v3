@@ -130,7 +130,7 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Chronos" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: nav.appointments })).toBeFocused();
+    await expect(page.getByRole("link", { name: nav.appointments, exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: nav.teams, exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -179,7 +179,7 @@ test.describe("Tastatur", () => {
       const targets = {
         skip: page.getByRole("link", { name: nav.skip }),
         logo: page.getByRole("link", { name: "Chronos" }),
-        appointments: page.getByRole("link", { name: nav.appointments }),
+        appointments: page.getByRole("link", { name: nav.appointments, exact: true }),
         teams: page.getByRole("link", { name: nav.teams, exact: true }),
         account: page.getByRole("button", { name: text.account }),
       };
