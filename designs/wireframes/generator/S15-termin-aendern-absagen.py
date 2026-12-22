@@ -1,4 +1,5 @@
-"""Wireframe zu Story 15 „Termin ändern, verschieben und absagen“ (Task 247).
+"""Wireframe zu Story 15 „Termin ändern, verschieben und absagen“ (Task 247), ergänzt um Story 354
+„Absage eines Termins zurücknehmen“ (Task 356).
 
 Dieses Skript ist die Quelle von S15-termin-aendern-absagen.excalidraw und S15-termin-aendern-absagen.svg.
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
@@ -68,6 +69,14 @@ CANCELLED_MENU_ITEMS = [
     dict(MENU_ITEMS[0], hint="Der Termin ist bereits abgesagt.", live=False, dashed=False),
     MENU_ITEMS[1],
 ]
+
+# S143 liest MENU_ITEMS, CANCELLED_MENU_ITEMS und CANCELLED_NOTICE; diese Werte bleiben deshalb unverändert, die
+# Ergänzungen von Task 356 stehen daneben.
+REINSTATE_ITEM = dict(icon="refresh-cw", label="Absage zurücknehmen",
+                      hint="Der Termin gilt wieder als geplant, die Informierten erfahren es.", live=True)
+REINSTATE_MENU_ITEMS = [REINSTATE_ITEM, dict(MENU_ITEMS[1], live=True)]
+PLANNED_MENU_ITEMS = [MENU_ITEMS[0], dict(MENU_ITEMS[1], live=True)]
+REINSTATE_NOTICE = "Dieser Termin wurde abgesagt. Du kannst die Absage zurücknehmen."
 
 READONLY_HINT = "Lässt sich nicht ändern."
 SKELETON_BARS = (0.7, 0.45, 0.6)
@@ -158,8 +167,8 @@ def detail_factory(item, edit=True, menu=None, notice=None, cancelled_notice=Fal
 
         parts = [head]
         if cancelled_notice:
-            parts.append(lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_WARNING, CANCELLED_NOTICE,
-                                                         False)[1])
+            text = cancelled_notice if isinstance(cancelled_notice, str) else CANCELLED_NOTICE
+            parts.append(lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_WARNING, text, False)[1])
         return parts + [body]
     return factory
 
@@ -459,19 +468,21 @@ SCREENS = [
         " „Schließen“.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal: abgesagter Termin", page=True, column=sd.COLUMN,
-         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=True)), notes=[
+         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=REINSTATE_NOTICE)),
+         notes=[
         "Ein abgesagter Termin ist als abgesagt erkennbar (Story 15, Kriterium 3): Titel durchgestrichen und"
         " {text.secondary} (wie in S239), darunter Alert Warnung appointment-cancelled-notice mit dem Satz"
-        " „Dieser Termin wurde abgesagt. Ein abgesagter Termin wird nicht geändert.“ Die Kennzeichnung ist Text,"
-        " nicht nur Farbe, alle Angaben bleiben lesbar.",
+        " „Dieser Termin wurde abgesagt. Du kannst die Absage zurücknehmen.“ Die Kennzeichnung ist Text,"
+        " nicht nur Farbe, alle Angaben bleiben lesbar. Seit Task 356 steht dort der Weg zurück statt des Satzes"
+        " „wird nicht geändert“.",
         "Es gibt keine Bearbeiten-Aktion: Der Platz entfällt, nur der Icon-Button „Weitere Aktionen“ bleibt;"
-        " sein Menü zeigt Zeile 21. Der Hinweis im Alert ist die einzige Erklärung, kein Button"
-        " „Wiederherstellen“ (Nicht Teil der Story).",
+        " sein Menü mit „Absage zurücknehmen“ zeigt Zeile 21. Die Aktion steht im Menü (Story 354), nicht als"
+        " Button im Alert; „Wiederherstellen“ gelöschter Termine (Ticket 35) ist etwas anderes und nicht gezeichnet.",
         "Rückmeldungen bei einer Absage (Entwurf: „geschlossen“) legt F-005 fest; die Plätze bleiben stehen.",
     ]),
     dict(caption="Termin-Detail · Zustand Normal: nach dem Absagen mit Statusmeldung", page=True,
          column=sd.COLUMN,
-         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=True,
+         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=REINSTATE_NOTICE,
                                               notice=NOTICE_CANCELLED)), notes=[
         "Statusmeldung appointment-cancelled „Termin „Kassenprüfung“ abgesagt.“ (Alert Erfolg mit Schließen,"
         " role=status) über dem Kopf. Der Fokus kehrt auf den Icon-Button „Weitere Aktionen“ zurück, denn"
@@ -494,15 +505,21 @@ SCREENS = [
     ]),
     dict(caption="Termin-Detail · Zustand Normal: abgesagter Termin, Menü „Weitere Aktionen“ geöffnet", page=True,
          column=sd.COLUMN,
-         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=True,
-                                              menu=CANCELLED_MENU_ITEMS)), notes=[
-        "Bei einem abgesagten Termin zeigt das Menü weiter beide Einträge, damit es sich nicht von Termin zu Termin"
-        " verändert: „Absagen“ ist deaktiviert ({text.muted}, aria-disabled, kein gestrichelter Rahmen) mit der"
-        " Erklärung appointment-menu-cancel-done „Der Termin ist bereits abgesagt.“ und löst nichts aus. Fokus beim"
-        " Öffnen auf dem ersten Eintrag; deaktivierte Einträge bleiben für Hilfstechnik erreichbar.",
-        "„Löschen“ bleibt der gestrichelte Platzhalter ({border.default}, {text.muted}) wie in Zeile 2; Löschen"
-        " (Ticket 143) entscheidet, ob ein abgesagter Termin gelöscht werden kann. Vorschlag, PO prüft: statt eines"
-        " deaktivierten Eintrags „Absagen“ ganz wegzulassen.",
+         draw=sd.detail_screen(detail_factory(DETAIL_CANCELLED, edit=False, cancelled_notice=REINSTATE_NOTICE,
+                                              menu=REINSTATE_MENU_ITEMS)), notes=[
+        "Bei einem abgesagten Termin steht an der Stelle von „Absagen“ der Eintrag appointment-menu-reinstate"
+        " „Absage zurücknehmen“ mit refresh-cw (Ersatz, siehe unten) und der Erklärung „Der Termin gilt wieder als"
+        " geplant, die Informierten erfahren es.“ ({typography.style.body-s-regular}, {text.secondary}); Fokus beim"
+        " Öffnen auf diesem ersten Eintrag ({focus.ring}). Er öffnet den Dialog in Zeile 22. Absagen und Zurücknehmen"
+        " sind Gegenstücke und stehen nie zugleich im Menü: Ein geplanter Termin zeigt „Absagen“ (Zeile 2, 28),"
+        " ein abgesagter „Absage zurücknehmen“.",
+        "„Löschen“ ist darunter aktiv (Ticket 143, S143) und entfernt den Termin aus allen Listen, auch den"
+        " abgesagten. Die drei Beschriftungen unterscheiden sich in Wort, Symbol und Erklärung: „Absagen“ (ban):"
+        " bleibt sichtbar; „Absage zurücknehmen“ (refresh-cw): wieder geplant; „Löschen“ (trash-2): weg. Damit löst"
+        " sich der frühere Vorschlag, „Absagen“ beim abgesagten Termin zu verbergen, so auf, dass kein"
+        " deaktivierter Eintrag mehr nötig ist.",
+        "Das Menü zeigt die Einträge für jedes Mitglied des Teams (M-002); wer den Termin nicht sehen darf, bekommt"
+        " nur die Seite „nicht gefunden“ (Zeile 20).",
     ]),
 ]
 
