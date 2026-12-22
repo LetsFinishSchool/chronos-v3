@@ -32,6 +32,7 @@ sources:
   - designs/wireframes/generator/S239-termin-detail.py
   - issue:#247
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
+  - issue:#356
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
   - issue:#131
@@ -41,7 +42,7 @@ sources:
   - issue:#132
   - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
 # Wireframe-Generator und Prüfung
@@ -175,6 +176,12 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Keine neue Komponente.** Das Menü (`draw_menu`, Erklärung bricht auf Mobil um, Zeilenhöhe wird je Eintrag gemessen) ist im Story-Wireframe gezeichnet, Breite 280 px ohne Token.
 - Stolperstein: Zeilennummern in den Anmerkungen („Zeile 13“) sind von Hand gepflegt; nach Umordnen von `SCREENS` prüfen.
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` je Rahmen angesehen (Mobil).
+
+## S15 ergänzt: Absage zurücknehmen (#356)
+- S15 hat neun Bildschirme mehr (jetzt dreißig je Rahmen, Zeilen 22–29 neu, Zeile 21 geändert): Menü des abgesagten Termins mit „Absage zurücknehmen“ an der Stelle von „Absagen“ (nie beide zugleich), Dialog (Normal, Laden, Serverfehler, nicht mehr verfügbar, inzwischen schon geplant als Info-Alert), danach Detail mit Statusmeldung, Menü des geplanten Termins (Bearbeiten/Absagen/Löschen) und Liste ohne Abzeichen. Hinweis-Alert beim abgesagten Termin lautet in S15 jetzt „Du kannst die Absage zurücknehmen“.
+- **Stolperstein:** S143 lädt S15 und liest `MENU_ITEMS`, `CANCELLED_MENU_ITEMS`, `CANCELLED_NOTICE`. Diese Werte nicht ändern, sondern neue danebenstellen (`REINSTATE_*`, `PLANNED_MENU_ITEMS`); `detail_factory(cancelled_notice=)` akzeptiert zusätzlich einen Text. Prüfen: `sha256sum` aller übrigen Wireframes vor/nach dem Lauf.
+- **Vorschlag (PO entscheidet im PR):** Bestätigungsdialog (empfohlen, weil Dritte benachrichtigt werden) oder Sofortaktion; Primär-Button statt Gefahr. Symbol `refresh-cw` als Ersatz, passender wäre `rotate-ccw`/`undo-2` (Design-System-Ticket nötig, K-012).
+- Keine neue Komponente, keine Tokens. Geprüft: `check.py`, zweiter Lauf ohne Diff, SVG per `rsvg-convert`.
 
 ## Art „Mit Ende“ / „Nur Zeitpunkt“ in S14 und S15 (#278)
 PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende, Rückmeldung) und „Nur Zeitpunkt“ (ohne Ende, ohne Rückmeldung), beide mit Beschreibungstext. Fluent-Schlüssel `appointment.kind.ranged` / `appointment.kind.point`. Die Wörter Frist und Marke stehen in S14/S15 nirgends mehr (auch nicht in Anmerkungen); intern bleibt `kind` im Datenmodell. Die Konstanten `MEETING`/`DEADLINE` in den Skripten blieben unverändert. S239-Skripte sind nicht Teil dieses Tasks und nennen Frist/Marke noch in Anmerkungen. Festgehalten im Glossar (`docs/req42/08-terminologie/glossar.md`). Kleine Textänderung verschiebt die laufenden Element-IDs, daher große Diffs der `.excalidraw`/`.svg`; zweiter Lauf ist stabil.
