@@ -13,6 +13,8 @@ import type {
   AppointmentListResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
+  CostSummaryParams,
+  CostSummaryResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
   PersonGetProfileParams,
@@ -54,6 +56,7 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
+  "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
@@ -79,6 +82,7 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.update",
+  "cost.summary",
   "person.clear_email",
   "person.get_profile",
   "person.notification_targets",
