@@ -39,21 +39,46 @@ team-rename-not-permitted = You are not a member of this team or it no longer ex
 team-renamed = Team renamed
 team-delete-action = Delete team “{ $name }”
 team-delete-title = Delete team “{ $name }”?
-team-delete-text = The team “{ $name }” has no sub-teams and will be deleted.
-team-delete-text-children =
-    The team “{ $name }” and { $count ->
-        [one] its sub-team
-       *[other] its { $count } sub-teams
-    } will be deleted. This also applies to sub-teams you are not a member of.
-team-delete-children = Sub-teams
-team-delete-submit = Delete team
-team-delete-submit-children =
-    Delete team and { $count } { $count ->
-        [one] sub-team
-       *[other] sub-teams
+team-delete-text =
+    { $appointments ->
+        [0] { $children ->
+            [0] The team “{ $name }” has no sub-teams and will be deleted.
+            [one] The team “{ $name }” and its sub-team will be deleted. This also applies to sub-teams you are not a member of.
+           *[other] The team “{ $name }” and its { $children } sub-teams will be deleted. This also applies to sub-teams you are not a member of.
+        }
+        [one] { $children ->
+            [0] The team “{ $name }” has no sub-teams and will be deleted with its appointment.
+            [one] The team “{ $name }”, its sub-team and 1 appointment will be deleted. This also applies to sub-teams you are not a member of.
+           *[other] The team “{ $name }”, its { $children } sub-teams and 1 appointment will be deleted. This also applies to sub-teams you are not a member of.
+        }
+       *[other] { $children ->
+            [0] The team “{ $name }” has no sub-teams and will be deleted with its { $appointments } appointments.
+            [one] The team “{ $name }”, its sub-team and { $appointments } appointments will be deleted. This also applies to sub-teams you are not a member of.
+           *[other] The team “{ $name }”, its { $children } sub-teams and { $appointments } appointments will be deleted. This also applies to sub-teams you are not a member of.
+        }
     }
-team-delete-counting = Counting the affected teams …
-team-delete-count-error = The affected teams could not be counted.
+team-delete-children = Sub-teams
+team-delete-appointments = Appointments
+team-delete-submit =
+    { $appointments ->
+        [0] { $children ->
+            [0] Delete team
+            [one] Delete team and 1 sub-team
+           *[other] Delete team and { $children } sub-teams
+        }
+        [one] { $children ->
+            [0] Delete team and 1 appointment
+            [one] Delete team, 1 sub-team and 1 appointment
+           *[other] Delete team, { $children } sub-teams and 1 appointment
+        }
+       *[other] { $children ->
+            [0] Delete team and { $appointments } appointments
+            [one] Delete team, 1 sub-team and { $appointments } appointments
+           *[other] Delete team, { $children } sub-teams and { $appointments } appointments
+        }
+    }
+team-delete-counting = Counting the affected teams and appointments …
+team-delete-count-error = The affected teams and appointments could not be counted.
 team-delete-count-retry = Try again
 team-delete-error = The team could not be deleted. Please try again.
 team-delete-denied = The team no longer exists, or you are no longer a member. The teams are being reloaded.

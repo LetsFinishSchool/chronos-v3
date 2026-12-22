@@ -17,13 +17,15 @@
   type Props = Common &
     (
       | { stackedActions?: false; actions?: Snippet; primaryAction?: undefined; secondaryAction?: undefined }
-      | { stackedActions: true; primaryAction: Snippet; secondaryAction: Snippet; actions?: undefined }
+      | { stackedActions: true; alwaysStacked?: boolean; primaryAction: Snippet; secondaryAction: Snippet; actions?: undefined }
     );
 
   let { open = $bindable(false), title, onclose, children, busy = false, ...rest }: Props = $props();
 
   // 768 px ist breakpoint.tablet; Variablen gelten in Media Queries nicht. Ohne Browser gilt Mobil.
   const tablet = new MediaQuery("min-width: 768px", false);
+  // `alwaysStacked`: Die Hauptaktion ist so lang, dass sie auch im Dialog nicht neben „Abbrechen“ passt (Wireframe S12).
+  const column = $derived(rest.stackedActions && (rest.alwaysStacked || !tablet.current));
 
   const id = $props.id();
   const titleId = `${id}-title`;
@@ -61,8 +63,8 @@
   </div>
   <div class="body">{@render children()}</div>
   {#if rest.stackedActions}
-    <div class="actions stacked">
-      {#if tablet.current}
+    <div class="actions stacked" class:column>
+      {#if !column}
         {@render rest.secondaryAction()}
         {@render rest.primaryAction()}
       {:else}
@@ -187,16 +189,14 @@
     margin-top: var(--space-6);
   }
 
-  @media not (min-width: 768px) {
-    .stacked {
-      flex-direction: column;
-      flex-wrap: nowrap;
-      align-items: stretch;
-    }
+  .column {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    align-items: stretch;
+  }
 
-    .stacked :global(.button) {
-      width: 100%;
-      overflow-wrap: anywhere;
-    }
+  .column :global(.button) {
+    width: 100%;
+    overflow-wrap: anywhere;
   }
 </style>

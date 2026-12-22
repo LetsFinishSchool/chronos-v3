@@ -24,8 +24,8 @@
   type Phase =
     | { kind: "counting" }
     | { kind: "count-failed" }
-    | { kind: "ready"; subTeams: number; deleteFailed: boolean }
-    | { kind: "deleting"; subTeams: number }
+    | { kind: "ready"; subTeams: number; appointments: number; deleteFailed: boolean }
+    | { kind: "deleting"; subTeams: number; appointments: number }
     | { kind: "denied" };
 
   const id = $props.id();
@@ -48,6 +48,12 @@
     document.getElementById(cancelId)?.focus();
   }
 
+  // Mit beiden Zahlen stapeln die Aktionen anders; Svelte baut sie dann neu und der Fokus fällt auf den Seitenanfang zurück.
+  async function refocusIfLost() {
+    await tick();
+    if (document.activeElement === document.body) document.getElementById(cancelId)?.focus();
+  }
+
   async function count() {
     if (!team) return;
     const mine = ++session;
@@ -55,7 +61,11 @@
     void focusCancel();
     const result = await previewTeamDeletion(team.id);
     if (mine !== session) return;
-    if (result.kind === "previewed") phase = { kind: "ready", subTeams: result.preview.subTeams, deleteFailed: false };
+    if (result.kind === "previewed") {
+      const { subTeams, appointments } = result.preview;
+      phase = { kind: "ready", subTeams, appointments, deleteFailed: false };
+      void refocusIfLost();
+    }
     else if (result.kind === "not-permitted") unavailable();
     else {
       phase = { kind: "count-failed" };
@@ -71,9 +81,9 @@
 
   async function confirm() {
     if (phase.kind !== "ready" || !team) return;
-    const subTeams = phase.subTeams;
+    const { subTeams, appointments } = phase;
     const mine = session;
-    phase = { kind: "deleting", subTeams };
+    phase = { kind: "deleting", subTeams, appointments };
     const result = await deleteTeam(team.id);
     if (mine !== session) return;
     if (result.kind === "deleted") {
@@ -82,13 +92,13 @@
     } else if (result.kind === "not-permitted") {
       unavailable();
     } else {
-      phase = { kind: "ready", subTeams, deleteFailed: true };
+      phase = { kind: "ready", subTeams, appointments, deleteFailed: true };
       void focusCancel();
     }
   }
 </script>
 
-<Dialog bind:open title={t("team-delete-title", { name: team?.name ?? "" })} busy={phase.kind === "deleting"} stackedActions {onclose}>
+<Dialog bind:open title={t("team-delete-title", { name: team?.name ?? "" })} busy={phase.kind === "deleting"} stackedActions alwaysStacked={ready !== undefined && ready.subTeams > 0 && ready.appointments > 0} {onclose}>
   {#if phase.kind === "counting"}
     <p class="counting" role="status">{t("team-delete-counting")}</p>
     <div class="bars" aria-hidden="true"><span></span><span></span></div>
@@ -102,14 +112,18 @@
   {:else if phase.kind === "denied"}
     <Alert variant="warning">{t("team-delete-denied")}</Alert>
   {:else if ready}
+    <p class="text">{t("team-delete-text", { name: team?.name ?? "", children: ready.subTeams, appointments: ready.appointments })}</p>
     {#if ready.subTeams > 0}
-      <p class="text">{t("team-delete-text-children", { name: team?.name ?? "", count: ready.subTeams })}</p>
       <dl class="count">
         <dt>{t("team-delete-children")}</dt>
         <dd>{ready.subTeams}</dd>
       </dl>
-    {:else}
-      <p class="text">{t("team-delete-text", { name: team?.name ?? "" })}</p>
+    {/if}
+    {#if ready.appointments > 0}
+      <dl class="count">
+        <dt>{t("team-delete-appointments")}</dt>
+        <dd>{ready.appointments}</dd>
+      </dl>
     {/if}
     {#if phase.kind === "ready" && phase.deleteFailed}
       <div class="failed"><Alert variant="danger">{t("team-delete-error")}</Alert></div>
@@ -120,10 +134,10 @@
       <Button variant="danger" disabled={phase.kind === "counting" || phase.kind === "count-failed"} loading={phase.kind === "deleting"} onclick={confirm}>
         {#if phase.kind === "deleting"}
           {t("button-loading")}
-        {:else if phase.kind === "ready" && phase.subTeams > 0}
-          {t("team-delete-submit-children", { count: phase.subTeams })}
+        {:else if phase.kind === "ready"}
+          {t("team-delete-submit", { children: phase.subTeams, appointments: phase.appointments })}
         {:else}
-          {t("team-delete-submit")}
+          {t("team-delete-submit", { children: 0, appointments: 0 })}
         {/if}
       </Button>
     {/if}
@@ -174,6 +188,10 @@
     border: 1px solid var(--border-default);
     border-radius: var(--radius-md);
     color: var(--text-primary);
+  }
+
+  .count + .count {
+    margin-top: var(--space-2);
   }
 
   .count dd {

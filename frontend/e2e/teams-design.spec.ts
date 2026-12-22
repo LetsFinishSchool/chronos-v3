@@ -73,7 +73,7 @@ for (const [scheme, locale] of [
 
       test(`Unter-Team- und Löschdialog bei ${width} px: axe ohne Verstöße, kein horizontales Scrollen`, async ({ page }) => {
         await page.route("**/api/v1/operations/team.delete_preview", (route) =>
-          json(route, { id: TEAMS[0]!.id, name: "Technik", sub_teams: 1 }),
+          json(route, { id: TEAMS[0]!.id, name: "Technik", sub_teams: 1, appointments: 0 }),
         );
         await show(page, "filled", width);
         await page.getByRole("button", { name: /(Unter-Team|sub-team).*Technik/i }).click();

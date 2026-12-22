@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notification SET status = 'skipped', last_error = $2, next_attempt_at = NULL WHERE id = $1 AND status IN ('pending', 'sending')",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "a54b917313614ef9241d988aec4d3bed15673950242540584088a1aa287b2e45"
+}

@@ -26,12 +26,13 @@ sources:
   - crates/chronos/tests/appointments_schema.rs
   - crates/chronos/tests/appointments.rs
   - issue:#198
+  - issue:#197
   - crates/chronos/migrations/20261217000000_appointment_soft_delete.sql
   - crates/domain/src/appointments/delete.rs
   - crates/chronos/tests/appointment_delete.rs
   - crates/chronos/tests/appointment_delete_operation.rs
 confidence: hoch
-last-verified: 2026-12-17
+last-verified: 2026-12-18
 ---
 
 # Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`)
@@ -80,7 +81,7 @@ last-verified: 2026-12-17
 
 ## Löschzustand (#198)
 - **Spalten** (Migration `20261217000000_appointment_soft_delete.sql`): `appointment.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Terminen; `CHECK appointment_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `appointment_deleted_at` (nur gelöschte Zeilen). Wie bei Teams, siehe [Teams](teams-und-mitgliedschaften.md).
-- **Funktionen** (`appointments/delete.rs`, Operation `appointment.delete` siehe unten): `delete_appointment(conn, AppointmentId) -> Option<DeletedAppointment { group_id }>` markiert einen lebenden Termin mit neuer Gruppenkennung (`gen_random_uuid()`, Zeit ist `now()` der Transaktion), ein gelöschter oder unbekannter Termin ergibt `None` und ändert nichts. `delete_appointments_of_teams(conn, &[TeamId], group_id) -> Vec<AppointmentId>` markiert alle lebenden Termine der Teams mit der **übergebenen** Kennung (für #197: dieselbe wie das Team); früher gelöschte Termine behalten ihre Gruppe.
+- **Funktionen** (`appointments/delete.rs`, Operation `appointment.delete` siehe unten): `delete_appointment(conn, AppointmentId) -> Option<DeletedAppointment { group_id }>` markiert einen lebenden Termin mit neuer Gruppenkennung (`gen_random_uuid()`, Zeit ist `now()` der Transaktion), ein gelöschter oder unbekannter Termin ergibt `None` und ändert nichts. `delete_appointments_of_teams(conn, &[TeamId], group_id) -> Vec<AppointmentId>` markiert alle lebenden Termine der Teams mit der **übergebenen** Kennung (`team.delete` seit #197: dieselbe wie das Team, siehe [Teams](teams-und-mitgliedschaften.md)); früher gelöschte Termine behalten ihre Gruppe.
 - **Filter:** `deleted_at IS NULL` in `find_appointment`, `entry::get_row`, beiden Listenabfragen und den Abfragen von `update` und `cancel` (Team-Lesen und Sperre). Ein gelöschter Termin ergibt überall `not_found`. Die Sperrabfrage in `update` nutzt `fetch_optional`, damit ein zwischen Team-Lesen und Sperre gelöschter Termin `not_found` statt `internal` ergibt. **Neue Abfragen auf `appointment` müssen den Filter selbst setzen.**
 - **Bereinigung:** siehe [Bereinigung](bereinigung-geloeschter-teams.md); `purge_appointments` entfernt auch einzeln gelöschte Termine nach 30 Tagen.
 - **Tests:** `appointment_delete.rs` (alle Operationen `not_found`, Liste ohne den Termin, einzelnes Löschen und Wiederholung, Löschen mit Teams und Gruppenkennung), `appointments_schema.rs` (`appointment_deletion_state`), `team_purge.rs` (Bereinigung).

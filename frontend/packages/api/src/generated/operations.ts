@@ -13,6 +13,26 @@ import type {
   AppointmentListResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
+  PersonClearEmailParams,
+  PersonClearEmailResult,
+  PersonGetProfileParams,
+  PersonGetProfileResult,
+  PersonNotificationTargetsParams,
+  PersonNotificationTargetsResult,
+  PersonSetEmailParams,
+  PersonSetEmailResult,
+  PersonUpdateProfileParams,
+  PersonUpdateProfileResult,
+  PushSubscriptionAddParams,
+  PushSubscriptionAddResult,
+  PushSubscriptionListParams,
+  PushSubscriptionListResult,
+  PushSubscriptionRemoveParams,
+  PushSubscriptionRemoveResult,
+  PushSubscriptionRemoveExpiredParams,
+  PushSubscriptionRemoveExpiredResult,
+  ResponseSetParams,
+  ResponseSetResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -34,6 +54,16 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
+  "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
+  "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
+  "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
+  "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
+  "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
+  "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
+  "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
+  "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
+  "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
+  "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -49,6 +79,16 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.update",
+  "person.clear_email",
+  "person.get_profile",
+  "person.notification_targets",
+  "person.set_email",
+  "person.update_profile",
+  "push_subscription.add",
+  "push_subscription.list",
+  "push_subscription.remove",
+  "push_subscription.remove_expired",
+  "response.set",
   "team.create",
   "team.delete",
   "team.delete_preview",

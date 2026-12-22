@@ -42,6 +42,11 @@ spec:
             - name: CHRONOS_INSTANCE_LABEL
               value: {{ . | quote }}
             {{- end }}
+            {{- /* Public VAPID key, served by web only; empty means no push: no variable. */ -}}
+            {{- with .Values.push.publicKey }}
+            - name: CHRONOS_VAPID_PUBLIC_KEY
+              value: {{ . | quote }}
+            {{- end }}
           # The port opens only after the schema wait (up to 60 s); liveness must not kill
           # the pod meanwhile.
           startupProbe:

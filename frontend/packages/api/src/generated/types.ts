@@ -5,6 +5,10 @@
  */
 export type AppointmentId = string
 /**
+ * Status of a response. There is no "open" value: a person who has not answered has no row.
+ */
+export type ResponseStatus = ("accepted" | "declined")
+/**
  * Identifier of a team.
  */
 export type TeamId = string
@@ -399,6 +403,187 @@ time_zone: string
  */
 title: string
 }
+export interface PersonClearEmailParams {
+
+}
+export interface PersonClearEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+/**
+ * No parameters: the operation always reads the profile of the caller.
+ */
+export interface PersonGetProfileParams {
+
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonGetProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
+}
+export interface PersonNotificationTargetsParams {
+
+}
+export interface PersonNotificationTargetsResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface PersonSetEmailParams {
+/**
+ * Address for notifications, at most 254 characters after trimming, exactly one `@`.
+ */
+email: string
+}
+export interface PersonSetEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface PersonUpdateProfileParams {
+/**
+ * New display name, at most 64 characters after trimming.
+ */
+display_name: string
+/**
+ * Language tag such as `de` or `en-GB`; `null` means the browser language applies.
+ */
+language: string
+}
+/**
+ * The profile of the signed-in person.
+ */
+export interface PersonUpdateProfileResult {
+/**
+ * Display name; `null` while none is set.
+ */
+display_name: (string | null)
+/**
+ * Chosen language as a BCP-47-like tag; `null` means the browser language applies.
+ */
+language: (string | null)
+}
+export interface PushSubscriptionAddParams {
+/**
+ * Authentication secret of the subscription (base64url).
+ */
+auth: string
+/**
+ * Push service URL of the subscription; must start with `https://`.
+ */
+endpoint: string
+/**
+ * Public key of the subscription (base64url).
+ */
+p256dh: string
+/**
+ * User agent of the browser, shown to the person to tell devices apart.
+ */
+user_agent?: string
+}
+export interface PushSubscriptionAddResult {
+/**
+ * Identifier of the stored subscription; unchanged when an existing one was updated.
+ */
+id: string
+}
+export interface PushSubscriptionListParams {
+
+}
+export interface PushSubscriptionListResult {
+/**
+ * Subscriptions of the calling person, oldest first.
+ */
+subscriptions: PushSubscriptionEntry[]
+}
+export interface PushSubscriptionEntry {
+/**
+ * RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * Identifier of the subscription, for `push_subscription.remove`.
+ */
+id: string
+/**
+ * User agent of the browser that subscribed.
+ */
+user_agent: string
+}
+export interface PushSubscriptionRemoveParams {
+/**
+ * Identifier of one of the caller's own subscriptions.
+ */
+id: string
+}
+export interface PushSubscriptionRemoveResult {
+/**
+ * Identifier of the removed subscription.
+ */
+id: string
+}
+export interface PushSubscriptionRemoveExpiredParams {
+/**
+ * Identifier of one of the caller's own subscriptions.
+ */
+id: string
+}
+export interface PushSubscriptionRemoveExpiredResult {
+/**
+ * Identifier of the removed subscription.
+ */
+id: string
+}
+export interface ResponseSetParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * `accepted` or `declined`. A response cannot be set back to open.
+ */
+status: string
+}
+export interface ResponseSetResult {
+appointment_id: AppointmentId
+status: ResponseStatus
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
@@ -425,6 +610,10 @@ team_id: string
 }
 export interface TeamDeleteResult {
 /**
+ * Number of living appointments of those teams that were deleted with them.
+ */
+deleted_appointments: number
+/**
  * Number of teams deleted, including the team itself.
  */
 deleted_teams: number
@@ -437,6 +626,10 @@ export interface TeamDeletePreviewParams {
 team_id: string
 }
 export interface TeamDeletePreviewResult {
+/**
+ * Number of living appointments of the team and its living sub-teams that deleting takes with it.
+ */
+appointments: number
 id: TeamId
 name: string
 /**

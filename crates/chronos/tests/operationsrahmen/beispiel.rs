@@ -228,3 +228,36 @@ impl Operation for NotesPurge {
     }
 }
 register_operation!(NotesPurge);
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct CountNotes {}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct NotesCounted {
+    pub count: i64,
+}
+
+/// Lesende Betreiber-Operation: zählt alle Notizen, unabhängig vom Eigentümer.
+pub struct NotesCount;
+
+impl Operation for NotesCount {
+    type Params = CountNotes;
+    type Output = NotesCounted;
+    const NAME: &'static str = "notes.count";
+    const DESCRIPTION: &'static str = "Counts all notes; reserved for the operator.";
+    const MODE: Mode = Mode::Read;
+
+    fn scope(_params: &CountNotes) -> Scope {
+        Scope::Operator
+    }
+
+    async fn run(ctx: &mut Context<'_>, _params: CountNotes) -> Result<NotesCounted, Error> {
+        let count = sqlx::query_scalar("SELECT count(*) FROM example_note")
+            .fetch_one(ctx.db())
+            .await?;
+        Ok(NotesCounted { count })
+    }
+}
+register_operation!(NotesCount);

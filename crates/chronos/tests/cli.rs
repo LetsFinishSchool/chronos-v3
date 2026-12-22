@@ -406,6 +406,24 @@ fn serve_with_instance_label_staging_reports_it_and_keeps_production_rules() {
     assert!(operation.starts_with("HTTP/1.1 401"), "{operation}");
 }
 
+#[test]
+fn serve_reports_the_vapid_public_key_only_when_configured() {
+    let without = Server::start(Some("test"));
+    let with = Server::start_with(
+        Some("test"),
+        &[("CHRONOS_VAPID_PUBLIC_KEY", "BPublic-Key_1".to_owned())],
+    );
+
+    let plain = without.get("/api/v1/instance");
+    let keyed = with.get("/api/v1/instance");
+
+    assert!(plain.ends_with("{\"label\":null}"), "{plain}");
+    assert!(
+        keyed.ends_with("{\"label\":null,\"vapidPublicKey\":\"BPublic-Key_1\"}"),
+        "{keyed}"
+    );
+}
+
 const WAIT_LIMIT: Duration = Duration::from_secs(20);
 
 /// A running `chronos worker` against the shared, migrated database.
@@ -639,6 +657,16 @@ fn schema_lists_the_registered_operations() {
             "appointment.get",
             "appointment.list",
             "appointment.update",
+            "person.clear_email",
+            "person.get_profile",
+            "person.notification_targets",
+            "person.set_email",
+            "person.update_profile",
+            "push_subscription.add",
+            "push_subscription.list",
+            "push_subscription.remove",
+            "push_subscription.remove_expired",
+            "response.set",
             "team.create",
             "team.delete",
             "team.delete_preview",
