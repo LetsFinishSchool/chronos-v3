@@ -45,6 +45,7 @@ PRIMARY = s105.BUTTON_VARIANTS[0]
 SECONDARY = s105.BUTTON_VARIANTS[1]
 DANGER = s105.BUTTON_VARIANTS[2]
 ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
+ALERT_INFO = s105.ALERT_VARIANTS[0]
 ALERT_WARNING = s105.ALERT_VARIANTS[2]
 ALERT_ERROR = s105.ALERT_VARIANTS[3]
 
@@ -58,6 +59,7 @@ BTN_CANCEL = SECONDARY
 BTN_CLOSE = s14.BTN_CLOSE
 BTN_KEEP = dict(SECONDARY, key="appointment-cancel-keep", sample="Nicht absagen")
 BTN_CANCEL_SUBMIT = dict(DANGER, key="appointment-cancel-submit", sample="Termin absagen")
+BTN_REINSTATE_SUBMIT = dict(PRIMARY, key="appointment-reinstate-submit", sample="Absage zurücknehmen")
 
 MENU_WIDTH = 280  # Maß ohne Token, wie das Konto-Menü in S105 (240) eine eigene Breite
 MENU_ITEMS = [
@@ -84,12 +86,16 @@ SKELETON_BARS = (0.7, 0.45, 0.6)
 MEETING_NAME = "Leiterrunde Dezember"
 NOTICE_SAVED = "Termin „Leiterrunde Dezember“ gespeichert."
 NOTICE_CANCELLED = "Termin „Kassenprüfung“ abgesagt."
+NOTICE_REINSTATED = "Absage von „Kassenprüfung“ zurückgenommen. Der Termin ist wieder geplant."
 CANCELLED_NOTICE = "Dieser Termin wurde abgesagt. Ein abgesagter Termin wird nicht geändert."
 GONE_TEXT = "Dieser Termin ist nicht mehr verfügbar."
+ALREADY_PLANNED_TEXT = "Dieser Termin ist inzwischen wieder geplant. Die Seite wurde neu geladen."
 ALREADY_CANCELLED_TEXT = "Dieser Termin wurde inzwischen abgesagt und lässt sich nicht mehr ändern."
 
 DETAIL_MEETING = sd.DETAIL_MEETING
 DETAIL_CANCELLED = sd.DETAIL_CANCELLED
+DETAIL_REINSTATED = sd.appt("Kassenprüfung", "Vorstand", MEETING, ("Mi", "23", "Dez"), "18:00 – 19:00 Uhr", "Büro",
+                            date="Mittwoch, 23. Dezember", description="Prüfung der Jahreskasse mit den Kassenprüfern.")
 DETAIL_DEADLINE = sd.DETAIL_DEADLINE
 
 
@@ -293,6 +299,28 @@ def cancel_dialog(body, buttons, busy=False):
 
 
 CANCEL_ACTIONS = [(BTN_KEEP, "Fokus"), (BTN_CANCEL_SUBMIT, "normal")]
+
+
+def reinstate_title(name):
+    return "Absage von „%s“ zurücknehmen?" % name
+
+
+def reinstate_body():
+    return stack_body([
+        paragraph("Der Termin „Kassenprüfung“ gilt danach wieder als geplant und lässt sich wieder bearbeiten,"
+                  " verschieben, absagen und löschen. Alle, die über die Absage informiert wurden, werden"
+                  " benachrichtigt."),
+        paragraph("Das ist etwas anderes als Absagen und Löschen: Absagen lässt den Termin als abgesagt in der"
+                  " Liste stehen, Löschen entfernt ihn aus allen Listen. Zurücknehmen macht nur die Absage"
+                  " rückgängig.", "body-s-regular", "text.secondary"),
+    ])
+
+
+def reinstate_dialog(body, buttons, busy=False):
+    return dialog(reinstate_title("Kassenprüfung"), body, buttons, busy=busy, stacked=True)
+
+
+REINSTATE_ACTIONS = [(BTN_CANCEL, "normal"), (BTN_REINSTATE_SUBMIT, "Fokus")]
 
 # --- Anmerkungen --------------------------------------------------------------
 
@@ -520,6 +548,68 @@ SCREENS = [
         " deaktivierter Eintrag mehr nötig ist.",
         "Das Menü zeigt die Einträge für jedes Mitglied des Teams (M-002); wer den Termin nicht sehen darf, bekommt"
         " nur die Seite „nicht gefunden“ (Zeile 20).",
+    ]),
+    dict(caption="Dialog Absage zurücknehmen · Zustand Normal: Bestätigung (Vorschlag)", draw=reinstate_dialog(
+        reinstate_body(), REINSTATE_ACTIONS), notes=[
+        DIALOG_NOTE, STACK_NOTE,
+        "Titel appointment-reinstate-title „Absage von „Kassenprüfung“ zurücknehmen?“ ({typography.style"
+        ".heading-h2}) mit Titel des Termins; Text appointment-reinstate-text: Der Termin gilt wieder als geplant"
+        " und lässt sich wieder bearbeiten, verschieben, absagen und löschen; alle, die über die Absage informiert"
+        " wurden, werden benachrichtigt (Ereignis appointment.reinstated, M-004 „Objekt wiederhergestellt“;"
+        " Zustellung: Task 251, Feature F-008). Keine Zahl der Benachrichtigten im Text, denn die Zählung gehört"
+        " zu Task 251.",
+        "Abgrenzung in zwei Sätzen appointment-reinstate-note ({typography.style.body-s-regular},"
+        " {text.secondary}): Absagen lässt den Termin als abgesagt stehen, Löschen entfernt ihn aus allen"
+        " Listen, Zurücknehmen macht nur die Absage rückgängig. Im Menü und im Button heißt es durchgehend"
+        " „Absage zurücknehmen“, im Absagen-Dialog „Termin absagen“ (Gefahr), im Löschen-Dialog „Termin löschen“"
+        " (Gefahr).",
+        "Haupt-Aktion appointment-reinstate-submit „Absage zurücknehmen“ als Button primär ({brand.primary}), nicht"
+        " Gefahr, weil nichts verloren geht; Fokus beim Öffnen darauf, darunter „Abbrechen“ (button.cancel,"
+        " sekundär). Kein Tippen des Namens, keine Checkbox.",
+        "VORSCHLAG ZUR ENTSCHEIDUNG DES PO: Bestätigungsdialog (diese Zeile) oder Sofortaktion. Bestätigungsdialog:"
+        " + die Person sieht vorab, dass Informierte benachrichtigt werden; + ein Fehltipp im Menü verschickt"
+        " nichts; + gleiches Muster wie Absagen und Löschen; − ein Schritt mehr für eine harmlose Aktion."
+        " Sofortaktion (Menüeintrag löst direkt aus, Statusmeldung wie Zeile 27): + schnell, ein Tippen;"
+        " − die Benachrichtigung geht ohne Rückfrage raus und ist nicht zurückzuholen (Absagen ist umkehrbar,"
+        " verschickt aber eine zweite Nachricht); − Laden und Fehler müssten im Menü oder in der Seite"
+        " untergebracht werden. EMPFEHLUNG: Bestätigungsdialog, weil die Aktion Dritte benachrichtigt. Bei"
+        " Sofortaktion entfallen nur die Zeilen 22 bis 26; die Zeilen 27 bis 29 gelten unverändert.",
+    ]),
+    dict(caption="Dialog Absage zurücknehmen · Zustand Laden: Zurücknehmen läuft", draw=reinstate_dialog(
+        reinstate_body(), [(BTN_CANCEL, "deaktiviert"), (BTN_REINSTATE_SUBMIT, "laden")], busy=True), notes=[
+        DIALOG_NOTE,
+        "Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), „Abbrechen“ und der Schließen-Knopf sind"
+        " deaktiviert; Escape wirkt nicht. Endet das Zurücknehmen, schließt der Dialog und die Detailseite zeigt"
+        " den geplanten Termin mit Statusmeldung (Zeile 27).",
+    ]),
+    dict(caption="Dialog Absage zurücknehmen · Zustand Fehler: Zurücknehmen fehlgeschlagen", draw=reinstate_dialog(
+        stack_body([reinstate_body(), alert_block(ALERT_ERROR,
+                                                  "Die Absage konnte nicht zurückgenommen werden. Bitte erneut"
+                                                  " versuchen.")]), REINSTATE_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler ohne Schließen appointment-reinstate-error über den Aktionen, Abstand {space.4}; der Dialog"
+        " bleibt offen, alle Bedienelemente sind wieder aktiv; „Absage zurücknehmen“ versucht es erneut. Gilt für"
+        " Netz- und Serverfehler.",
+    ]),
+    dict(caption="Dialog Absage zurücknehmen · Zustand Ohne Berechtigung: Termin nicht mehr verfügbar",
+         draw=reinstate_dialog(stack_body([alert_block(ALERT_WARNING, GONE_TEXT)]), [(BTN_CLOSE, "Fokus")]), notes=[
+        DIALOG_NOTE, GONE_NOTE,
+        "Gleiche Meldung und Aktionen wie beim Bearbeiten und Absagen (Zeilen 12 und 16): Alert Warnung"
+        " appointment-gone, nur „Schließen“, danach führt die Seite zu „Termine“. Das gilt auch für Nichtmitglieder,"
+        " Gäste und gelöschte Teams (not_found).",
+    ]),
+    dict(caption="Dialog Absage zurücknehmen · Zustand Fehler: Termin inzwischen schon geplant",
+         draw=reinstate_dialog(stack_body([alert_block(ALERT_INFO, ALREADY_PLANNED_TEXT)]),
+                               [(BTN_CLOSE, "Fokus")]), notes=[
+        DIALOG_NOTE,
+        "War die Absage inzwischen schon zurückgenommen (jemand anderes war schneller, die Seite zeigte noch den"
+        " alten Stand), ist das kein Fehler und der Termin bleibt unverändert (idempotent, Story 354). Die"
+        " Benachrichtigung geht nur einmal raus. Alert Info appointment-reinstate-already (S105, ohne Schließen,"
+        " Fläche {bg.brand-subtle}, Symbol {text.info}) mit dem Hinweis, dass die Seite neu geladen wurde; nur"
+        " „Schließen“, Fokus darauf.",
+        "Nach dem Schließen zeigt die Detailseite den geplanten Termin (Zeile 27, ohne Statusmeldung), die Liste"
+        " lädt neu (Zeile 29). Ob der Server das als Erfolg mit Kennzeichen (Vorschlag für Task 357: Antwort"
+        " nennt, ob sich etwas geändert hat) oder als eigenen Fehlercode meldet, legt Task 357 fest.",
     ]),
 ]
 
