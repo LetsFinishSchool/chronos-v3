@@ -1,0 +1,134 @@
+//! Operationen `person.set_email` und `person.clear_email`. Die Adresse ist unbestätigt, bis
+//! #329 sie bestätigt; jede Änderung setzt die Bestätigung zurück.
+
+use chronos_core::schema::JsonSchema;
+use chronos_core::{
+    Change, Context, Error, ErrorCode, Event, Mode, Operation, Scope, register_operation,
+};
+use serde::Deserialize;
+use serde_json::json;
+
+use super::targets::{NotificationTargets, targets_of};
+
+/// Höchstlänge einer Adresse in Unicode-Zeichen (RFC 5321); dieselbe Grenze erzwingt die
+/// Datenbank.
+pub const EMAIL_MAX_CHARS: usize = 254;
+
+/// Prüft eine Adresse und gibt sie getrimmt zurück: nicht leer, höchstens
+/// [`EMAIL_MAX_CHARS`] Zeichen, ohne Leer- und Steuerzeichen, genau ein `@` mit Text davor und danach. Ob die Adresse
+/// zustellbar ist, zeigt erst die Bestätigung.
+pub fn validate_email(email: &str) -> Result<&str, Error> {
+    let trimmed = email.trim();
+    if trimmed.is_empty() {
+        return Err(email_error("empty"));
+    }
+    if trimmed.chars().count() > EMAIL_MAX_CHARS {
+        return Err(email_error("too_long").with("max", EMAIL_MAX_CHARS.to_string()));
+    }
+    // Whitespace und Steuerzeichen im Innern könnten beim Versand Kopfzeilen einschleusen.
+    if trimmed.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(email_error("invalid"));
+    }
+    match trimmed.split_once('@') {
+        Some((local, domain))
+            if !local.is_empty() && !domain.is_empty() && !domain.contains('@') =>
+        {
+            Ok(trimmed)
+        }
+        _ => Err(email_error("invalid")),
+    }
+}
+
+fn email_error(reason: &str) -> Error {
+    Error::new(ErrorCode::ValidationError)
+        .with("field", "email")
+        .with("reason", reason)
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct SetEmail {
+    /// Address for notifications, at most 254 characters after trimming, exactly one `@`.
+    pub email: String,
+}
+
+pub struct EmailSet;
+
+impl Operation for EmailSet {
+    type Params = SetEmail;
+    type Output = NotificationTargets;
+    const NAME: &'static str = "person.set_email";
+    const DESCRIPTION: &'static str = "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_: &SetEmail) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(ctx: &mut Context<'_>, params: SetEmail) -> Result<NotificationTargets, Error> {
+        let caller = ctx.principal().id();
+        let email = validate_email(&params.email)?;
+        sqlx::query!(
+            "UPDATE person SET notify_email = $1, notify_email_confirmed_at = NULL WHERE id = $2",
+            email,
+            caller.uuid()
+        )
+        .execute(ctx.db())
+        .await?;
+        ctx.record_change(Change {
+            action: "person.set_email".to_owned(),
+            object_kind: "person".to_owned(),
+            object_id: caller.uuid(),
+            previous_state: None,
+            new_state: Some(json!({ "changed": ["email"] })),
+        })?;
+        // Ohne Adresse: der Verbraucher liest sie aus `person`, die Outbox bleibt frei davon.
+        ctx.emit(Event {
+            name: "person.email_changed".to_owned(),
+            payload: json!({ "id": caller }),
+        })?;
+        Ok(targets_of(ctx.db(), caller).await?)
+    }
+}
+register_operation!(EmailSet);
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct ClearEmail {}
+
+pub struct EmailClear;
+
+impl Operation for EmailClear {
+    type Params = ClearEmail;
+    type Output = NotificationTargets;
+    const NAME: &'static str = "person.clear_email";
+    const DESCRIPTION: &'static str = "Removes the notification address and its confirmation of the calling person; a no-op without an address.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_: &ClearEmail) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(ctx: &mut Context<'_>, _: ClearEmail) -> Result<NotificationTargets, Error> {
+        let caller = ctx.principal().id();
+        let cleared = sqlx::query!(
+            "UPDATE person SET notify_email = NULL, notify_email_confirmed_at = NULL \
+             WHERE id = $1 AND notify_email IS NOT NULL",
+            caller.uuid()
+        )
+        .execute(ctx.db())
+        .await?
+        .rows_affected();
+        if cleared > 0 {
+            ctx.record_change(Change {
+                action: "person.clear_email".to_owned(),
+                object_kind: "person".to_owned(),
+                object_id: caller.uuid(),
+                previous_state: None,
+                new_state: Some(json!({ "changed": ["email"] })),
+            })?;
+        }
+        Ok(targets_of(ctx.db(), caller).await?)
+    }
+}
+register_operation!(EmailClear);

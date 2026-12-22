@@ -16,6 +16,9 @@ use crate::operation::{Mode, Registration, all, duplicate_name};
 /// Feste Kennung des Test-Principals.
 const TEST_PRINCIPAL_ID: Uuid = Uuid::from_u128(1);
 
+/// Feste Kennung des Test-Betreibers. `…0002` ist die Regel (siehe `actor.rs`).
+const TEST_OPERATOR_ID: Uuid = Uuid::from_u128(3);
+
 /// Wirkt der Aufruf, oder läuft er nur zur Vorschau?
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Run {
@@ -55,6 +58,17 @@ impl Frame {
             return Err(Error::new(ErrorCode::TestPrincipalForbidden));
         }
         let principal = Principal::person(PersonId::new(TEST_PRINCIPAL_ID));
+        self.insert_person(&principal).await?;
+        Ok(principal)
+    }
+
+    /// Betreiber für Entwicklung und Tests: eine Person mit Betreiber-Merkmal und fester
+    /// Kennung. In Produktion nicht verfügbar. Die `person`-Zeile entsteht erst auf Abruf.
+    pub async fn test_operator(&self) -> Result<Principal, Error> {
+        if !self.environment.allows_test_principal() {
+            return Err(Error::new(ErrorCode::TestPrincipalForbidden));
+        }
+        let principal = Principal::operator(PersonId::new(TEST_OPERATOR_ID));
         self.insert_person(&principal).await?;
         Ok(principal)
     }

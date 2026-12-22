@@ -346,7 +346,7 @@ async fn http_updates_and_reads_the_profile_of_the_test_principal(pool: PgPool) 
         std::path::Path::new("/nonexistent-frontend"),
         frame(&pool),
         None,
-        None,
+        chronos_web::Instance::default(),
     );
     let send = |name: &'static str, body: Value| {
         let app = app.clone();
@@ -393,7 +393,12 @@ fn operation_schema_snapshots() {
         .as_array()
         .unwrap()
         .iter()
-        .filter(|operation| operation["name"].as_str().unwrap().starts_with("person."))
+        .filter(|operation| {
+            matches!(
+                operation["name"].as_str(),
+                Some("person.get_profile" | "person.update_profile")
+            )
+        })
         .collect();
     assert_eq!(operations.len(), 2);
     insta::assert_json_snapshot!(operations);

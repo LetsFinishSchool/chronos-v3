@@ -1,6 +1,6 @@
 //! Löschzustand für Termine (K-004): markiert einen einzelnen Termin ([`delete_appointment`])
 //! oder alle Termine einiger Teams ([`delete_appointments_of_teams`]) als gelöscht, dazu die
-//! Operation `appointment.delete`. Löschen mit dem Team folgt in einem eigenen Task.
+//! Operation `appointment.delete`. Das Löschen mit dem Team leistet `team.delete`.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{Change, Context, Error, Event, Mode, Operation, Scope, register_operation};

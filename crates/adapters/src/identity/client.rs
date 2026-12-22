@@ -333,6 +333,24 @@ impl OidcClient {
     }
 }
 
+/// Reads the `roles` claim. A claim of the wrong type is not an error: a misconfigured mapper must
+/// not lock anybody out, but it must not grant roles either. The warning names no claim content.
+fn roles_from(claims: &Value) -> Vec<String> {
+    let Some(claim) = claims.get("roles") else {
+        return Vec::new();
+    };
+    let roles = claim.as_array().and_then(|entries| {
+        entries
+            .iter()
+            .map(|entry| entry.as_str().map(str::to_owned))
+            .collect::<Option<Vec<_>>>()
+    });
+    roles.unwrap_or_else(|| {
+        tracing::warn!("`roles` claim of the ID token is not an array of strings, ignored");
+        Vec::new()
+    })
+}
+
 fn pkce_challenge(verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(digest(&SHA256, verifier.as_bytes()))
 }
@@ -416,6 +434,7 @@ impl IdentityProvider for OidcClient {
             session_id: text("sid").ok_or(TokenError::MissingSessionId)?,
             display_name: display_name(&claims),
             refresh_token: Secret::new(refresh_token),
+            roles: roles_from(&claims),
         })
     }
 
@@ -432,10 +451,23 @@ impl IdentityProvider for OidcClient {
                 // Anything but a clear `invalid_grant` must not end a session (ADR-008).
                 TokenFailure::Unavailable | TokenFailure::Other(_) => RefreshError::Unavailable,
             })?;
+        let roles = match &response.id_token {
+            Some(id_token) => {
+                // Same checks as at login. A failure must not end the session (ADR-008), so it
+                // counts like an outage: the roles stay as they are and the heartbeat retries.
+                let claims = self.verified_claims(id_token).await.map_err(|error| {
+                    tracing::warn!(%error, "ID token of a refresh was refused");
+                    RefreshError::Unavailable
+                })?;
+                Some(roles_from(&claims))
+            }
+            None => None,
+        };
         Ok(Refreshed {
             refresh_token: response
                 .refresh_token
                 .map_or_else(|| refresh_token.clone(), Secret::new),
+            roles,
         })
     }
 

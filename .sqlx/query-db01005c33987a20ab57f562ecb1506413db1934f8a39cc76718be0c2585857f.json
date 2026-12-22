@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO response (appointment_id, person_id, status) VALUES ($1, $2, $3) ON CONFLICT (appointment_id, person_id) DO UPDATE SET status = EXCLUDED.status, updated_at = now()",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "db01005c33987a20ab57f562ecb1506413db1934f8a39cc76718be0c2585857f"
+}
