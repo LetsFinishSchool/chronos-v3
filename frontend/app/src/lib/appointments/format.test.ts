@@ -28,6 +28,7 @@ function meeting(startsAt: string, endsAt: string | null, startsLocal: string, e
     starts_local: startsLocal,
     ends_local: endsLocal,
     time_zone: zone,
+    my_response: null,
   };
 }
 

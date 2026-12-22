@@ -53,7 +53,7 @@ impl Operation for AppointmentList {
             .into_iter()
             .map(|team| team.id.uuid())
             .collect();
-        let mut rows = list_rows(ctx.db(), &teams, params.past).await?;
+        let mut rows = list_rows(ctx.db(), person, &teams, params.past).await?;
         let limit = usize::try_from(LIST_LIMIT).unwrap_or(usize::MAX);
         let truncated = rows.len() > limit;
         rows.truncate(limit);

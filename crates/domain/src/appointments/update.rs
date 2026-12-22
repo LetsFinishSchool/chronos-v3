@@ -87,7 +87,8 @@ impl Operation for AppointmentUpdate {
             store(ctx, &current, &merged, &changed).await?;
         }
 
-        let (entry, description) = get_row(ctx.db(), params.id)
+        let caller = ctx.principal().id();
+        let (entry, description) = get_row(ctx.db(), caller, params.id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?
             .into_entry()?;

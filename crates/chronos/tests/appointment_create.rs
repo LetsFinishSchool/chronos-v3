@@ -129,6 +129,7 @@ async fn creates_a_meeting_with_history_and_event_in_one_transaction(pool: PgPoo
             "time_zone": "Europe/Berlin",
             "starts_local": "2027-01-15T18:30:00",
             "ends_local": "2027-01-15T20:00:00",
+            "my_response": null,
         })
     );
 
