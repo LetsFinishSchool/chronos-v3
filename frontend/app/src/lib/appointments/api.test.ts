@@ -20,6 +20,7 @@ const detail = {
   starts_local: "2026-12-14T19:00:00",
   ends_local: "2026-12-14T21:00:00",
   time_zone: "Europe/Berlin",
+  my_response: null,
 };
 
 describe("listAppointments", () => {
