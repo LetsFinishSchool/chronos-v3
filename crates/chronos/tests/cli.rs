@@ -667,6 +667,7 @@ fn schema_lists_the_registered_operations() {
             "push_subscription.remove",
             "push_subscription.remove_expired",
             "response.set",
+            "response.summary",
             "team.create",
             "team.delete",
             "team.delete_preview",

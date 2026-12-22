@@ -11,8 +11,12 @@ use uuid::Uuid;
 use crate::appointments::AppointmentId;
 
 mod set;
+mod summary;
 
 pub use set::{ResponseSet, ResponseSetOperation, SetResponse};
+pub use summary::{
+    ResponseGroup, ResponsePerson, ResponseSummarize, ResponseSummary, SummarizeResponses,
+};
 
 /// Status of a response. There is no "open" value: a person who has not answered has no row.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
