@@ -19,7 +19,7 @@
 
   let { appointmentId, refresh = 0, onstale }: Props = $props();
 
-  type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; summary: ResponseSummary };
+  type View = { kind: "loading" } | { kind: "gone" } | { kind: "error" } | { kind: "ready"; summary: ResponseSummary };
 
   let view = $state<View>({ kind: "loading" });
   let expanded = $state<Record<GroupKey, boolean>>({ accepted: true, declined: true, open: true });
@@ -39,6 +39,7 @@
     }
     if (mine !== latest) return;
     if (next === "not-found") {
+      view = { kind: "gone" };
       onstale();
       return;
     }
@@ -70,7 +71,7 @@
   };
 
   const groups = $derived(view.kind === "ready" ? groupViews(view.summary, t("answers-unnamed")) : []);
-  const visible = $derived(view.kind !== "ready" || view.summary.responds);
+  const visible = $derived(view.kind === "gone" ? false : view.kind !== "ready" || view.summary.responds);
 </script>
 
 {#if visible}
