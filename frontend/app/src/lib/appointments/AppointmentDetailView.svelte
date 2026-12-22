@@ -16,6 +16,7 @@
   import { flash } from "./flash";
   import { dateText, timeLines, viewZone } from "./format";
   import ResponseBlock from "./ResponseBlock.svelte";
+  import ResponseSummary from "./ResponseSummary.svelte";
   import ZoneNotice from "./ZoneNotice.svelte";
 
   let { id }: { id: string } = $props();
@@ -32,6 +33,7 @@
   // „Stattdessen absagen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
   let switching = false;
   let notice = $state<string>();
+  let refreshSummary = $state(0);
   // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
   let pendingNotice: string | undefined;
 
@@ -62,6 +64,7 @@
   // Die Antwort des Servers ist gespeichert; ein Neuladen ließe den Fokus vom Button verschwinden.
   function responded(status: ResponseStatus) {
     if (view.kind !== "ready") return;
+    refreshSummary += 1;
     latest += 1;
     view = { kind: "ready", appointment: { ...view.appointment, my_response: status } };
   }
@@ -201,6 +204,9 @@
     </section>
 
     <ResponseBlock {appointment} onsaved={responded} onstale={stale} />
+    {#if appointment.kind !== "deadline"}
+      <ResponseSummary appointmentId={appointment.id} refresh={refreshSummary} onstale={stale} />
+    {/if}
   {/if}
 
   <AppointmentEditDialog
