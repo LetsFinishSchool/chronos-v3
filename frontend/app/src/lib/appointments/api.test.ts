@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { cancelAppointment, createAppointment, deleteAppointment, getAppointment, listAppointments, setResponse, updateAppointment } from "#lib/appointments/api";
+import { cancelAppointment, createAppointment, deleteAppointment, getAppointment, getResponseSummary, listAppointments, setResponse, updateAppointment } from "#lib/appointments/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -225,5 +225,32 @@ describe("setResponse", () => {
     const server = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
     expect(await setResponse(id, "accepted", { fetch: server })).toEqual({ kind: "failed" });
     expect(await setResponse(id, "accepted", { fetch: vi.fn().mockRejectedValue(new TypeError("offline")) })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("getResponseSummary", () => {
+  const summary = {
+    responds: true,
+    truncated: false,
+    accepted: { count: 1, people: [{ id: "p1", display_name: "Emma" }] },
+    declined: { count: 0, people: [] },
+    open: { count: 0, people: [] },
+  };
+
+  it("liefert die Übersicht", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply(summary));
+    expect(await getResponseSummary(id, { fetch })).toEqual({ kind: "found", summary });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/response.summary");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ appointment_id: id });
+  });
+
+  it("bildet not_found auf „nicht gefunden“ ab", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await getResponseSummary(id, { fetch })).toEqual({ kind: "not-found" });
+  });
+
+  it("wirft jeden anderen Fehler weiter", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
+    await expect(getResponseSummary(id, { fetch })).rejects.toMatchObject({ code: "internal" });
   });
 });
