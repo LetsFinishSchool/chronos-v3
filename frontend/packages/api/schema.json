@@ -843,6 +843,191 @@
       }
     },
     {
+      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
+      "mode": "write",
+      "name": "appointment.reinstate",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the cancelled appointment to reinstate."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ReinstateAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "AppointmentKind": {
+            "description": "Kind of an appointment.",
+            "oneOf": [
+              {
+                "const": "meeting",
+                "description": "Has a start and an end.",
+                "type": "string"
+              },
+              {
+                "const": "deadline",
+                "description": "Deadline or marker: a single point in time, no end.",
+                "type": "string"
+              }
+            ]
+          },
+          "AppointmentStatus": {
+            "description": "Status of an appointment. Whether it is over follows from its end and is not stored (M-003).",
+            "oneOf": [
+              {
+                "enum": [
+                  "planned"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "cancelled",
+                "description": "Called off; it stays visible, flagged as cancelled.",
+                "type": "string"
+              }
+            ]
+          },
+          "ResponseStatus": {
+            "description": "Status of a response. There is no \"open\" value: a person who has not answered has no row.",
+            "oneOf": [
+              {
+                "const": "accepted",
+                "description": "The person will attend.",
+                "type": "string"
+              },
+              {
+                "const": "declined",
+                "description": "The person will not attend.",
+                "type": "string"
+              }
+            ]
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "An appointment with all details.",
+        "properties": {
+          "description": {
+            "description": "Free-text description; may be empty.",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End as RFC 3339 timestamp in UTC; `null` for a deadline."
+          },
+          "ends_local": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
+          },
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
+          },
+          "kind": {
+            "$ref": "#/$defs/AppointmentKind",
+            "description": "Meeting (with end) or deadline (single point in time)."
+          },
+          "location": {
+            "description": "Location; may be empty.",
+            "type": "string"
+          },
+          "my_response": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResponseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Answer of the calling person; `null` if they have not answered (or the appointment asks\nfor no answer)."
+          },
+          "starts_at": {
+            "description": "Start as RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "starts_local": {
+            "description": "Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/AppointmentStatus",
+            "description": "Planned or cancelled."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Team the appointment belongs to."
+          },
+          "team_name": {
+            "description": "Name of that team.",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "IANA name of the time zone the appointment was planned in.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title, 1 to 100 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "kind",
+          "status",
+          "title",
+          "location",
+          "starts_at",
+          "ends_at",
+          "time_zone",
+          "starts_local",
+          "ends_local",
+          "my_response",
+          "description"
+        ],
+        "title": "AppointmentDetail",
+        "type": "object"
+      }
+    },
+    {
       "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
       "mode": "write",
       "name": "appointment.update",
