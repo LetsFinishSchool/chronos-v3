@@ -24,6 +24,11 @@ export async function cancelAppointmentViaApi(request: APIRequestContext, baseUR
   if (!response.ok()) throw new Error(`appointment.cancel ${response.status()}: ${await response.text()}`);
 }
 
+export async function reinstateAppointmentViaApi(request: APIRequestContext, baseURL: string, id: string): Promise<void> {
+  const response = await request.post("/api/v1/operations/appointment.reinstate", { data: { id }, headers: { origin: new URL(baseURL).origin } });
+  if (!response.ok()) throw new Error(`appointment.reinstate ${response.status()}: ${await response.text()}`);
+}
+
 /** Ortszeit in `days` Tagen (UTC-Datum genügt, die Tests meiden die Tagesgrenze), `time` als `HH:MM`. */
 export function inDays(days: number, time = "19:00"): string {
   return `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T${time}:00`;
