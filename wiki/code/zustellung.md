@@ -4,6 +4,13 @@ type: code
 sources:
   - issue:#315
   - issue:#321
+  - issue:#323
+  - crates/worker/src/delivery.rs
+  - crates/worker/src/delivery/render.rs
+  - crates/domain/src/notifications/delivery.rs
+  - crates/chronos/src/delivery_config.rs
+  - crates/chronos/tests/worker/delivery.rs
+  - crates/chronos/tests/notification_delivery.rs
   - crates/channels/src/lib.rs
   - crates/core/src/costs.rs
   - crates/domain/src/notifications/planner.rs
@@ -22,7 +29,7 @@ last-verified: 2026-12-23
 
 # Zustellung (Tabelle `notification`)
 
-Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf ist Folgearbeit (#323), konkrete Kanäle ebenso (#325, #326).
+Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf steht seit #323 (siehe unten), konkrete Kanäle sind Folgearbeit (#325, #326).
 
 ## Idempotenz
 - `UNIQUE (event_id, recipient, channel)`; `insert_planned` nutzt `ON CONFLICT DO NOTHING` und gibt `false` zurück. Die bestehende Zeile bleibt unverändert (auch `params`).
@@ -42,7 +49,7 @@ pending, sending --mark_skipped--> skipped
 - CHECK `sent_at` gesetzt genau dann, wenn `status = 'sent'`.
 
 ## Stolpersteine
-- Eine in `sending` hängende Zeile (Absturz nach `claim_due`) wird von nichts wieder freigegeben. Aufräumen gehört in den Zustelllauf (#323), noch nicht entschieden.
+- Eine in `sending` hängende Zeile (Absturz nach `claim_due`) beendet seit #323 `notification.recover` als `failed`/`unknown_outcome` (nie blind wiederholt).
 - Neue `query!`-Makros brauchen eine migrierte Datenbank, aber `chronos migrate` baut ohne Cache nicht. Dann `cargo sqlx migrate run --source crates/chronos/migrations` und danach `cargo sqlx prepare --workspace -- --all-targets`.
 - Der Nebenläufigkeitstest hält die Sperre des ersten Aufrufers in einer offenen Transaktion (Test mit zwei Verbindungen).
 
@@ -56,3 +63,18 @@ pending, sending --mark_skipped--> skipped
 - **Tests:** `tests/notification_plan.rs` (Test-Planer, Idempotenz, Kanalwahl, `skipped`, HTTP 404, Verlauf), `tests/worker/plan.rs` (Consumer, Fehlerfall). Planer in Testbinaries melden sich mit `register_planner!` an und gelten nur dort.
 - **Stolperstein:** Läuft die Suite mit hoher Parallelität gegen eine Datenbank, scheitern Tests mit Zeitüberschreitung; `cargo nextest run -j 2` lief grün.
 - **Stolperstein Sperre (#321):** Der Worker sperrte Ereignisse mit `FOR UPDATE`; `notification.plan` läuft auf einer anderen Verbindung und braucht für den Fremdschlüssel `notification.event_id` eine `KEY SHARE`-Sperre auf dieselbe Zeile, der Aufruf hing endlos. Seither `FOR NO KEY UPDATE SKIP LOCKED` in `core/src/outbox.rs`; zwei Worker schließen sich weiter aus.
+
+## Zustelllauf (#323)
+- **Semantik:** höchstens einmal je Kanal. Vorschlag zu K-003 in `wiki/proposals/2026-12-23-zustellsemantik-wiederholung-k003.md` (status offen).
+- **Aufteilung:** Der Worker darf kein `sqlx` (Kapitel 5), also laufen drei Operationen als Regel (`Scope::Rule`, nicht über HTTP erreichbar) in `domain/notifications/delivery.rs`: `notification.recover` (hängende Zeilen), `notification.claim` (übernimmt fällige Zeilen der **konfigurierten** Kanäle und liefert Art, Parameter, Sprache, Zeitzone und aktuelle Ziele) und `notification.settle` (`sent`, `retry`, `failed`, `skipped`; legt beim Rückfall die E-Mail-Zeile an). Das Ergebnis von `claim` enthält Abo-Schlüssel und Adressen und darf nicht geloggt werden. Erloschene Abos entfernt der Worker mit `push_subscription.remove_expired`.
+- **Worker (`crates/worker/src/delivery.rs`):** `run_delivery` (Schleife, gleiches Stoppsignal wie `run_purge`, `tokio::join!` in `chronos worker`), `deliver_due` (ein Takt), `ChannelRegistry` (Kanäle nach Name; `Channel` ist nicht objektsicher, deshalb intern ein Wrapper), `Renderer`. Taktung über `CHRONOS_WORKER_POLL_MS`. In `chronos worker` ist die Registry noch leer: Zeilen bleiben `pending`, beim Start warnt der Lauf je fehlendem Kanal. #325/#326 melden ihre Kanäle dort an.
+- **Je Takt:** `recover`, dann `claim` (Standard **eine** Zeile je Übernahme: ein abgebrochener Lauf ließe sonst alle übernommenen, unversandten Zeilen als `unknown_outcome` enden), rendern, senden, `settle`. Schlägt `settle` fehl, bleibt die Zeile `sending` und endet nach der Frist als `unknown_outcome`.
+- **Urteil je Zeile:** kein Ziel mehr → `skipped`/`no_target`; Text fehlt → `failed`/`no_template` (Format-/Parameterfehler: `render_error`); mindestens ein Ziel zugestellt → `sent`; sonst vorübergehender Fehler → `retry` (bei letztem Versuch `failed`/`max_attempts: <Grund>`); sonst dauerhafter Fehler → `failed`; nur `TargetGone` → `failed`/`target_gone`. Push geht an alle Abos der Person.
+- **Rückfall:** `failed` oder `skipped` auf `push` → `insert_email_fallback` (Zeile `email` mit `fallback_of`, nur bei bestätigter Adresse, `ON CONFLICT DO NOTHING`). E-Mail hat keinen Rückfall.
+- **Text:** `Renderer` mit `chronos_i18n::Catalog`; Schlüssel `notification-<art>-title` und `-body`, Art mit `-` statt `.` und `_` (`appointment.created` → `notification-appointment-created-title`). Parameter aus `notification.params`; Zeichenketten in Parametern, deren Name auf `_at` endet, werden als UTC-Zeitpunkt (RFC 3339) in der Zeitzone des Empfängers formatiert (de `01.07.2026, 18:30`, en `2026-07-01 18:30`); `params.url` wird zur Nachrichten-URL, sonst `/`. Die Texte selbst liefert #251, bis dahin nur Testkataloge.
+- **Neue Spalten (Migration `20261223000000`):** `notification.claimed_at` (setzt `claim_due`, Grundlage der Frist) und `person.time_zone` (nullable, **noch ohne Operation zum Setzen**; Rückfall `Europe/Berlin` nach K-007).
+- **Konstanten und Umgebung:** `CHRONOS_DELIVERY_MAX_ATTEMPTS` (5), `CHRONOS_DELIVERY_RETRY_DELAYS_SECS` (`60,300,1800,7200`; nach dem letzten Wert gilt dieser weiter), `CHRONOS_DELIVERY_STUCK_SECS` (600), dazu `CHRONOS_WORKER_POLL_MS` (2000). Ungültige Werte (null, keine Zahl) verweigern den Start, ohne den Wert zu nennen.
+- **Tests:** `tests/notification_delivery.rs` (Operationen), `tests/worker/delivery.rs` (Wiederholung mit echten Wartezeiten, Höchstzahl, Rückfall, kein zweiter Rückfall, erloschenes Abo, Sprachen, `no_template`, fehlender Kanal, Neustart mit abgebrochener Task, Protokoll-Stichprobe per SQL: `notification` → `outbox` (Ereignis, Akteur, `created_at`) und `history` über `correlation_id`). Testkanäle (`Probe`) statt echter Kanäle.
+- **Zeitgrenze des Versands:** Der Lauf bricht den Versand einer Zeile (alle Ziele zusammen) nach der Hälfte von `CHRONOS_DELIVERY_STUCK_SECS` mit `failed`/`send_timeout` ab (Ausgang unklar, nicht wiederholt, Rückfall). Sonst könnte `recover` eine noch laufende Zeile beenden und der Push trotzdem ankommen. Kanäle von #325/#326 sollten ihr eigenes, kürzeres Timeout haben.
+- **Grenzen:** `next_attempt_at` berechnet die Anwendung (`Timestamp::now()`), `claimed_at` die Datenbank; bei Uhrabweichung verschiebt sich die Wartezeit um den Versatz. Das Zeitformat des Renderers kennt nur de und en (jede andere Sprache bekäme das deutsche Format); eine neue Sprache braucht dort einen Eintrag.
+- **Stopp:** Ein Stoppsignal wartet einen laufenden Versand ab, höchstens bis zur Hälfte von `CHRONOS_DELIVERY_STUCK_SECS`; wird der Prozess vorher beendet, endet die Zeile als `unknown_outcome`. `params.url` wird nicht geprüft (Planer sind vertrauenswürdig); mit #251 auf relative Pfade einschränken.

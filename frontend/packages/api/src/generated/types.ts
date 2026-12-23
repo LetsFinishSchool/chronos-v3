@@ -13,6 +13,39 @@ export type AppointmentId = string
  */
 export type Attributed = ("person" | "team")
 /**
+ * Wohin eine übernommene Zustellung geht. Enthält Geheimnisse und gehört nie in Log oder Verlauf.
+ */
+export type DeliveryTarget = ({
+auth: string
+endpoint: string
+/**
+ * Identifier of the subscription, for `push_subscription.remove_expired`.
+ */
+id: string
+kind: "push"
+p256dh: string
+} | {
+address: string
+kind: "email"
+})
+/**
+ * Wie der Versand einer übernommenen Zeile ausging.
+ */
+export type NotificationSettleParams = (NotificationSettleParams1 & NotificationSettleParams2)
+export type NotificationSettleParams1 = ({
+outcome: "sent"
+} | {
+error: string
+in_secs: number
+outcome: "retry"
+} | {
+error: string
+outcome: "failed"
+} | {
+outcome: "skipped"
+reason: string
+})
+/**
  * Identifier of a team.
  */
 export type TeamId = string
@@ -768,6 +801,53 @@ trigger_name: string
  */
 unit: string
 }
+export interface NotificationClaimParams {
+/**
+ * Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.
+ */
+channels: string[]
+/**
+ * Maximum number of rows, 1 to 100.
+ */
+limit: number
+}
+export interface NotificationClaimResult {
+deliveries: Delivery[]
+}
+export interface Delivery {
+/**
+ * Attempts including the running one.
+ */
+attempts: number
+/**
+ * `push` or `email`.
+ */
+channel: string
+correlation_id: string
+id: number
+/**
+ * Notification kind, for example `appointment.created`.
+ */
+kind: string
+/**
+ * Language of the recipient, `null` if unset.
+ */
+language: string
+/**
+ * Text parameters as planned.
+ */
+params: {
+[k: string]: unknown
+}
+/**
+ * Current targets of the recipient on this channel; empty if there is none any more.
+ */
+targets: DeliveryTarget[]
+/**
+ * IANA time zone of the recipient, `null` if unset.
+ */
+time_zone: string
+}
 export interface NotificationPlanParams {
 /**
  * Id of the outbox event to plan deliveries for.
@@ -787,6 +867,34 @@ planned: number
  * Rows created with status `skipped` (recipient without a usable channel).
  */
 skipped: number
+}
+export interface NotificationRecoverParams {
+/**
+ * Rows in `sending` for at least this many seconds count as unclear.
+ */
+stuck_after_secs: number
+}
+export interface NotificationRecoverResult {
+/**
+ * Rows marked `failed` with `last_error = 'unknown_outcome'`.
+ */
+failed: number
+/**
+ * Email rows created as fallback for failed push rows.
+ */
+fallbacks: number
+}
+export interface NotificationSettleParams2 {
+/**
+ * Identifier of a row in `sending`.
+ */
+id: number
+}
+export interface NotificationSettleResult {
+/**
+ * Whether this call created an email fallback row.
+ */
+fallback_created: boolean
 }
 export interface PersonClearEmailParams {
 

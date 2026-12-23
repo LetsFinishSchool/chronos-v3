@@ -13,8 +13,10 @@ use std::time::Duration;
 use chronos_core::db::{self, SchemaError};
 use chronos_core::session::SessionStore;
 use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
+use chronos_i18n::Catalog;
 use chronos_worker::{
-    HeartbeatConfig, LogConsumer, PlanConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge,
+    ChannelRegistry, HeartbeatConfig, LogConsumer, PlanConsumer, Renderer, SystemClock,
+    WorkerConfig, run_delivery, run_heartbeat, run_purge,
 };
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -25,6 +27,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::info;
 use tracing_subscriber::EnvFilter;
 
+mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
 
@@ -316,6 +319,8 @@ async fn worker() -> Result<(), Failure> {
     let heartbeat =
         heartbeat_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let purge = purge_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
+        .map_err(Failure::Config)?;
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
     // The worker never uses the test principal; the rule actor works in every environment.
@@ -332,9 +337,13 @@ async fn worker() -> Result<(), Failure> {
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
+    // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
+    let channels = ChannelRegistry::new();
+    let renderer = Renderer::new(Catalog::new());
+    let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
-        tokio::join!(processing, purging);
+        tokio::join!(processing, purging, delivering);
         return Ok(());
     };
     let client = auth_config::oidc_client(&identity).map_err(Failure::Config)?;
@@ -346,6 +355,7 @@ async fn worker() -> Result<(), Failure> {
     tokio::join!(
         processing,
         purging,
+        delivering,
         run_heartbeat(&store, &client, &SystemClock, &heartbeat, shutdown)
     );
     Ok(())

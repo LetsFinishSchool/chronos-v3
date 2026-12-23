@@ -28,6 +28,7 @@ chronos-adapters = { path = "crates/adapters" }
 chronos-channels = { path = "crates/channels" }
 chronos-core = { path = "crates/core" }
 chronos-domain = { path = "crates/domain" }
+chronos-i18n = { path = "crates/i18n" }
 chronos-web = { path = "crates/web" }
 chronos-worker = { path = "crates/worker" }
 
