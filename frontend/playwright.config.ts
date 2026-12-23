@@ -15,6 +15,8 @@ export default defineConfig({
   use: {
     baseURL: `http://127.0.0.1:${port}`,
     locale: "de-DE",
+    // Playwright fängt Anfragen aus einem Service Worker nicht ab; `page.route` griffe bei Navigationen ins Leere. Nur service-worker.spec.ts schaltet ihn ein.
+    serviceWorkers: "block",
     // Die Oberfläche zeigt Zeiten in der Zone des Browsers; die Tests erwarten Berliner Zeit, solange sie nichts anderes setzen.
     timezoneId: "Europe/Berlin",
   },
