@@ -30,6 +30,7 @@ use tracing_subscriber::EnvFilter;
 mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
+mod push_config;
 mod smtp_config;
 
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
@@ -339,6 +340,10 @@ async fn worker() -> Result<(), Failure> {
     let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
         .map_err(Failure::Config)?;
     let email = email_channel(|name| std::env::var(name).ok())?;
+    let push = push_config::load(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    if push.is_none() {
+        warn!("push channel is off: CHRONOS_VAPID_PRIVATE_KEY is not set");
+    }
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
     // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
@@ -359,7 +364,10 @@ async fn worker() -> Result<(), Failure> {
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
     // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
-    let channels = ChannelRegistry::new();
+    let mut channels = ChannelRegistry::new();
+    if let Some(push) = push {
+        channels.register(push);
+    }
     let renderer = Renderer::new(Catalog::new());
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {

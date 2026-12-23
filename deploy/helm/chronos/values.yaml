@@ -30,8 +30,14 @@ instanceLabel: ""
 
 # Web Push (VAPID). The public key is not secret: the browser needs it to subscribe, and web
 # serves it in GET /api/v1/instance. Empty means push is not set up: the variable is not set.
+# The private key is not derived from it: both are set separately and must be a pair.
+# `subject` (mailto: or https: contact for the push services) switches sending on in the worker:
+# it then reads the private key from the key `privateKey` of the secret `existingSecret`, which
+# is created by hand (the chart never creates secrets). Empty subject: the worker has no push.
 push:
   publicKey: ""
+  subject: ""
+  existingSecret: chronos-vapid
 
 # SMTP relay for the worker's email channel (E-011). Empty host: the channel is off and no
 # SMTP variable is set. The password lives in a Secret with the key `password` that the chart

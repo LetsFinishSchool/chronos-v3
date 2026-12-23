@@ -8,6 +8,7 @@ sources:
   - issue:#224
   - issue:#362
   - issue:#325
+  - issue:#326
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/09-entscheidungen/ADR-013-build-ci-lieferkette.md
   - docs/arc42/09-entscheidungen/ADR-011-migrationswerkzeug.md
@@ -47,3 +48,8 @@ last-verified: 2026-12-23
 ## SMTP für den E-Mail-Kanal (#325)
 - **Werte:** `smtp.host` (leer: kein SMTP-Env, Kanal aus), `port` (587), `user`, `from` (Pflicht mit Host, `required`), `tls` (`starttls`|`implicit`), `existingSecret` (Standard `chronos-smtp`). Nur der **Worker** bekommt sie (`chronos.smtpEnv` in `_helpers.tpl`, eingebunden in `worker.yaml`).
 - **Secret:** `chronos-smtp` mit Schlüssel `password`, von Hand anzulegen (wie `chronos-oidc`, ohne Zeilenumbruch am Ende). Es wird nur gelesen, wenn `smtp.user` gesetzt ist; ohne Benutzer entsteht keine Passwort-Variable. Betrieb des Zugangs: #334.
+
+## Web-Push im Worker (#326)
+- Werte `push.subject` (leer) und `push.existingSecret` (`chronos-vapid`) neben `push.publicKey`. `worker.yaml` setzt `CHRONOS_VAPID_SUBJECT` und `CHRONOS_VAPID_PRIVATE_KEY` (`secretKeyRef`, Schlüssel `privateKey`) **nur bei nicht leerem `push.subject`**. Leer heißt: kein Push im Worker (Warnung beim Start). Der öffentliche Schlüssel bleibt getrennt gesetzt und wird nicht aus dem privaten abgeleitet.
+- **Von Hand anzulegen:** Secret `chronos-vapid` mit `privateKey` (32 Byte, base64url, ohne Zeilenumbruch am Ende, `printf %s`). Schlüsselpaar erzeugen ist Betrieb (#334). In `values-staging.yaml` ist bewusst kein Subject gesetzt (Kontaktadresse offen).
+- **Prüfstand:** `helm lint` und `helm template` (Install, `--is-upgrade`) grün, mit und ohne `--set push.subject=mailto:…` (Variablen nur im Worker).
