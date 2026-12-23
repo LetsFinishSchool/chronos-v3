@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#314
   - issue:#322
+  - issue:#324
   - docs/arc42/08-konzepte/K-005-kostenerfassung.md
   - docs/req42/07-randbedingungen/RB-010-kostenzuordnung.md
   - docs/req42/06-qualitaet/QA-009-kostentransparenz.md
@@ -12,8 +13,13 @@ sources:
   - crates/chronos/tests/cost_item.rs
   - crates/domain/src/costs/summary.rs
   - crates/chronos/tests/cost_summary.rs
+  - crates/domain/src/costs/list.rs
+  - crates/domain/src/costs/trace.rs
+  - crates/chronos/tests/cost_list.rs
+  - crates/chronos/tests/cost_trace.rs
+  - crates/chronos/tests/cost_sample.rs
 confidence: hoch
-last-verified: 2026-12-19
+last-verified: 2026-12-23
 ---
 
 # Kostenerfassung (#314)
@@ -37,6 +43,13 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 - Zeitgrenzen gehen als Mikrosekunden mit der exakten SQL-Form aus [Zeitgrundlage](zeit.md) an die Abfrage; die Parameter brauchen `$n::bigint`, sonst leitet sqlx `int4` ab.
 - Über HTTP ist ein Betreiber im Test-Modus nicht erreichbar (`test_operator` gibt es nur im Rahmen); der HTTP-Test belegt nur 404/401. Betreiber über HTTP folgt mit dem Login-Pfad (#320).
 - Tests: `crates/chronos/tests/cost_summary.rs`. Nicht Teil: Einzelposten, Oberfläche, Limits.
+
+## Operationen `cost.list` und `cost.trace` (#324)
+- **`cost.list`** (`Read`, `Scope::Operator`, `list.rs`): `from`/`to` Pflicht wie bei `cost.summary`, optional `kind`+`id` (nur zusammen, sonst `validation_error` mit `field` `kind`/`id`), `provider`, `limit` (Standard 50, 1 bis 200, sonst `validation_error` `limit`), `cursor`. Sortierung `occurred_at DESC, id DESC`; der Cursor ist `{occurred_at, id}` (Zeile der letzten Seite, Zeilenvergleich `(occurred_at, id) < (...)` in SQL), `next_cursor` fehlt auf der letzten Seite (es werden `limit + 1` Zeilen geholt). Eine Zeile: `CostEntry` (`entry.rs`) mit `attribution {kind, id}`, `outcome`, `occurred_at` als RFC 3339 mit Mikrosekunden.
+- **`cost.trace`** (`trace.rs`): Parameter `id`; unbekannt `not_found`. Ausgabe `item`, `history` (Aktion, Objektart, Objekt, Akteur, Zeit) und `events` (Name, Zeit, **ohne** Nutzlast), beide mit derselben `correlation_id`, älteste zuerst; leere Listen, wenn nichts passt.
+- **Stichprobe QA-009:** `crates/chronos/tests/cost_sample.rs` führt zehn echte `appointment.create` aus, bucht je einen Posten über `CostRecorder` (einer `Failed`) und prüft Rückführung und Summe über mehrere Seiten von `cost.list`.
+- Neue Operationen stehen in `tests/cli.rs` (`schema_lists_the_registered_operations`) sortiert in der Namensliste.
+- Stolperstein: Die Datenbank der Worktrees ist bei hoher Last langsam; Kompilieren aller Testbinaries kann sehr lange dauern.
 
 ## Stolpersteine
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
