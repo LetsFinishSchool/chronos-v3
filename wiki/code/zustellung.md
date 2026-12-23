@@ -20,6 +20,7 @@ sources:
   - crates/chronos/tests/worker/delivery.rs
   - crates/chronos/tests/notification_delivery.rs
   - issue:#325
+  - issue:#394
   - crates/channels/src/email.rs
   - crates/channels/src/email/tests.rs
   - crates/chronos/src/smtp_config.rs
@@ -165,3 +166,4 @@ WHERE l.notification_id = 42;
 - **Konfiguration (`chronos worker`):** `CHRONOS_VAPID_PRIVATE_KEY` (base64url, Secret) und `CHRONOS_VAPID_SUBJECT`; ohne Schlüssel kein Kanal und eine Warnung, ein Schlüssel ohne Subject oder ein ungültiger Wert verhindert den Start (`push_config.rs`). `chronos worker` meldet den Kanal in der `ChannelRegistry` des Zustelllaufs (#323) an. Der öffentliche Schlüssel für `serve` bleibt getrennt (`CHRONOS_VAPID_PUBLIC_KEY`, nicht abgeleitet); dass beide ein Paar sind, prüft niemand.
 - **Bibliothek:** `web-push-native` **0.6** statt 0.5 (ADR-004 nennt 0.5): 0.5 zieht über `p256` 0.13 ein `crypto-bigint` 0.5.5 mit RUSTSEC-2026-0387, `cargo deny` scheiterte; 0.6 behebt das. Die Schnittstelle änderte sich nur bei `Auth` (jetzt `[u8; 16]`).
 - **Tests:** lokaler Push-Dienst als `axum`-Server (201, 404, 410, 429/503 mit und ohne `Retry-After`, 400, 413, 500, nicht erreichbar); Nutzlast wird mit `web_push_native::decrypt` entschlüsselt; VAPID-Token-Ablauf höchstens 12 Stunden; Schlüssellängen 0–65 Byte ohne Panik.
+- **Benachrichtigungseinstellungen** (#394): Ob ein Kanal für eine Ereignisart abgeschaltet ist, steht in `notification_preference`; Planer und Versand lesen es über `is_enabled`/`disabled_channels` (noch nicht angebunden, Task B). Siehe [Benachrichtigungseinstellungen](benachrichtigungseinstellungen.md).
