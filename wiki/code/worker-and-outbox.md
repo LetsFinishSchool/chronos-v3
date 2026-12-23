@@ -24,7 +24,7 @@ last-verified: 2026-11-27
 - **`chronos`** (`main.rs`): `chronos worker` = Schemaprüfung (`ensure_schema`, Exit 75), Logging, Signale, Konfiguration, `run`. `CHRONOS_WORKER_LOG_EVENTS` (kommagetrennt) registriert den `LogConsumer` für diese Ereignisarten; `cli.rs` belegt den Weg im echten Prozess mit `cli.test`. Sonst ist die Registry leer: Es gibt keine Fachereignisse, also gilt jedes Ereignis als „ohne Verbraucher“.
 
 ## Verhalten
-- **Je Ereignis eine Transaktion:** `SELECT … WHERE processed_at IS NULL AND id > $cursor ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED`, Verbraucher, `UPDATE processed_at`, Commit. Ein Verbraucherfehler rollt zurück; das Ereignis bleibt unverarbeitet.
+- **Je Ereignis eine Transaktion:** `SELECT … WHERE processed_at IS NULL AND id > $cursor ORDER BY id LIMIT 1 FOR NO KEY UPDATE SKIP LOCKED` (seit #321, siehe `code/zustellung.md`), Verbraucher, `UPDATE processed_at`, Commit. Ein Verbraucherfehler rollt zurück; das Ereignis bleibt unverarbeitet.
 - **Cursor `id > $1` ist nötig:** Ohne ihn käme ein fehlgeschlagenes Ereignis in derselben Charge sofort wieder an die Reihe (Endlosschleife). Der Cursor gilt nur innerhalb einer Charge; die nächste beginnt wieder bei 0 und versucht Fehlgeschlagene erneut.
 - **Charge = bis zu N *erfolgreich* verarbeitete Ereignisse.** Eine Charge voll fehlgeschlagener Ereignisse gilt nie als voll, sonst gäbe es kein Warten zwischen den Versuchen (Heißschleife). Voll (`processed >= batch_size`) bedeutet: sofort die nächste Charge, sonst `poll_interval` warten.
 - **Ohne Verbraucher:** Warnung mit `event_id`, `event`, `correlation_id`, dann als verarbeitet markiert.
