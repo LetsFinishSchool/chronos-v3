@@ -13,6 +13,7 @@
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
   import AppointmentDeleteDialog from "./AppointmentDeleteDialog.svelte";
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
+  import AppointmentReinstateDialog from "./AppointmentReinstateDialog.svelte";
   import { flash } from "./flash";
   import { dateText, timeLines, viewZone } from "./format";
   import ResponseBlock from "./ResponseBlock.svelte";
@@ -29,6 +30,7 @@
   let latest = 0;
   let editOpen = $state(false);
   let cancelOpen = $state(false);
+  let reinstateOpen = $state(false);
   let deleteOpen = $state(false);
   // „Stattdessen absagen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
   let switching = false;
@@ -133,6 +135,10 @@
           notice = undefined;
           cancelOpen = true;
         }}
+        onreinstate={() => {
+          notice = undefined;
+          reinstateOpen = true;
+        }}
         ondelete={() => {
           notice = undefined;
           deleteOpen = true;
@@ -221,6 +227,14 @@
     {id}
     title={view.kind === "ready" ? view.appointment.title : ""}
     oncancelled={(appointment) => applied(appointment, t("appointment-cancel-done", { title: appointment.title }))}
+    onstale={stale}
+    onclose={() => dialogClosed("[data-appointment-more]")}
+  />
+  <AppointmentReinstateDialog
+    bind:open={reinstateOpen}
+    {id}
+    title={view.kind === "ready" ? view.appointment.title : ""}
+    onreinstated={(appointment) => applied(appointment, t("appointment-reinstated", { title: appointment.title }))}
     onstale={stale}
     onclose={() => dialogClosed("[data-appointment-more]")}
   />
