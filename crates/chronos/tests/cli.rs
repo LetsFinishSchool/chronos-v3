@@ -658,6 +658,7 @@ fn schema_lists_the_registered_operations() {
             "appointment.list",
             "appointment.reinstate",
             "appointment.update",
+            "cost.summary",
             "notification.plan",
             "person.clear_email",
             "person.get_profile",

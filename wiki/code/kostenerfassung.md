@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#314
   - issue:#316
+  - issue:#322
   - docs/arc42/08-konzepte/K-005-kostenerfassung.md
   - docs/req42/07-randbedingungen/RB-010-kostenzuordnung.md
   - docs/req42/06-qualitaet/QA-009-kostentransparenz.md
@@ -12,8 +13,10 @@ sources:
   - crates/chronos/tests/cost_item.rs
   - crates/chronos/tests/cost_metered.rs
   - crates/chronos/tests/architecture.rs
+  - crates/domain/src/costs/summary.rs
+  - crates/chronos/tests/cost_summary.rs
 confidence: hoch
-last-verified: 2026-12-20
+last-verified: 2026-12-23
 ---
 
 # Kostenerfassung (#314)
@@ -36,6 +39,14 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 - `CallMeta` hat keinen Standardwert, `attribution` ist Pflichtfeld (`compile_fail,E0063`-Doctest). `Billing` trägt Menge und `MicroEur`; Fremdwährung rechnet der Aufrufer um.
 - **Architekturtest** `cost_causing_clients_are_only_used_through_the_hull`: In `crates/channels/src` und `crates/adapters/src/ai` (fehlende Verzeichnisse werden übersprungen) darf eine Datei `reqwest::`, `lettre::`, `web_push` nur nutzen, wenn sie selbst `metered(` aufruft. Reine Textsuche nach Entfernen der Kommentare, kein Beweis (erkennt nicht, ob der Client wirklich innerhalb der Hülle läuft). Gegenprobe: `reqwest::`-Aufruf in `channels/src` eingebaut, Test schlug fehl.
 - Den Test des Buchungsfehlers löst `quantity: u64::MAX` aus (`QuantityOutOfRange`), ohne die Datenbank zu manipulieren.
+
+## Operation `cost.summary` (#322)
+- `crates/domain/src/costs/summary.rs`, `MODE` `Read`, `Scope::Operator` (Nicht-Betreiber, Gast, Regel: `not_found`; über HTTP 404, ohne Sitzung 401).
+- Parameter `from`, `to` (RFC 3339, halboffen `[from, to)`, `to` vor `from` oder unlesbar: `validation_error` mit `field`), optional `provider`. Ausgabe `lines` (`kind` `person`/`team`, `id`, `count`, `total_micro_eur`; Betrag absteigend) und `total_micro_eur`. Alle Posten zählen, auch `failed`.
+- Summe je Zeile in SQL (`sum(...)::bigint`): Überlauf wirft SQLSTATE `22003`, den die Operation auf `internal` abbildet; die Gesamtsumme läuft über `MicroEur::checked_add`.
+- Zeitgrenzen gehen als Mikrosekunden mit der exakten SQL-Form aus [Zeitgrundlage](zeit.md) an die Abfrage; die Parameter brauchen `$n::bigint`, sonst leitet sqlx `int4` ab.
+- Über HTTP ist ein Betreiber im Test-Modus nicht erreichbar (`test_operator` gibt es nur im Rahmen); der HTTP-Test belegt nur 404/401. Betreiber über HTTP folgt mit dem Login-Pfad (#320).
+- Tests: `crates/chronos/tests/cost_summary.rs`. Nicht Teil: Einzelposten, Oberfläche, Limits.
 
 ## Stolpersteine
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
