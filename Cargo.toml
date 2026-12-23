@@ -72,6 +72,7 @@ tracing-subscriber = { version = "0.3", features = ["env-filter", "json"] }
 unic-langid = "=0.9.6"
 url = "2"
 uuid = { version = "1", features = ["v4", "serde"] }
+web-push-native = "0.6"
 webpki-roots = "1"
 
 [workspace.lints.rust]

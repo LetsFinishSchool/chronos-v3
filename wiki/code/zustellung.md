@@ -23,6 +23,11 @@ sources:
   - crates/channels/src/email.rs
   - crates/channels/src/email/tests.rs
   - crates/chronos/src/smtp_config.rs
+  - issue:#326
+  - crates/channels/src/push.rs
+  - crates/chronos/src/push_config.rs
+  - docs/arc42/09-entscheidungen/ADR-004-sprache-und-laufzeit.md
+  - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - crates/channels/src/lib.rs
   - crates/core/src/costs.rs
   - crates/domain/src/notifications/planner.rs
@@ -149,3 +154,14 @@ LEFT JOIN history h ON h.correlation_id = l.correlation_id
 WHERE l.notification_id = 42;
 ```
 **Stolperstein:** Die Rückführung über `correlation_id` kann mehrere Ereignis- und Verlaufszeilen liefern, wenn ein Aufruf mehrere erzeugt; dann zusätzlich mit `o.id` (über `notification.event_id`) einschränken. Die Sichten zeigen Zeilen aller Personen: Zugriff nur für den Betreiber auf der Datenbank, nicht für die Anwendung nach außen.
+
+## Web-Push-Kanal (#326)
+- **`PushChannel`** (`channels/src/push.rs`, Kanalname `push`): ein gemeinsamer `reqwest`-Client (rustls mit `ring`, Zeitlimit 15 s, keine Weiterleitungen), `web-push-native` für Verschlüsselung (RFC 8291) und VAPID. Nutzlast `{"title","body","url"}` aus `Message`, `TTL: 86400`, `Urgency: normal`, VAPID-Token läuft nach 12 Stunden ab. TTL und VAPID-Dauer teilen sich in der Bibliothek einen Wert; der Kanal überschreibt deshalb den Header `TTL` nach dem Bauen.
+- **Abbildung der Antwort:** 2xx → `Delivered`; 404/410 → `Outcome::TargetGone` (die Aufgabe nannte es `SubscriptionGone`, der bestehende Name gilt für alle Kanäle); 429/503 → wiederholbar, mit `retry_after`, wenn `Retry-After` ganze Sekunden nennt (die Datumsform wird ignoriert); übrige 5xx wiederholbar; alle anderen Status und fehlerhafte Abo-Daten dauerhaft. Netzfehler sind wiederholbar, der Grund nennt nie den Endpunkt (`reqwest`-Fehlertexte enthalten ihn).
+- **Kosten (K-005, Regel 4):** `PushChannel<S: CostSink>` meldet jeden Aufruf über `CostSink::metered` (Anbieter `web-push`, Einheit `push`, Menge 1, Betrag 0). Berechenbar ist, was den Push-Dienst erreicht hat, gleich mit welcher Antwort; Netz- und Zeitfehler melden ohne Posten. Ein Fehler beim Buchen lässt die Zustellung nicht scheitern. `chronos worker` nutzt bis #40 `NoopCostSink`.
+- **`ChannelError.retry_after`** (`Option<Duration>`, neu) und `ChannelError::retryable_after`: der Zustelllauf (#323) wertet es noch nicht aus und nutzt seine eigenen Wartezeiten. Das Abo löscht der Zustelllauf bei `TargetGone` über `push_subscription.remove_expired` (#328, siehe [Zustellziele](zustellziele.md)); dieser Task liefert nur das Ergebnis. Der Lauf reagiert darauf über `gone` (siehe Zustelllauf).
+- **Endpunkt:** Der Kanal ruft nur `https://`-Endpunkte auf (zweite Sperre neben `push_subscription.add`). Ziele in internen Netzen (Loopback, Cluster, Metadaten-IP) werden nicht geprüft, eine bewusste Restlücke. `Retry-After` wird auf 24 Stunden gekappt.
+- **VAPID-Schlüssel:** `VapidKey::from_base64url` verlangt genau 32 Byte (`ES256KeyPair::from_bytes` gerät sonst in Panik, Befund E-002b); jeder Fehler ist ein `PushConfigError`, der den Schlüssel nie nennt. Das Subject muss mit `mailto:` oder `https://` beginnen.
+- **Konfiguration (`chronos worker`):** `CHRONOS_VAPID_PRIVATE_KEY` (base64url, Secret) und `CHRONOS_VAPID_SUBJECT`; ohne Schlüssel kein Kanal und eine Warnung, ein Schlüssel ohne Subject oder ein ungültiger Wert verhindert den Start (`push_config.rs`). `chronos worker` meldet den Kanal in der `ChannelRegistry` des Zustelllaufs (#323) an. Der öffentliche Schlüssel für `serve` bleibt getrennt (`CHRONOS_VAPID_PUBLIC_KEY`, nicht abgeleitet); dass beide ein Paar sind, prüft niemand.
+- **Bibliothek:** `web-push-native` **0.6** statt 0.5 (ADR-004 nennt 0.5): 0.5 zieht über `p256` 0.13 ein `crypto-bigint` 0.5.5 mit RUSTSEC-2026-0387, `cargo deny` scheiterte; 0.6 behebt das. Die Schnittstelle änderte sich nur bei `Auth` (jetzt `[u8; 16]`).
+- **Tests:** lokaler Push-Dienst als `axum`-Server (201, 404, 410, 429/503 mit und ohne `Retry-After`, 400, 413, 500, nicht erreichbar); Nutzlast wird mit `web_push_native::decrypt` entschlüsselt; VAPID-Token-Ablauf höchstens 12 Stunden; Schlüssellängen 0–65 Byte ohne Panik.
