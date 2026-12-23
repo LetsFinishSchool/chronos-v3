@@ -8,9 +8,10 @@
 
   let { appointment }: { appointment: Appointment } = $props();
 
-  // Die Antwort gilt lokal, ohne die Liste neu zu laden; der Termin selbst kommt weiter vom Aufrufer.
-  let saved = $state<ResponseStatus>();
-  const response = $derived(saved ?? appointment.my_response);
+  // Die Antwort gilt lokal, ohne die Liste neu zu laden. Sie gehört zum Termin: Die Karte wird beim stillen Neuladen
+  // (neuer, früherer Termin) nicht neu gemountet und darf die Antwort des alten nicht übernehmen.
+  let saved = $state<{ id: string; status: ResponseStatus }>();
+  const response = $derived(saved?.id === appointment.id ? saved.status : appointment.my_response);
 </script>
 
 <!-- Der Link liegt auf dem Titel und ist per ::after auf die ganze Karte gestreckt; ein Link darf keine Buttons enthalten. -->
@@ -24,7 +25,7 @@
     </div>
   </div>
   <div class="answer">
-    <ResponseBlock appointment={{ ...appointment, my_response: response }} compact onsaved={(status) => (saved = status)} onstale={() => {}} />
+    <ResponseBlock appointment={{ ...appointment, my_response: response }} compact onsaved={(status) => (saved = { id: appointment.id, status })} onstale={() => {}} />
   </div>
 </article>
 
