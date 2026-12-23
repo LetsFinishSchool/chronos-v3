@@ -34,7 +34,7 @@ test.describe("Termin bearbeiten und verschieben", () => {
       await expect(editButton(page, newTitle)).toBeFocused();
 
       await page.goto("/termine");
-      const row = page.locator("main a[href^='/termine/']").filter({ hasText: newTitle });
+      const row = page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: newTitle }) });
       await expect(row).toBeVisible();
       await expect(row).toContainText("Pfarrsaal");
     } finally {
@@ -61,7 +61,7 @@ test.describe("Termin bearbeiten und verschieben", () => {
       expect(stored).toEqual([`${moved}T18:30`, `${moved}T20:00`]);
 
       await page.goto("/termine");
-      const row = page.locator("main a[href^='/termine/']").filter({ hasText: fixture.title });
+      const row = page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: fixture.title }) });
       await expect(row).toContainText("18:30");
     } finally {
       fixture.cleanup();

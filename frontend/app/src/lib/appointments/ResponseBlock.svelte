@@ -8,7 +8,7 @@
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
   import { setResponse, type AppointmentDetail } from "./api";
-  import { blockView, type ClosedReason } from "./response-state";
+  import { blockBadge, blockView, type ClosedReason } from "./response-state";
 
   type Props = {
     appointment: Pick<AppointmentDetail, "id" | "kind" | "status" | "starts_at" | "my_response">;
@@ -16,9 +16,11 @@
     onsaved: (status: ResponseStatus) => void;
     /** Der Termin ist nicht mehr verfügbar: Die Seite dahinter ist veraltet. */
     onstale: () => void;
+    /** Ohne eigene Karte, für die Karte „Als Nächstes“: Die Überschrift ist keine Überschrift im Dokument, das Badge nicht hervorgehoben. */
+    compact?: boolean;
   };
 
-  let { appointment, onsaved, onstale }: Props = $props();
+  let { appointment, onsaved, onstale, compact = false }: Props = $props();
 
   let saving = $state<ResponseStatus>();
   let failed = $state(false);
@@ -32,13 +34,7 @@
   );
   const open = $derived(view.kind === "editable" && appointment.my_response === null);
 
-  const badge = $derived.by(() => {
-    if (open) return { variant: "warning" as const, text: t("response-status-open") };
-    if (view.kind !== "readonly") return undefined;
-    if (view.response === "accepted") return { variant: "success" as const, text: t("response-status-yes") };
-    if (view.response === "declined") return { variant: "danger" as const, text: t("response-status-no") };
-    return { variant: "neutral" as const, text: t("response-status-none") };
-  });
+  const badge = $derived(blockBadge(view, appointment.my_response));
 
   async function choose(status: ResponseStatus) {
     if (saving || gone || status === appointment.my_response) return;
@@ -64,10 +60,10 @@
 </script>
 
 {#if view.kind !== "hidden"}
-  <section class="block" class:open aria-labelledby="response-title-{appointment.id}">
+  <svelte:element this={compact ? "div" : "section"} class="block" class:compact class:open={open && !compact} aria-labelledby={compact ? undefined : `response-title-${appointment.id}`}>
     <div class="head">
-      <h2 id="response-title-{appointment.id}">{t("response-title")}</h2>
-      {#if badge}<Badge variant={badge.variant}>{badge.text}</Badge>{/if}
+      <svelte:element this={compact ? "p" : "h2"} class="title" id="response-title-{appointment.id}">{t("response-title")}</svelte:element>
+      {#if badge}<Badge variant={badge.variant}>{t(badge.key)}</Badge>{/if}
     </div>
 
     {#if view.kind === "readonly"}
@@ -96,7 +92,7 @@
         <div class="message"><Alert variant="warning">{t("response-gone")}</Alert></div>
       {/if}
     {/if}
-  </section>
+  </svelte:element>
 {/if}
 
 <style>
@@ -122,12 +118,27 @@
     gap: var(--space-1) var(--space-2);
   }
 
-  h2 {
+  .title {
     margin: 0;
     color: var(--text-primary);
     font-size: var(--typography-body-m-semibold-font-size);
     line-height: var(--typography-body-m-semibold-line-height);
     font-weight: var(--typography-body-m-semibold-font-weight);
+  }
+
+  .compact {
+    margin-top: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+  }
+
+  .compact .title {
+    color: var(--text-secondary);
+    font-size: var(--typography-body-s-semibold-font-size);
+    line-height: var(--typography-body-s-semibold-line-height);
+    font-weight: var(--typography-body-s-semibold-font-weight);
   }
 
   .buttons {
