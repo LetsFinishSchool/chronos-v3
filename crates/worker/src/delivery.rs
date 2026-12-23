@@ -45,7 +45,8 @@ pub struct DeliveryConfig {
     pub retry_delays: Vec<Duration>,
     /// Ab wann eine Zeile in `sending` als unklar gilt.
     pub stuck_after: Duration,
-    /// Zeilen je Übernahme.
+    /// Zeilen je Übernahme. Klein, weil ein abgebrochener Lauf alle übernommenen, noch nicht
+    /// versendeten Zeilen als `unknown_outcome` enden ließe.
     pub batch_size: u32,
 }
 
@@ -59,7 +60,7 @@ impl Default for DeliveryConfig {
                 .map(|minutes| Duration::from_secs(minutes * 60))
                 .collect(),
             stuck_after: Duration::from_secs(600),
-            batch_size: 10,
+            batch_size: 1,
         }
     }
 }
