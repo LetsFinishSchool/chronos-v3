@@ -1844,6 +1844,159 @@
       }
     },
     {
+      "description": "Takes over due deliveries of the given channels (status `sending`, attempt counted) and returns what the worker needs to send them: kind, text parameters, language, time zone and the current targets of the recipient. The result contains subscription keys and addresses and must not be logged. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "notification.claim",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "channels": {
+            "description": "Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "limit": {
+            "description": "Maximum number of rows, 1 to 100.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "channels",
+          "limit"
+        ],
+        "title": "ClaimDeliveries",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "Delivery": {
+            "properties": {
+              "attempts": {
+                "description": "Attempts including the running one.",
+                "format": "int32",
+                "type": "integer"
+              },
+              "channel": {
+                "description": "`push` or `email`.",
+                "type": "string"
+              },
+              "correlation_id": {
+                "format": "uuid",
+                "type": "string"
+              },
+              "id": {
+                "format": "int64",
+                "type": "integer"
+              },
+              "kind": {
+                "description": "Notification kind, for example `appointment.created`.",
+                "type": "string"
+              },
+              "language": {
+                "description": "Language of the recipient, `null` if unset.",
+                "type": "string"
+              },
+              "params": {
+                "description": "Text parameters as planned."
+              },
+              "targets": {
+                "description": "Current targets of the recipient on this channel; empty if there is none any more.",
+                "items": {
+                  "$ref": "#/$defs/DeliveryTarget"
+                },
+                "type": "array"
+              },
+              "time_zone": {
+                "description": "IANA time zone of the recipient, `null` if unset.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "channel",
+              "attempts",
+              "correlation_id",
+              "params",
+              "language",
+              "time_zone",
+              "targets"
+            ],
+            "type": "object"
+          },
+          "DeliveryTarget": {
+            "description": "Wohin eine übernommene Zustellung geht. Enthält Geheimnisse und gehört nie in Log oder Verlauf.",
+            "oneOf": [
+              {
+                "properties": {
+                  "auth": {
+                    "type": "string"
+                  },
+                  "endpoint": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "description": "Identifier of the subscription, for `push_subscription.remove_expired`.",
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "push",
+                    "type": "string"
+                  },
+                  "p256dh": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "id",
+                  "endpoint",
+                  "p256dh",
+                  "auth"
+                ],
+                "type": "object"
+              },
+              {
+                "properties": {
+                  "address": {
+                    "type": "string"
+                  },
+                  "kind": {
+                    "const": "email",
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "address"
+                ],
+                "type": "object"
+              }
+            ]
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "deliveries": {
+            "items": {
+              "$ref": "#/$defs/Delivery"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "deliveries"
+        ],
+        "title": "DeliveriesClaimed",
+        "type": "object"
+      }
+    },
+    {
       "description": "Plans the deliveries of one outbox event: asks the planner of the event for the recipients and creates one notification per recipient and allowed channel (push with at least one subscription, email with a confirmed address), or a skipped row without a usable channel. Repeating it creates nothing twice. Only the rule actor may run it.",
       "mode": "write",
       "name": "notification.plan",
@@ -1890,6 +2043,156 @@
           "existing"
         ],
         "title": "PlanSummary",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Ends deliveries stuck in `sending` (the worker stopped after taking them over): marks them `failed` with `unknown_outcome` instead of repeating them, because a repeated push could arrive twice, and creates the email fallback for push. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "notification.recover",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "stuck_after_secs": {
+            "description": "Rows in `sending` for at least this many seconds count as unclear.",
+            "format": "uint64",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "stuck_after_secs"
+        ],
+        "title": "RecoverStuck",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "failed": {
+            "description": "Rows marked `failed` with `last_error = 'unknown_outcome'`.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "fallbacks": {
+            "description": "Email rows created as fallback for failed push rows.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "failed",
+          "fallbacks"
+        ],
+        "title": "RecoverySummary",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Records how the send of a delivery in `sending` ended: sent, retry at a later time, failed or skipped. A failed or skipped push row gets exactly one email row as fallback when the person has a confirmed address and none exists for the event. A row whose status does not allow the transition (for example one that is already finished) is a `validation_error`. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "notification.settle",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Wie der Versand einer übernommenen Zeile ausging.",
+        "oneOf": [
+          {
+            "properties": {
+              "outcome": {
+                "const": "sent",
+                "type": "string"
+              }
+            },
+            "required": [
+              "outcome"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Try again after `in_secs` seconds. `error` must contain no address, endpoint or key.",
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "in_secs": {
+                "format": "uint64",
+                "minimum": 0,
+                "type": "integer"
+              },
+              "outcome": {
+                "const": "retry",
+                "type": "string"
+              }
+            },
+            "required": [
+              "outcome",
+              "in_secs",
+              "error"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Final failure; push falls back to email. Same rule for `error`.",
+            "properties": {
+              "error": {
+                "type": "string"
+              },
+              "outcome": {
+                "const": "failed",
+                "type": "string"
+              }
+            },
+            "required": [
+              "outcome",
+              "error"
+            ],
+            "type": "object"
+          },
+          {
+            "description": "Nothing to send to (for example no subscription any more); push falls back to email.",
+            "properties": {
+              "outcome": {
+                "const": "skipped",
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "outcome",
+              "reason"
+            ],
+            "type": "object"
+          }
+        ],
+        "properties": {
+          "id": {
+            "description": "Identifier of a row in `sending`.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "SettleDelivery",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "fallback_created": {
+            "description": "Whether this call created an email fallback row.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "fallback_created"
+        ],
+        "title": "SettledDelivery",
         "type": "object"
       }
     },

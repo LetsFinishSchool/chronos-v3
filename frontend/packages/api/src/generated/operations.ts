@@ -21,8 +21,14 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  NotificationClaimParams,
+  NotificationClaimResult,
   NotificationPlanParams,
   NotificationPlanResult,
+  NotificationRecoverParams,
+  NotificationRecoverResult,
+  NotificationSettleParams,
+  NotificationSettleResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
   PersonGetProfileParams,
@@ -70,7 +76,10 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "notification.claim": { params: NotificationClaimParams; result: NotificationClaimResult };
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
+  "notification.recover": { params: NotificationRecoverParams; result: NotificationRecoverResult };
+  "notification.settle": { params: NotificationSettleParams; result: NotificationSettleResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
@@ -101,7 +110,10 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "notification.claim",
   "notification.plan",
+  "notification.recover",
+  "notification.settle",
   "person.clear_email",
   "person.get_profile",
   "person.notification_targets",
