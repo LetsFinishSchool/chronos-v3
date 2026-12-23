@@ -25,7 +25,7 @@ async fn lock_expired_teams(connection: &mut PgConnection) -> Result<Vec<Uuid>, 
 }
 
 /// Termine abgelaufener Teams (Fremdschlüssel `appointment.team_id`) und einzeln gelöschte
-/// Termine nach Ablauf der Frist, samt ihren Rückmeldungen und Verlaufseinträgen. Zuerst, weil
+/// Termine nach Ablauf der Frist, samt ihren Rückmeldungen, Nachrichten und Verlaufseinträgen. Zuerst, weil
 /// `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in Kennungsreihenfolge
 /// gesperrt, wie bei den Teams.
 async fn purge_appointments(
@@ -46,6 +46,12 @@ async fn purge_appointments(
     }
     sqlx::query!(
         "DELETE FROM response WHERE appointment_id = ANY($1)",
+        &appointments
+    )
+    .execute(&mut *connection)
+    .await?;
+    sqlx::query!(
+        "DELETE FROM message WHERE appointment_id = ANY($1)",
         &appointments
     )
     .execute(&mut *connection)
