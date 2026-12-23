@@ -131,9 +131,13 @@ pub trait IdentityProvider: Send + Sync {
         token: &str,
     ) -> impl Future<Output = Result<LogoutTarget, IdentityError>> + Send;
 
+    /// Address for RP-initiated logout. With `id_token_hint` the identity service ends the
+    /// session without asking; without it (sessions from before the token was stored) the person
+    /// has to confirm.
     fn end_session_url(
         &self,
         post_logout_redirect_uri: &str,
+        id_token_hint: Option<&str>,
     ) -> impl Future<Output = Result<String, IdentityError>> + Send;
 }
 
