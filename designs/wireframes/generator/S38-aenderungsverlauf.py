@@ -97,7 +97,7 @@ TEAM_ENTRIES = [
 ]
 TEAM_EXPANDED = [dict(e, expanded=True) if e.get("bundle") else e for e in TEAM_ENTRIES]
 TEAM_RESTORED = [dict(text="Emma Brandt hat das Team wiederhergestellt", time="vor 3 Minuten"),
-                 dict(text="Jonas Keller hat das Team gelöscht", time="13. Dez., 16:20 Uhr")] + TEAM_ENTRIES[3:]
+                 dict(text="Jonas Keller hat das Team gelöscht", time="13. Dez., 12:20 Uhr")] + TEAM_ENTRIES[3:]
 TEAM_SHORT = TEAM_ENTRIES[:2] + TEAM_ENTRIES[3:5]
 
 
