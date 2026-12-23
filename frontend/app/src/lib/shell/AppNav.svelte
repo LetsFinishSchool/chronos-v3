@@ -5,15 +5,14 @@
   import { instance } from "#lib/instance";
   import { t } from "#lib/i18n";
   import type { MessageKey } from "#lib/message-keys";
+  import { profile } from "#lib/profile";
   import { startLogout } from "#lib/session";
   import Brand from "./Brand.svelte";
 
-  // `alsoAt`: weitere genaue Adressen, unter denen der Bereich aktiv ist.
-  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together"; alsoAt?: string[] };
+  type Area = { href: string; label: MessageKey; icon: LucideIcon; group: "plan" | "together" };
   // Nur vorhandene Bereiche. Ein neuer Bereich trägt sich hier ein; ab dem fünften Ziel braucht die Leiste „Mehr“ (siehe Entwurf).
   const areas: Area[] = [
-    // Die Startseite zeigt bis zur Umstellung auf die Terminliste (#272) die Übersicht der Termine.
-    { href: "/termine", label: "nav-appointments", icon: Calendar, group: "plan", alsoAt: ["/"] },
+    { href: "/termine", label: "nav-appointments", icon: Calendar, group: "plan" },
     { href: "/teams", label: "nav-teams", icon: Users, group: "together" },
   ];
 
@@ -30,9 +29,11 @@
   let menu = $state<HTMLElement>();
 
   const staging = $derived(instance.label === "staging");
+  const accountName = $derived(profile.displayName?.trim() || undefined);
+  const profileCurrent = $derived(pathname === "/profil");
 
-  function isCurrent({ href, alsoAt = [] }: Area): boolean {
-    return alsoAt.includes(pathname) || pathname === href || pathname.startsWith(`${href}/`);
+  function isCurrent({ href }: Area): boolean {
+    return pathname === href || pathname.startsWith(`${href}/`);
   }
 
   function close(returnFocus: boolean) {
@@ -70,6 +71,12 @@
       class:menu-side={place === "side"}
       data-account-menu bind:this={menu}>
       <p class="menu-title">{t("auth-menu")}</p>
+      {#if accountName}
+        <p class="menu-name" title={accountName}>{accountName}</p>
+      {/if}
+      <a class="menu-item" href="/profil" aria-current={profileCurrent ? "page" : undefined} onclick={() => close(false)}>
+        <Icon icon={CircleUser} size="lg" /><span>{t("nav-profile")}</span>
+      </a>
       <form method="post" action="/auth/logout" onsubmit={startLogout}>
         <button type="submit" class="menu-item"><Icon icon={LogOut} size="lg" /><span>{t("auth-logout")}</span></button>
       </form>
@@ -319,11 +326,21 @@
   }
 
   .menu-title {
-    padding: var(--space-1) var(--space-3) var(--space-2);
+    padding: var(--space-1) var(--space-3) 0;
     color: var(--text-secondary);
     font-family: var(--typography-nav-compact-font-family), sans-serif;
     font-size: var(--typography-body-s-semibold-font-size);
     font-weight: var(--typography-weight-extrabold);
+  }
+
+  .menu-name {
+    overflow: hidden;
+    padding: 0 var(--space-3) var(--space-2);
+    color: var(--text-primary);
+    font-size: var(--typography-body-m-semibold-font-size);
+    font-weight: var(--typography-weight-bold);
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .menu form {
@@ -343,14 +360,21 @@
     font-size: var(--typography-nav-font-size);
     font-weight: var(--typography-nav-font-weight);
     text-align: left;
+    text-decoration: none;
   }
 
   .menu-item :global(svg) {
     color: var(--text-brand);
   }
 
-  .menu-item:hover {
+  .menu-item:hover,
+  .menu-item[aria-current="page"] {
     background: var(--bg-muted);
+  }
+
+  .menu-item[aria-current="page"] {
+    box-shadow: inset 0 0 0 2px var(--border-nav-active);
+    font-weight: var(--typography-weight-extrabold);
   }
 
   a:focus-visible,

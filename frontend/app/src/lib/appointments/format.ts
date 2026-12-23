@@ -142,3 +142,8 @@ export function groupAppointments(items: readonly Appointment[], upcoming: boole
   }
   return groups;
 }
+
+/** Der Termin für „Als Nächstes“: der erste kommende, der nicht abgesagt ist (die Liste ist nach Beginn geordnet). */
+export function nextAppointment<T extends Pick<Appointment, "status">>(upcoming: readonly T[]): T | undefined {
+  return upcoming.find((appointment) => appointment.status !== "cancelled");
+}

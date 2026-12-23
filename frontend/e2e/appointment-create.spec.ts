@@ -6,8 +6,13 @@ import { createTeamViaApi, entry, uniqueName } from "./support/teams";
 
 const baseURL = "http://127.0.0.1:4318";
 
-function appointmentRow(page: import("@playwright/test").Page, title: string): Locator {
+function appointmentLink(page: import("@playwright/test").Page, title: string): Locator {
   return page.locator("main a[href^='/termine/']").filter({ hasText: title });
+}
+
+/** Die Zeile oder die Karte „Als Nächstes“ mit dem Termin; Zeit und Ort stehen neben dem Link, nicht darin. */
+function appointmentRow(page: import("@playwright/test").Page, title: string): Locator {
+  return page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: title }) });
 }
 
 test.describe("Dialog „Termin anlegen“ mit dem echten Server", () => {
@@ -37,7 +42,7 @@ test.describe("Dialog „Termin anlegen“ mit dem echten Server", () => {
       await expect(row).toContainText("19:00");
       await expect(row).toContainText("21:00");
       await expect(row).toContainText("Gemeindehaus");
-      await expect(row).toBeFocused();
+      await expect(appointmentLink(page, title)).toBeFocused();
 
       const [stored] = queryRows(
         "SELECT kind, to_char(starts_at AT TIME ZONE time_zone, 'YYYY-MM-DD\"T\"HH24:MI'), to_char(ends_at AT TIME ZONE time_zone, 'YYYY-MM-DD\"T\"HH24:MI'), location, team_id " +

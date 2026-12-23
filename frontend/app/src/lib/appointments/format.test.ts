@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Appointment } from "#lib/appointments/api";
-import { dateText, groupAppointments, personPreview, timeLines } from "#lib/appointments/format";
+import { dateText, groupAppointments, nextAppointment, personPreview, timeLines } from "#lib/appointments/format";
 import { instantFromLocal, personZone } from "#lib/appointments/zone";
 import { setLanguage } from "#lib/i18n";
 
@@ -262,5 +262,19 @@ describe("groupAppointments", () => {
   it("benennt Monate in der Sprache der Oberfläche", () => {
     setLanguage("en");
     expect(groupAppointments([at("2027-01-07")], true, now).map((group) => group.label)).toEqual(["January 2027"]);
+  });
+});
+
+describe("nextAppointment", () => {
+  const at = (id: string, status: Appointment["status"]) => ({ ...meeting(id, null, id, null), status });
+
+  it("überspringt abgesagte Termine am Anfang", () => {
+    const list = [at("a", "cancelled"), at("b", "planned"), at("c", "planned")];
+    expect(nextAppointment(list)).toBe(list[1]);
+  });
+
+  it("liefert nichts, wenn alle abgesagt sind oder die Liste leer ist", () => {
+    expect(nextAppointment([at("a", "cancelled")])).toBeUndefined();
+    expect(nextAppointment([])).toBeUndefined();
   });
 });

@@ -843,6 +843,191 @@
       }
     },
     {
+      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
+      "mode": "write",
+      "name": "appointment.reinstate",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the cancelled appointment to reinstate."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "ReinstateAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "AppointmentKind": {
+            "description": "Kind of an appointment.",
+            "oneOf": [
+              {
+                "const": "meeting",
+                "description": "Has a start and an end.",
+                "type": "string"
+              },
+              {
+                "const": "deadline",
+                "description": "Deadline or marker: a single point in time, no end.",
+                "type": "string"
+              }
+            ]
+          },
+          "AppointmentStatus": {
+            "description": "Status of an appointment. Whether it is over follows from its end and is not stored (M-003).",
+            "oneOf": [
+              {
+                "enum": [
+                  "planned"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "cancelled",
+                "description": "Called off; it stays visible, flagged as cancelled.",
+                "type": "string"
+              }
+            ]
+          },
+          "ResponseStatus": {
+            "description": "Status of a response. There is no \"open\" value: a person who has not answered has no row.",
+            "oneOf": [
+              {
+                "const": "accepted",
+                "description": "The person will attend.",
+                "type": "string"
+              },
+              {
+                "const": "declined",
+                "description": "The person will not attend.",
+                "type": "string"
+              }
+            ]
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "An appointment with all details.",
+        "properties": {
+          "description": {
+            "description": "Free-text description; may be empty.",
+            "type": "string"
+          },
+          "ends_at": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End as RFC 3339 timestamp in UTC; `null` for a deadline."
+          },
+          "ends_local": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline."
+          },
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
+          },
+          "kind": {
+            "$ref": "#/$defs/AppointmentKind",
+            "description": "Meeting (with end) or deadline (single point in time)."
+          },
+          "location": {
+            "description": "Location; may be empty.",
+            "type": "string"
+          },
+          "my_response": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/ResponseStatus"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Answer of the calling person; `null` if they have not answered (or the appointment asks\nfor no answer)."
+          },
+          "starts_at": {
+            "description": "Start as RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "starts_local": {
+            "description": "Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/$defs/AppointmentStatus",
+            "description": "Planned or cancelled."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Team the appointment belongs to."
+          },
+          "team_name": {
+            "description": "Name of that team.",
+            "type": "string"
+          },
+          "time_zone": {
+            "description": "IANA name of the time zone the appointment was planned in.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title, 1 to 100 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "team_id",
+          "team_name",
+          "kind",
+          "status",
+          "title",
+          "location",
+          "starts_at",
+          "ends_at",
+          "time_zone",
+          "starts_local",
+          "ends_local",
+          "my_response",
+          "description"
+        ],
+        "title": "AppointmentDetail",
+        "type": "object"
+      }
+    },
+    {
       "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
       "mode": "write",
       "name": "appointment.update",
@@ -1164,6 +1349,56 @@
           "total_micro_eur"
         ],
         "title": "CostSummaryResult",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Plans the deliveries of one outbox event: asks the planner of the event for the recipients and creates one notification per recipient and allowed channel (push with at least one subscription, email with a confirmed address), or a skipped row without a usable channel. Repeating it creates nothing twice. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "notification.plan",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "event_id": {
+            "description": "Id of the outbox event to plan deliveries for.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "title": "PlanNotifications",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "existing": {
+            "description": "Rows that already existed from an earlier run and stayed unchanged.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "planned": {
+            "description": "Rows created with status `pending`.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "skipped": {
+            "description": "Rows created with status `skipped` (recipient without a usable channel).",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "planned",
+          "skipped",
+          "existing"
+        ],
+        "title": "PlanSummary",
         "type": "object"
       }
     },
@@ -1618,6 +1853,118 @@
           "status"
         ],
         "title": "ResponseSet",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment, directly or through a sub-team; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
+      "mode": "read",
+      "name": "response.summary",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `response.summary`.",
+        "properties": {
+          "appointment_id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the appointment."
+          }
+        },
+        "required": [
+          "appointment_id"
+        ],
+        "title": "SummarizeResponses",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "ResponseGroup": {
+            "description": "People with the same answer.",
+            "properties": {
+              "count": {
+                "description": "Number of all people with this answer, also if `people` is cut off.",
+                "format": "int64",
+                "type": "integer"
+              },
+              "people": {
+                "description": "At most 500 people, sorted by display name (case-insensitive), people without a name\nlast, then by identifier.",
+                "items": {
+                  "$ref": "#/$defs/ResponsePerson"
+                },
+                "type": "array"
+              }
+            },
+            "required": [
+              "count",
+              "people"
+            ],
+            "type": "object"
+          },
+          "ResponsePerson": {
+            "description": "A person in one of the lists.",
+            "properties": {
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "display_name"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Answers to an appointment.",
+        "properties": {
+          "accepted": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "People who will attend."
+          },
+          "declined": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "People who will not attend."
+          },
+          "open": {
+            "$ref": "#/$defs/ResponseGroup",
+            "description": "Invited people without an answer."
+          },
+          "responds": {
+            "description": "`false` for an appointment without an end (single point in time): nobody answers, all\nlists are empty.",
+            "type": "boolean"
+          },
+          "truncated": {
+            "description": "Whether at least one list holds fewer people than its `count`.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "responds",
+          "truncated",
+          "accepted",
+          "declined",
+          "open"
+        ],
+        "title": "ResponseSummary",
         "type": "object"
       }
     },

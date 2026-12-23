@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { onDestroy, type Snippet } from "svelte";
+  import { onDestroy, untrack, type Snippet } from "svelte";
   import { initInstance } from "#lib/instance";
   import { t } from "#lib/i18n";
+  import { startProfile } from "#lib/profile";
   import { initSession, session } from "#lib/session";
   import AppNav from "./AppNav.svelte";
   import EndedView from "./EndedView.svelte";
@@ -24,6 +25,11 @@
   }
 
   const signedIn = $derived(session.status === "signed-in");
+
+  // Die gespeicherte Sprache gilt ab dem Start auf jedem Gerät; Fehler dabei zeigen nichts (Browsersprache bleibt).
+  $effect(() => {
+    if (signedIn) untrack(startProfile);
+  });
 </script>
 
 <a class="skip" href="#main" onclick={skipToContent}>{t("skip-to-content")}</a>

@@ -339,6 +339,74 @@ time_zone: string
  */
 title: string
 }
+export interface AppointmentReinstateParams {
+/**
+ * Identifier of an appointment.
+ */
+id: string
+}
+/**
+ * An appointment with all details.
+ */
+export interface AppointmentReinstateResult {
+/**
+ * Free-text description; may be empty.
+ */
+description: string
+/**
+ * End as RFC 3339 timestamp in UTC; `null` for a deadline.
+ */
+ends_at: (string | null)
+/**
+ * End in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`; `null` for a deadline.
+ */
+ends_local: (string | null)
+/**
+ * Identifier of an appointment.
+ */
+id: string
+/**
+ * Meeting (with end) or deadline (single point in time).
+ */
+kind: ("meeting" | "deadline")
+/**
+ * Location; may be empty.
+ */
+location: string
+/**
+ * Answer of the calling person; `null` if they have not answered (or the appointment asks
+ * for no answer).
+ */
+my_response: (ResponseStatus | null)
+/**
+ * Start as RFC 3339 timestamp in UTC.
+ */
+starts_at: string
+/**
+ * Start in the time zone of the appointment, `YYYY-MM-DDTHH:MM:SS`.
+ */
+starts_local: string
+/**
+ * Planned or cancelled.
+ */
+status: ("planned" | "cancelled")
+/**
+ * Team the appointment belongs to.
+ */
+team_id: string
+/**
+ * Name of that team.
+ */
+team_name: string
+/**
+ * IANA name of the time zone the appointment was planned in.
+ */
+time_zone: string
+/**
+ * Title, 1 to 100 characters.
+ */
+title: string
+}
 export interface AppointmentUpdateParams {
 /**
  * New description, at most 2000 characters; an empty text clears it.
@@ -478,6 +546,26 @@ kind: ("person" | "team")
  * Sum of the amounts in micro-euros (1 EUR = 1,000,000).
  */
 total_micro_eur: number
+}
+export interface NotificationPlanParams {
+/**
+ * Id of the outbox event to plan deliveries for.
+ */
+event_id: number
+}
+export interface NotificationPlanResult {
+/**
+ * Rows that already existed from an earlier run and stayed unchanged.
+ */
+existing: number
+/**
+ * Rows created with status `pending`.
+ */
+planned: number
+/**
+ * Rows created with status `skipped` (recipient without a usable channel).
+ */
+skipped: number
 }
 export interface PersonClearEmailParams {
 
@@ -659,6 +747,87 @@ status: string
 export interface ResponseSetResult {
 appointment_id: AppointmentId
 status: ResponseStatus
+}
+/**
+ * Parameters of `response.summary`.
+ */
+export interface ResponseSummaryParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+}
+/**
+ * Answers to an appointment.
+ */
+export interface ResponseSummaryResult {
+accepted: ResponseGroup
+declined: ResponseGroup1
+open: ResponseGroup2
+/**
+ * `false` for an appointment without an end (single point in time): nobody answers, all
+ * lists are empty.
+ */
+responds: boolean
+/**
+ * Whether at least one list holds fewer people than its `count`.
+ */
+truncated: boolean
+}
+/**
+ * People who will attend.
+ */
+export interface ResponseGroup {
+/**
+ * Number of all people with this answer, also if `people` is cut off.
+ */
+count: number
+/**
+ * At most 500 people, sorted by display name (case-insensitive), people without a name
+ * last, then by identifier.
+ */
+people: ResponsePerson[]
+}
+/**
+ * A person in one of the lists.
+ */
+export interface ResponsePerson {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the person.
+ */
+id: string
+}
+/**
+ * People who will not attend.
+ */
+export interface ResponseGroup1 {
+/**
+ * Number of all people with this answer, also if `people` is cut off.
+ */
+count: number
+/**
+ * At most 500 people, sorted by display name (case-insensitive), people without a name
+ * last, then by identifier.
+ */
+people: ResponsePerson[]
+}
+/**
+ * Invited people without an answer.
+ */
+export interface ResponseGroup2 {
+/**
+ * Number of all people with this answer, also if `people` is cut off.
+ */
+count: number
+/**
+ * At most 500 people, sorted by display name (case-insensitive), people without a name
+ * last, then by identifier.
+ */
+people: ResponsePerson[]
 }
 export interface TeamCreateParams {
 /**
