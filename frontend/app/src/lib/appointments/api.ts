@@ -159,6 +159,18 @@ export async function cancelAppointment(id: string, options?: CallOptions): Prom
   }
 }
 
+export type ReinstateAppointmentResult = { kind: "reinstated"; appointment: AppointmentDetail } | { kind: "gone" } | { kind: "failed" };
+
+// Ist der Termin schon geplant, liefert der Server ihn unverändert zurück (#357) und sagt nicht, ob sich etwas geändert hat.
+export async function reinstateAppointment(id: string, options?: CallOptions): Promise<ReinstateAppointmentResult> {
+  try {
+    return { kind: "reinstated", appointment: await call("appointment.reinstate", { id }, options) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "gone" };
+    return { kind: "failed" };
+  }
+}
+
 export type DeleteAppointmentResult = { kind: "deleted" } | { kind: "gone" } | { kind: "failed" };
 
 // `not_found` heißt: unbekannt, keine Mitgliedschaft, gelöschtes Team oder schon gelöscht; der Server unterscheidet es absichtlich nicht.

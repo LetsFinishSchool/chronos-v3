@@ -121,19 +121,16 @@ test.describe("Termin absagen", () => {
     }
   });
 
-  test("abgesagter Termin: Menü zeigt „Absagen“ deaktiviert und löst nichts aus", async ({ page, request }) => {
+  test("abgesagter Termin: Das Menü bietet „Absage zurücknehmen“ statt „Absagen“", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
       await expect(editButton(page, fixture.title)).toHaveCount(0);
       await moreButton(page, fixture.title).click();
-      const item = page.getByRole("menuitem", { name: /^Absagen/ });
-      await expect(item).toHaveAttribute("aria-disabled", "true");
-      await expect(item).toContainText("Der Termin ist bereits abgesagt.");
-      // aria-disabled gilt für Playwright als nicht anklickbar, die Person kann es aber versuchen.
-      await item.click({ force: true });
-      await expect(page.getByRole("dialog")).toHaveCount(0);
+      await expect(page.getByRole("menuitem", { name: /^Absage zurücknehmen/ })).toContainText("Der Termin gilt wieder als geplant, die Informierten erfahren es.");
+      await expect(page.getByRole("menuitem", { name: /^Absagen/ })).toHaveCount(0);
+      await expect(page.getByRole("menuitem")).toHaveCount(2);
     } finally {
       fixture.cleanup();
     }

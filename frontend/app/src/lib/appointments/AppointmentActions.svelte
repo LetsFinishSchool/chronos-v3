@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Ban, Ellipsis, Pencil, Trash2 } from "@lucide/svelte";
+  import { Ban, Ellipsis, Pencil, RefreshCw, Trash2 } from "@lucide/svelte";
   import { tick } from "svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
@@ -12,10 +12,11 @@
     cancelled: boolean;
     onedit: () => void;
     oncancel: () => void;
+    onreinstate: () => void;
     ondelete: () => void;
   };
 
-  let { title, cancelled, onedit, oncancel, ondelete }: Props = $props();
+  let { title, cancelled, onedit, oncancel, onreinstate, ondelete }: Props = $props();
 
   const menuId = $props.id();
   let open = $state(false);
@@ -86,20 +87,23 @@
   </span>
   {#if open}
     <div id={menuId} class="menu" role="menu" aria-label={t("appointment-more-named", { title })} data-appointment-menu bind:this={menu}>
-      <!-- `aria-disabled` statt `disabled`: Der Eintrag bleibt für Hilfstechnik erreichbar und löst nichts aus. -->
-      <button
-        type="button"
-        role="menuitem"
-        class="item"
-        aria-disabled={cancelled ? "true" : undefined}
-        onclick={() => !cancelled && choose(oncancel)}
-      >
-        <Icon icon={Ban} size="lg" />
-        <span class="text">
-          <span class="name">{t("appointment-menu-cancel")}</span>
-          <span class="hint">{t(cancelled ? "appointment-menu-cancel-done" : "appointment-menu-cancel-hint")}</span>
-        </span>
-      </button>
+      {#if cancelled}
+        <button type="button" role="menuitem" class="item" onclick={() => choose(onreinstate)}>
+          <Icon icon={RefreshCw} size="lg" />
+          <span class="text">
+            <span class="name">{t("appointment-menu-reinstate")}</span>
+            <span class="hint">{t("appointment-menu-reinstate-hint")}</span>
+          </span>
+        </button>
+      {:else}
+        <button type="button" role="menuitem" class="item" onclick={() => choose(oncancel)}>
+          <Icon icon={Ban} size="lg" />
+          <span class="text">
+            <span class="name">{t("appointment-menu-cancel")}</span>
+            <span class="hint">{t("appointment-menu-cancel-hint")}</span>
+          </span>
+        </button>
+      {/if}
       <button type="button" role="menuitem" class="item" onclick={() => choose(ondelete)}>
         <Icon icon={Trash2} size="lg" />
         <span class="text">
@@ -198,19 +202,6 @@
     outline-offset: 2px;
   }
 
-  .item[aria-disabled="true"] {
-    color: var(--text-muted);
-    cursor: default;
-  }
-
-  .item[aria-disabled="true"]:hover {
-    background: transparent;
-  }
-
-  .item[aria-disabled="true"] :global(svg) {
-    color: var(--text-muted);
-  }
-
   .text {
     display: grid;
     min-width: 0;
@@ -226,9 +217,5 @@
     color: var(--text-secondary);
     font-size: var(--typography-body-s-regular-font-size);
     line-height: var(--typography-body-s-regular-line-height);
-  }
-
-  .item[aria-disabled="true"] .hint {
-    color: var(--text-muted);
   }
 </style>
