@@ -9,6 +9,7 @@
 //! pending, sending --mark_skipped--> skipped
 //! ```
 
+mod delivery;
 mod plan;
 mod planner;
 
@@ -22,6 +23,11 @@ use uuid::Uuid;
 
 #[doc(hidden)]
 pub use chronos_core::inventory;
+pub use delivery::{
+    ClaimDeliveries, DeliveriesClaimed, Delivery, DeliveryTarget, NotificationClaim,
+    NotificationRecover, NotificationSettle, RecoverStuck, RecoverySummary, SettleDelivery,
+    Settled, SettledDelivery,
+};
 pub use plan::{NotificationPlan, PlanNotifications, PlanSummary};
 pub use planner::{Planned, Planner, PlannerRegistration, planned_events};
 
@@ -423,13 +429,20 @@ pub async fn insert_email_fallback(
 /// `last_error` einer Zeile, die nach dem Versandbeginn nicht mehr zu klären ist.
 pub const UNKNOWN_OUTCOME: &str = "unknown_outcome";
 
+/// Eine Zeile, die [`fail_stuck`] als unklar beendet hat.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct StuckNotification {
+    pub id: NotificationId,
+    pub channel: Channel,
+}
+
 /// Markiert Zeilen, die seit mindestens `older_than` in `sending` stehen, als `failed` mit
 /// [`UNKNOWN_OUTCOME`] und gibt sie zurück. Ob der Versand gelang, weiß niemand mehr; eine blinde
 /// Wiederholung könnte doppelt zustellen (höchstens einmal je Kanal).
 pub async fn fail_stuck(
     connection: &mut PgConnection,
     older_than: std::time::Duration,
-) -> Result<Vec<(NotificationId, Channel)>, sqlx::Error> {
+) -> Result<Vec<StuckNotification>, sqlx::Error> {
     let micros = i64::try_from(older_than.as_micros()).unwrap_or(i64::MAX);
     let rows = sqlx::query!(
         "UPDATE notification SET status = 'failed', last_error = $2, next_attempt_at = NULL \
@@ -442,8 +455,13 @@ pub async fn fail_stuck(
     .await?;
     let mut stuck = rows
         .into_iter()
-        .map(|row| Ok((NotificationId::new(row.id), Channel::from_db(&row.channel)?)))
+        .map(|row| {
+            Ok(StuckNotification {
+                id: NotificationId::new(row.id),
+                channel: Channel::from_db(&row.channel)?,
+            })
+        })
         .collect::<Result<Vec<_>, sqlx::Error>>()?;
-    stuck.sort_by_key(|(id, _)| id.get());
+    stuck.sort_by_key(|row| row.id.get());
     Ok(stuck)
 }

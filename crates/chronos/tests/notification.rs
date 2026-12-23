@@ -6,8 +6,8 @@ use chronos_core::accounts::find_or_create_by_subject;
 use chronos_core::time::Timestamp;
 use chronos_domain::notifications::{
     Channel, EventId, LAST_ERROR_MAX_CHARS, NotificationError, NotificationId, PlannedNotification,
-    Status, UNKNOWN_OUTCOME, claim_due, fail_stuck, insert_email_fallback, insert_planned,
-    mark_failed, mark_retry, mark_sent, mark_skipped,
+    Status, StuckNotification, UNKNOWN_OUTCOME, claim_due, fail_stuck, insert_email_fallback,
+    insert_planned, mark_failed, mark_retry, mark_sent, mark_skipped,
 };
 use serde_json::json;
 use sqlx::PgPool;
@@ -486,7 +486,13 @@ async fn fail_stuck_marks_old_sending_rows_as_unknown_outcome(pool: PgPool) {
         .await
         .unwrap();
 
-    assert_eq!(stuck, vec![(old, Channel::Push)]);
+    assert_eq!(
+        stuck,
+        vec![StuckNotification {
+            id: old,
+            channel: Channel::Push
+        }]
+    );
     assert_eq!(status_of(&pool, old).await, "failed");
     assert_eq!(status_of(&pool, fresh).await, "sending");
     let error: Option<String> =
