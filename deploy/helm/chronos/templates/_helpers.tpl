@@ -90,8 +90,10 @@ template:
 {{- if .host }}
 - name: CHRONOS_SMTP_HOST
   value: {{ .host | quote }}
+{{- if .port }}
 - name: CHRONOS_SMTP_PORT
   value: {{ .port | toString | quote }}
+{{- end }}
 - name: CHRONOS_SMTP_FROM
   value: {{ required "smtp.from is required with smtp.host" .from | quote }}
 - name: CHRONOS_SMTP_TLS

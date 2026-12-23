@@ -133,6 +133,7 @@ async fn delivers_subject_text_and_recipient_to_the_relay() {
         received.contains("Subject: Neuer Termin: =?utf-8?b?w5xidW5n?="),
         "subject is encoded as UTF-8: {received}"
     );
+    assert!(received.contains("ein neuer Termin wurde angelegt."));
     assert!(received.contains("Auto-Submitted: auto-generated"));
     assert!(received.contains("From: Chronos <chronos@example.org>"));
     assert!(received.contains("Content-Type: text/plain; charset=utf-8"));

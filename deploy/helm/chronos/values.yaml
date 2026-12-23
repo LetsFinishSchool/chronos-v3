@@ -38,7 +38,8 @@ push:
 # never creates (RB-008); it is only read when `user` is set.
 smtp:
   host: ""
-  port: 587
+  # Empty: 587 for `starttls`, 465 for `implicit`.
+  port: ""
   user: ""
   # Sender, optionally with a display name: `Chronos <chronos@example.org>`.
   from: ""
