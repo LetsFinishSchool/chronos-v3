@@ -1,15 +1,43 @@
 //! Sichten `notification_log` und `notification_delivery_rate` (#333) gegen echtes PostgreSQL.
 //! Voraussetzung: `docker compose up --wait` sowie `DATABASE_URL` und `DATABASE_URL_APP`.
 
-use chronos_core::PersonId;
 use chronos_core::accounts::find_or_create_by_subject;
+use chronos_core::{ActorKind, Environment, Error, Frame, OutboxEvent, PersonId, Run};
 use chronos_domain::notifications::{
-    Channel, EventId, NotificationId, PlannedNotification, claim_due, insert_planned, mark_failed,
-    mark_sent, mark_skipped,
+    Channel, EventId, NotificationId, Planned, PlannedNotification, Planner, claim_due,
+    insert_planned, mark_failed, mark_sent, mark_skipped,
 };
+use chronos_domain::register_planner;
 use serde_json::json;
-use sqlx::PgPool;
+use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
+
+/// Benachrichtigt alle Mitglieder des Teams, in dem der Termin angelegt wurde.
+struct TeamPlanner;
+
+impl Planner for TeamPlanner {
+    const EVENT: &'static str = "appointment.created";
+
+    async fn plan(
+        connection: &mut PgConnection,
+        event: &OutboxEvent,
+    ) -> Result<Vec<Planned>, Error> {
+        let team: Uuid = event.payload["team_id"].as_str().unwrap().parse().unwrap();
+        let members: Vec<Uuid> =
+            sqlx::query_scalar("SELECT person_id FROM membership WHERE team_id = $1")
+                .bind(team)
+                .fetch_all(connection)
+                .await?;
+        Ok(members
+            .into_iter()
+            .map(|id| Planned {
+                recipient: PersonId::new(id),
+                params: json!({ "title": "Probe" }),
+            })
+            .collect())
+    }
+}
+register_planner!(TeamPlanner);
 
 /// Fest eingetragener Akteur der Art `rule` (Migration `person_kind_rule`).
 const RULE_ACTOR: Uuid = Uuid::from_u128(2);
@@ -353,5 +381,189 @@ async fn views_expose_no_addresses_keys_or_parameters_and_the_app_role_may_read_
         .unwrap();
         assert!(select, "{view}: SELECT fehlt");
         assert!(!insert, "{view}: INSERT darf nicht möglich sein");
+    }
+}
+
+/// Legt Termine über den Rahmen an, plant die Benachrichtigungen über `notification.plan` und
+/// führt die Zeilen in gemischte Ergebnisse. Gibt die Auslöser-Kennung zurück.
+async fn planned_notifications(pool: &PgPool) -> Uuid {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let caller = frame.test_actor(ActorKind::Person).await.unwrap();
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name) VALUES ('Jugendchor') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let mut members = vec![caller.id()];
+    members.push(person(pool, "member-a").await);
+    members.push(person(pool, "member-b").await);
+    for member in &members {
+        sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
+            .bind(member.uuid())
+            .bind(team)
+            .execute(pool)
+            .await
+            .unwrap();
+        sqlx::query(
+            "INSERT INTO push_subscription (person, endpoint, p256dh, auth) \
+             VALUES ($1, $2, 'k', 'a')",
+        )
+        .bind(member.uuid())
+        .bind(format!("https://push.example/{}", member.uuid()))
+        .execute(pool)
+        .await
+        .unwrap();
+    }
+    for index in 0..3 {
+        let correlation_id = Uuid::new_v4();
+        frame
+            .execute(
+                &caller,
+                "appointment.create",
+                json!({
+                    "team_id": team,
+                    "kind": "meeting",
+                    "title": format!("Probe {index}"),
+                    "starts_local": "2027-01-15T18:30",
+                    "ends_local": "2027-01-15T20:00",
+                }),
+                correlation_id,
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+        let event_id: i64 = sqlx::query_scalar("SELECT id FROM outbox WHERE correlation_id = $1")
+            .bind(correlation_id)
+            .fetch_one(pool)
+            .await
+            .unwrap();
+        frame
+            .execute(
+                &frame.rule_principal(),
+                "notification.plan",
+                json!({ "event_id": event_id }),
+                correlation_id,
+                Run::Apply,
+            )
+            .await
+            .unwrap();
+    }
+    let mut connection = pool.acquire().await.unwrap();
+    let mut index = 0;
+    loop {
+        let claimed = claim_due(&mut connection, &[Channel::Push, Channel::Email], 1)
+            .await
+            .unwrap();
+        let Some(next) = claimed.first() else { break };
+        match index % 3 {
+            0 | 1 => mark_sent(&mut connection, next.id).await.unwrap(),
+            _ => mark_failed(&mut connection, next.id, "permanent")
+                .await
+                .unwrap(),
+        }
+        index += 1;
+    }
+    caller.id().uuid()
+}
+
+#[sqlx::test]
+async fn every_row_has_a_trigger_actor_and_an_event(pool: PgPool) {
+    planned_notifications(&pool).await;
+
+    let (total, in_log, without_trigger_or_event): (i64, i64, i64) = sqlx::query_as(
+        "SELECT (SELECT count(*) FROM notification), \
+                (SELECT count(*) FROM notification_log), \
+                (SELECT count(*) FROM notification_log \
+                 WHERE trigger_actor_id IS NULL OR trigger_actor_kind IS NULL \
+                    OR event_name IS NULL OR event_created_at IS NULL)",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(total, 9);
+    assert_eq!(in_log, total, "die Sicht darf keine Zeile verlieren");
+    assert_eq!(without_trigger_or_event, 0);
+}
+
+#[sqlx::test]
+async fn a_row_without_trigger_actor_or_event_cannot_be_stored(pool: PgPool) {
+    let trigger = planned_notifications(&pool).await;
+    let (event_id, recipient): (i64, Uuid) =
+        sqlx::query_as("SELECT event_id, recipient FROM notification LIMIT 1")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    let insert = "INSERT INTO notification (event_id, kind, recipient, channel, trigger_actor, \
+                  correlation_id, params, status) \
+                  VALUES ($1, 'appointment.created', $2, 'email', $3, $4, '{}', 'pending')";
+    let attempt = |event: i64, actor: Option<Uuid>| {
+        let pool = pool.clone();
+        async move {
+            sqlx::query(insert)
+                .bind(event)
+                .bind(recipient)
+                .bind(actor)
+                .bind(Uuid::new_v4())
+                .execute(&pool)
+                .await
+                .unwrap_err()
+        }
+    };
+    let code = |error: sqlx::Error| {
+        error
+            .as_database_error()
+            .and_then(|e| e.code().map(|c| c.into_owned()))
+    };
+    assert_eq!(
+        code(attempt(event_id, None).await).as_deref(),
+        Some("23502")
+    );
+    assert_eq!(
+        code(attempt(event_id, Some(Uuid::new_v4())).await).as_deref(),
+        Some("23503")
+    );
+    assert_eq!(
+        code(attempt(i64::MAX, Some(trigger)).await).as_deref(),
+        Some("23503")
+    );
+}
+
+#[sqlx::test]
+async fn a_sent_row_leads_by_correlation_id_to_event_actor_and_time(pool: PgPool) {
+    let trigger = planned_notifications(&pool).await;
+
+    let sent: Vec<(i64, Uuid, Uuid, String)> = sqlx::query_as(
+        "SELECT notification_id, correlation_id, trigger_actor_id, event_name \
+         FROM notification_log WHERE status = 'sent' ORDER BY notification_id",
+    )
+    .fetch_all(&pool)
+    .await
+    .unwrap();
+    assert!(!sent.is_empty());
+    for (notification_id, correlation_id, trigger_actor_id, event_name) in sent {
+        assert_eq!(trigger_actor_id, trigger);
+        let (event, actor, event_time): (String, Uuid, bool) = sqlx::query_as(
+            "SELECT o.event, o.actor, o.created_at = l.event_created_at \
+             FROM notification_log l JOIN outbox o ON o.correlation_id = l.correlation_id \
+             WHERE l.notification_id = $1",
+        )
+        .bind(notification_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(event, event_name);
+        assert_eq!(actor, trigger);
+        assert!(event_time);
+        let (action, history_actor, occurred_at): (String, Uuid, bool) = sqlx::query_as(
+            "SELECT h.action, h.actor, h.occurred_at IS NOT NULL \
+             FROM history h WHERE h.correlation_id = $1 AND h.object_kind = 'appointment'",
+        )
+        .bind(correlation_id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        assert_eq!(action, "appointment.create");
+        assert_eq!(history_actor, trigger);
+        assert!(occurred_at);
     }
 }
