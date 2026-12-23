@@ -900,6 +900,48 @@ export interface NotificationSettleResult {
  */
 fallback_created: boolean
 }
+export interface NotificationPreferenceListParams {
+
+}
+export interface NotificationPreferenceListResult {
+/**
+ * One entry per event kind that is planned for notification, sorted by name.
+ */
+events: PreferenceEntry[]
+}
+export interface PreferenceEntry {
+/**
+ * Whether email notifications are on for this event kind.
+ */
+email: boolean
+/**
+ * Name of the event kind, for example `appointment.created`.
+ */
+event: string
+/**
+ * Whether web push notifications are on for this event kind.
+ */
+push: boolean
+}
+export interface NotificationPreferenceSetParams {
+/**
+ * `push` or `email`.
+ */
+channel: string
+/**
+ * `true` for notifications on (the default), `false` for off.
+ */
+enabled: boolean
+/**
+ * Name of an event kind from `notification_preference.list`.
+ */
+event: string
+}
+export interface NotificationPreferenceSetResult {
+channel: string
+enabled: boolean
+event: string
+}
 export interface PersonClearEmailParams {
 
 }
