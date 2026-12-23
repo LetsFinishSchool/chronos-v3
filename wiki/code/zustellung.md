@@ -20,6 +20,7 @@ sources:
   - crates/chronos/tests/worker/delivery.rs
   - crates/chronos/tests/notification_delivery.rs
   - issue:#325
+  - issue:#388
   - issue:#394
   - crates/channels/src/email.rs
   - crates/channels/src/email/tests.rs
@@ -167,3 +168,5 @@ WHERE l.notification_id = 42;
 - **Bibliothek:** `web-push-native` **0.6** statt 0.5 (ADR-004 nennt 0.5): 0.5 zieht über `p256` 0.13 ein `crypto-bigint` 0.5.5 mit RUSTSEC-2026-0387, `cargo deny` scheiterte; 0.6 behebt das. Die Schnittstelle änderte sich nur bei `Auth` (jetzt `[u8; 16]`).
 - **Tests:** lokaler Push-Dienst als `axum`-Server (201, 404, 410, 429/503 mit und ohne `Retry-After`, 400, 413, 500, nicht erreichbar); Nutzlast wird mit `web_push_native::decrypt` entschlüsselt; VAPID-Token-Ablauf höchstens 12 Stunden; Schlüssellängen 0–65 Byte ohne Panik.
 - **Benachrichtigungseinstellungen** (#394): Ob ein Kanal für eine Ereignisart abgeschaltet ist, steht in `notification_preference`; Planer und Versand lesen es über `is_enabled`/`disabled_channels` (noch nicht angebunden, Task B). Siehe [Benachrichtigungseinstellungen](benachrichtigungseinstellungen.md).
+- **Eigene CA (#388):** `CHRONOS_SMTP_CA_FILE` (optional, leer = nicht gesetzt) nennt eine PEM-Datei mit einem oder mehreren CA-Zertifikaten, die **zusätzlich** zu den Standard-Wurzeln gelten (für Mailpit mit selbstsigniertem Zertifikat auf Staging). `SmtpConfig.ca_file`; `EmailChannel::new` baut die TLS-Parameter mit `TlsParameters::builder(host).add_root_certificate(..)` und setzt `Tls::Required` (starttls) oder `Tls::Wrapper` (implicit). Zertifikats- und Hostnamenprüfung bleiben an; es gibt keinen Modus ohne TLS. Lese- oder Parsefehler (`CA file <Pfad>: cannot be read (<Art>)` bzw. `contains no valid PEM certificate`) verweigern den Start des Kanals, der Worker bricht ab. Das Lesen passiert synchron beim Aufbau, nicht beim Versand.
+- **TLS-Tests (#388):** `email/tests.rs`, Modul `tls`: Mock-Server mit `tokio-rustls`, CA und Serverzertifikat (`localhost`) mit `rcgen` im Test erzeugt (Dev-Abhängigkeiten, `cargo deny` grün). Je Modus: mit CA gelingt der Versand; ohne CA, mit fremder CA und mit falschem Hostnamen (`127.0.0.1` gegen Zertifikat für `localhost`) scheitert er als `retryable`, der Server nimmt keine Mail an. `rcgen` 0.14: `signed_by(&key, &Issuer)`, nicht mehr mit CA-Zertifikat und -Schlüssel.
