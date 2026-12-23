@@ -45,6 +45,8 @@ sources:
   - designs/wireframes/generator/S19-antwortuebersicht.py
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
+  - issue:#409
+  - designs/wireframes/generator/S35-geloeschtes-wiederherstellen.py
 confidence: mittel
 last-verified: 2026-12-23
 ---
@@ -238,3 +240,10 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Offene Frage (Geräteliste):** Bei 10 Abos kann die Person kein fremdes Gerät entfernen, weil die Seite keine Geräteliste zeigt (`push_subscription.list` könnte sie liefern). Nicht Teil der Story 312.
 - **Stolpersteine:** `s105.draw_button` bricht Text nur ohne Symbol um (`width`); `button_row` setzt dafür `width`, wenn ein Button breiter als die Karte wäre, und die Beschriftung „Erneut senden“ ist kurz gehalten, damit ihr Symbol auf 320 px passt. `S30-profil.py` überschreibt beim Laden `tl.layout_line`; S312 setzt es danach neu.
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
+
+## S35 Gelöschtes wiederherstellen (#409)
+- `S35-geloeschtes-wiederherstellen.{excalidraw,svg}`: Seite „Gelöscht“ (`/geloescht`; Normal mit Gruppe ein-/ausgeklappt, Meldungen Team/Termin wiederhergestellt, Laden, Leer, Fehler, läuft, fehlgeschlagen, nicht mehr verfügbar, ohne Anmeldung), „Rückgängig“ in der Löschmeldung von Team (Teamliste) und Termin (Terminliste) mit je fünf Zuständen, beide Löschdialoge mit Hinweis auf die 30 Tage, Konto-Menü mit Eintrag „Gelöscht“.
+- **Keine neue Komponente.** Gezeichnet im Story-Wireframe: Alert mit Aktionszeile (`draw_notice`, Textlinks statt Button), Zeile mit Gruppe (`draw_entry`). Vorschlag: Alert-Variante in S105, sobald ein dritter Verwender kommt. Keine neuen Tokens oder Symbole (`trash-2` für den Menüeintrag).
+- **Entscheidungen (PO prüft im PR):** Zugang über das Konto-Menü (Link auf der Teamliste verworfen, Termine fehlten); Zeilen einer gemeinsamen Löschung sind gesperrt mit Link „Zuerst Team … wiederherstellen“ statt deaktiviertem Button; Meldung ohne Zeitgeber; „ihn“ statt „es“ beim Termin. Die Wörter Frist und Marke stehen nirgends (PO 2026-12-17), daher „30 Tage“.
+- **Technik:** lädt S12, S143 und S30 als Module und überschreibt `tl.layout_line` (Rahmenzeile ohne Navigationspunkt) sowie `tl.BADGE_CANCELLED` auf „Entfällt“ (Wortwahl #391; die alten Wireframes sagen noch „abgesagt“). Restzeit: Löschdatum + 30 Tage − „heute“ (14.12.2026).
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` angesehen.
