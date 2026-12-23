@@ -97,7 +97,7 @@ TEAM_ENTRIES = [
 ]
 TEAM_EXPANDED = [dict(e, expanded=True) if e.get("bundle") else e for e in TEAM_ENTRIES]
 TEAM_RESTORED = [dict(text="Emma Brandt hat das Team wiederhergestellt", time="vor 3 Minuten"),
-                 dict(text="Jonas Keller hat das Team gelöscht", time="vor 1 Tag")] + TEAM_ENTRIES[3:]
+                 dict(text="Jonas Keller hat das Team gelöscht", time="13. Dez., 16:20 Uhr")] + TEAM_ENTRIES[3:]
 TEAM_SHORT = TEAM_ENTRIES[:2] + TEAM_ENTRIES[3:5]
 
 
@@ -108,12 +108,18 @@ def time_column():
 
 
 def draw_slot_row(pen, x, y, width, label):
-    """Platz für die Zeile „durch Assistent im Auftrag von …“: gestrichelte Pille, in der Oberfläche leer."""
-    pad_y = T.px("space.2")
-    pen.rect(x + T.px("space.4"), y + pad_y, width - 2 * T.px("space.4"), CONTROL, stroke=T.color("border.default"),
-             radius=CONTROL / 2, dashed=True)
-    pen.centered(x, y + pad_y, width, CONTROL, label, "body-s-regular", "text.muted")
-    return CONTROL + 2 * pad_y
+    """Platz für die Zeile „durch Assistent im Auftrag von …“: gestrichelte Pille, in der Oberfläche leer; der Text
+    bricht um, die Pille wächst mit."""
+    gap = T.px("space.2")
+    inner = width - 2 * T.px("space.4")
+    text_w = inner - 2 * T.px("space.3")
+    text_h = Pen().text(0, 0, label, "body-s-regular", "text.muted", width=text_w)[1]
+    h = max(CONTROL, text_h + 2 * gap)
+    pen.rect(x + T.px("space.4"), y + gap, inner, h, stroke=T.color("border.default"), radius=min(h / 2, CONTROL / 2),
+             dashed=True)
+    pen.text(x + T.px("space.4") + T.px("space.3"), y + gap + (h - text_h) / 2, label, "body-s-regular",
+             "text.muted", width=text_w)
+    return h + 2 * gap
 
 
 def draw_entry(pen, x, y, width, entry, bp, separator=False):
