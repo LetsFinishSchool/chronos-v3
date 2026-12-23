@@ -341,6 +341,7 @@ async fn finish_login(
             login.roles.contains(&auth.operator_role),
             Some(&login.session_id),
             login.refresh_token.expose(),
+            None,
             auth.now(),
         )
         .await

@@ -146,6 +146,7 @@ impl Fixture {
                 operator,
                 Some(&session_id),
                 login.refresh_token.expose(),
+                None,
                 at,
             )
             .await

@@ -717,6 +717,7 @@ async fn worker_process_renews_a_due_session_and_stops_on_sigterm(pool: PgPool) 
             person,
             Some("sid-1"),
             login.refresh_token.expose(),
+            None,
             SystemTime::now() - Duration::from_secs(7 * 3600),
         )
         .await
