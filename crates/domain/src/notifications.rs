@@ -9,6 +9,7 @@
 //! pending, sending --mark_skipped--> skipped
 //! ```
 
+mod appointments;
 mod delivery;
 mod plan;
 mod planner;
