@@ -12,6 +12,10 @@ sources:
   - issue:#290
   - issue:#304
   - issue:#306
+  - issue:#358
+  - frontend/app/src/lib/appointments/AppointmentReinstateDialog.svelte
+  - frontend/e2e/appointment-reinstate.spec.ts
+  - frontend/e2e/story-appointment-reinstate.spec.ts
   - frontend/app/src/lib/appointments/ResponseSummary.svelte
   - frontend/app/src/lib/appointments/summary-view.ts
   - frontend/e2e/response-summary.spec.ts
@@ -425,3 +429,9 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Kompakt:** `ResponseBlock` hat die Prop `compact`: `div` statt `section`, Titel als `p` statt `h2` (die Karte hat schon ihr `h2` „Als Nächstes“), ohne Rahmen, Hintergrund, Hervorhebung. Die `id` enthält die Termin-ID.
 - **Zustand:** `NextCard` hält die gespeicherte Antwort lokal (`saved ?? appointment.my_response`), die Liste lädt nicht neu; `onstale` ist leer, der Block zeigt die Warnung.
 - **Tests:** Unit `response-state.test.ts` (`rowBadge`), `ResponseBlock.test.ts` (compact); E2E `response-next.spec.ts` (Muster: echter Server, `appointment.list` per `route.fetch()` auf die eigenen Termine gefiltert, damit „der nächste“ eindeutig ist; Startseite braucht `mockSession`). `home.spec.ts` und `appointment-entries.ts` (`my_response`) angepasst.
+
+## Absage zurücknehmen (#358)
+- **Dateien in `lib/appointments/`:** `AppointmentReinstateDialog.svelte` (Muster von `AppointmentCancelDialog`, Primär-Button, Fokus auf der Haupt-Aktion über `data-reinstate-submit`, Zustände Normal/Laden/Fehler/„nicht verfügbar“/„schon geplant“), `reinstateAppointment` in `api.ts` (`reinstated`/`gone`/`failed`). `AppointmentActions` zeigt bei abgesagtem Termin „Absage zurücknehmen“ (`refresh-cw`) statt „Absagen“; der deaktivierte Eintrag und `appointment-menu-cancel-done` sind entfernt. Fokus nach dem Dialog auf `[data-appointment-more]`.
+- **„Schon geplant“ erkennt nur ein Vorabruf:** `appointment.reinstate` liefert einen geplanten Termin unverändert und ohne Kennzeichen, ob sich etwas geändert hat. Der Dialog ruft darum vor dem Zurücknehmen `appointment.get`; ist der Termin dort schon geplant, zeigt er den Info-Alert, nur „Schließen“, und die Seite lädt neu (`onstale`). Nicht atomar: ein Wettlauf zwischen Abruf und Zurücknehmen bleibt ein stiller Erfolg. Sauberer wäre ein Kennzeichen in der Antwort (Vorschlag für den Server).
+- **Dialog scrollt auf 320 px:** Das Inhaltsfeld hat `tabindex="0"` (axe `scrollable-region-focusable`), sonst erreicht die Tastatur den gescrollten Text nicht.
+- **Tests:** `appointment-reinstate.spec.ts`, `story-appointment-reinstate.spec.ts` (Verlauf `appointment.reinstate`, Ereignis `appointment.reinstated` per `psql`), `appointment-reinstate-a11y.spec.ts`. Test „gelöscht“: `deleted_at` und `deletion_group_id` gemeinsam setzen (CHECK). Lokal: eigene Postgres über `compose.yaml` mit Override-Port, `SQLX_OFFLINE=true` und `DATABASE_URL*` je Aufruf neu setzen.
