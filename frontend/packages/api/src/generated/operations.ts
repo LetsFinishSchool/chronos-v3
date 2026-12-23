@@ -11,6 +11,8 @@ import type {
   AppointmentGetResult,
   AppointmentListParams,
   AppointmentListResult,
+  AppointmentReinstateParams,
+  AppointmentReinstateResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
   PersonClearEmailParams,
@@ -55,6 +57,7 @@ export interface Operations {
   "appointment.delete": { params: AppointmentDeleteParams; result: AppointmentDeleteResult };
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
+  "appointment.reinstate": { params: AppointmentReinstateParams; result: AppointmentReinstateResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
@@ -81,6 +84,7 @@ export const operationNames = [
   "appointment.delete",
   "appointment.get",
   "appointment.list",
+  "appointment.reinstate",
   "appointment.update",
   "person.clear_email",
   "person.get_profile",
