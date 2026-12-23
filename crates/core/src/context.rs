@@ -16,6 +16,9 @@ pub struct Change {
     pub action: String,
     pub object_kind: String,
     pub object_id: Uuid,
+    /// Alle Einträge mit derselben Kennung gehören zu einer Handlung (etwa einer Löschung);
+    /// `None` bei Einzeländerungen.
+    pub bundle_id: Option<Uuid>,
     /// Zustand vor der Änderung; `None` bei neuen Objekten. Nur für die Vorschau, der
     /// Verlauf speichert ihn nicht (K-004).
     pub previous_state: Option<Value>,
