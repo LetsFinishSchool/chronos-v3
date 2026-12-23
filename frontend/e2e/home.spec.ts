@@ -188,9 +188,11 @@ test.describe("Startseite für Angemeldete", () => {
   test("nächster Termin: Datumskachel, Titel, Zeit, Ort und Team; Klick öffnet das Detail", async ({ page }) => {
     const first = appointmentEntry({ days: 1, title: "Leiterrunde A1", location: "Gemeindehaus", team: "Leitungsteam" });
     await showHome(page, "filled", FIVE, [first, appointmentEntry({ days: 2, title: "Zweiter Termin" })]);
-    const card = page.getByRole("link", { name: /Leiterrunde A1/ });
-    await expect(card).toHaveCount(1);
-    await expect(card).toHaveAttribute("href", `/termine/${first.id}`);
+    const link = page.getByRole("link", { name: /Leiterrunde A1/ });
+    const card = page.locator("article").filter({ has: link });
+    await expect(link).toHaveCount(1);
+    await expect(link).toHaveAttribute("href", `/termine/${first.id}`);
+    await expect(link).toHaveText("Leiterrunde A1");
     await expect(card).toContainText("Gemeindehaus");
     await expect(card).toContainText("Leitungsteam");
     await expect(card).toContainText(/\d{2}:\d{2}/);
@@ -199,7 +201,7 @@ test.describe("Startseite für Angemeldete", () => {
     await expect(page.getByText(text.noAppointments)).toHaveCount(0);
 
     await page.route("**/api/v1/operations/appointment.get", (route) => json(route, first, 200));
-    await card.click();
+    await link.click();
     await expect(page).toHaveURL(new RegExp(`/termine/${first.id}$`));
   });
 
@@ -226,7 +228,7 @@ test.describe("Startseite für Angemeldete", () => {
 
   test("ein Termin „Nur Zeitpunkt“ erscheint mit einer einzelnen Zeit", async ({ page }) => {
     await showHome(page, "filled", FIVE, [appointmentEntry({ days: 1, hours: 0, title: "Frist E1" })]);
-    const card = page.getByRole("link", { name: /Frist E1/ });
+    const card = page.locator("article").filter({ has: page.getByRole("link", { name: /Frist E1/ }) });
     await expect(card).toBeVisible();
     await expect(card).not.toContainText("–");
   });
