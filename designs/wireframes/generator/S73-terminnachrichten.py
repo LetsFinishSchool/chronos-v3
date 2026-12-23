@@ -334,7 +334,7 @@ SCREENS_AREA = [
         " auf dem Eintrag ({focus.ring}). Breite 200 px (Maß ohne Token). Bei eigenen Nachrichten steht der Button"
         " links der Blase und das Menü wächst nach rechts.",
         "Eigene Nachricht: ein Eintrag message-menu-delete „Löschen“ mit trash-2 ({text.brand}). Er öffnet den Dialog"
-        " „Nachricht löschen“ (Zeile 22); das Löschen geschieht erst dort. „Melden“ gibt es bei eigenen Nachrichten"
+        " „Nachricht löschen“ (Zeile 18); das Löschen geschieht erst dort. „Melden“ gibt es bei eigenen Nachrichten"
         " nicht (PO 2026-12-23). Bearbeiten gibt es nicht.",
         "Menü schließt mit Escape (Fokus zurück auf den Button) und bei Klick daneben. Eigene und fremde Nachrichten"
         " verändern sich nach dem Absenden nie.",
@@ -344,7 +344,7 @@ SCREENS_AREA = [
                               input_block(EMPTY_INPUT)])), page=True, column=sd.COLUMN, notes=[
         "Fremde Nachricht: ein Eintrag message-menu-report „Melden“ mit triangle-alert ({text.brand}); im Symbolsatz"
         " fehlt flag, daher ersatzweise triangle-alert (nichts erfunden). Er öffnet den Dialog „Nachricht melden“"
-        " (Zeile 25). „Löschen“ gibt es bei fremden Nachrichten nicht (nur eigene, PO 2026-12-23). Der Button steht"
+        " (Zeile 22). „Löschen“ gibt es bei fremden Nachrichten nicht (nur eigene, PO 2026-12-23). Der Button steht"
         " rechts der Blase, das Menü wächst nach links, damit es im Rahmen bleibt.",
         "Gemeldet werden nur fremde Nutzernachrichten, nicht Systemnachrichten und nicht den Platzhalter „Nachricht"
         " gelöscht“; sie haben keinen Button.",
@@ -472,12 +472,218 @@ SCREENS_STATES = [
     ]),
 ]
 
-SCREENS = SCREENS_AREA + SCREENS_STATES
+# --- Dialoge --------------------------------------------------------------------
+
+def quote(msg):
+    """Die betroffene Nachricht als Zitat im Dialog: Fläche {bg.muted}, Name und Zeit, Text."""
+    def draw(pen, x, y, w):
+        pad = T.px("space.3")
+        name = "Du" if msg["kind"] == "own" else (msg.get("name") or "Unbekannt")
+
+        def content(pen_, left, top):
+            h = s105.draw_bubble_head(pen_, left, top, w - 2 * pad, name, msg["time"]) + T.px("space.1")
+            return h + pen_.text(left, top + h, msg["text"], "body-s-regular", "text.secondary", width=w - 2 * pad)[1]
+
+        h = 2 * pad + content(Pen(), 0, 0)
+        pen.rect(x, y, w, h, fill=T.color("bg.muted"), stroke=T.color("border.default"), radius=T.px("radius.lg"))
+        content(pen, x + pad, y + pad)
+        return h
+    return draw
 
 
-NOT_APPLICABLE = ["Entwurf: weitere Zustände folgen."]
-CANVAS_NOTES = ["Entwurf."]
+def reason_field(spec):
+    return lambda pen, x, y, w: s105.draw_counter_field("Begründung", "Warum meldest du diese Nachricht?",
+                                                         REASON_LIMIT, spec, w)(pen, x, y)[1]
 
+
+DELETE_QUOTE = M_OWN
+REPORT_QUOTE = M_UNKNOWN
+DELETE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_DELETE_SUBMIT, "normal")]
+REPORT_ACTIONS = [(BTN_CANCEL, "normal"), (BTN_REPORT_SUBMIT, "normal")]
+
+
+def delete_body(alert=None):
+    parts = [s15.paragraph("Die Nachricht wird für alle durch „Nachricht gelöscht“ ersetzt. Das lässt sich nicht"
+                           " rückgängig machen."), quote(DELETE_QUOTE)]
+    return s15.stack_body(parts + ([s15.alert_block(ALERT_ERROR, alert)] if alert else []))
+
+
+def report_body(spec, alert=None):
+    parts = [s15.paragraph("Die Nachricht wird gemeldet. Sag uns kurz, warum."), quote(REPORT_QUOTE),
+             reason_field(spec)]
+    return s15.stack_body(parts + ([s15.alert_block(ALERT_ERROR, alert)] if alert else []))
+
+
+def delete_dialog(body, buttons=None, busy=False):
+    return s15.dialog("Nachricht löschen?", body, buttons or DELETE_ACTIONS, busy=busy, stacked=True)
+
+
+def report_dialog(body, buttons=None, busy=False):
+    return s15.dialog("Nachricht melden", body, buttons or REPORT_ACTIONS, busy=busy)
+
+
+REASON_TYPED = dict(state="Fokus", value="Beleidigt andere Mitglieder.", count=27)
+REASON_EMPTY = dict(state="Fokus", value=None, count=0)
+DIALOG_NOTE = s15.DIALOG_NOTE
+STACK_NOTE = s15.STACK_NOTE
+
+SCREENS_DIALOGS = [
+    dict(caption="Dialog Nachricht löschen · Zustand Normal: Bestätigung", draw=delete_dialog(delete_body()),
+         notes=[
+        DIALOG_NOTE, STACK_NOTE,
+        "Titel message-delete-title „Nachricht löschen?“ ({typography.style.heading-h2}). Darunter message-delete-text"
+        " und die betroffene Nachricht als Zitat ({bg.muted}, {border.default}, Ecken {radius.lg}, Innenabstand"
+        " {space.3}), damit klar ist, welche gemeint ist. Nur eigene Nachrichten (PO 2026-12-23).",
+        "Gefahr-Button message-delete-submit „Löschen“ ({bg.danger}, {text.on-brand}, K-012 Regel 9), daneben"
+        " Abbrechen (button.cancel, sekundär). Fokus beim Öffnen auf „Abbrechen“; Enter bestätigt nicht von selbst."
+        " Kein Tippen, keine Checkbox. Auf Mobil als Bottom Sheet mit gestapelten Aktionen (S105, S105-Muster laut"
+        " S12 und S143), ab Tablet nebeneinander.",
+        "Danach: Der Dialog schließt, die Liste zeigt an der Stelle den Platzhalter „Nachricht gelöscht“ (Zeile 27)"
+        " und die Statusmeldung bestätigt.",
+    ]),
+    dict(caption="Dialog Nachricht löschen · Zustand Laden: Löschen läuft",
+         draw=delete_dialog(delete_body(), [(BTN_CANCEL, "deaktiviert"), (BTN_DELETE_SUBMIT, "laden")], busy=True),
+         notes=[
+        DIALOG_NOTE,
+        "Haupt-Button zeigt button.loading „Lädt …“ (aria-busy); „Abbrechen“ und der Schließen-Knopf sind"
+        " deaktiviert ({bg.muted}, {text.muted}), Escape und Wischen wirken nicht. Ein zweites Absenden ist"
+        " ausgeschlossen.",
+    ]),
+    dict(caption="Dialog Nachricht löschen · Zustand Fehler: Löschen fehlgeschlagen",
+         draw=delete_dialog(delete_body(DELETE_ERROR_TEXT)), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler message-delete-error ohne Schließen im Dialog über den Aktionen, Abstand {space.4}; alle"
+        " Bedienelemente sind wieder aktiv, der Dialog bleibt offen. „Löschen“ versucht es erneut.",
+    ]),
+    dict(caption="Dialog Nachricht löschen · Zustand Ohne Berechtigung: Nachricht nicht mehr verfügbar",
+         draw=delete_dialog(s15.stack_body([s15.alert_block(ALERT_WARNING, GONE_TEXT)]), [(BTN_CLOSE, "Fokus")]),
+         notes=[
+        DIALOG_NOTE,
+        "Ist die Nachricht schon gelöscht oder hat die Person den Termin nicht mehr (Team verlassen, Termin"
+        " gelöscht), zeigt der Dialog Alert Warnung message-gone „Diese Nachricht ist nicht mehr verfügbar.“ und"
+        " nur „Schließen“, Fokus darauf; Frage und Gefahr-Button entfallen. Danach lädt die Liste neu; bei einem"
+        " Termin ohne Zugriff gilt „Termin nicht gefunden“ (Zeile 17). Dieselbe Meldung gilt im Dialog „Nachricht"
+        " melden“.",
+    ]),
+    dict(caption="Dialog Nachricht melden · Zustand Normal: Begründung eingeben",
+         draw=report_dialog(report_body(REASON_TYPED)), notes=[
+        DIALOG_NOTE,
+        "Titel message-report-title „Nachricht melden“, Text message-report-text und die gemeldete Nachricht als"
+        " Zitat wie beim Löschen. Textbereich mit Zähler (S105) message-report-reason, Beschriftung „Begründung“,"
+        " Platzhalter „Warum meldest du diese Nachricht?“, Zähler „27 / 500“. Pflicht, 1 bis 500 Zeichen.",
+        "Aktionen rechtsbündig: Button sekundär button.cancel „Abbrechen“ und Button primär message-report-submit"
+        " „Melden“ (primär, nicht Gefahr: Melden zerstört nichts). Fokus beim Öffnen auf dem Feld ({focus.ring}).",
+        "Nur fremde Nutzernachrichten lassen sich melden (PO 2026-12-23). Eine Moderationsoberfläche gehört nicht"
+        " zu diesem Wireframe.",
+    ]),
+    dict(caption="Dialog Nachricht melden · Zustand Fehler: Begründung fehlt",
+         draw=report_dialog(report_body(dict(state="Fehler", value=None, count=0,
+                                              error="Bitte eine Begründung eingeben."))), notes=[
+        DIALOG_NOTE,
+        "Leer oder nur Leerraum beim Melden: Fehlermeldung message-report-error-empty „Bitte eine Begründung"
+        " eingeben.“ (Rahmen {border.danger}, Symbol circle-x), Fokus auf dem Feld, Dialog bleibt offen. Erscheint erst"
+        " beim Absenden; „Melden“ ist nicht deaktiviert.",
+    ]),
+    dict(caption="Dialog Nachricht melden · Zustand Fehler: Begründung zu lang",
+         draw=report_dialog(report_body(dict(state="Fehler", value="… und noch ein langer Absatz.", count=537,
+                                              error="Die Begründung darf höchstens 500 Zeichen lang sein."))),
+         notes=[
+        DIALOG_NOTE,
+        "Über 500 Zeichen: Zähler „537 / 500“ in {text.danger}, Rahmen {border.danger} 2 px, Fehlermeldung"
+        " message-report-error-too-long mit circle-x. „Melden“ meldet nicht, der Fokus geht ins Feld; der Text bleibt"
+        " vollständig.",
+    ]),
+    dict(caption="Dialog Nachricht melden · Zustand Laden: Melden läuft",
+         draw=report_dialog(report_body(dict(state="deaktiviert", value="Beleidigt andere Mitglieder.", count=27)),
+                            [(BTN_CANCEL, "deaktiviert"), (BTN_REPORT_SUBMIT, "laden")], busy=True), notes=[
+        DIALOG_NOTE,
+        "Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), Feld, „Abbrechen“ und Schließen-Knopf sind"
+        " deaktiviert; Escape wirkt nicht.",
+    ]),
+    dict(caption="Dialog Nachricht melden · Zustand Fehler: Melden fehlgeschlagen",
+         draw=report_dialog(report_body(REASON_TYPED, REPORT_ERROR_TEXT)), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler message-report-error ohne Schließen über den Aktionen; alles wieder aktiv, der Text bleibt"
+        " erhalten, „Melden“ versucht es erneut. Gilt für Netz- und Serverfehler.",
+    ]),
+    dict(caption="Termin-Detail · Nachrichten · Zustand Normal (nach dem Löschen: Platzhalter und Statusmeldung)",
+         draw=screen(excerpt([alert_block(ALERT_SUCCESS, NOTICE_DELETED, True),
+                              messages_block([M_OTHER, M_MOVED, M_DELETED, M_UNKNOWN]),
+                              input_block(EMPTY_INPUT)])), page=True, column=sd.COLUMN, notes=[
+        "Nach dem Löschen: Statusmeldung messages-deleted „Nachricht gelöscht“ (Alert Erfolg mit Schließen, S105,"
+        " role=status) im Bereich über der Liste, Abstand {space.3}; der Fokus liegt auf der Meldung. An der Stelle"
+        " der Nachricht steht der Platzhalter message.deleted „Nachricht gelöscht“: gedämpft ({bg.muted},"
+        " {text.muted}), ohne Name, Zeit und Menü, für alle Mitglieder.",
+        "Der Text der gelöschten Nachricht ist in der Oberfläche nicht mehr zu sehen (Soft-Delete auf dem Server,"
+        " der Wiederherstellen-Weg ist nicht Teil dieser Story). Die Reihenfolge der übrigen Nachrichten ändert sich"
+        " nicht.",
+    ]),
+    dict(caption="Termin-Detail · Nachrichten · Zustand Normal (nach dem Melden: Hinweis „Von dir gemeldet“)",
+         draw=screen(excerpt([alert_block(ALERT_SUCCESS, NOTICE_REPORTED, True),
+                              messages_block([dict(M_OTHER, reported=True), M_MOVED, M_OWN],
+                                             menu_on=(0, MENU_REPORT), menu_disabled=True),
+                              input_block(EMPTY_INPUT)])), page=True, column=sd.COLUMN, notes=[
+        "Nach dem Melden: Statusmeldung messages-reported „Danke, die Nachricht wurde gemeldet.“ (Alert Erfolg mit"
+        " Schließen, role=status) über der Liste. An der Nachricht steht message.reported „Von dir gemeldet“ mit info"
+        " ({size.icon-sm}, {text.secondary}) unter der Blase; die Meldung ist nur für die meldende Person sichtbar,"
+        " die Verfasserin oder der Verfasser und andere Mitglieder sehen nichts.",
+        "Das Menü zeigt den Eintrag „Melden“ deaktiviert (aria-disabled, {bg.muted}, {text.muted}, nicht aktivierbar);"
+        " der Hinweis an der Nachricht ersetzt ihn nicht, beide zeigen den Stand. Eine Nachricht lässt sich je Person"
+        " nur einmal melden.",
+    ]),
+]
+
+SCREENS = SCREENS_AREA + SCREENS_STATES + SCREENS_DIALOGS
+
+
+NOT_APPLICABLE = [
+    "Alle Zustände sind gezeichnet. Ohne Berechtigung gibt es nur als „Termin nicht gefunden“ (Zeile 17) und als"
+    " „Nachricht nicht mehr verfügbar“ im Dialog (Zeile 21); Nachrichten haben keine eigenen Berechtigungsstufen"
+    " (M-002). Nicht gezeichnet, weil nicht vorgesehen: Bearbeiten, Ungelesen-Anzeige, automatisches Nachladen,"
+    " Löschen fremder Nachrichten, Melden eigener Nachrichten, Moderationsoberfläche.",
+]
+
+REUSE = "\n".join([
+    "Neue Komponenten (Abschnitte in S105, Fundort S105-basiskomponenten.py; Regeln in designs/README.md, „Fehlende"
+    " Komponenten“):",
+    "· Nachrichtenblase (fremd, eigen, gemeldet, gelöscht, System). Wert: Vier Stories (73, 74, 419, 420) zeichnen"
+    " dieselbe Zeile mit Kopf, Menü-Button und Zuständen; die Komponente bündelt Aufbau, Ausrichtung eigener und"
+    " fremder Nachrichten, den Platzhalter und die Systemzeile, die sonst jede Stelle neu zeichnen müsste. Das"
+    " Muster kehrt in Veranstaltungen (F-004) absehbar wieder. Alternativen: Karte aus S105 (zeigt weder Ausrichtung"
+    " noch Menü, ist für Inhalte mit Aktion gedacht, nicht für Verlauf); Listenzeile aus S105 (kein Kopf mit Name und"
+    " Zeit, keine Blase); im Wireframe gezeichnet, keine Komponente (hätte vier Sonderlösungen in vier Stories"
+    " ergeben).",
+    "· Textbereich mit Zähler. Wert: Die Nachricht (2000), die Meldebegründung (500) und die Terminbeschreibung"
+    " (S14, 2000) haben ein hartes Limit; der Zähler und sein Farbwechsel sind überall gleich. Alternativen:"
+    " Textbereich mit Hinweistext „Höchstens 2000 Zeichen.“ (zeigt den Stand nicht, der Fehler kommt erst nach"
+    " dem Absenden); im Wireframe gezeichnet, keine Komponente (der Zähler käme dreimal in eigenem Maß vor).",
+    "Aus S105, S9, S15, S239 wiederverwendet: App-Rahmen, Button, Alert, Dialog und Bottom Sheet (mit gestapelten"
+    " Aktionen), Fehlerblock, Seite, Kopf, Angabenkarte und gestrichelte Plätze des Termin-Details. Im Story-Wireframe"
+    " gezeichnet, keine Komponenten:",
+    "· Karte „Nachrichten“ (card-soft wie „Antworten“ in S19), Menü mit einem Eintrag am Button einer Nachricht"
+    " (das Aktionsmenü aus S15 und S143 hat Erklärungstexte und mehrere Einträge; mit einem dritten Menü lohnt sich"
+    " eine Komponente „Aktionsmenü“, Vorschlag an den PO, nicht in diesem Task), Zitat der Nachricht im Dialog,"
+    " gesperrter Hinweis, Skelett des Bereichs.",
+    "· Fehlt im Symbolsatz (nichts erfunden): flag für „Melden“; ersatzweise triangle-alert. Keine neuen Tokens;"
+    " ohne Token: Menübreite 200 px, Warnschwelle des Zählers 90 Prozent.",
+])
+
+CANVAS_NOTES = [
+    "Story 73 „Nachrichten schreiben und lesen“ (Ticket 73, Task 425), gemeinsam für die Stories 74"
+    " (Systemnachrichten), 419 (Nachricht löschen) und 420 (Nachricht melden). Zu sehen: Bereich Nachrichten im"
+    " Termin-Detail als Normal (gemischt, Menüs, Systemnachrichten, Eingabe, gesperrt, nach dem Löschen und Melden),"
+    " Leer, Laden, Fehler, Ohne Berechtigung sowie die Dialoge „Nachricht löschen“ und „Nachricht melden“ mit allen"
+    " Zuständen. Nicht Teil: Umsetzung der Oberfläche, neue Tokens, Moderationsoberfläche für Meldungen.",
+    "Festlegungen des Product Owners vom 2026-12-23: kein Bearbeiten; Löschen nur eigene; Melden nur fremde"
+    " Nutzernachrichten, Begründung Pflicht (1 bis 500 Zeichen); Schreiben nur bei geplanten, noch nicht"
+    " vorbeigegangenen Terminen; Löschen und Melden auch danach; keine Ungelesen-Anzeige und kein automatisches"
+    " Nachladen (Liste lädt beim Öffnen und nach dem Senden); Seiten zu 50 mit „Ältere laden“; Limit 2000 Zeichen.",
+    "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
+    " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
+    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.",
+    REUSE,
+]
 
 def main():
     tl.write_wireframe("S73-terminnachrichten", "S73 Terminnachrichten: Wireframe zu Ticket 73 (Task 425)",
