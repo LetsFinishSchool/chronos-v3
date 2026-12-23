@@ -13,8 +13,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgConnection;
 
-use super::planner::planners_for;
+use super::planner::{ChannelPolicy, planners_for};
 use super::{Channel, EventId, PlannedNotification, insert_planned, insert_skipped};
+use crate::notification_targets::confirmation_mail::without_confirmation_link;
 use crate::notification_targets::{NotificationTargets, targets_of};
 
 /// Grund in `notification.last_error`, wenn ein Empfänger weder ein Push-Abo noch eine
@@ -76,8 +77,15 @@ impl Operation for NotificationPlan {
                 continue;
             }
             let targets = targets_of(ctx.db(), entry.recipient).await?;
-            let created =
-                plan_recipient(ctx.db(), &event, entry.recipient, &entry.params, &targets).await?;
+            let created = plan_recipient(
+                ctx.db(),
+                &event,
+                entry.recipient,
+                &entry.params,
+                &targets,
+                planner.policy,
+            )
+            .await?;
             summary.planned += created.planned;
             summary.skipped += created.skipped;
             summary.existing += created.existing;
@@ -114,7 +122,10 @@ async fn load_event(connection: &mut PgConnection, id: i64) -> Result<OutboxEven
 
 /// Kanäle, die für diese Ziele erlaubt sind. Einstellungen je Ereignisart (Story #25) gibt es
 /// noch nicht: Bis dahin gilt jeder Kanal mit nutzbarem Ziel als erlaubt.
-fn allowed_channels(targets: &NotificationTargets) -> Vec<Channel> {
+fn allowed_channels(targets: &NotificationTargets, policy: ChannelPolicy) -> Vec<Channel> {
+    if policy == ChannelPolicy::UnconfirmedEmail {
+        return targets.email.iter().map(|_| Channel::Email).collect();
+    }
     let mut channels = Vec::new();
     if targets.push_count > 0 {
         channels.push(Channel::Push);
@@ -131,6 +142,7 @@ async fn plan_recipient(
     recipient: PersonId,
     params: &Value,
     targets: &NotificationTargets,
+    policy: ChannelPolicy,
 ) -> Result<PlanSummary, sqlx::Error> {
     let row = |channel| PlannedNotification {
         event_id: EventId::new(event.id),
@@ -147,9 +159,16 @@ async fn plan_recipient(
         skipped: 0,
         existing: 0,
     };
-    let channels = allowed_channels(targets);
+    let channels = allowed_channels(targets, policy);
     if channels.is_empty() {
-        let inserted = insert_skipped(connection, &row(SKIPPED_CHANNEL), SKIPPED_NO_TARGET).await?;
+        let mut skipped = row(match policy {
+            ChannelPolicy::Targets => SKIPPED_CHANNEL,
+            ChannelPolicy::UnconfirmedEmail => Channel::Email,
+        });
+        if policy == ChannelPolicy::UnconfirmedEmail {
+            skipped.params = without_confirmation_link(&skipped.params);
+        }
+        let inserted = insert_skipped(connection, &skipped, SKIPPED_NO_TARGET).await?;
         if inserted {
             summary.skipped += 1;
         } else {

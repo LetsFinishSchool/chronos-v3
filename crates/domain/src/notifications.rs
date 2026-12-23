@@ -30,7 +30,7 @@ pub use delivery::{
     Settled, SettledDelivery,
 };
 pub use plan::{NotificationPlan, PlanNotifications, PlanSummary};
-pub use planner::{Planned, Planner, PlannerRegistration, planned_events};
+pub use planner::{ChannelPolicy, Planned, Planner, PlannerRegistration, planned_events};
 
 /// Längste gespeicherte Fehlermeldung in Unicode-Zeichen; längere werden gekürzt.
 pub const LAST_ERROR_MAX_CHARS: usize = 500;

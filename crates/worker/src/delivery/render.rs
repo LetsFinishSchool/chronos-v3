@@ -42,11 +42,23 @@ impl RenderError {
 
 pub struct Renderer {
     catalog: Catalog,
+    /// Öffentliche Adresse der Instanz ohne Schrägstrich am Ende, als Argument `public_url` für
+    /// Links in Mails (die `url` der Parameter ist ein Pfad). Leer, wenn sie nicht bekannt ist.
+    public_url: String,
 }
 
 impl Renderer {
     pub const fn new(catalog: Catalog) -> Self {
-        Self { catalog }
+        Self {
+            catalog,
+            public_url: String::new(),
+        }
+    }
+
+    #[must_use]
+    pub fn with_public_url(mut self, public_url: &str) -> Self {
+        self.public_url = public_url.trim_end_matches('/').to_owned();
+        self
     }
 
     /// Schlüssel `notification-<art>-title` und `-body`, die Art mit `-` statt `.` und `_`.
@@ -71,7 +83,8 @@ impl Renderer {
                     .map(|zone| (zone, false))
             });
         let english = language.to_string().starts_with("en");
-        let args = arguments(params, zone.as_ref(), english);
+        let args =
+            arguments(params, zone.as_ref(), english).text("public_url", self.public_url.clone());
         let text = |part: &str| {
             self.catalog
                 .message(&language, &format!("notification-{key}-{part}"), &args)

@@ -15,12 +15,18 @@ use serde_json::Value;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+use crate::notification_targets::{CONFIRMATION_REQUESTED, confirmation_mail};
+use confirmation_mail::{pending_address, scrub_link};
+
 use super::{
     Channel, ClaimedNotification, NotificationError, NotificationId, claim_due, fail_stuck,
     insert_email_fallback, mark_failed, mark_retry, mark_sent, mark_skipped,
 };
 
 const MAX_CLAIM: u32 = 100;
+
+/// Art der Bestätigungsmail: ihr Ziel ist die unbestätigte Adresse.
+const CONFIRMATION_REQUESTED_NOTIFICATION: &str = CONFIRMATION_REQUESTED;
 
 fn invalid(field: &str, reason: &str) -> Error {
     Error::new(ErrorCode::ValidationError)
@@ -84,6 +90,7 @@ impl Operation for NotificationRecover {
             fallbacks: 0,
         };
         for row in stuck {
+            scrub_link(ctx.db(), row.id).await?;
             if fall_back(ctx.db(), row.id, row.channel).await? {
                 summary.fallbacks += 1;
             }
@@ -205,11 +212,17 @@ async fn describe(
     .await?;
     let targets = match row.channel {
         Channel::Push => push_targets(connection, row.recipient).await?,
-        Channel::Email => person
-            .email
-            .map(|address| DeliveryTarget::Email { address })
-            .into_iter()
-            .collect(),
+        Channel::Email => {
+            let address = if row.kind == CONFIRMATION_REQUESTED_NOTIFICATION {
+                pending_address(connection, row.recipient, &row.params).await?
+            } else {
+                person.email
+            };
+            address
+                .map(|address| DeliveryTarget::Email { address })
+                .into_iter()
+                .collect()
+        }
     };
     Ok(Delivery {
         id: row.id.get(),
@@ -327,6 +340,9 @@ impl Operation for NotificationSettle {
                 fall_back(ctx.db(), id, channel).await?
             }
         };
+        if !matches!(params.settled, Settled::Retry { .. }) {
+            scrub_link(ctx.db(), id).await?;
+        }
         Ok(SettledDelivery {
             fallback_created: fallback,
         })
