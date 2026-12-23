@@ -1,0 +1,277 @@
+---
+source: crates/chronos/tests/cost_list.rs
+expression: operation
+---
+{
+  "description": "Lists the recorded cost items for the period [from, to), newest first, optionally for one person or team (`kind` and `id`) and one provider. Failed calls are included. Pages of `limit` items (default 50, at most 200); pass `next_cursor` as `cursor` for the next page. Amounts are whole micro-euros (1 EUR = 1,000,000). Operator only.",
+  "mode": "read",
+  "name": "cost.list",
+  "params": {
+    "$defs": {
+      "Attributed": {
+        "description": "Whom the cost items of a line are charged to.",
+        "oneOf": [
+          {
+            "const": "person",
+            "description": "A person.",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "description": "A team.",
+            "type": "string"
+          }
+        ]
+      },
+      "CostCursor": {
+        "description": "Position after the last entry of a page.",
+        "properties": {
+          "id": {
+            "description": "`id` of the last entry.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "occurred_at": {
+            "description": "`occurred_at` of the last entry, as returned.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `cost.list`.",
+    "properties": {
+      "cursor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CostCursor"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "`next_cursor` of the previous page; the first page if omitted."
+      },
+      "from": {
+        "description": "Start of the period as RFC 3339 timestamp, inclusive.",
+        "type": "string"
+      },
+      "id": {
+        "default": null,
+        "description": "Only items charged to this person or team; requires `kind`.",
+        "format": "uuid",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "kind": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/Attributed"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "default": null,
+        "description": "Only items charged to this kind; requires `id`."
+      },
+      "limit": {
+        "default": null,
+        "description": "Page size, 1 to 200; 50 if omitted.",
+        "format": "uint32",
+        "minimum": 0,
+        "type": [
+          "integer",
+          "null"
+        ]
+      },
+      "provider": {
+        "default": null,
+        "description": "Only cost items of this provider; all providers if omitted.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "to": {
+        "description": "End of the period as RFC 3339 timestamp, exclusive. Must not be before `from`.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "from",
+      "to"
+    ],
+    "title": "ListCosts",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "Attributed": {
+        "description": "Whom the cost items of a line are charged to.",
+        "oneOf": [
+          {
+            "const": "person",
+            "description": "A person.",
+            "type": "string"
+          },
+          {
+            "const": "team",
+            "description": "A team.",
+            "type": "string"
+          }
+        ]
+      },
+      "CostAttribution": {
+        "description": "Whom a cost item is charged to.",
+        "properties": {
+          "id": {
+            "description": "Identifier of that person or team.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/$defs/Attributed",
+            "description": "Whether `id` is a person or a team."
+          }
+        },
+        "required": [
+          "kind",
+          "id"
+        ],
+        "type": "object"
+      },
+      "CostCursor": {
+        "description": "Position after the last entry of a page.",
+        "properties": {
+          "id": {
+            "description": "`id` of the last entry.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "occurred_at": {
+            "description": "`occurred_at` of the last entry, as returned.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "occurred_at",
+          "id"
+        ],
+        "type": "object"
+      },
+      "CostEntry": {
+        "description": "One recorded cost item.",
+        "properties": {
+          "amount_micro_eur": {
+            "description": "Amount in micro-euros (1 EUR = 1,000,000).",
+            "format": "int64",
+            "type": "integer"
+          },
+          "attribution": {
+            "$ref": "#/$defs/CostAttribution",
+            "description": "Person or team the item is charged to."
+          },
+          "correlation_id": {
+            "description": "Links the item to history entries and events (`cost.trace` follows it).",
+            "format": "uuid",
+            "type": "string"
+          },
+          "id": {
+            "description": "Identifier of the cost item.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "occurred_at": {
+            "description": "When the call was recorded, RFC 3339 in UTC.",
+            "type": "string"
+          },
+          "outcome": {
+            "$ref": "#/$defs/CostOutcome",
+            "description": "Whether the provider call succeeded."
+          },
+          "provider": {
+            "description": "Provider that was called.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Number of units.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "trigger_name": {
+            "description": "Name of the operation or event that caused the call, e.g. `appointment.created`.",
+            "type": "string"
+          },
+          "unit": {
+            "description": "What `quantity` counts, e.g. `email`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "attribution",
+          "trigger_name",
+          "correlation_id",
+          "provider",
+          "unit",
+          "quantity",
+          "amount_micro_eur",
+          "outcome",
+          "occurred_at"
+        ],
+        "type": "object"
+      },
+      "CostOutcome": {
+        "description": "Result of the billed provider call.",
+        "oneOf": [
+          {
+            "const": "succeeded",
+            "description": "The provider call succeeded.",
+            "type": "string"
+          },
+          {
+            "const": "failed",
+            "description": "The provider call failed; it can still be charged.",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "One page of cost items, newest first.",
+    "properties": {
+      "items": {
+        "description": "Cost items, newest first.",
+        "items": {
+          "$ref": "#/$defs/CostEntry"
+        },
+        "type": "array"
+      },
+      "next_cursor": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/CostCursor"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Pass as `cursor` to get the next page; absent on the last page."
+      }
+    },
+    "required": [
+      "items"
+    ],
+    "title": "CostListed",
+    "type": "object"
+  }
+}

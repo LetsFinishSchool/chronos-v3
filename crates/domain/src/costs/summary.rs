@@ -26,7 +26,7 @@ pub struct SummarizeCosts {
 }
 
 /// Whom the cost items of a line are charged to.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Serialize, Deserialize, JsonSchema)]
 #[serde(rename_all = "snake_case")]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub enum Attributed {
@@ -126,11 +126,11 @@ impl Operation for CostSummary {
 }
 register_operation!(CostSummary);
 
-fn parse(field: &str, value: &str) -> Result<Timestamp, Error> {
+pub(super) fn parse(field: &str, value: &str) -> Result<Timestamp, Error> {
     Timestamp::from_str(value).map_err(|_| invalid(field, "invalid"))
 }
 
-fn invalid(field: &str, reason: &str) -> Error {
+pub(super) fn invalid(field: &str, reason: &str) -> Error {
     Error::new(ErrorCode::ValidationError)
         .with("field", field)
         .with("reason", reason)
