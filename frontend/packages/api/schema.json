@@ -2465,6 +2465,40 @@
       }
     },
     {
+      "description": "Returns the identifier of the calling person's push subscription for an endpoint, so a device can find its own subscription without endpoints appearing in lists. An unknown endpoint and one of another person both give `id: null`.",
+      "mode": "read",
+      "name": "push_subscription.find",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "endpoint": {
+            "description": "Push service URL of the device's subscription; must start with `https://`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint"
+        ],
+        "title": "FindPushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the subscription, `null` if the endpoint is unknown or belongs to another person.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "PushSubscriptionFound",
+        "type": "object"
+      }
+    },
+    {
       "description": "Lists the push subscriptions of the calling person, oldest first, without endpoint or key material.",
       "mode": "read",
       "name": "push_subscription.list",

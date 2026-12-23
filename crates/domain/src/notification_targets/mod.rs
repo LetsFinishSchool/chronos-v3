@@ -8,9 +8,9 @@ mod targets;
 
 pub use email::{ClearEmail, EMAIL_MAX_CHARS, EmailClear, EmailSet, SetEmail, validate_email};
 pub use push::{
-    AddPushSubscription, ListPushSubscriptions, MAX_SUBSCRIPTIONS_PER_PERSON, PushSubscriptionAdd,
-    PushSubscriptionList, PushSubscriptionRemove, PushSubscriptionRemoveExpired,
-    RemovePushSubscription,
+    AddPushSubscription, FindPushSubscription, ListPushSubscriptions, MAX_SUBSCRIPTIONS_PER_PERSON,
+    PushSubscriptionAdd, PushSubscriptionFind, PushSubscriptionList, PushSubscriptionRemove,
+    PushSubscriptionRemoveExpired, RemovePushSubscription,
 };
 pub use targets::{
     NotificationTargets, NotificationTargetsOf, PersonNotificationTargets, targets_of,

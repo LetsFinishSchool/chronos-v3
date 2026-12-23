@@ -300,3 +300,47 @@ impl Operation for PushSubscriptionList {
     }
 }
 register_operation!(PushSubscriptionList);
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct FindPushSubscription {
+    /// Push service URL of the device's subscription; must start with `https://`.
+    pub endpoint: String,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct PushSubscriptionFound {
+    /// Identifier of the subscription, `null` if the endpoint is unknown or belongs to another person.
+    pub id: Option<Uuid>,
+}
+
+pub struct PushSubscriptionFind;
+
+impl Operation for PushSubscriptionFind {
+    type Params = FindPushSubscription;
+    type Output = PushSubscriptionFound;
+    const NAME: &'static str = "push_subscription.find";
+    const DESCRIPTION: &'static str = "Returns the identifier of the calling person's push subscription for an endpoint, so a device can find its own subscription without endpoints appearing in lists. An unknown endpoint and one of another person both give `id: null`.";
+    const MODE: Mode = Mode::Read;
+
+    fn scope(_: &FindPushSubscription) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(
+        ctx: &mut Context<'_>,
+        params: FindPushSubscription,
+    ) -> Result<PushSubscriptionFound, Error> {
+        let endpoint = endpoint(&params.endpoint)?;
+        let id = sqlx::query_scalar!(
+            "SELECT id FROM push_subscription WHERE endpoint = $1 AND person = $2",
+            endpoint,
+            ctx.principal().id().uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?;
+        Ok(PushSubscriptionFound { id })
+    }
+}
+register_operation!(PushSubscriptionFind);
