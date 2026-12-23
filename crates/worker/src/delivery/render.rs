@@ -9,9 +9,15 @@ use serde_json::Value;
 /// Zeitzone, wenn die Person keine eingestellt hat (K-007: Standard Europe/Berlin).
 pub const DEFAULT_TIME_ZONE: &str = "Europe/Berlin";
 
-/// Parameter, deren Name so endet, enthalten einen UTC-Zeitpunkt (RFC 3339) und werden in der
-/// Zeitzone des Empfängers formatiert.
+/// Parameter, deren Name so endet, enthalten einen UTC-Zeitpunkt (RFC 3339) und werden
+/// formatiert: in der Zone, die der Parameter `time_zone` nennt (mit Zonenkürzel), sonst in der
+/// Zeitzone des Empfängers.
 const TIMESTAMP_SUFFIX: &str = "_at";
+
+/// Name des Parameters mit der Zone, in der die Zeitpunkte der Nachricht zu lesen sind. Ein
+/// Termin nennt so seine eigene Zone: Der Server kennt die Zone der Person nicht, nur der
+/// Browser (K-007).
+const EVENT_ZONE_PARAM: &str = "time_zone";
 
 /// Seite, die die Nachricht öffnet, wenn die Parameter keine `url` nennen.
 const DEFAULT_URL: &str = "/";
@@ -53,9 +59,17 @@ impl Renderer {
     ) -> Result<Message, RenderError> {
         let language = self.catalog.resolve(language);
         let key = kind.replace(['.', '_'], "-");
-        let zone = time_zone
+        let zone = params
+            .get(EVENT_ZONE_PARAM)
+            .and_then(Value::as_str)
             .and_then(|name| time::zone(name).ok())
-            .or_else(|| time::zone(DEFAULT_TIME_ZONE).ok());
+            .map(|zone| (zone, true))
+            .or_else(|| {
+                time_zone
+                    .and_then(|name| time::zone(name).ok())
+                    .or_else(|| time::zone(DEFAULT_TIME_ZONE).ok())
+                    .map(|zone| (zone, false))
+            });
         let english = language.to_string().starts_with("en");
         let args = arguments(params, zone.as_ref(), english);
         let text = |part: &str| {
@@ -72,13 +86,22 @@ impl Renderer {
             url: params
                 .get("url")
                 .and_then(Value::as_str)
+                .filter(|url| is_relative_path(url))
                 .unwrap_or(DEFAULT_URL)
                 .to_owned(),
         })
     }
 }
 
-fn arguments(params: &Value, zone: Option<&time::TimeZone>, english: bool) -> Args {
+/// Nur Pfade der eigenen Seite: `//host` und `https://…` würden aus der App hinausführen.
+fn is_relative_path(url: &str) -> bool {
+    url.starts_with('/') && !url.starts_with("//") && !url.contains('\\')
+}
+
+/// Zone und Angabe, ob das Zonenkürzel angehängt wird.
+type FormatZone = (time::TimeZone, bool);
+
+fn arguments(params: &Value, zone: Option<&FormatZone>, english: bool) -> Args {
     let mut args = Args::new();
     let Some(object) = params.as_object() else {
         return args;
@@ -92,6 +115,7 @@ fn arguments(params: &Value, zone: Option<&time::TimeZone>, english: bool) -> Ar
                     .flatten();
                 args = args.text(name, formatted.unwrap_or_else(|| text.clone()));
             }
+            Value::Bool(flag) => args = args.text(name, flag.to_string()),
             Value::Number(number) => {
                 if let Some(number) = number.as_f64() {
                     args = args.number(name, number);
@@ -103,14 +127,20 @@ fn arguments(params: &Value, zone: Option<&time::TimeZone>, english: bool) -> Ar
     args
 }
 
-fn local_time(text: &str, zone: &time::TimeZone, english: bool) -> Option<String> {
+fn local_time(text: &str, (zone, with_abbreviation): &FormatZone, english: bool) -> Option<String> {
     let instant: Timestamp = text.parse().ok()?;
-    let format = if english {
-        "%Y-%m-%d %H:%M"
-    } else {
-        "%d.%m.%Y, %H:%M"
+    let format = match (english, with_abbreviation) {
+        (true, false) => "%Y-%m-%d %H:%M",
+        (true, true) => "%Y-%m-%d %H:%M %Z",
+        (false, false) => "%d.%m.%Y, %H:%M",
+        (false, true) => "%d.%m.%Y, %H:%M %Z",
     };
-    Some(zone.to_datetime(instant).strftime(format).to_string())
+    Some(
+        instant
+            .to_zoned_datetime(zone.clone())
+            .strftime(format)
+            .to_string(),
+    )
 }
 
 #[cfg(test)]
@@ -187,6 +217,52 @@ mod tests {
         assert_eq!(at(Some("Asia/Tokyo")), "Starts 2026-07-02 01:30");
         assert_eq!(at(None), "Starts 2026-07-01 18:30");
         assert_eq!(at(Some("Nowhere/Land")), "Starts 2026-07-01 18:30");
+    }
+
+    #[test]
+    fn a_time_zone_parameter_wins_over_the_recipient_and_adds_the_abbreviation() {
+        let params = json!({
+            "name": "Ada",
+            "starts_at": "2026-07-01T16:30:00Z",
+            "time_zone": "America/New_York",
+        });
+        let text = |language, zone| {
+            renderer()
+                .render("test.happened", &params, Some(language), zone)
+                .unwrap()
+                .text
+        };
+
+        assert_eq!(
+            text("en", Some("Asia/Tokyo")),
+            "Starts 2026-07-01 12:30 EDT"
+        );
+        assert_eq!(text("de", None), "Beginn 01.07.2026, 12:30 EDT");
+    }
+
+    #[test]
+    fn only_paths_of_the_own_site_are_accepted_as_url() {
+        let url = |url: &str| {
+            renderer()
+                .render(
+                    "test.happened",
+                    &json!({ "name": "A", "starts_at": "x", "url": url }),
+                    None,
+                    None,
+                )
+                .unwrap()
+                .url
+        };
+
+        assert_eq!(url("/termine/1"), "/termine/1");
+        for foreign in [
+            "https://evil.example/",
+            "//evil.example",
+            "termine/1",
+            "/\\evil",
+        ] {
+            assert_eq!(url(foreign), "/", "{foreign}");
+        }
     }
 
     #[test]
