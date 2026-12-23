@@ -1903,6 +1903,11 @@
               "params": {
                 "description": "Text parameters as planned."
               },
+              "recipient": {
+                "description": "The recipient, whom cost-causing channels charge (K-005).",
+                "format": "uuid",
+                "type": "string"
+              },
               "targets": {
                 "description": "Current targets of the recipient on this channel; empty if there is none any more.",
                 "items": {
@@ -1921,6 +1926,7 @@
               "channel",
               "attempts",
               "correlation_id",
+              "recipient",
               "params",
               "language",
               "time_zone",

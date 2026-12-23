@@ -6,17 +6,27 @@ use std::future::Future;
 use std::pin::Pin;
 use std::sync::Arc;
 
-use chronos_channels::{Channel, ChannelError, Message, Outcome, Target};
+use chronos_channels::{Channel, ChannelError, Charge, Message, Outcome, Target};
 
 type SendFuture<'a> = Pin<Box<dyn Future<Output = Result<Outcome, ChannelError>> + Send + 'a>>;
 
 trait ErasedChannel: Send + Sync {
-    fn send<'a>(&'a self, message: &'a Message, target: &'a Target) -> SendFuture<'a>;
+    fn send<'a>(
+        &'a self,
+        message: &'a Message,
+        target: &'a Target,
+        charge: &'a Charge,
+    ) -> SendFuture<'a>;
 }
 
 impl<C: Channel> ErasedChannel for C {
-    fn send<'a>(&'a self, message: &'a Message, target: &'a Target) -> SendFuture<'a> {
-        Box::pin(Channel::send(self, message, target))
+    fn send<'a>(
+        &'a self,
+        message: &'a Message,
+        target: &'a Target,
+        charge: &'a Charge,
+    ) -> SendFuture<'a> {
+        Box::pin(Channel::send(self, message, target, charge))
     }
 }
 
@@ -48,9 +58,10 @@ impl ChannelRegistry {
         name: &str,
         message: &Message,
         target: &Target,
+        charge: &Charge,
     ) -> Result<Outcome, ChannelError> {
         match self.channels.get(name) {
-            Some(channel) => channel.send(message, target).await,
+            Some(channel) => channel.send(message, target, charge).await,
             None => Err(ChannelError::permanent("channel_not_configured")),
         }
     }

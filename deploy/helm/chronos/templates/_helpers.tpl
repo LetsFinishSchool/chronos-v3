@@ -84,3 +84,29 @@ template:
   value: {{ . | quote }}
 {{- end }}
 {{- end }}
+
+{{- define "chronos.smtpEnv" -}}
+{{- with .Values.smtp }}
+{{- if .host }}
+- name: CHRONOS_SMTP_HOST
+  value: {{ .host | quote }}
+{{- if .port }}
+- name: CHRONOS_SMTP_PORT
+  value: {{ .port | toString | quote }}
+{{- end }}
+- name: CHRONOS_SMTP_FROM
+  value: {{ required "smtp.from is required with smtp.host" .from | quote }}
+- name: CHRONOS_SMTP_TLS
+  value: {{ .tls | quote }}
+{{- if .user }}
+- name: CHRONOS_SMTP_USER
+  value: {{ .user | quote }}
+- name: CHRONOS_SMTP_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ required "smtp.existingSecret is required with smtp.user" .existingSecret }}
+      key: password
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}

@@ -6,7 +6,7 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use chronos_channels::{Channel, ChannelError, Message, Outcome, Target};
+use chronos_channels::{Channel, ChannelError, Charge, Message, Outcome, Target};
 use chronos_core::{ConsumerRegistry, Environment, Error, Frame, Outbox, OutboxEvent, PersonId};
 use chronos_domain::notifications::{Planned, Planner};
 use chronos_domain::register_planner;
@@ -110,7 +110,12 @@ impl Channel for Probe {
         self.name
     }
 
-    async fn send(&self, message: &Message, target: &Target) -> Result<Outcome, ChannelError> {
+    async fn send(
+        &self,
+        message: &Message,
+        target: &Target,
+        _: &Charge,
+    ) -> Result<Outcome, ChannelError> {
         self.calls.fetch_add(1, Ordering::SeqCst);
         self.sent
             .lock()
