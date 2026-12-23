@@ -665,6 +665,8 @@ fn schema_lists_the_registered_operations() {
             "notification.plan",
             "notification.recover",
             "notification.settle",
+            "notification_preference.list",
+            "notification_preference.set",
             "person.clear_email",
             "person.get_profile",
             "person.notification_targets",

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO notification_preference (person, event, channel, enabled) VALUES ($1, $2, $3, false) ON CONFLICT (person, event, channel) DO UPDATE SET enabled = false, updated_at = now() WHERE notification_preference.enabled RETURNING event",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "event",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "notification_preference",
+            "name": "event"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "8f22965db349e85edcc140fe433e11d56f27c1d2c1144788ff9e6cf4718f6f7b"
+}
