@@ -2,6 +2,7 @@
 title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
 sources:
+  - issue:#374
   - issue:#103
   - issue:#116
   - issue:#117
@@ -128,7 +129,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -437,4 +438,4 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Tests:** `appointment-reinstate.spec.ts`, `story-appointment-reinstate.spec.ts` (Verlauf `appointment.reinstate`, Ereignis `appointment.reinstated` per `psql`), `appointment-reinstate-a11y.spec.ts`. Test „gelöscht“: `deleted_at` und `deletion_group_id` gemeinsam setzen (CHECK). Lokal: eigene Postgres über `compose.yaml` mit Override-Port, `SQLX_OFFLINE=true` und `DATABASE_URL*` je Aufruf neu setzen.
 
 ## Texte zum abgesagten Termin (#374)
-`appointment-cancel-note` (Absagen-Dialog) verweist auf „Absage zurücknehmen“ statt zu behaupten, ein abgesagter Termin werde nicht mehr geändert; kein E2E prüft den Wortlaut. Siehe `wiki/code/wireframes.md`.
+`appointment-cancel-note` (Absagen-Dialog) verweist auf „Absage zurücknehmen“ statt zu behaupten, ein abgesagter Termin werde nicht mehr geändert; `appointment-cancel.spec.ts` prüft nur den Löschen-Satz. Siehe `wiki/code/wireframes.md`.

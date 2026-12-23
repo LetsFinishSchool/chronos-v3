@@ -2,6 +2,7 @@
 title: Wireframe-Generator und Prüfung
 type: code
 sources:
+  - issue:#374
   - issue:#114
   - designs/README.md
   - docs/req42/04-product-backlog/ticket-typen.md (DoR Punkt 4)
@@ -43,7 +44,7 @@ sources:
   - issue:#272
   - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 ---
 
 # Wireframe-Generator und Prüfung
