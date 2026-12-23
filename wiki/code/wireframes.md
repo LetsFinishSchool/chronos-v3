@@ -45,6 +45,8 @@ sources:
   - designs/wireframes/generator/S19-antwortuebersicht.py
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
+  - issue:#410
+  - designs/wireframes/generator/S38-aenderungsverlauf.py
 confidence: mittel
 last-verified: 2026-12-23
 ---
@@ -238,3 +240,10 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Offene Frage (Geräteliste):** Bei 10 Abos kann die Person kein fremdes Gerät entfernen, weil die Seite keine Geräteliste zeigt (`push_subscription.list` könnte sie liefern). Nicht Teil der Story 312.
 - **Stolpersteine:** `s105.draw_button` bricht Text nur ohne Symbol um (`width`); `button_row` setzt dafür `width`, wenn ein Button breiter als die Karte wäre, und die Beschriftung „Erneut senden“ ist kurz gehalten, damit ihr Symbol auf 320 px passt. `S30-profil.py` überschreibt beim Laden `tl.layout_line`; S312 setzt es danach neu.
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
+
+## S38 Änderungsverlauf (#410)
+- `S38-aenderungsverlauf.{excalidraw,svg}`, 21 Bildschirme je Rahmen: Termin (Zugang über das Menü „Weitere Aktionen“ aus S15, Normal, Akteur-Arten mit Platz für den Assistenten, Mehr laden normal/läuft/Fehler, Leer, Laden, Fehler, Nicht gefunden, Ohne Anmeldung) und Team (Zugang über vierte Aktion in der Teamliste, Normal, gelöscht/wiederhergestellt, Bündel zu- und ausgeklappt, Mehr laden, Leer, Laden, Fehler, Nicht gefunden).
+- **Vorschläge (PO prüft im PR):** Termin-Verlauf als Unterseite `/termine/[id]/verlauf` mit Menüpunkt „Verlauf“ (an erster Stelle, ohne Zahl der Einträge), Team-Verlauf `/teams/[id]/verlauf` mit Icon-Button „Verlauf“ als vierter Aktion der Teamzeile (S10/S12). Zeile ist ein Satz („X hat den Termin geändert“) mit Zeitpunkt rechts (Mobil darunter), Bündel (gleiche `bundle_id`) als ausklappbare Zeile „3 Teams gelöscht“, Akteur-Arten als Satzteil („Eine Regel“, „Eine unbekannte Person“).
+- **Aufbau:** Das Skript lädt S239-termin-detail, S15, S12 (und über S12 S10) und S30; `s10.ACTIONS` wird auf der von S12 geladenen Instanz um den Verlauf-Button erweitert. `tl.layout_line` wird überschrieben, damit Team-Bildschirme „Teams“ statt „Termine“ als aktiven Navigationspunkt nennen (Muster aus S30).
+- **Keine neue S105-Komponente, keine neuen Tokens.** Fehlendes Symbol `history`, ersatzweise `clock` (wie S19).
+- Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil, Tablet und Desktop angesehen.
