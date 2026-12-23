@@ -201,3 +201,30 @@ async fn a_move_names_the_new_and_the_previous_start_and_a_cancellation_the_plan
         "{texts:?}"
     );
 }
+
+#[sqlx::test]
+async fn creating_an_appointment_ends_in_sent_rows_for_the_members_but_not_the_actor(pool: PgPool) {
+    let setup = setup(pool).await;
+    let member = setup.member("de", None).await;
+    setup.create_in_new_york().await;
+    let push = Recorder::default();
+
+    setup.work(&push).await;
+
+    let rows: Vec<(Uuid, String, String, Uuid)> = sqlx::query_as(
+        "SELECT recipient, channel, status, trigger_actor FROM notification ORDER BY recipient",
+    )
+    .fetch_all(&setup.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        rows,
+        [(
+            member.uuid(),
+            "push".to_owned(),
+            "sent".to_owned(),
+            setup.actor.id().uuid()
+        )]
+    );
+    assert_eq!(push.sent.lock().unwrap().len(), 1);
+}
