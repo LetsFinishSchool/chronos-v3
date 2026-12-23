@@ -19,6 +19,10 @@ sources:
   - frontend/app/src/lib/appointments/response-state.ts
   - frontend/e2e/response-set.spec.ts
   - issue:#359
+  - issue:#305
+  - frontend/app/src/lib/appointments/NextCard.svelte
+  - frontend/app/src/lib/appointments/AppointmentRow.svelte
+  - frontend/e2e/response-next.spec.ts
   - frontend/app/src/lib/appointments/AppointmentDeleteDialog.svelte
   - frontend/app/src/lib/appointments/flash.ts
   - frontend/e2e/appointment-delete.spec.ts
@@ -414,3 +418,10 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Navigation:** `alsoAt` und der Typ-Eintrag sind entfernt; `/` hat in Seitenleiste, Rail und Leiste kein `aria-current`.
 - **Tests:** `home.spec.ts` mockt `appointment.list` (`e2e/support/appointment-entries.ts`, `appointmentEntry`), weil der echte Server die Termine aller Tests der Person liefert und „der nächste“ nie eindeutig wäre. Der Link „Alle Termine“ matcht `getByRole("link", { name: "Termine" })` ohne `exact`: Locator in `app-frame.spec.ts` auf `exact: true` umgestellt.
 - **Stolperstein Port 4318:** Mehrere Worktrees teilen den festen Port (`reuseExistingServer`); ein Lauf trifft dann den Server eines anderen Branches mit anderem Frontend (Symptome: alte Überschrift, `ERR_CONNECTION_REFUSED` mitten im Lauf). Lokal eine nicht eingecheckte Kopie von `playwright.config.ts` mit anderem Port und eigener Postgres-Instanz (`docker run postgres:19` mit `tools/db/init-roles.sql`, Migration mit `SQLX_OFFLINE=true cargo run --locked -- migrate`) verwenden. Specs mit festem `baseURL` 4318 (Origin-Header) laufen dort nicht.
+
+## Antwort in Terminzeile und Karte „Als Nächstes“ (#305)
+- **Zeile:** `AppointmentRow` zeigt rechts das Antwortbadge aus `rowBadge(appointment, now)` in `response-state.ts` (ohne Buttons, die Zeile ist ein Link). Abgesagt: nur „Termin abgesagt“, „Nur Zeitpunkt“: nichts; vor Beginn offen „Noch nicht geantwortet“ (Warnung), mit Antwort „Zugesagt“/„Abgesagt“; nach Beginn zusätzlich neutral „Nicht geantwortet“. Gilt auch auf `/termine/vergangen` (gleiche Komponente). `ResponseBlock` nutzt dieselben Bausteine (`blockBadge`, `givenBadge`), die Texte kommen über `AnswerBadge.key`.
+- **Karte:** `NextCard` ist ein `<article>` mit **gestrecktem Link**: Der Link liegt auf dem Titel, `::after` (`position: absolute; inset: 0` auf der Karte als `position: relative`) macht die ganze Karte zum Ziel, der Linkname bleibt der Titel. Nur die `.button` des Blocks liegen darüber (`z-index: 1`), die freie Fläche des Blocks öffnet weiter das Detail. Der Fokusring sitzt auf `::after`.
+- **Kompakt:** `ResponseBlock` hat die Prop `compact`: `div` statt `section`, Titel als `p` statt `h2` (die Karte hat schon ihr `h2` „Als Nächstes“), ohne Rahmen, Hintergrund, Hervorhebung. Die `id` enthält die Termin-ID.
+- **Zustand:** `NextCard` hält die gespeicherte Antwort lokal (`saved ?? appointment.my_response`), die Liste lädt nicht neu; `onstale` ist leer, der Block zeigt die Warnung.
+- **Tests:** Unit `response-state.test.ts` (`rowBadge`), `ResponseBlock.test.ts` (compact); E2E `response-next.spec.ts` (Muster: echter Server, `appointment.list` per `route.fetch()` auf die eigenen Termine gefiltert, damit „der nächste“ eindeutig ist; Startseite braucht `mockSession`). `home.spec.ts` und `appointment-entries.ts` (`my_response`) angepasst.
