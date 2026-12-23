@@ -11,5 +11,8 @@ mod token;
 
 pub use keys::{CryptoError, KEY_LEN, SessionKeys, SessionKeysError};
 pub use refresh::RefreshClaim;
-pub use store::{IDLE_TIMEOUT, LAST_SEEN_RESOLUTION, REFRESH_INTERVAL, SessionError, SessionStore};
+pub use store::{
+    DEFAULT_OPERATOR_ROLE, IDLE_TIMEOUT, LAST_SEEN_RESOLUTION, REFRESH_INTERVAL, SessionError,
+    SessionStore,
+};
 pub use token::SessionToken;

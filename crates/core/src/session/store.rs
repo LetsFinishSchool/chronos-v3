@@ -22,6 +22,10 @@ pub const IDLE_TIMEOUT: Duration = Duration::from_secs(30 * 24 * 60 * 60);
 /// So selten wird `last_seen_at` höchstens fortgeschrieben, damit nicht jede Anfrage schreibt.
 pub const LAST_SEEN_RESOLUTION: Duration = Duration::from_secs(60 * 60);
 
+/// Name der Rolle, die jemanden zum Betreiber macht, wenn `CHRONOS_OPERATOR_ROLE` nichts anderes
+/// bestimmt.
+pub const DEFAULT_OPERATOR_ROLE: &str = "chronos-operator";
+
 /// Abstand bis zur ersten Erneuerung beim Keycloak (Heartbeat, ADR-008).
 pub const REFRESH_INTERVAL: Duration = Duration::from_secs(6 * 60 * 60);
 
@@ -89,11 +93,23 @@ impl SessionStore {
         Self { pool, keys }
     }
 
-    /// Legt eine Sitzung an. Gespeichert werden nur der Hash des Tokens und das verschlüsselte
-    /// Refresh-Token.
+    /// Legt eine Sitzung ohne Betreiber-Merkmal an. Gespeichert werden nur der Hash des Tokens
+    /// und das verschlüsselte Refresh-Token.
     pub async fn create(
         &self,
         person: PersonId,
+        oidc_session_id: Option<&str>,
+        refresh_token: &str,
+        now: SystemTime,
+    ) -> Result<SessionToken, SessionError> {
+        self.insert(person, false, oidc_session_id, refresh_token, now)
+            .await
+    }
+
+    async fn insert(
+        &self,
+        person: PersonId,
+        operator: bool,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
         now: SystemTime,
@@ -106,11 +122,11 @@ impl SessionStore {
         sqlx::query(
             "INSERT INTO session (token_hash, person_id, oidc_session_id, \
                  refresh_token_ciphertext, refresh_token_nonce, key_id, \
-                 created_at, last_seen_at, next_refresh_at) \
+                 created_at, last_seen_at, next_refresh_at, operator) \
              VALUES ($1, $2, $3, $4, $5, $6, \
                  'epoch'::timestamptz + $7 * interval '1 microsecond', \
                  'epoch'::timestamptz + $7 * interval '1 microsecond', \
-                 'epoch'::timestamptz + $8 * interval '1 microsecond')",
+                 'epoch'::timestamptz + $8 * interval '1 microsecond', $9)",
         )
         .bind(hash.as_slice())
         .bind(person.uuid())
@@ -120,6 +136,7 @@ impl SessionStore {
         .bind(sealed.key_id)
         .bind(now)
         .bind(next_refresh)
+        .bind(operator)
         .execute(&self.pool)
         .await?;
         Ok(token)
@@ -128,11 +145,13 @@ impl SessionStore {
     /// Beendet die Anmeldung beim Identitätsdienst: ordnet `subject` seiner Person zu (legt sie
     /// beim ersten Mal an) und beginnt deren Sitzung. Eine zweite Anmeldung derselben Kennung
     /// ergibt dieselbe Person mit einer weiteren Sitzung. `display_name` belegt den Namen der
-    /// Person vor, solange sie keinen hat (siehe `find_or_create_by_subject`).
+    /// Person vor, solange sie keinen hat (siehe `find_or_create_by_subject`). `operator` ist das
+    /// Merkmal der Sitzung, nicht der Person: Es stammt aus der Rolle bei dieser Anmeldung.
     pub async fn sign_in(
         &self,
         subject: &str,
         display_name: Option<&str>,
+        operator: bool,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
         now: SystemTime,
@@ -141,7 +160,7 @@ impl SessionStore {
             let mut conn = self.pool.acquire().await?;
             find_or_create_by_subject(&mut conn, subject, display_name).await?
         };
-        self.create(person, oidc_session_id, refresh_token, now)
+        self.insert(person, operator, oidc_session_id, refresh_token, now)
             .await
     }
 
@@ -156,9 +175,10 @@ impl SessionStore {
         let now = micros(now)?;
         let idle_cutoff = now.saturating_sub(micros_of(IDLE_TIMEOUT)?);
         let write_cutoff = now.saturating_sub(micros_of(LAST_SEEN_RESOLUTION)?);
-        let row: Option<(Uuid, bool)> = sqlx::query_as(
+        let row: Option<(Uuid, bool, bool)> = sqlx::query_as(
             "SELECT s.person_id, \
-                 s.last_seen_at < 'epoch'::timestamptz + $3 * interval '1 microsecond' \
+                 s.last_seen_at < 'epoch'::timestamptz + $3 * interval '1 microsecond', \
+                 s.operator \
              FROM session s JOIN person p ON p.id = s.person_id AND p.kind = 'person' \
              WHERE s.token_hash = $1 \
                AND s.last_seen_at > 'epoch'::timestamptz + $2 * interval '1 microsecond'",
@@ -168,7 +188,7 @@ impl SessionStore {
         .bind(write_cutoff)
         .fetch_optional(&self.pool)
         .await?;
-        let Some((person, needs_update)) = row else {
+        let Some((person, needs_update, operator)) = row else {
             return Ok(None);
         };
         if needs_update {
@@ -182,7 +202,12 @@ impl SessionStore {
             .execute(&self.pool)
             .await?;
         }
-        Ok(Some(Principal::person(PersonId::new(person))))
+        let person = PersonId::new(person);
+        Ok(Some(if operator {
+            Principal::operator(person)
+        } else {
+            Principal::person(person)
+        }))
     }
 
     /// Beendet die Sitzung. Idempotent.

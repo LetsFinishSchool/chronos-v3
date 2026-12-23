@@ -12,11 +12,15 @@ use axum::body::{Body, to_bytes};
 use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, MockKey};
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
+use chronos_core::schema::JsonSchema;
 use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
-use chronos_core::{Environment, Frame};
+use chronos_core::{
+    Context, Environment, Error, Frame, Mode, Operation, Scope, register_operation,
+};
 use chronos_web::{Instance, InstanceLabel};
 // Bindet `chronos-domain` ein, damit die Team-Operationen im Verzeichnis der Operationen stehen.
 use chronos_domain as _;
+use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
@@ -57,6 +61,10 @@ impl World {
     }
 
     async fn with_environment(pool: PgPool, environment: Environment) -> Self {
+        Self::build(pool, environment, None).await
+    }
+
+    async fn build(pool: PgPool, environment: Environment, operator_role: Option<&str>) -> Self {
         let mock = MockIdentityService::start().await;
         let clock = Clock::new();
         let keys = SessionKeys::new("k1", [("k1".to_owned(), [7; KEY_LEN])]).unwrap();
@@ -71,6 +79,10 @@ impl World {
             let clock = clock.clone();
             move || clock.now()
         });
+        let auth = match operator_role {
+            Some(role) => auth.with_operator_role(role),
+            None => auth,
+        };
         let app = chronos_web::router(
             Path::new(NO_FRONTEND),
             Frame::new(pool.clone(), environment),
@@ -1076,4 +1088,97 @@ async fn logout_only_accepts_post(pool: PgPool) {
     let reply = world.browser().get(BACKCHANNEL_LOGOUT).await;
 
     assert_eq!(reply.status, StatusCode::METHOD_NOT_ALLOWED);
+}
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+struct ProbeParams {}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+struct Probed {
+    reached: bool,
+}
+
+/// Nur für den Betreiber ausführbar; belegt, dass die Sitzung das Merkmal bis in den Rahmen trägt.
+struct OperatorProbe;
+
+impl Operation for OperatorProbe {
+    type Params = ProbeParams;
+    type Output = Probed;
+    const NAME: &'static str = "auth_probe.operator_only";
+    const DESCRIPTION: &'static str = "Test operation reserved for the operator.";
+    const MODE: Mode = Mode::Read;
+
+    fn scope(_params: &ProbeParams) -> Scope {
+        Scope::Operator
+    }
+
+    async fn run(_ctx: &mut Context<'_>, _params: ProbeParams) -> Result<Probed, Error> {
+        Ok(Probed { reached: true })
+    }
+}
+register_operation!(OperatorProbe);
+
+const OPERATOR_ROLE: &str = "chronos-operator";
+
+async fn probe_as(world: &World, roles: &[&str]) -> Reply {
+    world.mock.set_roles("user-1", roles);
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    browser.call("auth_probe.operator_only", json!({})).await
+}
+
+#[sqlx::test]
+async fn the_operator_role_makes_the_session_an_operator(pool: PgPool) {
+    let world = World::new(pool).await;
+
+    let reply = probe_as(&world, &[OPERATOR_ROLE]).await;
+
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.json());
+    assert_eq!(reply.json(), json!({ "reached": true }));
+}
+
+#[sqlx::test]
+async fn without_the_role_an_operator_operation_is_not_found(pool: PgPool) {
+    for roles in [&[][..], &["chronos-editor"][..]] {
+        let world = World::new(pool.clone()).await;
+        let reply = probe_as(&world, roles).await;
+        assert_eq!(reply.status, StatusCode::NOT_FOUND, "{roles:?}");
+        assert_eq!(reply.json()["code"], "not_found");
+    }
+}
+
+#[sqlx::test]
+async fn a_login_without_a_roles_claim_is_no_operator(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+
+    let reply = browser.call("auth_probe.operator_only", json!({})).await;
+
+    assert_eq!(reply.status, StatusCode::NOT_FOUND);
+}
+
+#[sqlx::test]
+async fn the_configured_role_name_decides(pool: PgPool) {
+    let world = World::build(pool, Environment::Production, Some("betrieb")).await;
+
+    let default_name = probe_as(&world, &[OPERATOR_ROLE]).await;
+    let configured = probe_as(&world, &["betrieb"]).await;
+
+    assert_eq!(default_name.status, StatusCode::NOT_FOUND);
+    assert_eq!(configured.status, StatusCode::OK);
+}
+
+#[sqlx::test]
+async fn the_session_endpoint_does_not_reveal_the_operator_role(pool: PgPool) {
+    let world = World::new(pool).await;
+    world.mock.set_roles("user-1", &[OPERATOR_ROLE]);
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+
+    let reply = browser.get("/api/v1/session").await;
+
+    assert_eq!(reply.json(), json!({ "authenticated": true }));
 }

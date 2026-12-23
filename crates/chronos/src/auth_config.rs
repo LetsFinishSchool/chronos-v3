@@ -6,7 +6,7 @@ use std::io;
 
 use chronos_adapters::identity::{OidcClient, OidcConfig, Secret};
 use chronos_core::Environment;
-use chronos_core::session::{SessionKeys, SessionStore};
+use chronos_core::session::{DEFAULT_OPERATOR_ROLE, SessionKeys, SessionStore};
 use chronos_web::Auth;
 use sqlx::PgPool;
 
@@ -16,6 +16,7 @@ const ENV_CLIENT_ID: &str = "CHRONOS_OIDC_CLIENT_ID";
 const ENV_CLIENT_SECRET: &str = "CHRONOS_OIDC_CLIENT_SECRET";
 const ENV_CLIENT_SECRET_FILE: &str = "CHRONOS_OIDC_CLIENT_SECRET_FILE";
 const ENV_SESSION_KEYS: &str = "CHRONOS_SESSION_KEYS";
+const ENV_OPERATOR_ROLE: &str = "CHRONOS_OPERATOR_ROLE";
 
 /// Woher die Werte kommen; Tests setzen eigene Quellen statt der Prozessumgebung.
 pub(crate) struct Sources<'a> {
@@ -25,6 +26,7 @@ pub(crate) struct Sources<'a> {
 
 pub(crate) struct AuthSettings {
     public_url: String,
+    operator_role: String,
     identity: IdentitySettings,
 }
 
@@ -34,6 +36,7 @@ pub(crate) struct IdentitySettings {
     client_id: String,
     client_secret: Secret,
     pub(crate) session_keys: SessionKeys,
+    pub(crate) operator_role: String,
 }
 
 /// Die Variablen des Identitätsdienstes, noch ungeprüft.
@@ -68,7 +71,11 @@ impl IdentityVariables {
         .all(|value| value.is_none())
     }
 
-    fn parse(self, sources: &Sources<'_>) -> Result<IdentitySettings, String> {
+    fn parse(
+        self,
+        sources: &Sources<'_>,
+        operator_role: String,
+    ) -> Result<IdentitySettings, String> {
         let issuer = required(ENV_ISSUER, self.issuer)?;
         let client_id = required(ENV_CLIENT_ID, self.client_id)?;
         let client_secret = match (self.secret_variable, self.secret_file) {
@@ -100,8 +107,26 @@ impl IdentityVariables {
             client_id,
             client_secret: Secret::new(client_secret),
             session_keys,
+            operator_role,
         })
     }
+}
+
+/// Geprüft wird auch ohne Anmeldekonfiguration: Ein Tippfehler soll beim Start auffallen, nicht
+/// erst, wenn die Anmeldung eingerichtet ist.
+fn operator_role(sources: &Sources<'_>) -> Result<String, String> {
+    let Some(role) = (sources.variable)(ENV_OPERATOR_ROLE) else {
+        return Ok(DEFAULT_OPERATOR_ROLE.to_owned());
+    };
+    if role.trim().is_empty() {
+        return Err(format!("{ENV_OPERATOR_ROLE} must not be empty"));
+    }
+    if role.chars().any(|c| c.is_whitespace() || c.is_control()) {
+        return Err(format!(
+            "{ENV_OPERATOR_ROLE} must not contain whitespace or control characters"
+        ));
+    }
+    Ok(role)
 }
 
 /// Produktion verlangt die ganze Konfiguration. Sonst darf sie ganz fehlen (Testmodus, dann gibt
@@ -110,6 +135,7 @@ pub(crate) fn load(
     environment: Environment,
     sources: &Sources<'_>,
 ) -> Result<Option<AuthSettings>, String> {
+    let operator_role = operator_role(sources)?;
     let public_url = (sources.variable)(ENV_PUBLIC_URL);
     let identity = IdentityVariables::read(sources);
     if public_url.is_none() && identity.is_unset() && environment.allows_test_principal() {
@@ -118,18 +144,20 @@ pub(crate) fn load(
     let public_url = required(ENV_PUBLIC_URL, public_url)?;
     Ok(Some(AuthSettings {
         public_url,
-        identity: identity.parse(sources)?,
+        identity: identity.parse(sources, operator_role.clone())?,
+        operator_role,
     }))
 }
 
 /// Für den Worker: Ohne jede Angabe gibt es nichts zu erneuern (`None`), eine halbe
 /// Konfiguration ist ein Fehler. Anders als bei [`load`] zwingt die Umgebung nichts auf.
 pub(crate) fn load_identity(sources: &Sources<'_>) -> Result<Option<IdentitySettings>, String> {
+    let operator_role = operator_role(sources)?;
     let identity = IdentityVariables::read(sources);
     if identity.is_unset() {
         return Ok(None);
     }
-    identity.parse(sources).map(Some)
+    identity.parse(sources, operator_role).map(Some)
 }
 
 fn required(name: &str, value: Option<String>) -> Result<String, String> {
@@ -153,6 +181,7 @@ pub(crate) fn build(settings: AuthSettings, pool: PgPool) -> Result<Auth, String
     let session_keys = settings.identity.session_keys;
     let sessions = SessionStore::new(pool, session_keys.clone());
     Auth::new(&settings.public_url, client, sessions, session_keys)
+        .map(|auth| auth.with_operator_role(settings.operator_role))
         .map_err(|error| format!("{ENV_PUBLIC_URL}: {error}"))
 }
 
@@ -344,6 +373,49 @@ mod tests {
         variables.insert(ENV_SESSION_KEYS, format!("k1={}", STANDARD.encode([1; 32])));
         let error = run_identity(&variables).err().unwrap();
         assert!(error.contains(ENV_SESSION_KEYS), "{error}");
+    }
+
+    fn with_role(role: &str) -> BTreeMap<&'static str, String> {
+        let mut variables = valid();
+        variables.insert(ENV_OPERATOR_ROLE, role.to_owned());
+        variables
+    }
+
+    #[test]
+    fn the_operator_role_defaults_and_can_be_set() {
+        let settings = run(Environment::Production, &valid(), None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(settings.operator_role, "chronos-operator");
+        assert_eq!(settings.identity.operator_role, "chronos-operator");
+
+        let settings = run(Environment::Production, &with_role("betrieb"), None)
+            .unwrap()
+            .unwrap();
+        assert_eq!(settings.operator_role, "betrieb");
+        assert_eq!(settings.identity.operator_role, "betrieb");
+        let worker = run_identity(&with_role("betrieb")).unwrap().unwrap();
+        assert_eq!(worker.operator_role, "betrieb");
+    }
+
+    #[test]
+    fn an_empty_or_malformed_operator_role_is_an_error_everywhere() {
+        for role in ["", "  ", "two words", "tab\there", "line\nbreak"] {
+            let variables = with_role(role);
+            for environment in [Environment::Production, Environment::Test] {
+                let error = run(environment, &variables, None).err().unwrap();
+                assert!(error.contains(ENV_OPERATOR_ROLE), "{role:?}: {error}");
+            }
+            let error = run_identity(&variables).err().unwrap();
+            assert!(error.contains(ENV_OPERATOR_ROLE), "{role:?}: {error}");
+        }
+    }
+
+    #[test]
+    fn a_bad_operator_role_is_an_error_even_without_any_login_configuration() {
+        let variables = BTreeMap::from([(ENV_OPERATOR_ROLE, String::new())]);
+        assert!(run(Environment::Test, &variables, None).is_err());
+        assert!(run_identity(&variables).is_err());
     }
 
     #[test]

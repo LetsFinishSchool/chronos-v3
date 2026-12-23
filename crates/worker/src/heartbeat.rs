@@ -6,7 +6,7 @@
 use std::time::{Duration, SystemTime};
 
 use chronos_adapters::identity::{IdentityProvider, RefreshError, Refreshed, Secret};
-use chronos_core::session::{REFRESH_INTERVAL, SessionError, SessionStore};
+use chronos_core::session::{DEFAULT_OPERATOR_ROLE, REFRESH_INTERVAL, SessionError, SessionStore};
 use tokio::time::{sleep, timeout};
 use tokio_util::sync::CancellationToken;
 use tracing::{error, info, warn};
@@ -44,6 +44,9 @@ pub struct HeartbeatConfig {
     pub shutdown_grace: Duration,
     pub alarm_after: Duration,
     pub alarm_interval: Duration,
+    /// Role in the ID token that makes a session an operator session. A renewal that brings
+    /// roles sets the flag again, so a revoked role ends the operator rights.
+    pub operator_role: String,
 }
 
 impl Default for HeartbeatConfig {
@@ -58,6 +61,7 @@ impl Default for HeartbeatConfig {
             shutdown_grace: Duration::from_secs(5),
             alarm_after: 60 * MINUTE,
             alarm_interval: 60 * MINUTE,
+            operator_role: DEFAULT_OPERATOR_ROLE.to_owned(),
         }
     }
 }
@@ -103,7 +107,7 @@ pub async fn refresh_next<I: IdentityProvider>(
     now: SystemTime,
     shutdown: &CancellationToken,
 ) -> Result<Step, SessionError> {
-    let Some(claim) = store.claim_due_for_refresh(now).await? else {
+    let Some(mut claim) = store.claim_due_for_refresh(now).await? else {
         return Ok(Step::Idle);
     };
     let refresh_token = match claim.refresh_token() {
@@ -119,6 +123,11 @@ pub async fn refresh_next<I: IdentityProvider>(
     };
     match result {
         Ok(refreshed) => {
+            if let Some(roles) = &refreshed.roles {
+                claim
+                    .set_operator(roles.contains(&config.operator_role))
+                    .await?;
+            }
             claim
                 .store_refreshed(
                     refreshed.refresh_token.expose(),

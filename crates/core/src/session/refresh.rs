@@ -92,6 +92,17 @@ impl RefreshClaim {
         String::from_utf8(plain).map_err(|_| CryptoError::Rejected)
     }
 
+    /// Setzt das Betreiber-Merkmal der Sitzung. Wirksam mit dem Abschluss des Anspruchs, also
+    /// zusammen mit dem rotierten Refresh-Token.
+    pub async fn set_operator(&mut self, operator: bool) -> Result<(), SessionError> {
+        sqlx::query("UPDATE session SET operator = $2 WHERE token_hash = $1")
+            .bind(&self.token_hash)
+            .bind(operator)
+            .execute(&mut *self.transaction)
+            .await?;
+        Ok(())
+    }
+
     /// Speichert das rotierte Refresh-Token (mit dem aktuellen Schlüssel), setzt die
     /// Fehlschlagserie zurück und gibt die Sperre frei.
     pub async fn store_refreshed(

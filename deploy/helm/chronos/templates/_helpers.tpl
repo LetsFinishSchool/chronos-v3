@@ -79,4 +79,8 @@ template:
     secretKeyRef:
       name: {{ $secret }}
       key: session-keys
+{{- with .Values.oidc.operatorRole }}
+- name: CHRONOS_OPERATOR_ROLE
+  value: {{ . | quote }}
+{{- end }}
 {{- end }}

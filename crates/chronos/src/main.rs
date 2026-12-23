@@ -14,7 +14,7 @@ use chronos_core::db::{self, SchemaError};
 use chronos_core::session::SessionStore;
 use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_worker::{
-    LogConsumer, PlanConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge,
+    HeartbeatConfig, LogConsumer, PlanConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge,
 };
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -338,6 +338,10 @@ async fn worker() -> Result<(), Failure> {
         return Ok(());
     };
     let client = auth_config::oidc_client(&identity).map_err(Failure::Config)?;
+    let heartbeat = HeartbeatConfig {
+        operator_role: identity.operator_role,
+        ..heartbeat
+    };
     let store = SessionStore::new(pool, identity.session_keys);
     tokio::join!(
         processing,
