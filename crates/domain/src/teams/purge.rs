@@ -25,9 +25,9 @@ async fn lock_expired_teams(connection: &mut PgConnection) -> Result<Vec<Uuid>, 
 }
 
 /// Termine abgelaufener Teams (Fremdschlüssel `appointment.team_id`) und einzeln gelöschte
-/// Termine nach Ablauf der Frist, samt ihren Rückmeldungen, Nachrichten und Verlaufseinträgen. Zuerst, weil
-/// `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in Kennungsreihenfolge
-/// gesperrt, wie bei den Teams.
+/// Termine nach Ablauf der Frist, samt ihren Rückmeldungen, Nachrichten und Verlaufseinträgen.
+/// Zuerst, weil `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in
+/// Kennungsreihenfolge gesperrt, wie bei den Teams.
 async fn purge_appointments(
     connection: &mut PgConnection,
     teams: &[Uuid],
