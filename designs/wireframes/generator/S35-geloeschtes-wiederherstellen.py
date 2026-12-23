@@ -109,20 +109,20 @@ def link_text(pen, x, y, text, width=None, style="nav", color="text.brand"):
     h = pen.text(x, y, text, style, color, width=width)[1]
     size, line = T.type_style(style)["size"], T.type_style(style)["line"]
     for n, part in enumerate(wrap(text, width, size) if width else [text]):
-        lw = Pen().text(0, 0, part, style, color)[0]
+        lw = Pen().text(0, 0, part.rstrip(), style, color)[0]
         base = y + n * line + line - 3
         pen.line(x, base, x + lw, base, T.color(color), width=1)
     return h
 
 
-def draw_disclosure(pen, x, y, expanded, count, disabled=False):
-    """Link „Enthaltene anzeigen (8)“ mit Winkel; aria-expanded."""
+def draw_disclosure(pen, x, y, expanded, count, width, disabled=False):
+    """Link „Enthaltene anzeigen (8)“ mit Winkel, bricht bei Platzmangel um; aria-expanded."""
     label = "%s (%d)" % ("Enthaltene ausblenden" if expanded else "Enthaltene anzeigen", count)
     color = "text.muted" if disabled else "text.brand"
-    lw, lh = Pen().text(0, 0, label, "nav", color)
+    shift = ICON_SM + T.px("space.1")
+    lh = Pen().text(0, 0, label, "nav", color)[1]
     pen.icon("chevron-down" if expanded else "chevron-right", x, y + (lh - ICON_SM) / 2, ICON_SM, color)
-    pen.text(x + ICON_SM + T.px("space.1"), y, label, "nav", color)
-    return lh
+    return pen.text(x + shift, y, label, "nav", color, width=width - shift)[1]
 
 
 def draw_lead(pen, x, y, item):
@@ -158,7 +158,7 @@ def draw_entry(pen, x, y, width, bp, item, ctx, child=False, separator=False):
     if item.get("children") and not child:
         expanded = item["id"] in ctx.get("expanded", ())
         cy += T.px("space.1") + draw_disclosure(pen, text_x, cy + T.px("space.1"), expanded, len(item["children"]),
-                                                 busy == item["id"])
+                                                 text_w, busy == item["id"])
     if blocked:
         cy += T.px("space.1") + link_text(pen, text_x, cy + T.px("space.1"), blocked, text_w)
     content_bottom = cy
