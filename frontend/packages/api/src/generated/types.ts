@@ -496,6 +496,57 @@ time_zone: string
  */
 title: string
 }
+/**
+ * Parameters of `cost.summary`.
+ */
+export interface CostSummaryParams {
+/**
+ * Start of the period as RFC 3339 timestamp, inclusive.
+ */
+from: string
+/**
+ * Only cost items of this provider; all providers if omitted.
+ */
+provider?: (string | null)
+/**
+ * End of the period as RFC 3339 timestamp, exclusive. Must not be before `from`.
+ */
+to: string
+}
+/**
+ * Sums per person and per team.
+ */
+export interface CostSummaryResult {
+/**
+ * One line per person or team, highest total first.
+ */
+lines: CostSummaryLine[]
+/**
+ * Sum over all lines in micro-euros.
+ */
+total_micro_eur: number
+}
+/**
+ * Sum of the cost items charged to one person or one team.
+ */
+export interface CostSummaryLine {
+/**
+ * Number of cost items, failed ones included.
+ */
+count: number
+/**
+ * Identifier of that person or team.
+ */
+id: string
+/**
+ * Whether `id` is a person or a team.
+ */
+kind: ("person" | "team")
+/**
+ * Sum of the amounts in micro-euros (1 EUR = 1,000,000).
+ */
+total_micro_eur: number
+}
 export interface NotificationPlanParams {
 /**
  * Id of the outbox event to plan deliveries for.

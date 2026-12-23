@@ -3,14 +3,17 @@ title: Kostenerfassung (Tabelle und Typen)
 type: code
 sources:
   - issue:#314
+  - issue:#322
   - docs/arc42/08-konzepte/K-005-kostenerfassung.md
   - docs/req42/07-randbedingungen/RB-010-kostenzuordnung.md
   - docs/req42/06-qualitaet/QA-009-kostentransparenz.md
   - crates/chronos/migrations/20261218000000_cost_item.sql
   - crates/core/src/costs.rs
   - crates/chronos/tests/cost_item.rs
+  - crates/domain/src/costs/summary.rs
+  - crates/chronos/tests/cost_summary.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-19
 ---
 
 # Kostenerfassung (#314)
@@ -26,6 +29,14 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 ## Typen (`chronos_core::costs`)
 - `MicroEur` (nicht negativ, `new` prüft, `checked_add` gibt bei Überlauf `None`), `Attribution::{Person(PersonId), Team(Uuid)}` (kein Standardwert, keine Variante „keine“), `Outcome`, `CostItem`, `CostItemId`, `CostError`.
 - `CostRecorder::record` nimmt eine **eigene** Verbindung aus dem Pool, nie die Transaktion einer Operation: Der Anbieteraufruf ist berechnet, auch wenn die Operation zurückrollt. `occurred_at` setzt die Datenbank (`now()`). `Outcome` steht nur im Modul, nicht an der Wurzel (Namenskollision mit `frame::Outcome`).
+
+## Operation `cost.summary` (#322)
+- `crates/domain/src/costs/summary.rs`, `MODE` `Read`, `Scope::Operator` (Nicht-Betreiber, Gast, Regel: `not_found`; über HTTP 404, ohne Sitzung 401).
+- Parameter `from`, `to` (RFC 3339, halboffen `[from, to)`, `to` vor `from` oder unlesbar: `validation_error` mit `field`), optional `provider`. Ausgabe `lines` (`kind` `person`/`team`, `id`, `count`, `total_micro_eur`; Betrag absteigend) und `total_micro_eur`. Alle Posten zählen, auch `failed`.
+- Summe je Zeile in SQL (`sum(...)::bigint`): Überlauf wirft SQLSTATE `22003`, den die Operation auf `internal` abbildet; die Gesamtsumme läuft über `MicroEur::checked_add`.
+- Zeitgrenzen gehen als Mikrosekunden mit der exakten SQL-Form aus [Zeitgrundlage](zeit.md) an die Abfrage; die Parameter brauchen `$n::bigint`, sonst leitet sqlx `int4` ab.
+- Über HTTP ist ein Betreiber im Test-Modus nicht erreichbar (`test_operator` gibt es nur im Rahmen); der HTTP-Test belegt nur 404/401. Betreiber über HTTP folgt mit dem Login-Pfad (#320).
+- Tests: `crates/chronos/tests/cost_summary.rs`. Nicht Teil: Einzelposten, Oberfläche, Limits.
 
 ## Stolpersteine
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
