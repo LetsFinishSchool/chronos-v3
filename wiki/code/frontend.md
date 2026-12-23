@@ -8,6 +8,12 @@ sources:
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
+  - issue:#331
+  - frontend/app/src/lib/notifications/
+  - frontend/e2e/support/notifications.ts
+  - frontend/e2e/notifications-email.spec.ts
+  - frontend/e2e/notifications-push.spec.ts
+  - frontend/e2e/notifications-a11y.spec.ts
   - frontend/app/static/sw.js
   - frontend/app/static/sw-core.js
   - frontend/app/static/offline.html
@@ -470,3 +476,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Stolperstein:** Ein zweiter Link im selben Tab ändert nur das Fragment, die Seite lädt nicht neu; `svelte:window onhashchange` startet die Aufnahme neu (`round`). In Playwright gilt dasselbe für `page.goto` auf dieselbe Adresse mit anderem Fragment.
 - **E2E** (`email-confirm.spec.ts`): nachgebildetes API, echter Server mit Zeilen direkt in `email_confirmation` (Token-Hash = SHA-256 des Token-Textes, `decode(…, 'hex')`), Test-Principal über `membership` eines frisch angelegten Teams. Die Prüfung „Profil zeigt bestätigt“ liegt bei #331 (Profilkarte fehlt noch), hier wird `person.notification_targets` geprüft.
 - **Stolperstein lokale Datenbank:** Eine auf anderem Branch migrierte gemeinsame Datenbank meldet „previously applied but has been modified“. Eigene Datenbank anlegen (`CREATE DATABASE chronos_<n>` mit der Migrationsrolle), dort `cargo sqlx migrate run --source crates/chronos/migrations`, `DATABASE_URL(_APP)` darauf setzen.
+## Abschnitt „Benachrichtigungen“ im Profil (#331)
+- **Aufbau:** `src/lib/notifications/`: `api.ts` (Client-Schicht, Ergebnisarten statt Ausnahmen; `validateEmail` prüft wie der Server), `push.ts` (Gerätelogik mit austauschbarem `PushBrowser`), `NotificationSettings.svelte` (Abschnitt, lädt `person.notification_targets`, Skelett/Fehler), `EmailCard`, `EmailRemoveDialog`, `PushCard`, `PushRemoveDialog`. Eingebaut unter dem Profilformular in `routes/profil/+page.svelte`, lädt unabhängig vom Profil.
+- **`getInstance()`** liefert jetzt `vapidPublicKey` (`null` ohne Schlüssel; ein unbrauchbarer Wert zählt als `null`, damit das Staging-Band nicht verschwindet). `enablePush` holt ihn beim Klick frisch.
+- **Push-Ablauf:** Zustände `ios-install` (vor `unsupported`, denn im iOS-Tab fehlt die API nur wegen der fehlenden App), `unsupported`, `denied`, `active` (Abo-ID über `push_subscription.find` mit dem Endpunkt aus `getSubscription()`), `off`. `Notification.requestPermission()` steht vor jedem `await`. Entfernen: erst Server (`push_subscription.remove`, `not_found` gilt als erledigt), dann `unsubscribe()` (Fehler ignoriert); so bleibt bei Serverfehler ein neuer Versuch möglich. Wird der Service Worker nie bereit (z. B. Playwright blockiert ihn), bricht `READY_TIMEOUT_MS` (4 s) ab: Info-Meldung mit „Erneut prüfen“, bewusst kein `role=alert`, damit bestehende Tests mit `getByRole("alert")` nicht stolpern. Texte dazu (`notify-push-error-detect`, `notify-push-retry`) stehen nicht im Wireframe.
+- **Dialoge:** Fokus beim Öffnen auf „Abbrechen“; nach Erfolg zuerst `open = false`, dann Fokus setzen (sonst gibt das native `dialog` den Fokus an den entfernten Auslöser zurück).
+- **E2E:** `support/notifications.ts` mit `FakeTargets` (alle Operationen nachgebildet, `failNext`) und `mockPush` (Init-Script ersetzt `navigator.serviceWorker`, `Notification`, `PushManager`; iOS und fehlende API einstellbar). Die Tests ändern nie die Ziele des gemeinsamen Test-Principals. Stolpersteine: `getByRole("button", { name: "Speichern" })` trifft „Adresse speichern“ (Teilname), daher `exact: true` in `profile.spec.ts`; `[aria-busy=true]` im Abschnitt suchen, das Profil setzt es auch; die Fokusprüfung im Dialog muss `body` zulassen (Fokus geht hinter dem letzten Element an die Browser-Oberfläche).
+- **Stolperstein Port 4318:** Läuft in einem anderen Worktree schon ein Server auf 4318/4319 (`reuseExistingServer`), testet Playwright dessen Build. Lokal eine ungetrackte Kopie der Konfiguration mit anderen Ports verwenden und nicht committen.
+- Nicht Teil: Geräteliste (PO 2026-12-23), Bestätigungsseite (#332), Einstellungen je Ereignisart (#25). `pushsubscriptionchange` im Worker meldet weiterhin selbst (#330).
