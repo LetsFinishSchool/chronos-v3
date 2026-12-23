@@ -82,6 +82,8 @@ pub(super) fn micros_of(duration: Duration) -> Result<i64, SessionError> {
     i64::try_from(duration.as_micros()).map_err(|_| SessionError::TimeOutOfRange)
 }
 
+type SealedIdTokenRow = (Option<Vec<u8>>, Option<Vec<u8>>, String);
+
 #[derive(Clone)]
 pub struct SessionStore {
     pub(super) pool: PgPool,
@@ -164,6 +166,10 @@ impl SessionStore {
     /// Person vor, solange sie keinen hat (siehe `find_or_create_by_subject`). `operator` ist das
     /// Merkmal der Sitzung, nicht der Person: Es stammt aus der Rolle bei dieser Anmeldung.
     /// `id_token` wird verschlüsselt abgelegt (für `id_token_hint` beim Logout).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Signatur laut Ticket #381: das ID-Token kommt neben dem Refresh-Token dazu"
+    )]
     pub async fn sign_in(
         &self,
         subject: &str,
@@ -193,7 +199,7 @@ impl SessionStore {
     /// gespeichert ist (Sitzungen von vor #381). Der Wert darf nie geloggt werden.
     pub async fn id_token(&self, token: &SessionToken) -> Result<Option<String>, SessionError> {
         let hash = token.hash();
-        let row: Option<(Option<Vec<u8>>, Option<Vec<u8>>, String)> = sqlx::query_as(
+        let row: Option<SealedIdTokenRow> = sqlx::query_as(
             "SELECT id_token_ciphertext, id_token_nonce, key_id \
              FROM session WHERE token_hash = $1",
         )
