@@ -131,7 +131,7 @@ pub async fn refresh_next<I: IdentityProvider>(
             claim
                 .store_refreshed(
                     refreshed.refresh_token.expose(),
-                    None,
+                    refreshed.id_token.as_ref().map(Secret::expose),
                     now + config.refresh_interval,
                 )
                 .await

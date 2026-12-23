@@ -146,7 +146,7 @@ impl Fixture {
                 operator,
                 Some(&session_id),
                 login.refresh_token.expose(),
-                None,
+                Some(login.id_token.expose()),
                 at,
             )
             .await
@@ -268,6 +268,43 @@ async fn a_renewal_with_the_operator_role_grants_the_rights(pool: PgPool) {
     assert_eq!(fixture.step(due).await, Step::Renewed);
 
     assert!(is_operator(&fixture, &token, due).await);
+}
+
+/// Makes every ID token the mock issues differ from the one before.
+fn distinct_id_tokens(mock: &MockIdentityService) {
+    let counter = std::sync::atomic::AtomicUsize::new(0);
+    mock.tweak_id_token(move |claims| {
+        claims["jti"] = serde_json::json!(counter.fetch_add(1, Ordering::SeqCst));
+    });
+}
+
+#[sqlx::test]
+async fn a_renewal_with_an_id_token_replaces_the_stored_one(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    distinct_id_tokens(&fixture.mock);
+    let token = fixture.session("kc-1", start()).await;
+    let before = fixture.store.id_token(&token).await.unwrap().unwrap();
+    let due = start() + REFRESH_INTERVAL;
+
+    assert_eq!(fixture.step(due).await, Step::Renewed);
+
+    let after = fixture.store.id_token(&token).await.unwrap().unwrap();
+    assert_ne!(after, before);
+    assert_eq!(after.split('.').count(), 3);
+}
+
+#[sqlx::test]
+async fn a_renewal_without_an_id_token_keeps_the_stored_one(pool: PgPool) {
+    let fixture = Fixture::new(&pool).await;
+    distinct_id_tokens(&fixture.mock);
+    let token = fixture.session("kc-1", start()).await;
+    let before = fixture.store.id_token(&token).await.unwrap().unwrap();
+    fixture.mock.set_refresh_without_id_token(true);
+    let due = start() + REFRESH_INTERVAL;
+
+    assert_eq!(fixture.step(due).await, Step::Renewed);
+
+    assert_eq!(fixture.store.id_token(&token).await.unwrap(), Some(before));
 }
 
 #[sqlx::test]
