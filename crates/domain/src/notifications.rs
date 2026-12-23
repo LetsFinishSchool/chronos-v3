@@ -311,26 +311,27 @@ pub async fn claim_due(
 
 /// Beendet fällige `pending`-Zeilen der Kanäle `channels` als `skipped` mit
 /// [`SKIPPED_CHANNEL_DISABLED`], wenn die Person den Kanal für die Ereignisart (`kind`)
-/// abgeschaltet hat, und zählt sie. Läuft vor [`claim_due`], damit eine nach dem Planen
+/// abgeschaltet hat, und gibt sie zurück. Läuft vor [`claim_due`], damit eine nach dem Planen
 /// abgeschaltete Zeile nie `sending` wird und der Kanal sie nie sieht (#395).
 pub async fn skip_disabled(
     connection: &mut PgConnection,
     channels: &[Channel],
-) -> Result<u64, sqlx::Error> {
+) -> Result<Vec<NotificationId>, sqlx::Error> {
     let channels: Vec<String> = channels.iter().map(|c| c.as_db().to_owned()).collect();
-    let skipped = sqlx::query!(
+    let skipped = sqlx::query_scalar!(
         "UPDATE notification n SET status = 'skipped', last_error = $2, next_attempt_at = NULL \
          FROM notification_preference p \
          WHERE n.status = 'pending' AND n.channel = ANY($1) \
                AND (n.next_attempt_at IS NULL OR n.next_attempt_at <= now()) \
                AND p.person = n.recipient AND p.event = n.kind AND p.channel = n.channel \
-               AND NOT p.enabled",
+               AND NOT p.enabled \
+         RETURNING n.id",
         &channels,
         SKIPPED_CHANNEL_DISABLED
     )
-    .execute(connection)
+    .fetch_all(connection)
     .await?;
-    Ok(skipped.rows_affected())
+    Ok(skipped.into_iter().map(NotificationId::new).collect())
 }
 
 /// `sending` → `sent`.

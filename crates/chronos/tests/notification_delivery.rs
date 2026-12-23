@@ -584,3 +584,34 @@ async fn a_row_ending_with_channel_disabled_triggers_no_fallback(pool: PgPool) {
     .unwrap();
     assert_eq!(other, json!({ "fallback_created": true }));
 }
+
+#[sqlx::test]
+async fn a_confirmation_row_switched_off_meanwhile_loses_its_link_when_skipped(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    confirm_email(&pool, who).await;
+    let id = row(&pool, who, "email").await;
+    let kind = "person.email_confirmation_requested";
+    sqlx::query(
+        "UPDATE notification SET kind = $2, params = '{\"url\":\"/x#token=geheim\"}' WHERE id = $1",
+    )
+    .bind(id)
+    .bind(kind)
+    .execute(&pool)
+    .await
+    .unwrap();
+    disable(&pool, who, kind, "email").await;
+
+    claim(&frame, &["email"]).await;
+
+    let params: Value = sqlx::query_scalar("SELECT params FROM notification WHERE id = $1")
+        .bind(id)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(
+        status_of(&pool, id).await,
+        ("skipped".to_owned(), Some("channel_disabled".to_owned()))
+    );
+    assert_eq!(params, json!({}));
+}

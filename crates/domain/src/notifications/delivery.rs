@@ -185,7 +185,9 @@ impl Operation for NotificationClaim {
             .iter()
             .map(|name| channel_of(name))
             .collect::<Result<Vec<_>, _>>()?;
-        skip_disabled(ctx.db(), &channels).await?;
+        for id in skip_disabled(ctx.db(), &channels).await? {
+            scrub_link(ctx.db(), id).await?;
+        }
         let claimed = claim_due(ctx.db(), &channels, i64::from(params.limit)).await?;
         let mut deliveries = Vec::with_capacity(claimed.len());
         for row in claimed {

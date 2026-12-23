@@ -436,3 +436,46 @@ async fn settings_for_other_events_do_not_apply_and_no_target_stays_no_target(po
         [row_of("push", "skipped", Some("no_target"))]
     );
 }
+
+#[sqlx::test]
+async fn a_switched_off_confirmation_mail_is_logged_without_its_link(pool: PgPool) {
+    let who = person(&pool, "who").await;
+    set_email(&pool, who, false).await;
+    disable(&pool, who, "person.email_confirmation_requested", "email").await;
+    let correlation_id = Uuid::new_v4();
+    let id: i64 = sqlx::query_scalar(
+        "INSERT INTO outbox (event, payload, actor, correlation_id) \
+         VALUES ('person.email_confirmation_requested', $1, $2, $3) RETURNING id",
+    )
+    .bind(json!({
+        "id": who.uuid().to_string(),
+        "confirmation": Uuid::new_v4().to_string(),
+        "secret_token": "geheim"
+    }))
+    .bind(who.uuid())
+    .bind(correlation_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let event = Emitted {
+        id,
+        correlation_id,
+        actor: who,
+    };
+
+    let summary = plan(&frame(&pool), &event).await;
+
+    assert_eq!(
+        summary,
+        json!({ "planned": 0, "skipped": 1, "existing": 0 })
+    );
+    assert_eq!(
+        of(&pool, who).await,
+        [row_of("email", "skipped", Some("channel_disabled"))]
+    );
+    let params: Value = sqlx::query_scalar("SELECT params::jsonb FROM notification")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(params.get("url").is_none(), "{params}");
+}
