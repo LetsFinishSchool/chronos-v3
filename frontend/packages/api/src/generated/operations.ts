@@ -15,6 +15,8 @@ import type {
   AppointmentReinstateResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
+  NotificationPlanParams,
+  NotificationPlanResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
   PersonGetProfileParams,
@@ -59,6 +61,7 @@ export interface Operations {
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.reinstate": { params: AppointmentReinstateParams; result: AppointmentReinstateResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
+  "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
@@ -86,6 +89,7 @@ export const operationNames = [
   "appointment.list",
   "appointment.reinstate",
   "appointment.update",
+  "notification.plan",
   "person.clear_email",
   "person.get_profile",
   "person.notification_targets",

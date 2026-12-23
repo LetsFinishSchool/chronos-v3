@@ -335,6 +335,7 @@ name = "chronos-channels"
 version = "0.1.0"
 dependencies = [
  "chronos-core",
+ "tokio",
 ]
 
 [[package]]
