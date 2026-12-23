@@ -714,6 +714,86 @@ def field_section(bp):
     return Section("Eingabefelder", specimens, notes)
 
 
+# --- Textbereich mit Zähler ---------------------------------------------
+
+COUNTER_STYLE = "body-s-regular"
+COUNTER_WARN_SHARE = 0.9  # ab diesem Anteil des Limits warnt der Zähler
+COUNTER_LIMIT = 2000
+COUNTER_STATES = [
+    ("normal (leer)", dict(state="normal", value=None, count=0)),
+    ("Fokus, mit Text", dict(state="Fokus", value="Hallo zusammen, ich bringe Kuchen mit.", count=37)),
+    ("Fokus, fast voll", dict(state="Fokus", value="… und noch ein langer Absatz.", count=1874)),
+    ("Fehler, zu lang", dict(state="Fehler", value="… und noch ein langer Absatz.", count=2037,
+                              error="Die Nachricht darf höchstens 2000 Zeichen lang sein.")),
+    ("Fehler, leer", dict(state="Fehler", value=None, count=0, error="Bitte eine Nachricht eingeben.")),
+    ("deaktiviert", dict(state="deaktiviert", value=None, count=0)),
+]
+
+
+def counter_color(count, limit, state):
+    if state == "deaktiviert":
+        return "text.muted"
+    if count > limit:
+        return "text.danger"
+    return "text.warning" if count >= limit * COUNTER_WARN_SHARE else "text.secondary"
+
+
+def draw_counter_field(label, placeholder, limit, spec, width):
+    """Textbereich (Höhe wie der Textbereich oben) mit Zähler „n / Limit“ rechts unter dem Feld.
+
+    spec: state (normal, Fokus, deaktiviert, Fehler), value (Text oder None), count, error (optional).
+    Der Zähler steht in der Zeile der Fehlermeldung, damit beide eine Zeile teilen.
+    """
+    gap = T.px("space.1")
+
+    def draw(pen, x, y):
+        state = spec["state"]
+        disabled = state == "deaktiviert"
+        cy = y + pen.text(x, y, label, "body-s-semibold", "text.muted" if disabled else "text.primary")[1] + gap
+        draw_control_box(pen, x, cy, width, TEXTAREA_HEIGHT, state)
+        shown = spec["value"] or placeholder
+        pen.text(x + T.px("space.3"), cy + T.px("space.2"), shown, "body-m-regular",
+                 "text.primary" if spec["value"] else "text.muted", width=width - 2 * T.px("space.3"))
+        cy += TEXTAREA_HEIGHT + gap
+        counter = "%d / %d" % (spec["count"], limit)
+        cw, ch = Pen().text(0, 0, counter, COUNTER_STYLE, "text.primary")
+        pen.text(x + width - cw, cy, counter, COUNTER_STYLE, counter_color(spec["count"], limit, state))
+        room = width - cw - T.px("space.3")
+        message_h = draw_message(pen, x, cy, room, dict(hint=None, error=spec.get("error")), state)
+        return width, cy + max(ch, message_h) - y
+    return draw
+
+
+def counter_field_section(bp):
+    width = field_width(bp)
+    specimens = [Specimen("Textbereich mit Zähler · %s" % name,
+                          draw_counter_field("Nachricht", "Nachricht schreiben …", COUNTER_LIMIT, spec, width))
+                 for name, spec in COUNTER_STATES]
+    notes = [
+        "Neue Komponente aus Task 425 (Story 73), hier festgelegt. Textbereich wie oben mit Zähler „n / Limit“"
+        " rechtsbündig unter dem Feld ({typography.style.body-s-regular}). Gebraucht, wo ein Text ein hartes"
+        " Zeichenlimit hat und Eingaben lang werden: Nachricht (2000), Meldebegründung (500) und die Beschreibung"
+        " des Termins in S14, die bisher nur den Hinweis „Höchstens 2000 Zeichen.“ trägt.",
+        "Aufbau: Beschriftung ({typography.style.body-s-semibold}), Feld (Höhe 96 px, Rahmen {border.control},"
+        " Ecken {radius.lg}), darunter in einer Zeile links Hinweis oder Fehlermeldung wie bei den Eingabefeldern und"
+        " rechts der Zähler, Abstand {space.1}. Die Zeile hat auch ohne Meldung die Höhe des Zählers; eine lange"
+        " Meldung bricht links um und macht sie höher.",
+        "Zählerfarbe: {text.secondary}; ab 90 Prozent des Limits {text.warning}; über dem Limit {text.danger}. Der"
+        " Zählerstand ist immer als Zahl lesbar, die Farbe trägt nie allein (K-012 Regel 2). Über dem Limit tritt"
+        " zusätzlich die Fehlermeldung mit Symbol circle-x ({size.icon-sm}) und der Rahmen {border.danger} 2 px hinzu.",
+        "Das Feld begrenzt die Eingabe nicht hart (kein maxlength): Eingefügter Text wird nicht stumm gekürzt, der"
+        " Zähler zeigt das Übermaß, die Prüfung beim Absenden sperrt es. Gezählt werden Zeichen wie beim Server"
+        " (Unicode-Zeichen, keine Bytes).",
+        "Zugänglichkeit: Zähler und Meldung hängen per aria-describedby am Feld; der Zähler ist keine Live-Region"
+        " (sonst liest die Hilfstechnik jeden Anschlag vor). Nur wenn das Limit überschritten wird oder 90 Prozent"
+        " erreicht sind, kündigt eine unsichtbare Live-Region (aria-live=polite) „Noch n Zeichen“ bzw. „n Zeichen zu"
+        " viel“ an.",
+        "Zustände wie bei den Eingabefeldern: Fokus ({focus.ring} 2 px im Abstand 2 px), deaktiviert"
+        " ({bg.muted}, {text.muted}), Fehler. Fehler „leer“ (Pflichtfeld) erscheint erst beim Absenden.",
+    ]
+    return Section("Textbereich mit Zähler", specimens, notes)
+
+
 # --- Dialog -----------------------------------------------------------
 
 DIALOG_TITLE = ("dialog.title", "Termin entfallen lassen?")
@@ -1519,7 +1599,7 @@ def symbol_section():
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            toggle_section(bp), field_section(bp), dialog_section(bp), sheet_section(bp),
+            toggle_section(bp), field_section(bp), counter_field_section(bp), dialog_section(bp), sheet_section(bp),
             sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), date_tile_section(), next_card_section(bp),
             symbol_section()]
 
