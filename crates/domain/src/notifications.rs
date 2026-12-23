@@ -247,8 +247,9 @@ pub async fn insert_skipped(
     Ok(inserted.is_some())
 }
 
-/// Übernimmt bis zu `limit` fällige Zeilen (`pending`, `next_attempt_at` leer oder erreicht),
-/// setzt sie auf `sending` und zählt `attempts` hoch.
+/// Übernimmt bis zu `limit` fällige Zeilen der Kanäle `channels` (`pending`, `next_attempt_at`
+/// leer oder erreicht), setzt sie auf `sending`, hält den Zeitpunkt in `claimed_at` fest und
+/// zählt `attempts` hoch. Zeilen anderer Kanäle bleiben unberührt.
 ///
 /// Ein einzelnes Statement mit `FOR UPDATE SKIP LOCKED`: Zeilen, die ein anderer Aufrufer gerade
 /// übernimmt, werden übersprungen. Die Übernahme ist erst nach dem Commit für andere sichtbar,
@@ -256,19 +257,23 @@ pub async fn insert_skipped(
 /// bestätigen (Autocommit). Eine Zeile, deren Versand abbricht, bleibt in `sending`.
 pub async fn claim_due(
     connection: &mut PgConnection,
+    channels: &[Channel],
     limit: i64,
 ) -> Result<Vec<ClaimedNotification>, sqlx::Error> {
+    let channels: Vec<String> = channels.iter().map(|c| c.as_db().to_owned()).collect();
     let rows = sqlx::query!(
-        "UPDATE notification SET status = 'sending', attempts = attempts + 1 \
+        "UPDATE notification SET status = 'sending', attempts = attempts + 1, claimed_at = now() \
          WHERE id IN ( \
              SELECT id FROM notification \
-             WHERE status = 'pending' AND (next_attempt_at IS NULL OR next_attempt_at <= now()) \
+             WHERE status = 'pending' AND channel = ANY($2) \
+                   AND (next_attempt_at IS NULL OR next_attempt_at <= now()) \
              ORDER BY next_attempt_at NULLS FIRST, id \
              LIMIT $1 \
              FOR UPDATE SKIP LOCKED) \
          RETURNING id, event_id, kind, recipient, channel, trigger_actor, correlation_id, \
                    params, attempts, fallback_of",
-        limit
+        limit,
+        &channels
     )
     .fetch_all(connection)
     .await?;
@@ -388,4 +393,57 @@ async fn transitioned(
             to,
         }),
     }
+}
+
+/// Schlägt für das Ereignis von `failed` den Ersatzkanal E-Mail vor: fügt eine `email`-Zeile mit
+/// `fallback_of` ein, wenn die Person eine bestätigte Adresse hat. `false`, wenn es keine Adresse
+/// gibt oder für (Ereignis, Empfänger) schon eine E-Mail-Zeile besteht. Einstellungen je Kanal
+/// (Story #25) gibt es noch nicht, bis dahin gilt E-Mail als erlaubt.
+pub async fn insert_email_fallback(
+    connection: &mut PgConnection,
+    failed: NotificationId,
+) -> Result<bool, sqlx::Error> {
+    let inserted = sqlx::query_scalar!(
+        "INSERT INTO notification \
+             (event_id, kind, recipient, channel, trigger_actor, correlation_id, params, \
+              status, fallback_of) \
+         SELECT n.event_id, n.kind, n.recipient, 'email', n.trigger_actor, n.correlation_id, \
+                n.params, 'pending', n.id \
+         FROM notification n JOIN person p ON p.id = n.recipient \
+         WHERE n.id = $1 AND p.notify_email IS NOT NULL AND p.notify_email_confirmed_at IS NOT NULL \
+         ON CONFLICT (event_id, recipient, channel) DO NOTHING \
+         RETURNING id",
+        failed.get()
+    )
+    .fetch_optional(connection)
+    .await?;
+    Ok(inserted.is_some())
+}
+
+/// `last_error` einer Zeile, die nach dem Versandbeginn nicht mehr zu klären ist.
+pub const UNKNOWN_OUTCOME: &str = "unknown_outcome";
+
+/// Markiert Zeilen, die seit mindestens `older_than` in `sending` stehen, als `failed` mit
+/// [`UNKNOWN_OUTCOME`] und gibt sie zurück. Ob der Versand gelang, weiß niemand mehr; eine blinde
+/// Wiederholung könnte doppelt zustellen (höchstens einmal je Kanal).
+pub async fn fail_stuck(
+    connection: &mut PgConnection,
+    older_than: std::time::Duration,
+) -> Result<Vec<(NotificationId, Channel)>, sqlx::Error> {
+    let micros = i64::try_from(older_than.as_micros()).unwrap_or(i64::MAX);
+    let rows = sqlx::query!(
+        "UPDATE notification SET status = 'failed', last_error = $2, next_attempt_at = NULL \
+         WHERE status = 'sending' AND claimed_at <= now() - $1::bigint * interval '1 microsecond' \
+         RETURNING id, channel",
+        micros,
+        UNKNOWN_OUTCOME
+    )
+    .fetch_all(connection)
+    .await?;
+    let mut stuck = rows
+        .into_iter()
+        .map(|row| Ok((NotificationId::new(row.id), Channel::from_db(&row.channel)?)))
+        .collect::<Result<Vec<_>, sqlx::Error>>()?;
+    stuck.sort_by_key(|(id, _)| id.get());
+    Ok(stuck)
 }

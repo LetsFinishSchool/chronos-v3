@@ -6,11 +6,14 @@ use chronos_core::accounts::find_or_create_by_subject;
 use chronos_core::time::Timestamp;
 use chronos_domain::notifications::{
     Channel, EventId, LAST_ERROR_MAX_CHARS, NotificationError, NotificationId, PlannedNotification,
-    Status, claim_due, insert_planned, mark_failed, mark_retry, mark_sent, mark_skipped,
+    Status, UNKNOWN_OUTCOME, claim_due, fail_stuck, insert_email_fallback, insert_planned,
+    mark_failed, mark_retry, mark_sent, mark_skipped,
 };
 use serde_json::json;
 use sqlx::PgPool;
 use uuid::Uuid;
+
+const ALL: [Channel; 2] = [Channel::Push, Channel::Email];
 
 async fn person(pool: &PgPool, subject: &str) -> PersonId {
     let mut connection = pool.acquire().await.unwrap();
@@ -356,7 +359,7 @@ async fn claim_due_takes_due_rows_marks_them_sending_and_counts_the_attempt(pool
     .unwrap();
     let mut connection = pool.acquire().await.unwrap();
 
-    let claimed = claim_due(&mut connection, 10).await.unwrap();
+    let claimed = claim_due(&mut connection, &ALL, 10).await.unwrap();
 
     assert_eq!(claimed.len(), 1);
     assert_eq!(claimed[0].id, due);
@@ -364,14 +367,19 @@ async fn claim_due_takes_due_rows_marks_them_sending_and_counts_the_attempt(pool
     assert_eq!(status_of(&pool, due).await, "sending");
     assert_eq!(status_of(&pool, waiting).await, "pending");
     assert_eq!(status_of(&pool, sent).await, "sent");
-    assert!(claim_due(&mut connection, 10).await.unwrap().is_empty());
+    assert!(
+        claim_due(&mut connection, &ALL, 10)
+            .await
+            .unwrap()
+            .is_empty()
+    );
 }
 
 #[sqlx::test]
 async fn a_retried_row_is_claimed_again_when_due_and_counts_the_next_attempt(pool: PgPool) {
     let id = row_in(&pool, Status::Pending).await;
     let mut connection = pool.acquire().await.unwrap();
-    claim_due(&mut connection, 1).await.unwrap();
+    claim_due(&mut connection, &ALL, 1).await.unwrap();
     mark_retry(
         &mut connection,
         id,
@@ -381,7 +389,7 @@ async fn a_retried_row_is_claimed_again_when_due_and_counts_the_next_attempt(poo
     .await
     .unwrap();
 
-    let claimed = claim_due(&mut connection, 1).await.unwrap();
+    let claimed = claim_due(&mut connection, &ALL, 1).await.unwrap();
 
     assert_eq!(claimed.len(), 1);
     assert_eq!(claimed[0].attempts, 2);
@@ -394,8 +402,8 @@ async fn claim_due_respects_the_limit(pool: PgPool) {
     }
     let mut connection = pool.acquire().await.unwrap();
 
-    assert_eq!(claim_due(&mut connection, 2).await.unwrap().len(), 2);
-    assert_eq!(claim_due(&mut connection, 2).await.unwrap().len(), 1);
+    assert_eq!(claim_due(&mut connection, &ALL, 2).await.unwrap().len(), 2);
+    assert_eq!(claim_due(&mut connection, &ALL, 2).await.unwrap().len(), 1);
 }
 
 #[sqlx::test]
@@ -405,9 +413,9 @@ async fn a_row_goes_to_only_one_of_two_concurrent_callers(pool: PgPool) {
     let mut second = pool.acquire().await.unwrap();
     // Der erste Aufrufer hält die Sperre, bis seine Transaktion endet.
     let mut transaction = sqlx::Connection::begin(&mut *first).await.unwrap();
-    let claimed_first = claim_due(&mut transaction, 10).await.unwrap();
+    let claimed_first = claim_due(&mut transaction, &ALL, 10).await.unwrap();
 
-    let claimed_second = claim_due(&mut second, 10).await.unwrap();
+    let claimed_second = claim_due(&mut second, &ALL, 10).await.unwrap();
 
     assert_eq!(
         claimed_first.iter().map(|c| c.id).collect::<Vec<_>>(),
@@ -418,7 +426,7 @@ async fn a_row_goes_to_only_one_of_two_concurrent_callers(pool: PgPool) {
         "zweiter Aufrufer überspringt die gesperrte Zeile"
     );
     transaction.commit().await.unwrap();
-    assert!(claim_due(&mut second, 10).await.unwrap().is_empty());
+    assert!(claim_due(&mut second, &ALL, 10).await.unwrap().is_empty());
 }
 
 #[sqlx::test]
@@ -430,7 +438,7 @@ async fn parallel_callers_claim_disjoint_rows(pool: PgPool) {
         let pool = pool.clone();
         tokio::spawn(async move {
             let mut connection = pool.acquire().await.unwrap();
-            claim_due(&mut connection, 20).await.unwrap()
+            claim_due(&mut connection, &ALL, 20).await.unwrap()
         })
     };
 
@@ -447,4 +455,80 @@ async fn parallel_callers_claim_disjoint_rows(pool: PgPool) {
     ids.sort_unstable();
     ids.dedup();
     assert_eq!(ids.len(), 20, "keine Zeile doppelt");
+}
+
+#[sqlx::test]
+async fn claim_due_leaves_rows_of_other_channels_alone(pool: PgPool) {
+    let push = row_in(&pool, Status::Pending).await;
+    let mut connection = pool.acquire().await.unwrap();
+
+    let claimed = claim_due(&mut connection, &[Channel::Email], 10)
+        .await
+        .unwrap();
+
+    assert!(claimed.is_empty());
+    assert_eq!(status_of(&pool, push).await, "pending");
+}
+
+#[sqlx::test]
+async fn fail_stuck_marks_old_sending_rows_as_unknown_outcome(pool: PgPool) {
+    let old = row_in(&pool, Status::Pending).await;
+    let fresh = row_in(&pool, Status::Pending).await;
+    let mut connection = pool.acquire().await.unwrap();
+    claim_due(&mut connection, &ALL, 10).await.unwrap();
+    sqlx::query("UPDATE notification SET claimed_at = now() - interval '1 hour' WHERE id = $1")
+        .bind(old.get())
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    let stuck = fail_stuck(&mut connection, std::time::Duration::from_secs(600))
+        .await
+        .unwrap();
+
+    assert_eq!(stuck, vec![(old, Channel::Push)]);
+    assert_eq!(status_of(&pool, old).await, "failed");
+    assert_eq!(status_of(&pool, fresh).await, "sending");
+    let error: Option<String> =
+        sqlx::query_scalar("SELECT last_error FROM notification WHERE id = $1")
+            .bind(old.get())
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(error.as_deref(), Some(UNKNOWN_OUTCOME));
+}
+
+async fn confirm_address(pool: &PgPool, id: NotificationId) {
+    sqlx::query(
+        "UPDATE person SET notify_email = 'a@example.org', notify_email_confirmed_at = now() \
+         WHERE id = (SELECT recipient FROM notification WHERE id = $1)",
+    )
+    .bind(id.get())
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+#[sqlx::test]
+async fn the_email_fallback_needs_a_confirmed_address_and_is_created_once(pool: PgPool) {
+    let id = row_in(&pool, Status::Failed).await;
+    let mut connection = pool.acquire().await.unwrap();
+    assert!(!insert_email_fallback(&mut connection, id).await.unwrap());
+
+    confirm_address(&pool, id).await;
+    assert!(insert_email_fallback(&mut connection, id).await.unwrap());
+    assert!(!insert_email_fallback(&mut connection, id).await.unwrap());
+
+    let rows: Vec<(String, String, Option<i64>)> =
+        sqlx::query_as("SELECT channel, status, fallback_of FROM notification ORDER BY channel")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        rows,
+        vec![
+            ("email".to_owned(), "pending".to_owned(), Some(id.get())),
+            ("push".to_owned(), "failed".to_owned(), None),
+        ]
+    );
 }

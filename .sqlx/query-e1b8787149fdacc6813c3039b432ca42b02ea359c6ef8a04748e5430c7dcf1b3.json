@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE notification SET status = 'sending', attempts = attempts + 1 WHERE id IN ( SELECT id FROM notification WHERE status = 'pending' AND (next_attempt_at IS NULL OR next_attempt_at <= now()) ORDER BY next_attempt_at NULLS FIRST, id LIMIT $1 FOR UPDATE SKIP LOCKED) RETURNING id, event_id, kind, recipient, channel, trigger_actor, correlation_id, params, attempts, fallback_of",
+  "query": "UPDATE notification SET status = 'sending', attempts = attempts + 1, claimed_at = now() WHERE id IN ( SELECT id FROM notification WHERE status = 'pending' AND channel = ANY($2) AND (next_attempt_at IS NULL OR next_attempt_at <= now()) ORDER BY next_attempt_at NULLS FIRST, id LIMIT $1 FOR UPDATE SKIP LOCKED) RETURNING id, event_id, kind, recipient, channel, trigger_actor, correlation_id, params, attempts, fallback_of",
   "describe": {
     "columns": [
       {
@@ -116,7 +116,8 @@
     ],
     "parameters": {
       "Left": [
-        "Int8"
+        "Int8",
+        "TextArray"
       ]
     },
     "nullable": [
@@ -132,5 +133,5 @@
       true
     ]
   },
-  "hash": "982b53099bdbfca5a4c60564f30eb9d78b1f90c58882e1622fa6ad07b0a3fca2"
+  "hash": "e1b8787149fdacc6813c3039b432ca42b02ea359c6ef8a04748e5430c7dcf1b3"
 }
