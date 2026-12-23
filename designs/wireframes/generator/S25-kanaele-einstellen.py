@@ -68,7 +68,9 @@ def draw_checkbox(pen, x, y, checked, state="normal"):
         s105.draw_choice(pen, x, y, False, False, state)
         return
     fill = "text.muted" if state == "deaktiviert" else "brand.primary"
-    pen.rect(x, y, CHOICE, CHOICE, fill=T.color(fill), stroke=T.color(fill), radius=T.px("radius.md") / 2)
+    error = state == "Fehler"
+    pen.rect(x, y, CHOICE, CHOICE, fill=T.color(fill), stroke=T.color("border.danger" if error else fill),
+             radius=T.px("radius.md") / 2, stroke_width=2 if error else 1)
     pen.icon("check", x + 2, y + 2, CHOICE - 4, "text.on-brand")
     if state == "Fokus":
         ring = s105.FOCUS_GAP + s105.FOCUS_RING_WIDTH / 2
@@ -251,7 +253,11 @@ MATRIX_NOTE = ("Je Ereignisart nach M-004 eine Zeile (heute notify-pref-invited,
                " ({typography.style.body-s-regular}, {text.secondary}), je Kanal ein Auswahlkästchen aus S105 (24 × 24"
                " px, Rahmen {border.control}). Alle Ereignisarten sind je Kanal abschaltbar, es gibt keine"
                " Pflichtmeldungen (PO 2026-12-23). Standard ist „an“; die Liste wächst mit neuen Ereignisarten, ohne dass"
-               " sich das Muster ändert (Erinnerungszeitpunkte gehören zu Ticket 26, nicht hierher).")
+               " sich das Muster ändert (Erinnerungszeitpunkte gehören zu Ticket 26, nicht hierher). Gezeigt sind die drei"
+               " Ereignisarten, die der Planer heute kennt; die übrigen Ereignisse aus M-004 (Zusammenfassung, Nachricht,"
+               " Team-Änderungen u. a.) werden erst mit ihren Stories geplant und kommen dann als weitere Zeilen hinzu."
+               " Offene Frage an den PO: Gruppierung, falls die Liste über etwa zehn Zeilen wächst (auf 320 px wären"
+               " es Blöcke von je rund 170 px).")
 LAYOUT_NOTE = {
     "narrow": ("Mobil: je Ereignisart ein Block mit zwei Zeilen von Höhe {size.control} (44 px), Kästchen links,"
                " Beschriftung rechts daneben. Die ganze Zeile ist klickbar (QA-005); nichts läuft auf 320 px über."),
@@ -265,8 +271,8 @@ SAVE_NOTE = ("Sofort speichern: Das Umschalten ruft notification_preference.set 
              " deshalb gilt die Änderung auch für Meldungen, die schon geplant sind (PO 2026-12-23); der Satz"
              " notify-pref-intro sagt das vor dem Ändern.")
 CHECKBOX_GAP = ("Lücke in S105: Die Checkbox kennt nur den Zustand ungewählt. Gewählt ist hier lokal gezeichnet"
-                " ({brand.primary} gefüllt mit check in {text.on-brand}, deaktiviert {text.muted}); Meldung im Ticket,"
-                " keine neue Komponente. Die Zustände Fokus und Fehler sind die aus S105.")
+                " ({brand.primary} gefüllt mit check in {text.on-brand}, deaktiviert {text.muted}, Fehler mit Rahmen"
+                " {border.danger} 2 px wie ungewählt); Meldung im Ticket, keine neue Komponente.")
 
 
 def screen(caption, card, notes, **extra):
