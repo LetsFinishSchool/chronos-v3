@@ -49,6 +49,8 @@ sources:
   - designs/wireframes/generator/S19-antwortuebersicht.py
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
+  - issue:#133
+  - designs/wireframes/generator/S25-kanaele-einstellen.py
 confidence: mittel
 last-verified: 2026-12-23
 ---
@@ -244,3 +246,9 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
 - **Wortwahl „entfällt“ (#392, Story #391):** Termin-Zustand „Entfällt“ (Badge), Aktion „Entfallen lassen“, Rücknahme „Wieder stattfinden lassen“ in S15, S18, S103, S105 (Badge, Dialogbeispiel, Symbolliste `ban`), S143 („Stattdessen entfallen lassen“) und S239 (Liste, Detail). „Zugesagt“/„Abgesagt“/„Zusage“/„Absage“ bleiben der Antwort vorbehalten (S18, S19; S19 unverändert). Fluent-Schlüssel unverändert (`appointment-cancel-*`, `appointment-reinstate-*`). Auf 320 px: Menü S15 bricht „Wieder stattfinden lassen“ um (`menu_layout` misst jetzt auch die Beschriftung), der Button im gestapelten Dialog bricht auf zwei Zeilen um und wächst mit. Geprüft: `check.py` grün, zweiter Lauf ohne Differenz. `docs/` (Glossar, M-003) nicht geändert.
 - **S73 Terminnachrichten (#425, Stories 73, 74, 419, 420):** Bereich „Nachrichten“ im Termin-Detail, 28 Zeilen je Rahmen (Normal gemischt, Menüs Löschen/Melden, vier Systemnachrichten, Leer, Laden, Fehler, Eingabe mit Zähler, gesperrt, Dialoge Löschen und Melden, Zustände danach). Skript lädt `S15-…py` (liefert `sd`, `tl`, `s9`, `s105`, Dialograhmen). **Platz-Vorschlag:** Mobil/Tablet unter der Antwortübersicht, Desktop als eigene Zone unter beiden Spalten (PO prüft im PR). **Neue S105-Komponenten:** „Textbereich mit Zähler“ (`draw_counter_field`, Warnschwelle 90 %) und „Nachrichtenblase“ (`draw_chat_message`: fremd, eigen, gelöscht, System; `draw_bubble` liefert den Menü-Anker). Menü wird nach allen Zeilen gezeichnet, sonst überdecken spätere Blasen es. Symbol `flag` fehlt, ersatzweise `triangle-alert`. Stolpersteine: „#391“ in Beschriftungen zählt als Hex-Wert (`Story 391` schreiben); `check.py` sucht Zustandswörter je Rahmen im umbrochenen Text, daher Zustand am Anfang der Beschriftung nennen (sonst bricht „Ohne Berechtigung“ auf Mobil um); fetter Text wird breiter gesetzt als gemessen (`LABEL_RENDER_FACTOR` für Name neben Zeit).
+
+## S25 Kanäle je Ereignisart einstellen (#133)
+- `S25-kanaele-einstellen.{excalidraw,svg}`, zehn Bildschirme je Rahmen: Karte „Meldungen je Ereignis“ auf `/profil` (letzter Teil des Abschnitts „Benachrichtigungen“, S312 und S30 als gestrichelte Plätze): normal alle an, einzelne aus (mit Warnzeile, wenn beide Kanäle einer Ereignisart aus sind), gerade gespeichert, ohne Push-Abo, ohne bestätigte Adresse, weder noch, Laden (Skelett), Speichern läuft, Fehler beim Speichern, Liste nicht ladbar. „Ohne Berechtigung“ nicht zutreffend (Weiterleitung wie S30).
+- Das Skript lädt S312 (`card`, `vstack`, `alert_part`, `button_row`, `framed`) und überschreibt danach `tl.layout_line`. Matrix: unter 480 px Kartenbreite Blöcke mit zwei Zeilen à 44 px, darüber Tabelle mit Spalten à 96 px.
+- **Keine neue Komponente.** Auswahlkästchen aus S105 statt Schalter: sofortiges Speichern braucht keinen Switch. **Lücke:** S105 zeichnet die Checkbox nur ungewählt; „gewählt“ ist lokal in `draw_checkbox` gezeichnet (Meldung im PR, Folgetask im Komponentenprojekt möglich).
+- **Entscheidungen (PO prüft im PR):** Kanal ohne Ziel bleibt bedienbar (Wahl wirkt, sobald ein Weg eingerichtet ist), Alert Info und Textlink zu den Karten darüber; nach Fehler springt das Kästchen zurück, Alert statt Wiederholen-Button; Fluent-Schlüssel `notify-pref-*`.
