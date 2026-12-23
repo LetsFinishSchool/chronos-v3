@@ -1,5 +1,6 @@
-//! Operationen `person.set_email` und `person.clear_email`. Die Adresse ist unbestätigt, bis
-//! #329 sie bestätigt; jede Änderung setzt die Bestätigung zurück.
+//! Operationen `person.set_email` und `person.clear_email`. Die Adresse ist unbestätigt, bis die
+//! Person sie bestätigt (`confirmation.rs`); jede Änderung setzt die Bestätigung zurück und
+//! löst die Bestätigungsmail aus.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{
@@ -87,6 +88,7 @@ impl Operation for EmailSet {
             name: "person.email_changed".to_owned(),
             payload: json!({ "id": caller }),
         })?;
+        super::confirmation::request(ctx, caller).await?;
         Ok(targets_of(ctx.db(), caller).await?)
     }
 }

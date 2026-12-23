@@ -155,25 +155,27 @@ async fn history_and_event_never_contain_the_address(pool: PgPool) {
 
     set_email(&frame, &person, address).await.unwrap();
 
-    let history: (String, String, Uuid) =
-        sqlx::query_as("SELECT action, object_kind, object_id FROM history")
+    let history: Vec<(String, String, Uuid)> =
+        sqlx::query_as("SELECT action, object_kind, object_id FROM history ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let person_id = person.id().uuid();
+    assert_eq!(
+        history,
+        [
+            ("person.set_email", "person", person_id),
+            ("person.request_email_confirmation", "person", person_id),
+        ]
+        .map(|(action, kind, id)| (action.to_owned(), kind.to_owned(), id))
+    );
+    let event: (String, Value) =
+        sqlx::query_as("SELECT event, payload FROM outbox WHERE event = 'person.email_changed'")
             .fetch_one(&pool)
             .await
             .unwrap();
-    assert_eq!(
-        history,
-        (
-            "person.set_email".to_owned(),
-            "person".to_owned(),
-            person.id().uuid()
-        )
-    );
-    let event: (String, Value) = sqlx::query_as("SELECT event, payload FROM outbox")
-        .fetch_one(&pool)
-        .await
-        .unwrap();
     assert_eq!(event.0, "person.email_changed");
-    assert_eq!(event.1, json!({ "id": person.id().uuid() }));
+    assert_eq!(event.1, json!({ "id": person_id }));
     // Alles, was gespeichert wurde, nach der Adresse durchsuchen.
     let dump: String = sqlx::query_scalar(
         "SELECT coalesce(string_agg(h::text, ' '), '') || coalesce((SELECT string_agg(o::text, ' ') FROM outbox o), '') FROM history h",
@@ -204,7 +206,14 @@ async fn clearing_removes_address_and_confirmation_and_is_idempotent(pool: PgPoo
         .fetch_all(&pool)
         .await
         .unwrap();
-    assert_eq!(actions, ["person.set_email", "person.clear_email"]);
+    assert_eq!(
+        actions,
+        [
+            "person.set_email",
+            "person.request_email_confirmation",
+            "person.clear_email"
+        ]
+    );
 }
 
 #[sqlx::test]

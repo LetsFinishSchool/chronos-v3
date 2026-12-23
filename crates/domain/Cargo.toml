@@ -8,9 +8,12 @@ publish.workspace = true
 repository.workspace = true
 
 [dependencies]
+base64.workspace = true
 chronos-core.workspace = true
+getrandom.workspace = true
 serde.workspace = true
 serde_json.workspace = true
+sha2.workspace = true
 sqlx.workspace = true
 tracing.workspace = true
 uuid.workspace = true
