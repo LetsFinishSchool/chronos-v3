@@ -7,8 +7,8 @@ const future = new Date(Date.now() + 86_400_000).toISOString();
 const past = new Date(Date.now() - 3_600_000).toISOString();
 const base = { id: "0190a1b2-0000-7000-8000-000000000042", kind: "meeting", status: "planned", starts_at: future, my_response: null } as const;
 
-function html(over: Record<string, unknown> = {}): string {
-  return render(ResponseBlock, { props: { appointment: { ...base, ...over }, onsaved: () => {}, onstale: () => {} } } as never).body;
+function html(over: Record<string, unknown> = {}, compact = false): string {
+  return render(ResponseBlock, { props: { appointment: { ...base, ...over }, onsaved: () => {}, onstale: () => {}, compact } } as never).body;
 }
 
 const pressed = (out: string, status: string) => new RegExp(`<button[^>]*data-response="${status}"[^>]*aria-pressed="true"`).test(out) || new RegExp(`<button[^>]*aria-pressed="true"[^>]*data-response="${status}"`).test(out);
@@ -64,5 +64,19 @@ describe("ResponseBlock", () => {
 
   it("zeigt bei „Nur Zeitpunkt“ nichts", () => {
     expect(html({ kind: "deadline" }).replace(/<!--.*?-->/g, "").trim()).toBe("");
+  });
+
+  it("zeigt kompakt dieselben Zustände, aber ohne Überschrift im Dokument und ohne Hervorhebung", () => {
+    const out = html({}, true);
+    expect(out).not.toContain("<h2");
+    expect(out).not.toContain("<section");
+    expect(out).toMatch(/class="[^"]*\bcompact\b/);
+    expect(out).not.toMatch(/class="[^"]*\bopen\b/);
+    expect(out).toContain("Deine Antwort");
+    expect(out).toContain("Noch nicht geantwortet");
+    expect(out).toContain("Zusage");
+    expect(pressed(html({ my_response: "declined" }, true), "declined")).toBe(true);
+    expect(html({ starts_at: past, my_response: "accepted" }, true)).toContain("Zugesagt");
+    expect(html({ kind: "deadline" }, true).replace(/<!--.*?-->/g, "").trim()).toBe("");
   });
 });
