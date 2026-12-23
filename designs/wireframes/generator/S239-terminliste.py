@@ -164,7 +164,7 @@ def slot_size(label):
 
 
 def trailing(item):
-    """Was rechts in der Zeile steht: Absage-Abzeichen, sonst bei Treffen der Platz für die Antwort."""
+    """Was rechts in der Zeile steht: Abzeichen „Entfällt“, sonst bei Treffen der Platz für die Antwort."""
     if item["cancelled"]:
         return "badge"
     return "slot" if item["kind"] == MEETING else None
@@ -187,7 +187,7 @@ def draw_trailing(pen, x, y, item):
 
 
 def draw_title(pen, x, y, width, item, text_style=TITLE_STYLE):
-    """Titel; ein abgesagter Termin ist durchgestrichen und in {text.secondary}."""
+    """Titel; ein Termin, der entfällt, ist durchgestrichen und in {text.secondary}."""
     color = "text.secondary" if item["cancelled"] else "text.primary"
     h = pen.text(x, y, item["title"], text_style, color, width=width)[1]
     if item["cancelled"]:
@@ -370,13 +370,13 @@ UPCOMING_NOTES = [
     " primär appointments-create „Termin anlegen“ mit calendar-plus, auf Mobil nur das Symbol als Icon-Button"
     " (aria-label aus appointments-create). Er öffnet den Dialog aus S14 und steht, sobald die Person Mitglied"
     " eines Teams ist.",
-    "„Als Nächstes“ (S105, Zustand mit Termin): der erste kommende Termin, der nicht abgesagt ist, mit großer"
+    "„Als Nächstes“ (S105, Zustand mit Termin): der erste kommende Termin, der nicht entfällt, mit großer"
     " Datumskachel, Titel, Zeit, Ort und Team; die Karte ist ein Link zum Detail. Er steht nicht noch einmal"
     " in der Liste darunter (keine Dopplung, PO). Ist er eine Frist oder Marke, entfällt der Antwortbereich.",
     "Antworten (F-005, Platzhalter, in der Oberfläche leer): in der Karte „Deine Antwort“ mit drei gestrichelten"
     " Feldern in Buttonhöhe {size.control} für Zusagen, Zeitweise, Absagen; in jeder Zeile eines Treffens rechts"
     " eine gestrichelte Pille für den eigenen Antwortstatus und die Zählung („8 zu · 2 ab“). Kommt F-005, ändert"
-    " sich das Layout nicht. Fristen und Marken sammeln keine Antworten, abgesagte Termine auch nicht.",
+    " sich das Layout nicht. Fristen und Marken sammeln keine Antworten, entfallende Termine auch nicht.",
     "Abschnitt h2 appointments-upcoming „Demnächst“ ({typography.style.heading-h2}, {text.primary}); rechts"
     " der Link appointments-past-link „Vergangene“ mit chevron-right ({typography.style.nav}, {text.brand}),"
     " Ziel ist die Unterseite „Vergangene Termine“. Er ersetzt den Umschalter aus Task 265 (PO 2026-12-15).",
@@ -395,7 +395,7 @@ UPCOMING_NOTES = [
     " „Als Nächstes“), darunter das Team ({typography.style.caption}, {text.secondary}). Innenabstand {space.4}"
     " seitlich, {space.3} oben und unten, Abstand Kachel–Text {space.3}. Ohne Ort entfällt dessen Angabe.",
     "Rechts (ab Tablet senkrecht mittig, auf Mobil unter dem Team): bei Treffen der Platz für die Antwort, bei"
-    " einem abgesagten Termin das Badge neutral mit Symbol appointment-cancelled „Termin abgesagt“ (ban, S105);"
+    " einem Termin, der entfällt, das Badge neutral mit Symbol appointment-cancelled „Entfällt“ (ban, S105);"
     " der Titel ist dann durchgestrichen und {text.secondary} (Kassenprüfung; im Wireframe nach geschätzter"
     " Textbreite, die Linie steht deshalb etwas über). Rot bleibt frei für die eigene"
     " Antwort „Abgesagt“ aus F-005. Die Kennzeichnung ist Text, nicht nur Farbe.",
@@ -418,7 +418,8 @@ SCREENS = [
         "Neueste zuerst, auch innerhalb eines Tages. Gruppenüberschriften hier semantisch h2 (die Unterseite hat kein"
         " „Demnächst“), sonst wie bei Kommende: appointments-group-last-week „Letzte Woche“,"
         " appointments-group-week-before „Vorletzte Woche“, danach je Monat („November 2026“). Zeile, Zeit,"
-        " Absage und Platz für die Antwort wie bei Kommende; abgesagte Termine bleiben sichtbar (Elternabend).",
+        " Badge „Entfällt“ und Platz für die Antwort wie bei Kommende; entfallende Termine bleiben sichtbar"
+        " (Elternabend).",
         "Gekürzt: höchstens 200 Einträge (Annahme aus Ticket 243). Gibt es mehr, steht am Ende ein Alert Info"
         " ohne Schließen (S105, Ersatzfarben wie dort vermerkt) appointments-truncated-past. Blättern und Filtern"
         " sind nicht Teil dieser Story.",
@@ -432,8 +433,8 @@ SCREENS = [
         " Seitenkopf (Dialog aus S14).",
         "Der Abschnitt „Demnächst“ entfällt; darunter bleibt der Link appointments-past-link-long „Vergangene"
         " Termine“ mit chevron-right, denn vergangene Termine kann es trotzdem geben.",
-        "Sind alle kommenden Termine abgesagt, zeigt „Als Nächstes“ den Zustand leer und „Demnächst“ die"
-        " abgesagten Termine wie im Zustand Normal.",
+        "Entfallen alle kommenden Termine, zeigt „Als Nächstes“ den Zustand leer und „Demnächst“ die"
+        " entfallenden Termine wie im Zustand Normal.",
         "Gibt es genau einen kommenden Termin, steht er in der Karte, und „Demnächst“ zeigt statt Gruppen den Text"
         " appointments-upcoming-none „Danach steht nichts an.“ ({typography.style.body-m-regular}, {text.muted}).",
     ]),
@@ -483,12 +484,12 @@ REUSE = "\n".join([
 CANVAS_NOTES = [
     "Story 239 „Termine ansehen“ (Ticket 239), Teil Terminliste (Task 269; das Termin-Detail steht in"
     " S239-termin-detail, Task 270). Zu sehen: Kommende als Startseite, Vergangene als Unterseite,"
-    " Leer in drei Varianten, Laden, Fehler. Nicht Teil: Anlegen (Ticket 14), Ändern und Absagen (Ticket 15),"
+    " Leer in drei Varianten, Laden, Fehler. Nicht Teil: Anlegen (Ticket 14), Ändern und Entfallenlassen (Ticket 15),"
     " Löschen (Ticket 143), Antworten (F-005, nur Platzhalter), Kalender-Feed, Suche und Filter, Umrechnung auf"
     " die Zeitzone der Person (Ticket 16).",
     "Vorlage: Entwurf Richtung A, Ausblick Termine (designs/entwurf/richtung-a). Entscheidungen des Product Owners"
     " vom 2026-12-15: Liste auf der Startseite ohne „Meine Teams“, „Als Nächstes“ ohne Dopplung, Link"
-    " „Vergangene“ statt Umschalter, Vergangene als Unterseite in Wochen- und Monatsgruppen, Absage wie im"
+    " „Vergangene“ statt Umschalter, Vergangene als Unterseite in Wochen- und Monatsgruppen, Kennzeichnung entfallender Termine wie im"
     " Entwurf, Frist/Marke nicht sichtbar, Zeiten mit „Uhr“, Symbole clock, map-pin, ban, calendar-plus und"
     " chevron-left freigegeben, Laden als Skelett, Antworten als Platzhalter.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"

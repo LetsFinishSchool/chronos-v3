@@ -2,6 +2,8 @@
 title: Wireframe-Generator und Prüfung
 type: code
 sources:
+  - issue:#392
+  - issue:#391
   - issue:#374
   - issue:#114
   - designs/README.md
@@ -238,3 +240,4 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Offene Frage (Geräteliste):** Bei 10 Abos kann die Person kein fremdes Gerät entfernen, weil die Seite keine Geräteliste zeigt (`push_subscription.list` könnte sie liefern). Nicht Teil der Story 312.
 - **Stolpersteine:** `s105.draw_button` bricht Text nur ohne Symbol um (`width`); `button_row` setzt dafür `width`, wenn ein Button breiter als die Karte wäre, und die Beschriftung „Erneut senden“ ist kurz gehalten, damit ihr Symbol auf 320 px passt. `S30-profil.py` überschreibt beim Laden `tl.layout_line`; S312 setzt es danach neu.
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
+- **Wortwahl „entfällt“ (#392, Story #391):** Termin-Zustand „Entfällt“ (Badge), Aktion „Entfallen lassen“, Rücknahme „Wieder stattfinden lassen“ in S15, S18, S103, S105 (Badge, Dialogbeispiel, Symbolliste `ban`), S143 („Stattdessen entfallen lassen“) und S239 (Liste, Detail). „Zugesagt“/„Abgesagt“/„Zusage“/„Absage“ bleiben der Antwort vorbehalten (S18, S19; S19 unverändert). Fluent-Schlüssel unverändert (`appointment-cancel-*`, `appointment-reinstate-*`). Auf 320 px: Menü S15 bricht „Wieder stattfinden lassen“ um (`menu_layout` misst jetzt auch die Beschriftung), der Button im gestapelten Dialog bricht auf zwei Zeilen um und wächst mit. Geprüft: `check.py` grün, zweiter Lauf ohne Differenz. `docs/` (Glossar, M-003) nicht geändert.

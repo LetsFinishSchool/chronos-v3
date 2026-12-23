@@ -122,7 +122,7 @@ NEXT_NOTES = [
     " „Alle Teams“; Ziel ist die Terminliste (S239). Er steht in jedem Zustand von „Als Nächstes“."
     % ALL_APPOINTMENTS,
     "Die Karte ist die Komponente aus S105 (Zustand mit Termin) und ein Link zum Termin-Detail (S239). Sie zeigt den"
-    " ersten kommenden Termin, der nicht abgesagt ist, Zeit in der Zeitzone der Person. Der Platz für die Antwort"
+    " ersten kommenden Termin, der nicht entfällt, Zeit in der Zeitzone der Person. Der Platz für die Antwort"
     " bleibt der gestrichelte Platzhalter aus Task 269 (F-005, Task 305).",
 ]
 TEAMS_NOTES = [
@@ -213,8 +213,8 @@ STATES = [
     dict(caption="Zustand: Leer, angemeldet, ohne kommenden Termin", auth="in", active=None,
          draw=home(next_state="leer", appointment=None, footer=None), notes=[
              "Leerzustand der Karte (S105): home-next-empty-title und home-next-empty-text. Dasselbe gilt, wenn"
-             " alle geladenen kommenden Termine abgesagt sind: Es gibt keinen nicht abgesagten Termin, die Karte ist"
-             " leer; der Link „Alle Termine“ zeigt die abgesagten (Vorschlag, PO prüft im PR).",
+             " alle geladenen kommenden Termine entfallen: Es gibt keinen Termin, der stattfindet, die Karte ist"
+             " leer; der Link „Alle Termine“ zeigt die entfallenden (Vorschlag, PO prüft im PR).",
          ]),
     dict(caption="Zustand: Leer, angemeldet, ohne Teams", auth="in", active=None,
          draw=home(next_state="leer", appointment=None, footer=None, teams="keine"), notes=[

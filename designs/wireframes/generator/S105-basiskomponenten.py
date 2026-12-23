@@ -329,7 +329,7 @@ def draw_badge(variant):
 
 
 BADGE_CANCELLED = dict(BADGE_VARIANTS[0], name="neutral mit Symbol", key="appointment-cancelled",
-                       sample="Termin abgesagt", icon="ban")
+                       sample="Entfällt", icon="ban")
 
 
 def badge_section():
@@ -339,7 +339,7 @@ def badge_section():
         " {typography.style.body-s-semibold}. Nicht bedienbar.",
         "Immer mit Text; die Farbe trägt nie allein die Bedeutung (K-012 Regel 2).",
         "Symbol (optional, Task 269): vor dem Text in {size.icon-sm}, Farbe wie der Text, Abstand {space.1},"
-        " dekorativ (aria-hidden). Beispiel appointment-cancelled „Termin abgesagt“ mit ban (Terminliste S239).",
+        " dekorativ (aria-hidden). Beispiel appointment-cancelled „Entfällt“ (Termin, nicht Antwort) mit ban (Terminliste S239).",
         "neutral badge.neutral „Entwurf“: Fläche {bg.muted}, Text {text.secondary}.",
         "Marke badge.brand „Neu“: Fläche {bg.brand-subtle}, Text {text.brand}.",
         "Erfolg badge.success „Zugesagt“: Fläche {bg.success-subtle}, Text {text.success}.",
@@ -716,9 +716,9 @@ def field_section(bp):
 
 # --- Dialog -----------------------------------------------------------
 
-DIALOG_TITLE = ("dialog.title", "Termin absagen?")
+DIALOG_TITLE = ("dialog.title", "Termin entfallen lassen?")
 DIALOG_BUTTONS = [dict(BUTTON_VARIANTS[1], key="dialog.cancel", sample="Abbrechen"),
-                  dict(BUTTON_VARIANTS[2], key="dialog.confirm", sample="Absagen")]
+                  dict(BUTTON_VARIANTS[2], key="dialog.confirm", sample="Entfallen lassen")]
 DIALOG_TEXT = ("dialog.text", "Alle Eingeladenen erhalten eine Nachricht. Das lässt sich nicht rückgängig machen.")
 
 
@@ -761,12 +761,12 @@ def dialog_section(bp):
          "Breite höchstens {size.text-max}, in der Mitte der Seite (hier links gezeichnet)."),
         "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.6},"
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
-        "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
+        "Titel dialog.title „Termin entfallen lassen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
         "Schließen-Button dialog.close „Schließen“: %d × %d px ({size.control}), rund, Rahmen {border.control}, Symbol"
         " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls." % (CONTROL, CONTROL),
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
-        " dialog.confirm „Absagen“.",
+        " dialog.confirm „Entfallen lassen“.",
         "Fokus beim Öffnen auf das erste Bedienelement, innerhalb des Dialogs gefangen, danach zurück zum"
         " Auslöser; Fokusrahmen {focus.ring}. Die Seite dahinter ist inaktiv (inert).",
         "Die Seite dahinter ist mit {overlay.scrim} abgedunkelt (nicht gezeichnet).",
@@ -1476,7 +1476,7 @@ SYMBOLS = [
     ("chevron-left", "Zurück (Rücklink)", "text.brand"),
     ("clock", "Zeit eines Termins", "text.secondary"),
     ("map-pin", "Ort eines Termins", "text.secondary"),
-    ("ban", "Termin abgesagt (Badge)", "text.secondary"),
+    ("ban", "Termin entfällt (Badge)", "text.secondary"),
     ("ellipsis", "Weitere Aktionen (Menü, Task 270)", "text.primary"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
