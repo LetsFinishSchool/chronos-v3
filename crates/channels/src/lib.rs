@@ -7,8 +7,8 @@
 use std::error::Error;
 use std::fmt;
 
-// Platzhalter, bis Code die Abhängigkeiten nutzt (`unused_crate_dependencies`).
-use chronos_core as _;
+use chronos_core::PersonId;
+use uuid::Uuid;
 
 /// Ein fertig formulierter Text für genau einen Empfänger.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -51,6 +51,17 @@ impl fmt::Debug for Target {
             Self::Address(_) => f.write_str("Target::Address(..)"),
         }
     }
+}
+
+/// Wem ein Versand als Kosten zugerechnet wird und welches Ereignis ihn ausgelöst hat (K-005).
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub struct Charge {
+    /// Der Empfänger.
+    pub person: PersonId,
+    /// Das Team, für das der Versand geschieht; `None` belastet nur die Person.
+    pub team: Option<Uuid>,
+    /// Das Ereignis aus der Outbox, das den Versand auslöst.
+    pub trigger_event_id: i64,
 }
 
 /// Wie ein erfolgreicher Aufruf des Kanals ausging.
@@ -108,10 +119,12 @@ pub trait Channel: Send + Sync {
     fn name(&self) -> &'static str;
 
     /// Stellt `message` an `target` zu. Ein Ziel der falschen Art ist ein dauerhafter Fehler.
+    /// Kostenverursachende Kanäle melden den Aufruf mit `charge` an ihre `CostSink`.
     fn send(
         &self,
         message: &Message,
         target: &Target,
+        charge: &Charge,
     ) -> impl Future<Output = Result<Outcome, ChannelError>> + Send;
 }
 
@@ -126,11 +139,24 @@ mod tests {
             "echo"
         }
 
-        async fn send(&self, _: &Message, target: &Target) -> Result<Outcome, ChannelError> {
+        async fn send(
+            &self,
+            _: &Message,
+            target: &Target,
+            _: &Charge,
+        ) -> Result<Outcome, ChannelError> {
             match target {
                 Target::Address(_) => Ok(Outcome::Delivered),
                 Target::Push(_) => Err(ChannelError::permanent("unsupported target")),
             }
+        }
+    }
+
+    fn charge() -> Charge {
+        Charge {
+            person: PersonId::new(Uuid::nil()),
+            team: None,
+            trigger_event_id: 1,
         }
     }
 
@@ -146,14 +172,18 @@ mod tests {
     async fn a_channel_answers_with_an_outcome_or_a_classified_error() {
         let channel = Echo;
         let sent = channel
-            .send(&message(), &Target::Address("a@example.org".to_owned()))
+            .send(
+                &message(),
+                &Target::Address("a@example.org".to_owned()),
+                &charge(),
+            )
             .await;
         let target = Target::Push(PushTarget {
             endpoint: "https://push.example/x".to_owned(),
             p256dh: "k".to_owned(),
             auth: "a".to_owned(),
         });
-        let refused = channel.send(&message(), &target).await;
+        let refused = channel.send(&message(), &target, &charge()).await;
 
         assert_eq!(channel.name(), "echo");
         assert_eq!(sent, Ok(Outcome::Delivered));
