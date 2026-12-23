@@ -17,6 +17,7 @@
   const id = $props.id();
   const enableId = `${id}-enable`;
   const removeId = `${id}-remove`;
+  const reloadId = `${id}-reload`;
 
   let view = $state<View>({ kind: "detecting" });
   let enabling = $state(false);
@@ -47,8 +48,11 @@
       view = { kind: "active", subscriptionId: result.subscriptionId };
       return focus(removeId);
     }
-    if (result.kind === "denied") view = { kind: "denied" };
-    else if (result.kind === "limit-reached") notice = { variant: "warning", key: "notify-push-error-limit", closable: false };
+    if (result.kind === "denied") {
+      view = { kind: "denied" };
+      // Der Aktivieren-Button ist verschwunden; die Tastatur soll beim nächsten Bedienelement weitermachen.
+      return focus(reloadId);
+    } else if (result.kind === "limit-reached") notice = { variant: "warning", key: "notify-push-error-limit", closable: false };
     else if (result.kind === "failed") notice = { variant: "danger", key: "notify-push-error", closable: false };
     // Der gesperrte Button hat den Fokus verloren; er kehrt zurück, solange es ihn noch gibt.
     await focus(enableId);
@@ -89,7 +93,7 @@
       {:else if view.kind === "denied"}
         <Alert variant="warning">{t("notify-push-denied")}</Alert>
         <div>
-          <Button variant="secondary" onclick={() => location.reload()}>
+          <Button variant="secondary" id={reloadId} onclick={() => location.reload()}>
             <span class="inline"><Icon icon={RefreshCw} />{t("notify-push-reload")}</span>
           </Button>
         </div>

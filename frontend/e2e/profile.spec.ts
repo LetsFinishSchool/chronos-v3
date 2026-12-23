@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support/auth";
 import { expectNoA11yViolations } from "./support/axe";
+import { mockPush } from "./support/notifications";
 import { failWith, FakeProfile } from "./support/profile";
 
 const WIDTHS = [320, 768, 1280] as const;
@@ -32,6 +33,8 @@ const EN = {
 
 async function open(page: Page, fake = new FakeProfile(), path = "/profil") {
   await mockSession(page, { authenticated: true });
+  // Chromium im Test meldet Benachrichtigungen als blockiert; die Push-Karte würde sonst eine zweite Warnung neben den Profilmeldungen zeigen.
+  await mockPush(page);
   await fake.install(page);
   await page.goto(path);
   return fake;

@@ -148,6 +148,7 @@ test.describe("Profil: Push auf diesem Gerät", () => {
     const fake = await open(page, { answer: "denied" });
     await enable(page).click();
     await expect(card(page).getByText(DE.denied)).toBeVisible();
+    await expect(page.getByRole("button", { name: DE.reload })).toBeFocused();
     expect((await pushState(page)).subscribeCalls).toEqual([]);
     expect(fake.callsOf("push_subscription.add")).toEqual([]);
   });
