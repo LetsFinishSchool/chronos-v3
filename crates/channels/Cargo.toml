@@ -25,3 +25,6 @@ workspace = true
 [dev-dependencies]
 axum.workspace = true
 tokio = { workspace = true, features = ["io-util"] }
+rcgen.workspace = true
+rustls.workspace = true
+tokio-rustls.workspace = true

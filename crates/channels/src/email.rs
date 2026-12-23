@@ -1,12 +1,14 @@
 //! E-Mail über ein SMTP-Relay (E-011: generisches SMTP, Anbieter austauschbar).
 
 use std::fmt;
+use std::path::{Path, PathBuf};
 use std::time::Duration;
 
 use chronos_core::costs::{Billing, CostSink, Metered, MicroEur};
 use lettre::message::header::{Header, HeaderName, HeaderValue};
 use lettre::message::{Mailbox, SinglePart};
 use lettre::transport::smtp::authentication::Credentials;
+use lettre::transport::smtp::client::{Certificate, Tls, TlsParameters};
 use lettre::{AsyncSmtpTransport, AsyncTransport, Message as Mail, Tokio1Executor};
 
 use crate::{Channel, ChannelError, Charge, Message, Outcome, Target};
@@ -61,6 +63,9 @@ pub struct SmtpConfig {
     /// Absender, auch mit Anzeigenamen (`Chronos <chronos@example.org>`).
     pub from: String,
     pub tls: SmtpTls,
+    /// PEM-Datei mit CA-Zertifikaten, denen der Kanal zusätzlich zu den Standard-Wurzeln traut
+    /// (etwa für einen Mock-Server mit selbstsigniertem Zertifikat). Die Prüfung bleibt an.
+    pub ca_file: Option<PathBuf>,
 }
 
 /// Die Konfiguration lässt sich nicht in einen Kanal umsetzen. Enthält nie das Passwort.
@@ -103,12 +108,21 @@ pub struct EmailChannel<S> {
 
 impl<S: CostSink> EmailChannel<S> {
     pub fn new(config: &SmtpConfig, costs: S) -> Result<Self, EmailConfigError> {
-        let builder = match config.tls {
-            SmtpTls::StartTls => AsyncSmtpTransport::<Tokio1Executor>::starttls_relay(&config.host),
-            SmtpTls::Implicit => AsyncSmtpTransport::<Tokio1Executor>::relay(&config.host),
+        let mut tls = TlsParameters::builder(config.host.clone());
+        if let Some(path) = &config.ca_file {
+            tls = tls.add_root_certificate(read_ca_file(path)?);
         }
-        .map_err(|_| EmailConfigError("host is not usable".to_owned()))?;
-        let mut builder = builder.port(config.port).timeout(Some(TIMEOUT));
+        let tls = tls
+            .build()
+            .map_err(|_| EmailConfigError("host is not usable".to_owned()))?;
+        let tls = match config.tls {
+            SmtpTls::StartTls => Tls::Required(tls),
+            SmtpTls::Implicit => Tls::Wrapper(tls),
+        };
+        let mut builder = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous(&config.host)
+            .tls(tls)
+            .port(config.port)
+            .timeout(Some(TIMEOUT));
         if let Some(login) = &config.login {
             builder =
                 builder.credentials(Credentials::new(login.user.clone(), login.password.clone()));
@@ -191,6 +205,12 @@ impl<S: CostSink> Channel for EmailChannel<S> {
         }
         settled.result
     }
+}
+
+fn read_ca_file(path: &Path) -> Result<Certificate, EmailConfigError> {
+    let fail = |reason: &str| EmailConfigError(format!("CA file {}: {reason}", path.display()));
+    let pem = std::fs::read(path).map_err(|e| fail(&format!("cannot be read ({})", e.kind())))?;
+    Certificate::from_pem(&pem).map_err(|_| fail("contains no valid PEM certificate"))
 }
 
 fn classify(error: &lettre::transport::smtp::Error) -> ChannelError {

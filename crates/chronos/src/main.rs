@@ -457,6 +457,20 @@ mod tests {
     }
 
     #[test]
+    fn a_ca_file_that_cannot_be_read_stops_the_email_channel() {
+        let error = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            "CHRONOS_SMTP_CA_FILE" => Some("/nonexistent/ca.crt".to_owned()),
+            _ => None,
+        })
+        .err()
+        .expect("refused");
+
+        assert!(error.to_string().contains("/nonexistent/ca.crt"), "{error}");
+    }
+
+    #[test]
     fn worker_config_defaults_to_two_seconds_and_fifty_events() {
         let config = worker_config(None, None).unwrap();
         assert_eq!(config.poll_interval, Duration::from_secs(2));

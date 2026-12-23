@@ -8,6 +8,7 @@ sources:
   - issue:#224
   - issue:#362
   - issue:#325
+  - issue:#388
   - issue:#326
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/09-entscheidungen/ADR-013-build-ci-lieferkette.md
@@ -53,3 +54,4 @@ last-verified: 2026-12-23
 - Werte `push.subject` (leer) und `push.existingSecret` (`chronos-vapid`) neben `push.publicKey`. `worker.yaml` setzt `CHRONOS_VAPID_SUBJECT` und `CHRONOS_VAPID_PRIVATE_KEY` (`secretKeyRef`, Schlüssel `privateKey`) **nur bei nicht leerem `push.subject`**. Leer heißt: kein Push im Worker (Warnung beim Start). Der öffentliche Schlüssel bleibt getrennt gesetzt und wird nicht aus dem privaten abgeleitet.
 - **Von Hand anzulegen:** Secret `chronos-vapid` mit `privateKey` (32 Byte, base64url, ohne Zeilenumbruch am Ende, `printf %s`). Schlüsselpaar erzeugen ist Betrieb (#334). In `values-staging.yaml` ist bewusst kein Subject gesetzt (Kontaktadresse offen).
 - **Prüfstand:** `helm lint` und `helm template` (Install, `--is-upgrade`) grün, mit und ohne `--set push.subject=mailto:…` (Variablen nur im Worker).
+- **Eigene CA für SMTP (#388):** `smtp.caSecret` (Name eines vorhandenen Secrets, Standard leer) und `smtp.caKey` (Standard `ca.crt`). Nur bei gesetztem `smtp.host` **und** `caSecret` mountet `worker.yaml` das Secret schreibgeschützt nach `/etc/chronos/smtp-ca` (nur der eine Schlüssel) und `chronos.smtpEnv` setzt `CHRONOS_SMTP_CA_FILE` auf den Pfad; sonst weder Volume noch Mount noch Variable. Das Chart legt das Secret nie an (RB-008), es ist von Hand anzulegen, etwa `kubectl -n chronos-staging create secret generic chronos-mail-ca --from-file=ca.crt=…`. Die CA gilt zusätzlich zu den Standard-Wurzeln, die Prüfung bleibt an. Hintergrund: Mailpit auf Staging (eigener Task). `helm template` braucht `--set image.tag=…`, die Prüfzeile des Issues nennt es nicht.
