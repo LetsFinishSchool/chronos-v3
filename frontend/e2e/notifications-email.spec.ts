@@ -242,7 +242,7 @@ test.describe("Profil: E-Mail-Adresse", () => {
     await hanging.install(page);
     await page.goto("/profil");
     await expect(page.getByRole("status").filter({ hasText: "Die Benachrichtigungen werden geladen." })).toBeAttached();
-    await expect(page.locator("[aria-busy=true]")).toBeAttached();
+    await expect(page.getByRole("region", { name: DE.section }).locator("[aria-busy=true]")).toBeAttached();
     await expect(field(page)).toHaveCount(0);
 
     const failing = new FakeTargets({ email: ADDRESS });
