@@ -57,6 +57,8 @@ pub struct Login {
     /// Prefill for the account's display name from the claims `name` or `preferred_username`.
     pub display_name: Option<String>,
     pub refresh_token: Secret,
+    /// The raw ID token that was verified; kept for `id_token_hint` at logout.
+    pub id_token: Secret,
     /// Entries of the ID token's `roles` claim; empty if the claim is missing or malformed.
     pub roles: Vec<String>,
 }
@@ -66,6 +68,8 @@ pub struct Login {
 pub struct Refreshed {
     /// The rotated token, or the old one if the service did not rotate.
     pub refresh_token: Secret,
+    /// The raw, verified ID token if the answer carried one; otherwise the caller keeps the old.
+    pub id_token: Option<Secret>,
     /// `Some` if the answer carried an ID token with a verified signature (the roles may then be
     /// empty), `None` if it did not: the caller keeps the roles it has.
     pub roles: Option<Vec<String>>,
@@ -78,6 +82,7 @@ impl fmt::Debug for Login {
             .field("subject", &self.subject)
             .field("session_id", &self.session_id)
             .field("refresh_token", &self.refresh_token)
+            .field("id_token", &self.id_token)
             .field("roles", &format_args!("<{} entries>", self.roles.len()))
             .finish_non_exhaustive()
     }
@@ -87,6 +92,7 @@ impl fmt::Debug for Refreshed {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
         f.debug_struct("Refreshed")
             .field("refresh_token", &self.refresh_token)
+            .field("id_token", &self.id_token)
             .field("roles", &self.roles.as_ref().map(|roles| roles.len()))
             .finish()
     }

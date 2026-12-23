@@ -434,6 +434,7 @@ impl IdentityProvider for OidcClient {
             session_id: text("sid").ok_or(TokenError::MissingSessionId)?,
             display_name: display_name(&claims),
             refresh_token: Secret::new(refresh_token),
+            id_token: Secret::new(id_token),
             roles: roles_from(&claims),
         })
     }
@@ -467,6 +468,7 @@ impl IdentityProvider for OidcClient {
             refresh_token: response
                 .refresh_token
                 .map_or_else(|| refresh_token.clone(), Secret::new),
+            id_token: response.id_token.map(Secret::new),
             roles,
         })
     }
