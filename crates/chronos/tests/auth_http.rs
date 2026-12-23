@@ -13,7 +13,7 @@ use axum::http::{HeaderMap, Method, Request, StatusCode, header};
 use chronos_adapters::identity::mock::{Fault, KidMode, MockIdentityService, MockKey};
 use chronos_adapters::identity::{LoginRequest, OidcClient, Secret};
 use chronos_core::schema::JsonSchema;
-use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore};
+use chronos_core::session::{KEY_LEN, SessionKeys, SessionStore, SessionToken};
 use chronos_core::{
     Context, Environment, Error, Frame, Mode, Operation, Scope, register_operation,
 };
@@ -324,6 +324,17 @@ async fn callback_sets_the_session_cookie_and_redirects_to_return_to(pool: PgPoo
     assert!(login_state.contains("Max-Age=0"));
     assert_eq!(world.sessions().await, 1);
     assert_eq!(world.persons().await, 1);
+    let value = session
+        .split_once('=')
+        .and_then(|(_, rest)| rest.split(';').next())
+        .expect("cookie value");
+    let keys = SessionKeys::new("k1", [("k1".to_owned(), [7; KEY_LEN])]).unwrap();
+    let id_token = SessionStore::new(world.pool.clone(), keys)
+        .id_token(&SessionToken::from_cookie_value(value))
+        .await
+        .unwrap()
+        .expect("the ID token is stored");
+    assert_eq!(id_token.split('.').count(), 3);
     assert!(browser.cookies.contains_key(SESSION_COOKIE));
     assert!(!browser.cookies.contains_key(LOGIN_COOKIE));
 }

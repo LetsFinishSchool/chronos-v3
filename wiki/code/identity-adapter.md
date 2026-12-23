@@ -5,11 +5,12 @@ sources:
   - issue:#307
   - issue:#157
   - issue:#319
+  - issue:#381
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
   - crates/adapters/src/identity/
 confidence: mittel
-last-verified: 2026-12-18
+last-verified: 2026-12-23
 ---
 
 # Identity-Adapter (OIDC-Client und Mock)
@@ -33,6 +34,8 @@ Modul `chronos_adapters::identity`, Trait `IdentityProvider` (`begin_login`, `co
 - Ein ungültiger ID-Token bei der Erneuerung ist `RefreshError::Unavailable` (kein neuer Fehlertyp, der Worker bleibt unverändert): Die Sitzung endet nicht, der Heartbeat wiederholt. **Restrisiko:** Hat der Dienst das Refresh-Token schon rotiert, geht die rotierte Fassung verloren und der nächste Versuch ist `Reused`; wie beim Abbruch in [Sitzungs-Heartbeat](session-heartbeat.md).
 - `Debug` von `Login` und `Refreshed` zeigt nur die Anzahl der Rollen, nie die Namen (Rollen gehören nicht in Logs).
 - Mock: `set_roles(subject, &[..])` (ohne Aufruf fehlt der Claim; falsche Typen über `tweak_id_token`), `set_refresh_without_id_token(true)` für Erneuerungen ohne ID-Token.
+
+**ID-Token (#381):** `Login.id_token: Secret` ist der rohe, geprüfte ID-Token-String; `Refreshed.id_token: Option<Secret>` ist `Some`, wenn die Antwort einen (geprüften) enthält, sonst `None` (Aufrufer behält das alte). `Debug` zeigt beide nur als `Secret(<redacted>)`; der Log-Test prüft sie mit.
 
 **Anzeigename (#307):** `begin_login` fragt den Scope `openid profile` an. `complete_login` liefert `Login.display_name` aus den geprüften Claims des ID-Tokens: `name`, sonst `preferred_username`, getrimmt, leere ignoriert, auf 64 Zeichen (nicht Bytes) gekürzt (`display_name()` in `client.rs`); fehlende oder falsch typisierte Claims ergeben `None`, keinen Fehler. Keine weiteren Claims, nie im Log. Der Refresh liefert keinen Namen (Heartbeat aktualisiert nichts). Im Mock setzt `tweak_id_token` die Claims je Test.
 

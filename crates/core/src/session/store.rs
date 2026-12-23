@@ -82,6 +82,8 @@ pub(super) fn micros_of(duration: Duration) -> Result<i64, SessionError> {
     i64::try_from(duration.as_micros()).map_err(|_| SessionError::TimeOutOfRange)
 }
 
+type SealedIdTokenRow = (Option<Vec<u8>>, Option<Vec<u8>>, String);
+
 #[derive(Clone)]
 pub struct SessionStore {
     pub(super) pool: PgPool,
@@ -100,9 +102,10 @@ impl SessionStore {
         person: PersonId,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
+        id_token: Option<&str>,
         now: SystemTime,
     ) -> Result<SessionToken, SessionError> {
-        self.insert(person, false, oidc_session_id, refresh_token, now)
+        self.insert(person, false, oidc_session_id, refresh_token, id_token, now)
             .await
     }
 
@@ -112,21 +115,26 @@ impl SessionStore {
         operator: bool,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
+        id_token: Option<&str>,
         now: SystemTime,
     ) -> Result<SessionToken, SessionError> {
         let token = SessionToken::generate().map_err(|_| SessionError::NoRandomness)?;
         let hash = token.hash();
         let sealed = self.keys.seal(refresh_token.as_bytes(), &hash)?;
+        let sealed_id_token = id_token
+            .map(|id_token| self.keys.seal(id_token.as_bytes(), &hash))
+            .transpose()?;
         let now = micros(now)?;
         let next_refresh = now.saturating_add(micros_of(REFRESH_INTERVAL)?);
         sqlx::query(
             "INSERT INTO session (token_hash, person_id, oidc_session_id, \
                  refresh_token_ciphertext, refresh_token_nonce, key_id, \
-                 created_at, last_seen_at, next_refresh_at, operator) \
+                 created_at, last_seen_at, next_refresh_at, operator, \
+                 id_token_ciphertext, id_token_nonce) \
              VALUES ($1, $2, $3, $4, $5, $6, \
                  'epoch'::timestamptz + $7 * interval '1 microsecond', \
                  'epoch'::timestamptz + $7 * interval '1 microsecond', \
-                 'epoch'::timestamptz + $8 * interval '1 microsecond', $9)",
+                 'epoch'::timestamptz + $8 * interval '1 microsecond', $9, $10, $11)",
         )
         .bind(hash.as_slice())
         .bind(person.uuid())
@@ -137,6 +145,16 @@ impl SessionStore {
         .bind(now)
         .bind(next_refresh)
         .bind(operator)
+        .bind(
+            sealed_id_token
+                .as_ref()
+                .map(|sealed| sealed.ciphertext.as_slice()),
+        )
+        .bind(
+            sealed_id_token
+                .as_ref()
+                .map(|sealed| sealed.nonce.as_slice()),
+        )
         .execute(&self.pool)
         .await?;
         Ok(token)
@@ -147,6 +165,11 @@ impl SessionStore {
     /// ergibt dieselbe Person mit einer weiteren Sitzung. `display_name` belegt den Namen der
     /// Person vor, solange sie keinen hat (siehe `find_or_create_by_subject`). `operator` ist das
     /// Merkmal der Sitzung, nicht der Person: Es stammt aus der Rolle bei dieser Anmeldung.
+    /// `id_token` wird verschlüsselt abgelegt (für `id_token_hint` beim Logout).
+    #[expect(
+        clippy::too_many_arguments,
+        reason = "Signatur laut Ticket #381: das ID-Token kommt neben dem Refresh-Token dazu"
+    )]
     pub async fn sign_in(
         &self,
         subject: &str,
@@ -154,14 +177,42 @@ impl SessionStore {
         operator: bool,
         oidc_session_id: Option<&str>,
         refresh_token: &str,
+        id_token: Option<&str>,
         now: SystemTime,
     ) -> Result<SessionToken, SessionError> {
         let person = {
             let mut conn = self.pool.acquire().await?;
             find_or_create_by_subject(&mut conn, subject, display_name).await?
         };
-        self.insert(person, operator, oidc_session_id, refresh_token, now)
-            .await
+        self.insert(
+            person,
+            operator,
+            oidc_session_id,
+            refresh_token,
+            id_token,
+            now,
+        )
+        .await
+    }
+
+    /// Entschlüsseltes ID-Token der Sitzung. `None` bei unbekannter Sitzung oder wenn keines
+    /// gespeichert ist (Sitzungen von vor #381). Der Wert darf nie geloggt werden.
+    pub async fn id_token(&self, token: &SessionToken) -> Result<Option<String>, SessionError> {
+        let hash = token.hash();
+        let row: Option<SealedIdTokenRow> = sqlx::query_as(
+            "SELECT id_token_ciphertext, id_token_nonce, key_id \
+             FROM session WHERE token_hash = $1",
+        )
+        .bind(hash.as_slice())
+        .fetch_optional(&self.pool)
+        .await?;
+        let Some((Some(ciphertext), Some(nonce), key_id)) = row else {
+            return Ok(None);
+        };
+        let plain = self.keys.open(&key_id, &nonce, &ciphertext, &hash)?;
+        String::from_utf8(plain)
+            .map(Some)
+            .map_err(|_| SessionError::Crypto(CryptoError::Rejected))
     }
 
     /// Liefert den Principal zur Sitzung. Unbekannte, beendete und im Leerlauf abgelaufene

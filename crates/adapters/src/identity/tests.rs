@@ -457,6 +457,32 @@ async fn refresh_without_an_id_token_leaves_the_roles_open() {
 }
 
 #[tokio::test]
+async fn login_and_refresh_return_the_raw_id_token() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+    assert_eq!(login.id_token.expose().split('.').count(), 3);
+
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+    let id_token = refreshed
+        .id_token
+        .clone()
+        .expect("the answer carried an ID token");
+    assert_eq!(id_token.expose().split('.').count(), 3);
+    assert!(!format!("{refreshed:?}").contains(id_token.expose()));
+}
+
+#[tokio::test]
+async fn refresh_without_an_id_token_returns_none_for_it() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+    mock.set_refresh_without_id_token(true);
+
+    let refreshed = client.refresh(&login.refresh_token).await.unwrap();
+
+    assert!(refreshed.id_token.is_none());
+}
+
+#[tokio::test]
 async fn refresh_with_a_forged_id_token_is_an_error_and_no_roles_are_taken() {
     let (mock, client) = setup().await;
     let login = login(&mock, &client).await;
@@ -852,6 +878,8 @@ async fn no_token_or_secret_reaches_logs_or_error_texts() {
     let secrets = [
         login.refresh_token.expose(),
         refreshed.refresh_token.expose(),
+        login.id_token.expose(),
+        refreshed.id_token.as_ref().unwrap().expose(),
         request.pkce_verifier.expose(),
         super::mock::CLIENT_SECRET,
         &code,

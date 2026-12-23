@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#307
   - issue:#320
+  - issue:#381
   - issue:#158
   - issue:#156
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
@@ -12,7 +13,7 @@ sources:
   - crates/chronos/migrations/20261204020000_session.sql
   - crates/chronos/tests/sessions.rs
 confidence: hoch
-last-verified: 2026-12-20
+last-verified: 2026-12-23
 ---
 
 # Sitzungs- und Kontospeicher
@@ -28,6 +29,13 @@ Verbindlich ist ADR-008 Abschnitt 1. Diese Seite ist die Landkarte des Codes in 
 - **`SessionKeys`**: Kennung → 32 Byte plus aktuelle Kennung; `Debug` zeigt nur Kennungen. `SessionKeys::from_spec` liest das Umgebungsformat, `seal_text`/`open_text` verschlüsseln Cookie-Werte (#158).
 - **`RefreshClaim`**: hält eine Transaktion mit `FOR UPDATE SKIP LOCKED`. Verwerfen (Drop) gibt die Zeile unverändert frei.
 - **Tabellen** (Migration `20261204020000_session.sql`): `person.oidc_subject` (`UNIQUE`, nullable) und `session`. `session.person_id` löscht mit der Person (`ON DELETE CASCADE`).
+
+## ID-Token (#381)
+- Spalten `session.id_token_ciphertext`/`id_token_nonce` (nullable, `CHECK`: beide gesetzt oder beide `NULL`, Nonce 12 Byte; Migration `20261223000000_session_id_token.sql`). Gleicher Schlüssel (`key_id`) und gleiche zugehörige Daten (Token-Hash) wie das Refresh-Token; Bestandssitzungen behalten `NULL`.
+- `create` und `sign_in` nehmen `id_token: Option<&str>` (nach `refresh_token`); `SessionStore::id_token(&SessionToken) -> Option<String>` entschlüsselt (`None` bei `NULL` oder unbekannter Sitzung, Chiffrat einer anderen Sitzung ist ein Fehler); `RefreshClaim::id_token()` für den Anspruch.
+- `store_refreshed(refresh, id_token: Option<&str>, next)`: `Some` ersetzt das Token. `None` behält es, **verschlüsselt es aber mit dem aktuellen Schlüssel neu**, weil beide Chiffrate eine `key_id` teilen; ist das alte nicht lesbar, entfällt es (das rotierte Refresh-Token geht nicht verloren).
+- Stolperstein: `CHECK (a IS NULL AND b IS NULL) OR (a IS NOT NULL AND octet_length(b) = 12)` lässt `a` ohne `b` durch, denn `octet_length(NULL) = 12` ist `NULL`, nicht falsch. `id_token_nonce IS NOT NULL` ausdrücklich prüfen.
+- Der Logout nutzt das Token noch nicht (Folgeticket).
 
 ## Entscheidungen im Detail
 - **Verschlüsselung:** AES-256-GCM (`aes-gcm` 0.11), 12-Byte-Nonce aus dem Betriebssystem je Verschlüsselung. Als zugehörige Daten dient der Token-Hash, ein Chiffrat lässt sich also nicht in eine andere Sitzung kopieren (Test `ciphertext_copied_to_another_session_is_rejected`). `key_id` je Zeile; `store_refreshed` verschlüsselt mit dem aktuellen Schlüssel neu, so wandern Zeilen bei Rotation von selbst.

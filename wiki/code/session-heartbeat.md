@@ -53,3 +53,6 @@ Verbindlich ist ADR-008 Abschnitt 1 („Heartbeat“, „Weicher Ausfall“, „
 
 ## Betreiber-Merkmal bei der Erneuerung (#320)
 `refresh_next` setzt bei `Refreshed::roles = Some` das Merkmal der Sitzung neu (`RefreshClaim::set_operator(roles.contains(HeartbeatConfig::operator_role))`, wirksam mit `store_refreshed`); `Some(vec![])` entzieht, ohne ID-Token (`None`) bleibt es. Rollenname: `CHRONOS_OPERATOR_ROLE`, siehe [Anmeldung im Web](anmeldung-und-sitzung-web.md).
+
+## ID-Token bei der Erneuerung (#381)
+`refresh_next` reicht `Refreshed::id_token` an `store_refreshed` weiter: mit Token wird das gespeicherte ersetzt, ohne bleibt es (und wird bei Schlüsselrotation neu verschlüsselt). Tests: `a_renewal_with_an_id_token_replaces_the_stored_one`, `a_renewal_without_an_id_token_keeps_the_stored_one` (der Mock bekommt per `tweak_id_token` eine fortlaufende `jti`, damit sich Token unterscheiden).
