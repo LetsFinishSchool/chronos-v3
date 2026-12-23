@@ -13,6 +13,6 @@ status: offen
 Im Job `Änderungen` (oder einem eigenen Schritt) prüfen, dass die Versionspräfixe eindeutig sind: `ls crates/chronos/migrations | cut -c1-14 | sort | uniq -d` darf nichts ausgeben. Der Schritt fällt nur im PR nach dem Rebase auf `main` auf, nicht bei zwei parallelen PRs vor dem ersten Merge. Eine Merge-Queue oder „Branch muss aktuell sein“ würde die Lücke ganz schließen.
 
 ## Wirkung
-Eine Zeile CI; kein Einfluss auf Code. Der Fehler träte weiter erst nach dem zweiten Rebase auf.
+Eine Zeile CI; kein Einfluss auf Code. Zwei parallele PRs bleiben bis zum ersten Merge weiter grün.
 
 ## Entscheidung (Mensch)
