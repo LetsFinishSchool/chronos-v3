@@ -15,8 +15,8 @@ use serde_json::Value;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::notification_targets::{CONFIRMATION_REQUESTED, confirmation_mail};
-use confirmation_mail::{pending_address, scrub_link};
+use crate::notification_targets::CONFIRMATION_REQUESTED;
+use crate::notification_targets::confirmation_mail::{pending_address, scrub_link};
 
 use super::{
     Channel, ClaimedNotification, NotificationError, NotificationId, claim_due, fail_stuck,
@@ -24,9 +24,6 @@ use super::{
 };
 
 const MAX_CLAIM: u32 = 100;
-
-/// Art der Bestätigungsmail: ihr Ziel ist die unbestätigte Adresse.
-const CONFIRMATION_REQUESTED_NOTIFICATION: &str = CONFIRMATION_REQUESTED;
 
 fn invalid(field: &str, reason: &str) -> Error {
     Error::new(ErrorCode::ValidationError)
@@ -213,7 +210,7 @@ async fn describe(
     let targets = match row.channel {
         Channel::Push => push_targets(connection, row.recipient).await?,
         Channel::Email => {
-            let address = if row.kind == CONFIRMATION_REQUESTED_NOTIFICATION {
+            let address = if row.kind == CONFIRMATION_REQUESTED {
                 pending_address(connection, row.recipient, &row.params).await?
             } else {
                 person.email

@@ -2506,7 +2506,7 @@
       }
     },
     {
-      "description": "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.",
+      "description": "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed` and requests the confirmation mail like `person.request_email_confirmation`, so it fails with `validation_error` (reason `rate_limited`) when 5 confirmations are already open within the hour and then changes nothing. The history never contains the address.",
       "mode": "write",
       "name": "person.set_email",
       "params": {

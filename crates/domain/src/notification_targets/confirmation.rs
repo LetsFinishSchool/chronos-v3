@@ -183,7 +183,8 @@ impl Operation for EmailConfirm {
         .execute(ctx.db())
         .await?;
         sqlx::query!(
-            "UPDATE person SET notify_email_confirmed_at = now() WHERE id = $1",
+            "UPDATE person SET notify_email_confirmed_at = COALESCE(notify_email_confirmed_at, now()) \
+             WHERE id = $1",
             caller.uuid()
         )
         .execute(ctx.db())

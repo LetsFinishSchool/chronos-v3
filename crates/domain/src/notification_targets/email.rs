@@ -59,7 +59,7 @@ impl Operation for EmailSet {
     type Params = SetEmail;
     type Output = NotificationTargets;
     const NAME: &'static str = "person.set_email";
-    const DESCRIPTION: &'static str = "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.";
+    const DESCRIPTION: &'static str = "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed` and requests the confirmation mail like `person.request_email_confirmation`, so it fails with `validation_error` (reason `rate_limited`) when 5 confirmations are already open within the hour and then changes nothing. The history never contains the address.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &SetEmail) -> Scope {
