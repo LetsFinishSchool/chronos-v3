@@ -9,8 +9,10 @@ sources:
   - crates/chronos/tests/database.rs
   - compose.yaml
   - tools/db/init-roles.sql
+  - issue:#398
+  - crates/chronos/tests/migrations_unique.rs
 confidence: hoch
-last-verified: 2026-11-25
+last-verified: 2026-12-23
 ---
 
 # Datenbankanbindung und Migrationen
@@ -28,3 +30,8 @@ last-verified: 2026-11-25
 - **Rootless Docker mit pasta:** veröffentlichte Host-Ports (auch `busybox`) waren im Agenten-Setup nicht erreichbar. Notlösung zum Testen: Postgres-Container mit gemountetem Socket-Verzeichnis (`-v DIR:/var/run/postgresql`) und `DATABASE_URL=postgres://…@localhost/chronos?host=DIR`. `compose.yaml` selbst wurde dort nicht per TCP geprüft.
 - **Socket-Pfad:** Unix-Socket-Pfade sind auf 107 Bytes begrenzt; das Scratchpad-Verzeichnis ist zu lang. Socket-Verzeichnis kurz wählen (z. B. `/tmp/c101pg`, `chmod 777`), Rollen mit `tools/db/init-roles.sql` per `psql` anlegen (#101).
 - `git checkout <datei>` zur Gegenprobe verwirft auch nicht committete Änderungen derselben Datei; Gegenproben mit `git stash`-freiem Rücksetzen per `sed` umkehren.
+
+## Eindeutige Migrationsversionen (#398)
+- **Regel:** Der Teil vor dem ersten `_` im Dateinamen (die Version) ist je Migration eindeutig. `crates/chronos/tests/migrations_unique.rs` liest `crates/chronos/migrations/` ohne Datenbank und nennt bei Dopplung beide Dateien.
+- **Stolperstein:** Parallel arbeitende Agenten wählen leicht denselben Zeitstempel (#323 und #381 beide `20261223000000`). Beide Pull Requests liefen einzeln grün, nach dem zweiten Merge scheiterte die CI auf `main` an `duplicate key value violates unique constraint "_sqlx_migrations_pkey"`.
+- **Ablauf bei Kollision:** Die später gemergte Datei bekommt die höhere Version (hier `20261223000001_session_id_token.sql`). Bereits angewendete Dateien (Staging, Produktion) werden nie umbenannt oder geändert, sonst weichen Version oder Prüfsumme ab.
