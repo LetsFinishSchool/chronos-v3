@@ -36,6 +36,18 @@ describe("push", () => {
     expect(showNotification).toHaveBeenCalledWith("Probe", { body: "18 Uhr", data: { url: "/termine/1" } });
   });
 
+  it("zeigt den generischen Text auch, wenn data.text() wirft", async () => {
+    const { dispatch, showNotification } = worker();
+    await dispatch("push", {
+      data: {
+        text: () => {
+          throw new Error("nicht dekodierbar");
+        },
+      },
+    });
+    expect(showNotification).toHaveBeenCalledWith("Chronos", { body: "Es gibt Neuigkeiten in Chronos.", data: { url: "/" } });
+  });
+
   it.each([null, "", "{kaputt"])("zeigt bei Nutzlast %j den generischen Text statt eines Fehlers", async (text) => {
     const { dispatch, showNotification } = worker();
     await dispatch("push", pushEvent(text));

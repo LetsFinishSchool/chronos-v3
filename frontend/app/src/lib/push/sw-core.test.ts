@@ -65,10 +65,15 @@ describe("safeUrl", () => {
     "javascript:alert(1)",
     "data:text/html,x",
     "https://chronos.example.evil.example/",
+    "https://evil.example\\@chronos.example/",
     "",
     undefined,
     7,
   ])("fällt bei %j auf / zurück", (raw) => {
     expect(core.safeUrl(raw, ORIGIN)).toBe("/");
+  });
+
+  it.each(["/.//evil.example/x", "/\\evil.example"])("liefert für %j nie einen Pfad, der mit // beginnt", (raw) => {
+    expect(core.safeUrl(raw, ORIGIN).startsWith("//")).toBe(false);
   });
 });

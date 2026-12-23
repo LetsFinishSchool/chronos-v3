@@ -30,7 +30,8 @@
     try {
       var url = new URL(raw, origin);
       if (url.origin !== origin) return "/";
-      return url.pathname + url.search + url.hash;
+      // `/.//host` normalisiert zu `//host`, was beim Auflösen als fremder Host gilt.
+      return (url.pathname.replace(/^\/{2,}/, "/") + url.search + url.hash);
     } catch (error) {
       return "/";
     }

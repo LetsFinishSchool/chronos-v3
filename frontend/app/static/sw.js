@@ -31,7 +31,12 @@ self.addEventListener("fetch", (event) => {
 });
 
 self.addEventListener("push", (event) => {
-  const raw = event.data ? event.data.text() : null;
+  let raw = null;
+  try {
+    raw = event.data ? event.data.text() : null;
+  } catch (error) {
+    raw = null;
+  }
   const { title, options } = self.chronosSw.parsePush(raw, self.location.origin, self.navigator.languages);
   event.waitUntil(self.registration.showNotification(title, options));
 });
