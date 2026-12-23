@@ -287,7 +287,7 @@ impl Operation for NotificationSettle {
     type Params = SettleDelivery;
     type Output = SettledDelivery;
     const NAME: &'static str = "notification.settle";
-    const DESCRIPTION: &'static str = "Records how the send of a delivery in `sending` ended: sent, retry at a later time, failed or skipped. A failed or skipped push row gets exactly one email row as fallback when the person has a confirmed address and none exists for the event. A row not in `sending` is a `validation_error`. Only the rule actor may run it.";
+    const DESCRIPTION: &'static str = "Records how the send of a delivery in `sending` ended: sent, retry at a later time, failed or skipped. A failed or skipped push row gets exactly one email row as fallback when the person has a confirmed address and none exists for the event. A row whose status does not allow the transition (for example one that is already finished) is a `validation_error`. Only the rule actor may run it.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &SettleDelivery) -> Scope {

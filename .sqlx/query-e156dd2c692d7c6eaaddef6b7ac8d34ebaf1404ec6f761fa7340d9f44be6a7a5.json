@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "UPDATE notification SET status = 'failed', last_error = $2, next_attempt_at = NULL WHERE status = 'sending' AND claimed_at <= now() - $1::bigint * interval '1 microsecond' RETURNING id, channel",
+  "query": "UPDATE notification SET status = 'failed', last_error = $2, next_attempt_at = NULL WHERE status = 'sending' AND (claimed_at IS NULL OR claimed_at <= now() - $1::bigint * interval '1 microsecond') RETURNING id, channel",
   "describe": {
     "columns": [
       {
@@ -37,5 +37,5 @@
       false
     ]
   },
-  "hash": "538499776eb09a64f473cc190e563fc087d7eaf554d06845de5863a95ac1361a"
+  "hash": "e156dd2c692d7c6eaaddef6b7ac8d34ebaf1404ec6f761fa7340d9f44be6a7a5"
 }

@@ -446,7 +446,7 @@ pub async fn fail_stuck(
     let micros = i64::try_from(older_than.as_micros()).unwrap_or(i64::MAX);
     let rows = sqlx::query!(
         "UPDATE notification SET status = 'failed', last_error = $2, next_attempt_at = NULL \
-         WHERE status = 'sending' AND claimed_at <= now() - $1::bigint * interval '1 microsecond' \
+         WHERE status = 'sending' AND (claimed_at IS NULL OR claimed_at <= now() - $1::bigint * interval '1 microsecond') \
          RETURNING id, channel",
         micros,
         UNKNOWN_OUTCOME

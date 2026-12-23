@@ -403,6 +403,25 @@ async fn texts_follow_the_language_of_the_recipient_with_german_as_fallback(pool
 }
 
 #[sqlx::test]
+async fn a_send_that_outlasts_half_the_deadline_ends_unclear_and_is_not_repeated(pool: PgPool) {
+    let push = Probe::new("push").blocking();
+    let recipient = person(&pool, None, false, true).await;
+    let id = pending(&pool, recipient, "push", KIND).await;
+    let config = DeliveryConfig {
+        stuck_after: Duration::from_millis(200),
+        ..instant_config()
+    };
+
+    drain(&pool, &registry(&[&push]), &config).await;
+
+    assert_eq!(
+        state(&pool, id).await,
+        ("failed".to_owned(), 1, Some("send_timeout".to_owned()))
+    );
+    assert_eq!(push.calls(), 1);
+}
+
+#[sqlx::test]
 async fn a_kind_without_a_catalog_entry_fails_with_no_template(pool: PgPool) {
     let email = Probe::new("email");
     let recipient = person(&pool, None, true, false).await;

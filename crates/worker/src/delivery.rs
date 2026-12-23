@@ -14,11 +14,11 @@ mod render;
 
 use std::time::Duration;
 
-use chronos_channels::{Outcome, PushTarget, Target};
+use chronos_channels::{ChannelError, Outcome, PushTarget, Target};
 use chronos_core::{Frame, Run};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tokio::time::sleep;
+use tokio::time::{sleep, timeout};
 use tokio_util::sync::CancellationToken;
 use tracing::{error, info, warn};
 use uuid::Uuid;
@@ -291,7 +291,13 @@ async fn attempt(
             ),
             DeliveryTarget::Email { address } => (None, Target::Address(address.clone())),
         };
-        match channels.send(&delivery.channel, &message, &target).await {
+        // Ein Versand, der länger dauert als die Hälfte der Frist, könnte schon als hängend
+        // beendet worden sein; sein Ausgang ist dann unklar und wird nicht wiederholt.
+        let sending = channels.send(&delivery.channel, &message, &target);
+        let answer = timeout(config.stuck_after / 2, sending)
+            .await
+            .unwrap_or_else(|_| Err(ChannelError::permanent("send_timeout")));
+        match answer {
             Ok(Outcome::Delivered) => delivered = true,
             Ok(Outcome::TargetGone) => gone.extend(subscription),
             Err(error) if error.retryable => retryable = Some(error.reason),
