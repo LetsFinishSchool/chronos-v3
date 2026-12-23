@@ -49,6 +49,10 @@ INVALID_ADDRESS = "maria.becker@"
 BTN_EMAIL_SAVE = dict(PRIMARY, key="notify-email-save", sample="Adresse speichern", icon="check")
 BTN_EMAIL_RESEND = dict(SECONDARY, key="notify-email-resend", sample="Erneut senden", icon="refresh-cw")
 BTN_EMAIL_REMOVE = dict(SECONDARY, key="notify-email-remove", sample="Adresse entfernen", icon="trash-2")
+DANGER = s105.BUTTON_VARIANTS[2]
+BTN_DIALOG_CANCEL = dict(SECONDARY, key="dialog-cancel", sample="Abbrechen")
+BTN_EMAIL_REMOVE_CONFIRM = dict(DANGER, key="notify-email-remove-confirm", sample="Adresse entfernen")
+BTN_PUSH_REMOVE_CONFIRM = dict(DANGER, key="notify-push-remove-confirm", sample="Gerät entfernen")
 BTN_LOAD_RETRY = dict(SECONDARY, key="notify-load-retry", sample="Erneut versuchen", icon="refresh-cw")
 
 BADGE_PENDING = dict(BADGE_WARNING, key="notify-email-badge-pending", sample="Bestätigung ausstehend", icon="clock")
@@ -113,6 +117,17 @@ OFFLINE = dict(title="Keine Verbindung", button=BTN_OFFLINE_RETRY,
                     " es dann erneut.")
 OFFLINE_EN = dict(title="No connection", button=BTN_OFFLINE_RETRY_EN,
                   text="Chronos needs an internet connection. Check your Wi-Fi or mobile data and try again.")
+
+EMAIL_REMOVE_TITLE = "Adresse entfernen?"
+EMAIL_REMOVE_TEXT = ("Chronos schickt dir danach keine Benachrichtigungen mehr per E-Mail. Du kannst jederzeit eine"
+                     " neue Adresse eintragen und bestätigen.")
+EMAIL_REMOVE_PENDING_TEXT = "Der Link in der Bestätigungsmail wird ungültig."
+EMAIL_REMOVE_ERROR = "Die Adresse konnte nicht entfernt werden. Bitte versuche es erneut."
+EMAIL_REMOVED = "Die Adresse wurde entfernt."
+PUSH_REMOVE_TITLE = "Gerät entfernen?"
+PUSH_REMOVE_TEXT = ("Dieses Gerät bekommt danach keine Push-Benachrichtigungen mehr. Du kannst Push hier jederzeit"
+                    " wieder aktivieren.")
+PUSH_REMOVED = "Das Gerät wurde entfernt."
 
 GAP = T.px("space.4")
 GAP_SMALL = T.px("space.3")
@@ -257,7 +272,7 @@ def push_card(width, status=(BADGE_PUSH_OFF, PUSH_OFF_TEXT), notices=(), buttons
         parts = [text_part(PUSH_INTRO, width=inner)]
         if status:
             parts.append(status_part(status[0], status[1], inner))
-        parts += [alert_part(v, t, False, inner) for v, t in notices]
+        parts += [alert_part(n[0], n[1], len(n) > 2 and n[2], inner) for n in notices]
         if buttons:
             parts.append(button_row(list(buttons), inner))
         return lambda pen, x, y: vstack(pen, x, y, parts, GAP_SMALL)
@@ -344,7 +359,7 @@ EMAIL_SCREENS = [
         " Satz notify-email-pending-text mit der Adresse; bis zur Bestätigung geht nichts an diese Adresse (K-002).",
         "Zweite Aktion: Button sekundär notify-email-resend „Erneut senden“ mit refresh-cw"
         " (person.request_email_confirmation, S105); dritte: notify-email-remove „Adresse entfernen“ mit trash-2"
-        " (person.clear_email), sekundär, ohne Rückfrage, denn die Adresse lässt sich sofort neu eintragen."
+        " (person.clear_email), sekundär; sie öffnet einen Bestätigungsdialog (Zeilen 29 bis 33)."
         " Auf Mobil und Tablet brechen die Buttons untereinander um.",
         SAVE_NOTE,
     ]),
@@ -375,7 +390,7 @@ EMAIL_SCREENS = [
          notes=[
         "Während des Speicherns sind Feld und alle Buttons deaktiviert ({bg.muted}, {text.muted}); der Speichern-Button"
         " zeigt button.loading „Lädt …“ (aria-busy). Ein zweites Absenden ist so ausgeschlossen. Kein Spinner (der"
-        " Symbolsatz hat keinen, siehe S105). Gleiches gilt für „erneut senden“ und „entfernen“ während sie laufen.",
+        " Symbolsatz hat keinen, siehe S105). Gleiches gilt für „Erneut senden“ während es läuft; das Entfernen läuft im Dialog (Zeilen 31 und 35).",
     ]),
     dict(caption="E-Mail-Adresse · Zustand Laden: Abschnitt wird geladen", page=True,
          draw=framed(page(email_card_loading, push_card_loading)), notes=[
@@ -587,16 +602,15 @@ PUSH_SCREENS = [
     dict(caption="Push · Zustand Normal: auf diesem Gerät aktiv", page=True, draw=push_page(**PUSH_ACTIVE), notes=[
         "Aktiv: Badge Erfolg notify-push-badge-on „Auf diesem Gerät aktiv“ mit circle-check, Satz notify-push-on,"
         " dazu Button sekundär notify-push-remove „Gerät entfernen“ mit trash-2: meldet das Abo im Browser ab"
-        " (unsubscribe) und löscht es auf dem Server (push_subscription.remove). Ohne Rückfrage, denn man kann es"
-        " mit einem Klick wieder aktivieren. Meldet der Push-Dienst 404 oder 410, löscht der Server das Abo selbst;"
+        " (unsubscribe) und löscht es auf dem Server (push_subscription.remove). Er öffnet einen"
+        " Bestätigungsdialog (Zeilen 34 bis 36). Meldet der Push-Dienst 404 oder 410, löscht der Server das Abo selbst;"
         " beim nächsten Laden zeigt die Karte dann Zeile 13.",
         "Andere Geräte der Person erscheinen hier nicht. Die Operation push_subscription.list kann sie liefern; eine"
         " Geräteliste ist nicht Teil dieser Story und bleibt eine offene Frage an den Product Owner (siehe Zeile 20).",
     ]),
     dict(caption="Push · Zustand Laden: wird aktiviert", page=True, draw=push_page(**PUSH_LOADING), notes=[
         "Nach dem Klick fragt der Browser nach der Berechtigung und legt das Abo an; der Button zeigt button.loading"
-        " „Lädt …“ (aria-busy) und ist deaktiviert. Dasselbe Muster gilt beim Entfernen: der Button „Gerät"
-        " entfernen“ zeigt dann „Lädt …“. Kein Spinner (S105). Antwortet der Browser nicht, bleibt der Zustand"
+        " „Lädt …“ (aria-busy) und ist deaktiviert. Kein Spinner (S105). Antwortet der Browser nicht, bleibt der Zustand"
         " stehen, bis die Person die Abfrage beantwortet.",
     ]),
     dict(caption="Push · Zustand Fehler: Aktivieren fehlgeschlagen", page=True,
@@ -613,15 +627,132 @@ PUSH_SCREENS = [
         " anderen Gerät entfernen. Offene Frage an den Product Owner: Soll dieser Fall eine Liste der Geräte"
         " (Gerätename aus user_agent, Anlegedatum) bekommen? Das wäre ein eigenes Ticket.",
     ]),
-    dict(caption="Push · Zustand Fehler: Entfernen fehlgeschlagen", page=True,
-         draw=push_page(status=(BADGE_PUSH_ON, PUSH_ON_TEXT), notices=[(ALERT_ERROR, PUSH_REMOVE_ERROR)],
-                        buttons=[(BTN_PUSH_REMOVE, "normal")]), notes=[
-        "Schlägt „Gerät entfernen“ fehl, bleibt der aktive Zustand stehen und Alert Fehler ohne Schließen"
-        " notify-push-error-remove erscheint unter dem Status; der Button ist wieder bedienbar.",
+    dict(caption="Push · Zustand Normal: Gerät entfernt (Meldung)", page=True,
+         draw=push_page(status=(BADGE_PUSH_OFF, PUSH_OFF_TEXT), notices=[(ALERT_SUCCESS, PUSH_REMOVED, True)]),
+         notes=[
+        "Nach dem Bestätigen im Dialog (Zeile 34) schließt dieser, und die Karte zeigt wieder „Nicht aktiv“ mit dem"
+        " Button zum Aktivieren (Zeile 13). Alert Erfolg mit Schließen notify-push-removed (S105, role=status) steht"
+        " über dem Button. Der Fokus wandert auf den Button „Auf diesem Gerät aktivieren“, denn „Gerät entfernen“ ist"
+        " verschwunden.",
     ]),
 ]
 
-SCREENS = EMAIL_SCREENS + PUSH_SCREENS + CONFIRM_SCREENS + OFFLINE_SCREENS
+# --- Bestätigungsdialoge ------------------------------------------------------
+
+def confirm_dialog(title, body, buttons, busy=False):
+    """Mobil ein Bottom Sheet mit gestapelten Aktionen, ab Tablet ein Dialog in der Mitte (Muster aus S15 und S143)."""
+    def draw(pen, x, y, bp):
+        mobile = s9.is_mobile(bp)
+        width = bp["width"] if mobile else s9.content_width(bp)
+        left = x if mobile else x + (bp["width"] - width) / 2
+        top = T.px("space.12") if mobile else T.px(bp["top"])
+        _, h = s105.draw_overlay(pen, left, y + top, width, title, body, buttons, sheet=mobile, busy=busy,
+                                 stacked=mobile)
+        return top + h + (0 if mobile else top)
+    return s9.framed_dialog(draw, "profil")
+
+
+def paragraph(text, style="body-m-regular", color="text.primary"):
+    return lambda pen, x, y, w: pen.text(x, y, text, style, color, width=w)[1]
+
+
+def stack_body(items):
+    """Teile des Dialoginhalts untereinander, Abstand {space.4}; gibt die Höhe zurück."""
+    def draw(pen, x, y, w):
+        top = y
+        for i, item in enumerate(items):
+            if i:
+                y += T.px("space.4")
+            y += item(pen, x, y, w)
+        return y - top
+    return draw
+
+
+def email_remove_body(pending=False, error=None):
+    items = [paragraph(ADDRESS, "body-m-semibold"), paragraph(EMAIL_REMOVE_TEXT)]
+    if pending:
+        items.append(paragraph(EMAIL_REMOVE_PENDING_TEXT, "body-s-regular", "text.secondary"))
+    if error:
+        items.append(lambda pen, x, y, w: s9.draw_alert(pen, x, y, w, ALERT_ERROR, error, False)[1])
+    return stack_body(items)
+
+
+def push_remove_body(error=None):
+    items = [paragraph(PUSH_REMOVE_TEXT)]
+    if error:
+        items.append(lambda pen, x, y, w: s9.draw_alert(pen, x, y, w, ALERT_ERROR, error, False)[1])
+    return stack_body(items)
+
+
+EMAIL_REMOVE_ACTIONS = [(BTN_DIALOG_CANCEL, "Fokus"), (BTN_EMAIL_REMOVE_CONFIRM, "normal")]
+EMAIL_REMOVE_BUSY = [(BTN_DIALOG_CANCEL, "deaktiviert"), (BTN_EMAIL_REMOVE_CONFIRM, "laden")]
+PUSH_REMOVE_ACTIONS = [(BTN_DIALOG_CANCEL, "Fokus"), (BTN_PUSH_REMOVE_CONFIRM, "normal")]
+PUSH_REMOVE_BUSY = [(BTN_DIALOG_CANCEL, "deaktiviert"), (BTN_PUSH_REMOVE_CONFIRM, "laden")]
+
+DIALOG_NOTE = ("Mobil: Bottom Sheet mit gestapelten Aktionen am unteren Rand (S105, Haupt-Aktion oben), ab Tablet"
+               " Dialog mittig in höchstens {size.text-max}; Fläche {bg.surface}, Rahmen {border.default}, Ecken"
+               " {radius.2xl}, Innenabstand {space.6}, Titel {typography.style.heading-h2}, Schließen-Knopf oben"
+               " rechts. Die Seite dahinter ist mit {overlay.scrim} abgedunkelt (nicht gezeichnet, im Rahmen steht nur"
+               " der App-Rahmen). Fokus beim Öffnen auf „Abbrechen“, damit Enter nichts Zerstörendes auslöst; Escape,"
+               " Schließen-Knopf und „Abbrechen“ schließen ohne Wirkung; danach zurück zum Auslöser.")
+
+DIALOG_SCREENS = [
+    dict(caption="Dialog Adresse entfernen · Zustand Normal: Adresse bestätigt", page=False,
+         draw=confirm_dialog(EMAIL_REMOVE_TITLE, email_remove_body(), EMAIL_REMOVE_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Titel notify-email-remove-title „Adresse entfernen?“. Inhalt: die Adresse ({typography.style.body-m-semibold})"
+        " und der Satz notify-email-remove-text. Aktionen: sekundär dialog-cancel „Abbrechen“ und Gefahr"
+        " notify-email-remove-confirm „Adresse entfernen“ ({bg.danger}, {text.on-brand}); der Gefahr-Button löst"
+        " person.clear_email aus. Gefahr, weil danach keine Benachrichtigung mehr per E-Mail ankommt.",
+    ]),
+    dict(caption="Dialog Adresse entfernen · Zustand Normal: Bestätigung ausstehend", page=False,
+         draw=confirm_dialog(EMAIL_REMOVE_TITLE, email_remove_body(pending=True), EMAIL_REMOVE_ACTIONS), notes=[
+        "Ist die Adresse noch nicht bestätigt, steht zusätzlich der Satz notify-email-remove-pending"
+        " ({typography.style.body-s-regular}, {text.secondary}): Der Link in der Bestätigungsmail wird ungültig."
+        " Sonst unverändert.",
+    ]),
+    dict(caption="Dialog Adresse entfernen · Zustand Laden: Entfernen läuft", page=False,
+         draw=confirm_dialog(EMAIL_REMOVE_TITLE, email_remove_body(), EMAIL_REMOVE_BUSY, busy=True), notes=[
+        "Haupt-Button zeigt button.loading „Lädt …“ (aria-busy); „Abbrechen“ und der Schließen-Knopf sind deaktiviert"
+        " ({bg.muted}, {text.muted}); Escape und Wischen wirken nicht. Ein zweites Absenden ist so ausgeschlossen."
+        " Kein Spinner (S105).",
+    ]),
+    dict(caption="Dialog Adresse entfernen · Zustand Fehler: Entfernen fehlgeschlagen", page=False,
+         draw=confirm_dialog(EMAIL_REMOVE_TITLE, email_remove_body(error=EMAIL_REMOVE_ERROR),
+                             EMAIL_REMOVE_ACTIONS), notes=[
+        "Alert Fehler ohne Schließen notify-email-remove-error im Dialog über den Aktionen, Abstand {space.4}; alle"
+        " Bedienelemente sind wieder aktiv, der Dialog bleibt offen, „Adresse entfernen“ versucht es erneut. Gilt für"
+        " Netz- und Serverfehler. Ist die Adresse inzwischen schon weg, ist das kein Fehler (die Operation ist"
+        " wiederholbar): Der Dialog schließt und die Seite zeigt Zeile 33.",
+    ]),
+    dict(caption="Profil · Zustand Leer: Adresse entfernt (Meldung)", page=True,
+         draw=email_page(**dict(EMAIL_EMPTY, notices=[(ALERT_SUCCESS, EMAIL_REMOVED, True)])), notes=[
+        "Nach dem Bestätigen schließt der Dialog, und die Karte zeigt den Zustand leer (Zeile 1). Alert Erfolg mit"
+        " Schließen notify-email-removed (S105, role=status) steht zwischen Status und Feld. Der Fokus wandert in das"
+        " Feld „E-Mail-Adresse“, denn „Adresse entfernen“ ist verschwunden.",
+    ]),
+    dict(caption="Dialog Gerät entfernen · Zustand Normal: Bestätigung", page=False,
+         draw=confirm_dialog(PUSH_REMOVE_TITLE, push_remove_body(), PUSH_REMOVE_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Titel notify-push-remove-title „Gerät entfernen?“, Inhalt notify-push-remove-text, Aktionen sekundär"
+        " dialog-cancel „Abbrechen“ und Gefahr notify-push-remove-confirm „Gerät entfernen“. Der Gefahr-Button meldet"
+        " das Abo im Browser ab (unsubscribe) und löscht es auf dem Server (push_subscription.remove).",
+    ]),
+    dict(caption="Dialog Gerät entfernen · Zustand Laden: Entfernen läuft", page=False,
+         draw=confirm_dialog(PUSH_REMOVE_TITLE, push_remove_body(), PUSH_REMOVE_BUSY, busy=True), notes=[
+        "Wie Zeile 31: Haupt-Button „Lädt …“, „Abbrechen“ und Schließen-Knopf deaktiviert.",
+    ]),
+    dict(caption="Dialog Gerät entfernen · Zustand Fehler: Entfernen fehlgeschlagen", page=False,
+         draw=confirm_dialog(PUSH_REMOVE_TITLE, push_remove_body(error=PUSH_REMOVE_ERROR), PUSH_REMOVE_ACTIONS),
+         notes=[
+        "Alert Fehler ohne Schließen notify-push-remove-error im Dialog über den Aktionen; der Dialog bleibt offen,"
+        " alle Bedienelemente sind wieder aktiv, „Gerät entfernen“ versucht es erneut. Meldet der Push-Dienst 404 oder"
+        " 410 oder kennt der Server das Abo nicht mehr, ist das kein Fehler: Der Dialog schließt, die Karte zeigt"
+        " Zeile 21.",
+    ]),
+]
+
+SCREENS = EMAIL_SCREENS + PUSH_SCREENS + CONFIRM_SCREENS + OFFLINE_SCREENS + DIALOG_SCREENS
 
 NOT_APPLICABLE = [
     "Ohne Berechtigung: Es gibt keine Berechtigungsstufen (M-002), jede Person pflegt nur ihre eigenen Zustellwege"
@@ -636,10 +767,10 @@ NOT_APPLICABLE = [
 REUSE = "\n".join([
     "Neue Komponenten: keine. Genutzt aus S105: App-Rahmen mit Navigation, Button (primär, sekundär, Laden), Badge"
     " (neutral, Erfolg, Warnung, mit Symbol), Alert (Info, Erfolg, Warnung, Fehler), Eingabefeld-Rahmen und Meldung,"
-    " Logo; aus S9 Seitenlayout, aus S30 Weiterleitung für abgemeldete Personen.",
+    " Logo, Dialog (ab Tablet mittig) und Bottom Sheet mit gestapelten Aktionen (Mobil); aus S9 Seitenlayout, aus S30 Weiterleitung für abgemeldete Personen.",
     "Im Wireframe gezeichnet, keine Komponenten (Regeln in designs/README.md, „Fehlende Komponenten“): Karte mit"
     " Titel für einen Einstellungsblock (Muster der leeren Teamliste in S9), Skelett aus Balken, Statuszeile aus"
-    " Badge und Satz, Seite der Offline-Datei. Fehlende Tokens und Symbole: keine neuen (der Button zum Aktivieren"
+    " Badge und Satz, Seite der Offline-Datei; die Dialoginhalte sind einfache Absätze. Fehlende Tokens und Symbole: keine neuen (der Button zum Aktivieren"
     " trägt kein Symbol, der Symbolsatz hat keine Glocke). Offen wie in S15: Spinner, border.warning.",
 ])
 
@@ -647,11 +778,12 @@ CANVAS_NOTES = [
     "Story 312 „E-Mail-Adresse bestätigen und Web Push aktivieren“ (Ticket 312, Task 327). Zu sehen: (1) der"
     " Abschnitt „Benachrichtigungen“ auf der Profilseite mit der Karte E-Mail-Adresse (Zeilen 1 bis 12) und der Karte"
     " Push auf diesem Gerät (Zeilen 13 bis 21), (2) die Seite „E-Mail-Adresse bestätigen“ (Zeilen 22 bis 26), (3) die"
-    " Offline-Rückfallseite der App (Zeilen 27 und 28). Nicht Teil: Umsetzung der Oberfläche, neue Tokens,"
+    " Offline-Rückfallseite der App (Zeilen 27 und 28), (4) die Bestätigungsdialoge zum Entfernen der Adresse und des Geräts (Zeilen 29 bis 36). Nicht Teil: Umsetzung der Oberfläche, neue Tokens,"
     " Einstellungen je Ereignisart (Story 25), Adressen und Abos Externer.",
-    "Festlegungen des Product Owners 2026-12-18 (Story 312): Die Adresse wird selbst eingegeben und per Mail bestätigt."
-    " Eigene Vorschläge (PO prüft im PR): Speichern ist deaktiviert, solange die Adresse unverändert ist; „Adresse"
-    " entfernen“ und „Gerät entfernen“ ohne Rückfrage; keine Geräteliste (offene Frage in Zeile 20).",
+    "Festlegungen des Product Owners: Die Adresse wird selbst eingegeben und per Mail bestätigt (2026-12-18);"
+    " „Adresse speichern“ bleibt bei unverändertem Wert deaktiviert, alle ungültigen Token zeigen denselben Text, und"
+    " „Adresse entfernen“ sowie „Gerät entfernen“ fragen vorher in einem Bestätigungsdialog nach (alle drei"
+    " 2026-12-23). Die Geräteliste bleibt außerhalb des Umfangs (offene Frage in Zeile 20).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
@@ -661,6 +793,9 @@ CANVAS_NOTES = [
 
 
 def layout_line(screen, bp):
+    if "Dialog" in screen["caption"]:
+        return ("%s: Dialog über der Seite im App-Rahmen (Platzhalter, Komponente aus S105; kein Navigationspunkt aktiv);"
+                " Mobil als Bottom Sheet, Rand oben {%s}" % (bp["range"], bp["top"]))
     if screen.get("plain"):
         return ("%s: Seite {bg.page} ohne App-Rahmen (eigenständige statische Datei), Inhalt mittig in höchstens"
                 " {size.text-max}; Rand seitlich {%s}" % (bp["range"], bp["side"]))
