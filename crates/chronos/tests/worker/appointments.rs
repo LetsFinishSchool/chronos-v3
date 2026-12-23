@@ -3,7 +3,7 @@
 
 use std::sync::{Arc, Mutex};
 
-use chronos_channels::{Channel, ChannelError, Message, Outcome, Target};
+use chronos_channels::{Channel, ChannelError, Charge, Message, Outcome, Target};
 use chronos_core::{
     ActorKind, ConsumerRegistry, Environment, Frame, Outbox, PersonId, Principal, Run,
 };
@@ -25,7 +25,12 @@ impl Channel for Recorder {
         "push"
     }
 
-    async fn send(&self, message: &Message, _: &Target) -> Result<Outcome, ChannelError> {
+    async fn send(
+        &self,
+        message: &Message,
+        _: &Target,
+        _: &Charge,
+    ) -> Result<Outcome, ChannelError> {
         self.sent.lock().unwrap().push(message.clone());
         Ok(Outcome::Delivered)
     }
