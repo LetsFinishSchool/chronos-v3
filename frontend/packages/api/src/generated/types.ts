@@ -959,6 +959,26 @@ email_confirmed: boolean
  */
 push_count: number
 }
+export interface PersonConfirmEmailParams {
+/**
+ * Token from the link of the confirmation mail.
+ */
+token: string
+}
+export interface PersonConfirmEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
 /**
  * No parameters: the operation always reads the profile of the caller.
  */
@@ -982,6 +1002,23 @@ export interface PersonNotificationTargetsParams {
 
 }
 export interface PersonNotificationTargetsResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface PersonRequestEmailConfirmationParams {
+
+}
+export interface PersonRequestEmailConfirmationResult {
 /**
  * Address for notifications, `null` if none is set.
  */

@@ -2343,6 +2343,54 @@
       }
     },
     {
+      "description": "Confirms the notification address with the token of the confirmation mail. A token that is unknown or belongs to another person is `not_found`; an expired or used token, or one for an address that was changed since, is a `validation_error` with the reason `expired`, `used` or `address_changed`.",
+      "mode": "write",
+      "name": "person.confirm_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "Token from the link of the confirmation mail.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ConfirmEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
       "description": "Returns the display name and language of the signed-in person. Both are null where nothing is set.",
       "mode": "read",
       "name": "person.get_profile",
@@ -2386,6 +2434,45 @@
       "params": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "NotificationTargetsOf",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Sends the confirmation mail for the unconfirmed notification address of the calling person again (a new link, valid for 24 hours; at most 5 open confirmations per person and hour). Without an address or with a confirmed one it is a `validation_error`. Emits `person.email_confirmation_requested`; the history never contains the token.",
+      "mode": "write",
+      "name": "person.request_email_confirmation",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "RequestEmailConfirmation",
         "type": "object"
       },
       "result": {
