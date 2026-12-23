@@ -1020,6 +1020,18 @@ export interface PushSubscriptionAddResult {
  */
 id: string
 }
+export interface PushSubscriptionFindParams {
+/**
+ * Push service URL of the device's subscription; must start with `https://`.
+ */
+endpoint: string
+}
+export interface PushSubscriptionFindResult {
+/**
+ * Identifier of the subscription, `null` if the endpoint is unknown or belongs to another person.
+ */
+id?: (string | null)
+}
 export interface PushSubscriptionListParams {
 
 }

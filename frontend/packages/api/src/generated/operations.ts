@@ -41,6 +41,8 @@ import type {
   PersonUpdateProfileResult,
   PushSubscriptionAddParams,
   PushSubscriptionAddResult,
+  PushSubscriptionFindParams,
+  PushSubscriptionFindResult,
   PushSubscriptionListParams,
   PushSubscriptionListResult,
   PushSubscriptionRemoveParams,
@@ -86,6 +88,7 @@ export interface Operations {
   "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
   "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
   "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
+  "push_subscription.find": { params: PushSubscriptionFindParams; result: PushSubscriptionFindResult };
   "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
   "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
@@ -120,6 +123,7 @@ export const operationNames = [
   "person.set_email",
   "person.update_profile",
   "push_subscription.add",
+  "push_subscription.find",
   "push_subscription.list",
   "push_subscription.remove",
   "push_subscription.remove_expired",
