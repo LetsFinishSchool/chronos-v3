@@ -72,9 +72,8 @@ enum Outcome {
     Pending,
 }
 
-/// Legt eine Zeile über die Funktionen des Moduls an, führt sie in den Zielstatus und setzt
-/// `created_at` auf `created_at` (UTC, RFC 3339). Offene Zeilen (`Pending`) müssen zuletzt
-/// angelegt werden, weil `claim_due` sonst auch sie übernimmt.
+/// Offene Zeilen (`Pending`) müssen zuletzt angelegt werden, weil `claim_due` sonst auch sie
+/// übernimmt.
 async fn row(
     pool: &PgPool,
     event_id: EventId,
