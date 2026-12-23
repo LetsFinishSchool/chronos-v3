@@ -671,6 +671,7 @@ fn schema_lists_the_registered_operations() {
             "person.set_email",
             "person.update_profile",
             "push_subscription.add",
+            "push_subscription.find",
             "push_subscription.list",
             "push_subscription.remove",
             "push_subscription.remove_expired",

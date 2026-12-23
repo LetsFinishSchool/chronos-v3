@@ -355,3 +355,75 @@ async fn simultaneous_adds_never_exceed_the_limit(pool: PgPool) {
     assert_eq!(accepted, 10);
     assert_eq!(count(&pool).await, 10);
 }
+
+async fn find(frame: &Frame, caller: &Principal, endpoint: &str) -> Result<Value, Value> {
+    call(
+        frame,
+        caller,
+        "push_subscription.find",
+        json!({ "endpoint": endpoint }),
+    )
+    .await
+}
+
+#[sqlx::test]
+async fn find_returns_the_id_of_the_own_subscription(pool: PgPool) {
+    let (frame, anna, _) = persons(&pool).await;
+    let added = add(&frame, &anna, "https://push.example/a").await.unwrap();
+
+    let found = find(&frame, &anna, "https://push.example/a").await.unwrap();
+
+    assert_eq!(found, json!({ "id": added["id"] }));
+}
+
+#[sqlx::test]
+async fn find_answers_unknown_and_foreign_endpoints_alike(pool: PgPool) {
+    let (frame, anna, ben) = persons(&pool).await;
+    add(&frame, &anna, "https://push.example/a").await.unwrap();
+
+    let foreign = find(&frame, &ben, "https://push.example/a").await.unwrap();
+    let unknown = find(&frame, &ben, "https://push.example/none")
+        .await
+        .unwrap();
+
+    assert_eq!(foreign, json!({ "id": null }));
+    assert_eq!(foreign, unknown);
+}
+
+#[sqlx::test]
+async fn find_refuses_an_invalid_endpoint(pool: PgPool) {
+    let (frame, anna, _) = persons(&pool).await;
+    let too_long = format!("https://push.example/{}", "a".repeat(2048));
+
+    for endpoint in ["http://push.example/a", "https://", "", too_long.as_str()] {
+        let error = find(&frame, &anna, endpoint).await.unwrap_err();
+        assert_eq!(error["code"], ErrorCode::ValidationError.as_str());
+        assert_eq!(error["params"]["field"], "endpoint");
+    }
+}
+
+#[sqlx::test]
+async fn find_leaves_no_trace_of_the_endpoint(pool: PgPool) {
+    let (frame, anna, ben) = persons(&pool).await;
+    add(&frame, &anna, "https://push.example/a").await.unwrap();
+    let before: i64 = sqlx::query_scalar("SELECT count(*) FROM history")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+
+    find(&frame, &anna, "https://push.example/a").await.unwrap();
+    find(&frame, &ben, "https://push.example/a").await.unwrap();
+
+    let after: i64 = sqlx::query_scalar("SELECT count(*) FROM history")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let dump: String = sqlx::query_scalar(
+        "SELECT coalesce(string_agg(h::text, ' '), '') || coalesce((SELECT string_agg(o::text, ' ') FROM outbox o), '') FROM history h",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    assert_eq!(before, after);
+    assert!(!dump.contains("push.example"), "{dump}");
+}
