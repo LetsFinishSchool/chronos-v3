@@ -840,6 +840,10 @@ params: {
 [k: string]: unknown
 }
 /**
+ * The recipient, whom cost-causing channels charge (K-005).
+ */
+recipient: string
+/**
  * Current targets of the recipient on this channel; empty if there is none any more.
  */
 targets: DeliveryTarget[]

@@ -24,20 +24,22 @@ use sqlx::migrate::Migrator;
 use tokio::net::TcpListener;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
-use tracing::info;
+use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
 mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
+mod smtp_config;
 
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
 // `inventory` in `chronos-core`) gelinkt werden, obwohl `chronos-web` sie
 // nicht kennt.
 use chronos_domain::notifications::planned_events;
 
+use chronos_channels::EmailChannel;
+use chronos_core::costs::NoopCostSink;
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
-use chronos_channels as _;
 use chronos_core as _;
 
 mod auth_config;
@@ -305,6 +307,21 @@ fn shutdown_on_signal() -> Result<CancellationToken, Failure> {
     Ok(token)
 }
 
+/// Ohne `CHRONOS_SMTP_HOST` startet der Worker trotzdem; der Kanal fehlt dann (#323 ordnet
+/// Benachrichtigungen ohne Kanal zu).
+fn email_channel(
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<EmailChannel<NoopCostSink>>, Failure> {
+    let Some(config) = smtp_config::from_env(get).map_err(Failure::Config)? else {
+        warn!("email channel is off: {} is not set", smtp_config::ENV_HOST);
+        return Ok(None);
+    };
+    let channel =
+        EmailChannel::new(&config, NoopCostSink).map_err(|e| Failure::Config(e.to_string()))?;
+    info!("email channel is configured");
+    Ok(Some(channel))
+}
+
 async fn worker() -> Result<(), Failure> {
     init_logging();
     let config = worker_config(
@@ -321,8 +338,12 @@ async fn worker() -> Result<(), Failure> {
     let purge = purge_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
         .map_err(Failure::Config)?;
+    let email = email_channel(|name| std::env::var(name).ok())?;
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
+    // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
+    // Konfiguration sich in einen Kanal umsetzen lässt.
+    drop(email);
     // The worker never uses the test principal; the rule actor works in every environment.
     let frame = Frame::new(pool.clone(), Environment::Production);
     // Events without a planner and without an entry in the log list count as "no consumer".
@@ -398,11 +419,27 @@ mod tests {
 
     use clap::CommandFactory;
 
-    use super::{Cli, worker_config};
+    use super::{Cli, email_channel, worker_config};
 
     #[test]
     fn cli_definition_is_consistent() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn the_worker_starts_without_an_email_channel_when_no_smtp_host_is_set() {
+        assert!(email_channel(|_| None).unwrap().is_none());
+    }
+
+    #[test]
+    fn the_email_channel_is_built_from_a_complete_configuration() {
+        let channel = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            _ => None,
+        });
+
+        assert!(channel.unwrap().is_some());
     }
 
     #[test]

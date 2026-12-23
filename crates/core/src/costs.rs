@@ -263,41 +263,48 @@ impl CostRecorder {
     }
 }
 
-/// What a channel reports about a billable provider call, before the amount is known.
-/// Channels reach cost-causing providers only through a [`CostSink`] (K-005, rule 4).
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct Cost {
-    /// The person the call is charged to.
-    pub person: PersonId,
-    /// The team, if the call happened for one; `None` charges the person alone.
-    pub team: Option<Uuid>,
-    /// The outbox event that caused the call (K-009 links it to history).
-    pub trigger_event_id: i64,
-    pub provider: String,
-    pub quantity: u64,
-}
-
-/// Receives the costs of provider calls. Kept apart from [`CostRecorder`]: that one stores
-/// finished items with an amount, this is what channels see. The real implementation, which
-/// prices the call and stores a [`CostItem`], comes with #40.
+/// What channels see of cost recording: the same hull as [`CostRecorder::metered`], but without
+/// the database. Channels reach cost-causing providers only through it (K-005, rule 4). The
+/// real implementation, which prices the call and stores a [`CostItem`], comes with #40.
 pub trait CostSink: Send + Sync {
-    fn record(&self, cost: &Cost) -> impl Future<Output = Result<(), CostError>> + Send;
+    /// Runs `call`, books its bill if there is one and hands the call's result back unchanged.
+    /// The channel does not know tariffs: it reports the quantity and leaves `amount` at zero,
+    /// the sink prices it.
+    fn metered<T: Send, E: Send>(
+        &self,
+        meta: CallMeta,
+        call: impl Future<Output = Metered<T, E>> + Send,
+    ) -> impl Future<Output = Settled<T, E>> + Send;
 }
 
-/// Stores nothing and only logs, until the real implementation exists.
+/// Runs the call and only logs the bill, until the real sink exists. Books nothing, so there are
+/// no zero-amount items before #40.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NoopCostSink;
 
 impl CostSink for NoopCostSink {
-    async fn record(&self, cost: &Cost) -> Result<(), CostError> {
-        tracing::info!(
-            person = %cost.person.uuid(),
-            trigger_event_id = cost.trigger_event_id,
-            provider = %cost.provider,
-            quantity = cost.quantity,
-            "cost not recorded: no cost sink is configured"
-        );
-        Ok(())
+    async fn metered<T: Send, E: Send>(
+        &self,
+        meta: CallMeta,
+        call: impl Future<Output = Metered<T, E>> + Send,
+    ) -> Settled<T, E> {
+        let (result, billing) = match call.await {
+            Metered::Succeeded { value, billing } => (Ok(value), Some(billing)),
+            Metered::Failed { error, billing } => (Err(error), billing),
+        };
+        if let Some(billing) = billing {
+            tracing::info!(
+                correlation_id = %meta.correlation_id,
+                provider = %meta.provider,
+                trigger = %meta.trigger_name,
+                quantity = billing.quantity,
+                "cost not recorded: no cost sink is configured"
+            );
+        }
+        Settled {
+            result,
+            booking: Ok(None),
+        }
     }
 }
 
@@ -321,16 +328,43 @@ mod tests {
         assert_eq!(one.checked_add(one), MicroEur::new(2).ok());
     }
 
-    #[tokio::test]
-    async fn the_noop_sink_accepts_every_cost() {
-        let cost = Cost {
-            person: PersonId::new(Uuid::new_v4()),
-            team: Some(Uuid::new_v4()),
-            trigger_event_id: 7,
-            provider: "mail".to_owned(),
-            quantity: 1,
-        };
+    fn meta() -> CallMeta {
+        CallMeta {
+            attribution: Attribution::Person(PersonId::new(Uuid::new_v4())),
+            trigger_name: "appointment.created".to_owned(),
+            correlation_id: Uuid::new_v4(),
+            provider: "smtp".to_owned(),
+            unit: "email".to_owned(),
+        }
+    }
 
-        assert!(NoopCostSink.record(&cost).await.is_ok());
+    const BILL: Billing = Billing {
+        quantity: 1,
+        amount: MicroEur::ZERO,
+    };
+
+    #[tokio::test]
+    async fn the_noop_sink_runs_the_call_and_books_nothing() {
+        let ok = NoopCostSink
+            .metered(meta(), async {
+                Metered::<_, String>::Succeeded {
+                    value: 7,
+                    billing: BILL,
+                }
+            })
+            .await;
+        let failed = NoopCostSink
+            .metered(meta(), async {
+                Metered::<u8, _>::Failed {
+                    error: "refused".to_owned(),
+                    billing: Some(BILL),
+                }
+            })
+            .await;
+
+        assert_eq!(ok.result, Ok(7));
+        assert!(matches!(ok.booking, Ok(None)));
+        assert_eq!(failed.result, Err("refused".to_owned()));
+        assert!(matches!(failed.booking, Ok(None)));
     }
 }

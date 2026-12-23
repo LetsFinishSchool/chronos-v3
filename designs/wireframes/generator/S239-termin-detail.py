@@ -231,7 +231,7 @@ def page_detail(item):
         parts = [head_part(width, bp, item)]
         if item["cancelled"]:
             parts.append(lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_WARNING,
-                                                         "Dieser Termin wurde abgesagt.", False)[1])
+                                                         "Dieser Termin entfällt.", False)[1])
         return parts + [body_part(width, bp, item)]
     return factory
 
@@ -301,7 +301,7 @@ DETAIL_NOTES = [
     " ({typography.style.nav}, {text.brand}, wie in der Terminliste) zur Liste. Rechts daneben (PO 2026-12-17)"
     " der Platz für Button sekundär appointment-edit „Bearbeiten“ mit pencil (Story 15; auf Mobil nur das"
     " Symbol als Icon-Button mit aria-label) und für den Icon-Button appointment-more „Weitere Aktionen“ mit"
-    " ellipsis (aria-label, aria-haspopup=menu). Er öffnet ein Menü wie das Konto-Menü (S105) mit „Absagen“"
+    " ellipsis (aria-label, aria-haspopup=menu). Er öffnet ein Menü wie das Konto-Menü (S105) mit „Entfallen lassen“"
     " (Story 15) und „Löschen“ (Story 143); Einträge und Bestätigungen legen Story 15 und Story 143 fest.",
     "Die Aktionsplätze sind gestrichelt und in der Oberfläche leer, bis Story 15 und Story 143 kommen; das"
     " Layout ändert sich dann nicht. Abstand zwischen den Plätzen {space.2}, zum Kopf {space.2}.",
@@ -327,7 +327,7 @@ DETAIL_NOTES = [
     "Unten der Platz für Rückmeldungen (F-005, gestrichelt, in der Oberfläche leer): Deine Antwort (Story 18),"
     " Nachrichten (Story 73), Antwortübersicht (Story 19), Abstand {space.4}. Reihenfolge wie im Entwurf; Mobil und"
     " Tablet untereinander. Die Höhen der Plätze sind beliebig.",
-    "Abstände: zwischen Kopf, Alert (bei Absage) und Karte {space.6}, zwischen Karte und Plätzen {space.4}.",
+    "Abstände: zwischen Kopf, Alert (bei einem Termin, der entfällt) und Karte {space.6}, zwischen Karte und Plätzen {space.4}.",
     "Desktop: zwei Spalten im Verhältnis 3 : 2 (Abstand {space.4}) wie im Entwurf; links Karte, Antwort und"
     " Nachrichten, rechts die Antwortübersicht (PO 2026-12-17).",
 ]
@@ -341,12 +341,12 @@ SCREENS = [
         " Monatswechsel mit beiden Monaten), Zeit mit Wochentag an beiden Enden („Fr 18:00 – So 14:00 Uhr“). Die"
         " Kachel zeigt den ersten Tag. Ohne Beschreibung entfällt die Trennlinie.",
     ]),
-    dict(caption="Termin-Detail · Zustand Normal (abgesagt)", draw=detail_screen(page_detail(DETAIL_CANCELLED)),
+    dict(caption="Termin-Detail · Zustand Normal (entfällt)", draw=detail_screen(page_detail(DETAIL_CANCELLED)),
          page=True, column=COLUMN, notes=[
-        "Abgesagt wie im Entwurf: Titel durchgestrichen und {text.secondary}, darunter über der Karte der Alert"
-        " Warnung (S105, ohne Schließen, role=status) appointment-cancelled-notice „Dieser Termin wurde"
-        " abgesagt.“ Die Kennzeichnung ist Text, nicht nur Farbe; alle Angaben bleiben lesbar.",
-        "Was die Aktionsplätze bei einer Absage zeigen (etwa „Wiederherstellen“ im Alert wie im Entwurf) und wie die"
+        "Entfallender Termin wie im Entwurf: Titel durchgestrichen und {text.secondary}, darunter über der Karte"
+        " der Alert Warnung (S105, ohne Schließen, role=status) appointment-cancelled-notice „Dieser Termin"
+        " entfällt.“ Die Kennzeichnung ist Text, nicht nur Farbe; alle Angaben bleiben lesbar.",
+        "Was die Aktionsplätze bei einem entfallenden Termin zeigen (etwa „Wiederherstellen“ im Alert wie im Entwurf) und wie die"
         " Rückmeldungen aussehen (Entwurf: deaktiviert, „Rückmeldungen sind geschlossen“), legen Story 15 und F-005"
         " fest; die Plätze bleiben hier stehen.",
     ]),
@@ -401,12 +401,12 @@ REUSE = "\n".join([
 
 CANVAS_NOTES = [
     "Story 239 „Termine ansehen“ (Ticket 239), Teil Termin-Detail (Task 270; die Terminliste steht in"
-    " S239-terminliste, Task 269). Zu sehen: Normal als Treffen, mehrtägig, abgesagt und als Frist/Marke, Laden,"
-    " Fehler, Nicht gefunden. Nicht Teil: Bearbeiten und Absagen (Story 15), Löschen (Story 143), Antworten und"
+    " S239-terminliste, Task 269). Zu sehen: Normal als Treffen, mehrtägig, entfallend und als Frist/Marke, Laden,"
+    " Fehler, Nicht gefunden. Nicht Teil: Bearbeiten und Entfallenlassen (Story 15), Löschen (Story 143), Antworten und"
     " Nachrichten (F-005, Stories 18, 19, 73; nur Platzhalter), Zeitzone je Team und Termin (Story 16).",
     "Vorlage: Entwurf Richtung A, Ausblick Termin-Detail (designs/entwurf/richtung-a). Entscheidungen des Product"
     " Owners vom 2026-12-17: Zeitzone nicht anzeigen, Zeiten in die Zeitzone der Person umrechnen; Angaben kompakt"
-    " mit Symbolen; „Bearbeiten“ oben rechts neben dem Rücklink, daneben ein Menü „…“ mit Absagen und Löschen;"
+    " mit Symbolen; „Bearbeiten“ oben rechts neben dem Rücklink, daneben ein Menü „…“ mit Entfallen lassen und Löschen;"
     " unten Platz für Rückmeldungen, auf Desktop zwei Spalten wie im Entwurf.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."

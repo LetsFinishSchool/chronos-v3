@@ -11,6 +11,10 @@ sources:
   - crates/chronos/src/delivery_config.rs
   - crates/chronos/tests/worker/delivery.rs
   - crates/chronos/tests/notification_delivery.rs
+  - issue:#325
+  - crates/channels/src/email.rs
+  - crates/channels/src/email/tests.rs
+  - crates/chronos/src/smtp_config.rs
   - crates/channels/src/lib.rs
   - crates/core/src/costs.rs
   - crates/domain/src/notifications/planner.rs
@@ -29,7 +33,7 @@ last-verified: 2026-12-23
 
 # Zustellung (Tabelle `notification`)
 
-Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf steht seit #323 (siehe unten), konkrete Kanäle sind Folgearbeit (#325, #326).
+Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf steht seit #323 (siehe unten), der E-Mail-Kanal steht seit #325, Push folgt (#326).
 
 ## Idempotenz
 - `UNIQUE (event_id, recipient, channel)`; `insert_planned` nutzt `ON CONFLICT DO NOTHING` und gibt `false` zurück. Die bestehende Zeile bleibt unverändert (auch `params`).
@@ -55,7 +59,7 @@ pending, sending --mark_skipped--> skipped
 
 ## Planung und Kanalschnittstelle (#321)
 - **`chronos-channels`:** Trait `Channel` (`name()`, `send(&Message, &Target) -> Result<Outcome, ChannelError>`), `Message` (fertiger Betreff, Text, URL), `Target` (`Push(PushTarget)` oder `Address`), `Outcome` (`Delivered`, `TargetGone`), `ChannelError { retryable, reason }`. Die Rückgabe ist `impl Future + Send` statt `async fn`, weil die Lint `async_fn_in_trait` bei öffentlichen Traits anschlägt. `Debug` von `Target` und `PushTarget` zeigt nichts vom Inhalt. `Outcome` und `TargetGone` sind eine eigene Festlegung (die Aufgabe nannte den Typ nicht).
-- **`CostSink` statt `CostRecorder`:** Die Aufgabe nannte den Trait `CostRecorder`, den Namen belegt aber seit #314 die konkrete Struktur in `core::costs`. Der PO entschied (Session #321): Trait `CostSink` mit `Cost { person, team, trigger_event_id, provider, quantity }` und `NoopCostSink` (loggt nur). #40 setzt die echte Implementierung auf die Struktur auf.
+- **`CostSink` statt `CostRecorder`:** Die Aufgabe nannte den Trait `CostRecorder`, den Namen belegt aber seit #314 die konkrete Struktur in `core::costs`. Der PO entschied (Session #321): Trait `CostSink` und `NoopCostSink` (loggt nur). #40 setzt die echte Implementierung auf die Struktur auf. **Seit #325 ist `CostSink` die Hülle** (siehe E-Mail-Kanal): `Cost` und `record` entfielen.
 - **`Planner`** (`domain::notifications`): zustandslos, `const EVENT` und `fn plan(db, &OutboxEvent) -> Vec<Planned { recipient, params }>`, **ohne `&self`**, weil die Registrierung wie bei Operationen über `inventory` läuft (`register_planner!`, kein zweites Verzeichnis). `planned_events()` liefert die Namen für den Worker.
 - **`notification.plan`** (`Scope::Rule`, Schreiben, Parameter `event_id`): liest das Ereignis aus `outbox`, ruft den Planer, entscheidet je Empfänger die Kanäle über `targets_of` (Push bei mindestens einem Abo, E-Mail bei bestätigter Adresse; Einstellungen aus Story #25 fehlen noch, bis dahin ist jeder Kanal erlaubt). Ohne nutzbaren Kanal entsteht über `insert_skipped` eine Zeile `skipped` mit `last_error = "no_target"` auf Kanal `push` (die Tabelle verlangt einen Kanal). Ergebnis `{planned, skipped, existing}`; Verlauf: ein Eintrag je Empfänger mit neuen Zeilen (`object_kind = person`). Kein Planer oder unbekanntes Ereignis: `validation_error` bzw. `not_found`, nichts wird geschrieben.
 - **`PlanConsumer`** (`crates/worker`): ruft `Frame::execute(rule_principal, "notification.plan", {event_id}, correlation_id)`. `chronos worker` registriert ihn für `planned_events()`; Ereignisse ohne Planer bleiben „ohne Verbraucher“. Ein Fehler lässt das Ereignis unverarbeitet (Wiederholung beim nächsten Lauf).
@@ -78,3 +82,12 @@ pending, sending --mark_skipped--> skipped
 - **Zeitgrenze des Versands:** Der Lauf bricht den Versand einer Zeile (alle Ziele zusammen) nach der Hälfte von `CHRONOS_DELIVERY_STUCK_SECS` mit `failed`/`send_timeout` ab (Ausgang unklar, nicht wiederholt, Rückfall). Sonst könnte `recover` eine noch laufende Zeile beenden und der Push trotzdem ankommen. Kanäle von #325/#326 sollten ihr eigenes, kürzeres Timeout haben.
 - **Grenzen:** `next_attempt_at` berechnet die Anwendung (`Timestamp::now()`), `claimed_at` die Datenbank; bei Uhrabweichung verschiebt sich die Wartezeit um den Versatz. Das Zeitformat des Renderers kennt nur de und en (jede andere Sprache bekäme das deutsche Format); eine neue Sprache braucht dort einen Eintrag.
 - **Stopp:** Ein Stoppsignal wartet einen laufenden Versand ab, höchstens bis zur Hälfte von `CHRONOS_DELIVERY_STUCK_SECS`; wird der Prozess vorher beendet, endet die Zeile als `unknown_outcome`. `params.url` wird nicht geprüft (Planer sind vertrauenswürdig); mit #251 auf relative Pfade einschränken.
+
+## E-Mail-Kanal (#325)
+- **`EmailChannel<S: CostSink>`** (`channels/src/email.rs`) mit `lettre` (Features `builder`, `smtp-transport`, `tokio1`, `tokio1-rustls`, `ring`, `webpki-roots`; kein `native-tls`, `cargo deny` grün). Klartext, UTF-8, Kopfzeile `Auto-Submitted: auto-generated`, Zeitgrenze 30 s. `SmtpConfig`/`SmtpTls` (`starttls` Port 587, `implicit` Port 465); `Debug` verbirgt das Passwort.
+- **Änderung an `Channel::send`:** Es bekommt `&Charge { person, team, trigger_name, correlation_id }`; `Charge::meta(provider, unit)` macht daraus das `CallMeta` der Hülle (Team, sonst Person). Ohne diese Angaben kann ein Kanal die Kosten nicht zuordnen (K-005); der Zustelllauf (#323) baut sie aus `notification.claim` (`recipient` neu in `Delivery`, Art und Korrelations-ID waren da); `team` ist dort bisher `None`, weil die Zeile das Team nicht kennt. Die Aufgabe nannte `CostRecorder`, gemeint ist wie in #321 `CostSink`.
+- **Fehlerabbildung:** 4xx → `retryable`; 5xx und ungültige Empfängeradresse → nicht wiederholbar; keine Verbindung, TLS oder Zeitüberschreitung → `retryable`. Gründe sind feste Texte ohne Adresse und Passwort.
+- **Kosten:** Anbieter `smtp`, Menge 1, nur wenn der Server erreicht wurde (angenommen oder mit SMTP-Code abgelehnt, auch 4xx/5xx). Verbindungs- und Zeitfehler sowie eine Adresse, die gar nicht zum Server geht, kosten nichts. **Hülle (PO-Entscheidung 2026-12-23):** Die Architekturregel zu K-005 Regel 4 (#316) verlangt `.metered(` in jeder Kanaldatei mit Anbieter-Client. Darum hat `CostSink` nur noch `metered(meta, call) -> Settled`, dieselbe Form wie `CostRecorder::metered`: Der Kanal übergibt den Versand als `Metered::Succeeded|Failed { billing }` (Menge 1, Betrag `MicroEur::ZERO`, den Preis setzt die echte Senke mit #40), das Ergebnis kommt unverändert zurück. `NoopCostSink` führt den Aufruf aus und loggt, bucht nichts, also keine Nullposten vor #40. Der Push-Kanal (#326) nutzt dieselbe Methode mit `charge.meta("webpush", "push")`. Ein Fehler beim Buchen (`Settled::booking`) macht eine zugestellte Mail nicht zum Fehler (sonst Doppelversand), er wird geloggt.
+- **Konfiguration** (`chronos/src/smtp_config.rs`): `CHRONOS_SMTP_HOST|PORT|USER|PASSWORD|FROM|TLS`. Ohne (oder mit leerem) Host: kein Kanal, Warnung im Log, Worker läuft. `FROM` ist mit Host Pflicht; `USER` und `PASSWORD` nur gemeinsam. Fehlermeldungen nennen die Variable, nie den Wert. `chronos worker` baut den Kanal bisher nur und verwirft ihn; #323 registriert ihn.
+- **Lizenz:** `quoted_printable` (von `lettre` mit `builder`) ist 0BSD, daher in `deny.toml` unter `licenses.allow`.
+- **Tests:** In-Modul-Tests mit einem Tokio-Listener als Mock-SMTP-Server (kein weiterer Dev-Abhängigkeits-Zugang): Erfolg, 4xx nach `RCPT` und nach `DATA`, 5xx, nicht erreichbar, ungültige Adresse. Der Test baut den Transport mit `builder_dangerous` (ohne TLS) über den privaten Konstruktor `with_transport`.

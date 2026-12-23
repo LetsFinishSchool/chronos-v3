@@ -4,11 +4,16 @@
 //!
 //! Die Kanäle versenden fertige Texte: Sprache und Übersetzung kennt dieses Crate nicht.
 
+mod email;
+
+pub use email::{EmailChannel, EmailConfigError, SmtpConfig, SmtpLogin, SmtpTls};
+
 use std::error::Error;
 use std::fmt;
 
-// Platzhalter, bis Code die Abhängigkeiten nutzt (`unused_crate_dependencies`).
-use chronos_core as _;
+use chronos_core::PersonId;
+use chronos_core::costs::{Attribution, CallMeta};
+use uuid::Uuid;
 
 /// Ein fertig formulierter Text für genau einen Empfänger.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -49,6 +54,34 @@ impl fmt::Debug for Target {
         match self {
             Self::Push(_) => f.write_str("Target::Push(..)"),
             Self::Address(_) => f.write_str("Target::Address(..)"),
+        }
+    }
+}
+
+/// Wem ein Versand als Kosten zugerechnet wird und was ihn ausgelöst hat (K-005).
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct Charge {
+    /// Der Empfänger.
+    pub person: PersonId,
+    /// Das Team, für das der Versand geschieht; `None` belastet die Person.
+    pub team: Option<Uuid>,
+    /// Art der Benachrichtigung, etwa `appointment.created`.
+    pub trigger_name: String,
+    /// Verknüpft den Posten mit Verlauf und Ereignissen (K-009).
+    pub correlation_id: Uuid,
+}
+
+impl Charge {
+    /// Die Angaben für `CostSink::metered`; `unit` benennt, was die Menge zählt (`email`, `push`).
+    pub fn meta(&self, provider: &str, unit: &str) -> CallMeta {
+        CallMeta {
+            attribution: self
+                .team
+                .map_or(Attribution::Person(self.person), Attribution::Team),
+            trigger_name: self.trigger_name.clone(),
+            correlation_id: self.correlation_id,
+            provider: provider.to_owned(),
+            unit: unit.to_owned(),
         }
     }
 }
@@ -108,10 +141,12 @@ pub trait Channel: Send + Sync {
     fn name(&self) -> &'static str;
 
     /// Stellt `message` an `target` zu. Ein Ziel der falschen Art ist ein dauerhafter Fehler.
+    /// Kostenverursachende Kanäle melden den Aufruf mit `charge` an ihre `CostSink`.
     fn send(
         &self,
         message: &Message,
         target: &Target,
+        charge: &Charge,
     ) -> impl Future<Output = Result<Outcome, ChannelError>> + Send;
 }
 
@@ -126,11 +161,25 @@ mod tests {
             "echo"
         }
 
-        async fn send(&self, _: &Message, target: &Target) -> Result<Outcome, ChannelError> {
+        async fn send(
+            &self,
+            _: &Message,
+            target: &Target,
+            _: &Charge,
+        ) -> Result<Outcome, ChannelError> {
             match target {
                 Target::Address(_) => Ok(Outcome::Delivered),
                 Target::Push(_) => Err(ChannelError::permanent("unsupported target")),
             }
+        }
+    }
+
+    fn charge() -> Charge {
+        Charge {
+            person: PersonId::new(Uuid::nil()),
+            team: None,
+            trigger_name: "appointment.created".to_owned(),
+            correlation_id: Uuid::nil(),
         }
     }
 
@@ -146,19 +195,42 @@ mod tests {
     async fn a_channel_answers_with_an_outcome_or_a_classified_error() {
         let channel = Echo;
         let sent = channel
-            .send(&message(), &Target::Address("a@example.org".to_owned()))
+            .send(
+                &message(),
+                &Target::Address("a@example.org".to_owned()),
+                &charge(),
+            )
             .await;
         let target = Target::Push(PushTarget {
             endpoint: "https://push.example/x".to_owned(),
             p256dh: "k".to_owned(),
             auth: "a".to_owned(),
         });
-        let refused = channel.send(&message(), &target).await;
+        let refused = channel.send(&message(), &target, &charge()).await;
 
         assert_eq!(channel.name(), "echo");
         assert_eq!(sent, Ok(Outcome::Delivered));
         assert!(!refused.unwrap_err().retryable);
         assert!(ChannelError::retryable("timeout").retryable);
+    }
+
+    #[test]
+    fn a_charge_goes_to_the_team_if_there_is_one_and_else_to_the_person() {
+        let person = charge();
+        let team = Charge {
+            team: Some(Uuid::from_u128(5)),
+            ..charge()
+        };
+
+        assert_eq!(
+            person.meta("smtp", "email").attribution,
+            Attribution::Person(PersonId::new(Uuid::nil()))
+        );
+        assert_eq!(
+            team.meta("smtp", "email").attribution,
+            Attribution::Team(Uuid::from_u128(5))
+        );
+        assert_eq!(team.meta("smtp", "email").unit, "email");
     }
 
     #[test]

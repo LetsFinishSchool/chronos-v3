@@ -7,6 +7,7 @@ sources:
   - issue:#162
   - issue:#224
   - issue:#362
+  - issue:#325
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/arc42/09-entscheidungen/ADR-013-build-ci-lieferkette.md
   - docs/arc42/09-entscheidungen/ADR-011-migrationswerkzeug.md
@@ -42,3 +43,7 @@ last-verified: 2026-12-23
 ## Instanzkennzeichnung (#224)
 - Wert `instanceLabel` in `values.yaml` (leer) und `values-staging.yaml` (`staging`); `web.yaml` setzt `CHRONOS_INSTANCE_LABEL` per `with` **nur bei nicht leerem Wert**, nur im Web-Deployment (der Worker liefert nichts aus). Leer heißt: Variable fehlt ganz, denn ein leerer Wert wäre für `serve` ein Startfehler. Unabhängig von `CHRONOS_ENV` (bleibt überall `production`). Server und Endpunkt: [Anmeldung im Web](anmeldung-und-sitzung-web.md).
 - **Prüfstand:** `helm lint` und `helm template` mit `values-staging.yaml` grün (Variable genau einmal, im Web); mit `--set instanceLabel=` nicht vorhanden. Der Kommentar im Template ist ein Helm-Kommentar (`{{- /* … */ -}}`), ein YAML-Kommentar würde mitgerendert.
+
+## SMTP für den E-Mail-Kanal (#325)
+- **Werte:** `smtp.host` (leer: kein SMTP-Env, Kanal aus), `port` (587), `user`, `from` (Pflicht mit Host, `required`), `tls` (`starttls`|`implicit`), `existingSecret` (Standard `chronos-smtp`). Nur der **Worker** bekommt sie (`chronos.smtpEnv` in `_helpers.tpl`, eingebunden in `worker.yaml`).
+- **Secret:** `chronos-smtp` mit Schlüssel `password`, von Hand anzulegen (wie `chronos-oidc`, ohne Zeilenumbruch am Ende). Es wird nur gelesen, wenn `smtp.user` gesetzt ist; ohne Benutzer entsteht keine Passwort-Variable. Betrieb des Zugangs: #334.
