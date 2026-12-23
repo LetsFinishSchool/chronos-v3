@@ -12,6 +12,7 @@ chronos-adapters.workspace = true
 chronos-channels.workspace = true
 chronos-core.workspace = true
 chronos-domain.workspace = true
+chronos-i18n.workspace = true
 chronos-web.workspace = true
 chronos-worker.workspace = true
 clap.workspace = true
