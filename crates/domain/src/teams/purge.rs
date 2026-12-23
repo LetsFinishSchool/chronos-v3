@@ -45,7 +45,15 @@ async fn purge_appointments(
         return Ok(0);
     }
     sqlx::query!(
-        "DELETE FROM history WHERE object_kind = 'appointment' AND object_id = ANY($1)",
+        "DELETE FROM response WHERE appointment_id = ANY($1)",
+        &appointments
+    )
+    .execute(&mut *connection)
+    .await?;
+    // Der Verlauf der Antworten hängt an der Kennung des Termins (`responses/set.rs`).
+    sqlx::query!(
+        "DELETE FROM history \
+         WHERE object_kind IN ('appointment', 'response') AND object_id = ANY($1)",
         &appointments
     )
     .execute(&mut *connection)
