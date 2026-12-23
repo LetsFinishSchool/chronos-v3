@@ -593,15 +593,64 @@ SCREENS_DIALOGS = [
 
 SCREENS += SCREENS_UNDO + SCREENS_DIALOGS + [
     dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“", draw=menu_screen(s9.page_list),
-         page=True, active="teams", notes=[]),
+         page=True, active="teams", notes=[
+        "Zugang zur Seite (Vorschlag, der PO prüft ihn im PR): Eintrag „Gelöscht“ mit trash-2 im Konto-Menü, zwischen"
+        " „Profil“ (S30) und „Abmelden“ ({typography.style.nav}, Symbol {text.brand}, {size.icon-lg}), Ziel /geloescht."
+        " Das Menü ist die Komponente aus S105 mit einem weiteren Eintrag; es braucht nichts Neues.",
+        "Warum das Konto-Menü: Es gilt für Teams und Termine gleichermaßen und steht auf jeder Seite, auf Mobil im"
+        " Konto-Knopf der Kopfzeile, ab Tablet unten in Rail und Seitenleiste. Der Weg ist selten gebraucht und"
+        " gehört deshalb nicht in die Hauptnavigation (die Leiste auf Mobil hat Platz für zwei Ziele).",
+        "Verworfen: Link auf der Teamliste. Er fände nur, wer dort ist; gelöschte Termine fehlten an der Terminliste,"
+        " dort bräuchte es einen zweiten Link, und beide Seiten bekämen Sondermuster. Dazu kommt der Weg aus der"
+        " Löschmeldung („Gelöscht ansehen“) genau dann, wenn man ihn braucht.",
+        "Der Eintrag steht immer da, auch wenn nichts gelöscht ist (Leerzustand der Seite erklärt es); die Seite"
+        " selbst hat in der Hauptnavigation keinen aktiven Punkt. Symbol: trash-2 ist im Symbolsatz (S105); ein"
+        " eigenes Symbol für „Wiederherstellen“ wäre ein Vorschlag, wird hier nicht gebraucht.",
+    ]),
 ]
 
 NOT_APPLICABLE = [
     "Ohne Berechtigung: nicht zutreffend. Die Liste zeigt nur gelöschte Teams und Termine eigener Teams, fremde"
     " fehlen ohne Hinweis; es gibt keine Berechtigungsstufen (M-002), die Seite steht jeder angemeldeten Person offen."
     " Wer nicht angemeldet ist, sieht „Ohne Anmeldung“.",
+    "Leer in den Löschmeldungen und Dialogen: nicht zutreffend, sie haben keine Liste; den Leerzustand der Seite zeigt"
+    " „Seite Gelöscht · Zustand Leer“, Laden und Fehler der Meldung stehen unter „Rückgängig läuft“ und"
+    " „fehlgeschlagen“.",
 ]
-CANVAS_NOTES = ["Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409)."]
+
+REUSE = "\n".join([
+    "Neue Komponenten: keine. Genutzt aus S105: App-Rahmen mit Konto-Menü, Button (sekundär, Gefahr, Laden),"
+    " Alert (Erfolg, Warnung, Fehler), Datumskachel, Initialen-Kachel, Dialog und Bottom Sheet; aus S9, S12, S143,"
+    " S239: Seitenkopf, Baum, Terminliste, Löschdialoge, Leerzustand, Fehlerblock. Zugang: Konto-Menü aus S105 mit"
+    " einem Eintrag mehr.",
+    "Im Wireframe gezeichnet, keine Komponenten (Regeln in designs/README.md, „Fehlende Komponenten“):",
+    "· Alert mit Aktionszeile (Meldung plus Textlinks „Rückgängig“, „Gelöscht ansehen“, „Zum Team“): Der Alert aus"
+    " S105 trägt nur Text und Schließen. Betrachtet: Alert unverändert und Link im Fließtext (Linktext mitten im Satz"
+    " bricht um und ist auf Mobil schwer zu treffen); Button statt Textlink (zu schwer für eine Nebenaktion). Gebraucht"
+    " an zwei Stellen mit je vier Zuständen (Team, Termin) und auf der Seite „Gelöscht“. Vorschlag an den PO: bei"
+    " einem dritten Verwender als Variante des Alerts in S105 aufnehmen.",
+    "· Zeile mit Kennzeichen, Angaben und Aktion samt ausklappbarer Gruppe: kehrt absehbar bei Änderungsverlauf"
+    " (Ticket 38) wieder; dort entscheidet der Wireframe neu.",
+    "Fehlende Tokens und Symbole: keine. Alle Farben, Abstände und Schriftstile sind vorhanden, trash-2 ist im Symbolsatz.",
+])
+
+CANVAS_NOTES = [
+    "Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409). Zu sehen: die Seite „Gelöscht“ (/geloescht) in allen"
+    " Zuständen, der Zugang über das Konto-Menü, „Rückgängig“ in der Löschmeldung von Team und Termin (Normal, läuft,"
+    " Erfolg, Fehler, nicht mehr verfügbar) und die beiden Löschdialoge mit dem Hinweis auf die 30 Tage. Nicht Teil:"
+    " Frontend (Tickets 415, 416), Änderungsverlauf (Ticket 38), Serien, Labels und Nachrichten.",
+    "Festlegungen des PO (2026-12-23): eigene Seite plus „Rückgängig“ in der Löschmeldung; Teilbaum-Regel (ein Team"
+    " kommt mit Unter-Teams und Terminen derselben Löschung zurück, ein Unter-Team oder Termin lässt sich einzeln"
+    " holen, aber nur, wenn das Team darüber lebt); Wiederherstellen benachrichtigt niemanden. Früher einzeln"
+    " Gelöschtes bleibt gelöscht, bis es selbst wiederhergestellt wird. Terminwortwahl nach Ticket 391 („Entfällt“).",
+    "Eigene Vorschläge dieses Wireframes (der PO prüft sie im PR): Zugang über das Konto-Menü; Gruppen eingeklappt"
+    " beim Laden; enthaltene Zeilen ohne eigenes „Gelöscht von“; Meldung ohne Zeitgeber; „ihn“ statt „es“ beim Termin.",
+    "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
+    " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
+    " sind erfunden; „heute“ ist Montag, der 14. Dezember 2026.",
+    REUSE,
+]
 
 
 def layout_line(screen, bp):
