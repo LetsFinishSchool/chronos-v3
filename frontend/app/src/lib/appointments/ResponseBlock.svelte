@@ -8,7 +8,7 @@
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
   import { setResponse, type AppointmentDetail } from "./api";
-  import { blockView, type ClosedReason } from "./response-state";
+  import { blockBadge, blockView, type ClosedReason } from "./response-state";
 
   type Props = {
     appointment: Pick<AppointmentDetail, "id" | "kind" | "status" | "starts_at" | "my_response">;
@@ -32,13 +32,7 @@
   );
   const open = $derived(view.kind === "editable" && appointment.my_response === null);
 
-  const badge = $derived.by(() => {
-    if (open) return { variant: "warning" as const, text: t("response-status-open") };
-    if (view.kind !== "readonly") return undefined;
-    if (view.response === "accepted") return { variant: "success" as const, text: t("response-status-yes") };
-    if (view.response === "declined") return { variant: "danger" as const, text: t("response-status-no") };
-    return { variant: "neutral" as const, text: t("response-status-none") };
-  });
+  const badge = $derived(blockBadge(view, appointment.my_response));
 
   async function choose(status: ResponseStatus) {
     if (saving || gone || status === appointment.my_response) return;
@@ -67,7 +61,7 @@
   <section class="block" class:open aria-labelledby="response-title-{appointment.id}">
     <div class="head">
       <h2 id="response-title-{appointment.id}">{t("response-title")}</h2>
-      {#if badge}<Badge variant={badge.variant}>{badge.text}</Badge>{/if}
+      {#if badge}<Badge variant={badge.variant}>{t(badge.key)}</Badge>{/if}
     </div>
 
     {#if view.kind === "readonly"}
