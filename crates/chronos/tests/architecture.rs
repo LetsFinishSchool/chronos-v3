@@ -553,3 +553,95 @@ fn detects_chrono_in_domain_directly_and_through_another_crate() {
         Vec::<String>::new()
     );
 }
+
+/// Anbieter-Clients, die Kosten verursachen können (Abhängigkeitsregel 4, K-005).
+const COST_CAUSING_CLIENTS: &[&str] = &["reqwest::", "lettre::", "web_push"];
+
+/// Quellverzeichnisse, in denen kostenverursachende Aufrufe liegen; fehlende werden übersprungen.
+const COST_CAUSING_SOURCES: &[&str] = &["../channels/src", "../adapters/src/ai"];
+
+/// Clients, die `source` nutzt, obwohl die Datei die Hülle (`.metered(`) nicht aufruft.
+fn unmetered_clients_in(source: &str) -> Vec<&'static str> {
+    let code = without_comments(source);
+    if code.contains(".metered(") {
+        return Vec::new();
+    }
+    COST_CAUSING_CLIENTS
+        .iter()
+        .copied()
+        .filter(|client| code.contains(client))
+        .collect()
+}
+
+/// Kostenverursachende Aufrufe laufen durch die Hülle `CostRecorder::metered`: In den Kanälen und
+/// KI-Adaptern darf eine Datei Anbieter-Clients nur nutzen, wenn sie selbst `metered(` aufruft.
+///
+/// Das ist eine Textsuche und kein Beweis: Sie erkennt weder, ob der Client wirklich innerhalb
+/// des Aufrufs von `metered(` genutzt wird, noch Clients unter anderem Namen.
+#[test]
+fn cost_causing_clients_are_only_used_through_the_hull() {
+    let problems: Vec<String> = COST_CAUSING_SOURCES
+        .iter()
+        .map(|directory| Path::new(env!("CARGO_MANIFEST_DIR")).join(directory))
+        .filter(|directory| directory.is_dir())
+        .flat_map(|directory| rust_files(&directory))
+        .flat_map(|file| {
+            let source = std::fs::read_to_string(&file).expect("source file is readable");
+            unmetered_clients_in(&source)
+                .into_iter()
+                .map(|client| format!("{} uses `{client}` without `metered(`", file.display()))
+                .collect::<Vec<_>>()
+        })
+        .collect();
+    assert!(
+        problems.is_empty(),
+        "{}",
+        report(
+            "Cost-causing provider clients must be called through `CostRecorder::metered` (dependency rule 4, K-005):",
+            &problems
+        )
+    );
+}
+
+#[test]
+fn detects_cost_causing_clients_without_the_hull() {
+    assert_eq!(
+        unmetered_clients_in("let response = reqwest::Client::new().post(url).send().await?;"),
+        vec!["reqwest::"]
+    );
+    assert_eq!(
+        unmetered_clients_in("use lettre::Transport;\nuse web_push::WebPushClient;"),
+        vec!["lettre::", "web_push"]
+    );
+}
+
+#[test]
+fn allows_cost_causing_clients_inside_the_hull() {
+    let source =
+        "recorder.metered(meta, async { reqwest::Client::new().post(url).send().await }).await";
+    assert_eq!(unmetered_clients_in(source), Vec::<&str>::new());
+    assert_eq!(
+        unmetered_clients_in("fn render(mail: &Mail) -> String { mail.text() }"),
+        Vec::<&str>::new()
+    );
+}
+
+#[test]
+fn ignores_cost_causing_clients_and_the_hull_in_comments() {
+    assert_eq!(
+        unmetered_clients_in("// reqwest::Client ist hier verboten\nfn run() {}"),
+        Vec::<&str>::new()
+    );
+    assert_eq!(
+        unmetered_clients_in("// metered( steht nur im Kommentar\nuse reqwest::Client;"),
+        vec!["reqwest::"]
+    );
+}
+
+#[test]
+fn does_not_mistake_similar_names_for_the_hull() {
+    assert_eq!(
+        unmetered_clients_in("fn metered(x: u8) {}\nuse reqwest::Client;\nis_metered();"),
+        vec!["reqwest::"]
+    );
+}

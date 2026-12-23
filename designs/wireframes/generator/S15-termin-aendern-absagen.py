@@ -296,7 +296,7 @@ def cancel_body():
     return stack_body([
         paragraph("Der Termin „Kassenprüfung“ bleibt in der Liste sichtbar und wird als abgesagt gekennzeichnet."
                   " Alle Eingeladenen werden benachrichtigt."),
-        paragraph("Ein abgesagter Termin wird nicht mehr geändert. Das ist etwas anderes als Löschen: Gelöschte"
+        paragraph("Du kannst die Absage später zurücknehmen. Das ist etwas anderes als Löschen: Gelöschte"
                   " Termine verschwinden aus allen Listen.", "body-s-regular", "text.secondary"),
     ])
 
@@ -469,7 +469,7 @@ SCREENS = [
         " Titel des Termins; Text appointment-cancel-text: Der Termin bleibt sichtbar und wird als abgesagt"
         " gekennzeichnet, alle Eingeladenen werden benachrichtigt (Zustellung: Task 251, Feature F-008).",
         "Absagen heißt ausdrücklich nicht Löschen: Der zweite Absatz appointment-cancel-note ({typography"
-        ".style.body-s-regular}, {text.secondary}) sagt, dass ein abgesagter Termin nicht mehr geändert wird und"
+        ".style.body-s-regular}, {text.secondary}) sagt, dass sich die Absage später zurücknehmen lässt und"
         " dass Gelöschtes aus allen Listen verschwindet. Die Beschriftungen unterscheiden sich im Menü, im"
         " Dialogtitel und im Button („Termin absagen“ gegen „Löschen“).",
         "Gefahr-Button appointment-cancel-submit „Termin absagen“ ({bg.danger}, {text.on-brand}); Fokus beim"

@@ -2,6 +2,7 @@
 title: Wireframe-Generator und Prüfung
 type: code
 sources:
+  - issue:#374
   - issue:#114
   - designs/README.md
   - docs/req42/04-product-backlog/ticket-typen.md (DoR Punkt 4)
@@ -43,7 +44,7 @@ sources:
   - issue:#272
   - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-22
+last-verified: 2026-12-23
 ---
 
 # Wireframe-Generator und Prüfung
@@ -222,3 +223,7 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - `S19-antwortuebersicht.py` lädt `S239-termin-detail.py` und ersetzt dessen gestrichelten Platz „Antwortübersicht“ durch eine Karte „Antworten“ (Mobil/Tablet unter Nachrichten, Desktop rechte Spalte). Gruppenzeile je Zugesagt/Abgesagt/Offen als Button mit Symbol, Zahl, Winkel und alphabetischer Namensliste (spaltenweise, bis drei Spalten); über 500 Namen „und N weitere“; gestrichelte Pille für „Zeitweise“ (Story 55).
 - Zustände: Normal (aufgeklappt; eingeklappt mit langer Liste), Leer (noch niemand geantwortet / Team mit einer Person, „Niemand“), Laden (Skelett), Fehler (Alert im Bereich), Ohne Berechtigung (= Seite „Termin nicht gefunden“), „Nur Zeitpunkt“ ohne Bereich.
 - Symbole: `hourglass` (Offen) und `contrast` (Zeitweise) aus dem Entwurf fehlen in `icons.py`; ersatzweise `clock`, „Zeitweise“ ohne Symbol. Keine neuen Tokens oder S105-Komponenten.
+
+## S15: Text im Absagen-Dialog (#374)
+- `appointment-cancel-note` lautet jetzt „Du kannst die Absage später zurücknehmen. Das ist etwas anderes als Löschen: …“ (PO 2026-12-23), in S15 (`cancel_body`, Anmerkung) und `i18n/{de,en}/ui.ftl`. Nur S15 ändert sich, S143 bleibt byte-gleich (Konstanten `CANCELLED_NOTICE` u. a. unberührt).
+- `appointment-edit-cancelled` („… lässt sich nicht mehr ändern“) bleibt, solange der Termin abgesagt ist, richtig; Vorschlag an den PO: auf „Nimm die Absage zurück, um ihn zu ändern“ weisen.
