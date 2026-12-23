@@ -10,6 +10,7 @@ sources:
   - issue:#289
   - issue:#302
   - issue:#357
+  - issue:#251
   - crates/domain/src/appointments/reinstate.rs
   - crates/chronos/tests/appointment_reinstate.rs
   - crates/domain/src/appointments/update.rs
@@ -108,3 +109,6 @@ last-verified: 2026-12-22
 - **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team` (`FOR UPDATE`, geerbt), Titel mit `SELECT … FOR UPDATE` auf den Termin, dann `delete_appointment`. Reihenfolge Team vor Termin wie bei `cancel`. Nichtmitglied, Gast, unbekannter oder bereits gelöschter Termin und gelöschtes Team ergeben `not_found` ohne Parameter; **nicht idempotent** (wie `team.delete`). Geplant, abgesagt und vergangen lassen sich löschen.
 - **Verlauf und Ereignis:** Aktion `appointment.delete`, `previous_state` mit dem Titel (nur Vorschau des Probelaufs, der Verlauf speichert keine Zustände); Ereignis `appointment.deleted` mit `id`, `team_id`, `deletion_group_id`. Entscheidung PO 2026-12-17: niemand wird benachrichtigt, das Ereignis hat keinen Verbraucher.
 - **Test mit festgehaltener Transaktion:** `appointment_delete_operation.rs` hält per `UPDATE` die Terminzeile fest, startet das Löschen, wartet in `pg_stat_activity` auf `wait_event_type = 'Lock'` und bestätigt dann; das Löschen muss den neuen Titel melden. Ohne `FOR UPDATE` schlägt er fehl (geprüft). **Stolperstein:** Der reine Wettlauf mit `cancel`/`update` (Trigger mit `pg_sleep`) belegt die Sperre des Löschens nicht, denn `UPDATE … WHERE deleted_at IS NULL` und die Sperren der anderen Operationen halten die Reihenfolge auch ohne sie; er prüft nur, dass das Ergebnis nie zwischen den Zuständen liegt.
+
+## Benachrichtigungen zu Termin-Ereignissen (#251)
+`appointment.created|updated|cancelled` führen über Planer zu Benachrichtigungen der Teammitglieder (ohne Auslöser); Einzelheiten, Parameter und Texte in [Zustellung](zustellung.md#termin-ereignisse-251). Die Ereignis-Nutzlast (`id`, `team_id`, `changed`, `previous_*`) bleibt unverändert; `appointment.updated` mit nur `description` in `changed` bleibt ohne Meldung.

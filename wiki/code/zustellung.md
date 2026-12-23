@@ -5,6 +5,11 @@ sources:
   - issue:#315
   - issue:#321
   - issue:#323
+  - issue:#251
+  - crates/domain/src/notifications/appointments.rs
+  - crates/chronos/tests/notification_appointments.rs
+  - crates/chronos/tests/worker/appointments.rs
+  - i18n/de/notifications.ftl
   - crates/worker/src/delivery.rs
   - crates/worker/src/delivery/render.rs
   - crates/domain/src/notifications/delivery.rs
@@ -91,3 +96,13 @@ pending, sending --mark_skipped--> skipped
 - **Konfiguration** (`chronos/src/smtp_config.rs`): `CHRONOS_SMTP_HOST|PORT|USER|PASSWORD|FROM|TLS`. Ohne (oder mit leerem) Host: kein Kanal, Warnung im Log, Worker läuft. `FROM` ist mit Host Pflicht; `USER` und `PASSWORD` nur gemeinsam. Fehlermeldungen nennen die Variable, nie den Wert. `chronos worker` baut den Kanal bisher nur und verwirft ihn; #323 registriert ihn.
 - **Lizenz:** `quoted_printable` (von `lettre` mit `builder`) ist 0BSD, daher in `deny.toml` unter `licenses.allow`.
 - **Tests:** In-Modul-Tests mit einem Tokio-Listener als Mock-SMTP-Server (kein weiterer Dev-Abhängigkeits-Zugang): Erfolg, 4xx nach `RCPT` und nach `DATA`, 5xx, nicht erreichbar, ungültige Adresse. Der Test baut den Transport mit `builder_dangerous` (ohne TLS) über den privaten Konstruktor `with_transport`.
+
+## Termin-Ereignisse (#251)
+- **Planer** `AppointmentCreatedPlanner`, `…UpdatedPlanner`, `…CancelledPlanner` in `domain/notifications/appointments.rs`, über `register_planner!` angemeldet; `chronos worker` registriert den `PlanConsumer` automatisch über `planned_events()`. Sie lesen den Termin zum Planungszeitpunkt (eigene Abfrage ohne Löschfilter); fehlt er oder ist gelöscht, wird nichts geplant und `info` geloggt.
+- **Empfänger:** `teams::members_of_inherited` (Mitglieder des Teams und seiner lebenden Unter-Teams, nur Art `person`, dritte SQL-Umsetzung der Regel neben `is_member` und `teams_of`), ohne `outbox.actor`. **Entscheidung der Story (Annahme):** Wer ändert, bekommt keine Meldung über die eigene Änderung. `filter_by_response` ist der Platz für F-005 („geändert“ nicht an Abgesagte); heute reicht es alle durch.
+- **`appointment.updated`:** nur wenn `changed` eines von `title`, `starts_at`, `ends_at`, `location`, `kind` enthält (Konstante `VISIBLE_CHANGES`); reine Beschreibungsänderung plant nichts. `previous_starts_at|ends_at` aus dem Ereignis gehen in die Parameter.
+- **Parameter:** `appointment_id`, `title`, `starts_at`, `ends_at`, `location`, `time_zone`, `kind`, `changed`, `time_changed`, `actor` und `actor_known` (der Text sagt „Jemand“/„Someone“, wenn kein Anzeigename da ist), `team`, `url` (`/termine/<id>`). Keine Beschreibung. Ein Ereignis `appointment.reinstated` (F-003/M-004) hat noch keinen Planer.
+- **Renderer:** Nennt `params.time_zone` eine Zone, werden alle `*_at`-Werte in dieser Zone mit Zonenkürzel (`%Z`, zum Beispiel `12:30 EDT`) formatiert, sonst wie bisher in der Zone des Empfängers. Bool-Parameter werden Text (`true`/`false`) für Selektoren in Fluent; `url` gilt nur als Pfad der eigenen Seite (`/…`, nicht `//…`), sonst `/`. **K-007-Hinweis:** Der Server kennt die Zone der Person nicht (nur der Browser), deshalb zeigt die Nachricht die Zone des Termins.
+- **Texte:** `i18n/{de,en}/notifications.ftl`, Schlüssel `notification-appointment-created|updated|cancelled-title|body`.
+- **Tests:** `tests/notification_appointments.rs` (Empfänger, Auslöser, Unter-Team, Beschreibung, gelöscht, Wiederholung, Gäste, gelöschtes Unter-Team), `tests/worker/appointments.rs` (Sprache, Zone, Verschiebung, Ende-zu-Ende bis `sent`).
+- **Stolperstein:** jiff 1.x: `Timestamp::to_zoned_datetime(zone)` statt `to_zoned`. Bei hoher Maschinenlast brauchen volle Testläufe sehr lange; gezielte Läufe mit `-E 'binary(…)'`.
