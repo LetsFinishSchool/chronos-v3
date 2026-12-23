@@ -48,13 +48,13 @@ ACCOUNT = dict(name=NAME, items=[dict(label="Profil", icon="circle-user"), s105.
 
 DE = dict(title="Profil", name="Anzeigename", name_hint="Höchstens 64 Zeichen.", language="Sprache",
           language_hint="Gilt nach dem Speichern auf jedem Gerät, auf dem du dich anmeldest.",
-          privacy="Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung,"
-                  " etwa die E-Mail-Adresse, speichert Chronos nicht.",
+          privacy="Chronos speichert hier nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung,"
+                  " etwa die E-Mail-Adresse, übernimmt Chronos nicht.",
           saved="Profil gespeichert", button=BTN_SAVE)
 EN = dict(title="Profile", name="Display name", name_hint="At most 64 characters.", language="Language",
           language_hint="Applies after saving on every device you sign in on.",
-          privacy="Chronos only stores your display name and your language. It does not store other data from the"
-                  " sign-in, such as your email address.",
+          privacy="Chronos only stores your display name and your language here. It does not take over other data from"
+                  " the sign-in, such as your email address.",
           saved="Profile saved", button=BTN_SAVE_EN)
 EMPTY_NAME_ERROR = "Gib einen Anzeigenamen ein."
 LONG_NAME_ERROR = "Der Name darf höchstens 64 Zeichen lang sein."
