@@ -3,6 +3,7 @@ title: Kostenerfassung (Tabelle und Typen)
 type: code
 sources:
   - issue:#314
+  - issue:#316
   - issue:#322
   - docs/arc42/08-konzepte/K-005-kostenerfassung.md
   - docs/req42/07-randbedingungen/RB-010-kostenzuordnung.md
@@ -10,15 +11,17 @@ sources:
   - crates/chronos/migrations/20261218000000_cost_item.sql
   - crates/core/src/costs.rs
   - crates/chronos/tests/cost_item.rs
+  - crates/chronos/tests/cost_metered.rs
+  - crates/chronos/tests/architecture.rs
   - crates/domain/src/costs/summary.rs
   - crates/chronos/tests/cost_summary.rs
 confidence: hoch
-last-verified: 2026-12-19
+last-verified: 2026-12-23
 ---
 
 # Kostenerfassung (#314)
 
-Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Teil von #314: die Hülle für Adapteraufrufe samt Architekturtest zu Regel 4, Auswertung, Berechtigung „Betreiber“, Limits, Tarife.
+Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Teil von #314 (Hülle: siehe unten, #316): Auswertung, Berechtigung „Betreiber“, Limits, Tarife.
 
 ## Tabelle `cost_item`
 - Spalten: `person_id`/`team_id` (genau eine gesetzt, `CHECK cost_item_attribution` mit `num_nonnulls(...) = 1`), `trigger_name`, `correlation_id` (K-009), `provider`, `unit`, `quantity`, `amount_micro_eur`, `outcome` (`succeeded`/`failed`), `occurred_at`. Mengen und Beträge `>= 0`.
@@ -29,6 +32,13 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 ## Typen (`chronos_core::costs`)
 - `MicroEur` (nicht negativ, `new` prüft, `checked_add` gibt bei Überlauf `None`), `Attribution::{Person(PersonId), Team(Uuid)}` (kein Standardwert, keine Variante „keine“), `Outcome`, `CostItem`, `CostItemId`, `CostError`.
 - `CostRecorder::record` nimmt eine **eigene** Verbindung aus dem Pool, nie die Transaktion einer Operation: Der Anbieteraufruf ist berechnet, auch wenn die Operation zurückrollt. `occurred_at` setzt die Datenbank (`now()`). `Outcome` steht nur im Modul, nicht an der Wurzel (Namenskollision mit `frame::Outcome`).
+
+## Hülle `CostRecorder::metered` (#316)
+- `metered(meta, call)`: `call` ist ein Future, das `Metered<T, E>` liefert: `Succeeded { value, billing }` (immer berechnet) oder `Failed { error, billing: Option<Billing> }` (`None` = nicht berechnet, kein Posten). Gebucht wird als `Succeeded` oder `Failed`.
+- Rückgabe `Settled { result, booking }`: Ergebnis des Aufrufs unverändert, daneben `booking: Result<Option<CostItemId>, CostError>`. Scheitert das Buchen, steht `tracing::error!` mit `correlation_id` im Log und der Aufrufer bekommt beides.
+- `CallMeta` hat keinen Standardwert, `attribution` ist Pflichtfeld (`compile_fail,E0063`-Doctest). `Billing` trägt Menge und `MicroEur`; Fremdwährung rechnet der Aufrufer um.
+- **Architekturtest** `cost_causing_clients_are_only_used_through_the_hull`: In `crates/channels/src` und `crates/adapters/src/ai` (fehlende Verzeichnisse werden übersprungen) darf eine Datei `reqwest::`, `lettre::`, `web_push` nur nutzen, wenn sie selbst `metered(` aufruft. Reine Textsuche nach Entfernen der Kommentare, kein Beweis (erkennt nicht, ob der Client wirklich innerhalb der Hülle läuft). Gegenprobe: `reqwest::`-Aufruf in `channels/src` eingebaut, Test schlug fehl.
+- Den Test des Buchungsfehlers löst `quantity: u64::MAX` aus (`QuantityOutOfRange`), ohne die Datenbank zu manipulieren.
 
 ## Operation `cost.summary` (#322)
 - `crates/domain/src/costs/summary.rs`, `MODE` `Read`, `Scope::Operator` (Nicht-Betreiber, Gast, Regel: `not_found`; über HTTP 404, ohne Sitzung 401).
