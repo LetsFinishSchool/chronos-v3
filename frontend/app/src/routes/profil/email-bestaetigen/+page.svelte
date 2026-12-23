@@ -53,7 +53,10 @@
   async function confirm() {
     if (!token) return;
     view = "confirming";
+    const mine = round;
     const result = await confirmEmail(token);
+    // Ein zweiter Link im selben Tab hat inzwischen neu begonnen; dessen Ergebnis gilt.
+    if (mine !== round) return;
     // Bei `failed` (und bei einer Weiterleitung zur Anmeldung nach 401) bleibt das Token für den nächsten Versuch.
     if (result !== "failed") dropToken(store());
     view = result;

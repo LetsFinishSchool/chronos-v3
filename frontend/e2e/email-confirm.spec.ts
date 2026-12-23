@@ -33,7 +33,6 @@ const EN = {
 
 const TOKEN = "dG9rZW4tZnVlci1kZW4tdGVzdA";
 
-/** Zählt die Aufrufe von `person.confirm_email` und merkt die gesendeten Token. */
 async function mockConfirm(page: Page, answers: ((n: number) => { status: number; json: unknown }) | { status: number; json: unknown } = { status: 200, json: {} }) {
   const tokens: string[] = [];
   await page.route(CONFIRM, (route) => {
@@ -121,7 +120,6 @@ test.describe("Link aus der Bestätigungsmail (nachgebildetes API)", () => {
     expect(tokens).toEqual([]);
     expect(await stored(page)).toBe(TOKEN);
 
-    // Rückkehr von der Anmeldung: dieselbe Seite ohne Fragment, im selben Tab.
     session.authenticated = true;
     await page.goto(PATH);
     await expect(page.getByText(DE.done)).toBeVisible();
