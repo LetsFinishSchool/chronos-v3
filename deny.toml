@@ -27,6 +27,8 @@ allow = [
     "Zlib",
     # Mozilla-Wurzelzertifikate in webpki-roots (sqlx, #100); permissive Datenlizenz.
     "CDLA-Permissive-2.0",
+    # quoted_printable (lettre, E-Mail-Kanal, #325); freizügiger als MIT, ohne Namensnennungspflicht.
+    "0BSD",
 ]
 # Ausnahmen: { crate = "<name>", allow = ["<Lizenz>"], reason = "<Begründung>, bis JJJJ-MM-TT" }
 exceptions = []

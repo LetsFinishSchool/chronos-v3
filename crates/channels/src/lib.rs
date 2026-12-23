@@ -4,6 +4,10 @@
 //!
 //! Die Kanäle versenden fertige Texte: Sprache und Übersetzung kennt dieses Crate nicht.
 
+mod email;
+
+pub use email::{EmailChannel, EmailConfigError, SmtpConfig, SmtpLogin, SmtpTls};
+
 use std::error::Error;
 use std::fmt;
 

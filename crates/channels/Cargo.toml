@@ -9,10 +9,12 @@ repository.workspace = true
 
 [dependencies]
 chronos-core.workspace = true
+lettre.workspace = true
+tracing.workspace = true
 uuid.workspace = true
 
 [lints]
 workspace = true
 
 [dev-dependencies]
-tokio.workspace = true
+tokio = { workspace = true, features = ["io-util"] }
