@@ -76,6 +76,7 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
         "team" => "SELECT count(*) FROM team",
         "membership" => "SELECT count(*) FROM membership",
         "appointment" => "SELECT count(*) FROM appointment",
+        "response" => "SELECT count(*) FROM response",
         "history" => "SELECT count(*) FROM history",
         "outbox" => "SELECT count(*) FROM outbox",
         other => panic!("unknown table {other}"),
@@ -241,6 +242,126 @@ async fn an_expired_team_leaves_no_appointment_and_other_teams_keep_theirs(pool:
     assert_eq!(appointments, [kept]);
     assert_eq!(team_names(&pool).await, ["Lebend"]);
     assert_eq!(count(&pool, "history").await, 1);
+}
+
+/// Rückmeldung einer Person samt Verlaufseintrag, wie ihn `response.set` schreibt: Objekt ist
+/// der Termin.
+async fn add_response(pool: &PgPool, appointment: Uuid, person: &Principal) {
+    sqlx::query(
+        "INSERT INTO response (appointment_id, person_id, status) VALUES ($1, $2, 'accepted')",
+    )
+    .bind(appointment)
+    .bind(person.id().uuid())
+    .execute(pool)
+    .await
+    .unwrap();
+    add_history(pool, "response", appointment, person).await;
+}
+
+async fn responses_of(pool: &PgPool, appointment: Uuid) -> (i64, i64) {
+    let responses = sqlx::query_scalar("SELECT count(*) FROM response WHERE appointment_id = $1")
+        .bind(appointment)
+        .fetch_one(pool)
+        .await
+        .unwrap();
+    let history = sqlx::query_scalar(
+        "SELECT count(*) FROM history WHERE object_kind = 'response' AND object_id = $1",
+    )
+    .bind(appointment)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    (responses, history)
+}
+
+/// Regressionsfall zu #199: Der Fremdschlüssel `response.appointment_id` ließ das Löschen des
+/// Termins mit `23503` scheitern und rollte die ganze Bereinigung zurück.
+#[sqlx::test]
+async fn removes_responses_of_appointments_of_an_expired_team_with_their_history(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let other = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let old_appointment = add_appointment(&pool, expired, "planned", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    for appointment in [old_appointment, kept] {
+        add_response(&pool, appointment, &person).await;
+        add_response(&pool, appointment, &other).await;
+    }
+    delete_days_ago(&pool, &[expired], 31).await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 1, "purged_appointments": 1 })
+    );
+    assert_eq!(responses_of(&pool, old_appointment).await, (0, 0));
+    assert_eq!(count(&pool, "response").await, 2);
+    assert_eq!(responses_of(&pool, kept).await, (2, 2));
+}
+
+#[sqlx::test]
+async fn removes_responses_of_an_individually_deleted_appointment_only_after_30_days(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let other = frame.test_actor(ActorKind::Person).await.unwrap();
+    let team = add_team(&pool, "Lebend", None).await;
+    let appointment = add_appointment(&pool, team, "planned", &person).await;
+    let living = add_appointment(&pool, team, "planned", &person).await;
+    for target in [appointment, living] {
+        add_response(&pool, target, &person).await;
+        add_response(&pool, target, &other).await;
+    }
+    delete_appointment_days_ago(&pool, appointment, 29).await;
+
+    let young = purge(&frame).await;
+
+    assert_eq!(
+        young,
+        json!({ "purged_teams": 0, "purged_appointments": 0 })
+    );
+    assert_eq!(responses_of(&pool, appointment).await, (2, 2));
+    assert_eq!(responses_of(&pool, living).await, (2, 2));
+
+    delete_appointment_days_ago(&pool, appointment, 31).await;
+    let old = purge(&frame).await;
+    let again = purge(&frame).await;
+
+    assert_eq!(old, json!({ "purged_teams": 0, "purged_appointments": 1 }));
+    assert_eq!(
+        again,
+        json!({ "purged_teams": 0, "purged_appointments": 0 })
+    );
+    assert_eq!(responses_of(&pool, appointment).await, (0, 0));
+    assert_eq!(responses_of(&pool, living).await, (2, 2));
+    assert_eq!(count(&pool, "response").await, 2);
+}
+
+#[sqlx::test]
+async fn a_living_appointment_of_an_expired_teams_neighbour_keeps_responses_and_history(
+    pool: PgPool,
+) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let doomed = add_appointment(&pool, expired, "cancelled", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    add_response(&pool, doomed, &person).await;
+    add_response(&pool, kept, &person).await;
+    delete_days_ago(&pool, &[expired], 40).await;
+    let (responses_before, history_before) = (
+        count(&pool, "response").await,
+        count(&pool, "history").await,
+    );
+
+    purge(&frame).await;
+
+    assert_eq!(count(&pool, "response").await, responses_before - 1);
+    assert_eq!(count(&pool, "history").await, history_before - 2);
+    assert_eq!(responses_of(&pool, kept).await, (1, 1));
 }
 
 #[sqlx::test]
