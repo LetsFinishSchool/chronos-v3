@@ -56,7 +56,7 @@ LEAD = max(s105.AVATAR_SIZE, s105.DATE_TILE)
 ICON_SM = s105.ICON_SM
 SKELETON_ROWS = 3
 
-# Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026 (wie in S143 und S239). Die Frist von 30 Tagen
+# Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026 (wie in S143 und S239). Die 30 Tage
 # zählt ab dem Löschen: Löschdatum plus 30 Tage minus heute ergibt die Restzeit.
 TITLE = "Gelöscht"
 INTRO = "Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen. Danach sind sie endgültig weg."
@@ -319,16 +319,116 @@ def page_error(width, bp):
     return [head(width), tl.error_block(width, LOAD_ERROR, BTN_RETRY)]
 
 
+RESTORED_TEAM = "Team „Jugendkreis“ wiederhergestellt"
+RESTORED_APPT = "Termin „Leiterrunde Dezember“ wiederhergestellt"
+RESTORE_ERROR = "„Jugendkreis“ konnte nicht wiederhergestellt werden. Bitte erneut versuchen."
+RESTORE_GONE = ("„Jugendkreis“ lässt sich nicht mehr wiederherstellen: Es ist schon zurückgeholt worden, oder die 30"
+                " Tage sind vorbei. Die Liste wurde neu geladen.")
+LINK_TEAM, LINK_APPT = "Zum Team", "Zum Termin"
+LIST_NOTE = ("Liste: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Trenner {border.default}, wie die"
+             " Gruppen der Terminliste (S239). Sortiert nach Löschzeit, neueste zuerst; nur gelöschte Teams und"
+             " Termine eigener Teams (M-002, auch über ein gelöschtes Unter-Team).")
+
 SCREENS = [
-    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt", draw=framed(page(ITEMS)), page=True,
-         notes=[]),
+    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt", draw=framed(page(ITEMS)), page=True, notes=[
+        "Seitenkopf: h1 deleted-title „Gelöscht“ ({typography.style.heading-h1}, {text.primary}), darunter"
+        " deleted-intro ({typography.style.body-m-regular}, {text.secondary}) nennt die 30 Tage; kein Hinweis auf"
+        " Benachrichtigung (Wiederherstellen benachrichtigt niemanden).",
+        LIST_NOTE,
+        "Zeile: links Kennzeichen (Team: Initiale wie in S9, Termin: Datumskachel wie in S239), Titel"
+        " ({typography.style.body-m-semibold}); darunter Art und Zugehörigkeit (deleted-meta, {typography.style.body-s-regular},"
+        " {text.secondary}): bei Terminen Team und Datum, bei Unter-Teams das Oberteam; darunter deleted-by"
+        " „Gelöscht von Maria Becker am 26.11.2026 · noch 12 Tage“ (Fluent-Mehrzahl für die Restzeit, Parameter $name,"
+        " $date, $days). Art steht als Text, nicht nur als Form.",
+        "Rechts (Mobil unter dem Text) der Button sekundär deleted-restore „Wiederherstellen“ (S105), ohne Symbol;"
+        " aria-label mit Titel („Jugendkreis wiederherstellen“), damit die Zeilen unterscheidbar sind.",
+        "Team mit Unter-Teams und Terminen: deleted-includes „Team · kommt mit 3 Unter-Teams und 5 Terminen zurück“"
+        " (Zählung, Fluent-Mehrzahl) und der Link deleted-expand „Enthaltene anzeigen (8)“ mit chevron-right"
+        " ({typography.style.nav}, {text.brand}), aria-expanded. Vorschlag: eingeklappt beim Laden.",
+        "Gesperrte Zeile (Elternabend): statt des Buttons der Link deleted-blocked „Zuerst Team „Jugendkreis“"
+        " wiederherstellen“ ({text.brand}, unterstrichen), er springt zur Zeile des Teams und setzt den Fokus darauf."
+        " Kein deaktivierter Button: Die Erklärung ist der Text selbst (WCAG), und der Weg steht daneben. Der Termin"
+        " wurde früher einzeln gelöscht und kommt beim Wiederherstellen des Teams nicht mit; danach ist er frei.",
+    ]),
     dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe ausgeklappt",
-         draw=framed(page(ITEMS, dict(expanded={"jugendkreis"}))), page=True, notes=[]),
+         draw=framed(page(ITEMS, dict(expanded={"jugendkreis"}))), page=True, notes=[
+        "Ausgeklappt (Link deleted-collapse „Enthaltene ausblenden (8)“, chevron-down): die Unter-Teams und Termine"
+        " derselben Löschung stehen unter dem Team, eingerückt {space.6} mit Führungslinie ({border.default}) wie"
+        " der Baum in S10; zuerst Unter-Teams, dann Termine nach Datum. Alle drei Unter-Teams stehen auf einer Ebene"
+        " mit Angabe ihres Oberteams, damit die Einrückung auch auf Mobil flach bleibt.",
+        "Jede enthaltene Zeile ist gesperrt (deleted-blocked, Verweis auf das Team): Sie kommt mit dem Team zurück"
+        " und lässt sich vorher nicht einzeln holen, denn das Team darüber ist gelöscht. Sie trägt kein eigenes"
+        " „Gelöscht von …“, weil es dem des Teams entspricht (Vorschlag, der PO prüft ihn im PR).",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Normal: Team wiederhergestellt", draw=framed(page(
+        ITEMS_AFTER_TEAM, before=[lambda w: notice(w, ALERT_SUCCESS, RESTORED_TEAM, True, [LINK_TEAM])])), page=True,
+         notes=[
+        "Meldung deleted-restored-team „Team „Jugendkreis“ wiederhergestellt“: Alert Erfolg mit Schließen (S105),"
+        " role=status, Abstand {space.6}, darunter der Link deleted-restored-team-link „Zum Team“ ({text.brand}) zum"
+        " Team in der Teamliste. Der Fokus geht auf die Meldung (die Zeile mit dem Button ist weg). Kein Hinweis auf"
+        " Benachrichtigung.",
+        "Die Liste lädt neu: Das Team, seine Unter-Teams und seine Termine fehlen darin. Der Elternabend ist jetzt"
+        " frei (Button statt Hinweis); er blieb gelöscht, denn früher einzeln Gelöschtes kommt nicht mit.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Normal: Termin wiederhergestellt", draw=framed(page(
+        [BIBER, JUGENDKREIS, ELTERNABEND_BLOCKED], before=[lambda w: notice(
+            w, ALERT_SUCCESS, RESTORED_APPT, True, [LINK_APPT])])), page=True, notes=[
+        "Meldung deleted-restored-appointment „Termin „Leiterrunde Dezember“ wiederhergestellt“ mit Link"
+        " deleted-restored-appointment-link „Zum Termin“ zur Detailseite des Termins (S239). Aufbau und Fokus wie bei"
+        " Teams. Ein entfallener Termin bleibt nach dem Wiederherstellen entfallen (Badge „Entfällt“ nach Ticket 391),"
+        " Rückmeldungen kommen unverändert zurück.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Laden", draw=framed(page_loading), page=True, notes=[
+        "Skelett wie die Terminliste (S239): Kachel, zwei Textbalken und der Button als Balken in {bg.muted}, Ecken"
+        " {radius.lg} bzw. {radius.md}, kein Spinner. Der Seitenkopf steht sofort. Statustext deleted-loading"
+        " „Lädt …“ (role=status) für Hilfstechnik.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Leer", draw=framed(page_empty), page=True, notes=[
+        "Karte mit deleted-empty „Nichts gelöscht in den letzten 30 Tagen.“ ({typography.style.body-m-regular},"
+        " {text.muted}), ohne Button. Dieser Zustand gilt auch, wenn die letzte Zeile wiederhergestellt wurde (dann"
+        " steht die Erfolgsmeldung darüber).",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Fehler: Laden fehlgeschlagen", draw=framed(page_error), page=True,
+         notes=[
+        "Alert Fehler ohne Schließen deleted-error „Die gelöschten Einträge konnten nicht geladen werden.“"
+        " (role=alert) und Button sekundär deleted-retry „Erneut versuchen“ mit refresh-cw. Seitenkopf bleibt.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Laden: Wiederherstellen läuft", draw=framed(page(
+        ITEMS, dict(busy="jugendkreis"))), page=True, notes=[
+        "Der Button der Zeile zeigt button.loading „Lädt …“ (aria-busy) und ihr Link „Enthaltene anzeigen“ ist"
+        " deaktiviert ({text.muted}); die Buttons der übrigen Zeilen sind ebenfalls deaktiviert ({bg.muted},"
+        " {text.muted}, {border.default}), damit nicht zwei Wiederherstellungen gleichzeitig laufen. Statustext"
+        " deleted-restoring „Wird wiederhergestellt …“ (role=status, nur für Hilfstechnik). Keine Schließen-Aktion."
+        " Endet der Vorgang, folgt Erfolg, Fehler oder „nicht mehr verfügbar“.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Fehler: Wiederherstellen fehlgeschlagen", draw=framed(page(
+        ITEMS, before=[lambda w: notice(w, ALERT_ERROR, RESTORE_ERROR, False)])), page=True, notes=[
+        "Alert Fehler ohne Schließen deleted-restore-error „„Jugendkreis“ konnte nicht wiederhergestellt werden."
+        " Bitte erneut versuchen.“ (role=alert) über der Liste; alle Bedienelemente sind wieder aktiv, der Button"
+        " der Zeile „Wiederherstellen“ versucht es erneut. Gilt für Netz- und Serverfehler. Vorschlag: Meldung statt"
+        " Fehler in der Zeile, weil die Zeile bei Mobil sonst stark wächst.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Fehler: nicht mehr verfügbar", draw=framed(page(
+        ITEMS_AFTER_TEAM[:2] + [ELTERNABEND_BLOCKED], before=[lambda w: notice(w, ALERT_WARNING, RESTORE_GONE,
+                                                                               True)])), page=True, notes=[
+        "Der Eintrag ist nicht mehr wiederherstellbar (die 30 Tage sind vorbei oder eine andere Person war schneller;"
+        " der Server antwortet in beiden Fällen gleich). Kein Fehler, sondern Alert Warnung deleted-restore-gone"
+        " (S105, role=status) mit Schließen; die Liste lädt neu und zeigt den Eintrag nicht mehr. Der Text nennt beide"
+        " Möglichkeiten, ohne sie zu unterscheiden. Warnung statt Fehler: Es gibt nichts zu wiederholen.",
+    ]),
+    dict(caption="Seite „Gelöscht“ · Zustand Ohne Anmeldung", draw=s30.signed_out, notes=[
+        "Wie die übrigen Seiten (S30): Ohne Sitzung zeigt der App-Rahmen nur die Kopfzeile mit „Anmelden“, die Seite"
+        " leitet zur Anmeldung weiter (Weiterleitung zur Anmeldung …) und danach zurück nach /geloescht.",
+    ]),
     dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“", draw=menu_screen(s9.page_list),
          page=True, active="teams", notes=[]),
 ]
 
-NOT_APPLICABLE = []
+NOT_APPLICABLE = [
+    "Ohne Berechtigung: nicht zutreffend. Die Liste zeigt nur gelöschte Teams und Termine eigener Teams, fremde"
+    " fehlen ohne Hinweis; es gibt keine Berechtigungsstufen (M-002), die Seite steht jeder angemeldeten Person offen."
+    " Wer nicht angemeldet ist, sieht „Ohne Anmeldung“.",
+]
 CANVAS_NOTES = ["Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409)."]
 
 
