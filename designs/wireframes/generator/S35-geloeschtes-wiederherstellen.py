@@ -228,6 +228,20 @@ def draw_skeleton(pen, x, y, width, bp):
     return row_h * SKELETON_ROWS
 
 
+def action_rows(actions, width):
+    """Verteilt die Textlinks auf Zeilen; was nicht neben den vorigen passt, steht darunter."""
+    rows = [[]]
+    used = 0
+    for label in actions:
+        lw = Pen().text(0, 0, label, "nav", "text.brand")[0]
+        if rows[-1] and used + T.px("space.6") + lw > width:
+            rows.append([])
+            used = 0
+        used += (T.px("space.6") if rows[-1] else 0) + lw
+        rows[-1].append((label, lw))
+    return rows
+
+
 def draw_notice(pen, x, y, width, variant, text, closable, actions=(), busy_text=None):
     """Meldung wie Alert aus S105 mit Aktionszeile unter dem Text; die Aktionen sind Textlinks in {text.brand}.
 
@@ -241,7 +255,7 @@ def draw_notice(pen, x, y, width, variant, text, closable, actions=(), busy_text
     if busy_text:
         action_h = T.px("space.2") + Pen().text(0, 0, busy_text, "body-s-regular", "text.muted", width=text_w)[1]
     elif actions:
-        action_h = T.px("space.2") + T.type_style("nav")["line"]
+        action_h = T.px("space.2") + len(action_rows(actions, text_w)) * T.type_style("nav")["line"]
     h = max(text_h + action_h + 2 * pad, close + 2 * T.px("space.2") if closable else 0)
     pen.rect(x, y, width, h, fill=T.color(variant["fill"]), stroke=T.color(variant["border"]),
              radius=T.px("radius.lg"))
@@ -252,11 +266,12 @@ def draw_notice(pen, x, y, width, variant, text, closable, actions=(), busy_text
     if busy_text:
         pen.text(left, top, busy_text, "body-s-regular", "text.muted", width=text_w)
     else:
-        cx = left
-        for label in actions:
-            lw = Pen().text(0, 0, label, "nav", "text.brand")[0]
-            link_text(pen, cx, top, label)
-            cx += lw + T.px("space.6")
+        for row in action_rows(actions, text_w):
+            cx = left
+            for label, lw in row:
+                link_text(pen, cx, top, label)
+                cx += lw + T.px("space.6")
+            top += T.type_style("nav")["line"]
     if closable:
         bx, by = x + width - T.px("space.2") - close, y + T.px("space.2")
         pen.rect(bx, by, close, close, stroke=T.color("border.control"), radius=close / 2)
@@ -483,8 +498,8 @@ CLOSE_NOTE = ("Die Meldung verschwindet nicht von selbst: kein Zeitgeber (WCAG 2
 def undo_notes(what, key, page_note):
     return [
         page_note,
-        "Meldung %s.deleted „%s“ (Alert Erfolg mit Schließen, S105, role=status) mit zwei Textlinks in einer Zeile"
-        " unter dem Text ({typography.style.nav}, {text.brand}): %s.undo „Rückgängig“ (Aktion) und"
+        "Meldung %s.deleted „%s“ (Alert Erfolg mit Schließen, S105, role=status) mit zwei Textlinks unter dem Text (nebeneinander, auf Mobil bei Platzmangel untereinander)"
+        "  ({typography.style.nav}, {text.brand}): %s.undo „Rückgängig“ (Aktion) und"
         " %s.deleted.view „Gelöscht ansehen“ (Link zur Seite „Gelöscht“, /geloescht). Der Fokus liegt nach dem"
         " Löschen auf der Meldung." % (key, what, key, key),
         CLOSE_NOTE,
