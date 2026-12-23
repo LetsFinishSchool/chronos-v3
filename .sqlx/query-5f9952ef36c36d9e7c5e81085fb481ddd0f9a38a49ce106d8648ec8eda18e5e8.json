@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE appointment SET status = 'planned' WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "5f9952ef36c36d9e7c5e81085fb481ddd0f9a38a49ce106d8648ec8eda18e5e8"
+}

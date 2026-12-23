@@ -10,6 +10,23 @@ sources:
   - issue:#250
   - issue:#285
   - issue:#290
+  - issue:#304
+  - issue:#306
+  - issue:#358
+  - frontend/app/src/lib/appointments/AppointmentReinstateDialog.svelte
+  - frontend/e2e/appointment-reinstate.spec.ts
+  - frontend/e2e/story-appointment-reinstate.spec.ts
+  - frontend/app/src/lib/appointments/ResponseSummary.svelte
+  - frontend/app/src/lib/appointments/summary-view.ts
+  - frontend/e2e/response-summary.spec.ts
+  - frontend/app/src/lib/appointments/ResponseBlock.svelte
+  - frontend/app/src/lib/appointments/response-state.ts
+  - frontend/e2e/response-set.spec.ts
+  - issue:#359
+  - issue:#305
+  - frontend/app/src/lib/appointments/NextCard.svelte
+  - frontend/app/src/lib/appointments/AppointmentRow.svelte
+  - frontend/e2e/response-next.spec.ts
   - frontend/app/src/lib/appointments/AppointmentDeleteDialog.svelte
   - frontend/app/src/lib/appointments/flash.ts
   - frontend/e2e/appointment-delete.spec.ts
@@ -38,6 +55,10 @@ sources:
   - issue:#122
   - issue:#168
   - issue:#97
+  - issue:#310
+  - frontend/app/src/lib/profile/state.svelte.ts
+  - frontend/app/src/routes/profil/+page.svelte
+  - frontend/e2e/profile.spec.ts
   - frontend/app/src/routes/teams/+page.svelte
   - frontend/app/src/lib/teams/
   - frontend/e2e/teams.spec.ts
@@ -51,6 +72,7 @@ sources:
   - frontend/app/src/lib/teams/TeamChildCreateDialog.svelte
   - frontend/e2e/story-unter-teams.spec.ts
   - issue:#196
+  - issue:#336
   - frontend/app/src/lib/teams/TeamDeleteDialog.svelte
   - frontend/e2e/story-team-delete.spec.ts
   - frontend/app/src/lib/teams/tree.ts
@@ -106,7 +128,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -227,16 +249,26 @@ last-verified: 2026-12-18
 - **Stolpersteine:** Mehrere Worktrees teilen sich Port 4318 des Playwright-Servers; läuft in einem anderen Worktree ein Lauf, scheitert der Start mit „Address already in use“ (warten). Umgebungsvariablen (`DATABASE_URL`, `DATABASE_URL_APP`) gelten je Shell-Aufruf. Verschachtelte `listitem`s: `toHaveText` auf `getByRole("listitem")` enthält den Text der Kinder, für Bäume `treeOutline` nutzen. Ein Locator `name: /anlegen$/` trifft auch „Team anlegen“ im Kopf.
 
 ## Team löschen (#196)
+Seit #336 nennt der Dialog auch Termine, siehe „Termine im Löschdialog (#336)“ unten in diesem Abschnitt.
 Wireframe `designs/wireframes/S12-team-loeschen.*`, Server: `team.delete_preview` (#194), `team.delete` (#195), Dialog: [`Dialog` mit `stackedActions`](#dialog-gestapelte-aktionen-und-busy-211).
 - **Client:** `previewTeamDeletion` → `previewed { team, subTeams } | not-permitted | failed`, `deleteTeam` → `deleted { deletedTeams } | not-permitted | failed`; `not_found` ist „nicht erlaubt“ (Nichtmitglied, unbekannt, schon gelöscht sind für den Server gleich).
 - **Aktion:** Icon-Button `Trash2` (secondary) als dritte Aktion (nach „Umbenennen“ und „Unter-Team anlegen“) in Zeilen mit `member`, `aria-label` „Team „X“ löschen“ (mit Anführungszeichen wie im Wireframe, anders als „Team X umbenennen“), `data-delete-team="<Kennung>"`.
-- **Dialog:** `TeamDeleteDialog.svelte`, Zustände als `$state`-Union `counting | count-failed | ready | deleting | denied` (Löschfehler ist `ready` mit `deleteFailed`). Titel „Team „X“ löschen?“ mit dem Namen der Zeile. Ohne Unter-Teams der kurze Text und „Team löschen“, sonst Text mit Fluent-Mehrzahl (`$count`), Zeile „Unter-Teams n“ (`dl`) und Gefahr-Button „Team und n Unter-Teams löschen“. Beim Öffnen und nach jedem Zustandswechsel mit verlorenem Fokus liegt der Fokus auf „Abbrechen“ (`id` aus `$props.id()`); kein `<form>`, Enter bestätigt nie von selbst. Während `counting`/`count-failed` ist der Gefahr-Button gesperrt. `denied` zeigt nur Warnung und „Schließen“ (derselbe Schlüssel `dialog-close`, es gibt dann zwei Buttons „Schließen“) und ruft `onunavailable`; die Seite lädt den Baum still neu. Antworten gehören zu einem Öffnen (`session`-Zähler, Schließen und „Erneut versuchen“ machen frühere ungültig); Gegenprobe: ohne die Prüfung scheitert der Test „späte Antwort“.
+- **Dialog:** `TeamDeleteDialog.svelte`, Zustände als `$state`-Union `counting | count-failed | ready | deleting | denied` (Löschfehler ist `ready` mit `deleteFailed`). Titel „Team „X“ löschen?“ mit dem Namen der Zeile. Ohne Unter-Teams der kurze Text und „Team löschen“, sonst Text mit Fluent-Mehrzahl, Zeile „Unter-Teams n“ (`dl`) und Gefahr-Button „Team und n Unter-Teams löschen“ (seit #336 mit Terminen, Parameter `$children`/`$appointments`). Beim Öffnen und nach jedem Zustandswechsel mit verlorenem Fokus liegt der Fokus auf „Abbrechen“ (`id` aus `$props.id()`); kein `<form>`, Enter bestätigt nie von selbst. Während `counting`/`count-failed` ist der Gefahr-Button gesperrt. `denied` zeigt nur Warnung und „Schließen“ (derselbe Schlüssel `dialog-close`, es gibt dann zwei Buttons „Schließen“) und ruft `onunavailable`; die Seite lädt den Baum still neu. Antworten gehören zu einem Öffnen (`session`-Zähler, Schließen und „Erneut versuchen“ machen frühere ungültig); Gegenprobe: ohne die Prüfung scheitert der Test „späte Antwort“.
 - **Seite:** `+page.svelte` hält jetzt `notice: "renamed" | "deleted"` statt `renamedNotice` und zeigt es über Liste, Leer- und Fehlerzustand (nicht im Ladezustand). Nach Erfolg lädt der Baum still, der Dialog bleibt bis dahin im Löschzustand. Fokus: Löschen-Aktion des nächsten Teams (Reihenfolge der `[data-delete-team]` beim Öffnen gemerkt, gelöschte Unter-Teams und Zeilen ohne Aktion fallen weg), sonst des vorherigen, sonst Überschrift. Fehlt der Auslöser beim Schließen (Team schon gelöscht), geht der Fokus ebenfalls an die Überschrift; beim Umbenennen und Anlegen bleibt der Rückfall der Button im Kopf.
-- **Bewusst nicht umgesetzt:** Hinweis „30 Tage wiederherstellbar“ (Wireframe-Variante, keine Freigabe des Product Owners; Schlüssel `team-delete-restorable` fehlt), Zeile „Termine“ (#197), Griff und Wischgeste des Bottom Sheets.
+- **Bewusst nicht umgesetzt:** Hinweis „30 Tage wiederherstellbar“ (Wireframe-Variante, PO 2026-12-17: erscheint nicht; Schlüssel `team-delete-restorable` fehlt), Griff und Wischgeste des Bottom Sheets.
 - **Abweichung vom Wireframe:** Der Wireframe lässt den Fokus nach dem Löschen auf die Überschrift gehen, das Ticket verlangt das nächste Element der Liste; das Ticket gilt (im PR benannt). Das Neuladen bei „nicht verfügbar“ zeigt keinen Ladezustand (still).
 - **Bekannte Lücke:** Die Zahl stammt aus der Zählung beim Öffnen; legt jemand bis zur Bestätigung ein weiteres Unter-Team an, löscht der Server es mit (`deleted_teams` wird nicht verglichen). Möglicher Folge-Task.
 - **Tests:** `api.test.ts`; `e2e/teams.spec.ts` (Block „Team löschen“, 20 Fälle, `fakeDeletion` als Server im Kleinen mit `page.route`, ein Fall gegen den echten Server); `e2e/story-team-delete.spec.ts` (Story #12: Abbrechen, `deleted_at`, eine `deletion_group_id`, Verlauf je Team mit gemeinsamer `correlation_id` per `psql`, Zustände auf 320 px); `e2e/teams-a11y.spec.ts` (axe de/en in allen acht Dialogzuständen, drei Breiten, Dunkelmodus, Tastatur, 320 px mit 32-Zeichen-Namen). Die Tastaturtests der Zeilen kennen drei Tabstopps je Zeile.
 - **Stolpersteine:** Playwright hat `reuseExistingServer` (der Start-Fehler „Address already in use“ aus #191 tritt nur ohne diese Wiederverwendung auf): Läuft in einem anderen Worktree schon ein Server auf Port 4318, testet man dessen Build (Symptom: Buttons fehlen, Dutzende Tests scheitern zufällig); vor dem Lauf `ss -ltn | grep 4318` prüfen. Fluent-Auswahl (`[one]`/`*[other]`) braucht Varianten auf eigenen Zeilen. Ein Mock mit `route.fallback()` nach dem Warten (`gate`) lässt die Anfrage zum Server im Kleinen durch; ein früher registrierter Mock sieht sie nicht, wenn ein später registrierter sie beantwortet.
+
+### Termine im Löschdialog (#336)
+- **Client:** `previewTeamDeletion` liefert `preview { team, subTeams, appointments }` (`appointments` aus `team.delete_preview`: lebende Termine des Teams und aller Unter-Teams, #197).
+- **Fluent:** `team-delete-text` und `team-delete-submit` sind je **eine** Nachricht mit Parametern `$children`, `$appointments` (geschachtelte Auswahl: außen Termine `[0]`/`[one]`/`*[other]`, innen Unter-Teams; `[0]` ist ein Zahlenliteral und gewinnt vor der Pluralkategorie). Die Schlüssel `team-delete-text-children` und `team-delete-submit-children` sind entfallen; neu `team-delete-appointments` („Termine“). Zähl- und Fehlertext nennen Termine. Der Satz „Das gilt auch für Unter-Teams …“ steht nur bei Unter-Teams.
+- **Dialog:** Zeile „Termine n“ unter „Unter-Teams n“ (je eigenes `dl`, bei 0 entfällt die Zeile). Gefahr-Button: „Team löschen“, „Team und 1 Termin löschen“, „Team, 3 Unter-Teams und 5 Termine löschen“.
+- **`Dialog` `alwaysStacked`:** Nur mit `stackedActions`. Erzwingt die gestapelte Anordnung (Hauptaktion oben, volle Breite) auch ab Tablet; `TeamDeleteDialog` setzt es, wenn Unter-Teams **und** Termine zu löschen sind (längster Button, Wireframe S12). Die Anordnung hängt jetzt an der Klasse `column` (`!tablet.current || alwaysStacked`) statt an einer Media-Query, damit DOM-Reihenfolge und Layout nie auseinanderlaufen.
+- **Stolperstein Fokus:** Wechselt die Anordnung nach der Zählung (`counting` → `ready` mit beiden Zahlen), baut Svelte die Aktionen neu und „Abbrechen“ verliert den Fokus (`document.body`). `refocusIfLost` holt ihn nach der Zählung zurück, aber nur wenn er verloren ging (Fokus auf „Schließen“ bleibt). Der Test „Tastaturreihenfolge … gestapelt“ in `teams.spec.ts` belegt das.
+- **Tests:** `api.test.ts`; `teams.spec.ts` (Blöcke „Team löschen mit Terminen (de|en)“: sechs Zählvarianten je Sprache mit Satz, Zeilen und Button, Löschfehler mit Zahlen; „Anordnung der Aktionen“ bei 768 und 1280 px, Fokus); `story-team-delete.spec.ts` (echter Server mit Terminen: Dialog, Liste und Detail „nicht gefunden“, per `psql` `deleted_at` und gleiche `deletion_group_id` bei Team, Unter-Team und Terminen, fremder Termin bleibt; Team ohne Termine ohne Zeile); `teams-a11y.spec.ts` (Zustände `ready-appointments`, `ready-both` in axe de/en, Dunkelmodus, 320 px, dazu der Dialog mit beiden Zahlen auf drei Breiten).
+- **Lokal testen:** Eigener Postgres-Container (`docker run … postgres:19`, Port frei wählen), `tools/db/init-roles.sql`, `cargo run -- migrate`, dann `npm run build` im Frontend, bevor Playwright den Build `frontend/app/build` ausliefert (ohne neuen Build testet man den alten Stand).
 
 ## Team-Baum: Führungslinien und Ein-/Ausklappen (#233)
 Wireframe `designs/wireframes/S10-unter-teams-baum.*` (Bildschirme „Normal mit acht Ebenen“ und „… eingeklappt“), Änderungen in `TeamTree.svelte`, `tree.ts` und `routes/teams/+page.svelte`.
@@ -327,7 +359,7 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Test:** `DateTile.test.ts` rendert per `svelte/server`; ein Termin um 23:30 UTC ist in Berlin der Folgetag. Erwartete Texte hängen von der ICU-Version ab (de: „Mo“, „Dez“, en: „Tue“, „Dec“). Klassen tragen einen Svelte-Hash-Suffix, daher Regex statt exakter Klasse. `tokens.css` per `?raw` nur mit relativem Pfad, `#lib/…css?raw` scheitert im Parser.
 
 ## Terminliste und Detail (#245)
-- **Routen:** `/termine` (kommende), `/termine/vergangen` (Unterseite statt Umschalter, nach Wireframe S239 und PO 2026-12-15), `/termine/[id]` (Detail). Die statische Route `vergangen` geht der Kennung vor; der Server liefert für unbekannte Pfade `index.html` (`crates/web`), beide tragen ohne eigene Konfiguration. Die Startseite `/` bleibt bis #272 unverändert; der Navigationspunkt „Termine“ führt nach `/termine` und ist unter `/` ebenfalls aktiv (`alsoAt` in `AppNav.svelte`).
+- **Routen:** `/termine` (kommende), `/termine/vergangen` (Unterseite statt Umschalter, nach Wireframe S239 und PO 2026-12-15), `/termine/[id]` (Detail). Die statische Route `vergangen` geht der Kennung vor; der Server liefert für unbekannte Pfade `index.html` (`crates/web`), beide tragen ohne eigene Konfiguration. Der Navigationspunkt „Termine“ führt nach `/termine`; auf `/` ist kein Punkt aktiv (seit #359, `alsoAt` in `AppNav.svelte` entfällt). Die Startseite siehe Abschnitt „Startseite mit nächstem Termin (#359)“.
 - **Ordner `lib/appointments/`:** `api.ts` (`listAppointments(past)`, `getAppointment` mit `not_found` als Fall „nicht gefunden“, jeder andere Fehler wirft), `format.ts` (Zeit, Datum, Gruppen), `AppointmentList.svelte` (eine Komponente für beide Listen, Prop `past`), `AppointmentRow`, `AppointmentMeta`, `NextCard`, `AppointmentDetailView`.
 - **Zeit (seit #285):** Zone der Person = Zone des Browsers (`personZone()` in `zone.ts`, `null` bei fehlender oder ungültiger Zone; `UTC` gilt). `timeLines(timing, detail)` liefert die Zeit in dieser Zone und `inAppointmentZone` („19:00 – 21:00 Uhr (Europe/Berlin)“, Schlüssel `appointment-time-in-zone`) nur, wenn der UTC-Abstand beider Zonen zu Beginn oder Ende abweicht (Sommerzeit, keine Namensvergleiche); das Datum steht in der Zusatzzeile nur bei Tagwechsel (`appointment-time-dated`). Ohne Zone des Browsers: alles in der Zone des Termins mit Zonenname und `ZoneNotice` (Alert info) oben in Liste und Detail. „Endet an anderem Tag“ wird aus den Zeitpunkten in der Anzeigezone berechnet, nicht aus `starts_local`. `viewZone(termin)` füttert `DateTile`. In Englisch kommt die Uhrzeit aus `Intl` („07:00 PM“), „Uhr“ steht nur im deutschen Katalog. `dateText` ersetzt die schmalen Leerzeichen (U+2009) von `formatRange`.
 - **Dialoge (#285):** Eingabe bleibt in der Zone des Termins (anlegen: `CREATE_TIME_ZONE`); `zonePreview` in `form.ts` zeigt „Bei dir: …“ (`appointment-zone-preview`), Ortszeit → Zeitpunkt über `instantFromLocal` (`zone.ts`, nur Vorschau, der Server rechnet maßgeblich).
@@ -358,3 +390,48 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Ablauf:** Der Dialog bleibt nach der Antwort im Ladezustand, bis `goto("/termine")` fertig ist; die Detailseite setzt vorher `flash("Termin gelöscht")`. `AppointmentList` holt die Meldung beim Mounten ab, zeigt sie nach dem Laden als Alert (`role=status`) und fokussiert sie (Wireframe S143). Ein späterer Besuch der Liste zeigt sie nicht noch einmal.
 - **„Stattdessen absagen“** (Textlink im Dialog, nur bei nicht abgesagtem Termin) schließt den Löschen-Dialog und öffnet den Absagen-Dialog; `switching` in `AppointmentDetailView` verhindert, dass das Schließen den Fokus auf „Weitere Aktionen“ zurückholt.
 - **Tests:** `appointment-delete.spec.ts` (Abläufe, Fehlerfälle, Tastatur, 320 px), `appointment-delete-a11y.spec.ts` (axe de/en, auch mit Dialog), `story-appointment-delete.spec.ts` (Verlauf `appointment.delete`, Ereignis `appointment.deleted` ohne weitere Ereignisse, `deleted_at` und `deletion_group_id` per `psql`). Stolperstein lokal: `npx playwright test` ohne `--project=chromium` startet auch den Komponenten-Server und scheitert nach 60 s mit „Timed out waiting … webServer“, wenn der nicht erreichbar ist.
+
+## Profilseite und Sprache (#310)
+- **Dateien:** `lib/profile/` mit `api.ts` (`getProfile`, `updateProfile` mit Ergebnisarten `saved`/`invalid-name`/`failed`), `form.ts` (Namensprüfung wie der Server, 64 Unicode-Zeichen; Sprachnamen über `Intl.DisplayNames` in der eigenen Sprache), `state.svelte.ts` (Fabrik `createProfileState`, testbar mit Fakes) und `profile.svelte.ts` (die eine Instanz, Importpfad `#lib/profile`, dafür steht ein eigener Eintrag in `imports` der `package.json` wie bei `#lib/session`). Seite `routes/profil/+page.svelte`.
+- **Seitenzustand:** `profile` (`status` idle/loading/ready/error, `displayName`, `language`) wird von Seite und `AppNav` gelesen. `AuthShell` ruft nach der Anmeldung einmal `startProfile()`; Ladefehler zeigen dort nichts. Gleichzeitige Ladeaufrufe teilen sich eine Anfrage; eine Ladeantwort, die vor einem Speichern abgeschickt wurde, wird verworfen. Ein erneutes Laden bei bekanntem Profil lässt das Formular stehen (kein Skelett).
+- **Sprache:** Beim Start gilt eine gespeicherte Sprache nur, wenn `availableLanguages()` sie kennt, sonst bleibt die Browsersprache. Nach dem Speichern wendet `setLanguage` sie sofort an, `null` ruft `useBrowserLanguage()` (Browsersprache, Rückfall `de`).
+- **Wireframe vor Ticketwortlaut:** Die Auswahl heißt „Browsersprache“ (Ticket: „Wie der Browser“), das Konto-Menü zeigt die Überschrift „Konto“ plus Namenszeile (`.menu-name`, `title`, abgeschnitten) und den Link „Profil“; der Auslöser behält den Namen „Konto“. Beim Öffnen bekommt „Profil“ den Fokus.
+- **Abweichung im API-Typ:** Das erzeugte Schema von `person.update_profile` verliert die Null bei `language` (Typ `string`, der Server nimmt `null`); `updateProfile` setzt deshalb eine Typzusicherung. Server und Schema gehören zu #308, dort nachzuziehen.
+- **Tests:** Vitest für Form, Client und Zustand; `e2e/profile.spec.ts`. Der feste Test-Principal gehört allen parallel laufenden Dateien, eine gespeicherte Sprache `en` würde deren Oberfläche umstellen. Darum bildet `support/profile.ts` (`FakeProfile`) die Operationen per `page.route` nach; nur ein Test läuft gegen den echten Server und bleibt bei Sprache `de` (der Name bleibt danach gesetzt). `fill` beachtet `maxlength`, zu lange Werte per `evaluate` und `input`-Ereignis setzen. Der gesperrte Speichern-Button verliert den Fokus; die Seite gibt ihn nach der Antwort zurück.
+
+## Antwort setzen und ändern (#304)
+- **Dateien in `lib/appointments/`:** `ResponseBlock.svelte` (Karte „Deine Antwort“ mit Zusage/Absage), `response-state.ts` (`blockView`: `hidden` bei „Nur Zeitpunkt“, `readonly` bei abgesagtem oder begonnenem Termin nach der Browseruhr, sonst `editable`), `setResponse` in `api.ts`. Die Detailseite bindet den Block unter der Karte „Wann und wo“ ein; `responded(status)` setzt `my_response` in der Ansicht, ohne neu zu laden.
+- **Union von `setResponse`:** `saved` (mit `status`), `closed` (`reason` `started`/`cancelled` aus `validation_error` mit `field=appointment`), `gone` (`not_found`), `failed` (alles andere, auch `reason=no_response`). Meldet der Server `closed`, zeigt der Block sofort den nur lesbaren Zustand (`serverClosed`), ohne die Seite neu zu laden.
+- **Fokus:** Der Button ist beim Speichern `loading` und damit `disabled`, der Browser nimmt ihm den Fokus. Nach dem Speichern oder bei einem Fehler holt `choose` den Fokus per `data-response` zurück; bei `gone` und `closed` bleibt er weg, weil die Buttons verschwinden oder gesperrt sind. Ein Tippen auf die schon gewählte Antwort sendet nichts.
+- **Wahl ohne neue Komponente:** Gewählt ist `aria-pressed` plus `primary` (Zusage) bzw. `danger` (Absage), die andere `secondary`. „Noch nicht geantwortet“ hebt die Karte hervor (`bg.brand-subtle`, `border.brand`). Die Statusmeldung des Wireframes (unsichtbare Live-Region „Zugesagt“) setzt der Task nicht um; `aria-pressed` am fokussierten Button genügt Hilfstechnik.
+- **Tests:** Unit `response-state.test.ts`, `ResponseBlock.test.ts` (nur Server-Rendering, Zustände ohne Interaktion), `api.test.ts`; E2E `response-set.spec.ts` (inklusive axe auf 320 und 1280 px). Stolpersteine: `response` verweist ohne Kaskade auf `appointment`, `deleteAppointments` löscht deshalb zuerst die Antworten. Port 4318 teilen sich parallele Agenten (`reuseExistingServer`); lief dort schon ein Server eines anderen Worktrees, schlugen Tests mit `psql` gegen die eigene Datenbank fehl. Für den Lauf den Port in `playwright.config.ts` und `support/appointment-detail.ts` vorübergehend ändern.
+
+## Antwortübersicht im Termin-Detail (#306)
+- **Dateien in `lib/appointments/`:** `ResponseSummary.svelte` (Karte „Antworten“), `summary-view.ts` (`groupViews`: Zugesagt, Abgesagt, Offen; Ersatzname; `more = count - people.length`), `getResponseSummary` in `api.ts` (Union `found`/`not-found`, andere Fehler werfen). Texte `answers-*` in `i18n/de|en/ui.ftl`.
+- **Zustände:** Die Komponente lädt selbst (`$effect` auf `appointmentId` und `refresh`). Erste Ladung zeigt Skelett und `role="status"`; spätere Ladungen (`refresh` erhöht, nach `onsaved` des Antwortblocks) sind still und lassen den alten Stand stehen, ein Fehler dabei zeigt die Fehlermeldung (alte Zahlen wären sonst still falsch). `not-found` setzt `gone` (Bereich verschwindet, auch wenn der Termin noch sichtbar ist) und ruft `onstale`. `responds === false` blendet den Bereich ebenfalls aus; bei „Nur Zeitpunkt“ rendert die Detailseite die Komponente gar nicht (kein Aufruf).
+- **Einklappen:** Zustand je Gruppe nur in der Komponente (Grundzustand aufgeklappt); der Behälter mit der `id` aus `aria-controls` bleibt im DOM, nur die Namen entfallen. Der Zustand überlebt `refresh`, nicht das Neuladen der Seite.
+- **Namen:** CSS `columns: 3 180px` ab 768 px, darunter eine Spalte. Die Zahl in der Kopfzeile ist immer `count`.
+- **Abweichung vom Wireframe:** Die Detailseite ist einspaltig (`main` höchstens `size.text-max`, `size.wide-max` ist kein Token der App, siehe [Vorschlag](../proposals/2026-12-17-token-spaltenbreite-wide-max.md)). Die Karte steht deshalb auf allen Breiten unter „Deine Antwort“, nicht auf Desktop rechts. Symbole `circle-check`, `circle-x`, `clock`, `chevron-down`, `chevron-right` waren in `Icon`/Lucide und `icons.py` schon vorhanden.
+- **Stolpersteine:** Eine Variable `state` in einer Svelte-Komponente kollidiert mit der Rune `$state` (Typfehler „Block-scoped variable `$state` used before its declaration“); deshalb `view`. Die Seite hat auch ohne unsere Komponente ein `role="status"`; E2E prüft Status deshalb nur innerhalb der Karte.
+- **Tests:** Unit `summary-view.test.ts`, `ResponseSummary.test.ts` (nur Erst-Rendern), `api.test.ts`; E2E `response-summary.spec.ts` (Normal, Aktualisierung mit Fokus, Tastatur, Leer, lange Liste per abgefangener Antwort, Laden, Fehler und Wiederholen, `not_found`, „Nur Zeitpunkt“, Spalten, axe auf 320 und 1280 px). Hilfen `insertPerson` und `insertResponse` in `e2e/support/appointments.ts`. Lokal: eigene Postgres-Instanz auf anderem Port starten (`docker run … -p 127.0.0.1:54306:5432 postgres:19`), `tools/db/init-roles.sql` einspielen, `cargo run -- migrate`.
+
+## Startseite mit nächstem Termin (#359)
+- **Zwei unabhängige Abschnitte in `Home.svelte`:** „Als Nächstes“ (`listAppointments(false)`) und „Meine Teams“ (`listTeams`) haben je eigenen Zustand (Laden, Fehler mit eigenem „Erneut versuchen“, Normal/Leer) und eigenen Zähler gegen veraltete Antworten; der Fokus nach „Erneut versuchen“ geht auf die Überschrift des jeweiligen Abschnitts. Zwei `role="status"` gleichzeitig sind im Ladezustand gewollt (`List loading`), Tests filtern deshalb auf den Text „Lädt …“.
+- **Gemeinsam mit `/termine`:** `nextAppointment` in `appointments/format.ts` (erster Termin mit `status !== "cancelled"`) und `NextEmpty.svelte` (Leerzustand mit `Calendar`-Symbol); `AppointmentList` nutzt beide. Sind alle geladenen Termine abgesagt, gilt der Leerzustand.
+- **Texte:** `home-title` („Startseite“, h1), `home-document-title` („Startseite – Chronos“ über `{ app-name }`), `home-appointments-all`, `home-next-error`; Fehlerknopf teilt sich `appointments-retry`. Link „Alle Termine“ steht in der Kopfzeile von „Als Nächstes“ (Form wie „Alle Teams“).
+- **Navigation:** `alsoAt` und der Typ-Eintrag sind entfernt; `/` hat in Seitenleiste, Rail und Leiste kein `aria-current`.
+- **Tests:** `home.spec.ts` mockt `appointment.list` (`e2e/support/appointment-entries.ts`, `appointmentEntry`), weil der echte Server die Termine aller Tests der Person liefert und „der nächste“ nie eindeutig wäre. Der Link „Alle Termine“ matcht `getByRole("link", { name: "Termine" })` ohne `exact`: Locator in `app-frame.spec.ts` auf `exact: true` umgestellt.
+- **Stolperstein Port 4318:** Mehrere Worktrees teilen den festen Port (`reuseExistingServer`); ein Lauf trifft dann den Server eines anderen Branches mit anderem Frontend (Symptome: alte Überschrift, `ERR_CONNECTION_REFUSED` mitten im Lauf). Lokal eine nicht eingecheckte Kopie von `playwright.config.ts` mit anderem Port und eigener Postgres-Instanz (`docker run postgres:19` mit `tools/db/init-roles.sql`, Migration mit `SQLX_OFFLINE=true cargo run --locked -- migrate`) verwenden. Specs mit festem `baseURL` 4318 (Origin-Header) laufen dort nicht.
+
+## Antwort in Terminzeile und Karte „Als Nächstes“ (#305)
+- **Zeile:** `AppointmentRow` zeigt rechts das Antwortbadge aus `rowBadge(appointment, now)` in `response-state.ts` (ohne Buttons, die Zeile ist ein Link). Abgesagt: nur „Termin abgesagt“, „Nur Zeitpunkt“: nichts; vor Beginn offen „Noch nicht geantwortet“ (Warnung), mit Antwort „Zugesagt“/„Abgesagt“; nach Beginn zusätzlich neutral „Nicht geantwortet“. Gilt auch auf `/termine/vergangen` (gleiche Komponente). `ResponseBlock` nutzt dieselben Bausteine (`blockBadge`, `givenBadge`), die Texte kommen über `AnswerBadge.key`.
+- **Karte:** `NextCard` ist ein `<article>` mit **gestrecktem Link**: Der Link liegt auf dem Titel, `::after` (`position: absolute; inset: 0` auf der Karte als `position: relative`) macht die ganze Karte zum Ziel, der Linkname bleibt der Titel. Nur die `.button` des Blocks liegen darüber (`z-index: 1`), die freie Fläche des Blocks öffnet weiter das Detail. Der Fokusring sitzt auf `::after`.
+- **Kompakt:** `ResponseBlock` hat die Prop `compact`: `div` statt `section`, Titel als `p` statt `h2` (die Karte hat schon ihr `h2` „Als Nächstes“), ohne Rahmen, Hintergrund, Hervorhebung. Die `id` enthält die Termin-ID.
+- **Zustand:** `NextCard` hält die gespeicherte Antwort lokal (`saved ?? appointment.my_response`), die Liste lädt nicht neu; `onstale` ist leer, der Block zeigt die Warnung.
+- **Tests:** Unit `response-state.test.ts` (`rowBadge`), `ResponseBlock.test.ts` (compact); E2E `response-next.spec.ts` (Muster: echter Server, `appointment.list` per `route.fetch()` auf die eigenen Termine gefiltert, damit „der nächste“ eindeutig ist; Startseite braucht `mockSession`). `home.spec.ts` und `appointment-entries.ts` (`my_response`) angepasst.
+
+## Absage zurücknehmen (#358)
+- **Dateien in `lib/appointments/`:** `AppointmentReinstateDialog.svelte` (Muster von `AppointmentCancelDialog`, Primär-Button, Fokus auf der Haupt-Aktion über `data-reinstate-submit`, Zustände Normal/Laden/Fehler/„nicht verfügbar“/„schon geplant“), `reinstateAppointment` in `api.ts` (`reinstated`/`gone`/`failed`). `AppointmentActions` zeigt bei abgesagtem Termin „Absage zurücknehmen“ (`refresh-cw`) statt „Absagen“; der deaktivierte Eintrag und `appointment-menu-cancel-done` sind entfernt. Fokus nach dem Dialog auf `[data-appointment-more]`.
+- **„Schon geplant“ erkennt nur ein Vorabruf:** `appointment.reinstate` liefert einen geplanten Termin unverändert und ohne Kennzeichen, ob sich etwas geändert hat. Der Dialog ruft darum vor dem Zurücknehmen `appointment.get`; ist der Termin dort schon geplant, zeigt er den Info-Alert, nur „Schließen“, und die Seite lädt neu (`onstale`). Nicht atomar: ein Wettlauf zwischen Abruf und Zurücknehmen bleibt ein stiller Erfolg. Sauberer wäre ein Kennzeichen in der Antwort (Vorschlag für den Server).
+- **Dialog scrollt auf 320 px:** Das Inhaltsfeld hat `tabindex="0"` (axe `scrollable-region-focusable`), sonst erreicht die Tastatur den gescrollten Text nicht.
+- **Tests:** `appointment-reinstate.spec.ts`, `story-appointment-reinstate.spec.ts` (Verlauf `appointment.reinstate`, Ereignis `appointment.reinstated` per `psql`), `appointment-reinstate-a11y.spec.ts`. Test „gelöscht“: `deleted_at` und `deletion_group_id` gemeinsam setzen (CHECK). Lokal: eigene Postgres über `compose.yaml` mit Override-Port, `SQLX_OFFLINE=true` und `DATABASE_URL*` je Aufruf neu setzen.

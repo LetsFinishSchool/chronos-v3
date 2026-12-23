@@ -14,7 +14,7 @@ use chronos_core::db::{self, SchemaError};
 use chronos_core::session::SessionStore;
 use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_worker::{
-    HeartbeatConfig, LogConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge,
+    HeartbeatConfig, LogConsumer, PlanConsumer, SystemClock, WorkerConfig, run_heartbeat, run_purge,
 };
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -31,7 +31,7 @@ mod purge_config;
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
 // `inventory` in `chronos-core`) gelinkt werden, obwohl `chronos-web` sie
 // nicht kennt.
-use chronos_domain as _;
+use chronos_domain::notifications::planned_events;
 
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
 use chronos_channels as _;
@@ -320,8 +320,11 @@ async fn worker() -> Result<(), Failure> {
     let shutdown = shutdown_on_signal()?;
     // The worker never uses the test principal; the rule actor works in every environment.
     let frame = Frame::new(pool.clone(), Environment::Production);
-    // No domain areas emit events yet: without an entry every event counts as "no consumer".
+    // Events without a planner and without an entry in the log list count as "no consumer".
     let mut registry = ConsumerRegistry::new();
+    for event in planned_events() {
+        registry.register(event, PlanConsumer::new(frame.clone()));
+    }
     let logged = std::env::var(ENV_WORKER_LOG_EVENTS).unwrap_or_default();
     for event in logged.split(',').map(str::trim).filter(|e| !e.is_empty()) {
         registry.register(event, LogConsumer);

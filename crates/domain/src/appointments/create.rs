@@ -62,7 +62,7 @@ impl Operation for AppointmentCreate {
         }
         let new = validate(params)?;
         let appointment = insert_appointment(ctx.db(), &new).await?;
-        let (entry, description) = get_row(ctx.db(), appointment.id)
+        let (entry, description) = get_row(ctx.db(), caller, appointment.id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?
             .into_entry()?;

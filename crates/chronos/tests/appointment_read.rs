@@ -4,7 +4,10 @@
 
 use chronos_core::time::Timestamp;
 use chronos_core::{ActorKind, Environment, Error, ErrorCode, Frame, Principal, Run};
-use chronos_domain::appointments::{AppointmentKind, NewAppointment, insert_appointment};
+use chronos_domain::appointments::{
+    AppointmentId, AppointmentKind, NewAppointment, insert_appointment,
+};
+use chronos_domain::responses::{ResponseStatus, upsert_response};
 use chronos_domain::teams::{self, TeamId};
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -261,14 +264,14 @@ async fn entries_carry_utc_and_local_time_but_no_description(pool: PgPool) {
                 "status": "planned", "title": "Sommerprobe", "location": "Gemeindehaus",
                 "starts_at": "2099-07-01T16:00:00Z", "ends_at": "2099-07-01T18:30:00Z",
                 "time_zone": "Europe/Berlin",
-                "starts_local": "2099-07-01T18:00:00", "ends_local": "2099-07-01T20:30:00"
+                "starts_local": "2099-07-01T18:00:00", "ends_local": "2099-07-01T20:30:00", "my_response": null
             },
             {
                 "id": deadline_id, "team_id": team, "team_name": "Chor", "kind": "deadline",
                 "status": "planned", "title": "Frist", "location": "Gemeindehaus",
                 "starts_at": "2099-12-31T23:30:00.5Z", "ends_at": null,
                 "time_zone": "America/New_York",
-                "starts_local": "2099-12-31T18:30:00", "ends_local": null
+                "starts_local": "2099-12-31T18:30:00", "ends_local": null, "my_response": null
             }
         ])
     );
@@ -374,6 +377,86 @@ async fn reading_writes_neither_history_nor_outbox(pool: PgPool) {
             .await
             .unwrap();
     assert_eq!(counts, (0, 0));
+}
+
+#[sqlx::test]
+async fn my_response_is_the_answer_of_the_caller_and_never_of_someone_else(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let me = frame.test_actor(ActorKind::Person).await.unwrap();
+    let other = frame.test_actor(ActorKind::Person).await.unwrap();
+    let third = frame.test_actor(ActorKind::Person).await.unwrap();
+    let team = new_team(&pool, "Chor", None).await;
+    for person in [&me, &other, &third] {
+        join(&pool, team, person).await;
+    }
+    let accepted = meeting(&pool, team, "Probe", HOUR).await;
+    let declined = meeting(&pool, team, "Konzert", 2 * HOUR).await;
+    let unanswered = meeting(&pool, team, "Fest", 3 * HOUR).await;
+    let answer = |appointment: Uuid, person: &Principal, status: ResponseStatus| {
+        let pool = pool.clone();
+        let person = person.id();
+        async move {
+            upsert_response(
+                &mut pool.acquire().await.unwrap(),
+                AppointmentId::new(appointment),
+                person,
+                status,
+            )
+            .await
+            .unwrap();
+        }
+    };
+    answer(accepted, &me, ResponseStatus::Accepted).await;
+    answer(declined, &me, ResponseStatus::Declined).await;
+    answer(accepted, &other, ResponseStatus::Declined).await;
+    answer(unanswered, &other, ResponseStatus::Accepted).await;
+    answer(declined, &third, ResponseStatus::Accepted).await;
+
+    let listed = list(&frame, &me, false).await;
+    assert_eq!(
+        ids(&listed),
+        [accepted, declined, unanswered].map(|id| id.to_string())
+    );
+    let mine: Vec<&Value> = listed["appointments"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|entry| &entry["my_response"])
+        .collect();
+    assert_eq!(mine, [&json!("accepted"), &json!("declined"), &Value::Null]);
+
+    for (id, expected) in [
+        (accepted, json!("accepted")),
+        (declined, json!("declined")),
+        (unanswered, Value::Null),
+    ] {
+        let detail = call(&frame, &me, "appointment.get", json!({ "id": id }))
+            .await
+            .unwrap();
+        assert_eq!(detail["my_response"], expected);
+    }
+    let theirs = call(&frame, &other, "appointment.get", json!({ "id": accepted }))
+        .await
+        .unwrap();
+    assert_eq!(theirs["my_response"], "declined");
+}
+
+#[sqlx::test]
+async fn guest_has_no_response(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    let team = new_team(&pool, "Chor", None).await;
+    join(&pool, team, &guest).await;
+    let id = meeting(&pool, team, "Probe", HOUR).await;
+
+    let detail = call(&frame, &guest, "appointment.get", json!({ "id": id }))
+        .await
+        .unwrap();
+    assert_eq!(detail["my_response"], Value::Null);
+    assert_eq!(
+        list(&frame, &guest, false).await["appointments"][0]["my_response"],
+        Value::Null
+    );
 }
 
 #[test]

@@ -8,6 +8,10 @@ sources:
   - issue:#248
   - issue:#249
   - issue:#289
+  - issue:#302
+  - issue:#357
+  - crates/domain/src/appointments/reinstate.rs
+  - crates/chronos/tests/appointment_reinstate.rs
   - crates/domain/src/appointments/update.rs
   - crates/chronos/tests/appointment_update.rs
   - crates/domain/src/appointments/cancel.rs
@@ -32,7 +36,7 @@ sources:
   - crates/chronos/tests/appointment_delete.rs
   - crates/chronos/tests/appointment_delete_operation.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
 # Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`)
@@ -53,6 +57,12 @@ last-verified: 2026-12-18
 - **Zeiten:** `starts_at`/`ends_at` als RFC-3339-Text (UTC, `Timestamp::to_string`), `starts_local`/`ends_local` per `TimeZone::to_datetime` in der Zone des Termins (`YYYY-MM-DDTHH:MM:SS`). `ends_*` sind erforderlich und nullable: `#[schemars(required, schema_with = "nullable_string")]` (gleicher Stolperstein wie bei `team.list`). Eine unbekannte `time_zone` in der Datenbank ergibt `internal`.
 - **Typen:** `AppointmentId`, `AppointmentKind`, `AppointmentStatus` sind jetzt `Serialize`/`JsonSchema` (Enums `snake_case`), ihre Doc-Kommentare englisch, weil sie im Schema landen.
 - **Tests:** `appointment_read.rs` (Vererbung nur nach oben, Gast, Nichtmitglied, laufendes Treffen, Frist, abgesagt, Zeitumrechnung mit Sommerzeit und New York, 200/201 Termine, gleiches `not_found`, kein Verlauf; Schema-Snapshots), `cli.rs` erwartet beide Namen.
+
+## Eigene Antwort `my_response` (#302)
+- **Feld:** `AppointmentEntry.my_response` (`accepted` | `declined` | `null`, Typ `ResponseStatus` aus `responses`), erforderlich und nullable (`schema_with = "nullable_response_status"`, Stolperstein wie bei `ends_*`). `null` heißt „nicht geantwortet“ und gilt auch für Termine ohne Rückmeldung (Frist/Marke) und für Gäste (bis #51); die Oberfläche unterscheidet über die Art. Das Feld steht auch in `create`, `update` und `cancel` (über `AppointmentDetail`).
+- **Abfrage:** `LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $n` in `list_rows` (beide Richtungen) und `get_row`, die Person kommt als Parameter vom Aufrufer (`ctx.principal().id()`). Der Schlüssel `(appointment_id, person_id)` ist eindeutig, deshalb kommt je Termin genau eine Zeile; Antworten anderer Personen erscheinen nie.
+- **Stolperstein sqlx:** Ohne `"my_response?"` im SELECT ergab `query_as!` für die LEFT-JOIN-Spalte `UnexpectedNullError` bei Terminen ohne Antwort (aufgefallen erst in `team_delete_operation`, nicht in den Lesetests). Nullable-Override setzen.
+- **Tests:** `appointment_read.rs` (`my_response_is_the_answer_of_the_caller_and_never_of_someone_else` mit drei Personen, `guest_has_no_response`), Erwartungen in `appointment_create/update.rs`, Schema-Snapshots.
 
 ## Operation `appointment.create` (#244)
 - **Code:** `appointments/create.rs` (`AppointmentCreate`, `Mode::Write`, Scope `Authenticated`). Eingabe `team_id`, `kind` (`meeting`|`deadline`, als `String`, damit eine unbekannte Art `validation_error` statt `invalid_params` ergibt), `title`, optional `description`, `location`, `ends_local`, `time_zone`, dazu `starts_local`. **Ausgabe ist `AppointmentDetail` wie bei `appointment.get`** (inklusive `team_name`): Nach dem Einfügen liest `entry::get_row` den Termin zurück, `into_entry` rechnet die Ortszeiten aus der gespeicherten Zone. Ein eigener Ausgabetyp entfiel, weil #243 zuerst gemergt wurde.
@@ -76,8 +86,15 @@ last-verified: 2026-12-18
 - **Berechtigung und Sperren:** Zuerst wird `team_id` ohne Sperre gelesen, dann `lock_member_team` (`FOR UPDATE` auf dem Team, mit Vererbung nach oben), danach der Termin `FOR UPDATE`. Reihenfolge Team vor Termin, wie bei den anderen Operationen. Unbekannter Termin, Nichtmitglied, Gast, Geschwister-Team und gelöschtes Team ergeben `not_found` ohne Parameter.
 - **Idempotent:** Ist der Status schon `cancelled`, kommt der Termin unverändert zurück, ohne `record_change` und ohne Ereignis. Der Status wird erst nach der Sperre gelesen, so sollte bei zwei gleichzeitigen Absagen nur eine schreiben (nicht durch einen Test belegt).
 - **Verlauf und Ereignis:** Aktion `appointment.cancel`, Ereignis `appointment.cancelled` mit `id` und `team_id`; die Empfänger ermittelt der Verbraucher (#251, M-004).
-- **Abgesagt ist unveränderlich:** `appointment.update` weist einen abgesagten Termin mit `validation_error` (`field = status`, `reason = cancelled`) ab; der Test dazu steht in `appointment_cancel.rs`. Wiederherstellen (#35) ist nicht Teil; Löschen steht unten (#289).
+- **Abgesagt ist unveränderlich:** `appointment.update` weist einen abgesagten Termin mit `validation_error` (`field = status`, `reason = cancelled`) ab; der Test dazu steht in `appointment_cancel.rs`. Zurücknehmen siehe „Absage zurücknehmen“ (#357); Wiederherstellen gelöschter Termine (#35) ist nicht Teil; Löschen steht unten (#289).
 - **Tests:** `appointment_cancel.rs` (Absagen mit Verlauf, Ereignis, `get` und `list`, zweites Absagen, Unter-Team-Mitglied, alle `not_found`-Fälle, Probelauf, Schema-Snapshot); `tests/cli.rs` erwartet den Namen.
+
+## Absage zurücknehmen (#357)
+- **Code:** `appointments/reinstate.rs` (`AppointmentReinstate`, `Mode::Write`, Scope `Authenticated`), Muster wie `cancel.rs`. Eingabe `id`, Ausgabe `AppointmentDetail` mit `status = planned`; gilt für beide Arten, auch für vergangene Termine (sie gelten danach als vergangene Termine).
+- **Berechtigung und Sperren:** wie beim Absagen (Team vor Termin, `lock_member_team`, Termin `FOR UPDATE`, Status erst danach lesen); Nichtmitglied, Gast, unbekannter oder gelöschter Termin und gelöschtes Team ergeben `not_found` ohne Parameter.
+- **Idempotent:** Ein bereits geplanter Termin kommt unverändert zurück, ohne Verlauf und ohne Ereignis. Verlauf `appointment.reinstate`, Ereignis `appointment.reinstated` mit `id` und `team_id` (M-004 „Objekt wiederhergestellt“; Empfänger ermittelt der Verbraucher, #251).
+- **Tests:** `appointment_reinstate.rs` (Verlauf und Ereignis, `get`/`list`, zweites Zurücknehmen, vergangener Termin, Frist, danach `update`/`cancel`/`delete`, Unter-Team, alle `not_found`-Fälle, Probelauf, Nebenläufigkeit mit festgehaltener Transaktion gegen Löschen und Absagen, Trigger-Verzögerung gegen Löschen, Schema-Snapshot).
+- **Stolperstein lokale Datenbank:** Viele gleichzeitige `#[sqlx::test]`-Datenbanken ließen eine Postgres-Instanz mit 64 MB `shm` abstürzen (unverfolgter Kindprozess, Exit-Code 2, Crash-Recovery, danach `UnexpectedEof`). Abhilfe: `shm_size: 256m` über eine Override-Datei, `NEXTEST_TEST_THREADS=3`. Außerdem löscht ein fehlgeschlagenes `cargo sqlx prepare` die `.sqlx`-Dateien (`git checkout -- .sqlx`), und `chronos migrate` lässt sich ohne Tabelle `_sqlx_migrations` nicht bauen (`cargo sqlx migrate run --source crates/chronos/migrations`).
 
 ## Löschzustand (#198)
 - **Spalten** (Migration `20261217000000_appointment_soft_delete.sql`): `appointment.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Terminen; `CHECK appointment_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `appointment_deleted_at` (nur gelöschte Zeilen). Wie bei Teams, siehe [Teams](teams-und-mitgliedschaften.md).

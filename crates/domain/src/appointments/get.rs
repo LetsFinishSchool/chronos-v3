@@ -42,13 +42,13 @@ impl Operation for AppointmentGet {
         ctx: &mut Context<'_>,
         params: GetAppointment,
     ) -> Result<AppointmentDetail, Error> {
-        let row = get_row(ctx.db(), params.id)
+        let person = ctx.principal().id();
+        let row = get_row(ctx.db(), person, params.id)
             .await?
             .ok_or_else(Error::not_found)?;
         // Zuerst die Mitgliedschaft: Ein Nichtmitglied soll auch bei einem defekten Datensatz
         // nichts anderes als `not_found` sehen. Keine Zeilensperre, Lesen läuft in einer
         // schreibgeschützten Transaktion.
-        let person = ctx.principal().id();
         if !is_member(ctx.db(), person, TeamId::new(row.team_id)).await? {
             return Err(Error::not_found());
         }

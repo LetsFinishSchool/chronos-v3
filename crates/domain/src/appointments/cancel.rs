@@ -79,7 +79,8 @@ impl Operation for AppointmentCancel {
             })?;
         }
 
-        let (appointment, description) = get_row(ctx.db(), id)
+        let caller = ctx.principal().id();
+        let (appointment, description) = get_row(ctx.db(), caller, id)
             .await?
             .ok_or(sqlx::Error::RowNotFound)?
             .into_entry()?;

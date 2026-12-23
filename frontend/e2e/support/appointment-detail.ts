@@ -5,6 +5,7 @@ import { createTeamViaApi, uniqueName } from "./teams";
 export const baseURL = "http://127.0.0.1:4318";
 export const APPOINTMENT_UPDATE = "**/api/v1/operations/appointment.update";
 export const APPOINTMENT_CANCEL = "**/api/v1/operations/appointment.cancel";
+export const APPOINTMENT_REINSTATE = "**/api/v1/operations/appointment.reinstate";
 export const APPOINTMENT_DELETE = "**/api/v1/operations/appointment.delete";
 
 export type Fixture = { prefix: string; id: string; title: string; team: { id: string; name: string }; day: string };
@@ -58,6 +59,15 @@ export async function openDelete(page: Page, title: string): Promise<Locator> {
   await moreButton(page, title).click();
   await page.getByRole("menuitem", { name: /^Löschen/ }).click();
   const dialog = page.getByRole("dialog", { name: `Termin „${title}“ löschen?` });
+  await expect(dialog).toBeVisible();
+  return dialog;
+}
+
+/** Öffnet das Menü eines abgesagten Termins und wählt „Absage zurücknehmen“. */
+export async function openReinstate(page: Page, title: string): Promise<Locator> {
+  await moreButton(page, title).click();
+  await page.getByRole("menuitem", { name: /^Absage zurücknehmen/ }).click();
+  const dialog = page.getByRole("dialog", { name: `Absage von „${title}“ zurücknehmen?` });
   await expect(dialog).toBeVisible();
   return dialog;
 }

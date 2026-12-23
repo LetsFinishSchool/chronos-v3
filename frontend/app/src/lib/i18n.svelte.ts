@@ -24,6 +24,15 @@ export function setLanguage(tag: string): void {
   if (typeof document !== "undefined") document.documentElement.lang = tag;
 }
 
+export function availableLanguages(): readonly string[] {
+  return available;
+}
+
+/** Zurück zur Browsersprache (Rückfall `de`), etwa wenn die Person „Wie der Browser“ wählt. */
+export function useBrowserLanguage(): void {
+  setLanguage(detect());
+}
+
 export function language(): string {
   return current;
 }

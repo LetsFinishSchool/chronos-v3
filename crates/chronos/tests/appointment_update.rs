@@ -158,6 +158,7 @@ async fn changes_text_and_times_with_history_and_event_in_one_transaction(pool: 
             "time_zone": "Europe/Berlin",
             "starts_local": "2027-01-16T18:00:00",
             "ends_local": "2027-01-16T20:30:00",
+            "my_response": null,
         })
     );
     assert_eq!(

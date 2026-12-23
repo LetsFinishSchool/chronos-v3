@@ -6,10 +6,12 @@
   import type { Appointment } from "./api";
   import AppointmentMeta from "./AppointmentMeta.svelte";
   import { viewZone } from "./format";
+  import { rowBadge } from "./response-state";
 
   let { appointment }: { appointment: Appointment } = $props();
 
   const cancelled = $derived(appointment.status === "cancelled");
+  const answer = $derived(rowBadge(appointment, Date.now()));
 </script>
 
 <a class="row" href="/termine/{appointment.id}">
@@ -21,6 +23,8 @@
   </span>
   {#if cancelled}
     <span class="status"><Badge icon={Ban}>{t("appointment-cancelled")}</Badge></span>
+  {:else if answer}
+    <span class="status"><Badge variant={answer.variant}>{t(answer.key)}</Badge></span>
   {/if}
 </a>
 

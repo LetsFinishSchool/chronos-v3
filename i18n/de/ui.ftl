@@ -3,6 +3,10 @@ env-staging = Staging
 app-loading = Wird geladen …
 start-title = Chronos
 start-intro = Termine im Leitungsteam planen und Rückmeldungen einholen.
+home-title = Startseite
+home-document-title = Startseite – { app-name }
+home-appointments-all = Alle Termine
+home-next-error = Der nächste Termin konnte nicht geladen werden.
 home-next = Als Nächstes
 home-next-empty-title = Noch keine Termine
 home-next-empty-text = Sobald dein Team Termine plant, siehst du hier, was als Nächstes ansteht.
@@ -39,21 +43,46 @@ team-rename-not-permitted = Du bist nicht Mitglied dieses Teams oder das Team gi
 team-renamed = Team umbenannt
 team-delete-action = Team „{ $name }“ löschen
 team-delete-title = Team „{ $name }“ löschen?
-team-delete-text = Das Team „{ $name }“ hat keine Unter-Teams und wird gelöscht.
-team-delete-text-children =
-    Das Team „{ $name }“ und { $count ->
-        [one] sein Unter-Team
-       *[other] seine { $count } Unter-Teams
-    } werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+team-delete-text =
+    { $appointments ->
+        [0] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird gelöscht.
+            [one] Das Team „{ $name }“ und sein Unter-Team werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“ und seine { $children } Unter-Teams werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+        [one] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird mit seinem Termin gelöscht.
+            [one] Das Team „{ $name }“, sein Unter-Team und 1 Termin werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“, seine { $children } Unter-Teams und 1 Termin werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+       *[other] { $children ->
+            [0] Das Team „{ $name }“ hat keine Unter-Teams und wird mit seinen { $appointments } Terminen gelöscht.
+            [one] Das Team „{ $name }“, sein Unter-Team und { $appointments } Termine werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+           *[other] Das Team „{ $name }“, seine { $children } Unter-Teams und { $appointments } Termine werden gelöscht. Das gilt auch für Unter-Teams, in denen du nicht Mitglied bist.
+        }
+    }
 team-delete-children = Unter-Teams
-team-delete-submit = Team löschen
-team-delete-submit-children =
-    Team und { $count } { $count ->
-        [one] Unter-Team
-       *[other] Unter-Teams
-    } löschen
-team-delete-counting = Betroffene Teams werden gezählt …
-team-delete-count-error = Die betroffenen Teams konnten nicht gezählt werden.
+team-delete-appointments = Termine
+team-delete-submit =
+    { $appointments ->
+        [0] { $children ->
+            [0] Team löschen
+            [one] Team und 1 Unter-Team löschen
+           *[other] Team und { $children } Unter-Teams löschen
+        }
+        [one] { $children ->
+            [0] Team und 1 Termin löschen
+            [one] Team, 1 Unter-Team und 1 Termin löschen
+           *[other] Team, { $children } Unter-Teams und 1 Termin löschen
+        }
+       *[other] { $children ->
+            [0] Team und { $appointments } Termine löschen
+            [one] Team, 1 Unter-Team und { $appointments } Termine löschen
+           *[other] Team, { $children } Unter-Teams und { $appointments } Termine löschen
+        }
+    }
+team-delete-counting = Betroffene Teams und Termine werden gezählt …
+team-delete-count-error = Die betroffenen Teams und Termine konnten nicht gezählt werden.
 team-delete-count-retry = Erneut versuchen
 team-delete-error = Das Team konnte nicht gelöscht werden. Bitte erneut versuchen.
 team-delete-denied = Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Teams werden neu geladen.
@@ -104,7 +133,7 @@ appointments-retry = Erneut versuchen
 appointments-truncated-upcoming = Es werden nur die 200 nächsten Termine angezeigt.
 appointments-truncated-past = Es werden nur die 200 jüngsten vergangenen Termine angezeigt.
 appointment-cancelled = Termin abgesagt
-appointment-cancelled-notice = Dieser Termin wurde abgesagt. Ein abgesagter Termin wird nicht geändert.
+appointment-cancelled-notice = Dieser Termin wurde abgesagt. Du kannst die Absage zurücknehmen.
 appointment-time-point = { $time } Uhr
 appointment-time-span = { $start } – { $end } Uhr
 appointment-time-span-days = { $start } Uhr – { $endDate }, { $end } Uhr
@@ -175,7 +204,6 @@ appointment-gone = Dieser Termin ist nicht mehr verfügbar.
 appointment-updated = Termin „{ $title }“ gespeichert.
 appointment-menu-cancel = Absagen
 appointment-menu-cancel-hint = Bleibt sichtbar, Eingeladene werden benachrichtigt.
-appointment-menu-cancel-done = Der Termin ist bereits abgesagt.
 appointment-cancel-title = Termin „{ $title }“ absagen?
 appointment-cancel-text = Der Termin bleibt in der Liste sichtbar und wird als abgesagt gekennzeichnet. Alle Eingeladenen werden benachrichtigt.
 appointment-cancel-note = Ein abgesagter Termin wird nicht mehr geändert. Das ist etwas anderes als Löschen: Gelöschte Termine verschwinden aus allen Listen.
@@ -183,6 +211,15 @@ appointment-cancel-keep = Nicht absagen
 appointment-cancel-submit = Termin absagen
 appointment-cancel-error = Der Termin konnte nicht abgesagt werden. Bitte erneut versuchen.
 appointment-cancel-done = Termin „{ $title }“ abgesagt.
+appointment-menu-reinstate = Absage zurücknehmen
+appointment-menu-reinstate-hint = Der Termin gilt wieder als geplant, die Informierten erfahren es.
+appointment-reinstate-title = Absage von „{ $title }“ zurücknehmen?
+appointment-reinstate-text = Der Termin „{ $title }“ gilt danach wieder als geplant und lässt sich wieder bearbeiten, verschieben, absagen und löschen. Alle, die über die Absage informiert wurden, werden benachrichtigt.
+appointment-reinstate-note = Das ist etwas anderes als Absagen und Löschen: Absagen lässt den Termin als abgesagt in der Liste stehen, Löschen entfernt ihn aus allen Listen. Zurücknehmen macht nur die Absage rückgängig.
+appointment-reinstate-submit = Absage zurücknehmen
+appointment-reinstate-error = Die Absage konnte nicht zurückgenommen werden. Bitte erneut versuchen.
+appointment-reinstate-already = Dieser Termin ist inzwischen wieder geplant. Die Seite wurde neu geladen.
+appointment-reinstated = Absage von „{ $title }“ zurückgenommen. Der Termin ist wieder geplant.
 appointment-menu-delete = Löschen
 appointment-menu-delete-hint = Entfernt den Termin aus allen Listen.
 appointment-delete-title = Termin „{ $title }“ löschen?
@@ -195,3 +232,39 @@ appointment-delete-submit = Termin löschen
 appointment-delete-error = Der Termin konnte nicht gelöscht werden. Bitte erneut versuchen.
 appointment-deleted = Termin gelöscht
 appointment-edit-timezone = Alle Zeiten gelten in { $zone }.
+nav-profile = Profil
+profile-title = Profil
+profile-saved = Profil gespeichert
+profile-name-label = Anzeigename
+profile-name-placeholder = Dein Anzeigename
+profile-name-hint = Höchstens { $max } Zeichen.
+profile-name-error-required = Gib einen Anzeigenamen ein.
+profile-name-error-too-long = Der Name darf höchstens { $max } Zeichen lang sein.
+profile-language-label = Sprache
+profile-language-hint = Gilt nach dem Speichern auf jedem Gerät, auf dem du dich anmeldest.
+profile-language-browser = Browsersprache
+profile-save = Speichern
+profile-privacy = Chronos speichert nur deinen Anzeigenamen und deine Sprache. Weitere Daten aus der Anmeldung, etwa die E-Mail-Adresse, speichert Chronos nicht.
+profile-save-error = Das Profil konnte nicht gespeichert werden. Bitte versuche es erneut.
+profile-load-error = Das Profil konnte nicht geladen werden.
+profile-retry = Erneut versuchen
+response-title = Deine Antwort
+response-yes = Zusage
+response-no = Absage
+response-status-open = Noch nicht geantwortet
+response-status-yes = Zugesagt
+response-status-no = Abgesagt
+response-status-none = Nicht geantwortet
+response-saving = Antwort wird gespeichert …
+response-error = Die Antwort konnte nicht gespeichert werden. Bitte erneut versuchen.
+response-gone = Dieser Termin ist nicht mehr verfügbar.
+response-closed-started = Der Termin hat begonnen.
+response-closed-cancelled = Der Termin ist abgesagt.
+answers-title = Antworten
+answers-group-yes = Zugesagt
+answers-group-no = Abgesagt
+answers-group-open = Offen
+answers-nobody = Niemand
+answers-more = und { $count } weitere
+answers-unnamed = Ohne Namen
+answers-error = Die Antworten konnten nicht geladen werden.

@@ -1,0 +1,135 @@
+//! Operation `response.set`: die handelnde Person sagt zu einem Termin ihres Teams zu oder ab
+//! und ändert die Antwort bis zum Beginn (M-003). Mitglied des Teams ist, wer dort oder in einem
+//! Unter-Team Mitglied ist (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
+
+use chronos_core::schema::JsonSchema;
+use chronos_core::{
+    Change, Context, Error, ErrorCode, Event, Mode, Operation, Scope, register_operation,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+
+use super::{ResponseStatus, upsert_response};
+use crate::appointments::AppointmentId;
+use crate::teams::{TeamId, lock_member_team_shared};
+
+#[derive(Deserialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct SetResponse {
+    /// Identifier of the appointment to respond to.
+    pub appointment_id: AppointmentId,
+    /// `accepted` or `declined`. A response cannot be set back to open.
+    pub status: String,
+}
+
+#[derive(Serialize, JsonSchema)]
+#[schemars(crate = "chronos_core::schema::schemars")]
+pub struct ResponseSet {
+    pub appointment_id: AppointmentId,
+    pub status: ResponseStatus,
+}
+
+pub struct ResponseSetOperation;
+
+impl Operation for ResponseSetOperation {
+    type Params = SetResponse;
+    type Output = ResponseSet;
+    const NAME: &'static str = "response.set";
+    const DESCRIPTION: &'static str = "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of (directly or through a sub-team). Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.";
+    const MODE: Mode = Mode::Write;
+
+    fn scope(_: &SetResponse) -> Scope {
+        Scope::Authenticated
+    }
+
+    async fn run(ctx: &mut Context<'_>, params: SetResponse) -> Result<ResponseSet, Error> {
+        let caller = ctx.principal().id();
+        let id = params.appointment_id;
+        let team_id = sqlx::query_scalar!(
+            "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
+            id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .map(TeamId::new)
+        .ok_or_else(Error::not_found)?;
+        // Erst das Team, dann der Termin, wie in `cancel` und `delete`: Absagen und Löschen
+        // warten auf diese geteilte Sperre, und die Prüfung unten sieht danach ihr Ergebnis.
+        if !lock_member_team_shared(ctx.db(), caller, team_id).await? {
+            return Err(Error::not_found());
+        }
+        let status = parse_status(&params.status)?;
+        let appointment = sqlx::query!(
+            r#"SELECT kind, status, starts_at <= now() AS "started!"
+               FROM appointment WHERE id = $1 AND deleted_at IS NULL FOR SHARE"#,
+            id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .ok_or_else(Error::not_found)?;
+        if appointment.kind == "deadline" {
+            return Err(invalid("no_response"));
+        }
+        if appointment.status == "cancelled" {
+            return Err(invalid("cancelled"));
+        }
+        if appointment.started {
+            return Err(invalid("started"));
+        }
+
+        // Eine vorhandene Zeile wird gesperrt, damit zwei gleichzeitige Änderungen derselben Person
+        // den Vorher-Status nicht beide als gleich lesen. Fehlt die Zeile noch, sperrt das nichts:
+        // Zwei parallele Erstantworten schreiben dann beide Verlauf und Ereignis.
+        let previous = sqlx::query_scalar!(
+            "SELECT status FROM response WHERE appointment_id = $1 AND person_id = $2 FOR UPDATE",
+            id.uuid(),
+            caller.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .map(|value| ResponseStatus::from_db(&value))
+        .transpose()?;
+
+        if previous != Some(status) {
+            upsert_response(ctx.db(), id, caller, status).await?;
+            ctx.record_change(Change {
+                action: "response.set".to_owned(),
+                object_kind: "response".to_owned(),
+                object_id: id.uuid(),
+                previous_state: previous.map(|previous| json!({ "status": previous })),
+                new_state: Some(json!({ "status": status })),
+            })?;
+            ctx.emit(Event {
+                name: "response.set".to_owned(),
+                payload: json!({
+                    "appointment_id": id,
+                    "team_id": team_id,
+                    "person_id": caller.uuid(),
+                    "status": status,
+                    "previous_status": previous,
+                }),
+            })?;
+        }
+        Ok(ResponseSet {
+            appointment_id: id,
+            status,
+        })
+    }
+}
+register_operation!(ResponseSetOperation);
+
+fn parse_status(value: &str) -> Result<ResponseStatus, Error> {
+    match value {
+        "accepted" => Ok(ResponseStatus::Accepted),
+        "declined" => Ok(ResponseStatus::Declined),
+        _ => Err(Error::new(ErrorCode::ValidationError)
+            .with("field", "status")
+            .with("reason", "unknown")),
+    }
+}
+
+fn invalid(reason: &str) -> Error {
+    Error::new(ErrorCode::ValidationError)
+        .with("field", "appointment")
+        .with("reason", reason)
+}

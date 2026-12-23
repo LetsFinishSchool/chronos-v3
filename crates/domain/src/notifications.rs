@@ -9,6 +9,9 @@
 //! pending, sending --mark_skipped--> skipped
 //! ```
 
+mod plan;
+mod planner;
+
 use std::fmt;
 
 use chronos_core::PersonId;
@@ -16,6 +19,11 @@ use chronos_core::time::{self, Timestamp};
 use serde_json::Value;
 use sqlx::PgConnection;
 use uuid::Uuid;
+
+#[doc(hidden)]
+pub use chronos_core::inventory;
+pub use plan::{NotificationPlan, PlanNotifications, PlanSummary};
+pub use planner::{Planned, Planner, PlannerRegistration, planned_events};
 
 /// Längste gespeicherte Fehlermeldung in Unicode-Zeichen; längere werden gekürzt.
 pub const LAST_ERROR_MAX_CHARS: usize = 500;
@@ -204,6 +212,35 @@ pub async fn insert_planned(
         planned.correlation_id,
         planned.params,
         planned.fallback_of.map(NotificationId::get),
+    )
+    .fetch_optional(connection)
+    .await?;
+    Ok(inserted.is_some())
+}
+
+/// Fügt die Zeile gleich als `skipped` ein, mit `reason` in `last_error`: Für den Empfänger gab
+/// es keinen nutzbaren Kanal, aber der Auslöser soll im Protokoll stehen. Idempotent wie
+/// [`insert_planned`]; `planned.fallback_of` wird nicht beachtet.
+pub async fn insert_skipped(
+    connection: &mut PgConnection,
+    planned: &PlannedNotification,
+    reason: &str,
+) -> Result<bool, sqlx::Error> {
+    let inserted = sqlx::query_scalar!(
+        "INSERT INTO notification \
+             (event_id, kind, recipient, channel, trigger_actor, correlation_id, params, \
+              status, last_error) \
+         VALUES ($1, $2, $3, $4, $5, $6, $7, 'skipped', $8) \
+         ON CONFLICT (event_id, recipient, channel) DO NOTHING \
+         RETURNING id",
+        planned.event_id.get(),
+        planned.kind,
+        planned.recipient.uuid(),
+        planned.channel.as_db(),
+        planned.trigger_actor.uuid(),
+        planned.correlation_id,
+        planned.params,
+        truncated(reason),
     )
     .fetch_optional(connection)
     .await?;

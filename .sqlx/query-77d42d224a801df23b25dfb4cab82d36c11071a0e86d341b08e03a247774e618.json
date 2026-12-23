@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                  a.description, a.location, a.time_zone,\n                  (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                  (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros\n           FROM appointment a\n           JOIN team ON team.id = a.team_id\n           WHERE a.id = $1 AND a.deleted_at IS NULL AND team.deleted_at IS NULL",
+  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                      NULL::text AS description, a.location, a.time_zone,\n                      (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,\n                      r.status AS \"my_response?\"\n               FROM appointment a\n               JOIN team ON team.id = a.team_id\n               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3\n               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n                 AND COALESCE(a.ends_at, a.starts_at) >= now()\n               ORDER BY a.starts_at, a.id\n               LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -73,12 +73,7 @@
         "ordinal": 6,
         "name": "description",
         "type_info": "Text",
-        "origin": {
-          "Table": {
-            "table": "appointment",
-            "name": "description"
-          }
-        }
+        "origin": "Expression"
       },
       {
         "ordinal": 7,
@@ -113,10 +108,23 @@
         "name": "ends_at_micros",
         "type_info": "Int8",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "my_response?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "response",
+            "name": "status"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
+        "UuidArray",
+        "Int8",
         "Uuid"
       ]
     },
@@ -127,12 +135,13 @@
       false,
       false,
       false,
-      false,
+      null,
       false,
       false,
       null,
-      null
+      null,
+      false
     ]
   },
-  "hash": "00721af02f1d11821d37936b9e3c6b06678dddbcecb9f30234889283222316d4"
+  "hash": "77d42d224a801df23b25dfb4cab82d36c11071a0e86d341b08e03a247774e618"
 }
