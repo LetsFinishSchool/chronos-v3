@@ -42,6 +42,21 @@ spec:
                   name: {{ $.Values.push.existingSecret }}
                   key: privateKey
             {{- end }}
+          {{- if and .Values.smtp.host .Values.smtp.caSecret }}
+          volumeMounts:
+            - name: smtp-ca
+              mountPath: {{ include "chronos.smtpCaDir" . }}
+              readOnly: true
+          {{- end }}
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
           {{- include "chronos.containerSecurity" . | nindent 10 }}
+      {{- if and .Values.smtp.host .Values.smtp.caSecret }}
+      volumes:
+        - name: smtp-ca
+          secret:
+            secretName: {{ .Values.smtp.caSecret }}
+            items:
+              - key: {{ .Values.smtp.caKey }}
+                path: {{ .Values.smtp.caKey }}
+      {{- end }}
