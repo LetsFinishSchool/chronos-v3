@@ -251,6 +251,26 @@ async fn a_visible_change_notifies_and_a_move_carries_the_previous_times(pool: P
     let located = world.last_event("appointment.updated").await;
     world.plan(located).await;
     assert_eq!(world.recipients(located).await, world.expected());
+    let located_params: Value =
+        sqlx::query_scalar("SELECT params FROM notification WHERE event_id = $1 LIMIT 1")
+            .bind(located)
+            .fetch_one(&world.pool)
+            .await
+            .unwrap();
+    assert_eq!(located_params["time_changed"], false);
+
+    world
+        .update(&id, json!({ "ends_local": "2027-07-01T14:30" }))
+        .await;
+    let ended = world.last_event("appointment.updated").await;
+    world.plan(ended).await;
+    let end_only: Value =
+        sqlx::query_scalar("SELECT params FROM notification WHERE event_id = $1 LIMIT 1")
+            .bind(ended)
+            .fetch_one(&world.pool)
+            .await
+            .unwrap();
+    assert_eq!(end_only["time_changed"], false, "nur das Ende geändert");
 
     world
         .update(
@@ -272,7 +292,7 @@ async fn a_visible_change_notifies_and_a_move_carries_the_previous_times(pool: P
     assert_eq!(kind, "appointment.updated");
     assert_eq!(params["starts_at"], "2027-07-01T17:30:00Z");
     assert_eq!(params["previous_starts_at"], "2027-07-01T16:30:00Z");
-    assert_eq!(params["previous_ends_at"], "2027-07-01T18:00:00Z");
+    assert_eq!(params["previous_ends_at"], "2027-07-01T18:30:00Z");
     assert_eq!(params["time_changed"], true);
     assert_eq!(params["changed"], json!(["starts_at", "ends_at"]));
     assert_eq!(params["location"], "Foyer");
@@ -308,6 +328,13 @@ async fn a_cancelled_appointment_goes_to_all_members(pool: PgPool) {
     world.plan(event).await;
 
     assert_eq!(world.recipients(event).await, world.expected());
+    assert!(
+        !world
+            .recipients(event)
+            .await
+            .contains(&world.actor.id().uuid()),
+        "der Auslöser bekommt nichts"
+    );
     let kinds: Vec<String> =
         sqlx::query_scalar("SELECT DISTINCT kind FROM notification WHERE event_id = $1")
             .bind(event)

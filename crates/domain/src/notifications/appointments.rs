@@ -23,8 +23,9 @@ use crate::teams::{TeamId, members_of_inherited};
 /// die Art heute nicht ändern kann; ändert sich das, braucht es keine zweite Stelle.
 const VISIBLE_CHANGES: [&str; 5] = ["title", "starts_at", "ends_at", "location", "kind"];
 
-/// Änderungen, die den Zeitpunkt betreffen; nur dann tragen die Parameter den alten Zeitpunkt.
-const TIME_CHANGES: [&str; 2] = ["starts_at", "ends_at"];
+/// Der Text nennt nur den Beginn; „neuer Beginn (bisher …)“ steht deshalb nur, wenn sich der
+/// Beginn geändert hat. Eine Änderung allein des Endes ergäbe „Neuer Beginn: X (bisher X)“.
+const TIME_CHANGES: [&str; 1] = ["starts_at"];
 
 /// Name, den der Text verwendet, wenn der Auslöser keinen Anzeigenamen hat. Der Text selbst
 /// („jemand“ / „someone“) steht im Katalog; hier bleibt nur der Merker `actor_known`.
