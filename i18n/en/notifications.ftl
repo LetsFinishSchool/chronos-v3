@@ -26,3 +26,11 @@ notification-appointment-cancelled-body =
         [true] { $actor }
        *[other] Someone
     } cancelled the appointment "{ $title }" in team { $team }. It would have taken place on { $starts_at }.
+
+notification-person-email-confirmation-requested-title = Confirm your email address
+notification-person-email-confirmation-requested-body =
+    Please confirm your email address for Chronos using this link. It is valid for 24 hours:
+
+    { $public_url }{ $url }
+
+    If you did not request this, you can ignore this message.

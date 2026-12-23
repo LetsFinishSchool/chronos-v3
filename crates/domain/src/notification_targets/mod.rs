@@ -2,10 +2,17 @@
 //! Operationen wirken nur auf die eigene Person (K-002); die Bestätigung der Adresse folgt mit
 //! #329, das Versenden mit den Zustellkanälen.
 
+mod confirmation;
+pub(crate) mod confirmation_mail;
 mod email;
 mod push;
 mod targets;
 
+pub use confirmation::{
+    CONFIRMATION_REQUESTED, ConfirmEmail, EmailConfirm, EmailConfirmationRequest,
+    MAX_OPEN_PER_HOUR, RequestEmailConfirmation,
+};
+pub use confirmation_mail::ConfirmationPlanner;
 pub use email::{ClearEmail, EMAIL_MAX_CHARS, EmailClear, EmailSet, SetEmail, validate_email};
 pub use push::{
     AddPushSubscription, FindPushSubscription, ListPushSubscriptions, MAX_SUBSCRIPTIONS_PER_PERSON,

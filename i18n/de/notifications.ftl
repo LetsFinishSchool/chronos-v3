@@ -26,3 +26,11 @@ notification-appointment-cancelled-body =
         [true] { $actor }
        *[other] Jemand
     } hat den Termin „{ $title }“ im Team { $team } abgesagt. Er hätte am { $starts_at } stattgefunden.
+
+notification-person-email-confirmation-requested-title = E-Mail-Adresse bestätigen
+notification-person-email-confirmation-requested-body =
+    Bitte bestätige deine E-Mail-Adresse für Chronos über diesen Link. Er ist 24 Stunden gültig:
+
+    { $public_url }{ $url }
+
+    Wenn du das nicht angefordert hast, kannst du diese Nachricht ignorieren.

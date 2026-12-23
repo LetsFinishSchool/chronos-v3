@@ -5,6 +5,7 @@ mod appointments;
 #[path = "../operationsrahmen/beispiel.rs"]
 mod beispiel;
 mod delivery;
+mod email_confirmation;
 mod heartbeat;
 mod plan;
 mod purge;

@@ -67,6 +67,8 @@ const ENV_WORKER_POLL_MS: &str = "CHRONOS_WORKER_POLL_MS";
 const ENV_WORKER_BATCH_SIZE: &str = "CHRONOS_WORKER_BATCH_SIZE";
 /// Comma-separated event types the `LogConsumer` is registered for.
 const ENV_WORKER_LOG_EVENTS: &str = "CHRONOS_WORKER_LOG_EVENTS";
+/// Links in mails are paths; without the public address they are unusable.
+const ENV_PUBLIC_URL: &str = "CHRONOS_PUBLIC_URL";
 /// Nur für lokale Entwicklung: `serve` und `worker` migrieren vor dem Start selbst.
 const ENV_MIGRATE_ON_START: &str = "CHRONOS_MIGRATE_ON_START";
 
@@ -368,7 +370,11 @@ async fn worker() -> Result<(), Failure> {
     if let Some(push) = push {
         channels.register(push);
     }
-    let renderer = Renderer::new(Catalog::new());
+    let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
+    if public_url.trim().is_empty() {
+        warn!("{ENV_PUBLIC_URL} is not set: links in mails will be relative and unusable");
+    }
+    let renderer = Renderer::new(Catalog::new()).with_public_url(&public_url);
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");

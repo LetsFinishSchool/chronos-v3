@@ -35,10 +35,14 @@ import type {
   NotificationPreferenceSetResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
+  PersonConfirmEmailParams,
+  PersonConfirmEmailResult,
   PersonGetProfileParams,
   PersonGetProfileResult,
   PersonNotificationTargetsParams,
   PersonNotificationTargetsResult,
+  PersonRequestEmailConfirmationParams,
+  PersonRequestEmailConfirmationResult,
   PersonSetEmailParams,
   PersonSetEmailResult,
   PersonUpdateProfileParams,
@@ -89,8 +93,10 @@ export interface Operations {
   "notification_preference.list": { params: NotificationPreferenceListParams; result: NotificationPreferenceListResult };
   "notification_preference.set": { params: NotificationPreferenceSetParams; result: NotificationPreferenceSetResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
+  "person.confirm_email": { params: PersonConfirmEmailParams; result: PersonConfirmEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
+  "person.request_email_confirmation": { params: PersonRequestEmailConfirmationParams; result: PersonRequestEmailConfirmationResult };
   "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
   "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
   "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
@@ -126,8 +132,10 @@ export const operationNames = [
   "notification_preference.list",
   "notification_preference.set",
   "person.clear_email",
+  "person.confirm_email",
   "person.get_profile",
   "person.notification_targets",
+  "person.request_email_confirmation",
   "person.set_email",
   "person.update_profile",
   "push_subscription.add",
