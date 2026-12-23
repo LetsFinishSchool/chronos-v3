@@ -61,7 +61,6 @@ Middleware `require_origin` (gilt für die Browser-Routen, **nicht** für den Ba
 `crates/chronos/tests/auth_http.rs` (Betreiber: Test-Operation `auth_probe.operator_only` mit `Scope::Operator`, im Binary per `register_operation!`), (`#[sqlx::test]`, Mock-Dienst, Cookie-Behälter, geteilte Uhr), Unit-Tests in `crates/web/src/auth/`, `crates/chronos/src/auth_config.rs`, `core::session::keys`, `cli.rs` (Exit 1, Testmodus, echtes `serve` gegen den Mock). `chronos` bindet den Mock nur als Dev-Abhängigkeit (`test-support`).
 
 ## Stolpersteine
-- **Zwei Migrationen mit Version `20261223000000`** (`notification_delivery` aus #379, `session_id_token` aus #381) auf `main`: `sqlx migrate run` und jeder `#[sqlx::test]` scheitern mit `duplicate key … _sqlx_migrations_pkey`. Lokal zum Testen eine Datei vorübergehend umbenennen; die Behebung ist ein eigenes Ticket (Meldung im PR #382).
 - **`serve` in Produktion braucht die Konfiguration.** Tests und `frontend/playwright.config.ts`, die `serve` ohne `CHRONOS_ENV` starten, bekommen Wegwerfwerte; mit Konfiguration verlangen POSTs einen `Origin` (die `cli.rs`-Hilfe sendet ihn).
 - **Staging:** Das Helm-Chart setzt die Variablen seit #162 (Secret `chronos-oidc` von Hand, siehe [Image und Deployment](image-und-deployment.md)). Fehlt das Secret im Cluster, startet der Pod nicht und der Deploy (`--atomic`) rollt zurück.
 - Der Test mit dem Anmeldezustands-Cookie prüft Ablauf mit der Uhr des `Auth`, der Mock prüft Token gegen die echte Zeit.
