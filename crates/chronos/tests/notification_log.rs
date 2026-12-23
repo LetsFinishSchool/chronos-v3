@@ -2,42 +2,14 @@
 //! Voraussetzung: `docker compose up --wait` sowie `DATABASE_URL` und `DATABASE_URL_APP`.
 
 use chronos_core::accounts::find_or_create_by_subject;
-use chronos_core::{ActorKind, Environment, Error, Frame, OutboxEvent, PersonId, Run};
+use chronos_core::{ActorKind, Environment, Frame, PersonId, Run};
 use chronos_domain::notifications::{
-    Channel, EventId, NotificationId, Planned, PlannedNotification, Planner, claim_due,
-    insert_planned, mark_failed, mark_sent, mark_skipped,
+    Channel, EventId, NotificationId, PlannedNotification, claim_due, insert_planned, mark_failed,
+    mark_sent, mark_skipped,
 };
-use chronos_domain::register_planner;
 use serde_json::json;
-use sqlx::{PgConnection, PgPool};
+use sqlx::PgPool;
 use uuid::Uuid;
-
-/// Benachrichtigt alle Mitglieder des Teams, in dem der Termin angelegt wurde.
-struct TeamPlanner;
-
-impl Planner for TeamPlanner {
-    const EVENT: &'static str = "appointment.created";
-
-    async fn plan(
-        connection: &mut PgConnection,
-        event: &OutboxEvent,
-    ) -> Result<Vec<Planned>, Error> {
-        let team: Uuid = event.payload["team_id"].as_str().unwrap().parse().unwrap();
-        let members: Vec<Uuid> =
-            sqlx::query_scalar("SELECT person_id FROM membership WHERE team_id = $1")
-                .bind(team)
-                .fetch_all(connection)
-                .await?;
-        Ok(members
-            .into_iter()
-            .map(|id| Planned {
-                recipient: PersonId::new(id),
-                params: json!({ "title": "Probe" }),
-            })
-            .collect())
-    }
-}
-register_planner!(TeamPlanner);
 
 /// Fest eingetragener Akteur der Art `rule` (Migration `person_kind_rule`).
 const RULE_ACTOR: Uuid = Uuid::from_u128(2);
@@ -479,7 +451,8 @@ async fn every_row_has_a_trigger_actor_and_an_event(pool: PgPool) {
     .fetch_one(&pool)
     .await
     .unwrap();
-    assert_eq!(total, 9);
+    // Zwei Empfänger je Termin: der Planer lässt den Auslöser aus.
+    assert_eq!(total, 6);
     assert_eq!(in_log, total, "die Sicht darf keine Zeile verlieren");
     assert_eq!(without_trigger_or_event, 0);
 }
