@@ -11,6 +11,10 @@ sources:
   - crates/chronos/src/delivery_config.rs
   - crates/chronos/tests/worker/delivery.rs
   - crates/chronos/tests/notification_delivery.rs
+  - issue:#325
+  - crates/channels/src/email.rs
+  - crates/channels/src/email/tests.rs
+  - crates/chronos/src/smtp_config.rs
   - crates/channels/src/lib.rs
   - crates/core/src/costs.rs
   - crates/domain/src/notifications/planner.rs
@@ -29,7 +33,7 @@ last-verified: 2026-12-23
 
 # Zustellung (Tabelle `notification`)
 
-Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf steht seit #323 (siehe unten), konkrete Kanäle sind Folgearbeit (#325, #326).
+Protokoll und Warteschlange in einem: eine Zeile je Ereignis (`outbox.id`), Empfänger und Kanal. Nur Zeilenzugriff und Statusübergänge in `chronos_domain::notifications`; Der Zustelllauf steht seit #323 (siehe unten), der E-Mail-Kanal steht seit #325, Push folgt (#326).
 
 ## Idempotenz
 - `UNIQUE (event_id, recipient, channel)`; `insert_planned` nutzt `ON CONFLICT DO NOTHING` und gibt `false` zurück. Die bestehende Zeile bleibt unverändert (auch `params`).
@@ -78,3 +82,12 @@ pending, sending --mark_skipped--> skipped
 - **Zeitgrenze des Versands:** Der Lauf bricht den Versand einer Zeile (alle Ziele zusammen) nach der Hälfte von `CHRONOS_DELIVERY_STUCK_SECS` mit `failed`/`send_timeout` ab (Ausgang unklar, nicht wiederholt, Rückfall). Sonst könnte `recover` eine noch laufende Zeile beenden und der Push trotzdem ankommen. Kanäle von #325/#326 sollten ihr eigenes, kürzeres Timeout haben.
 - **Grenzen:** `next_attempt_at` berechnet die Anwendung (`Timestamp::now()`), `claimed_at` die Datenbank; bei Uhrabweichung verschiebt sich die Wartezeit um den Versatz. Das Zeitformat des Renderers kennt nur de und en (jede andere Sprache bekäme das deutsche Format); eine neue Sprache braucht dort einen Eintrag.
 - **Stopp:** Ein Stoppsignal wartet einen laufenden Versand ab, höchstens bis zur Hälfte von `CHRONOS_DELIVERY_STUCK_SECS`; wird der Prozess vorher beendet, endet die Zeile als `unknown_outcome`. `params.url` wird nicht geprüft (Planer sind vertrauenswürdig); mit #251 auf relative Pfade einschränken.
+
+## E-Mail-Kanal (#325)
+- **`EmailChannel<S: CostSink>`** (`channels/src/email.rs`) mit `lettre` (Features `builder`, `smtp-transport`, `tokio1`, `tokio1-rustls`, `ring`, `webpki-roots`; kein `native-tls`, `cargo deny` grün). Klartext, UTF-8, Kopfzeile `Auto-Submitted: auto-generated`, Zeitgrenze 30 s. `SmtpConfig`/`SmtpTls` (`starttls` Port 587, `implicit` Port 465); `Debug` verbirgt das Passwort.
+- **Änderung an `Channel::send`:** Es bekommt `&Charge { person, team, trigger_event_id }`. Ohne diese Angaben kann ein Kanal die Kosten nicht zuordnen (K-005); der Zustelllauf (#323) kennt sie aus der Zeile `notification`. Die Aufgabe nannte `CostRecorder`, gemeint ist wie in #321 `CostSink`.
+- **Fehlerabbildung:** 4xx → `retryable`; 5xx und ungültige Empfängeradresse → nicht wiederholbar; keine Verbindung, TLS oder Zeitüberschreitung → `retryable`. Gründe sind feste Texte ohne Adresse und Passwort.
+- **Kosten:** Anbieter `smtp`, Menge 1, nur wenn der Server erreicht wurde (angenommen oder mit SMTP-Code abgelehnt, auch 4xx/5xx). Verbindungs- und Zeitfehler sowie eine Adresse, die gar nicht zum Server geht, kosten nichts. Ein Fehler der `CostSink` macht eine zugestellte Mail nicht zum Fehler (sonst Doppelversand), er wird geloggt. Bis #40 liegt `NoopCostSink` an.
+- **Konfiguration** (`chronos/src/smtp_config.rs`): `CHRONOS_SMTP_HOST|PORT|USER|PASSWORD|FROM|TLS`. Ohne (oder mit leerem) Host: kein Kanal, Warnung im Log, Worker läuft. `FROM` ist mit Host Pflicht; `USER` und `PASSWORD` nur gemeinsam. Fehlermeldungen nennen die Variable, nie den Wert. `chronos worker` baut den Kanal bisher nur und verwirft ihn; #323 registriert ihn.
+- **Lizenz:** `quoted_printable` (von `lettre` mit `builder`) ist 0BSD, daher in `deny.toml` unter `licenses.allow`.
+- **Tests:** In-Modul-Tests mit einem Tokio-Listener als Mock-SMTP-Server (kein weiterer Dev-Abhängigkeits-Zugang): Erfolg, 4xx nach `RCPT` und nach `DATA`, 5xx, nicht erreichbar, ungültige Adresse. Der Test baut den Transport mit `builder_dangerous` (ohne TLS) über den privaten Konstruktor `with_transport`.
