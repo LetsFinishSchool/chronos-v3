@@ -794,6 +794,160 @@ def counter_field_section(bp):
     return Section("Textbereich mit Zähler", specimens, notes)
 
 
+# --- Nachrichtenblase ---------------------------------------------------
+
+BUBBLE_MAX = T.px("size.text-max")
+BUBBLE_MENU = dict(BUTTON_VARIANTS[1], key="message.more", sample="Weitere Aktionen", icon="ellipsis",
+                   icon_only=True)
+BUBBLE_SYSTEM_STYLE = "body-s-regular"
+BUBBLE_TIME_STYLE = "caption"
+OWN_NAME = ("message.own", "Du")
+UNKNOWN_NAME = ("message.unknown", "Unbekannt")
+DELETED_TEXT = ("message.deleted", "Nachricht gelöscht")
+REPORTED_TEXT = ("message.reported", "Von dir gemeldet")
+SYSTEM_ICONS = dict(moved="clock", place="map-pin", cancelled="ban", reinstated="refresh-cw")
+BUBBLE_SAMPLES = [
+    ("fremd", dict(kind="other", name="Emma Brandt", time="09:15",
+                   text="Ich bringe Kuchen mit.\nKann jemand die Getränke übernehmen?")),
+    ("eigen", dict(kind="own", time="09:18", text="Getränke übernehme ich.")),
+    ("fremd, ohne Anzeigename", dict(kind="other", name=None, time="09:21", text="Bin etwas später da.")),
+    ("fremd, gemeldet", dict(kind="other", name="Jonas Keller", time="09:30", text="Das ist doch Quatsch.",
+                              reported=True)),
+    ("gelöscht", dict(kind="deleted")),
+    ("System: Termin verschoben", dict(kind="system", icon="clock", time="Fr 11. Dez, 18:42",
+                                       text="Termin verschoben: Mo, 14. Dez, 19:00 → Di, 15. Dez, 19:30 Uhr"
+                                            " (Europe/Berlin)")),
+    ("System: Ort geändert", dict(kind="system", icon="map-pin", time="Fr 11. Dez, 18:44",
+                                  text="Ort geändert: Gemeindehaus St. Markus → Pfarrsaal")),
+    ("System: Termin entfällt", dict(kind="system", icon="ban", time="Sa 12. Dez, 08:05", text="Termin entfällt")),
+    ("System: findet wieder statt", dict(kind="system", icon="refresh-cw", time="Sa 12. Dez, 10:20",
+                                         text="Termin findet wieder statt")),
+]
+
+
+def bubble_width(width):
+    """Breite der Blase: Spalte ohne Platz für den Menü-Button, höchstens so breit wie Fließtext."""
+    return min(width - CONTROL - T.px("space.2"), BUBBLE_MAX)
+
+
+def draw_bubble_head(pen, x, y, width, name, time):
+    """Name (fett) und Zeit; die Zeit steht daneben, wenn sie passt, sonst darunter."""
+    nw, nh = pen.text(x, y, name, "body-s-semibold", "text.primary", width=width)
+    tw, th = Pen().text(0, 0, time, "body-s-regular", "text.secondary")
+    nw *= LABEL_RENDER_FACTOR  # fetter Text wird breiter gesetzt, als gemessen
+    if nw + T.px("space.2") + tw <= width:
+        pen.text(x + nw + T.px("space.2"), y, time, "body-s-regular", "text.secondary")
+        return nh
+    return nh + pen.text(x, y + nh, time, "body-s-regular", "text.secondary")[1]
+
+
+def draw_bubble(pen, x, y, width, msg, menu=True):
+    """Nutzernachricht: Blase mit Kopf und Text, daneben der Button „Weitere Aktionen“, bei Meldung der Hinweis.
+
+    Eigene Nachrichten stehen rechts, Fläche {bg.brand-subtle}, Name „Du“; fremde links. Gibt Höhe und die Ecke
+    unter dem Button zurück (für ein Menü).
+    """
+    own = msg["kind"] == "own"
+    bw = bubble_width(width)
+    pad, gap = T.px("space.3"), T.px("space.2")
+    inner = bw - 2 * pad
+    name = OWN_NAME[1] if own else (msg.get("name") or UNKNOWN_NAME[1])
+
+    def content(pen_, left, top):
+        h = draw_bubble_head(pen_, left, top, inner, name, msg["time"]) + T.px("space.1")
+        return h + pen_.text(left, top + h, msg["text"], "body-m-regular", "text.primary", width=inner)[1]
+
+    x_bubble = x + width - bw if own else x
+    h = 2 * pad + content(Pen(), 0, 0)
+    pen.rect(x_bubble, y, bw, h, fill=T.color("bg.brand-subtle" if own else "bg.surface"),
+             stroke=T.color("border.brand" if own else "border.default"), radius=T.px("radius.xl"))
+    content(pen, x_bubble + pad, y + pad)
+    anchor = None
+    if menu:
+        mx = x_bubble - gap - CONTROL if own else x_bubble + bw + gap
+        draw_button(BUBBLE_MENU, "normal")(pen, mx, y)
+        anchor = (mx, y + CONTROL + T.px("space.1"), own)
+    if msg.get("reported"):
+        pen.icon("info", x_bubble, y + h + T.px("space.1") + (BODY_S_LINE - ICON_SM) / 2, ICON_SM, "text.secondary")
+        h += T.px("space.1") + pen.text(x_bubble + ICON_SM + T.px("space.2"), y + h + T.px("space.1"),
+                                          REPORTED_TEXT[1], "body-s-regular", "text.secondary")[1]
+    return h, anchor
+
+
+def draw_deleted(pen, x, y, width):
+    """Platzhalter für eine gelöschte Nachricht: gedämpft, ohne Name, Zeit und Menü, links."""
+    pad, gap = T.px("space.3"), T.px("space.2")
+    tw, th = Pen().text(0, 0, DELETED_TEXT[1], "body-s-regular", "text.muted")
+    h = max(th, ICON_SM) + 2 * T.px("space.2")
+    pen.rect(x, y, min(width, pad * 2 + ICON_SM + gap + tw), h, fill=T.color("bg.muted"),
+             stroke=T.color("border.default"), radius=T.px("radius.xl"))
+    pen.icon("trash-2", x + pad, y + (h - ICON_SM) / 2, ICON_SM, "text.muted")
+    pen.text(x + pad + ICON_SM + gap, y + (h - th) / 2, DELETED_TEXT[1], "body-s-regular", "text.muted")
+    return h
+
+
+def draw_system_message(pen, x, y, width, msg):
+    """Systemnachricht: zentrierte, dezente Zeile mit Symbol, Zeit darunter; kein Name, kein Menü."""
+    gap = T.px("space.2")
+    text_w = width - 2 * (ICON_SM + gap)
+    lines, _, _ = measure_text(msg["text"], T.type_style(BUBBLE_SYSTEM_STYLE)["size"],
+                               T.type_style(BUBBLE_SYSTEM_STYLE)["line"], text_w)
+    line_h = T.type_style(BUBBLE_SYSTEM_STYLE)["line"]
+    widest = max(Pen().text(0, 0, l, BUBBLE_SYSTEM_STYLE, "text.secondary")[0] for l in lines)
+    left = x + (width - widest - ICON_SM - gap) / 2
+    pen.icon(msg["icon"], left, y + (line_h - ICON_SM) / 2, ICON_SM, "text.muted")
+    for n, line in enumerate(lines):
+        pen.centered(left + ICON_SM + gap, y + n * line_h, widest, line_h, line, BUBBLE_SYSTEM_STYLE, "text.secondary")
+    top = y + len(lines) * line_h
+    time_h = T.type_style(BUBBLE_TIME_STYLE)["line"]
+    pen.centered(x, top, width, time_h, msg["time"], BUBBLE_TIME_STYLE, "text.muted")
+    return top + time_h - y
+
+
+def draw_chat_message(pen, x, y, width, msg, menu=True):
+    """Eine Nachricht je nach Art; gibt (Höhe, Menü-Anker oder None) zurück."""
+    if msg["kind"] == "system":
+        return draw_system_message(pen, x, y, width, msg), None
+    if msg["kind"] == "deleted":
+        return draw_deleted(pen, x, y, width), None
+    return draw_bubble(pen, x, y, width, msg, menu)
+
+
+def bubble_section(bp):
+    width = content_width(bp)
+    specimens = [Specimen("Nachrichtenblase · %s" % name, lambda pen, x, y, m=msg: (
+        width, draw_chat_message(pen, x, y, width, m)[0])) for name, msg in BUBBLE_SAMPLES]
+    notes = [
+        "Neue Komponente aus Task 425 (Story 73), hier festgelegt. Eine Nachricht im Verlauf eines Termins in vier"
+        " Arten: fremd, eigen, gelöscht und System. Sie ist für Story 73 (Nutzernachrichten), 74 (Systemnachrichten),"
+        " 419 (Löschen) und 420 (Melden) gemeinsam nötig und gebündelt, damit alle Arten dieselbe Zeile, dieselben"
+        " Abstände und dieselbe Bedienung haben.",
+        "Fremd: Blase links ({bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Innenabstand {space.3}),"
+        " Kopf aus Name ({typography.style.body-s-semibold}, {text.primary}) und Zeit ({typography.style.body-s-regular},"
+        " {text.secondary}) in einer Zeile, sonst die Zeit darunter; Text {typography.style.body-m-regular},"
+        " Zeilenumbrüche bleiben, Abstand {space.1}. Ohne Anzeigename steht message.unknown „Unbekannt“.",
+        "Eigen: Blase rechts ({bg.brand-subtle}, Rahmen {border.brand}), Name message.own „Du“. Der Unterschied"
+        " liegt in Ausrichtung und Beschriftung, nicht nur in der Farbe (K-012 Regel 2).",
+        "Breite der Blase: Spalte minus Button ({size.control}) minus {space.2}, höchstens {size.text-max}. Daneben,"
+        " außen, der Icon-Button message.more „Weitere Aktionen“ mit ellipsis (aria-label, aria-haspopup=menu): rechts"
+        " von fremden, links von eigenen Blasen, oben bündig. Der Inhalt des Menüs gehört zum Bildschirm, nicht zur"
+        " Komponente.",
+        "Gemeldet: unter der Blase message.reported „Von dir gemeldet“ mit info ({size.icon-sm}, {text.secondary},"
+        " {typography.style.body-s-regular}). Der Hinweis ist Text und hängt als aria-describedby an der Blase.",
+        "Gelöscht: Platzhalter message.deleted „Nachricht gelöscht“ mit trash-2 ({text.muted}), Fläche {bg.muted},"
+        " Rahmen {border.default}, {typography.style.body-s-regular}; ohne Name, Zeit und Menü, immer links, so breit"
+        " wie sein Text. Er bleibt an der Stelle der Nachricht.",
+        "System: zentrierte Zeile ohne Fläche und Rahmen: Symbol ({size.icon-sm}, {text.muted}) und Text"
+        " ({typography.style.body-s-regular}, {text.secondary}), darunter die Zeit ({typography.style.caption},"
+        " {text.muted}); ohne Name und ohne Menü. Symbole: clock (verschoben), map-pin (Ort), ban (entfällt),"
+        " refresh-cw (findet wieder statt). Sie ist als Teil der Liste lesbar; Hilfstechnik hört den Text wie bei"
+        " jeder Zeile, role=status ist nicht gesetzt (der Verlauf wird nicht automatisch nachgeladen).",
+        "Semantik: Die Liste ist eine Liste (ul, li je Nachricht); Zeit steht im time-Element mit datetime. Die"
+        " Zeitangabe zeigt die Zeit der Person (S16), bei Systemnachrichten zu Terminzeiten die Zeitzone des Termins.",
+    ]
+    return Section("Nachrichtenblase", specimens, notes)
+
+
 # --- Dialog -----------------------------------------------------------
 
 DIALOG_TITLE = ("dialog.title", "Termin entfallen lassen?")
@@ -1599,7 +1753,7 @@ def symbol_section():
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            toggle_section(bp), field_section(bp), counter_field_section(bp), dialog_section(bp), sheet_section(bp),
+            toggle_section(bp), field_section(bp), counter_field_section(bp), bubble_section(bp), dialog_section(bp), sheet_section(bp),
             sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), date_tile_section(), next_card_section(bp),
             symbol_section()]
 
@@ -1633,6 +1787,8 @@ MISSING_TOKENS = "\n".join([
     " festgelegt. Datumskachel {size.date-tile} (%d px) und {size.date-tile-large} (%d px)."
     % (DATE_TILE, DATE_TILE_LARGE),
     "· Maße ohne Token: Feldbreite 288 px (Hälfte von {size.text-max}), Höhe des Textbereichs 96 px.",
+    "· Textbereich mit Zähler und Nachrichtenblase: neue Komponenten aus Task 425 (Story 73), hier festgelegt."
+    " Ohne Token: Warnschwelle des Zählers bei 90 Prozent des Limits. Im Symbolsatz fehlt flag für „Melden“.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",
 ])
 
