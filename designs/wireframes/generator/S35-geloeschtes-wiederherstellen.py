@@ -1,0 +1,355 @@
+"""Wireframe zu Story 35 „Gelöschtes wiederherstellen“ (Task 409).
+
+Dieses Skript ist die Quelle von S35-geloeschtes-wiederherstellen.excalidraw und .svg.
+Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
+Es überschreibt beide Dateien und die Handarbeit geht verloren.
+
+Die Seite „Gelöscht“ steht im App-Rahmen aus S105 (über S9). Teamliste, Baum und Löschdialog kommen aus
+S12-team-loeschen.py, Terminliste und Löschdialog des Termins aus S143-termin-loeschen.py, das Rahmenlayout aus
+S239-terminliste.py, die Abmelde-Weiterleitung aus S30-profil.py.
+
+Aufruf: python3 -I designs/wireframes/generator/S35-geloeschtes-wiederherstellen.py
+"""
+import importlib.util
+import os
+import sys
+
+# -I nimmt das Skriptverzeichnis nicht in sys.path auf.
+GENERATOR_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, GENERATOR_DIR)
+
+from wirelib import wrap  # noqa: E402
+
+
+def load(filename):
+    """Lädt ein Nachbarskript; die Dateinamen haben einen Bindestrich und sind nicht importierbar."""
+    spec = importlib.util.spec_from_file_location(filename, os.path.join(GENERATOR_DIR, filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+s12 = load("S12-team-loeschen.py")
+s143 = load("S143-termin-loeschen.py")
+s30 = load("S30-profil.py")
+tl = s143.tl
+s9 = tl.s9
+s105 = tl.s105
+T = s105.T
+Pen = s105.Pen
+
+SECONDARY = s105.BUTTON_VARIANTS[1]
+ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
+ALERT_WARNING = s105.ALERT_VARIANTS[2]
+ALERT_ERROR = s105.ALERT_VARIANTS[3]
+
+BTN_RESTORE = dict(SECONDARY, key="deleted-restore", sample="Wiederherstellen")
+BTN_RETRY = dict(SECONDARY, key="deleted-retry", sample="Erneut versuchen", icon="refresh-cw")
+
+NAME = "Maria Becker"
+ACCOUNT = dict(name=NAME, items=[dict(label="Profil", icon="circle-user"),
+                                 dict(label="Gelöscht", icon="trash-2"), s105.ACCOUNT_ITEMS[0]])
+
+TEAM, SUBTEAM, APPT = "team", "subteam", "appointment"
+INDENT = T.px("space.6")
+LEAD = max(s105.AVATAR_SIZE, s105.DATE_TILE)
+ICON_SM = s105.ICON_SM
+SKELETON_ROWS = 3
+
+# Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026 (wie in S143 und S239). Die Frist von 30 Tagen
+# zählt ab dem Löschen: Löschdatum plus 30 Tage minus heute ergibt die Restzeit.
+TITLE = "Gelöscht"
+INTRO = "Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen. Danach sind sie endgültig weg."
+EMPTY_TEXT = "Nichts gelöscht in den letzten 30 Tagen."
+LOAD_ERROR = "Die gelöschten Einträge konnten nicht geladen werden."
+
+
+def sub(title, parent):
+    return dict(kind=SUBTEAM, title=title, meta="Unter-Team von %s" % parent)
+
+
+def appt(title, team, when, date, time):
+    """when: (Wochentag, Tag, Monat) für die Datumskachel; date: Datum der Zeile, z. B. 07.01.2027."""
+    return dict(kind=APPT, title=title, when=when, team=team, meta="%s · %s, %s, %s" % (team, when[0], date, time))
+
+
+GROUP_CHILDREN = [
+    sub("Gruppe Füchse", "Jugendkreis"),
+    sub("Gruppe Wölfe", "Jugendkreis"),
+    sub("Zeltlager-Team", "Gruppe Wölfe"),
+    appt("Planungstreffen Zeltlager", "Zeltlager-Team", ("Do", "7", "Jan"), "07.01.2027", "19:00 Uhr"),
+    appt("Gruppenstunde", "Gruppe Wölfe", ("Mi", "13", "Jan"), "13.01.2027", "17:00 Uhr"),
+    appt("Gruppenstunde", "Gruppe Füchse", ("Do", "14", "Jan"), "14.01.2027", "17:00 Uhr"),
+    appt("Jahresplanung Jugendkreis", "Jugendkreis", ("Sa", "16", "Jan"), "16.01.2027", "10:00 Uhr"),
+    appt("Winterfahrt", "Jugendkreis", ("Fr", "22", "Jan"), "22.01.2027", "18:00 Uhr"),
+]
+
+LEITERRUNDE = dict(kind=APPT, id="leiterrunde", title="Leiterrunde Dezember", when=("Mo", "14", "Dez"),
+                   team="Leitungsteam", meta="Leitungsteam · Mo, 14.12.2026, 19:00 Uhr", by=NAME, on="14.12.2026",
+                   rest=30)
+BIBER = dict(kind=SUBTEAM, id="biber", title="Gruppe Biber", meta="Unter-Team von Bezirk Nord", by="Jonas Weber",
+             on="10.12.2026", rest=26)
+JUGENDKREIS = dict(kind=TEAM, id="jugendkreis", title="Jugendkreis", by=NAME, on="26.11.2026", rest=12,
+                   meta="Team · kommt mit 3 Unter-Teams und 5 Terminen zurück", children=GROUP_CHILDREN)
+ELTERNABEND = dict(kind=APPT, id="elternabend", title="Elternabend Zeltlager 2027", when=("Di", "12", "Jan"),
+                   team="Jugendkreis", meta="Jugendkreis · Di, 12.01.2027, 18:00 Uhr", by="Jonas Weber",
+                   on="24.11.2026", rest=10)
+BLOCKED = "Zuerst Team „Jugendkreis“ wiederherstellen"
+ELTERNABEND_BLOCKED = dict(ELTERNABEND, blocked=BLOCKED)
+
+ITEMS = [LEITERRUNDE, BIBER, JUGENDKREIS, ELTERNABEND_BLOCKED]
+ITEMS_AFTER_TEAM = [LEITERRUNDE, BIBER, ELTERNABEND]
+
+
+# --- Bausteine ------------------------------------------------------------------
+
+def link_text(pen, x, y, text, width=None, style="nav", color="text.brand"):
+    """Text als Link in {text.brand}, jede Zeile unterstrichen; gibt die Höhe zurück."""
+    h = pen.text(x, y, text, style, color, width=width)[1]
+    size, line = T.type_style(style)["size"], T.type_style(style)["line"]
+    for n, part in enumerate(wrap(text, width, size) if width else [text]):
+        lw = Pen().text(0, 0, part, style, color)[0]
+        base = y + n * line + line - 3
+        pen.line(x, base, x + lw, base, T.color(color), width=1)
+    return h
+
+
+def draw_disclosure(pen, x, y, expanded, count, disabled=False):
+    """Link „Enthaltene anzeigen (8)“ mit Winkel; aria-expanded."""
+    label = "%s (%d)" % ("Enthaltene ausblenden" if expanded else "Enthaltene anzeigen", count)
+    color = "text.muted" if disabled else "text.brand"
+    lw, lh = Pen().text(0, 0, label, "nav", color)
+    pen.icon("chevron-down" if expanded else "chevron-right", x, y + (lh - ICON_SM) / 2, ICON_SM, color)
+    pen.text(x + ICON_SM + T.px("space.1"), y, label, "nav", color)
+    return lh
+
+
+def draw_lead(pen, x, y, item):
+    if item["kind"] == APPT:
+        s105.draw_date_tile(pen, x, y, item["when"])
+    else:
+        s105.draw_avatar(pen, x, y, item["title"])
+
+
+def draw_entry(pen, x, y, width, bp, item, ctx, child=False, separator=False):
+    """Eine Zeile der Liste: Kennzeichen, Titel, Angaben, rechts „Wiederherstellen“; gibt die Höhe zurück.
+
+    Eine Zeile mit Hinweis „Zuerst Team … wiederherstellen“ hat keinen Button. Auf Mobil steht der Button unter dem Text.
+    """
+    pad, pad_y, gap = T.px("space.4"), T.px("space.3"), T.px("space.3")
+    mobile = s9.is_mobile(bp)
+    lead_x = x + pad + (INDENT if child else 0)
+    text_x = lead_x + LEAD + gap
+    right = x + width - pad
+    blocked = item.get("blocked")
+    busy = ctx.get("busy")
+    state = "laden" if busy == item.get("id") else ("deaktiviert" if busy else "normal")
+    bw, bh = s9.button(Pen(), BTN_RESTORE, "normal", 0, 0)
+    side = (bw + gap) if not blocked and not mobile else 0
+    text_w = right - text_x - side
+
+    cy = y + pad_y
+    cy += pen.text(text_x, cy, item["title"], "body-m-semibold", "text.primary", width=text_w)[1]
+    cy += pen.text(text_x, cy, item["meta"], "body-s-regular", "text.secondary", width=text_w)[1]
+    if not child:
+        line = "Gelöscht von %s am %s · noch %d Tage" % (item["by"], item["on"], item["rest"])
+        cy += pen.text(text_x, cy, line, "body-s-regular", "text.secondary", width=text_w)[1]
+    if item.get("children") and not child:
+        expanded = item["id"] in ctx.get("expanded", ())
+        cy += T.px("space.1") + draw_disclosure(pen, text_x, cy + T.px("space.1"), expanded, len(item["children"]),
+                                                 busy == item["id"])
+    if blocked:
+        cy += T.px("space.1") + link_text(pen, text_x, cy + T.px("space.1"), blocked, text_w)
+    content_bottom = cy
+    if mobile and not blocked:
+        content_bottom += T.px("space.2") + bh
+    height = max(content_bottom, y + pad_y + LEAD) + pad_y - y
+
+    if separator:
+        pen.line(lead_x if child else x, y, x + width, y, T.color("border.default"))
+    if child:
+        gx = x + pad + INDENT / 2
+        pen.line(gx, y, gx, y + height, T.color("border.default"))
+    draw_lead(pen, lead_x, y + pad_y, item)
+    if not blocked:
+        if mobile:
+            s9.button(pen, dict(BTN_RESTORE), state, text_x, content_bottom - bh)
+        else:
+            s9.button(pen, BTN_RESTORE, state, right - bw, y + (height - bh) / 2)
+    return height
+
+
+def flatten(items, ctx):
+    rows = []
+    for item in items:
+        rows.append((item, False))
+        if item.get("children") and item["id"] in ctx.get("expanded", ()):
+            rows += [(dict(child, blocked=BLOCKED, id="%s-%d" % (item["id"], n)), True)
+                     for n, child in enumerate(item["children"])]
+    return rows
+
+
+def draw_list(pen, x, y, width, bp, items, ctx):
+    """Liste der wiederherstellbaren Einträge, neueste Löschung zuerst; die Unter-Teams und Termine einer Löschung
+    stehen eingerückt unter ihrem Team (Einrückung wie S10)."""
+    rows = flatten(items, ctx)
+    heights = [draw_entry(Pen(), x, 0, width, bp, item, ctx, child) for item, child in rows]
+    pen.rect(x, y, width, sum(heights), fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.xl"))
+    top = y
+    for n, ((item, child), h) in enumerate(zip(rows, heights)):
+        draw_entry(pen, x, top, width, bp, item, ctx, child, separator=n > 0)
+        top += h
+    return sum(heights)
+
+
+def draw_skeleton(pen, x, y, width, bp):
+    """Skelett der Liste: Kachel, zwei Balken und der Button als Balken in {bg.muted}."""
+    muted = T.color("bg.muted")
+    pad, pad_y, gap = T.px("space.4"), T.px("space.3"), T.px("space.3")
+    row_h = LEAD + 2 * pad_y
+    pen.rect(x, y, width, row_h * SKELETON_ROWS, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+             radius=T.px("radius.xl"))
+    text_x = x + pad + LEAD + gap
+    for n in range(SKELETON_ROWS):
+        top = y + n * row_h
+        if n:
+            pen.line(x, top, x + width, top, T.color("border.default"))
+        pen.rect(x + pad, top + pad_y, LEAD, LEAD, fill=muted, stroke=muted, radius=T.px("radius.lg"))
+        bar_w = (x + width - pad - text_x) * (0.45 if s9.is_mobile(bp) else 0.35)
+        pen.rect(text_x, top + pad_y + 6, bar_w, T.px("space.4"), fill=muted, stroke=muted, radius=T.px("radius.md"))
+        pen.rect(text_x, top + pad_y + 32, bar_w * 1.4, T.px("space.3"), fill=muted, stroke=muted,
+                 radius=T.px("radius.md"))
+        if not s9.is_mobile(bp):
+            bw = s9.button_width(BTN_RESTORE)
+            pen.rect(x + width - pad - bw, top + (row_h - s105.CONTROL) / 2, bw, s105.CONTROL, fill=muted,
+                     stroke=muted, radius=s105.CONTROL / 2)
+    return row_h * SKELETON_ROWS
+
+
+def draw_notice(pen, x, y, width, variant, text, closable, actions=(), busy_text=None):
+    """Meldung wie Alert aus S105 mit Aktionszeile unter dem Text; die Aktionen sind Textlinks in {text.brand}.
+
+    busy_text ersetzt die Aktionen, solange eine läuft. Gibt (Breite, Höhe) zurück.
+    """
+    pad, gap = T.px("space.4"), T.px("space.3")
+    close = s105.CONTROL
+    text_w = width - 2 * pad - s105.ICON_LG - gap - ((close + gap) if closable else 0)
+    text_h = Pen().text(0, 0, text, "body-m-regular", "text.primary", width=text_w)[1]
+    action_h = 0
+    if busy_text:
+        action_h = T.px("space.2") + Pen().text(0, 0, busy_text, "body-s-regular", "text.muted", width=text_w)[1]
+    elif actions:
+        action_h = T.px("space.2") + T.type_style("nav")["line"]
+    h = max(text_h + action_h + 2 * pad, close + 2 * T.px("space.2") if closable else 0)
+    pen.rect(x, y, width, h, fill=T.color(variant["fill"]), stroke=T.color(variant["border"]),
+             radius=T.px("radius.lg"))
+    left = x + pad + s105.ICON_LG + gap
+    pen.icon(variant["symbol"], x + pad, y + pad, s105.ICON_LG, variant["text"])
+    pen.text(left, y + pad, text, "body-m-regular", "text.primary", width=text_w)
+    top = y + pad + text_h + T.px("space.2")
+    if busy_text:
+        pen.text(left, top, busy_text, "body-s-regular", "text.muted", width=text_w)
+    else:
+        cx = left
+        for label in actions:
+            lw = Pen().text(0, 0, label, "nav", "text.brand")[0]
+            link_text(pen, cx, top, label)
+            cx += lw + T.px("space.6")
+    if closable:
+        bx, by = x + width - T.px("space.2") - close, y + T.px("space.2")
+        pen.rect(bx, by, close, close, stroke=T.color("border.control"), radius=close / 2)
+        s105.draw_close_icon(pen, bx, by, close, "text.secondary")
+    return width, h
+
+
+def notice(width, variant, text, closable=True, actions=(), busy_text=None):
+    return lambda pen, x, y: draw_notice(pen, x, y, width, variant, text, closable, actions, busy_text)[1]
+
+
+# --- Seite „Gelöscht“ -----------------------------------------------------------
+
+def head(width):
+    def draw(pen, x, y):
+        h = pen.text(x, y, TITLE, "heading-h1", "text.primary", width=width)[1] + T.px("space.2")
+        return h + pen.text(x, y + h, INTRO, "body-m-regular", "text.secondary", width=width)[1]
+    return draw
+
+
+def listing(width, bp, items, ctx=None):
+    return lambda pen, x, y: draw_list(pen, x, y, width, bp, items, ctx or {})
+
+
+def page(items, ctx=None, before=()):
+    """Seite mit Kopf, optionalen Meldungen (before: Funktionen von width) und Liste."""
+    def factory(width, bp):
+        return [head(width)] + [part(width) for part in before] + [listing(width, bp, items, ctx)]
+    return factory
+
+
+def framed(parts_factory, active="geloescht"):
+    return s9.framed_screen(parts_factory, active)
+
+
+def menu_screen(parts_factory, active="teams"):
+    """Seite im App-Rahmen mit geöffnetem Konto-Menü (Eintrag „Gelöscht“), sonst wie s9.framed_screen."""
+    def draw(pen, x, y, bp):
+        _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", active)
+        column = min(aw - 2 * T.px(bp["side"]), T.px("size.content-max"))
+        parts = parts_factory(column, bp)
+        top = ay + T.px(s9.FRAME_TOP)
+        height = s9.frame_height(bp, top + s9.stack(Pen(), 0, 0, parts))
+        draw_frame, _ = s105.draw_app_frame(bp["width"], height, "in", active, True, account=ACCOUNT)
+        draw_frame(pen, x, y, "frame")
+        s9.stack(pen, x + ax + (aw - column) / 2, y + top, parts)
+        draw_frame(pen, x, y, "menu")
+        return height
+    return draw
+
+
+def page_loading(width, bp):
+    return [head(width), lambda pen, x, y: draw_skeleton(pen, x, y, width, bp)]
+
+
+def page_empty(width, bp):
+    return [head(width), lambda pen, x, y: tl.draw_empty(pen, x, y, width, EMPTY_TEXT)]
+
+
+def page_error(width, bp):
+    return [head(width), tl.error_block(width, LOAD_ERROR, BTN_RETRY)]
+
+
+SCREENS = [
+    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt", draw=framed(page(ITEMS)), page=True,
+         notes=[]),
+    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe ausgeklappt",
+         draw=framed(page(ITEMS, dict(expanded={"jugendkreis"}))), page=True, notes=[]),
+    dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“", draw=menu_screen(s9.page_list),
+         page=True, active="teams", notes=[]),
+]
+
+NOT_APPLICABLE = []
+CANVAS_NOTES = ["Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409)."]
+
+
+def layout_line(screen, bp):
+    """Erste Anmerkung je Rahmen; die Seite „Gelöscht“ liegt im Konto-Menü und hat keinen Navigationspunkt."""
+    active = screen.get("active", "geloescht")
+    if active in s9.NAV_LABELS or screen.get("dialog"):
+        return s9.frame_line(bp, not screen.get("page"), active, screen.get("column", "{size.content-max}"))
+    return ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; kein Navigationspunkt aktiv, die"
+            " Seite erreicht man über das Konto-Menü), Inhalt mittig in höchstens {size.content-max}; Rand oben"
+            " {%s}, seitlich {%s}" % (bp["range"], s9.FRAME_TOP, bp["side"]))
+
+
+tl.layout_line = layout_line
+
+
+def main():
+    tl.write_wireframe("S35-geloeschtes-wiederherstellen",
+                       "S35 Gelöschtes wiederherstellen: Wireframe zu Ticket 35 (Task 409)", CANVAS_NOTES, SCREENS,
+                       NOT_APPLICABLE)
+
+
+if __name__ == "__main__":
+    main()

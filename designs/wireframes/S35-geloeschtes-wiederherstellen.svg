@@ -1,0 +1,860 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="4976" viewBox="-40 -64 3934.9 4976">
+<rect x="-40" y="-64" width="3934.9" height="4976" fill="#ffffff"/>
+<rect x="0" y="128" width="320" height="4744" fill="none" stroke="#bbbbbb"/>
+<text x="0" y="120" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
+<rect x="832" y="128" width="768" height="2836" fill="none" stroke="#bbbbbb"/>
+<text x="832" y="120" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
+<rect x="2112" y="128" width="1280" height="2676" fill="none" stroke="#bbbbbb"/>
+<text x="2112" y="120" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Desktop 1280 px</text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="28" fill="#4b5563"><tspan x="0" y="27.8">S35 Gelöschtes wiederherstellen: Wireframe zu Ticket 35 (Task 409)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="15" fill="#374151"><tspan x="0" y="60.25">Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="159.6">Seite „Gelöscht“ · Zustand</tspan><tspan x="16" y="179.6">Normal: Gruppe eingeklappt</tspan></text>
+<rect x="0" y="196" width="320" height="1272" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="0" y="196" width="320" height="1272" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<polyline points="40.999,217.275 36.788,214.844 32.0,214.0 27.212,214.844 23.001,217.275 19.876,221.0 18.213,225.569 18.213,230.431 19.876,235.0 23.001,238.724 27.212,241.155 32.0,242.0 36.788,241.155 40.999,238.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="32.0" y1="228.0" x2="38.3" y2="221.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="42.5" cy="217.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="56" y="234.3">Chronos</tspan></text>
+<rect x="260" y="206.0" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="282.0" cy="228.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="282.0" cy="226.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="277.0,236.662 277.0,235.0 277.025,234.687 277.098,234.382 277.218,234.092 277.382,233.824 277.586,233.586 277.824,233.382 278.092,233.218 278.382,233.098 278.687,233.025 279.0,233.0 285.0,233.0 285.313,233.025 285.618,233.098 285.908,233.218 286.176,233.382 286.414,233.586 286.618,233.824 286.782,234.092 286.902,234.382 286.975,234.687 287.0,235.0 287.0,236.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="1396" width="304" height="64" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="56.0" y="1405.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="80.0,1410.0 80.0,1413.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="88.0,1410.0 88.0,1413.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="77.0,1411.0 91.0,1411.0 91.313,1411.025 91.618,1411.098 91.908,1411.218 92.176,1411.382 92.414,1411.586 92.618,1411.824 92.782,1412.092 92.902,1412.382 92.975,1412.687 93.0,1413.0 93.0,1427.0 92.975,1427.313 92.902,1427.618 92.782,1427.908 92.618,1428.176 92.414,1428.414 92.176,1428.618 91.908,1428.782 91.618,1428.902 91.313,1428.975 91.0,1429.0 77.0,1429.0 76.687,1428.975 76.382,1428.902 76.092,1428.782 75.824,1428.618 75.586,1428.414 75.382,1428.176 75.218,1427.908 75.098,1427.618 75.025,1427.313 75.0,1427.0 75.0,1413.0 75.025,1412.687 75.098,1412.382 75.218,1412.092 75.382,1411.824 75.586,1411.586 75.824,1411.382 76.092,1411.218 76.382,1411.098 76.687,1411.025 77.0,1411.0 77.0,1411.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.0,1417.0 93.0,1417.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="61.739999999999995" y="1447.2">Termine</tspan></text>
+<rect x="208.0" y="1405.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="240.0,1429.0 240.0,1427.0 239.951,1426.374 239.804,1425.764 239.564,1425.184 239.236,1424.649 238.828,1424.172 238.351,1423.764 237.816,1423.436 237.236,1423.196 236.626,1423.049 236.0,1423.0 230.0,1423.0 229.374,1423.049 228.764,1423.196 228.184,1423.436 227.649,1423.764 227.172,1424.172 226.764,1424.649 226.436,1425.184 226.196,1425.764 226.049,1426.374 226.0,1427.0 226.0,1429.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,1411.128 240.974,1411.523 241.811,1412.158 242.454,1412.989 242.858,1413.958 242.996,1415.0 242.858,1416.042 242.454,1417.011 241.811,1417.842 240.974,1418.477 240.0,1418.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,1429.0 246.0,1427.0 245.965,1426.475 245.861,1425.958 245.691,1425.46 245.456,1424.989 245.161,1424.552 244.812,1424.158 244.414,1423.814 243.974,1423.524 243.5,1423.295 243.0,1423.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="233.0" cy="1415.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="220.1" y="1447.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="323.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="16.0" y="357.6">Gelöschte Teams und Termine</tspan><tspan x="16.0" y="381.6">kannst du 30 Tage lang</tspan><tspan x="16.0" y="405.6">wiederherstellen. Danach sind</tspan><tspan x="16.0" y="429.6">sie endgültig weg.</tspan></text>
+<rect x="16.0" y="460" width="288" height="896" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="489.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="510.9">Leitungsteam · Mo,</tspan><tspan x="96.0" y="530.9">14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="550.9">Gelöscht von Maria</tspan><tspan x="96.0" y="570.9">Becker am 14.12.2026 ·</tspan><tspan x="96.0" y="590.9">noch 30 Tage</tspan></text>
+<rect x="32.0" y="472" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="51.64" y="486.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="48.46" y="507.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="48.46" y="524.2">Dez</tspan></text>
+<rect x="96.0" y="604" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="631.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="689.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="710.9">Unter-Team von Bezirk</tspan><tspan x="96.0" y="730.9">Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="750.9">Gelöscht von Jonas Weber</tspan><tspan x="96.0" y="770.9">am 10.12.2026 · noch 26</tspan><tspan x="96.0" y="790.9">Tage</tspan></text>
+<line x1="16.0" y1="660" x2="304.0" y2="660" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="672" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="698.3">G</tspan></text>
+<rect x="96.0" y="804" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="831.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="889.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="910.9">Team · kommt mit 3</tspan><tspan x="96.0" y="930.9">Unter-Teams und 5</tspan><tspan x="96.0" y="950.9">Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="970.9">Gelöscht von Maria</tspan><tspan x="96.0" y="990.9">Becker am 26.11.2026 ·</tspan><tspan x="96.0" y="1010.9">noch 12 Tage</tspan></text>
+<polyline points="102.0,1036.0 106.0,1032.0 102.0,1028.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="116.0" y="1037.6">Enthaltene anzeigen (8)</tspan></text>
+<line x1="16.0" y1="860" x2="304.0" y2="860" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="872" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="898.3">J</tspan></text>
+<rect x="96.0" y="1052" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="1079.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="1137.6">Elternabend Zeltlager</tspan><tspan x="96.0" y="1161.6">2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="1182.9">Jugendkreis · Di,</tspan><tspan x="96.0" y="1202.9">12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="1222.9">Gelöscht von Jonas Weber</tspan><tspan x="96.0" y="1242.9">am 24.11.2026 · noch 10</tspan><tspan x="96.0" y="1262.9">Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="96.0" y="1289.6">Zuerst Team</tspan><tspan x="96.0" y="1313.6">„Jugendkreis“</tspan><tspan x="96.0" y="1337.6">wiederherstellen</tspan></text>
+<line x1="96.0" y1="1293" x2="189.28" y2="1293" stroke="#9333EA" stroke-width="1"/>
+<line x1="96.0" y1="1317" x2="206.24" y2="1317" stroke="#9333EA" stroke-width="1"/>
+<line x1="96.0" y1="1341" x2="231.68" y2="1341" stroke="#9333EA" stroke-width="1"/>
+<line x1="16.0" y1="1108" x2="304.0" y2="1108" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="1120" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="51.64" y="1134.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="48.46" y="1155.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="48.46" y="1172.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="210.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="230.9">Komponente aus S105; kein Navigationspunkt aktiv, die</tspan><tspan x="344" y="250.9">Seite erreicht man über das Konto-Menü), Inhalt mittig in</tspan><tspan x="344" y="270.9">höchstens {size.content-max}; Rand oben {space.8},</tspan><tspan x="344" y="290.9">seitlich {space.4}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="1523.6">Seite „Gelöscht“ · Zustand</tspan><tspan x="16" y="1543.6">Normal: Gruppe ausgeklappt</tspan></text>
+<rect x="0" y="1560" width="320" height="2632" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="0" y="1560" width="320" height="2632" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<polyline points="40.999,1581.275 36.788,1578.844 32.0,1578.0 27.212,1578.844 23.001,1581.275 19.876,1585.0 18.213,1589.569 18.213,1594.431 19.876,1599.0 23.001,1602.724 27.212,1605.155 32.0,1606.0 36.788,1605.155 40.999,1602.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="32.0" y1="1592.0" x2="38.3" y2="1585.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="42.5" cy="1581.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="56" y="1598.3">Chronos</tspan></text>
+<rect x="260" y="1570.0" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="282.0" cy="1592.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="282.0" cy="1590.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="277.0,1600.662 277.0,1599.0 277.025,1598.687 277.098,1598.382 277.218,1598.092 277.382,1597.824 277.586,1597.586 277.824,1597.382 278.092,1597.218 278.382,1597.098 278.687,1597.025 279.0,1597.0 285.0,1597.0 285.313,1597.025 285.618,1597.098 285.908,1597.218 286.176,1597.382 286.414,1597.586 286.618,1597.824 286.782,1598.092 286.902,1598.382 286.975,1598.687 287.0,1599.0 287.0,1600.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="4120" width="304" height="64" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="56.0" y="4129.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="80.0,4134.0 80.0,4137.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="88.0,4134.0 88.0,4137.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="77.0,4135.0 91.0,4135.0 91.313,4135.025 91.618,4135.098 91.908,4135.218 92.176,4135.382 92.414,4135.586 92.618,4135.824 92.782,4136.092 92.902,4136.382 92.975,4136.687 93.0,4137.0 93.0,4151.0 92.975,4151.313 92.902,4151.618 92.782,4151.908 92.618,4152.176 92.414,4152.414 92.176,4152.618 91.908,4152.782 91.618,4152.902 91.313,4152.975 91.0,4153.0 77.0,4153.0 76.687,4152.975 76.382,4152.902 76.092,4152.782 75.824,4152.618 75.586,4152.414 75.382,4152.176 75.218,4151.908 75.098,4151.618 75.025,4151.313 75.0,4151.0 75.0,4137.0 75.025,4136.687 75.098,4136.382 75.218,4136.092 75.382,4135.824 75.586,4135.586 75.824,4135.382 76.092,4135.218 76.382,4135.098 76.687,4135.025 77.0,4135.0 77.0,4135.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.0,4141.0 93.0,4141.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="61.739999999999995" y="4171.2">Termine</tspan></text>
+<rect x="208.0" y="4129.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="240.0,4153.0 240.0,4151.0 239.951,4150.374 239.804,4149.764 239.564,4149.184 239.236,4148.649 238.828,4148.172 238.351,4147.764 237.816,4147.436 237.236,4147.196 236.626,4147.049 236.0,4147.0 230.0,4147.0 229.374,4147.049 228.764,4147.196 228.184,4147.436 227.649,4147.764 227.172,4148.172 226.764,4148.649 226.436,4149.184 226.196,4149.764 226.049,4150.374 226.0,4151.0 226.0,4153.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,4135.128 240.974,4135.523 241.811,4136.158 242.454,4136.989 242.858,4137.958 242.996,4139.0 242.858,4140.042 242.454,4141.011 241.811,4141.842 240.974,4142.477 240.0,4142.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,4153.0 246.0,4151.0 245.965,4150.475 245.861,4149.958 245.691,4149.46 245.456,4148.989 245.161,4148.552 244.812,4148.158 244.414,4147.814 243.974,4147.524 243.5,4147.295 243.0,4147.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="233.0" cy="4139.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="220.1" y="4171.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="1687.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="16.0" y="1721.6">Gelöschte Teams und Termine</tspan><tspan x="16.0" y="1745.6">kannst du 30 Tage lang</tspan><tspan x="16.0" y="1769.6">wiederherstellen. Danach sind</tspan><tspan x="16.0" y="1793.6">sie endgültig weg.</tspan></text>
+<rect x="16.0" y="1824" width="288" height="2256" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="1853.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="1874.9">Leitungsteam · Mo,</tspan><tspan x="96.0" y="1894.9">14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="1914.9">Gelöscht von Maria</tspan><tspan x="96.0" y="1934.9">Becker am 14.12.2026 ·</tspan><tspan x="96.0" y="1954.9">noch 30 Tage</tspan></text>
+<rect x="32.0" y="1836" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="51.64" y="1850.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="48.46" y="1871.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="48.46" y="1888.2">Dez</tspan></text>
+<rect x="96.0" y="1968" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="1995.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="2053.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="2074.9">Unter-Team von Bezirk</tspan><tspan x="96.0" y="2094.9">Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="2114.9">Gelöscht von Jonas Weber</tspan><tspan x="96.0" y="2134.9">am 10.12.2026 · noch 26</tspan><tspan x="96.0" y="2154.9">Tage</tspan></text>
+<line x1="16.0" y1="2024" x2="304.0" y2="2024" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="2036" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="2062.3">G</tspan></text>
+<rect x="96.0" y="2168" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="2195.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="2253.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="2274.9">Team · kommt mit 3</tspan><tspan x="96.0" y="2294.9">Unter-Teams und 5</tspan><tspan x="96.0" y="2314.9">Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="2334.9">Gelöscht von Maria</tspan><tspan x="96.0" y="2354.9">Becker am 26.11.2026 ·</tspan><tspan x="96.0" y="2374.9">noch 12 Tage</tspan></text>
+<polyline points="100.0,2394.0 104.0,2398.0 108.0,2394.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="116.0" y="2401.6">Enthaltene ausblenden (8)</tspan></text>
+<line x1="16.0" y1="2224" x2="304.0" y2="2224" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="2236" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="2262.3">J</tspan></text>
+<rect x="96.0" y="2416" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="122.17599999999999" y="2443.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="2501.6">Gruppe Füchse</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="2522.9">Unter-Team von</tspan><tspan x="120.0" y="2542.9">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="2569.6">Zuerst Team</tspan><tspan x="120.0" y="2593.6">„Jugendkreis“</tspan><tspan x="120.0" y="2617.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="2573" x2="213.28" y2="2573" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2597" x2="230.24" y2="2597" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2621" x2="255.68" y2="2621" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="2472" x2="304.0" y2="2472" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="2472" x2="44.0" y2="2636" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="2484" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="71.23" y="2510.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="2665.6">Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="2686.9">Unter-Team von</tspan><tspan x="120.0" y="2706.9">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="2733.6">Zuerst Team</tspan><tspan x="120.0" y="2757.6">„Jugendkreis“</tspan><tspan x="120.0" y="2781.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="2737" x2="213.28" y2="2737" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2761" x2="230.24" y2="2761" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2785" x2="255.68" y2="2785" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="2636" x2="304.0" y2="2636" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="2636" x2="44.0" y2="2800" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="2648" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="71.23" y="2674.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="2829.6">Zeltlager-Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="2850.9">Unter-Team von Gruppe</tspan><tspan x="120.0" y="2870.9">Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="2897.6">Zuerst Team</tspan><tspan x="120.0" y="2921.6">„Jugendkreis“</tspan><tspan x="120.0" y="2945.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="2901" x2="213.28" y2="2901" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2925" x2="230.24" y2="2925" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="2949" x2="255.68" y2="2949" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="2800" x2="304.0" y2="2800" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="2800" x2="44.0" y2="2964" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="2812" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="71.23" y="2838.3">Z</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="2993.6">Planungstreffen</tspan><tspan x="120.0" y="3017.6">Zeltlager</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="3038.9">Zeltlager-Team · Do,</tspan><tspan x="120.0" y="3058.9">07.01.2027, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="3085.6">Zuerst Team</tspan><tspan x="120.0" y="3109.6">„Jugendkreis“</tspan><tspan x="120.0" y="3133.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="3089" x2="213.28" y2="3089" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3113" x2="230.24" y2="3113" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3137" x2="255.68" y2="3137" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="2964" x2="304.0" y2="2964" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="2964" x2="44.0" y2="3152" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="2976" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="75.64" y="2990.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="77.23" y="3011.3">7</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="72.46000000000001" y="3028.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="3181.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="3202.9">Gruppe Wölfe · Mi,</tspan><tspan x="120.0" y="3222.9">13.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="3249.6">Zuerst Team</tspan><tspan x="120.0" y="3273.6">„Jugendkreis“</tspan><tspan x="120.0" y="3297.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="3253" x2="213.28" y2="3253" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3277" x2="230.24" y2="3277" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3301" x2="255.68" y2="3301" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="3152" x2="304.0" y2="3152" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="3152" x2="44.0" y2="3316" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="3164" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="75.64" y="3178.2">Mi</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="72.46000000000001" y="3199.3">13</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="72.46000000000001" y="3216.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="3345.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="3366.9">Gruppe Füchse · Do,</tspan><tspan x="120.0" y="3386.9">14.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="3413.6">Zuerst Team</tspan><tspan x="120.0" y="3437.6">„Jugendkreis“</tspan><tspan x="120.0" y="3461.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="3417" x2="213.28" y2="3417" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3441" x2="230.24" y2="3441" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3465" x2="255.68" y2="3465" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="3316" x2="304.0" y2="3316" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="3316" x2="44.0" y2="3480" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="3328" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="75.64" y="3342.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="72.46000000000001" y="3363.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="72.46000000000001" y="3380.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="3509.6">Jahresplanung</tspan><tspan x="120.0" y="3533.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="3554.9">Jugendkreis · Sa,</tspan><tspan x="120.0" y="3574.9">16.01.2027, 10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="3601.6">Zuerst Team</tspan><tspan x="120.0" y="3625.6">„Jugendkreis“</tspan><tspan x="120.0" y="3649.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="3605" x2="213.28" y2="3605" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3629" x2="230.24" y2="3629" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3653" x2="255.68" y2="3653" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="3480" x2="304.0" y2="3480" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="3480" x2="44.0" y2="3668" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="3492" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="75.64" y="3506.2">Sa</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="72.46000000000001" y="3527.3">16</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="72.46000000000001" y="3544.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120.0" y="3697.6">Winterfahrt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="120.0" y="3718.9">Jugendkreis · Fr,</tspan><tspan x="120.0" y="3738.9">22.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="120.0" y="3765.6">Zuerst Team</tspan><tspan x="120.0" y="3789.6">„Jugendkreis“</tspan><tspan x="120.0" y="3813.6">wiederherstellen</tspan></text>
+<line x1="120.0" y1="3769" x2="213.28" y2="3769" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3793" x2="230.24" y2="3793" stroke="#9333EA" stroke-width="1"/>
+<line x1="120.0" y1="3817" x2="255.68" y2="3817" stroke="#9333EA" stroke-width="1"/>
+<line x1="56.0" y1="3668" x2="304.0" y2="3668" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="44.0" y1="3668" x2="44.0" y2="3832" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="56.0" y="3680" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="75.64" y="3694.2">Fr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="72.46000000000001" y="3715.3">22</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="72.46000000000001" y="3732.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="96.0" y="3861.6">Elternabend Zeltlager</tspan><tspan x="96.0" y="3885.6">2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="3906.9">Jugendkreis · Di,</tspan><tspan x="96.0" y="3926.9">12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="96.0" y="3946.9">Gelöscht von Jonas Weber</tspan><tspan x="96.0" y="3966.9">am 24.11.2026 · noch 10</tspan><tspan x="96.0" y="3986.9">Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="96.0" y="4013.6">Zuerst Team</tspan><tspan x="96.0" y="4037.6">„Jugendkreis“</tspan><tspan x="96.0" y="4061.6">wiederherstellen</tspan></text>
+<line x1="96.0" y1="4017" x2="189.28" y2="4017" stroke="#9333EA" stroke-width="1"/>
+<line x1="96.0" y1="4041" x2="206.24" y2="4041" stroke="#9333EA" stroke-width="1"/>
+<line x1="96.0" y1="4065" x2="231.68" y2="4065" stroke="#9333EA" stroke-width="1"/>
+<line x1="16.0" y1="3832" x2="304.0" y2="3832" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="3844" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="51.64" y="3858.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="48.46" y="3879.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="48.46" y="3896.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="1574.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="1594.9">Komponente aus S105; kein Navigationspunkt aktiv, die</tspan><tspan x="344" y="1614.9">Seite erreicht man über das Konto-Menü), Inhalt mittig in</tspan><tspan x="344" y="1634.9">höchstens {size.content-max}; Rand oben {space.8},</tspan><tspan x="344" y="1654.9">seitlich {space.4}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="4247.6">Teamliste · Zustand Normal:</tspan><tspan x="16" y="4267.6">Konto-Menü mit Eintrag</tspan><tspan x="16" y="4287.6">„Gelöscht“</tspan></text>
+<rect x="0" y="4304" width="320" height="476" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="0" y="4304" width="320" height="476" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<polyline points="40.999,4325.275 36.788,4322.844 32.0,4322.0 27.212,4322.844 23.001,4325.275 19.876,4329.0 18.213,4333.569 18.213,4338.431 19.876,4343.0 23.001,4346.724 27.212,4349.155 32.0,4350.0 36.788,4349.155 40.999,4346.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="32.0" y1="4336.0" x2="38.3" y2="4329.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="42.5" cy="4325.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="56" y="4342.3">Chronos</tspan></text>
+<rect x="260" y="4314.0" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="282.0" cy="4336.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="282.0" cy="4334.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="277.0,4344.662 277.0,4343.0 277.025,4342.687 277.098,4342.382 277.218,4342.092 277.382,4341.824 277.586,4341.586 277.824,4341.382 278.092,4341.218 278.382,4341.098 278.687,4341.025 279.0,4341.0 285.0,4341.0 285.313,4341.025 285.618,4341.098 285.908,4341.218 286.176,4341.382 286.414,4341.586 286.618,4341.824 286.782,4342.092 286.902,4342.382 286.975,4342.687 287.0,4343.0 287.0,4344.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="4708" width="304" height="64" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="56.0" y="4717.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="80.0,4722.0 80.0,4725.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="88.0,4722.0 88.0,4725.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="77.0,4723.0 91.0,4723.0 91.313,4723.025 91.618,4723.098 91.908,4723.218 92.176,4723.382 92.414,4723.586 92.618,4723.824 92.782,4724.092 92.902,4724.382 92.975,4724.687 93.0,4725.0 93.0,4739.0 92.975,4739.313 92.902,4739.618 92.782,4739.908 92.618,4740.176 92.414,4740.414 92.176,4740.618 91.908,4740.782 91.618,4740.902 91.313,4740.975 91.0,4741.0 77.0,4741.0 76.687,4740.975 76.382,4740.902 76.092,4740.782 75.824,4740.618 75.586,4740.414 75.382,4740.176 75.218,4739.908 75.098,4739.618 75.025,4739.313 75.0,4739.0 75.0,4725.0 75.025,4724.687 75.098,4724.382 75.218,4724.092 75.382,4723.824 75.586,4723.586 75.824,4723.382 76.092,4723.218 76.382,4723.098 76.687,4723.025 77.0,4723.0 77.0,4723.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.0,4729.0 93.0,4729.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="61.739999999999995" y="4759.2">Termine</tspan></text>
+<rect x="208.0" y="4717.0" width="56" height="30" rx="15.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<polyline points="240.0,4741.0 240.0,4739.0 239.951,4738.374 239.804,4737.764 239.564,4737.184 239.236,4736.649 238.828,4736.172 238.351,4735.764 237.816,4735.436 237.236,4735.196 236.626,4735.049 236.0,4735.0 230.0,4735.0 229.374,4735.049 228.764,4735.196 228.184,4735.436 227.649,4735.764 227.172,4736.172 226.764,4736.649 226.436,4737.184 226.196,4737.764 226.049,4738.374 226.0,4739.0 226.0,4741.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,4723.128 240.974,4723.523 241.811,4724.158 242.454,4724.989 242.858,4725.958 242.996,4727.0 242.858,4728.042 242.454,4729.011 241.811,4729.842 240.974,4730.477 240.0,4730.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,4741.0 246.0,4739.0 245.965,4738.475 245.861,4737.958 245.691,4737.46 245.456,4736.989 245.161,4736.552 244.812,4736.158 244.414,4735.814 243.974,4735.524 243.5,4735.295 243.0,4735.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="233.0" cy="4727.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="220.1" y="4759.2">Teams</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="4431.2">Meine Teams</tspan></text>
+<rect x="260.0" y="4398.0" width="44" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="275.0,4420.0 289.0,4420.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="282.0,4413.0 282.0,4427.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="16.0" y="4464" width="288" height="204" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="32.0" y="4478.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="4504.3">L</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="84.0" y="4503.6">Leitungsteam</tspan></text>
+<rect x="252.0" y="4476" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="283.174,4492.812 283.692,4492.099 283.965,4491.26 283.965,4490.378 283.693,4489.539 283.174,4488.826 282.461,4488.307 281.622,4488.034 280.74,4488.034 279.902,4488.307 279.188,4488.825 265.842,4502.174 265.774,4502.245 265.71,4502.319 265.65,4502.396 265.594,4502.476 265.541,4502.558 265.493,4502.643 265.448,4502.731 265.408,4502.82 265.373,4502.911 265.342,4503.004 264.021,4507.356 264.001,4507.462 264.005,4507.569 264.031,4507.673 264.079,4507.769 264.147,4507.853 264.231,4507.92 264.327,4507.968 264.431,4507.994 264.538,4507.998 264.644,4507.978 268.997,4506.658 269.09,4506.627 269.181,4506.592 269.27,4506.552 269.357,4506.509 269.443,4506.46 269.525,4506.408 269.605,4506.352 269.682,4506.292 269.756,4506.228 269.827,4506.161 283.174,4492.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="277.0,4491.0 281.0,4495.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="16.0" y1="4532" x2="304.0" y2="4532" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="4546.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="4572.3">J</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="84.0" y="4571.6">Jugendkreis</tspan></text>
+<rect x="252.0" y="4544" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="283.174,4560.812 283.692,4560.099 283.965,4559.26 283.965,4558.378 283.693,4557.539 283.174,4556.826 282.461,4556.307 281.622,4556.034 280.74,4556.034 279.902,4556.307 279.188,4556.825 265.842,4570.174 265.774,4570.245 265.71,4570.319 265.65,4570.396 265.594,4570.476 265.541,4570.558 265.493,4570.643 265.448,4570.731 265.408,4570.82 265.373,4570.911 265.342,4571.004 264.021,4575.356 264.001,4575.462 264.005,4575.569 264.031,4575.673 264.079,4575.769 264.147,4575.853 264.231,4575.92 264.327,4575.968 264.431,4575.994 264.538,4575.998 264.644,4575.978 268.997,4574.658 269.09,4574.627 269.181,4574.592 269.27,4574.552 269.357,4574.509 269.443,4574.46 269.525,4574.408 269.605,4574.352 269.682,4574.292 269.756,4574.228 269.827,4574.161 283.174,4560.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="277.0,4559.0 281.0,4563.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="16.0" y1="4600" x2="304.0" y2="4600" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="32.0" y="4614.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="47.230000000000004" y="4640.3">T</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="84.0" y="4639.6">Technik</tspan></text>
+<rect x="252.0" y="4612" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="283.174,4628.812 283.692,4628.099 283.965,4627.26 283.965,4626.378 283.693,4625.539 283.174,4624.826 282.461,4624.307 281.622,4624.034 280.74,4624.034 279.902,4624.307 279.188,4624.825 265.842,4638.174 265.774,4638.245 265.71,4638.319 265.65,4638.396 265.594,4638.476 265.541,4638.558 265.493,4638.643 265.448,4638.731 265.408,4638.82 265.373,4638.911 265.342,4639.004 264.021,4643.356 264.001,4643.462 264.005,4643.569 264.031,4643.673 264.079,4643.769 264.147,4643.853 264.231,4643.92 264.327,4643.968 264.431,4643.994 264.538,4643.998 264.644,4643.978 268.997,4642.658 269.09,4642.627 269.181,4642.592 269.27,4642.552 269.357,4642.509 269.443,4642.46 269.525,4642.408 269.605,4642.352 269.682,4642.292 269.756,4642.228 269.827,4642.161 283.174,4628.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="277.0,4627.0 281.0,4631.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="64" y="4368" width="240" height="208" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="76" y="4394.9">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="76" y="4421.6">Maria Becker</tspan></text>
+<rect x="70.0" y="4432" width="228" height="44" rx="12" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="96.0" cy="4454.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="96.0" cy="4452.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="91.0,4462.662 91.0,4461.0 91.025,4460.687 91.098,4460.382 91.218,4460.092 91.382,4459.824 91.586,4459.586 91.824,4459.382 92.092,4459.218 92.382,4459.098 92.687,4459.025 93.0,4459.0 99.0,4459.0 99.313,4459.025 99.618,4459.098 99.908,4459.218 100.176,4459.382 100.414,4459.586 100.618,4459.824 100.782,4460.092 100.902,4460.382 100.975,4460.687 101.0,4461.0 101.0,4462.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120" y="4459.6">Profil</tspan></text>
+<polyline points="94.0,4497.0 94.0,4503.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="98.0,4497.0 98.0,4503.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="103.0,4492.0 103.0,4506.0 102.975,4506.313 102.902,4506.618 102.782,4506.908 102.618,4507.176 102.414,4507.414 102.176,4507.618 101.908,4507.782 101.618,4507.902 101.313,4507.975 101.0,4508.0 91.0,4508.0 90.687,4507.975 90.382,4507.902 90.092,4507.782 89.824,4507.618 89.586,4507.414 89.382,4507.176 89.218,4506.908 89.098,4506.618 89.025,4506.313 89.0,4506.0 89.0,4492.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="87.0,4492.0 105.0,4492.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="92.0,4492.0 92.0,4490.0 92.025,4489.687 92.098,4489.382 92.218,4489.092 92.382,4488.824 92.586,4488.586 92.824,4488.382 93.092,4488.218 93.382,4488.098 93.687,4488.025 94.0,4488.0 98.0,4488.0 98.313,4488.025 98.618,4488.098 98.908,4488.218 99.176,4488.382 99.414,4488.586 99.618,4488.824 99.782,4489.092 99.902,4489.382 99.975,4489.687 100.0,4490.0 100.0,4492.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120" y="4503.6">Gelöscht</tspan></text>
+<polyline points="100.0,4547.0 105.0,4542.0 100.0,4537.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="105.0,4542.0 93.0,4542.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="93.0,4551.0 89.0,4551.0 88.687,4550.975 88.382,4550.902 88.092,4550.782 87.824,4550.618 87.586,4550.414 87.382,4550.176 87.218,4549.908 87.098,4549.618 87.025,4549.313 87.0,4549.0 87.0,4535.0 87.025,4534.687 87.098,4534.382 87.218,4534.092 87.382,4533.824 87.586,4533.586 87.824,4533.382 88.092,4533.218 88.382,4533.098 88.687,4533.025 89.0,4533.0 93.0,4533.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="120" y="4547.6">Abmelden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="4318.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="4338.9">Komponente aus S105; Navigationspunkt Teams aktiv),</tspan><tspan x="344" y="4358.9">Inhalt mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="344" y="4378.9">{space.8}, seitlich {space.4}</tspan></text>
+<rect x="8.0" y="4820" width="304" height="36" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="4842.9"></tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="159.6">Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt</tspan></text>
+<rect x="832" y="176" width="768" height="672" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="176" width="768" height="672" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="176" width="96" height="672" rx="0" fill="#FFF8F1" stroke="#F2E2D2"/>
+<polyline points="888.999,197.275 884.788,194.844 880.0,194.0 875.212,194.844 871.001,197.275 867.876,201.0 866.213,205.569 866.213,210.431 867.876,215.0 871.001,218.724 875.212,221.155 880.0,222.0 884.788,221.155 888.999,218.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="880.0" y1="208.0" x2="886.3" y2="201.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="890.5" cy="197.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<rect x="852.0" y="248" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="876.0,253.0 876.0,256.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,253.0 884.0,256.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="873.0,254.0 887.0,254.0 887.313,254.025 887.618,254.098 887.908,254.218 888.176,254.382 888.414,254.586 888.618,254.824 888.782,255.092 888.902,255.382 888.975,255.687 889.0,256.0 889.0,270.0 888.975,270.313 888.902,270.618 888.782,270.908 888.618,271.176 888.414,271.414 888.176,271.618 887.908,271.782 887.618,271.902 887.313,271.975 887.0,272.0 873.0,272.0 872.687,271.975 872.382,271.902 872.092,271.782 871.824,271.618 871.586,271.414 871.382,271.176 871.218,270.908 871.098,270.618 871.025,270.313 871.0,270.0 871.0,256.0 871.025,255.687 871.098,255.382 871.218,255.092 871.382,254.824 871.586,254.586 871.824,254.382 872.092,254.218 872.382,254.098 872.687,254.025 873.0,254.0 873.0,254.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="871.0,260.0 889.0,260.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="857.74" y="290.2">Termine</tspan></text>
+<rect x="852.0" y="310" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="884.0,334.0 884.0,332.0 883.951,331.374 883.804,330.764 883.564,330.184 883.236,329.649 882.828,329.172 882.351,328.764 881.816,328.436 881.236,328.196 880.626,328.049 880.0,328.0 874.0,328.0 873.374,328.049 872.764,328.196 872.184,328.436 871.649,328.764 871.172,329.172 870.764,329.649 870.436,330.184 870.196,330.764 870.049,331.374 870.0,332.0 870.0,334.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,316.128 884.974,316.523 885.811,317.158 886.454,317.989 886.858,318.958 886.996,320.0 886.858,321.042 886.454,322.011 885.811,322.842 884.974,323.477 884.0,323.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="890.0,334.0 890.0,332.0 889.965,331.475 889.861,330.958 889.691,330.46 889.456,329.989 889.161,329.552 888.812,329.158 888.414,328.814 887.974,328.524 887.5,328.295 887.0,328.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="877.0" cy="320.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="864.1" y="352.2">Teams</tspan></text>
+<rect x="852.0" y="786" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<ellipse cx="880.0" cy="801.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<ellipse cx="880.0" cy="799.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<polyline points="875.0,809.662 875.0,808.0 875.025,807.687 875.098,807.382 875.218,807.092 875.382,806.824 875.586,806.586 875.824,806.382 876.092,806.218 876.382,806.098 876.687,806.025 877.0,806.0 883.0,806.0 883.313,806.025 883.618,806.098 883.908,806.218 884.176,806.382 884.414,806.586 884.618,806.824 884.782,807.092 884.902,807.382 884.975,807.687 885.0,808.0 885.0,809.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="864.1" y="828.2">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="239.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="960.0" y="273.6">Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen.</tspan><tspan x="960.0" y="297.6">Danach sind sie endgültig weg.</tspan></text>
+<rect x="960.0" y="328" width="608" height="488" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="357.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="378.9">Leitungsteam · Mo, 14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="398.9">Gelöscht von Maria Becker am 14.12.2026</tspan><tspan x="1040.0" y="418.9">· noch 30 Tage</tspan></text>
+<rect x="976.0" y="340" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="995.64" y="354.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="992.46" y="375.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="992.46" y="392.2">Dez</tspan></text>
+<rect x="1363.968" y="360.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="387.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="465.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="486.9">Unter-Team von Bezirk Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="506.9">Gelöscht von Jonas Weber am 10.12.2026 ·</tspan><tspan x="1040.0" y="526.9">noch 26 Tage</tspan></text>
+<line x1="960.0" y1="436" x2="1568.0" y2="436" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="448" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="474.3">G</tspan></text>
+<rect x="1363.968" y="468.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="495.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="573.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="594.9">Team · kommt mit 3 Unter-Teams und 5</tspan><tspan x="1040.0" y="614.9">Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="634.9">Gelöscht von Maria Becker am 26.11.2026</tspan><tspan x="1040.0" y="654.9">· noch 12 Tage</tspan></text>
+<polyline points="1046.0,680.0 1050.0,676.0 1046.0,672.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1060.0" y="681.6">Enthaltene anzeigen (8)</tspan></text>
+<line x1="960.0" y1="544" x2="1568.0" y2="544" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="556" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="582.3">J</tspan></text>
+<rect x="1363.968" y="600.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="627.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="729.6">Elternabend Zeltlager 2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="750.9">Jugendkreis · Di, 12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="770.9">Gelöscht von Jonas Weber am 24.11.2026 · noch 10 Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1040.0" y="797.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1040.0" y1="801" x2="1396.16" y2="801" stroke="#9333EA" stroke-width="1"/>
+<line x1="960.0" y1="700" x2="1568.0" y2="700" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="712" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="995.64" y="726.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="992.46" y="747.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="992.46" y="764.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="190.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="210.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="230.9">Navigationspunkt aktiv, die Seite erreicht man über das</tspan><tspan x="1624" y="250.9">Konto-Menü), Inhalt mittig in höchstens</tspan><tspan x="1624" y="270.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="1624" y="290.9">{space.8}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="903.6">Seite „Gelöscht“ · Zustand Normal: Gruppe ausgeklappt</tspan></text>
+<rect x="832" y="920" width="768" height="1440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="920" width="768" height="1440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="920" width="96" height="1440" rx="0" fill="#FFF8F1" stroke="#F2E2D2"/>
+<polyline points="888.999,941.275 884.788,938.844 880.0,938.0 875.212,938.844 871.001,941.275 867.876,945.0 866.213,949.569 866.213,954.431 867.876,959.0 871.001,962.724 875.212,965.155 880.0,966.0 884.788,965.155 888.999,962.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="880.0" y1="952.0" x2="886.3" y2="945.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="890.5" cy="941.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<rect x="852.0" y="992" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="876.0,997.0 876.0,1000.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,997.0 884.0,1000.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="873.0,998.0 887.0,998.0 887.313,998.025 887.618,998.098 887.908,998.218 888.176,998.382 888.414,998.586 888.618,998.824 888.782,999.092 888.902,999.382 888.975,999.687 889.0,1000.0 889.0,1014.0 888.975,1014.313 888.902,1014.618 888.782,1014.908 888.618,1015.176 888.414,1015.414 888.176,1015.618 887.908,1015.782 887.618,1015.902 887.313,1015.975 887.0,1016.0 873.0,1016.0 872.687,1015.975 872.382,1015.902 872.092,1015.782 871.824,1015.618 871.586,1015.414 871.382,1015.176 871.218,1014.908 871.098,1014.618 871.025,1014.313 871.0,1014.0 871.0,1000.0 871.025,999.687 871.098,999.382 871.218,999.092 871.382,998.824 871.586,998.586 871.824,998.382 872.092,998.218 872.382,998.098 872.687,998.025 873.0,998.0 873.0,998.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="871.0,1004.0 889.0,1004.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="857.74" y="1034.2">Termine</tspan></text>
+<rect x="852.0" y="1054" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="884.0,1078.0 884.0,1076.0 883.951,1075.374 883.804,1074.764 883.564,1074.184 883.236,1073.649 882.828,1073.172 882.351,1072.764 881.816,1072.436 881.236,1072.196 880.626,1072.049 880.0,1072.0 874.0,1072.0 873.374,1072.049 872.764,1072.196 872.184,1072.436 871.649,1072.764 871.172,1073.172 870.764,1073.649 870.436,1074.184 870.196,1074.764 870.049,1075.374 870.0,1076.0 870.0,1078.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,1060.128 884.974,1060.523 885.811,1061.158 886.454,1061.989 886.858,1062.958 886.996,1064.0 886.858,1065.042 886.454,1066.011 885.811,1066.842 884.974,1067.477 884.0,1067.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="890.0,1078.0 890.0,1076.0 889.965,1075.475 889.861,1074.958 889.691,1074.46 889.456,1073.989 889.161,1073.552 888.812,1073.158 888.414,1072.814 887.974,1072.524 887.5,1072.295 887.0,1072.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="877.0" cy="1064.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="864.1" y="1096.2">Teams</tspan></text>
+<rect x="852.0" y="2298" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<ellipse cx="880.0" cy="2313.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<ellipse cx="880.0" cy="2311.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<polyline points="875.0,2321.662 875.0,2320.0 875.025,2319.687 875.098,2319.382 875.218,2319.092 875.382,2318.824 875.586,2318.586 875.824,2318.382 876.092,2318.218 876.382,2318.098 876.687,2318.025 877.0,2318.0 883.0,2318.0 883.313,2318.025 883.618,2318.098 883.908,2318.218 884.176,2318.382 884.414,2318.586 884.618,2318.824 884.782,2319.092 884.902,2319.382 884.975,2319.687 885.0,2320.0 885.0,2321.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="864.1" y="2340.2">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="983.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="960.0" y="1017.6">Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen.</tspan><tspan x="960.0" y="1041.6">Danach sind sie endgültig weg.</tspan></text>
+<rect x="960.0" y="1072" width="608" height="1256" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="1101.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1122.9">Leitungsteam · Mo, 14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1142.9">Gelöscht von Maria Becker am 14.12.2026</tspan><tspan x="1040.0" y="1162.9">· noch 30 Tage</tspan></text>
+<rect x="976.0" y="1084" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="995.64" y="1098.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="992.46" y="1119.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="992.46" y="1136.2">Dez</tspan></text>
+<rect x="1363.968" y="1104.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="1131.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="1209.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1230.9">Unter-Team von Bezirk Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1250.9">Gelöscht von Jonas Weber am 10.12.2026 ·</tspan><tspan x="1040.0" y="1270.9">noch 26 Tage</tspan></text>
+<line x1="960.0" y1="1180" x2="1568.0" y2="1180" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="1192" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="1218.3">G</tspan></text>
+<rect x="1363.968" y="1212.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="1239.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="1317.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1338.9">Team · kommt mit 3 Unter-Teams und 5</tspan><tspan x="1040.0" y="1358.9">Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="1378.9">Gelöscht von Maria Becker am 26.11.2026</tspan><tspan x="1040.0" y="1398.9">· noch 12 Tage</tspan></text>
+<polyline points="1044.0,1418.0 1048.0,1422.0 1052.0,1418.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1060.0" y="1425.6">Enthaltene ausblenden (8)</tspan></text>
+<line x1="960.0" y1="1288" x2="1568.0" y2="1288" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="1300" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="1326.3">J</tspan></text>
+<rect x="1363.968" y="1344.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1390.144" y="1371.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1473.6">Gruppe Füchse</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1494.9">Unter-Team von Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="1521.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="1525" x2="1420.16" y2="1525" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1444" x2="1568.0" y2="1444" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1444" x2="988.0" y2="1540" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1456" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="1015.23" y="1482.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1569.6">Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1590.9">Unter-Team von Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="1617.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="1621" x2="1420.16" y2="1621" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1540" x2="1568.0" y2="1540" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1540" x2="988.0" y2="1636" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1552" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="1015.23" y="1578.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1665.6">Zeltlager-Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1686.9">Unter-Team von Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="1713.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="1717" x2="1420.16" y2="1717" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1636" x2="1568.0" y2="1636" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1636" x2="988.0" y2="1732" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1648" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="1015.23" y="1674.3">Z</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1761.6">Planungstreffen Zeltlager</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1782.9">Zeltlager-Team · Do, 07.01.2027, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="1809.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="1813" x2="1420.16" y2="1813" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1732" x2="1568.0" y2="1732" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1732" x2="988.0" y2="1828" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1744" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1019.64" y="1758.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="1021.23" y="1779.3">7</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1016.46" y="1796.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1857.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1878.9">Gruppe Wölfe · Mi, 13.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="1905.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="1909" x2="1420.16" y2="1909" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1828" x2="1568.0" y2="1828" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1828" x2="988.0" y2="1924" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1840" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1019.64" y="1854.2">Mi</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="1016.46" y="1875.3">13</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1016.46" y="1892.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="1953.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="1974.9">Gruppe Füchse · Do, 14.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="2001.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="2005" x2="1420.16" y2="2005" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="1924" x2="1568.0" y2="1924" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="1924" x2="988.0" y2="2020" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="1936" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1019.64" y="1950.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="1016.46" y="1971.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1016.46" y="1988.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="2049.6">Jahresplanung Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="2070.9">Jugendkreis · Sa, 16.01.2027, 10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="2097.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="2101" x2="1420.16" y2="2101" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="2020" x2="1568.0" y2="2020" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="2020" x2="988.0" y2="2116" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="2032" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1019.64" y="2046.2">Sa</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="1016.46" y="2067.3">16</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1016.46" y="2084.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1064.0" y="2145.6">Winterfahrt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1064.0" y="2166.9">Jugendkreis · Fr, 22.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1064.0" y="2193.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1064.0" y1="2197" x2="1420.16" y2="2197" stroke="#9333EA" stroke-width="1"/>
+<line x1="1000.0" y1="2116" x2="1568.0" y2="2116" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="988.0" y1="2116" x2="988.0" y2="2212" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="1000.0" y="2128" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1019.64" y="2142.2">Fr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="1016.46" y="2163.3">22</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="1016.46" y="2180.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1040.0" y="2241.6">Elternabend Zeltlager 2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="2262.9">Jugendkreis · Di, 12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1040.0" y="2282.9">Gelöscht von Jonas Weber am 24.11.2026 · noch 10 Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1040.0" y="2309.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="1040.0" y1="2313" x2="1396.16" y2="2313" stroke="#9333EA" stroke-width="1"/>
+<line x1="960.0" y1="2212" x2="1568.0" y2="2212" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="2224" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="995.64" y="2238.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="992.46" y="2259.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="992.46" y="2276.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="934.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="954.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="1624" y="974.9">Navigationspunkt aktiv, die Seite erreicht man über das</tspan><tspan x="1624" y="994.9">Konto-Menü), Inhalt mittig in höchstens</tspan><tspan x="1624" y="1014.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="1624" y="1034.9">{space.8}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="2415.6">Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“</tspan></text>
+<rect x="832" y="2432" width="768" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="2432" width="768" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="832" y="2432" width="96" height="440" rx="0" fill="#FFF8F1" stroke="#F2E2D2"/>
+<polyline points="888.999,2453.275 884.788,2450.844 880.0,2450.0 875.212,2450.844 871.001,2453.275 867.876,2457.0 866.213,2461.569 866.213,2466.431 867.876,2471.0 871.001,2474.724 875.212,2477.155 880.0,2478.0 884.788,2477.155 888.999,2474.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="880.0" y1="2464.0" x2="886.3" y2="2457.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="890.5" cy="2453.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<rect x="852.0" y="2504" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="876.0,2509.0 876.0,2512.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,2509.0 884.0,2512.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="873.0,2510.0 887.0,2510.0 887.313,2510.025 887.618,2510.098 887.908,2510.218 888.176,2510.382 888.414,2510.586 888.618,2510.824 888.782,2511.092 888.902,2511.382 888.975,2511.687 889.0,2512.0 889.0,2526.0 888.975,2526.313 888.902,2526.618 888.782,2526.908 888.618,2527.176 888.414,2527.414 888.176,2527.618 887.908,2527.782 887.618,2527.902 887.313,2527.975 887.0,2528.0 873.0,2528.0 872.687,2527.975 872.382,2527.902 872.092,2527.782 871.824,2527.618 871.586,2527.414 871.382,2527.176 871.218,2526.908 871.098,2526.618 871.025,2526.313 871.0,2526.0 871.0,2512.0 871.025,2511.687 871.098,2511.382 871.218,2511.092 871.382,2510.824 871.586,2510.586 871.824,2510.382 872.092,2510.218 872.382,2510.098 872.687,2510.025 873.0,2510.0 873.0,2510.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="871.0,2516.0 889.0,2516.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="857.74" y="2546.2">Termine</tspan></text>
+<rect x="852.0" y="2566" width="56" height="30" rx="15.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<polyline points="884.0,2590.0 884.0,2588.0 883.951,2587.374 883.804,2586.764 883.564,2586.184 883.236,2585.649 882.828,2585.172 882.351,2584.764 881.816,2584.436 881.236,2584.196 880.626,2584.049 880.0,2584.0 874.0,2584.0 873.374,2584.049 872.764,2584.196 872.184,2584.436 871.649,2584.764 871.172,2585.172 870.764,2585.649 870.436,2586.184 870.196,2586.764 870.049,2587.374 870.0,2588.0 870.0,2590.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="884.0,2572.128 884.974,2572.523 885.811,2573.158 886.454,2573.989 886.858,2574.958 886.996,2576.0 886.858,2577.042 886.454,2578.011 885.811,2578.842 884.974,2579.477 884.0,2579.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="890.0,2590.0 890.0,2588.0 889.965,2587.475 889.861,2586.958 889.691,2586.46 889.456,2585.989 889.161,2585.552 888.812,2585.158 888.414,2584.814 887.974,2584.524 887.5,2584.295 887.0,2584.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="877.0" cy="2576.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="2608.2">Teams</tspan></text>
+<rect x="852.0" y="2810" width="56" height="30" rx="15.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="880.0" cy="2825.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="880.0" cy="2823.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="875.0,2833.662 875.0,2832.0 875.025,2831.687 875.098,2831.382 875.218,2831.092 875.382,2830.824 875.586,2830.586 875.824,2830.382 876.092,2830.218 876.382,2830.098 876.687,2830.025 877.0,2830.0 883.0,2830.0 883.313,2830.025 883.618,2830.098 883.908,2830.218 884.176,2830.382 884.414,2830.586 884.618,2830.824 884.782,2831.092 884.902,2831.382 884.975,2831.687 885.0,2832.0 885.0,2833.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="864.1" y="2852.2">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="960.0" y="2495.2">Meine Teams</tspan></text>
+<rect x="1390.976" y="2462.0" width="177.024" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="1411.143,2484.0 1422.81,2484.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1416.976,2478.167 1416.976,2489.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="1434.976" y="2489.6">Team anlegen</tspan></text>
+<rect x="960.0" y="2528" width="608" height="204" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="976.0" y="2542.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="2568.3">L</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1028.0" y="2567.6">Leitungsteam</tspan></text>
+<rect x="1516.0" y="2540" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1547.174,2556.812 1547.692,2556.099 1547.965,2555.26 1547.965,2554.378 1547.693,2553.539 1547.174,2552.826 1546.461,2552.307 1545.622,2552.034 1544.74,2552.034 1543.902,2552.307 1543.188,2552.825 1529.842,2566.174 1529.774,2566.245 1529.71,2566.319 1529.65,2566.396 1529.594,2566.476 1529.541,2566.558 1529.493,2566.643 1529.448,2566.731 1529.408,2566.82 1529.373,2566.911 1529.342,2567.004 1528.021,2571.356 1528.001,2571.462 1528.005,2571.569 1528.031,2571.673 1528.079,2571.769 1528.147,2571.853 1528.231,2571.92 1528.327,2571.968 1528.431,2571.994 1528.538,2571.998 1528.644,2571.978 1532.997,2570.658 1533.09,2570.627 1533.181,2570.592 1533.27,2570.552 1533.357,2570.509 1533.443,2570.46 1533.525,2570.408 1533.605,2570.352 1533.682,2570.292 1533.756,2570.228 1533.827,2570.161 1547.174,2556.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1541.0,2555.0 1545.0,2559.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="960.0" y1="2596" x2="1568.0" y2="2596" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="2610.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="2636.3">J</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1028.0" y="2635.6">Jugendkreis</tspan></text>
+<rect x="1516.0" y="2608" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1547.174,2624.812 1547.692,2624.099 1547.965,2623.26 1547.965,2622.378 1547.693,2621.539 1547.174,2620.826 1546.461,2620.307 1545.622,2620.034 1544.74,2620.034 1543.902,2620.307 1543.188,2620.825 1529.842,2634.174 1529.774,2634.245 1529.71,2634.319 1529.65,2634.396 1529.594,2634.476 1529.541,2634.558 1529.493,2634.643 1529.448,2634.731 1529.408,2634.82 1529.373,2634.911 1529.342,2635.004 1528.021,2639.356 1528.001,2639.462 1528.005,2639.569 1528.031,2639.673 1528.079,2639.769 1528.147,2639.853 1528.231,2639.92 1528.327,2639.968 1528.431,2639.994 1528.538,2639.998 1528.644,2639.978 1532.997,2638.658 1533.09,2638.627 1533.181,2638.592 1533.27,2638.552 1533.357,2638.509 1533.443,2638.46 1533.525,2638.408 1533.605,2638.352 1533.682,2638.292 1533.756,2638.228 1533.827,2638.161 1547.174,2624.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1541.0,2623.0 1545.0,2627.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="960.0" y1="2664" x2="1568.0" y2="2664" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="976.0" y="2678.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="991.23" y="2704.3">T</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1028.0" y="2703.6">Technik</tspan></text>
+<rect x="1516.0" y="2676" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="1547.174,2692.812 1547.692,2692.099 1547.965,2691.26 1547.965,2690.378 1547.693,2689.539 1547.174,2688.826 1546.461,2688.307 1545.622,2688.034 1544.74,2688.034 1543.902,2688.307 1543.188,2688.825 1529.842,2702.174 1529.774,2702.245 1529.71,2702.319 1529.65,2702.396 1529.594,2702.476 1529.541,2702.558 1529.493,2702.643 1529.448,2702.731 1529.408,2702.82 1529.373,2702.911 1529.342,2703.004 1528.021,2707.356 1528.001,2707.462 1528.005,2707.569 1528.031,2707.673 1528.079,2707.769 1528.147,2707.853 1528.231,2707.92 1528.327,2707.968 1528.431,2707.994 1528.538,2707.998 1528.644,2707.978 1532.997,2706.658 1533.09,2706.627 1533.181,2706.592 1533.27,2706.552 1533.357,2706.509 1533.443,2706.46 1533.525,2706.408 1533.605,2706.352 1533.682,2706.292 1533.756,2706.228 1533.827,2706.161 1547.174,2692.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="1541.0,2691.0 1545.0,2695.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="936" y="2648" width="240" height="208" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="948" y="2674.9">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="948" y="2701.6">Maria Becker</tspan></text>
+<rect x="942.0" y="2712" width="228" height="44" rx="12" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="968.0" cy="2734.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="968.0" cy="2732.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="963.0,2742.662 963.0,2741.0 963.025,2740.687 963.098,2740.382 963.218,2740.092 963.382,2739.824 963.586,2739.586 963.824,2739.382 964.092,2739.218 964.382,2739.098 964.687,2739.025 965.0,2739.0 971.0,2739.0 971.313,2739.025 971.618,2739.098 971.908,2739.218 972.176,2739.382 972.414,2739.586 972.618,2739.824 972.782,2740.092 972.902,2740.382 972.975,2740.687 973.0,2741.0 973.0,2742.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="992" y="2739.6">Profil</tspan></text>
+<polyline points="966.0,2777.0 966.0,2783.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="970.0,2777.0 970.0,2783.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="975.0,2772.0 975.0,2786.0 974.975,2786.313 974.902,2786.618 974.782,2786.908 974.618,2787.176 974.414,2787.414 974.176,2787.618 973.908,2787.782 973.618,2787.902 973.313,2787.975 973.0,2788.0 963.0,2788.0 962.687,2787.975 962.382,2787.902 962.092,2787.782 961.824,2787.618 961.586,2787.414 961.382,2787.176 961.218,2786.908 961.098,2786.618 961.025,2786.313 961.0,2786.0 961.0,2772.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="959.0,2772.0 977.0,2772.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="964.0,2772.0 964.0,2770.0 964.025,2769.687 964.098,2769.382 964.218,2769.092 964.382,2768.824 964.586,2768.586 964.824,2768.382 965.092,2768.218 965.382,2768.098 965.687,2768.025 966.0,2768.0 970.0,2768.0 970.313,2768.025 970.618,2768.098 970.908,2768.218 971.176,2768.382 971.414,2768.586 971.618,2768.824 971.782,2769.092 971.902,2769.382 971.975,2769.687 972.0,2770.0 972.0,2772.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="992" y="2783.6">Gelöscht</tspan></text>
+<polyline points="972.0,2827.0 977.0,2822.0 972.0,2817.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="977.0,2822.0 965.0,2822.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="965.0,2831.0 961.0,2831.0 960.687,2830.975 960.382,2830.902 960.092,2830.782 959.824,2830.618 959.586,2830.414 959.382,2830.176 959.218,2829.908 959.098,2829.618 959.025,2829.313 959.0,2829.0 959.0,2815.0 959.025,2814.687 959.098,2814.382 959.218,2814.092 959.382,2813.824 959.586,2813.586 959.824,2813.382 960.092,2813.218 960.382,2813.098 960.687,2813.025 961.0,2813.0 965.0,2813.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="992" y="2827.6">Abmelden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="2446.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="2466.9">App-Rahmen (Platzhalter, Komponente aus S105;</tspan><tspan x="1624" y="2486.9">Navigationspunkt Teams aktiv), Inhalt mittig in höchstens</tspan><tspan x="1624" y="2506.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="1624" y="2526.9">{space.8}</tspan></text>
+<rect x="840.0" y="2912" width="752" height="36" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="848" y="2934.9"></tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="159.6">Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt</tspan></text>
+<rect x="2112" y="176" width="1280" height="592" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2112" y="176" width="1280" height="592" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2120" y="184" width="248" height="576" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<polyline points="2160.999,205.275 2156.788,202.844 2152.0,202.0 2147.212,202.844 2143.001,205.275 2139.876,209.0 2138.213,213.569 2138.213,218.431 2139.876,223.0 2143.001,226.724 2147.212,229.155 2152.0,230.0 2156.788,229.155 2160.999,226.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="2152.0" y1="216.0" x2="2158.3" y2="209.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="2162.5" cy="205.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="222.3">Chronos</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="270.9">Planen</tspan></text>
+<polyline points="2148.0,292.0 2148.0,295.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,292.0 2156.0,295.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2145.0,293.0 2159.0,293.0 2159.313,293.025 2159.618,293.098 2159.908,293.218 2160.176,293.382 2160.414,293.586 2160.618,293.824 2160.782,294.092 2160.902,294.382 2160.975,294.687 2161.0,295.0 2161.0,309.0 2160.975,309.313 2160.902,309.618 2160.782,309.908 2160.618,310.176 2160.414,310.414 2160.176,310.618 2159.908,310.782 2159.618,310.902 2159.313,310.975 2159.0,311.0 2145.0,311.0 2144.687,310.975 2144.382,310.902 2144.092,310.782 2143.824,310.618 2143.586,310.414 2143.382,310.176 2143.218,309.908 2143.098,309.618 2143.025,309.313 2143.0,309.0 2143.0,295.0 2143.025,294.687 2143.098,294.382 2143.218,294.092 2143.382,293.824 2143.586,293.586 2143.824,293.382 2144.092,293.218 2144.382,293.098 2144.687,293.025 2145.0,293.0 2145.0,293.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2143.0,299.0 2161.0,299.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="307.6">Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="350.9">Gemeinsam</tspan></text>
+<polyline points="2156.0,391.0 2156.0,389.0 2155.951,388.374 2155.804,387.764 2155.564,387.184 2155.236,386.649 2154.828,386.172 2154.351,385.764 2153.816,385.436 2153.236,385.196 2152.626,385.049 2152.0,385.0 2146.0,385.0 2145.374,385.049 2144.764,385.196 2144.184,385.436 2143.649,385.764 2143.172,386.172 2142.764,386.649 2142.436,387.184 2142.196,387.764 2142.049,388.374 2142.0,389.0 2142.0,391.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,373.128 2156.974,373.523 2157.811,374.158 2158.454,374.989 2158.858,375.958 2158.996,377.0 2158.858,378.042 2158.454,379.011 2157.811,379.842 2156.974,380.477 2156.0,380.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2162.0,391.0 2162.0,389.0 2161.965,388.475 2161.861,387.958 2161.691,387.46 2161.456,386.989 2161.161,386.552 2160.812,386.158 2160.414,385.814 2159.974,385.524 2159.5,385.295 2159.0,385.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2149.0" cy="377.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="387.6">Teams</tspan></text>
+<ellipse cx="2152.0" cy="730.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<ellipse cx="2152.0" cy="728.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<polyline points="2147.0,738.662 2147.0,737.0 2147.025,736.687 2147.098,736.382 2147.218,736.092 2147.382,735.824 2147.586,735.586 2147.824,735.382 2148.092,735.218 2148.382,735.098 2148.687,735.025 2149.0,735.0 2155.0,735.0 2155.313,735.025 2155.618,735.098 2155.908,735.218 2156.176,735.382 2156.414,735.586 2156.618,735.824 2156.782,736.092 2156.902,736.382 2156.975,736.687 2157.0,737.0 2157.0,738.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="735.6">Konto</tspan></text>
+<polyline points="2338.0,734.0 2342.0,730.0 2338.0,726.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="239.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="2524.0" y="273.6">Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen. Danach sind</tspan><tspan x="2524.0" y="297.6">sie endgültig weg.</tspan></text>
+<rect x="2524.0" y="328" width="720" height="408" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="357.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="378.9">Leitungsteam · Mo, 14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="398.9">Gelöscht von Maria Becker am 14.12.2026 · noch 30 Tage</tspan></text>
+<rect x="2540.0" y="340" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2559.64" y="354.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2556.46" y="375.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2556.46" y="392.2">Dez</tspan></text>
+<rect x="3039.968" y="350.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="377.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="445.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="466.9">Unter-Team von Bezirk Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="486.9">Gelöscht von Jonas Weber am 10.12.2026 · noch 26 Tage</tspan></text>
+<line x1="2524.0" y1="416" x2="3244.0" y2="416" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="428" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="454.3">G</tspan></text>
+<rect x="3039.968" y="438.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="465.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="533.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="554.9">Team · kommt mit 3 Unter-Teams und 5 Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="574.9">Gelöscht von Maria Becker am 26.11.2026 · noch 12 Tage</tspan></text>
+<polyline points="2610.0,600.0 2614.0,596.0 2610.0,592.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2624.0" y="601.6">Enthaltene anzeigen (8)</tspan></text>
+<line x1="2524.0" y1="504" x2="3244.0" y2="504" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="516" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="542.3">J</tspan></text>
+<rect x="3039.968" y="540.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="567.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="649.6">Elternabend Zeltlager 2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="670.9">Jugendkreis · Di, 12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="690.9">Gelöscht von Jonas Weber am 24.11.2026 · noch 10 Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2604.0" y="717.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2604.0" y1="721" x2="2960.16" y2="721" stroke="#9333EA" stroke-width="1"/>
+<line x1="2524.0" y1="620" x2="3244.0" y2="620" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="632" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2559.64" y="646.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2556.46" y="667.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2556.46" y="684.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="190.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="210.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="230.9">Navigationspunkt aktiv, die Seite erreicht man über das</tspan><tspan x="3416" y="250.9">Konto-Menü), Inhalt mittig in höchstens</tspan><tspan x="3416" y="270.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="3416" y="290.9">{space.12}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="823.6">Seite „Gelöscht“ · Zustand Normal: Gruppe ausgeklappt</tspan></text>
+<rect x="2112" y="840" width="1280" height="1360" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2112" y="840" width="1280" height="1360" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2120" y="848" width="248" height="1344" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<polyline points="2160.999,869.275 2156.788,866.844 2152.0,866.0 2147.212,866.844 2143.001,869.275 2139.876,873.0 2138.213,877.569 2138.213,882.431 2139.876,887.0 2143.001,890.724 2147.212,893.155 2152.0,894.0 2156.788,893.155 2160.999,890.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="2152.0" y1="880.0" x2="2158.3" y2="873.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="2162.5" cy="869.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="886.3">Chronos</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="934.9">Planen</tspan></text>
+<polyline points="2148.0,956.0 2148.0,959.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,956.0 2156.0,959.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2145.0,957.0 2159.0,957.0 2159.313,957.025 2159.618,957.098 2159.908,957.218 2160.176,957.382 2160.414,957.586 2160.618,957.824 2160.782,958.092 2160.902,958.382 2160.975,958.687 2161.0,959.0 2161.0,973.0 2160.975,973.313 2160.902,973.618 2160.782,973.908 2160.618,974.176 2160.414,974.414 2160.176,974.618 2159.908,974.782 2159.618,974.902 2159.313,974.975 2159.0,975.0 2145.0,975.0 2144.687,974.975 2144.382,974.902 2144.092,974.782 2143.824,974.618 2143.586,974.414 2143.382,974.176 2143.218,973.908 2143.098,973.618 2143.025,973.313 2143.0,973.0 2143.0,959.0 2143.025,958.687 2143.098,958.382 2143.218,958.092 2143.382,957.824 2143.586,957.586 2143.824,957.382 2144.092,957.218 2144.382,957.098 2144.687,957.025 2145.0,957.0 2145.0,957.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2143.0,963.0 2161.0,963.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="971.6">Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="1014.9">Gemeinsam</tspan></text>
+<polyline points="2156.0,1055.0 2156.0,1053.0 2155.951,1052.374 2155.804,1051.764 2155.564,1051.184 2155.236,1050.649 2154.828,1050.172 2154.351,1049.764 2153.816,1049.436 2153.236,1049.196 2152.626,1049.049 2152.0,1049.0 2146.0,1049.0 2145.374,1049.049 2144.764,1049.196 2144.184,1049.436 2143.649,1049.764 2143.172,1050.172 2142.764,1050.649 2142.436,1051.184 2142.196,1051.764 2142.049,1052.374 2142.0,1053.0 2142.0,1055.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,1037.128 2156.974,1037.523 2157.811,1038.158 2158.454,1038.989 2158.858,1039.958 2158.996,1041.0 2158.858,1042.042 2158.454,1043.011 2157.811,1043.842 2156.974,1044.477 2156.0,1044.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2162.0,1055.0 2162.0,1053.0 2161.965,1052.475 2161.861,1051.958 2161.691,1051.46 2161.456,1050.989 2161.161,1050.552 2160.812,1050.158 2160.414,1049.814 2159.974,1049.524 2159.5,1049.295 2159.0,1049.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2149.0" cy="1041.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="1051.6">Teams</tspan></text>
+<ellipse cx="2152.0" cy="2162.0" rx="10.0" ry="10.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<ellipse cx="2152.0" cy="2160.0" rx="3.0" ry="3.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<polyline points="2147.0,2170.662 2147.0,2169.0 2147.025,2168.687 2147.098,2168.382 2147.218,2168.092 2147.382,2167.824 2147.586,2167.586 2147.824,2167.382 2148.092,2167.218 2148.382,2167.098 2148.687,2167.025 2149.0,2167.0 2155.0,2167.0 2155.313,2167.025 2155.618,2167.098 2155.908,2167.218 2156.176,2167.382 2156.414,2167.586 2156.618,2167.824 2156.782,2168.092 2156.902,2168.382 2156.975,2168.687 2157.0,2169.0 2157.0,2170.662" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="2167.6">Konto</tspan></text>
+<polyline points="2338.0,2166.0 2342.0,2162.0 2338.0,2158.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="903.2">Gelöscht</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="2524.0" y="937.6">Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen. Danach sind</tspan><tspan x="2524.0" y="961.6">sie endgültig weg.</tspan></text>
+<rect x="2524.0" y="992" width="720" height="1176" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="1021.6">Leiterrunde Dezember</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1042.9">Leitungsteam · Mo, 14.12.2026, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1062.9">Gelöscht von Maria Becker am 14.12.2026 · noch 30 Tage</tspan></text>
+<rect x="2540.0" y="1004" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2559.64" y="1018.2">Mo</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2556.46" y="1039.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2556.46" y="1056.2">Dez</tspan></text>
+<rect x="3039.968" y="1014.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="1041.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="1109.6">Gruppe Biber</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1130.9">Unter-Team von Bezirk Nord</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1150.9">Gelöscht von Jonas Weber am 10.12.2026 · noch 26 Tage</tspan></text>
+<line x1="2524.0" y1="1080" x2="3244.0" y2="1080" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="1092" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="1118.3">G</tspan></text>
+<rect x="3039.968" y="1102.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="1129.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="1197.6">Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1218.9">Team · kommt mit 3 Unter-Teams und 5 Terminen zurück</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="1238.9">Gelöscht von Maria Becker am 26.11.2026 · noch 12 Tage</tspan></text>
+<polyline points="2608.0,1258.0 2612.0,1262.0 2616.0,1258.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2624.0" y="1265.6">Enthaltene ausblenden (8)</tspan></text>
+<line x1="2524.0" y1="1168" x2="3244.0" y2="1168" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="1180" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="1206.3">J</tspan></text>
+<rect x="3039.968" y="1204.0" width="188.03199999999998" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="3066.144" y="1231.6">Wiederherstellen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1313.6">Gruppe Füchse</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1334.9">Unter-Team von Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1361.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1365" x2="2984.16" y2="1365" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1284" x2="3244.0" y2="1284" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1284" x2="2552.0" y2="1380" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1296" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2579.23" y="1322.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1409.6">Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1430.9">Unter-Team von Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1457.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1461" x2="2984.16" y2="1461" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1380" x2="3244.0" y2="1380" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1380" x2="2552.0" y2="1476" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1392" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2579.23" y="1418.3">G</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1505.6">Zeltlager-Team</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1526.9">Unter-Team von Gruppe Wölfe</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1553.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1557" x2="2984.16" y2="1557" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1476" x2="3244.0" y2="1476" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1476" x2="2552.0" y2="1572" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1488" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2579.23" y="1514.3">Z</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1601.6">Planungstreffen Zeltlager</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1622.9">Zeltlager-Team · Do, 07.01.2027, 19:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1649.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1653" x2="2984.16" y2="1653" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1572" x2="3244.0" y2="1572" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1572" x2="2552.0" y2="1668" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1584" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2583.64" y="1598.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2585.23" y="1619.3">7</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2580.46" y="1636.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1697.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1718.9">Gruppe Wölfe · Mi, 13.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1745.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1749" x2="2984.16" y2="1749" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1668" x2="3244.0" y2="1668" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1668" x2="2552.0" y2="1764" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1680" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2583.64" y="1694.2">Mi</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2580.46" y="1715.3">13</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2580.46" y="1732.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1793.6">Gruppenstunde</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1814.9">Gruppe Füchse · Do, 14.01.2027, 17:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1841.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1845" x2="2984.16" y2="1845" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1764" x2="3244.0" y2="1764" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1764" x2="2552.0" y2="1860" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1776" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2583.64" y="1790.2">Do</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2580.46" y="1811.3">14</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2580.46" y="1828.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1889.6">Jahresplanung Jugendkreis</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="1910.9">Jugendkreis · Sa, 16.01.2027, 10:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="1937.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="1941" x2="2984.16" y2="1941" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1860" x2="3244.0" y2="1860" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1860" x2="2552.0" y2="1956" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1872" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2583.64" y="1886.2">Sa</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2580.46" y="1907.3">16</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2580.46" y="1924.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2628.0" y="1985.6">Winterfahrt</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2628.0" y="2006.9">Jugendkreis · Fr, 22.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2628.0" y="2033.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2628.0" y1="2037" x2="2984.16" y2="2037" stroke="#9333EA" stroke-width="1"/>
+<line x1="2564.0" y1="1956" x2="3244.0" y2="1956" stroke="#F2E2D2" stroke-width="1"/>
+<line x1="2552.0" y1="1956" x2="2552.0" y2="2052" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2564.0" y="1968" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2583.64" y="1982.2">Fr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2580.46" y="2003.3">22</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2580.46" y="2020.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2604.0" y="2081.6">Elternabend Zeltlager 2027</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="2102.9">Jugendkreis · Di, 12.01.2027, 18:00 Uhr</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2604.0" y="2122.9">Gelöscht von Jonas Weber am 24.11.2026 · noch 10 Tage</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2604.0" y="2149.6">Zuerst Team „Jugendkreis“ wiederherstellen</tspan></text>
+<line x1="2604.0" y1="2153" x2="2960.16" y2="2153" stroke="#9333EA" stroke-width="1"/>
+<line x1="2524.0" y1="2052" x2="3244.0" y2="2052" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="2064" width="52" height="52" rx="12" fill="#FBEFE3" stroke="#FBEFE3"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2559.64" y="2078.2">Di</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2556.46" y="2099.3">12</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="2556.46" y="2116.2">Jan</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="854.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="874.9">App-Rahmen (Platzhalter, Komponente aus S105; kein</tspan><tspan x="3416" y="894.9">Navigationspunkt aktiv, die Seite erreicht man über das</tspan><tspan x="3416" y="914.9">Konto-Menü), Inhalt mittig in höchstens</tspan><tspan x="3416" y="934.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="3416" y="954.9">{space.12}</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="2255.6">Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“</tspan></text>
+<rect x="2112" y="2272" width="1280" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2112" y="2272" width="1280" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="2120" y="2280" width="248" height="424" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<polyline points="2160.999,2301.275 2156.788,2298.844 2152.0,2298.0 2147.212,2298.844 2143.001,2301.275 2139.876,2305.0 2138.213,2309.569 2138.213,2314.431 2139.876,2319.0 2143.001,2322.724 2147.212,2325.155 2152.0,2326.0 2156.788,2325.155 2160.999,2322.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="2152.0" y1="2312.0" x2="2158.3" y2="2305.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="2162.5" cy="2301.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="2318.3">Chronos</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="2366.9">Planen</tspan></text>
+<polyline points="2148.0,2388.0 2148.0,2391.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,2388.0 2156.0,2391.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2145.0,2389.0 2159.0,2389.0 2159.313,2389.025 2159.618,2389.098 2159.908,2389.218 2160.176,2389.382 2160.414,2389.586 2160.618,2389.824 2160.782,2390.092 2160.902,2390.382 2160.975,2390.687 2161.0,2391.0 2161.0,2405.0 2160.975,2405.313 2160.902,2405.618 2160.782,2405.908 2160.618,2406.176 2160.414,2406.414 2160.176,2406.618 2159.908,2406.782 2159.618,2406.902 2159.313,2406.975 2159.0,2407.0 2145.0,2407.0 2144.687,2406.975 2144.382,2406.902 2144.092,2406.782 2143.824,2406.618 2143.586,2406.414 2143.382,2406.176 2143.218,2405.908 2143.098,2405.618 2143.025,2405.313 2143.0,2405.0 2143.0,2391.0 2143.025,2390.687 2143.098,2390.382 2143.218,2390.092 2143.382,2389.824 2143.586,2389.586 2143.824,2389.382 2144.092,2389.218 2144.382,2389.098 2144.687,2389.025 2145.0,2389.0 2145.0,2389.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2143.0,2395.0 2161.0,2395.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738" font-weight="bold"><tspan x="2176" y="2403.6">Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#6E5848" font-weight="bold"><tspan x="2136" y="2446.9">Gemeinsam</tspan></text>
+<rect x="2128" y="2456" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<polyline points="2156.0,2487.0 2156.0,2485.0 2155.951,2484.374 2155.804,2483.764 2155.564,2483.184 2155.236,2482.649 2154.828,2482.172 2154.351,2481.764 2153.816,2481.436 2153.236,2481.196 2152.626,2481.049 2152.0,2481.0 2146.0,2481.0 2145.374,2481.049 2144.764,2481.196 2144.184,2481.436 2143.649,2481.764 2143.172,2482.172 2142.764,2482.649 2142.436,2483.184 2142.196,2483.764 2142.049,2484.374 2142.0,2485.0 2142.0,2487.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,2469.128 2156.974,2469.523 2157.811,2470.158 2158.454,2470.989 2158.858,2471.958 2158.996,2473.0 2158.858,2474.042 2158.454,2475.011 2157.811,2475.842 2156.974,2476.477 2156.0,2476.872" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2162.0,2487.0 2162.0,2485.0 2161.965,2484.475 2161.861,2483.958 2161.691,2483.46 2161.456,2482.989 2161.161,2482.552 2160.812,2482.158 2160.414,2481.814 2159.974,2481.524 2159.5,2481.295 2159.0,2481.13" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="2149.0" cy="2473.0" rx="4.0" ry="4.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="2483.6">Teams</tspan></text>
+<rect x="2128" y="2652" width="232" height="44" rx="22.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="2152.0" cy="2674.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="2152.0" cy="2672.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="2147.0,2682.662 2147.0,2681.0 2147.025,2680.687 2147.098,2680.382 2147.218,2680.092 2147.382,2679.824 2147.586,2679.586 2147.824,2679.382 2148.092,2679.218 2148.382,2679.098 2148.687,2679.025 2149.0,2679.0 2155.0,2679.0 2155.313,2679.025 2155.618,2679.098 2155.908,2679.218 2156.176,2679.382 2156.414,2679.586 2156.618,2679.824 2156.782,2680.092 2156.902,2680.382 2156.975,2680.687 2157.0,2681.0 2157.0,2682.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2176" y="2679.6">Konto</tspan></text>
+<polyline points="2338.0,2678.0 2342.0,2674.0 2338.0,2670.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="2524.0" y="2335.2">Meine Teams</tspan></text>
+<rect x="3066.976" y="2302.0" width="177.024" height="44" rx="22.0" fill="#9333EA" stroke="#9333EA"/>
+<polyline points="3087.143,2324.0 3098.81,2324.0" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="3092.976,2318.167 3092.976,2329.834" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#FFFFFF" font-weight="bold"><tspan x="3110.976" y="2329.6">Team anlegen</tspan></text>
+<rect x="2524.0" y="2368" width="720" height="204" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="2540.0" y="2382.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="2408.3">L</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2592.0" y="2407.6">Leitungsteam</tspan></text>
+<rect x="3192.0" y="2380" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="3223.174,2396.812 3223.692,2396.099 3223.965,2395.26 3223.965,2394.378 3223.693,2393.539 3223.174,2392.826 3222.461,2392.307 3221.622,2392.034 3220.74,2392.034 3219.902,2392.307 3219.188,2392.825 3205.842,2406.174 3205.774,2406.245 3205.71,2406.319 3205.65,2406.396 3205.594,2406.476 3205.541,2406.558 3205.493,2406.643 3205.448,2406.731 3205.408,2406.82 3205.373,2406.911 3205.342,2407.004 3204.021,2411.356 3204.001,2411.462 3204.005,2411.569 3204.031,2411.673 3204.079,2411.769 3204.147,2411.853 3204.231,2411.92 3204.327,2411.968 3204.431,2411.994 3204.538,2411.998 3204.644,2411.978 3208.997,2410.658 3209.09,2410.627 3209.181,2410.592 3209.27,2410.552 3209.357,2410.509 3209.443,2410.46 3209.525,2410.408 3209.605,2410.352 3209.682,2410.292 3209.756,2410.228 3209.827,2410.161 3223.174,2396.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="3217.0,2395.0 3221.0,2399.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="2524.0" y1="2436" x2="3244.0" y2="2436" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="2450.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="2476.3">J</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2592.0" y="2475.6">Jugendkreis</tspan></text>
+<rect x="3192.0" y="2448" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="3223.174,2464.812 3223.692,2464.099 3223.965,2463.26 3223.965,2462.378 3223.693,2461.539 3223.174,2460.826 3222.461,2460.307 3221.622,2460.034 3220.74,2460.034 3219.902,2460.307 3219.188,2460.825 3205.842,2474.174 3205.774,2474.245 3205.71,2474.319 3205.65,2474.396 3205.594,2474.476 3205.541,2474.558 3205.493,2474.643 3205.448,2474.731 3205.408,2474.82 3205.373,2474.911 3205.342,2475.004 3204.021,2479.356 3204.001,2479.462 3204.005,2479.569 3204.031,2479.673 3204.079,2479.769 3204.147,2479.853 3204.231,2479.92 3204.327,2479.968 3204.431,2479.994 3204.538,2479.998 3204.644,2479.978 3208.997,2478.658 3209.09,2478.627 3209.181,2478.592 3209.27,2478.552 3209.357,2478.509 3209.443,2478.46 3209.525,2478.408 3209.605,2478.352 3209.682,2478.292 3209.756,2478.228 3209.827,2478.161 3223.174,2464.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="3217.0,2463.0 3221.0,2467.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="2524.0" y1="2504" x2="3244.0" y2="2504" stroke="#F2E2D2" stroke-width="1"/>
+<rect x="2540.0" y="2518.0" width="40" height="40" rx="12" fill="#F8F0FF" stroke="#F8F0FF"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#9333EA" font-weight="bold"><tspan x="2555.23" y="2544.3">T</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2592.0" y="2543.6">Technik</tspan></text>
+<rect x="3192.0" y="2516" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<polyline points="3223.174,2532.812 3223.692,2532.099 3223.965,2531.26 3223.965,2530.378 3223.693,2529.539 3223.174,2528.826 3222.461,2528.307 3221.622,2528.034 3220.74,2528.034 3219.902,2528.307 3219.188,2528.825 3205.842,2542.174 3205.774,2542.245 3205.71,2542.319 3205.65,2542.396 3205.594,2542.476 3205.541,2542.558 3205.493,2542.643 3205.448,2542.731 3205.408,2542.82 3205.373,2542.911 3205.342,2543.004 3204.021,2547.356 3204.001,2547.462 3204.005,2547.569 3204.031,2547.673 3204.079,2547.769 3204.147,2547.853 3204.231,2547.92 3204.327,2547.968 3204.431,2547.994 3204.538,2547.998 3204.644,2547.978 3208.997,2546.658 3209.09,2546.627 3209.181,2546.592 3209.27,2546.552 3209.357,2546.509 3209.443,2546.46 3209.525,2546.408 3209.605,2546.352 3209.682,2546.292 3209.756,2546.228 3209.827,2546.161 3223.174,2532.812" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="3217.0,2531.0 3221.0,2535.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="2128" y="2436" width="240" height="208" rx="20" fill="#FFFFFF" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738" font-weight="bold"><tspan x="2140" y="2462.9">Konto</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2140" y="2489.6">Maria Becker</tspan></text>
+<rect x="2134.0" y="2500" width="228" height="44" rx="12" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="2160.0" cy="2522.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="2160.0" cy="2520.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="2155.0,2530.662 2155.0,2529.0 2155.025,2528.687 2155.098,2528.382 2155.218,2528.092 2155.382,2527.824 2155.586,2527.586 2155.824,2527.382 2156.092,2527.218 2156.382,2527.098 2156.687,2527.025 2157.0,2527.0 2163.0,2527.0 2163.313,2527.025 2163.618,2527.098 2163.908,2527.218 2164.176,2527.382 2164.414,2527.586 2164.618,2527.824 2164.782,2528.092 2164.902,2528.382 2164.975,2528.687 2165.0,2529.0 2165.0,2530.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2184" y="2527.6">Profil</tspan></text>
+<polyline points="2158.0,2565.0 2158.0,2571.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2162.0,2565.0 2162.0,2571.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2167.0,2560.0 2167.0,2574.0 2166.975,2574.313 2166.902,2574.618 2166.782,2574.908 2166.618,2575.176 2166.414,2575.414 2166.176,2575.618 2165.908,2575.782 2165.618,2575.902 2165.313,2575.975 2165.0,2576.0 2155.0,2576.0 2154.687,2575.975 2154.382,2575.902 2154.092,2575.782 2153.824,2575.618 2153.586,2575.414 2153.382,2575.176 2153.218,2574.908 2153.098,2574.618 2153.025,2574.313 2153.0,2574.0 2153.0,2560.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2151.0,2560.0 2169.0,2560.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2156.0,2560.0 2156.0,2558.0 2156.025,2557.687 2156.098,2557.382 2156.218,2557.092 2156.382,2556.824 2156.586,2556.586 2156.824,2556.382 2157.092,2556.218 2157.382,2556.098 2157.687,2556.025 2158.0,2556.0 2162.0,2556.0 2162.313,2556.025 2162.618,2556.098 2162.908,2556.218 2163.176,2556.382 2163.414,2556.586 2163.618,2556.824 2163.782,2557.092 2163.902,2557.382 2163.975,2557.687 2164.0,2558.0 2164.0,2560.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2184" y="2571.6">Gelöscht</tspan></text>
+<polyline points="2164.0,2615.0 2169.0,2610.0 2164.0,2605.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2169.0,2610.0 2157.0,2610.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="2157.0,2619.0 2153.0,2619.0 2152.687,2618.975 2152.382,2618.902 2152.092,2618.782 2151.824,2618.618 2151.586,2618.414 2151.382,2618.176 2151.218,2617.908 2151.098,2617.618 2151.025,2617.313 2151.0,2617.0 2151.0,2603.0 2151.025,2602.687 2151.098,2602.382 2151.218,2602.092 2151.382,2601.824 2151.586,2601.586 2151.824,2601.382 2152.092,2601.218 2152.382,2601.098 2152.687,2601.025 2153.0,2601.0 2157.0,2601.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2184" y="2615.6">Abmelden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="2286.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="2306.9">App-Rahmen (Platzhalter, Komponente aus S105;</tspan><tspan x="3416" y="2326.9">Navigationspunkt Teams aktiv), Inhalt mittig in höchstens</tspan><tspan x="3416" y="2346.9">{size.content-max}; Rand oben {space.8}, seitlich</tspan><tspan x="3416" y="2366.9">{space.12}</tspan></text>
+<rect x="2120.0" y="2752" width="1264" height="36" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="2128" y="2774.9"></tspan></text>
+</svg>
