@@ -1,6 +1,7 @@
 //! Worker tests (#102, K-003) against real PostgreSQL.
 //! Requires `docker compose up --wait` and `DATABASE_URL`.
 
+mod appointments;
 #[path = "../operationsrahmen/beispiel.rs"]
 mod beispiel;
 mod delivery;
