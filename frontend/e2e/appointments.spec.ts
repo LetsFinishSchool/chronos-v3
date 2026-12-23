@@ -30,7 +30,7 @@ async function titlesOf(links: Locator, prefix: string): Promise<string[]> {
 }
 
 test.describe("Terminliste mit dem echten Server", () => {
-  test("kommende Termine in der Reihenfolge ihres Beginns, Vergangene hinter dem Link, abgesagt trägt die Kennzeichnung", async ({ page, request }) => {
+  test("kommende Termine in der Reihenfolge ihres Beginns, Vergangene hinter dem Link, entfallender Termin trägt die Kennzeichnung", async ({ page, request }) => {
     const prefix = `Tl${uniqueName(6)}`;
     const team = await createTeamViaApi(request, baseURL, uniqueName());
     try {
@@ -48,8 +48,8 @@ test.describe("Terminliste mit dem echten Server", () => {
       expect(await titlesOf(appointmentLinks(page, prefix), prefix)).toEqual([`${prefix}A`, `${prefix}B`, `${prefix}C`]);
 
       const cancelledRow = appointmentLinks(page, prefix).filter({ hasText: `${prefix}B` });
-      await expect(cancelledRow).toContainText("Termin abgesagt");
-      await expect(appointmentLinks(page, prefix).filter({ hasText: `${prefix}A` })).not.toContainText("Termin abgesagt");
+      await expect(cancelledRow).toContainText("Entfällt");
+      await expect(appointmentLinks(page, prefix).filter({ hasText: `${prefix}A` })).not.toContainText("Entfällt");
       await expect(appointmentLinks(page, prefix).filter({ hasText: `${prefix}C` })).toContainText("Gemeindehaus");
       await expect(page.getByText(`${prefix}P1`)).toHaveCount(0);
 
@@ -102,7 +102,7 @@ test.describe("Terminliste mit dem echten Server", () => {
     }
   });
 
-  test("Detail: Titel, Team, Datum, Zeit, Ort und Beschreibung; Absage als Text", async ({ page, request }) => {
+  test("Detail: Titel, Team, Datum, Zeit, Ort und Beschreibung; Entfällt als Text", async ({ page, request }) => {
     const prefix = `Td${uniqueName(6)}`;
     const team = await createTeamViaApi(request, baseURL, uniqueName());
     try {
@@ -123,11 +123,11 @@ test.describe("Terminliste mit dem echten Server", () => {
       await expect(page.getByRole("definition").nth(1)).toHaveText("19:00 – 21:00 Uhr");
       await expect(page.getByRole("definition").nth(2)).toHaveText("Gemeindehaus");
       await expect(page.getByText("Erste Zeile")).toContainText("Zweite Zeile");
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toHaveCount(0);
+      await expect(page.getByText("Dieser Termin entfällt.")).toHaveCount(0);
 
       await cancelAppointmentViaApi(request, baseURL, created.id);
       await page.reload();
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toBeVisible();
       await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("text-decoration-line", "line-through");
 
       await page.getByRole("link", { name: "Termine", exact: true }).first().click();

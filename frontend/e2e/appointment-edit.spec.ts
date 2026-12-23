@@ -196,7 +196,7 @@ test.describe("Termin bearbeiten: Fehlerfälle bleiben im Dialog", () => {
     }
   });
 
-  test("Termin inzwischen abgesagt: Warnung im Dialog, nur „Schließen“; danach zeigt die Seite den abgesagten Termin", async ({ page, request }) => {
+  test("Termin inzwischen entfallen: Warnung im Dialog, nur „Schließen“; danach zeigt die Seite den entfallenden Termin", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
@@ -205,14 +205,14 @@ test.describe("Termin bearbeiten: Fehlerfälle bleiben im Dialog", () => {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await dialog.getByRole("button", { name: "Speichern" }).click();
 
-      await expect(dialog.getByText("Dieser Termin wurde inzwischen abgesagt und lässt sich nicht mehr ändern.")).toBeVisible();
+      await expect(dialog.getByText("Dieser Termin entfällt inzwischen und lässt sich nicht mehr ändern.")).toBeVisible();
       await expect(dialog.getByRole("textbox", { name: "Titel" })).toHaveCount(0);
       await expect(dialog.getByRole("button", { name: "Schließen" }).last()).toBeFocused();
       await expect(dialog.getByRole("button", { name: "Speichern" })).toHaveCount(0);
 
       await dialog.getByRole("button", { name: "Schließen" }).last().click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toBeVisible();
       await expect(editButton(page, fixture.title)).toHaveCount(0);
       await expect(moreButton(page, fixture.title)).toBeFocused();
     } finally {

@@ -19,7 +19,7 @@
     ondeleted: () => void | Promise<void>;
     /** Der Termin ist nicht mehr verfügbar: Die Seite dahinter ist veraltet. */
     onstale: () => void;
-    /** „Stattdessen absagen“: Die Seite schließt diesen Dialog und öffnet den zum Absagen. */
+    /** „Stattdessen entfallen lassen“: Die Seite schließt diesen Dialog und öffnet den zum Entfallenlassen. */
     oninstead: () => void;
     onclose?: () => void;
   };
