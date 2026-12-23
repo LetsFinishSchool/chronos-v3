@@ -10,6 +10,9 @@ sources:
   - crates/chronos/tests/notification_appointments.rs
   - crates/chronos/tests/worker/appointments.rs
   - i18n/de/notifications.ftl
+  - issue:#333
+  - crates/chronos/migrations/20261223100000_notification_log_views.sql
+  - crates/chronos/tests/notification_log.rs
   - crates/worker/src/delivery.rs
   - crates/worker/src/delivery/render.rs
   - crates/domain/src/notifications/delivery.rs
@@ -106,3 +109,43 @@ pending, sending --mark_skipped--> skipped
 - **Texte:** `i18n/{de,en}/notifications.ftl`, Schlüssel `notification-appointment-created|updated|cancelled-title|body`.
 - **Tests:** `tests/notification_appointments.rs` (Empfänger, Auslöser, Unter-Team, Beschreibung, gelöscht, Wiederholung, Gäste, gelöschtes Unter-Team), `tests/worker/appointments.rs` (Sprache, Zone, Verschiebung, Ende-zu-Ende bis `sent`).
 - **Stolperstein:** jiff 1.x: `Timestamp::to_zoned_datetime(zone)` statt `to_zoned`. Bei hoher Maschinenlast brauchen volle Testläufe sehr lange; gezielte Läufe mit `-E 'binary(…)'`.
+## Auswertung per SQL (#333)
+Nur für den Betreiber, ohne Operation und Oberfläche (Entscheidung PO 2026-12-18). Migration `20261223100000_notification_log_views.sql` legt zwei Sichten an; `chronos_app` darf nur lesen (die Default-Privilegien vergeben auch Schreibrechte auf Sichten, die Migration entzieht sie).
+
+- **`notification_log`** (je Zeile von `notification`): `notification_id`, `event_name` (`outbox.event`), `event_created_at`, `trigger_actor_id`, `trigger_actor_kind` (`person`, `guest`, `rule`), `recipient`, `channel`, `status`, `attempts`, `last_error`, `created_at`, `sent_at`, `correlation_id`, `fallback_of`. Bewusst ohne `params`, Adressen und Abo-Schlüssel; `last_error` ist vom Aufrufer bereinigt. Ein Test sichert die Spaltenliste ab. Für das Wochenbudget (#27) trägt der Index `(recipient, created_at)` aus #315.
+- **`notification_delivery_rate`** (je Kanal und Kalendertag nach **UTC**, unabhängig von der Sitzungszeitzone): `sent`, `failed`, `skipped`, `delivery_rate = sent / (sent + failed)`. Ohne Versuch (nur `skipped`, `pending`, `sending`) ist die Quote `NULL`; offene Zeilen zählen nicht.
+- **Rückführung:** `correlation_id` der Zeile ist die des auslösenden Aufrufs; sie führt zu `outbox` (Ereignis, Akteur, Zeitpunkt) und `history` (Aktion, Akteur, `occurred_at`). Der Auslöser steht auch direkt in der Sicht. `trigger_actor` und `event_id` sind NOT NULL mit Fremdschlüssel, eine Zeile ohne Auslöser ist nicht speicherbar.
+- **Tests:** `tests/notification_log.rs` (gemischte Ergebnisse, Tagesgrenze UTC, Spalten und Rechte, 100-%-Prüfung, NULL/Fremdschlüssel, Stichprobe `sent` → `outbox` und `history` über den echten Weg `appointment.create` → `notification.plan` → Zustellung).
+
+### Beispielabfragen
+```sql
+-- Zustellungen je Auslöser (wer löst wie viele Benachrichtigungen aus, mit Ergebnis)
+SELECT trigger_actor_id, status, count(*)
+FROM notification_log
+GROUP BY trigger_actor_id, status
+ORDER BY trigger_actor_id, status;
+
+-- Endgültig fehlgeschlagene der letzten 24 Stunden
+SELECT notification_id, event_name, recipient, channel, attempts, last_error, created_at, correlation_id
+FROM notification_log
+WHERE status = 'failed' AND created_at >= now() - interval '24 hours'
+ORDER BY created_at DESC;
+
+-- Quote je Kanal und Woche (Wochen nach UTC, Montag als Beginn)
+SELECT channel,
+       date_trunc('week', day::timestamp)::date AS week,
+       sum(sent) AS sent, sum(failed) AS failed, sum(skipped) AS skipped,
+       round(sum(sent)::numeric / NULLIF(sum(sent) + sum(failed), 0), 4) AS delivery_rate
+FROM notification_delivery_rate
+GROUP BY channel, week
+ORDER BY week DESC, channel;
+
+-- Eine Zustellung zum Ereignis und zur Aktion zurückverfolgen
+SELECT l.notification_id, l.event_name, o.created_at AS event_at,
+       h.action, h.actor, h.occurred_at
+FROM notification_log l
+JOIN outbox o ON o.correlation_id = l.correlation_id
+LEFT JOIN history h ON h.correlation_id = l.correlation_id
+WHERE l.notification_id = 42;
+```
+**Stolperstein:** Die Rückführung über `correlation_id` kann mehrere Ereignis- und Verlaufszeilen liefern, wenn ein Aufruf mehrere erzeugt; dann zusätzlich mit `o.id` (über `notification.event_id`) einschränken. Die Sichten zeigen Zeilen aller Personen: Zugriff nur für den Betreiber auf der Datenbank, nicht für die Anwendung nach außen.

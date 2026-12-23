@@ -1,0 +1,2 @@
+# [2026-12-23] ingest | #333 Zustellprotokoll: Sichten und Quote
+Sichten `notification_log` und `notification_delivery_rate` (nur lesbar, UTC-Tage, keine Adressen), Stichprobentest, Beispielabfragen in `wiki/code/zustellung.md`. Stolperstein: Default-Privilegien vergeben Schreibrechte auch auf Sichten. Tests parallel gegen eine Datenbank in zwei Läufen erzeugten Zeitüberschreitungen; einzeln 773 Tests in 49 s.
