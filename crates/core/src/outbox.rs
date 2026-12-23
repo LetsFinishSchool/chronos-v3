@@ -12,9 +12,13 @@ use crate::consumer::{ConsumerError, ConsumerRegistry, OutboxEvent};
 /// Uses the partial index `outbox_pending`. `SKIP LOCKED` skips events another worker
 /// instance is handling. The cursor `id > $1` keeps a failed event from coming up again
 /// right away in the same batch.
+///
+/// `FOR NO KEY UPDATE`, not `FOR UPDATE`: a consumer that runs an operation writes rows with a
+/// foreign key to the event (`notification.event_id`) on another connection. Their `KEY SHARE`
+/// lock would wait for a `FOR UPDATE` lock forever. Two workers still exclude each other.
 const NEXT_PENDING_SQL: &str = "SELECT id, event, payload, actor, correlation_id FROM outbox \
      WHERE processed_at IS NULL AND id > $1 \
-     ORDER BY id LIMIT 1 FOR UPDATE SKIP LOCKED";
+     ORDER BY id LIMIT 1 FOR NO KEY UPDATE SKIP LOCKED";
 
 const MARK_PROCESSED_SQL: &str = "UPDATE outbox SET processed_at = now() WHERE id = $1";
 

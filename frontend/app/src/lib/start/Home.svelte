@@ -1,10 +1,14 @@
 <script lang="ts">
-  import { Calendar, ChevronRight, Plus, RefreshCw } from "@lucide/svelte";
+  import { ChevronRight, Plus, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import List from "#lib/components/List.svelte";
+  import { listAppointments, type Appointment } from "#lib/appointments/api";
+  import { nextAppointment } from "#lib/appointments/format";
+  import NextCard from "#lib/appointments/NextCard.svelte";
+  import NextEmpty from "#lib/appointments/NextEmpty.svelte";
   import { t } from "#lib/i18n";
   import { listTeams, type Team } from "#lib/teams/api";
   import TeamCreateDialog from "#lib/teams/TeamCreateDialog.svelte";
@@ -12,11 +16,15 @@
   const TILE_LIMIT = 4;
 
   type View = { kind: "loading" } | { kind: "error" } | { kind: "ready"; teams: Team[] };
+  type NextView = { kind: "loading" } | { kind: "error" } | { kind: "ready"; appointment?: Appointment };
 
   let view = $state<View>({ kind: "loading" });
+  let nextView = $state<NextView>({ kind: "loading" });
   let createOpen = $state(false);
   let heading = $state<HTMLElement>();
+  let nextHeading = $state<HTMLElement>();
   let latest = 0;
+  let latestNext = 0;
 
   async function load() {
     const mine = ++latest;
@@ -32,45 +40,80 @@
     if (mine === latest) view = next;
   }
 
+  // Die Abschnitte laden unabhängig voneinander: Ein Fehler des einen blockiert den anderen nicht.
+  async function loadNext() {
+    const mine = ++latestNext;
+    nextView = { kind: "loading" };
+    let next: NextView;
+    try {
+      const { appointments } = await listAppointments(false);
+      next = { kind: "ready", appointment: nextAppointment(appointments) };
+    } catch {
+      next = { kind: "error" };
+    }
+    if (mine === latestNext) nextView = next;
+  }
+
   function initial(name: string): string {
     return (Array.from(name.trim())[0] ?? "").toLocaleUpperCase();
   }
 
   // Der Auslöser (Leerzustand beziehungsweise „Erneut versuchen“) verschwindet beim Neuladen; ohne Ziel fiele der Fokus auf body.
-  async function refocus() {
+  async function refocus(target: HTMLElement | undefined) {
     await tick();
-    heading?.focus();
+    target?.focus();
   }
 
   async function retry() {
     await load();
-    await refocus();
+    await refocus(heading);
+  }
+
+  async function retryNext() {
+    await loadNext();
+    await refocus(nextHeading);
   }
 
   async function created() {
     await load();
-    await refocus();
+    await refocus(heading);
   }
 
-  onMount(() => void load());
+  onMount(() => {
+    void load();
+    void loadNext();
+  });
 </script>
 
 <svelte:head>
-  <title>{t("nav-appointments")}</title>
+  <title>{t("home-document-title")}</title>
 </svelte:head>
 
 <main>
-  <h1>{t("nav-appointments")}</h1>
+  <h1>{t("home-title")}</h1>
 
   <section class="next" aria-labelledby="home-next">
-    <h2 class="eyebrow" id="home-next">{t("home-next")}</h2>
-    <div class="next-card">
-      <span class="next-icon" aria-hidden="true"><Icon icon={Calendar} size="lg" /></span>
-      <div>
-        <p class="next-title">{t("home-next-empty-title")}</p>
-        <p class="next-text">{t("home-next-empty-text")}</p>
-      </div>
+    <div class="section-head">
+      <h2 class="eyebrow" id="home-next" tabindex="-1" bind:this={nextHeading}>{t("home-next")}</h2>
+      <a class="more" href="/termine">{t("home-appointments-all")}<Icon icon={ChevronRight} size="sm" /></a>
     </div>
+
+    {#if nextView.kind === "loading"}
+      <List items={[]} emptyText="" loading>{#snippet item()}{/snippet}</List>
+    {:else if nextView.kind === "error"}
+      <div class="stack">
+        <Alert variant="danger">{t("home-next-error")}</Alert>
+        <div>
+          <Button variant="secondary" onclick={retryNext}>
+            <Icon icon={RefreshCw} />{t("appointments-retry")}
+          </Button>
+        </div>
+      </div>
+    {:else if nextView.appointment}
+      <NextCard appointment={nextView.appointment} />
+    {:else}
+      <NextEmpty />
+    {/if}
   </section>
 
   <section aria-labelledby="home-teams">
@@ -140,7 +183,6 @@
     display: flex;
     align-items: center;
     gap: var(--space-2);
-    margin-bottom: var(--space-3);
     color: var(--text-secondary);
     font-family: var(--typography-nav-font-family), sans-serif;
     font-size: var(--typography-body-s-semibold-font-size);
@@ -155,44 +197,6 @@
     border-radius: 50%;
     background: var(--bg-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg-accent) 40%, transparent);
-  }
-
-  .next-card {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-2xl);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-glow);
-  }
-
-  .next-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--space-12);
-    height: var(--space-12);
-    border-radius: var(--radius-xl);
-    background: var(--bg-accent);
-    color: var(--text-on-accent);
-  }
-
-  .next-card p {
-    margin: 0;
-  }
-
-  .next-title {
-    color: var(--text-primary);
-    font-family: var(--typography-heading-h3-font-family), sans-serif;
-    font-size: var(--typography-heading-h3-font-size);
-    line-height: var(--typography-heading-h3-line-height);
-    font-weight: var(--typography-heading-h3-font-weight);
-  }
-
-  .next-text {
-    margin-top: var(--space-1);
   }
 
   .section-head {

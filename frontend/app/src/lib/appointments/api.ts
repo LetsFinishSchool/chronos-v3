@@ -1,5 +1,5 @@
 import { ApiError, call } from "@chronos/api";
-import type { AppointmentEntry, AppointmentGetResult, CallOptions } from "@chronos/api";
+import type { AppointmentEntry, AppointmentGetResult, CallOptions, ResponseStatus, ResponseSummaryResult } from "@chronos/api";
 
 export type Appointment = AppointmentEntry;
 export type AppointmentDetail = AppointmentGetResult;
@@ -159,6 +159,18 @@ export async function cancelAppointment(id: string, options?: CallOptions): Prom
   }
 }
 
+export type ReinstateAppointmentResult = { kind: "reinstated"; appointment: AppointmentDetail } | { kind: "gone" } | { kind: "failed" };
+
+// Ist der Termin schon geplant, liefert der Server ihn unverändert zurück (#357) und sagt nicht, ob sich etwas geändert hat.
+export async function reinstateAppointment(id: string, options?: CallOptions): Promise<ReinstateAppointmentResult> {
+  try {
+    return { kind: "reinstated", appointment: await call("appointment.reinstate", { id }, options) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "gone" };
+    return { kind: "failed" };
+  }
+}
+
 export type DeleteAppointmentResult = { kind: "deleted" } | { kind: "gone" } | { kind: "failed" };
 
 // `not_found` heißt: unbekannt, keine Mitgliedschaft, gelöschtes Team oder schon gelöscht; der Server unterscheidet es absichtlich nicht.
@@ -169,5 +181,43 @@ export async function deleteAppointment(id: string, options?: CallOptions): Prom
   } catch (error) {
     if (error instanceof ApiError && error.code === "not_found") return { kind: "gone" };
     return { kind: "failed" };
+  }
+}
+
+export type SetResponseResult =
+  | { kind: "saved"; status: ResponseStatus }
+  // `validation_error` mit `field = appointment` (#301): Der Termin hat inzwischen begonnen oder ist abgesagt.
+  | { kind: "closed"; reason: "started" | "cancelled" }
+  // Unbekannt, keine Mitgliedschaft oder gelöschter Termin: der Server antwortet in allen Fällen mit `not_found`.
+  | { kind: "gone" }
+  | { kind: "failed" };
+
+// `reason = no_response` (Nur Zeitpunkt) bleibt `failed`: Die Oberfläche zeigt den Block dort nicht.
+export async function setResponse(appointmentId: string, status: ResponseStatus, options?: CallOptions): Promise<SetResponseResult> {
+  try {
+    const result = await call("response.set", { appointment_id: appointmentId, status }, options);
+    return { kind: "saved", status: result.status };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "not_found") return { kind: "gone" };
+      if (error.code === "validation_error" && error.params.field === "appointment" && (error.params.reason === "started" || error.params.reason === "cancelled")) {
+        return { kind: "closed", reason: error.params.reason };
+      }
+    }
+    return { kind: "failed" };
+  }
+}
+
+export type ResponseSummary = ResponseSummaryResult;
+
+export type GetResponseSummaryResult = { kind: "found"; summary: ResponseSummary } | { kind: "not-found" };
+
+// `not_found` heißt: unbekannt, keine Mitgliedschaft oder gelöschter Termin; jeder andere Fehler bleibt ein Fehler beim Laden.
+export async function getResponseSummary(appointmentId: string, options?: CallOptions): Promise<GetResponseSummaryResult> {
+  try {
+    return { kind: "found", summary: await call("response.summary", { appointment_id: appointmentId }, options) };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "not-found" };
+    throw error;
   }
 }

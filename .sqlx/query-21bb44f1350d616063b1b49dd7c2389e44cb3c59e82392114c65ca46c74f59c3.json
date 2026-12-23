@@ -1,0 +1,56 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH RECURSIVE scope (id) AS (\n               SELECT id FROM team WHERE id = $2 AND deleted_at IS NULL\n             UNION\n               SELECT child.id\n               FROM scope\n               JOIN team child ON child.parent_team_id = scope.id\n               WHERE child.deleted_at IS NULL\n           ),\n           invited AS (\n               SELECT DISTINCT person.id, person.display_name\n               FROM membership\n               JOIN person ON person.id = membership.person_id AND person.kind = 'person'\n               WHERE membership.team_id IN (SELECT id FROM scope)\n           ),\n           answered AS (\n               SELECT invited.id, invited.display_name,\n                      COALESCE(response.status, 'open') AS answer\n               FROM invited\n               LEFT JOIN response\n                      ON response.person_id = invited.id AND response.appointment_id = $1\n           ),\n           ranked AS (\n               SELECT id, display_name, answer,\n                      row_number() OVER (\n                          PARTITION BY answer ORDER BY lower(display_name) NULLS LAST, id\n                      ) AS position,\n                      count(*) OVER (PARTITION BY answer) AS total\n               FROM answered\n           )\n           SELECT id AS \"person_id!\", display_name, answer AS \"answer!\", total AS \"total!\"\n           FROM ranked\n           WHERE position <= $3\n           ORDER BY answer, position",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "person_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "answer!",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 3,
+        "name": "total!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null,
+      null
+    ]
+  },
+  "hash": "21bb44f1350d616063b1b49dd7c2389e44cb3c59e82392114c65ca46c74f59c3"
+}

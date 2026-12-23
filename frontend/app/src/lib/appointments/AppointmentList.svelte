@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { Calendar, CalendarPlus, ChevronLeft, ChevronRight, RefreshCw } from "@lucide/svelte";
+  import { CalendarPlus, ChevronLeft, ChevronRight, RefreshCw } from "@lucide/svelte";
   import { onMount, tick } from "svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -9,9 +9,10 @@
   import { listAppointments, type Appointment, type AppointmentDetail } from "./api";
   import AppointmentCreateDialog from "./AppointmentCreateDialog.svelte";
   import { takeFlash } from "./flash";
-  import { groupAppointments, type Group } from "./format";
+  import { groupAppointments, nextAppointment, type Group } from "./format";
   import AppointmentRow from "./AppointmentRow.svelte";
   import NextCard from "./NextCard.svelte";
+  import NextEmpty from "./NextEmpty.svelte";
   import ZoneNotice from "./ZoneNotice.svelte";
 
   // `past`: die Unterseite „Vergangene Termine“, sonst die Liste der kommenden.
@@ -44,8 +45,8 @@
       const { appointments, truncated } = await listAppointments(past);
       // Die Teamliste entscheidet nur, welche der beiden Leervarianten gilt; sonst braucht die Seite sie nicht.
       const member = past || appointments.length > 0 || (await listTeams()).some((team) => team.member);
-      // „Als Nächstes“ zeigt den ersten Termin, der nicht abgesagt ist, und steht nicht noch einmal in der Liste darunter.
-      const first = past ? undefined : appointments.find((appointment) => appointment.status !== "cancelled");
+      // „Als Nächstes“ steht nicht noch einmal in der Liste darunter.
+      const first = past ? undefined : nextAppointment(appointments);
       const rest = first ? appointments.filter((appointment) => appointment !== first) : appointments;
       next = { kind: "ready", next: first, groups: groupAppointments(rest, !past), truncated, empty: appointments.length === 0, member };
     } catch {
@@ -160,13 +161,7 @@
       {#if view.next}
         <NextCard appointment={view.next} />
       {:else}
-        <div class="next-empty">
-          <span class="next-icon" aria-hidden="true"><Icon icon={Calendar} size="lg" /></span>
-          <div>
-            <p class="next-title">{t("home-next-empty-title")}</p>
-            <p class="next-text">{t("home-next-empty-text")}</p>
-          </div>
-        </div>
+        <NextEmpty />
       {/if}
     </section>
 
@@ -315,44 +310,6 @@
     border-radius: 50%;
     background: var(--bg-accent);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--bg-accent) 40%, transparent);
-  }
-
-  .next-empty {
-    display: flex;
-    align-items: flex-start;
-    gap: var(--space-4);
-    padding: var(--space-6);
-    border: 1px solid var(--border-default);
-    border-radius: var(--radius-2xl);
-    background: var(--bg-surface);
-    box-shadow: var(--shadow-glow);
-  }
-
-  .next-icon {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: var(--space-12);
-    height: var(--space-12);
-    border-radius: var(--radius-xl);
-    background: var(--bg-accent);
-    color: var(--text-on-accent);
-  }
-
-  .next-empty p {
-    margin: 0;
-  }
-
-  .next-title {
-    color: var(--text-primary);
-    font-family: var(--typography-heading-h3-font-family), sans-serif;
-    font-size: var(--typography-heading-h3-font-size);
-    line-height: var(--typography-heading-h3-line-height);
-    font-weight: var(--typography-heading-h3-font-weight);
-  }
-
-  .next-text {
-    margin-top: var(--space-1);
   }
 
   .section-head {

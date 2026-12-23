@@ -27,6 +27,7 @@
     "#lib/i18n": "./src/lib/i18n.svelte.ts",
     "#lib/session": "./src/lib/session.svelte.ts",
     "#lib/instance": "./src/lib/instance.svelte.ts",
+    "#lib/profile": "./src/lib/profile/profile.svelte.ts",
     "#lib/*.svelte": "./src/lib/*.svelte",
     "#lib/*.css": "./src/lib/*.css",
     "#lib/*": "./src/lib/*.ts"

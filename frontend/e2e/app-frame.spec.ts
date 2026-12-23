@@ -56,7 +56,7 @@ for (const size of WIDTHS) {
     });
 
     test("der aktive Bereich trägt aria-current und ist nicht nur farblich abgesetzt", async ({ page }) => {
-      await signedIn(page);
+      await signedIn(page, "/termine");
       const nav_ = page.getByRole("navigation", { name: nav.main });
       const appointments = nav_.getByRole("link", { name: nav.appointments });
       const teams = nav_.getByRole("link", { name: nav.teams });
@@ -130,7 +130,7 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Chronos" })).toBeFocused();
     await page.keyboard.press("Tab");
-    await expect(page.getByRole("link", { name: nav.appointments })).toBeFocused();
+    await expect(page.getByRole("link", { name: nav.appointments, exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: nav.teams, exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
@@ -159,6 +159,8 @@ test.describe("Tastatur", () => {
     await account.focus();
     await page.keyboard.press("Enter");
     await expect(account).toHaveAttribute("aria-expanded", "true");
+    await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(account).toHaveAttribute("aria-expanded", "false");
@@ -177,7 +179,7 @@ test.describe("Tastatur", () => {
       const targets = {
         skip: page.getByRole("link", { name: nav.skip }),
         logo: page.getByRole("link", { name: "Chronos" }),
-        appointments: page.getByRole("link", { name: nav.appointments }),
+        appointments: page.getByRole("link", { name: nav.appointments, exact: true }),
         teams: page.getByRole("link", { name: nav.teams, exact: true }),
         account: page.getByRole("button", { name: text.account }),
       };
@@ -194,7 +196,7 @@ test.describe("Tastatur", () => {
       await signedIn(page);
       const account = page.getByRole("button", { name: text.account });
       await account.click();
-      await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
+      await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(account).toBeFocused();
     });

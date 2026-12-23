@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                      NULL::text AS description, a.location, a.time_zone,\n                      (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros\n               FROM appointment a\n               JOIN team ON team.id = a.team_id\n               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n                 AND COALESCE(a.ends_at, a.starts_at) >= now()\n               ORDER BY a.starts_at, a.id\n               LIMIT $2",
+  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                      NULL::text AS description, a.location, a.time_zone,\n                      (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,\n                      r.status AS \"my_response?\"\n               FROM appointment a\n               JOIN team ON team.id = a.team_id\n               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3\n               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n                 AND COALESCE(a.ends_at, a.starts_at) < now()\n               ORDER BY a.starts_at DESC, a.id\n               LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -108,12 +108,24 @@
         "name": "ends_at_micros",
         "type_info": "Int8",
         "origin": "Expression"
+      },
+      {
+        "ordinal": 11,
+        "name": "my_response?",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "response",
+            "name": "status"
+          }
+        }
       }
     ],
     "parameters": {
       "Left": [
         "UuidArray",
-        "Int8"
+        "Int8",
+        "Uuid"
       ]
     },
     "nullable": [
@@ -127,8 +139,9 @@
       false,
       false,
       null,
-      null
+      null,
+      false
     ]
   },
-  "hash": "d05d3db87700502dc20fe77604fdde9666496eb4ea6a7b86202c762dafcd6e08"
+  "hash": "190ae9034296b3041c0374561c964b4dfee618b4892ee5b05b9f8ff82847d51f"
 }

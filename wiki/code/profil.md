@@ -34,4 +34,4 @@ Modul `chronos_domain::persons`: Anzeigename (`person.display_name`, #307) und S
 - Lokal: eigenen Postgres-Container verwenden, `sqlx migrate run --source crates/chronos/migrations`, bevor die Makros bauen (sonst Henne-Ei mit `chronos migrate`).
 - Tests: `cargo nextest run -p chronos -E 'binary(person_profile)'` (`test(...)` filtert nur Testnamen).
 - `language` ist Pflichtfeld der Eingabe (`required`, `deserialize_with`): ein fehlendes Feld ist `invalid_params`, es löscht die Sprache nicht still. Löschen heißt `null`.
-- Offen: Oberfläche und Anwendung der Sprache (#310).
+- Oberfläche und Anwendung der Sprache: siehe [Frontend](frontend.md), Abschnitt „Profilseite und Sprache (#310)“. Das erzeugte Eingabeschema verliert dort die Null bei `language`.

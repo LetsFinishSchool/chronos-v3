@@ -106,7 +106,9 @@ test.describe("Deutsch", () => {
     await account.focus();
     await page.keyboard.press("Enter");
     await expect(account).toHaveAttribute("aria-expanded", "true");
-    // Beim Öffnen liegt der Fokus auf dem ersten Eintrag.
+    // Beim Öffnen liegt der Fokus auf dem ersten Eintrag („Profil“), „Abmelden“ folgt.
+    await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Escape");
     await expect(account).toHaveAttribute("aria-expanded", "false");
@@ -122,6 +124,8 @@ test.describe("Deutsch", () => {
 
     await page.getByRole("button", { name: text.account }).focus();
     await page.keyboard.press("Enter");
+    await expect(page.getByRole("link", { name: "Profil" })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: text.logout })).toBeFocused();
     await page.keyboard.press("Enter");
 

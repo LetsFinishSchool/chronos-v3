@@ -20,7 +20,8 @@ async function createFixture(request: import("@playwright/test").APIRequestConte
   return { prefix, team, winter: (await make("Winter", WINTER)).id, summer: (await make("Sommer", SUMMER)).id };
 }
 
-const row = (page: Page, title: string): Locator => page.locator("main a[href^='/termine/']").filter({ hasText: title });
+// Zeile oder Karte „Als Nächstes“: Zeit und Ort stehen neben dem Titel-Link, nicht darin.
+const row = (page: Page, title: string): Locator => page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: title }) });
 const definition = (page: Page, index: number): Locator => page.getByRole("definition").nth(index);
 
 /** Ein Browser, der keine Zone nennt. */

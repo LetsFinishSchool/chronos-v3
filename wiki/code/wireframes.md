@@ -32,6 +32,7 @@ sources:
   - designs/wireframes/generator/S239-termin-detail.py
   - issue:#247
   - designs/wireframes/generator/S15-termin-aendern-absagen.py
+  - issue:#356
   - issue:#288
   - designs/wireframes/generator/S143-termin-loeschen.py
   - issue:#131
@@ -39,9 +40,10 @@ sources:
   - issue:#134
   - designs/wireframes/generator/S30-profil.py
   - issue:#132
+  - issue:#272
   - designs/wireframes/generator/S19-antwortuebersicht.py
 confidence: mittel
-last-verified: 2026-12-18
+last-verified: 2026-12-22
 ---
 
 # Wireframe-Generator und Prüfung
@@ -72,6 +74,12 @@ Entscheidung PO 2026-12-11: Fehlt in einem Wireframe-Task eine Komponente und br
 
 ## S103 Startseite (#114)
 Variante „schlicht“ vom Product Owner gewählt (Textspalte oben links, keine Karte, keine Kopfzeile), weil sie ohne neue Komponente auskommt und #103 nicht blockiert. Ladezustand nur als Statustext. Die zunächst fehlenden Tokens hat der PO in derselben Session festgelegt und in diesem PR eintragen lassen (Abweichung von „Nicht Teil: neue Tokens“): `breakpoint.tablet` 768, `breakpoint.desktop` 1280, `size.text-max` 576 px (gestrichelte Linie). Die Rahmenbreiten von Tablet und Desktop liest das Skript aus diesen Tokens. Offen bleibt: Texte der Ladehülle stehen statisch in `index.html` (Spannung zu V-3, Hinweis an #103).
+
+## S103 Startseite mit nächstem Termin (#272)
+- PO-Rückmeldung 2026-12-22 nach der Erprobung von F-003 ersetzt die Entscheidung vom 2026-12-15: „Meine Teams“ bleibt, „Als Nächstes“ zeigt den echten nächsten Termin (Karte aus S105, F-005-Platzhalter aus S239), neben der Überschrift steht der Link „Alle Termine“ (`home-appointments-all`, Form wie „Alle Teams“), auf `/` ist kein Navigationspunkt ausgewählt. `draw_app_frame(active=None)` konnte das schon, S105 und S239 blieben byte-gleich.
+- S103 lädt S239-terminliste (`NEXT`, `draw_answers`). Der Link wird im S103-Skript auf die Zeile der S105-Überschrift gesetzt (`draw_all_link`), nicht in S105.
+- Zustände angemeldet: mit Termin, nächster Termin läuft (Karte gleich, Antwort dann nur lesbar nach S18), Nur Zeitpunkt (ohne Antwortbereich), ohne kommenden Termin (auch wenn alle geladenen Termine abgesagt sind), ohne Teams (Abschnitt entfällt), Laden (beide Abschnitte getrennt), Fehler je Abschnitt mit eigenem „Erneut versuchen“. „Leer“ ist jetzt gezeichnet statt nicht zutreffend.
+- **Vorschlag (PO prüft im PR):** h1 „Startseite“ (`home-title`), Dokumenttitel „Startseite – Chronos“; Fluent-Schlüssel mit Bindestrich wie im Code (das Ticket nennt `home.appointments.all`).
 
 ## S105 Basiskomponenten (#119)
 Ein Wireframe für alle sieben Basiskomponenten (Entscheidung PO 2026-11-27), `S105-basiskomponenten.{excalidraw,svg}`. Aufbau im Skript: `Pen` zeichnet oder misst nur (ohne Wireframe), `Specimen` ist ein Beispiel mit Beschriftung, `Section` eine Komponente je Rahmen mit Anmerkungsspalte rechts neben dem Rahmen, `flow` bricht Beispiele zeilenweise um. Maße wie Buttonhöhe 40 px (Zeile + 2 × `space.2`) werden aus Tokens abgeleitet.
@@ -155,7 +163,7 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 
 ## S239-terminliste, Liste vom Detail getrennt (#269)
 - Der PO fand S239 nach #265 noch zu weit vom Entwurf; Liste und Detail sind getrennte Wireframes. `S239-terminliste.{excalidraw,svg}` zeigt die Liste, `S239-termine-ansehen` nur noch das Detail (bis #270 es überarbeitet und umbenennt). Das Detail-Skript lud damals `appt`, Zeitzone, `error_block`, `centered_screen` (seit #270 stattdessen `draw_back`, `draw_title`, ohne Zeitzone) und das Rahmenlayout (`draw_breakpoint(wf, bp, x, y, screens, not_applicable)`, `write_wireframe`) aus dem Listen-Skript.
-- **PO-Entscheidungen vor der Umsetzung (2026-12-15):** Liste auf der Startseite `/` ohne „Meine Teams“ (S103 und `Home.svelte` gleicht ein Folge-Task an); „Als Nächstes“ mit dem nächsten nicht abgesagten Termin, ohne Dopplung in der Liste; Link „Vergangene >“ neben „Demnächst“ statt Umschalter; Vergangene als Unterseite mit Rücklink, Wochen- dann Monatsgruppen; Absage wie Entwurf (durchgestrichen, neutrales Badge „Termin abgesagt“ mit `ban`; Rot bleibt der eigenen Antwort aus F-005); Frist/Marke im UI unsichtbar, Zeitpunkt „23:59 Uhr“, Zeiten mit „Uhr“; Antworten (F-005) als gestrichelte Platzhalter in Karte und Zeile; Laden als Skelett. Designziele des PO: nächster Termin sofort, Wochenüberblick, Wer/Wann/Wo, Antworten nah.
+- **PO-Entscheidungen vor der Umsetzung (2026-12-15):** Liste auf der Startseite `/` ohne „Meine Teams“ (**ersetzt am 2026-12-22, siehe Abschnitt S103 Startseite (#272)**; die Anmerkungen in `S239-terminliste.py` nennen noch den alten Stand, weil S239 nicht Teil von #272 war); „Als Nächstes“ mit dem nächsten nicht abgesagten Termin, ohne Dopplung in der Liste; Link „Vergangene >“ neben „Demnächst“ statt Umschalter; Vergangene als Unterseite mit Rücklink, Wochen- dann Monatsgruppen; Absage wie Entwurf (durchgestrichen, neutrales Badge „Termin abgesagt“ mit `ban`; Rot bleibt der eigenen Antwort aus F-005); Frist/Marke im UI unsichtbar, Zeitpunkt „23:59 Uhr“, Zeiten mit „Uhr“; Antworten (F-005) als gestrichelte Platzhalter in Karte und Zeile; Laden als Skelett. Designziele des PO: nächster Termin sofort, Wochenüberblick, Wer/Wann/Wo, Antworten nah.
 - **Neue S105-Komponenten:** Datumskachel (`draw_date_tile`, 52/68 px ohne Token, aus dem S239-Skript verschoben, geometriegleich), Badge mit optionalem Symbol (`variant["icon"]`, `BADGE_CANCELLED`), „Als Nächstes“-Karte Zustand `termin` (`draw_next_card(width, "termin", appointment, footer)`; `footer` zeichnet einen Bereich der Seite, hier F-005). Helfer `draw_time_place` (clock/map-pin, Ort bricht um, wenn beides nicht in eine Zeile passt). Umschalter aus #242/#265 wird nicht mehr genutzt, bleibt in S105.
 - Fluent-Schlüssel im neuen Wireframe mit Bindestrich wie im Code (`appointments-title`), nicht mit Punkt wie im alten S239.
 - **Stolpersteine:** Mobil bricht die Überschrift „… Zustand Ohne Berechtigung …“ um, `check.py` findet den Zustandsnamen dann nicht mehr; ihn im n/a-Kasten nennen. Unverändertheit von Bildschirmen über Byte-Vergleich (andere Wireframes) bzw. gerenderten Pixelvergleich je Rahmen (Detail nach Verschiebung, Abweichung ≤ 2 Pixel Kantenglättung). Durchstreichen ist eine Linie je umbrochener Titelzeile; die geschätzte Textbreite lässt sie leicht überstehen.
@@ -175,6 +183,12 @@ S105, S29, S103 und S9 folgen der gewählten Richtung A (`designs/entwurf/richtu
 - **Keine neue Komponente.** Das Menü (`draw_menu`, Erklärung bricht auf Mobil um, Zeilenhöhe wird je Eintrag gemessen) ist im Story-Wireframe gezeichnet, Breite 280 px ohne Token.
 - Stolperstein: Zeilennummern in den Anmerkungen („Zeile 13“) sind von Hand gepflegt; nach Umordnen von `SCREENS` prüfen.
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` je Rahmen angesehen (Mobil).
+
+## S15 ergänzt: Absage zurücknehmen (#356)
+- S15 hat neun Bildschirme mehr (jetzt dreißig je Rahmen, Zeilen 22–29 neu, Zeile 21 geändert): Menü des abgesagten Termins mit „Absage zurücknehmen“ an der Stelle von „Absagen“ (nie beide zugleich), Dialog (Normal, Laden, Serverfehler, nicht mehr verfügbar, inzwischen schon geplant als Info-Alert), danach Detail mit Statusmeldung, Menü des geplanten Termins (Bearbeiten/Absagen/Löschen) und Liste ohne Abzeichen. Hinweis-Alert beim abgesagten Termin lautet in S15 jetzt „Du kannst die Absage zurücknehmen“.
+- **Stolperstein:** S143 lädt S15 und liest `MENU_ITEMS`, `CANCELLED_MENU_ITEMS`, `CANCELLED_NOTICE`. Diese Werte nicht ändern, sondern neue danebenstellen (`REINSTATE_*`, `PLANNED_MENU_ITEMS`); `detail_factory(cancelled_notice=)` akzeptiert zusätzlich einen Text. Prüfen: `sha256sum` aller übrigen Wireframes vor/nach dem Lauf.
+- **Vorschlag (PO entscheidet im PR):** Bestätigungsdialog (empfohlen, weil Dritte benachrichtigt werden) oder Sofortaktion; Primär-Button statt Gefahr. Symbol `refresh-cw` als Ersatz, passender wäre `rotate-ccw`/`undo-2` (Design-System-Ticket nötig, K-012).
+- Keine neue Komponente, keine Tokens. Geprüft: `check.py`, zweiter Lauf ohne Diff, SVG per `rsvg-convert`.
 
 ## Art „Mit Ende“ / „Nur Zeitpunkt“ in S14 und S15 (#278)
 PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende, Rückmeldung) und „Nur Zeitpunkt“ (ohne Ende, ohne Rückmeldung), beide mit Beschreibungstext. Fluent-Schlüssel `appointment.kind.ranged` / `appointment.kind.point`. Die Wörter Frist und Marke stehen in S14/S15 nirgends mehr (auch nicht in Anmerkungen); intern bleibt `kind` im Datenmodell. Die Konstanten `MEETING`/`DEADLINE` in den Skripten blieben unverändert. S239-Skripte sind nicht Teil dieses Tasks und nennen Frist/Marke noch in Anmerkungen. Festgehalten im Glossar (`docs/req42/08-terminologie/glossar.md`). Kleine Textänderung verschiebt die laufenden Element-IDs, daher große Diffs der `.excalidraw`/`.svg`; zweiter Lauf ist stabil.

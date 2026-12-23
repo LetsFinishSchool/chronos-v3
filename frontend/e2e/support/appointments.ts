@@ -24,6 +24,11 @@ export async function cancelAppointmentViaApi(request: APIRequestContext, baseUR
   if (!response.ok()) throw new Error(`appointment.cancel ${response.status()}: ${await response.text()}`);
 }
 
+export async function reinstateAppointmentViaApi(request: APIRequestContext, baseURL: string, id: string): Promise<void> {
+  const response = await request.post("/api/v1/operations/appointment.reinstate", { data: { id }, headers: { origin: new URL(baseURL).origin } });
+  if (!response.ok()) throw new Error(`appointment.reinstate ${response.status()}: ${await response.text()}`);
+}
+
 /** Ortszeit in `days` Tagen (UTC-Datum genügt, die Tests meiden die Tagesgrenze), `time` als `HH:MM`. */
 export function inDays(days: number, time = "19:00"): string {
   return `${new Date(Date.now() + days * 86_400_000).toISOString().slice(0, 10)}T${time}:00`;
@@ -62,5 +67,18 @@ export function insertAppointment(teamId: string, title: string, startsIn: strin
 
 /** Räumt die Termine eines Tests auf: Die Datenbank wächst sonst mit jedem Lauf, und die Listen kürzen bei 200. */
 export function deleteAppointments(prefix: string): void {
+  // `response` verweist ohne Kaskade auf den Termin.
+  queryRows("DELETE FROM response WHERE appointment_id IN (SELECT id FROM appointment WHERE title LIKE :'pattern')", { pattern: `${prefix}%` });
   queryRows("DELETE FROM appointment WHERE title LIKE :'pattern'", { pattern: `${prefix}%` });
+}
+
+/** Weitere Person mit Anzeigename, optional Mitglied eines Teams. */
+export function insertPerson(displayName: string, teamId?: string): string {
+  const [[id = ""] = []] = queryRows("INSERT INTO person (kind, display_name) VALUES ('person', :'name') RETURNING id", { name: displayName });
+  if (teamId) addMember(id, teamId);
+  return id;
+}
+
+export function insertResponse(appointmentId: string, personId: string, status: "accepted" | "declined"): void {
+  queryRows("INSERT INTO response (appointment_id, person_id, status) VALUES (:'appointment', :'person', :'status')", { appointment: appointmentId, person: personId, status });
 }

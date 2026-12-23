@@ -41,3 +41,4 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
 - Der Test „bleibt nach Rollback“ hält eine offene Transaktion des Testpools und schreibt über einen zweiten Pool-Zugriff.
 - Lokal lief die gemeinsame Datenbank auf Port 54329 mehrerer Worktrees (Absturz „recovery mode“ durch parallele Tests). Eigener Container mit eigenem Port ist sicherer; `cargo run -- migrate` vor `clippy`, sonst scheitert `query_scalar!` in `db.rs`.
+- **`CostSink`/`NoopCostSink` (#321):** Kanäle melden kostenverursachende Aufrufe über den Trait `CostSink` (`Cost` ohne Betrag), nicht über `CostRecorder`; der Noop loggt nur, die echte Umsetzung auf `CostRecorder` kommt mit #40.

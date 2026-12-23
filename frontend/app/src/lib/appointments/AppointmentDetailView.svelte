@@ -1,4 +1,5 @@
 <script lang="ts">
+  import type { ResponseStatus } from "@chronos/api";
   import { Calendar, ChevronLeft, Clock, MapPin, RefreshCw } from "@lucide/svelte";
   import { tick } from "svelte";
   import { goto } from "$app/navigation";
@@ -12,8 +13,11 @@
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
   import AppointmentDeleteDialog from "./AppointmentDeleteDialog.svelte";
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
+  import AppointmentReinstateDialog from "./AppointmentReinstateDialog.svelte";
   import { flash } from "./flash";
   import { dateText, timeLines, viewZone } from "./format";
+  import ResponseBlock from "./ResponseBlock.svelte";
+  import ResponseSummary from "./ResponseSummary.svelte";
   import ZoneNotice from "./ZoneNotice.svelte";
 
   let { id }: { id: string } = $props();
@@ -26,10 +30,12 @@
   let latest = 0;
   let editOpen = $state(false);
   let cancelOpen = $state(false);
+  let reinstateOpen = $state(false);
   let deleteOpen = $state(false);
   // „Stattdessen absagen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
   let switching = false;
   let notice = $state<string>();
+  let refreshSummary = $state(0);
   // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
   let pendingNotice: string | undefined;
 
@@ -55,6 +61,14 @@
     latest += 1;
     view = { kind: "ready", appointment };
     pendingNotice = message;
+  }
+
+  // Die Antwort des Servers ist gespeichert; ein Neuladen ließe den Fokus vom Button verschwinden.
+  function responded(status: ResponseStatus) {
+    if (view.kind !== "ready") return;
+    refreshSummary += 1;
+    latest += 1;
+    view = { kind: "ready", appointment: { ...view.appointment, my_response: status } };
   }
 
   // Abgesagt oder nicht mehr verfügbar, während der Dialog offen war: Die Seite dahinter zeigt den neuen Stand.
@@ -120,6 +134,10 @@
         oncancel={() => {
           notice = undefined;
           cancelOpen = true;
+        }}
+        onreinstate={() => {
+          notice = undefined;
+          reinstateOpen = true;
         }}
         ondelete={() => {
           notice = undefined;
@@ -190,6 +208,11 @@
         <p class="description">{appointment.description}</p>
       {/if}
     </section>
+
+    <ResponseBlock {appointment} onsaved={responded} onstale={stale} />
+    {#if appointment.kind !== "deadline"}
+      <ResponseSummary appointmentId={appointment.id} refresh={refreshSummary} onstale={stale} />
+    {/if}
   {/if}
 
   <AppointmentEditDialog
@@ -204,6 +227,14 @@
     {id}
     title={view.kind === "ready" ? view.appointment.title : ""}
     oncancelled={(appointment) => applied(appointment, t("appointment-cancel-done", { title: appointment.title }))}
+    onstale={stale}
+    onclose={() => dialogClosed("[data-appointment-more]")}
+  />
+  <AppointmentReinstateDialog
+    bind:open={reinstateOpen}
+    {id}
+    title={view.kind === "ready" ? view.appointment.title : ""}
+    onreinstated={(appointment) => applied(appointment, t("appointment-reinstated", { title: appointment.title }))}
     onstale={stale}
     onclose={() => dialogClosed("[data-appointment-more]")}
   />
