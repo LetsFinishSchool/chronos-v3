@@ -1,5 +1,9 @@
 instanceLabel: staging
 
+push:
+  subject: https://staging.chronos-live.de
+  publicKey: BGcgSkfskBTD-9p-D79N1C-pyu6T4bXQmMiFQ-IwDNZf25F7XooHaKRFuyq6DyrtRYk8Xc5y424ezcq34VlVkW0
+
 ingress:
   host: staging.chronos-live.de
   clusterIssuer: letsencrypt-prod
