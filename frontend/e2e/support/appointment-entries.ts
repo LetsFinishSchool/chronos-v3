@@ -14,7 +14,7 @@ function local(at: Date): string {
 let counter = 0;
 
 /** Eintrag der Antwort von `appointment.list` für Mocks, relativ zu jetzt: `days` bis zum Beginn (negativ: schon begonnen), `hours` Dauer, 0 für „Nur Zeitpunkt“. */
-export function appointmentEntry(over: { days: number; hours?: number; title: string; location?: string; team?: string; status?: "planned" | "cancelled" }) {
+export function appointmentEntry(over: { days: number; hours?: number; title: string; location?: string; team?: string; status?: "planned" | "cancelled"; my_response?: "accepted" | "declined" | null }) {
   counter += 1;
   const start = new Date(Date.now() + over.days * 86_400_000);
   const end = over.hours === 0 ? null : new Date(start.getTime() + (over.hours ?? 2) * 3_600_000);
@@ -32,5 +32,6 @@ export function appointmentEntry(over: { days: number; hours?: number; title: st
     starts_local: local(start),
     ends_local: end ? local(end) : null,
     time_zone: ZONE,
+    my_response: over.my_response ?? null,
   };
 }
