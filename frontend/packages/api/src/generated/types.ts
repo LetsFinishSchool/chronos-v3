@@ -399,6 +399,26 @@ time_zone: string
  */
 title: string
 }
+export interface NotificationPlanParams {
+/**
+ * Id of the outbox event to plan deliveries for.
+ */
+event_id: number
+}
+export interface NotificationPlanResult {
+/**
+ * Rows that already existed from an earlier run and stayed unchanged.
+ */
+existing: number
+/**
+ * Rows created with status `pending`.
+ */
+planned: number
+/**
+ * Rows created with status `skipped` (recipient without a usable channel).
+ */
+skipped: number
+}
 export interface PersonClearEmailParams {
 
 }

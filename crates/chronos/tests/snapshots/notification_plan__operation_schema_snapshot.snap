@@ -1,0 +1,54 @@
+---
+source: crates/chronos/tests/notification_plan.rs
+expression: plan
+---
+{
+  "description": "Plans the deliveries of one outbox event: asks the planner of the event for the recipients and creates one notification per recipient and allowed channel (push with at least one subscription, email with a confirmed address), or a skipped row without a usable channel. Repeating it creates nothing twice. Only the rule actor may run it.",
+  "mode": "write",
+  "name": "notification.plan",
+  "params": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "event_id": {
+        "description": "Id of the outbox event to plan deliveries for.",
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "event_id"
+    ],
+    "title": "PlanNotifications",
+    "type": "object"
+  },
+  "result": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "existing": {
+        "description": "Rows that already existed from an earlier run and stayed unchanged.",
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "planned": {
+        "description": "Rows created with status `pending`.",
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      },
+      "skipped": {
+        "description": "Rows created with status `skipped` (recipient without a usable channel).",
+        "format": "uint32",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "planned",
+      "skipped",
+      "existing"
+    ],
+    "title": "PlanSummary",
+    "type": "object"
+  }
+}

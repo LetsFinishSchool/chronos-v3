@@ -657,6 +657,7 @@ fn schema_lists_the_registered_operations() {
             "appointment.get",
             "appointment.list",
             "appointment.update",
+            "notification.plan",
             "person.clear_email",
             "person.notification_targets",
             "person.set_email",
