@@ -174,7 +174,6 @@ struct Delivery {
     attempts: u32,
     correlation_id: Uuid,
     recipient: Uuid,
-    event_id: i64,
     params: Value,
     language: Option<String>,
     time_zone: Option<String>,
@@ -277,7 +276,8 @@ async fn attempt(
     let charge = Charge {
         person: PersonId::new(delivery.recipient),
         team: None,
-        trigger_event_id: delivery.event_id,
+        trigger_name: delivery.kind.clone(),
+        correlation_id: delivery.correlation_id,
     };
     let deadline = Instant::now() + config.stuck_after / 2;
     let mut delivered = false;

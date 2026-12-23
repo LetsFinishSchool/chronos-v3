@@ -1,21 +1,46 @@
 use std::sync::{Arc, Mutex};
 
 use chronos_core::PersonId;
-use chronos_core::costs::CostError;
+use chronos_core::costs::{Attribution, CallMeta, Settled};
 use tokio::io::{AsyncBufReadExt, AsyncWriteExt, BufReader};
 use tokio::net::TcpListener;
 use uuid::Uuid;
 
 use super::*;
 
-/// Hält die gemeldeten Kosten fest.
+/// Hält fest, was der Kanal der Hülle meldet: die Angaben und, ob der Anbieter berechnen kann.
 #[derive(Clone, Default)]
-struct Recording(Arc<Mutex<Vec<Cost>>>);
+struct Recording(Arc<Mutex<Vec<Booked>>>);
+
+type Booked = (CallMeta, Option<Billing>);
 
 impl CostSink for Recording {
-    async fn record(&self, cost: &Cost) -> Result<(), CostError> {
-        self.0.lock().unwrap().push(cost.clone());
-        Ok(())
+    async fn metered<T: Send, E: Send>(
+        &self,
+        meta: CallMeta,
+        call: impl Future<Output = Metered<T, E>> + Send,
+    ) -> Settled<T, E> {
+        let (result, billing) = match call.await {
+            Metered::Succeeded { value, billing } => (Ok(value), Some(billing)),
+            Metered::Failed { error, billing } => (Err(error), billing),
+        };
+        self.0.lock().unwrap().push((meta, billing));
+        Settled {
+            result,
+            booking: Ok(None),
+        }
+    }
+}
+
+impl Recording {
+    /// Anzahl der Aufrufe, die der Anbieter berechnen kann.
+    fn billed(&self) -> usize {
+        self.0
+            .lock()
+            .unwrap()
+            .iter()
+            .filter(|(_, billing)| billing.is_some())
+            .count()
     }
 }
 
@@ -106,7 +131,8 @@ fn charge() -> Charge {
     Charge {
         person: PersonId::new(Uuid::from_u128(7)),
         team: Some(Uuid::from_u128(9)),
-        trigger_event_id: 42,
+        trigger_name: "appointment.created".to_owned(),
+        correlation_id: Uuid::from_u128(42),
     }
 }
 
@@ -154,13 +180,19 @@ async fn a_delivered_mail_is_reported_once_as_a_cost() {
     let recorded = costs.0.lock().unwrap().clone();
     assert_eq!(
         recorded,
-        vec![Cost {
-            person: PersonId::new(Uuid::from_u128(7)),
-            team: Some(Uuid::from_u128(9)),
-            trigger_event_id: 42,
-            provider: "smtp".to_owned(),
-            quantity: 1,
-        }]
+        vec![(
+            CallMeta {
+                attribution: Attribution::Team(Uuid::from_u128(9)),
+                trigger_name: "appointment.created".to_owned(),
+                correlation_id: Uuid::from_u128(42),
+                provider: "smtp".to_owned(),
+                unit: "email".to_owned(),
+            },
+            Some(Billing {
+                quantity: 1,
+                amount: MicroEur::ZERO,
+            })
+        )]
     );
 }
 
@@ -180,7 +212,7 @@ async fn a_temporary_refusal_is_retryable_and_still_a_cost() {
     server.await.unwrap();
 
     assert!(error.retryable, "{error}");
-    assert_eq!(costs.0.lock().unwrap().len(), 1);
+    assert_eq!(costs.billed(), 1);
 }
 
 #[tokio::test]
@@ -199,7 +231,7 @@ async fn a_temporary_refusal_after_the_data_is_retryable_and_still_a_cost() {
     server.await.unwrap();
 
     assert!(error.retryable, "{error}");
-    assert_eq!(costs.0.lock().unwrap().len(), 1);
+    assert_eq!(costs.billed(), 1);
 }
 
 #[tokio::test]
@@ -218,7 +250,7 @@ async fn a_permanent_refusal_is_not_retryable_and_still_a_cost() {
     server.await.unwrap();
 
     assert!(!error.retryable, "{error}");
-    assert_eq!(costs.0.lock().unwrap().len(), 1);
+    assert_eq!(costs.billed(), 1);
 }
 
 #[tokio::test]
@@ -234,7 +266,7 @@ async fn an_unreachable_relay_is_retryable_and_no_cost() {
         .unwrap_err();
 
     assert!(error.retryable, "{error}");
-    assert!(costs.0.lock().unwrap().is_empty());
+    assert_eq!(costs.billed(), 0);
 }
 
 #[tokio::test]
@@ -254,7 +286,7 @@ async fn an_invalid_recipient_is_permanent_and_never_reaches_the_relay() {
 
     assert!(!error.retryable);
     assert!(!error.reason.contains("kein-at-zeichen"));
-    assert!(costs.0.lock().unwrap().is_empty());
+    assert_eq!(costs.billed(), 0);
 }
 
 #[tokio::test]
@@ -275,7 +307,7 @@ async fn a_push_target_is_a_permanent_error() {
         .unwrap_err();
 
     assert!(!error.retryable);
-    assert!(costs.0.lock().unwrap().is_empty());
+    assert_eq!(costs.billed(), 0);
 }
 
 #[test]

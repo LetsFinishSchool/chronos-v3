@@ -3,7 +3,7 @@
 use std::fmt;
 use std::time::Duration;
 
-use chronos_core::costs::{Cost, CostSink};
+use chronos_core::costs::{Billing, CostSink, Metered, MicroEur};
 use lettre::message::header::{Header, HeaderName, HeaderValue};
 use lettre::message::{Mailbox, SinglePart};
 use lettre::transport::smtp::authentication::Credentials;
@@ -13,6 +13,9 @@ use crate::{Channel, ChannelError, Charge, Message, Outcome, Target};
 
 /// Anbietername für `Cost::provider`.
 pub const PROVIDER: &str = "smtp";
+
+/// Was `Billing::quantity` zählt.
+const UNIT: &str = "email";
 
 /// Ohne Zeitgrenze würde ein hängender Server den Zustelllauf blockieren.
 const TIMEOUT: Duration = Duration::from_secs(30);
@@ -91,7 +94,7 @@ impl Header for AutoSubmitted {
 }
 
 /// Versendet Benachrichtigungen per SMTP und meldet jeden Aufruf, den der Anbieter berechnen
-/// kann, an die `CostSink` (K-005, Regel 4).
+/// kann, über `CostSink::metered` (K-005, Regel 4).
 pub struct EmailChannel<S> {
     transport: AsyncSmtpTransport<Tokio1Executor>,
     from: Mailbox,
@@ -141,21 +144,6 @@ impl<S: CostSink> EmailChannel<S> {
             .singlepart(SinglePart::plain(message.text.clone()))
             .map_err(|_| ChannelError::permanent("message cannot be composed"))
     }
-
-    async fn record(&self, charge: &Charge) {
-        let cost = Cost {
-            person: charge.person,
-            team: charge.team,
-            trigger_event_id: charge.trigger_event_id,
-            provider: PROVIDER.to_owned(),
-            quantity: 1,
-        };
-        // Ein Fehler der Kostenerfassung darf eine zugestellte Mail nicht als fehlgeschlagen
-        // zählen lassen; das Ereignis stünde sonst zweimal im Postfach.
-        if let Err(error) = self.costs.record(&cost).await {
-            tracing::error!(%error, trigger_event_id = charge.trigger_event_id, "cost of mail could not be recorded");
-        }
-    }
 }
 
 impl<S: CostSink> Channel for EmailChannel<S> {
@@ -173,30 +161,49 @@ impl<S: CostSink> Channel for EmailChannel<S> {
             return Err(ChannelError::permanent("target is not an email address"));
         };
         let mail = self.compose(message, address)?;
-        let result = self.transport.send(mail).await;
-        // Der Anbieter kann nur berechnen, was den Server erreicht hat: angenommen oder mit
-        // einem SMTP-Code abgelehnt. Verbindungs-, TLS- und Zeitfehler zählen nicht.
-        let reached = match &result {
-            Ok(_) => true,
-            Err(error) => error.is_transient() || error.is_permanent(),
-        };
-        if reached {
-            self.record(charge).await;
-        }
-        match result {
-            Ok(_) => Ok(Outcome::Delivered),
-            Err(error) if error.is_permanent() => {
-                Err(ChannelError::permanent("relay rejected the message"))
+        let call = async {
+            let result = self.transport.send(mail).await;
+            // Der Anbieter kann nur berechnen, was den Server erreicht hat: angenommen oder mit
+            // einem SMTP-Code abgelehnt. Verbindungs-, TLS- und Zeitfehler zählen nicht.
+            let billing = Billing {
+                quantity: 1,
+                amount: MicroEur::ZERO,
+            };
+            match result {
+                Ok(_) => Metered::Succeeded {
+                    value: Outcome::Delivered,
+                    billing,
+                },
+                Err(error) => {
+                    let reached = error.is_transient() || error.is_permanent();
+                    Metered::Failed {
+                        error: classify(&error),
+                        billing: reached.then_some(billing),
+                    }
+                }
             }
-            Err(error) if error.is_client() => Err(ChannelError::permanent(
-                "message was not accepted by the client",
-            )),
-            Err(error) if error.is_transient() => Err(ChannelError::retryable(
-                "relay reported a temporary failure",
-            )),
-            Err(error) if error.is_timeout() => Err(ChannelError::retryable("relay timed out")),
-            Err(_) => Err(ChannelError::retryable("relay could not be reached")),
+        };
+        let settled = self.costs.metered(charge.meta(PROVIDER, UNIT), call).await;
+        // Ein Fehler der Kostenerfassung darf eine zugestellte Mail nicht als fehlgeschlagen
+        // zählen lassen; das Ereignis stünde sonst zweimal im Postfach.
+        if let Err(error) = settled.booking {
+            tracing::error!(%error, correlation_id = %charge.correlation_id, "cost of mail could not be recorded");
         }
+        settled.result
+    }
+}
+
+fn classify(error: &lettre::transport::smtp::Error) -> ChannelError {
+    if error.is_permanent() {
+        ChannelError::permanent("relay rejected the message")
+    } else if error.is_client() {
+        ChannelError::permanent("message was not accepted by the client")
+    } else if error.is_transient() {
+        ChannelError::retryable("relay reported a temporary failure")
+    } else if error.is_timeout() {
+        ChannelError::retryable("relay timed out")
+    } else {
+        ChannelError::retryable("relay could not be reached")
     }
 }
 

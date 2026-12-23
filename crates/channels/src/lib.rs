@@ -12,6 +12,7 @@ use std::error::Error;
 use std::fmt;
 
 use chronos_core::PersonId;
+use chronos_core::costs::{Attribution, CallMeta};
 use uuid::Uuid;
 
 /// Ein fertig formulierter Text für genau einen Empfänger.
@@ -57,15 +58,32 @@ impl fmt::Debug for Target {
     }
 }
 
-/// Wem ein Versand als Kosten zugerechnet wird und welches Ereignis ihn ausgelöst hat (K-005).
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+/// Wem ein Versand als Kosten zugerechnet wird und was ihn ausgelöst hat (K-005).
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct Charge {
     /// Der Empfänger.
     pub person: PersonId,
-    /// Das Team, für das der Versand geschieht; `None` belastet nur die Person.
+    /// Das Team, für das der Versand geschieht; `None` belastet die Person.
     pub team: Option<Uuid>,
-    /// Das Ereignis aus der Outbox, das den Versand auslöst.
-    pub trigger_event_id: i64,
+    /// Art der Benachrichtigung, etwa `appointment.created`.
+    pub trigger_name: String,
+    /// Verknüpft den Posten mit Verlauf und Ereignissen (K-009).
+    pub correlation_id: Uuid,
+}
+
+impl Charge {
+    /// Die Angaben für `CostSink::metered`; `unit` benennt, was die Menge zählt (`email`, `push`).
+    pub fn meta(&self, provider: &str, unit: &str) -> CallMeta {
+        CallMeta {
+            attribution: self
+                .team
+                .map_or(Attribution::Person(self.person), Attribution::Team),
+            trigger_name: self.trigger_name.clone(),
+            correlation_id: self.correlation_id,
+            provider: provider.to_owned(),
+            unit: unit.to_owned(),
+        }
+    }
 }
 
 /// Wie ein erfolgreicher Aufruf des Kanals ausging.
@@ -160,7 +178,8 @@ mod tests {
         Charge {
             person: PersonId::new(Uuid::nil()),
             team: None,
-            trigger_event_id: 1,
+            trigger_name: "appointment.created".to_owned(),
+            correlation_id: Uuid::nil(),
         }
     }
 
@@ -193,6 +212,25 @@ mod tests {
         assert_eq!(sent, Ok(Outcome::Delivered));
         assert!(!refused.unwrap_err().retryable);
         assert!(ChannelError::retryable("timeout").retryable);
+    }
+
+    #[test]
+    fn a_charge_goes_to_the_team_if_there_is_one_and_else_to_the_person() {
+        let person = charge();
+        let team = Charge {
+            team: Some(Uuid::from_u128(5)),
+            ..charge()
+        };
+
+        assert_eq!(
+            person.meta("smtp", "email").attribution,
+            Attribution::Person(PersonId::new(Uuid::nil()))
+        );
+        assert_eq!(
+            team.meta("smtp", "email").attribution,
+            Attribution::Team(Uuid::from_u128(5))
+        );
+        assert_eq!(team.meta("smtp", "email").unit, "email");
     }
 
     #[test]

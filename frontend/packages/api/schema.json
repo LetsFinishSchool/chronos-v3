@@ -1888,11 +1888,6 @@
                 "format": "uuid",
                 "type": "string"
               },
-              "event_id": {
-                "description": "The outbox event that caused the notification.",
-                "format": "int64",
-                "type": "integer"
-              },
               "id": {
                 "format": "int64",
                 "type": "integer"
@@ -1932,7 +1927,6 @@
               "attempts",
               "correlation_id",
               "recipient",
-              "event_id",
               "params",
               "language",
               "time_zone",

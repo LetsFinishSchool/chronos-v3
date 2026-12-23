@@ -824,10 +824,6 @@ attempts: number
  */
 channel: string
 correlation_id: string
-/**
- * The outbox event that caused the notification.
- */
-event_id: number
 id: number
 /**
  * Notification kind, for example `appointment.created`.
