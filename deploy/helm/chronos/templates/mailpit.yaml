@@ -54,7 +54,7 @@ spec:
     - chronos-mailpit
     - chronos-mailpit.{{ .Release.Namespace }}.svc
   issuerRef:
-    name: chronos-mailpit
+    name: chronos-mailpit-ca
     kind: Issuer
 ---
 apiVersion: v1
