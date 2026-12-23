@@ -29,6 +29,10 @@ import type {
   NotificationRecoverResult,
   NotificationSettleParams,
   NotificationSettleResult,
+  NotificationPreferenceListParams,
+  NotificationPreferenceListResult,
+  NotificationPreferenceSetParams,
+  NotificationPreferenceSetResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
   PersonGetProfileParams,
@@ -82,6 +86,8 @@ export interface Operations {
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
   "notification.recover": { params: NotificationRecoverParams; result: NotificationRecoverResult };
   "notification.settle": { params: NotificationSettleParams; result: NotificationSettleResult };
+  "notification_preference.list": { params: NotificationPreferenceListParams; result: NotificationPreferenceListResult };
+  "notification_preference.set": { params: NotificationPreferenceSetParams; result: NotificationPreferenceSetResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
@@ -117,6 +123,8 @@ export const operationNames = [
   "notification.plan",
   "notification.recover",
   "notification.settle",
+  "notification_preference.list",
+  "notification_preference.set",
   "person.clear_email",
   "person.get_profile",
   "person.notification_targets",

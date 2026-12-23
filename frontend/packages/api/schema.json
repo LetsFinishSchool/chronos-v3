@@ -2203,6 +2203,107 @@
       }
     },
     {
+      "description": "Lists, for every event kind that can notify, whether the calling person receives it by push and by email. Without a stored choice both are on.",
+      "mode": "read",
+      "name": "notification_preference.list",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ListNotificationPreferences",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PreferenceEntry": {
+            "properties": {
+              "email": {
+                "description": "Whether email notifications are on for this event kind.",
+                "type": "boolean"
+              },
+              "event": {
+                "description": "Name of the event kind, for example `appointment.created`.",
+                "type": "string"
+              },
+              "push": {
+                "description": "Whether web push notifications are on for this event kind.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "event",
+              "push",
+              "email"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "events": {
+            "description": "One entry per event kind that is planned for notification, sorted by name.",
+            "items": {
+              "$ref": "#/$defs/PreferenceEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "NotificationPreferencesListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Turns one channel of one event kind on or off for the calling person. An unknown `event` or `channel` is a `validation_error` with reason `unknown`. Repeating a call changes nothing and writes no history.",
+      "mode": "write",
+      "name": "notification_preference.set",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "channel": {
+            "description": "`push` or `email`.",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "`true` for notifications on (the default), `false` for off.",
+            "type": "boolean"
+          },
+          "event": {
+            "description": "Name of an event kind from `notification_preference.list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "channel",
+          "enabled"
+        ],
+        "title": "SetNotificationPreference",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "event": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "channel",
+          "enabled"
+        ],
+        "title": "PreferenceSet",
+        "type": "object"
+      }
+    },
+    {
       "description": "Removes the notification address and its confirmation of the calling person; a no-op without an address.",
       "mode": "write",
       "name": "person.clear_email",
