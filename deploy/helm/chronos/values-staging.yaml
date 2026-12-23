@@ -9,3 +9,4 @@ oidc:
   clientId: chronos-v3-staging
   publicUrl: https://staging.chronos-live.de
   existingSecret: chronos-oidc
+  operatorRole: OPERATOR
