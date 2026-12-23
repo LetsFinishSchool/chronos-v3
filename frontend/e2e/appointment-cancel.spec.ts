@@ -24,7 +24,7 @@ test.describe("Termin absagen", () => {
       expect(status(fixture.id)).toBe("cancelled");
 
       await page.goto("/termine");
-      const row = page.locator("main a[href^='/termine/']").filter({ hasText: fixture.title });
+      const row = page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: fixture.title }) });
       await expect(row.getByText("Termin abgesagt")).toBeVisible();
     } finally {
       fixture.cleanup();
