@@ -33,6 +33,7 @@ s12 = load("S12-team-loeschen.py")
 s143 = load("S143-termin-loeschen.py")
 s30 = load("S30-profil.py")
 tl = s143.tl
+tl.BADGE_CANCELLED = dict(tl.BADGE_CANCELLED, sample="Entfällt")  # Wortwahl nach Ticket 391
 s9 = tl.s9
 s105 = tl.s105
 T = s105.T
@@ -420,6 +421,177 @@ SCREENS = [
         "Wie die übrigen Seiten (S30): Ohne Sitzung zeigt der App-Rahmen nur die Kopfzeile mit „Anmelden“, die Seite"
         " leitet zur Anmeldung weiter (Weiterleitung zur Anmeldung …) und danach zurück nach /geloescht.",
     ]),
+]
+
+
+# --- „Rückgängig“ in der Löschmeldung -------------------------------------------
+
+UNDO, VIEW = "Rückgängig", "Gelöscht ansehen"
+TEAM_DELETED = "Team „Jugendkreis“ gelöscht"
+APPT_DELETED = "Termin „Leiterrunde Dezember“ gelöscht"
+UNDO_BUSY = "Wird rückgängig gemacht …"
+UNDO_ERROR = "Das Rückgängigmachen hat nicht geklappt. Bitte erneut versuchen."
+UNDO_GONE_TEAM = ("„Jugendkreis“ lässt sich nicht mehr rückgängig machen: Es ist schon zurückgeholt worden, oder die 30"
+                  " Tage sind vorbei.")
+UNDO_GONE_APPT = ("„Leiterrunde Dezember“ lässt sich nicht mehr rückgängig machen: Er ist schon zurückgeholt worden,"
+                  " oder die 30 Tage sind vorbei.")
+HINT_TEAM = "Du kannst es 30 Tage lang wiederherstellen."
+HINT_APPT = "Du kannst ihn 30 Tage lang wiederherstellen."
+
+
+def team_page(rows, *messages):
+    def factory(width, bp):
+        return [s12.header(width, bp)] + [m(width) for m in messages] + [s12.tree(rows, width, bp)]
+    return factory
+
+
+def appt_page(after_delete, *messages):
+    """Terminliste (S239, nur die erste Gruppe) mit Meldungen; nach dem Löschen fehlt „Leiterrunde Dezember“."""
+    def factory(width, bp):
+        if after_delete:
+            first = s143.LIST_AFTER[0][1][0]
+            groups = tl.groups(s143.LIST_AFTER[1:2], width, bp)
+        else:
+            first = tl.NEXT
+            groups = tl.groups(tl.UPCOMING[:1], width, bp)
+        card = lambda pen, x, y: s105.draw_next_card(width, "termin", first, tl.draw_answers)(pen, x, y)[1]
+        return [tl.head(width, bp)] + [m(width) for m in messages] + [card, tl.section_head(width)] + groups
+    return factory
+
+
+def undo_message(text, busy=False):
+    return lambda w: notice(w, ALERT_SUCCESS, text, True, [] if busy else [UNDO, VIEW],
+                            UNDO_BUSY if busy else None)
+
+
+def message(variant, text, closable=True, actions=()):
+    return lambda w: notice(w, variant, text, closable, actions)
+
+
+def team_screen(rows, *messages):
+    return s12.s10.centered_screen(team_page(rows, *messages))
+
+
+def appt_screen(after_delete, *messages):
+    return tl.centered_screen(appt_page(after_delete, *messages))
+
+
+CLOSE_NOTE = ("Die Meldung verschwindet nicht von selbst: kein Zeitgeber (WCAG 2.2.1), sie bleibt, bis sie"
+              " geschlossen wird oder die Person die Seite wechselt. Das ist strenger als nötig und ein Vorschlag.")
+
+
+def undo_notes(what, key, page_note):
+    return [
+        page_note,
+        "Meldung %s.deleted „%s“ (Alert Erfolg mit Schließen, S105, role=status) mit zwei Textlinks in einer Zeile"
+        " unter dem Text ({typography.style.nav}, {text.brand}): %s.undo „Rückgängig“ (Aktion) und"
+        " %s.deleted.view „Gelöscht ansehen“ (Link zur Seite „Gelöscht“, /geloescht). Der Fokus liegt nach dem"
+        " Löschen auf der Meldung." % (key, what, key, key),
+        CLOSE_NOTE,
+    ]
+
+
+def undo_state_notes(key, kind):
+    return {
+        "busy": [
+            "„Rückgängig“ läuft: Statustext %s.undo.busy „Wird rückgängig gemacht …“ (aria-busy, role=status,"
+            " {typography.style.body-s-regular}, {text.muted}) ersetzt die beiden Links; sie sind nicht bedienbar,"
+            " ein zweiter Klick ist ausgeschlossen. Schließen bleibt möglich, die Meldung bleibt dann bis zum"
+            " Ergebnis im Hintergrund." % key,
+        ],
+        "ok": [
+            "Erfolg: Die Meldung wird zu %s.restored „%s wiederhergestellt“ mit Link %s.restored.link „%s“ und"
+            " Schließen; die Liste lädt neu und enthält den Eintrag wieder. Der Fokus geht auf die Meldung, weil"
+            " „Rückgängig“ verschwunden ist. Niemand wird benachrichtigt." % (
+                key, kind[0], key, kind[1]),
+        ],
+        "error": [
+            "Fehler: Die Meldung „gelöscht“ bleibt mit ihren Links stehen, darunter Alert Fehler ohne Schließen"
+            " %s.undo.error (role=alert); „Rückgängig“ ist wieder bedienbar und versucht es erneut. Gilt für Netz-"
+            " und Serverfehler." % key,
+        ],
+        "gone": [
+            "Nicht mehr verfügbar (zum Beispiel inzwischen von einer anderen Person wiederhergestellt oder die 30"
+            " Tage sind abgelaufen; der Server antwortet gleich): Alert Warnung %s.undo.gone (role=status) mit dem"
+            " Link „Gelöscht ansehen“ ersetzt die Meldung; „Rückgängig“ entfällt. Die Liste lädt neu." % key,
+        ],
+    }
+
+
+TEAM_ROWS_NOW = s12.TREE_AFTER
+TEAM_NOTES = undo_state_notes("team", ("Team „Jugendkreis“", "Zum Team"))
+APPT_NOTES = undo_state_notes("appointment", ("Termin „Leiterrunde Dezember“", "Zum Termin"))
+TEAM_PAGE_NOTE = ("Teamliste nach dem Löschen (S12): Der Baum zeigt „Jugendkreis“ und seine Unter-Teams nicht mehr. Die"
+                  " Meldung ersetzt „Team gelöscht“ aus S12 um die Aktionszeile.")
+APPT_PAGE_NOTE = ("Terminliste nach dem Löschen (S143): „Leiterrunde Dezember“ fehlt, „Als Nächstes“ springt auf den"
+                  " folgenden Termin. Die Meldung ersetzt „Termin gelöscht“ aus S143 um den Titel und die"
+                  " Aktionszeile.")
+
+SCREENS_UNDO = [
+    dict(caption="Teamliste · Zustand Normal: Meldung „Team gelöscht“ mit „Rückgängig“", page=True,
+         draw=team_screen(TEAM_ROWS_NOW, undo_message(TEAM_DELETED)),
+         notes=undo_notes("Team „Jugendkreis“ gelöscht", "team", TEAM_PAGE_NOTE)),
+    dict(caption="Teamliste · Zustand Laden: „Rückgängig“ läuft", page=True,
+         draw=team_screen(TEAM_ROWS_NOW, undo_message(TEAM_DELETED, busy=True)), notes=TEAM_NOTES["busy"]),
+    dict(caption="Teamliste · Zustand Normal: „Rückgängig“ erfolgreich", page=True,
+         draw=team_screen(s12.TREE, message(ALERT_SUCCESS, RESTORED_TEAM, True, [LINK_TEAM])),
+         notes=TEAM_NOTES["ok"] + ["Der Baum enthält „Jugendkreis“ samt Unter-Teams wieder (Teilbaum-Regel)."]),
+    dict(caption="Teamliste · Zustand Fehler: „Rückgängig“ fehlgeschlagen", page=True,
+         draw=team_screen(TEAM_ROWS_NOW, undo_message(TEAM_DELETED), message(ALERT_ERROR, UNDO_ERROR, False)),
+         notes=TEAM_NOTES["error"]),
+    dict(caption="Teamliste · Zustand Fehler: „Rückgängig“ nicht mehr verfügbar", page=True,
+         draw=team_screen(TEAM_ROWS_NOW, message(ALERT_WARNING, UNDO_GONE_TEAM, True, [VIEW])),
+         notes=TEAM_NOTES["gone"]),
+    dict(caption="Terminliste · Zustand Normal: Meldung „Termin gelöscht“ mit „Rückgängig“", page=True,
+         draw=appt_screen(True, undo_message(APPT_DELETED)),
+         notes=undo_notes("Termin „Leiterrunde Dezember“ gelöscht", "appointment", APPT_PAGE_NOTE)),
+    dict(caption="Terminliste · Zustand Laden: „Rückgängig“ läuft", page=True,
+         draw=appt_screen(True, undo_message(APPT_DELETED, busy=True)),
+         notes=APPT_NOTES["busy"] + ["Aufbau wie bei Teams (Teamliste, Zeilen davor)."]),
+    dict(caption="Terminliste · Zustand Normal: „Rückgängig“ erfolgreich", page=True,
+         draw=appt_screen(False, message(ALERT_SUCCESS, RESTORED_APPT, True, [LINK_APPT])),
+         notes=APPT_NOTES["ok"] + ["Die Liste enthält „Leiterrunde Dezember“ wieder, „Als Nächstes“ zeigt ihn erneut."]),
+    dict(caption="Terminliste · Zustand Fehler: „Rückgängig“ fehlgeschlagen", page=True,
+         draw=appt_screen(True, undo_message(APPT_DELETED), message(ALERT_ERROR, UNDO_ERROR, False)),
+         notes=APPT_NOTES["error"]),
+    dict(caption="Terminliste · Zustand Fehler: „Rückgängig“ nicht mehr verfügbar", page=True,
+         draw=appt_screen(True, message(ALERT_WARNING, UNDO_GONE_APPT, True, [VIEW])), notes=APPT_NOTES["gone"]),
+]
+
+TEAM_DIALOG_BODY = s12.stack_body([s12.body_for(s12.DELETED, s12.DELETED_CHILDREN, s12.DELETED_APPOINTMENTS),
+                                   s12.paragraph(HINT_TEAM, "body-s-regular", "text.secondary")])
+APPT_DIALOG_BODY = s143.s15.stack_body([
+    s143.facts(s143.PLANNED),
+    s143.s15.paragraph("Der Termin wird aus allen Listen entfernt und ist für niemanden mehr zu sehen."),
+    s143.s15.paragraph("Soll der Termin sichtbar bleiben, lass ihn stattdessen entfallen: Er steht dann als"
+                       " „Entfällt“ in der Liste.", "body-s-regular", "text.secondary"),
+    lambda pen, x, y, w: tl.draw_link(pen, x, y, "Stattdessen entfallen lassen", "ban", icon_first=True)[1],
+    s143.s15.paragraph(HINT_APPT, "body-s-regular", "text.secondary")])
+DIALOG_NOTE = ("Der Hinweis ist die Variante aus S12 und S143, die für Ticket 35 vorgesehen war (PO 2026-12-17) und"
+               " jetzt gilt: letzter Absatz {typography.style.body-s-regular}, {text.secondary}, unter allem anderen."
+               " Alles übrige unverändert aus dem jeweiligen Wireframe, beim Termin mit der Wortwahl aus Ticket 391"
+               " („entfallen lassen“).")
+
+SCREENS_DIALOGS = [
+    dict(caption="Dialog Team löschen · Zustand Normal: mit Hinweis auf die 30 Tage", dialog=True, active="teams",
+         draw=s12.delete_dialog(s12.title_of(s12.DELETED), TEAM_DIALOG_BODY,
+                                [(s12.BTN_CANCEL, "Fokus"), (s12.CONFIRM_CHILDREN_APPOINTMENTS, "normal")]),
+         notes=[DIALOG_NOTE,
+                "Text team.delete.restorable „Du kannst es 30 Tage lang wiederherstellen.“ (Parameter keiner, steht"
+                " in allen Varianten des Dialogs, auch ohne Unter-Teams und Termine). „es“ bezieht sich auf das Team"
+                " samt Unter-Teams und Terminen; sie kommen zusammen zurück. Der Hinweis nennt weder Seite noch"
+                " Meldung."]),
+    dict(caption="Dialog Termin löschen · Zustand Normal: mit Hinweis auf die 30 Tage", dialog=True,
+         active="termine", draw=s143.delete_dialog(s143.PLANNED, APPT_DIALOG_BODY),
+         notes=[DIALOG_NOTE,
+                "Text appointment-delete-restore „Du kannst ihn 30 Tage lang wiederherstellen.“ Abweichung vom Wortlaut"
+                " „es“ im Ticket (Vorschlag, der PO prüft ihn im PR): „Termin“ ist männlich, „ihn“ ist"
+                " grammatisch richtig; „es“ bleibt beim Team. Der Hinweis ersetzt „Gelöschte Termine lassen sich 30 Tage"
+                " lang wiederherstellen.“ aus S143. Der Link heißt hier appointment-delete-cancel „Stattdessen entfallen lassen“"
+                " (Ticket 391)."]),
+]
+
+SCREENS += SCREENS_UNDO + SCREENS_DIALOGS + [
     dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“", draw=menu_screen(s9.page_list),
          page=True, active="teams", notes=[]),
 ]
