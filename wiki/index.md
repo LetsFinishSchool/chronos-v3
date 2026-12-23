@@ -46,4 +46,5 @@ Agenten: zuerst hier lesen. Eine Zeile pro Seite, nach Typ gruppiert. Pflichtpfl
 - [ADR-008: ID-Token in der Sitzung](proposals/2026-12-23-adr-008-id-token-in-der-sitzung.md): ID-Token verschlüsselt halten, für `id_token_hint` beim Logout (#381)
 - [Symbole des Termin-Details](proposals/2026-12-17-symbole-termin-detail.md): calendar/clock/map-pin 20 px `text.brand`, ellipsis als Icon-Button „Weitere Aktionen“ in K-012 (#270)
 - [Spaltenbreite size.wide-max](proposals/2026-12-17-token-spaltenbreite-wide-max.md): 1040 px für das zweispaltige Termin-Detail (#270)
+- [CI-Prüfung auf doppelte Migrationsversionen](proposals/2026-12-23-ci-doppelte-migrationsversionen.md): `uniq -d` über die Versionspräfixe, Anlass #404
 - [Zustellsemantik und Wiederholung in K-003](proposals/2026-12-23-zustellsemantik-wiederholung-k003.md): höchstens einmal je Kanal, `unknown_outcome`, Wiederholung 1/5/30/120 Minuten, E-Mail-Rückfall (#323)
