@@ -318,6 +318,7 @@ fn an_invalid_sender_is_a_configuration_error() {
         login: None,
         from: "kein absender".to_owned(),
         tls: SmtpTls::StartTls,
+        ca_file: None,
     };
 
     assert!(EmailChannel::new(&config, Recording::default()).is_err());
@@ -334,6 +335,7 @@ fn the_configuration_hides_the_password_in_debug_output() {
         }),
         from: "chronos@example.org".to_owned(),
         tls: SmtpTls::StartTls,
+        ca_file: None,
     };
 
     assert!(!format!("{config:?}").contains("geheim"));
@@ -345,4 +347,281 @@ fn the_tls_mode_is_parsed_from_its_two_names() {
     assert_eq!(SmtpTls::parse("implicit"), Some(SmtpTls::Implicit));
     assert_eq!(SmtpTls::parse("tls"), None);
     assert_eq!(SmtpTls::default(), SmtpTls::StartTls);
+}
+
+mod tls {
+    use std::sync::Arc;
+
+    use rcgen::{BasicConstraints, CertificateParams, IsCa, KeyPair};
+    use rustls::pki_types::{CertificateDer, PrivateKeyDer, PrivatePkcs8KeyDer};
+    use tokio::io::{AsyncRead, AsyncWrite};
+    use tokio_rustls::TlsAcceptor;
+
+    use super::*;
+
+    /// Eine CA und ein von ihr ausgestelltes Serverzertifikat für `localhost`.
+    struct Pki {
+        ca_pem: String,
+        server_der: CertificateDer<'static>,
+        server_key: Vec<u8>,
+    }
+
+    fn pki() -> Pki {
+        let ca_key = KeyPair::generate().unwrap();
+        let mut ca_params = CertificateParams::new(Vec::new()).unwrap();
+        ca_params.is_ca = IsCa::Ca(BasicConstraints::Unconstrained);
+        let ca = ca_params.self_signed(&ca_key).unwrap();
+        let issuer = rcgen::Issuer::new(ca_params, ca_key);
+        let server_key = KeyPair::generate().unwrap();
+        let server = CertificateParams::new(vec!["localhost".to_owned()])
+            .unwrap()
+            .signed_by(&server_key, &issuer)
+            .unwrap();
+        Pki {
+            ca_pem: ca.pem(),
+            server_der: server.der().clone(),
+            server_key: server_key.serialize_der(),
+        }
+    }
+
+    fn acceptor(pki: &Pki) -> TlsAcceptor {
+        let key = PrivateKeyDer::Pkcs8(PrivatePkcs8KeyDer::from(pki.server_key.clone()));
+        let config = rustls::ServerConfig::builder_with_provider(Arc::new(
+            rustls::crypto::ring::default_provider(),
+        ))
+        .with_safe_default_protocol_versions()
+        .unwrap()
+        .with_no_client_auth()
+        .with_single_cert(vec![pki.server_der.clone()], key)
+        .unwrap();
+        TlsAcceptor::from(Arc::new(config))
+    }
+
+    /// Antwortet auf eine SMTP-Sitzung; `true`, wenn die Mail angenommen wurde.
+    async fn session<S: AsyncRead + AsyncWrite + Unpin>(stream: S, offer_starttls: bool) -> bool {
+        let mut stream = BufReader::new(stream);
+        let mut line = String::new();
+        let mut in_data = false;
+        let mut accepted = false;
+        loop {
+            line.clear();
+            if stream.read_line(&mut line).await.unwrap_or(0) == 0 {
+                return accepted;
+            }
+            let command = line.trim_end().to_ascii_uppercase();
+            let reply = if in_data {
+                if line == ".\r\n" {
+                    in_data = false;
+                    accepted = true;
+                    "250 queued"
+                } else {
+                    continue;
+                }
+            } else if command.starts_with("EHLO") && offer_starttls {
+                "250-mock\r\n250 STARTTLS"
+            } else if command == "DATA" {
+                in_data = true;
+                "354 go ahead"
+            } else if command == "QUIT" {
+                let _ = stream.write_all(b"221 bye\r\n").await;
+                return accepted;
+            } else {
+                "250 ok"
+            };
+            stream
+                .write_all(format!("{reply}\r\n").as_bytes())
+                .await
+                .unwrap();
+        }
+    }
+
+    /// Ein SMTP-Server mit TLS für eine Verbindung. Liefert `true`, wenn er eine Mail annahm.
+    async fn tls_server(pki: &Pki, mode: SmtpTls) -> (u16, tokio::task::JoinHandle<bool>) {
+        let listener = TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let port = listener.local_addr().unwrap().port();
+        let acceptor = acceptor(pki);
+        let handle = tokio::spawn(async move {
+            let (mut stream, _) = listener.accept().await.unwrap();
+            match mode {
+                SmtpTls::Implicit => {
+                    let Ok(mut tls) = acceptor.accept(stream).await else {
+                        return false;
+                    };
+                    tls.write_all(b"220 mock ready\r\n").await.unwrap();
+                    session(tls, false).await
+                }
+                SmtpTls::StartTls => {
+                    stream.write_all(b"220 mock ready\r\n").await.unwrap();
+                    let mut plain = BufReader::new(stream);
+                    let mut line = String::new();
+                    loop {
+                        line.clear();
+                        if plain.read_line(&mut line).await.unwrap_or(0) == 0 {
+                            return false;
+                        }
+                        let command = line.trim_end().to_ascii_uppercase();
+                        if command.starts_with("EHLO") {
+                            plain
+                                .write_all(b"250-mock\r\n250 STARTTLS\r\n")
+                                .await
+                                .unwrap();
+                        } else if command == "STARTTLS" {
+                            plain.write_all(b"220 go ahead\r\n").await.unwrap();
+                            break;
+                        } else {
+                            plain.write_all(b"250 ok\r\n").await.unwrap();
+                        }
+                    }
+                    let Ok(tls) = acceptor.accept(plain.into_inner()).await else {
+                        return false;
+                    };
+                    session(tls, true).await
+                }
+            }
+        });
+        (port, handle)
+    }
+
+    fn config(host: &str, port: u16, mode: SmtpTls, ca_file: Option<PathBuf>) -> SmtpConfig {
+        SmtpConfig {
+            host: host.to_owned(),
+            port,
+            login: None,
+            from: "chronos@example.org".to_owned(),
+            tls: mode,
+            ca_file,
+        }
+    }
+
+    async fn send(config: &SmtpConfig) -> Result<Outcome, ChannelError> {
+        let channel = EmailChannel::new(config, Recording::default()).unwrap();
+        channel
+            .send(
+                &Message {
+                    subject: "Betreff".to_owned(),
+                    text: "Text".to_owned(),
+                    url: "/".to_owned(),
+                },
+                &Target::Address("anna@example.org".to_owned()),
+                &charge(),
+            )
+            .await
+    }
+
+    fn ca_file(dir: &tempfile_dir::Dir, pem: &str) -> PathBuf {
+        let path = dir.path().join("ca.crt");
+        std::fs::write(&path, pem).unwrap();
+        path
+    }
+
+    /// Ein Verzeichnis im Temp-Ordner, das beim Verlassen verschwindet.
+    mod tempfile_dir {
+        use std::path::{Path, PathBuf};
+
+        pub struct Dir(PathBuf);
+
+        impl Dir {
+            pub fn new() -> Self {
+                let path =
+                    std::env::temp_dir().join(format!("chronos-ca-{}", uuid::Uuid::new_v4()));
+                std::fs::create_dir_all(&path).unwrap();
+                Self(path)
+            }
+
+            pub fn path(&self) -> &Path {
+                &self.0
+            }
+        }
+
+        impl Drop for Dir {
+            fn drop(&mut self) {
+                let _ = std::fs::remove_dir_all(&self.0);
+            }
+        }
+    }
+
+    const MODES: [SmtpTls; 2] = [SmtpTls::StartTls, SmtpTls::Implicit];
+
+    #[tokio::test]
+    async fn the_configured_ca_makes_both_tls_modes_work() {
+        let pki = pki();
+        let dir = tempfile_dir::Dir::new();
+        for mode in MODES {
+            let (port, server) = tls_server(&pki, mode).await;
+            let config = config("localhost", port, mode, Some(ca_file(&dir, &pki.ca_pem)));
+
+            assert_eq!(send(&config).await.unwrap(), Outcome::Delivered);
+            assert!(server.await.unwrap(), "{mode:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn without_the_ca_the_certificate_is_not_trusted() {
+        let pki = pki();
+        for mode in MODES {
+            let (port, server) = tls_server(&pki, mode).await;
+
+            let error = send(&config("localhost", port, mode, None))
+                .await
+                .unwrap_err();
+
+            assert!(error.retryable, "{mode:?}");
+            assert!(!server.await.unwrap(), "{mode:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn a_different_ca_does_not_help() {
+        let pki = pki();
+        let other = self::pki();
+        let dir = tempfile_dir::Dir::new();
+        for mode in MODES {
+            let (port, server) = tls_server(&pki, mode).await;
+            let config = config("localhost", port, mode, Some(ca_file(&dir, &other.ca_pem)));
+
+            assert!(send(&config).await.is_err(), "{mode:?}");
+            assert!(!server.await.unwrap(), "{mode:?}");
+        }
+    }
+
+    #[tokio::test]
+    async fn the_host_name_is_still_checked_with_the_ca() {
+        let pki = pki();
+        let dir = tempfile_dir::Dir::new();
+        for mode in MODES {
+            let (port, server) = tls_server(&pki, mode).await;
+            let config = config("127.0.0.1", port, mode, Some(ca_file(&dir, &pki.ca_pem)));
+
+            assert!(send(&config).await.is_err(), "{mode:?}");
+            assert!(!server.await.unwrap(), "{mode:?}");
+        }
+    }
+
+    #[test]
+    fn a_missing_or_certificateless_ca_file_stops_the_channel_with_file_and_reason() {
+        let dir = tempfile_dir::Dir::new();
+        let missing = dir.path().join("fehlt.crt");
+        let error = EmailChannel::new(
+            &config("localhost", 587, SmtpTls::StartTls, Some(missing.clone())),
+            Recording::default(),
+        )
+        .err()
+        .unwrap()
+        .to_string();
+        assert!(error.contains(&missing.display().to_string()), "{error}");
+        assert!(error.contains("cannot be read"), "{error}");
+
+        for content in ["", "kein Zertifikat\n"] {
+            let path = ca_file(&dir, content);
+            let error = EmailChannel::new(
+                &config("localhost", 587, SmtpTls::Implicit, Some(path.clone())),
+                Recording::default(),
+            )
+            .err()
+            .unwrap()
+            .to_string();
+            assert!(error.contains(&path.display().to_string()), "{error}");
+            assert!(error.contains("no valid PEM certificate"), "{error}");
+        }
+    }
 }
