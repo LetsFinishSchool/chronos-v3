@@ -267,7 +267,8 @@ LAYOUT_NOTE = {
              " sind so auch ohne die Zeile daneben zu verstehen. Zwischen den Zeilen eine Linie {border.default}."),
 }
 SAVE_NOTE = ("Sofort speichern: Das Umschalten ruft notification_preference.set auf, es gibt keinen Speichern-Button"
-             " (Annahme der Planung). Der Zustelllauf prüft die Einstellung vor dem Versand und beim Rückfall erneut,"
+             " (Annahme der Planung; Operationen und Zustelllauf sind noch nicht vorhanden, sie entstehen in Task 394"
+             " und 395, die Namen sind deren Planungsstand). Der Zustelllauf prüft die Einstellung vor dem Versand und beim Rückfall erneut,"
              " deshalb gilt die Änderung auch für Meldungen, die schon geplant sind (PO 2026-12-23); der Satz"
              " notify-pref-intro sagt das vor dem Ändern.")
 CHECKBOX_GAP = ("Lücke in S105: Die Checkbox kennt nur den Zustand ungewählt. Gewählt ist hier lokal gezeichnet"
