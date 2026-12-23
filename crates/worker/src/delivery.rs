@@ -14,8 +14,8 @@ mod render;
 
 use std::time::Duration;
 
-use chronos_channels::{ChannelError, Outcome, PushTarget, Target};
-use chronos_core::{Frame, Run};
+use chronos_channels::{ChannelError, Charge, Outcome, PushTarget, Target};
+use chronos_core::{Frame, PersonId, Run};
 use serde::Deserialize;
 use serde_json::{Value, json};
 use tokio::time::{Instant, sleep, timeout_at};
@@ -173,6 +173,8 @@ struct Delivery {
     channel: String,
     attempts: u32,
     correlation_id: Uuid,
+    recipient: Uuid,
+    event_id: i64,
     params: Value,
     language: Option<String>,
     time_zone: Option<String>,
@@ -272,6 +274,11 @@ async fn attempt(
     };
     // Dauert alles zusammen länger als die Hälfte der Frist, könnte `recover` die Zeile schon
     // beendet haben; der Ausgang ist dann unklar und wird nicht wiederholt.
+    let charge = Charge {
+        person: PersonId::new(delivery.recipient),
+        team: None,
+        trigger_event_id: delivery.event_id,
+    };
     let deadline = Instant::now() + config.stuck_after / 2;
     let mut delivered = false;
     let mut gone = Vec::new();
@@ -294,7 +301,7 @@ async fn attempt(
             ),
             DeliveryTarget::Email { address } => (None, Target::Address(address.clone())),
         };
-        let sending = channels.send(&delivery.channel, &message, &target);
+        let sending = channels.send(&delivery.channel, &message, &target, &charge);
         let answer = timeout_at(deadline, sending)
             .await
             .unwrap_or_else(|_| Err(ChannelError::permanent("send_timeout")));

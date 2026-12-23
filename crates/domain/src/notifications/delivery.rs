@@ -136,6 +136,10 @@ pub struct Delivery {
     /// Attempts including the running one.
     pub attempts: i32,
     pub correlation_id: Uuid,
+    /// The recipient, whom cost-causing channels charge (K-005).
+    pub recipient: Uuid,
+    /// The outbox event that caused the notification.
+    pub event_id: i64,
     /// Text parameters as planned.
     pub params: Value,
     /// Language of the recipient, `null` if unset.
@@ -215,6 +219,8 @@ async fn describe(
         channel: row.channel.as_db().to_owned(),
         attempts: row.attempts,
         correlation_id: row.correlation_id,
+        recipient: row.recipient.uuid(),
+        event_id: row.event_id.get(),
         params: row.params,
         language: person.language,
         time_zone: person.time_zone,

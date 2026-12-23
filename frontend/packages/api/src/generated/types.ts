@@ -824,6 +824,10 @@ attempts: number
  */
 channel: string
 correlation_id: string
+/**
+ * The outbox event that caused the notification.
+ */
+event_id: number
 id: number
 /**
  * Notification kind, for example `appointment.created`.
@@ -839,6 +843,10 @@ language: string
 params: {
 [k: string]: unknown
 }
+/**
+ * The recipient, whom cost-causing channels charge (K-005).
+ */
+recipient: string
 /**
  * Current targets of the recipient on this channel; empty if there is none any more.
  */

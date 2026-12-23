@@ -1888,6 +1888,11 @@
                 "format": "uuid",
                 "type": "string"
               },
+              "event_id": {
+                "description": "The outbox event that caused the notification.",
+                "format": "int64",
+                "type": "integer"
+              },
               "id": {
                 "format": "int64",
                 "type": "integer"
@@ -1902,6 +1907,11 @@
               },
               "params": {
                 "description": "Text parameters as planned."
+              },
+              "recipient": {
+                "description": "The recipient, whom cost-causing channels charge (K-005).",
+                "format": "uuid",
+                "type": "string"
               },
               "targets": {
                 "description": "Current targets of the recipient on this channel; empty if there is none any more.",
@@ -1921,6 +1931,8 @@
               "channel",
               "attempts",
               "correlation_id",
+              "recipient",
+              "event_id",
               "params",
               "language",
               "time_zone",
