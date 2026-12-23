@@ -3,7 +3,7 @@ title: Benachrichtigungseinstellungen (Tabelle notification_preference)
 type: code
 sources:
   - issue:#394
-  - crates/chronos/migrations/20261223100000_notification_preference.sql
+  - crates/chronos/migrations/20261223110000_notification_preference.sql
   - crates/domain/src/notification_preferences.rs
   - crates/domain/src/notification_preferences/operations.rs
   - crates/chronos/tests/notification_preference.rs
