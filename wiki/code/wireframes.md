@@ -43,6 +43,8 @@ sources:
   - issue:#132
   - issue:#272
   - designs/wireframes/generator/S19-antwortuebersicht.py
+  - issue:#327
+  - designs/wireframes/generator/S312-kanaele-einrichten.py
 confidence: mittel
 last-verified: 2026-12-23
 ---
@@ -227,3 +229,12 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 ## S15: Text im Absagen-Dialog (#374)
 - `appointment-cancel-note` lautet jetzt „Du kannst die Absage später zurücknehmen. Das ist etwas anderes als Löschen: …“ (PO 2026-12-23), in S15 (`cancel_body`, Anmerkung) und `i18n/{de,en}/ui.ftl`. Nur S15 ändert sich, S143 bleibt byte-gleich (Konstanten `CANCELLED_NOTICE` u. a. unberührt).
 - `appointment-edit-cancelled` („… lässt sich nicht mehr ändern“) bleibt, solange der Termin abgesagt ist, richtig; Vorschlag an den PO: auf „Nimm die Absage zurück, um ihn zu ändern“ weisen.
+
+## S312 E-Mail-Adresse, Push, Bestätigung und Offline-Seite (#327)
+- `S312-kanaele-einrichten.{excalidraw,svg}`, 28 Bildschirme je Rahmen: Zeilen 1–12 Profilkarte E-Mail (leer, ausstehend, erneut gesendet, bestätigt, Änderung mit Hinweis, Speichern läuft, Abschnitt lädt, Fehler ungültig / Mail nicht versandt / zu viele Mails / Speichern / Abschnitt nicht ladbar), 13–21 Karte Push (nicht aktiv, nicht unterstützt, iOS nur installiert, verweigert, aktiv, wird aktiviert, Fehler beim Aktivieren / Grenze von 10 / Entfernen), 22–26 Seite `/profil/email-bestaetigen` (lädt, bestätigt, Link ungültig, Fehler, abgemeldet), 27–28 Offline-Seite (de, en). Zeilenverweise in den Anmerkungen zählen über die ganze Zeichnung; wer Zeilen einfügt, muss sie nachziehen.
+- **Keine neue Komponente.** Karte mit Titel (Muster der leeren Teamliste aus S9), Statuszeile aus Badge und Satz und Skelett sind im Story-Wireframe gezeichnet. Fehlt: Symbol für Glocke/Gerät, daher trägt der Button „Auf diesem Gerät aktivieren“ keins.
+- **Entscheidungen (PO prüft im PR):** „Adresse speichern“ ist deaktiviert, solange der Wert unverändert ist, weil `person.set_email` die Bestätigung auch bei gleicher Adresse zurücksetzt (#328). Nach einer Änderung bekommt die Person gar keine Mail, bis die neue Adresse bestätigt ist; der Hinweis sagt das vor dem Speichern. „Adresse entfernen“ und „Gerät entfernen“ ohne Rückfrage. Alle ungültigen Token (abgelaufen, benutzt, fremd) zeigen denselben Text. Die Offline-Seite ist eine statische Datei ohne App-Rahmen, Sprache aus `navigator.language`.
+- **Offene Frage (Geräte-Abo):** `push_subscription.list` liefert keinen Endpunkt (nur `id`, `user_agent`, `created_at`). „Aktiv auf diesem Gerät“ und „Gerät entfernen“ brauchen aber die Abo-`id` des Geräts; #331 beschreibt den Abgleich über den Endpunkt, den es so nicht gibt. Entweder `id` beim Anlegen lokal merken oder Operation erweitern; vor #331 klären.
+- **Offene Frage (Geräteliste):** Bei 10 Abos kann die Person kein fremdes Gerät entfernen, weil die Seite keine Geräteliste zeigt (`push_subscription.list` könnte sie liefern). Nicht Teil der Story 312.
+- **Stolpersteine:** `s105.draw_button` bricht Text nur ohne Symbol um (`width`); `button_row` setzt dafür `width`, wenn ein Button breiter als die Karte wäre, und die Beschriftung „Erneut senden“ ist kurz gehalten, damit ihr Symbol auf 320 px passt. `S30-profil.py` überschreibt beim Laden `tl.layout_line`; S312 setzt es danach neu.
+- Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
