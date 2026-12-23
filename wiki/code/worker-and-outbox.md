@@ -3,6 +3,7 @@ title: Worker und Outbox-Abarbeitung
 type: code
 sources:
   - issue:#102
+  - issue:#323
   - docs/arc42/09-entscheidungen/ADR-002-zerlegung-monolith-plus-worker.md
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
@@ -13,7 +14,7 @@ sources:
   - crates/chronos/tests/worker/main.rs
   - crates/chronos/tests/cli.rs
 confidence: hoch
-last-verified: 2026-11-27
+last-verified: 2026-12-23
 ---
 
 # Worker und Outbox-Abarbeitung
@@ -33,7 +34,7 @@ last-verified: 2026-11-27
 - **Stopp:** `CancellationToken`. `run` prüft vor jeder Charge und unterbricht nur das Warten, nie eine laufende Charge. `chronos worker` löst bei SIGTERM und SIGINT aus und endet mit Exit-Code 0.
 - **Konfiguration:** `CHRONOS_WORKER_POLL_MS` (Standard 2000, größer 0), `CHRONOS_WORKER_BATCH_SIZE` (Standard 50, größer 0).
 - **Logging:** `tracing` mit JSON auf stderr, Stufe über `RUST_LOG` (Standard `info`). Korrelations-ID steht als Feld `correlation_id` in jedem Ereignis-Log. Nutzdaten (`payload`) bleiben aus dem Log (K-009).
-- **Bewusste Lücke (aus dem Ticket):** kein Wiederholungslimit, keine Wartezeit zwischen Versuchen, keine Behandlung dauerhaft fehlschlagender Ereignisse; gehört zu #23.
+- **Lücke geschlossen für die Zustellung (#323):** Wiederholung, Wartezeiten und Rückfall gelten für `notification`-Zeilen (siehe `code/zustellung.md`). Für die Outbox-Ereignisse selbst gibt es weiterhin kein Wiederholungslimit.
 
 ## Tests (`crates/chronos/tests/worker/`, `tests/cli.rs`)
 - Ein Test nutzt die Beispieloperation aus `tests/operationsrahmen/beispiel.rs` per `#[path]` (Ereignis → Worker-Log mit gleicher `correlation_id`).
@@ -42,6 +43,7 @@ last-verified: 2026-11-27
 - `cli.rs` startet den echten Prozess, prüft mit der Rolle `chronos_app`, dass `UPDATE` auf `outbox` erlaubt ist, und sendet SIGTERM über `kill -TERM` (`unsafe` ist verboten). Es gibt **einen** Test für alles, weil alle Prozess-Worker dieselbe gemeinsame Datenbank abarbeiten und sich sonst gegenseitig die Ereignisse wegnehmen.
 
 - **Heartbeat (#159):** `chronos worker` startet neben der Outbox-Abarbeitung `run_heartbeat` mit demselben Stoppsignal (`tokio::join!`), wenn die Identität konfiguriert ist: [Sitzungs-Heartbeat](session-heartbeat.md).
+- **Zustelllauf (#323):** `run_delivery` läuft als dritte Schleife im `tokio::join!` von `chronos worker`: [Zustellung](zustellung.md).
 - **Bereinigung (#193, #198):** `run_purge` ruft `team.purge_expired` auf; seit #198 entfernt der Lauf auch einzeln gelöschte Termine (`purged_appointments` im Log): [Bereinigung](bereinigung-geloeschter-teams.md).
 
 ## Stolpersteine
