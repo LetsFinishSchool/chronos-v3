@@ -9,6 +9,10 @@ export type ResponseStatus = ("accepted" | "declined")
  */
 export type AppointmentId = string
 /**
+ * Whom the cost items of a line are charged to.
+ */
+export type Attributed = ("person" | "team")
+/**
  * Identifier of a team.
  */
 export type TeamId = string
@@ -497,6 +501,120 @@ time_zone: string
 title: string
 }
 /**
+ * Parameters of `cost.list`.
+ */
+export interface CostListParams {
+/**
+ * `next_cursor` of the previous page; the first page if omitted.
+ */
+cursor?: (CostCursor | null)
+/**
+ * Start of the period as RFC 3339 timestamp, inclusive.
+ */
+from: string
+/**
+ * Only items charged to this person or team; requires `kind`.
+ */
+id?: (string | null)
+/**
+ * Only items charged to this kind; requires `id`.
+ */
+kind?: (Attributed | null)
+/**
+ * Page size, 1 to 200; 50 if omitted.
+ */
+limit?: (number | null)
+/**
+ * Only cost items of this provider; all providers if omitted.
+ */
+provider?: (string | null)
+/**
+ * End of the period as RFC 3339 timestamp, exclusive. Must not be before `from`.
+ */
+to: string
+}
+/**
+ * Position after the last entry of a page.
+ */
+export interface CostCursor {
+/**
+ * `id` of the last entry.
+ */
+id: string
+/**
+ * `occurred_at` of the last entry, as returned.
+ */
+occurred_at: string
+}
+/**
+ * One page of cost items, newest first.
+ */
+export interface CostListResult {
+/**
+ * Cost items, newest first.
+ */
+items: CostEntry[]
+/**
+ * Pass as `cursor` to get the next page; absent on the last page.
+ */
+next_cursor?: (CostCursor | null)
+}
+/**
+ * One recorded cost item.
+ */
+export interface CostEntry {
+/**
+ * Amount in micro-euros (1 EUR = 1,000,000).
+ */
+amount_micro_eur: number
+attribution: CostAttribution
+/**
+ * Links the item to history entries and events (`cost.trace` follows it).
+ */
+correlation_id: string
+/**
+ * Identifier of the cost item.
+ */
+id: string
+/**
+ * When the call was recorded, RFC 3339 in UTC.
+ */
+occurred_at: string
+/**
+ * Whether the provider call succeeded.
+ */
+outcome: ("succeeded" | "failed")
+/**
+ * Provider that was called.
+ */
+provider: string
+/**
+ * Number of units.
+ */
+quantity: number
+/**
+ * Name of the operation or event that caused the call, e.g. `appointment.created`.
+ */
+trigger_name: string
+/**
+ * What `quantity` counts, e.g. `email`.
+ */
+unit: string
+}
+/**
+ * Person or team the item is charged to.
+ */
+export interface CostAttribution {
+/**
+ * Identifier of that person or team.
+ */
+id: string
+/**
+ * Whom the cost items of a line are charged to.
+ */
+kind: ("person" | "team")
+}
+/**
  * Parameters of `cost.summary`.
  */
 export interface CostSummaryParams {
@@ -539,13 +657,116 @@ count: number
  */
 id: string
 /**
- * Whether `id` is a person or a team.
+ * Whom the cost items of a line are charged to.
  */
 kind: ("person" | "team")
 /**
  * Sum of the amounts in micro-euros (1 EUR = 1,000,000).
  */
 total_micro_eur: number
+}
+/**
+ * Parameters of `cost.trace`.
+ */
+export interface CostTraceParams {
+/**
+ * Identifier of the cost item.
+ */
+id: string
+}
+/**
+ * A cost item and what happened under its correlation id.
+ */
+export interface CostTraceResult {
+/**
+ * Events with the item's correlation id, oldest first; empty if there are none.
+ */
+events: TracedEvent[]
+/**
+ * History entries with the item's correlation id, oldest first; empty if there are none.
+ */
+history: TracedChange[]
+item: CostEntry1
+}
+/**
+ * An event written under the same correlation id as the cost item. The payload is left out.
+ */
+export interface TracedEvent {
+/**
+ * Event name, e.g. `appointment.created`.
+ */
+name: string
+/**
+ * When the event was written, RFC 3339 in UTC.
+ */
+occurred_at: string
+}
+/**
+ * A history entry written under the same correlation id as the cost item.
+ */
+export interface TracedChange {
+/**
+ * What was done, e.g. `appointment.create`.
+ */
+action: string
+/**
+ * Identifier of the actor.
+ */
+actor: string
+/**
+ * Identifier of the changed object.
+ */
+object_id: string
+/**
+ * Kind of the changed object, e.g. `appointment`.
+ */
+object_kind: string
+/**
+ * When the change happened, RFC 3339 in UTC.
+ */
+occurred_at: string
+}
+/**
+ * One recorded cost item.
+ */
+export interface CostEntry1 {
+/**
+ * Amount in micro-euros (1 EUR = 1,000,000).
+ */
+amount_micro_eur: number
+attribution: CostAttribution
+/**
+ * Links the item to history entries and events (`cost.trace` follows it).
+ */
+correlation_id: string
+/**
+ * Identifier of the cost item.
+ */
+id: string
+/**
+ * When the call was recorded, RFC 3339 in UTC.
+ */
+occurred_at: string
+/**
+ * Whether the provider call succeeded.
+ */
+outcome: ("succeeded" | "failed")
+/**
+ * Provider that was called.
+ */
+provider: string
+/**
+ * Number of units.
+ */
+quantity: number
+/**
+ * Name of the operation or event that caused the call, e.g. `appointment.created`.
+ */
+trigger_name: string
+/**
+ * What `quantity` counts, e.g. `email`.
+ */
+unit: string
 }
 export interface NotificationPlanParams {
 /**
