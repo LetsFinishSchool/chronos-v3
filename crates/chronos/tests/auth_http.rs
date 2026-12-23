@@ -24,6 +24,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use tower::ServiceExt;
+use tracing::instrument::WithSubscriber;
 
 const NO_FRONTEND: &str = "/nonexistent-frontend";
 const PUBLIC_URL: &str = "https://chronos.test";
@@ -693,6 +694,7 @@ async fn logout_ends_the_session_and_leads_to_the_identity_service(pool: PgPool)
     let query: BTreeMap<_, _> = target.query_pairs().into_owned().collect();
     assert_eq!(query["post_logout_redirect_uri"], format!("{PUBLIC_URL}/"));
     assert_eq!(reply.headers[header::CACHE_CONTROL], "no-store");
+    assert_eq!(reply.headers[header::REFERRER_POLICY], "no-referrer");
     let cleared = reply.set_cookie(SESSION_COOKIE).expect("cookie is cleared");
     assert!(
         cleared.starts_with(&format!("{SESSION_COOKIE}=;")),
@@ -716,6 +718,103 @@ async fn logout_ends_the_session_and_leads_to_the_identity_service(pool: PgPool)
         replay.get("/api/v1/session").await.json(),
         json!({ "authenticated": false })
     );
+}
+
+#[sqlx::test]
+async fn logout_hands_the_stored_id_token_to_the_identity_service_which_ends_its_session(
+    pool: PgPool,
+) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+
+    let reply = browser.post("/auth/logout", Some(PUBLIC_URL), "").await;
+
+    let target = reply.location().to_owned();
+    let query: BTreeMap<_, _> = url::Url::parse(&target)
+        .unwrap()
+        .query_pairs()
+        .into_owned()
+        .collect();
+    assert_eq!(query["id_token_hint"].split('.').count(), 3);
+    let (status, location, _) = world.mock.follow_logout(&target).await;
+    assert_eq!(status, StatusCode::FOUND);
+    assert_eq!(location.as_deref(), Some(format!("{PUBLIC_URL}/").as_str()));
+    assert_eq!(world.mock.ended_sessions(), ["sid-1"]);
+}
+
+#[sqlx::test]
+async fn logout_of_a_session_without_a_stored_id_token_works_as_before(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    sqlx::query("UPDATE session SET id_token_ciphertext = NULL, id_token_nonce = NULL")
+        .execute(&world.pool)
+        .await
+        .unwrap();
+
+    let reply = browser.post("/auth/logout", Some(PUBLIC_URL), "").await;
+
+    assert_eq!(reply.status, StatusCode::SEE_OTHER);
+    assert!(!reply.location().contains("id_token_hint"));
+    assert!(reply.set_cookie(SESSION_COOKIE).is_some());
+    assert_eq!(world.sessions().await, 0);
+    let (status, location, body) = world.mock.follow_logout(reply.location()).await;
+    assert_eq!(status, StatusCode::OK);
+    assert_eq!(location, None);
+    assert!(body.contains("Do you want to log out?"));
+    assert!(world.mock.ended_sessions().is_empty());
+}
+
+#[sqlx::test]
+async fn logout_never_writes_the_id_token_to_the_log(pool: PgPool) {
+    let world = World::new(pool).await;
+    let mut browser = world.browser();
+    world.sign_in(&mut browser, None).await;
+    let buffer = LogBuffer::default();
+    let subscriber = tracing_subscriber::fmt()
+        .with_max_level(tracing::Level::TRACE)
+        .with_ansi(false)
+        .with_writer(buffer.clone())
+        .finish();
+
+    let reply = browser
+        .post("/auth/logout", Some(PUBLIC_URL), "")
+        .with_subscriber(subscriber)
+        .await;
+
+    let hint = url::Url::parse(reply.location())
+        .unwrap()
+        .query_pairs()
+        .find(|(name, _)| name == "id_token_hint")
+        .expect("the redirect carries the hint")
+        .1
+        .into_owned();
+    let log = String::from_utf8(buffer.0.lock().unwrap().clone()).unwrap();
+    assert!(!log.contains(&hint), "{log}");
+    assert!(!log.contains(hint.split('.').nth(1).unwrap()), "{log}");
+}
+
+#[derive(Clone, Default)]
+struct LogBuffer(Arc<Mutex<Vec<u8>>>);
+
+impl std::io::Write for LogBuffer {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        self.0.lock().unwrap().extend_from_slice(buf);
+        Ok(buf.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        Ok(())
+    }
+}
+
+impl<'a> tracing_subscriber::fmt::MakeWriter<'a> for LogBuffer {
+    type Writer = Self;
+
+    fn make_writer(&'a self) -> Self::Writer {
+        self.clone()
+    }
 }
 
 #[sqlx::test]

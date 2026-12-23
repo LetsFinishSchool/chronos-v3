@@ -95,6 +95,10 @@ struct Inner {
     id_token_tweak: Option<ClaimsTweak>,
     /// The refresh grant answers without `id_token`.
     refresh_without_id_token: bool,
+    /// Raw ID tokens issued so far, mapped to their `sid`: what `id_token_hint` is checked against.
+    issued_id_tokens: HashMap<String, String>,
+    /// `sid`s the logout endpoint ended without asking (valid `id_token_hint`).
+    ended_sessions: Vec<String>,
     fault: Option<Fault>,
     discovery_down: bool,
     discovery_requests: usize,
@@ -249,6 +253,8 @@ impl MockIdentityService {
                 id_token_signer: (MockKey::RsaA, KidMode::Own),
                 id_token_tweak: None,
                 refresh_without_id_token: false,
+                issued_id_tokens: HashMap::new(),
+                ended_sessions: Vec::new(),
                 fault: None,
                 discovery_down: false,
                 discovery_requests: 0,
@@ -268,6 +274,10 @@ impl MockIdentityService {
             )
             .route("/realms/chronos/protocol/openid-connect/token", post(token))
             .route("/realms/chronos/protocol/openid-connect/certs", get(jwks))
+            .route(
+                "/realms/chronos/protocol/openid-connect/logout",
+                get(logout),
+            )
             .with_state(app.clone());
         let server = tokio::spawn(async move {
             let _ = axum::serve(listener, router).await;
@@ -294,6 +304,11 @@ impl MockIdentityService {
 
     fn with<T>(&self, change: impl FnOnce(&mut Inner) -> T) -> T {
         change(&mut self.app.inner.lock().expect("mock state is not poisoned"))
+    }
+
+    /// `sid`s ended by a logout request with a valid `id_token_hint`.
+    pub fn ended_sessions(&self) -> Vec<String> {
+        self.with(|inner| inner.ended_sessions.clone())
     }
 
     /// The user the next `authorize` logs in.
@@ -377,6 +392,24 @@ impl MockIdentityService {
         })
     }
 
+    /// Does what the browser does at the end-session URL: returns the status, the `Location` (if
+    /// any) and the body of the answer, without following the redirect.
+    pub async fn follow_logout(&self, url: &str) -> (StatusCode, Option<String>, String) {
+        let response = super::client::http_client(Duration::from_secs(5))
+            .expect("client builds")
+            .get(url)
+            .send()
+            .await
+            .expect("mock answers");
+        let status = response.status();
+        let location = response
+            .headers()
+            .get(header::LOCATION)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_owned);
+        (status, location, response.text().await.unwrap_or_default())
+    }
+
     /// Signs `claims` with the currently active key.
     pub fn sign(&self, claims: &Value) -> String {
         self.sign_with(self.with(|inner| inner.active), KidMode::Own, claims)
@@ -442,6 +475,30 @@ async fn discovery(State(app): State<App>) -> Response {
         "end_session_endpoint": format!("{base}/logout"),
     }))
     .into_response()
+}
+
+/// Like Keycloak's RP-initiated logout: a known `id_token_hint` ends the session and redirects
+/// without asking, anything else shows the confirmation page.
+async fn logout(State(app): State<App>, Query(query): Query<HashMap<String, String>>) -> Response {
+    let mut inner = app.inner.lock().expect("mock state is not poisoned");
+    let sid = query
+        .get("id_token_hint")
+        .and_then(|hint| inner.issued_id_tokens.get(hint))
+        .cloned();
+    let target = query
+        .get("post_logout_redirect_uri")
+        .filter(|_| query.get("client_id").map(String::as_str) == Some(CLIENT_ID));
+    match (sid, target) {
+        (Some(sid), Some(target)) => {
+            inner.ended_sessions.push(sid);
+            (StatusCode::FOUND, [(header::LOCATION, target.as_str())]).into_response()
+        }
+        _ => (
+            StatusCode::OK,
+            "<html><body><h1>Logging out</h1><p>Do you want to log out?</p></body></html>",
+        )
+            .into_response(),
+    }
 }
 
 async fn jwks(State(app): State<App>) -> Response {
@@ -610,10 +667,12 @@ async fn token(
         tweak(&mut claims);
     }
     let (key, kid) = inner.id_token_signer.clone();
+    let id_token = app.keys.sign(key, &kid, &claims);
+    inner.issued_id_tokens.insert(id_token.clone(), sid.clone());
     let mut answer = json!({
         "access_token": Uuid::new_v4().to_string(),
         "token_type": "Bearer",
-        "id_token": app.keys.sign(key, &kid, &claims),
+        "id_token": id_token,
         "refresh_token": refresh_token,
     });
     if is_refresh && inner.refresh_without_id_token {
