@@ -1,0 +1,150 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT id, person_id, team_id, trigger_name, correlation_id, provider, unit,\n                      quantity, amount_micro_eur, outcome,\n                      (extract(epoch FROM occurred_at) * 1000000)::bigint AS \"occurred_at_micros!\"\n               FROM cost_item\n               WHERE occurred_at >= 'epoch'::timestamptz + $1::bigint / 1000000 * interval '1 second'\n                                    + $1::bigint % 1000000 * interval '1 microsecond'\n                 AND occurred_at < 'epoch'::timestamptz + $2::bigint / 1000000 * interval '1 second'\n                                   + $2::bigint % 1000000 * interval '1 microsecond'\n                 AND ($3::text IS NULL OR provider = $3)\n                 AND ($4::uuid IS NULL OR person_id = $4)\n                 AND ($5::uuid IS NULL OR team_id = $5)\n                 AND ($6::bigint IS NULL OR (occurred_at, id) <\n                      ('epoch'::timestamptz + $6::bigint / 1000000 * interval '1 second'\n                                            + $6::bigint % 1000000 * interval '1 microsecond',\n                       $7::uuid))\n               ORDER BY occurred_at DESC, id DESC\n               LIMIT $8",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "person_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "person_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "team_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "trigger_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "trigger_name"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "correlation_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "correlation_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "provider",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "provider"
+          }
+        }
+      },
+      {
+        "ordinal": 6,
+        "name": "unit",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "unit"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "quantity",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "quantity"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "amount_micro_eur",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "amount_micro_eur"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "outcome",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "cost_item",
+            "name": "outcome"
+          }
+        }
+      },
+      {
+        "ordinal": 10,
+        "name": "occurred_at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Int8",
+        "Text",
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      null
+    ]
+  },
+  "hash": "b54d4eba1b0219337c52818ce43e18a4ecbdfe16818b5e86be4ee8647c0f2302"
+}
