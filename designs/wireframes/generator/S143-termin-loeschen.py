@@ -4,7 +4,8 @@ Dieses Skript ist die Quelle von S143-termin-loeschen.excalidraw und S143-termin
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
 Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
-Das Menü „…“, der Dialograhmen und der Absagen-Dialog kommen aus S15-termin-aendern-absagen.py, die
+Das Menü „…“, der Dialograhmen und der Dialog „Termin entfallen lassen“ kommen aus
+S15-termin-aendern-absagen.py, die
 Detailansicht aus S239-termin-detail.py, die Terminliste samt Rahmenlayout aus S239-terminliste.py; der
 Bestätigungsdialog folgt S12-team-loeschen.py (Gefahr-Button, gestapelte Aktionen auf Mobil).
 
@@ -53,7 +54,7 @@ NOTICE_DELETED = "Termin gelöscht"
 GONE_TEXT = s15.GONE_TEXT
 RESTORE_HINT = "Gelöschte Termine lassen sich 30 Tage lang wiederherstellen."
 DELETE_ERROR_TEXT = "Der Termin konnte nicht gelöscht werden. Bitte erneut versuchen."
-INSTEAD_CANCEL = "Stattdessen absagen"
+INSTEAD_CANCEL = "Stattdessen entfallen lassen"
 
 DELETE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_DELETE_SUBMIT, "normal")]
 
@@ -101,8 +102,8 @@ def instead_cancel(pen, x, y, w):
 def body_planned(restore_hint=False):
     parts = [facts(PLANNED),
              s15.paragraph("Der Termin wird aus allen Listen entfernt und ist für niemanden mehr zu sehen."),
-             s15.paragraph("Soll der Termin sichtbar bleiben, sag ihn stattdessen ab: Er steht dann als abgesagt in"
-                           " der Liste.", "body-s-regular", "text.secondary"),
+             s15.paragraph("Soll der Termin sichtbar bleiben, lass ihn stattdessen entfallen: Er steht dann als „Entfällt“"
+                           " in der Liste.", "body-s-regular", "text.secondary"),
              instead_cancel]
     if restore_hint:
         parts.append(s15.paragraph(RESTORE_HINT, "body-s-regular", "text.secondary"))
@@ -112,7 +113,7 @@ def body_planned(restore_hint=False):
 def body_cancelled():
     return s15.stack_body([
         facts(CANCELLED),
-        s15.paragraph("Dieser Termin ist bereits abgesagt. Löschen entfernt ihn auch aus der Liste: Danach ist er"
+        s15.paragraph("Dieser Termin entfällt bereits. Löschen entfernt ihn auch aus der Liste: Danach ist er"
                       " nirgends mehr zu sehen."),
     ])
 
@@ -125,11 +126,11 @@ def delete_dialog(item, body, buttons=None, busy=False):
 
 DIALOG_NOTE = s15.DIALOG_NOTE
 STACK_NOTE = s15.STACK_NOTE
-DISTINCTION_NOTE = ("Löschen und Absagen unterscheiden sich in vier Stellen (Vorschlag, PO prüft im PR): Menü: zwei"
+DISTINCTION_NOTE = ("Löschen und Entfallen lassen unterscheiden sich in vier Stellen (Vorschlag, PO prüft im PR): Menü: zwei"
                     " Einträge mit eigener Erklärung („Bleibt sichtbar …“ gegen „Entfernt den Termin aus allen"
-                    " Listen.“). Dialogtitel: „absagen?“ gegen „löschen?“. Gefahr-Button: „Termin absagen“ gegen"
+                    " Listen.“). Dialogtitel: „entfallen lassen?“ gegen „löschen?“. Gefahr-Button: „Termin entfallen lassen“ gegen"
                     " „Termin löschen“. Text: Der Löschen-Dialog sagt, dass der Termin aus allen Listen verschwindet,"
-                    " und nennt den Weg „Stattdessen absagen“; der Absagen-Dialog sagt umgekehrt, dass Gelöschtes"
+                    " und nennt den Weg „Stattdessen entfallen lassen“; der Dialog zum Entfallen sagt umgekehrt, dass Gelöschtes"
                     " verschwindet (S15).")
 
 SCREENS = [
@@ -139,16 +140,16 @@ SCREENS = [
         " trash-2 und der Erklärung „Entfernt den Termin aus allen Listen.“ ({typography.style.body-s-regular},"
         " {text.secondary}); in S15 war er ein gestrichelter Platzhalter. Er löst den Dialog in Zeile 3 aus, nicht"
         " das Löschen selbst.",
-        "Absagen steht zuerst und trägt beim Öffnen den Fokus ({focus.ring}), Löschen folgt darunter: das"
+        "Entfallen lassen steht zuerst und trägt beim Öffnen den Fokus ({focus.ring}), Löschen folgt darunter: das"
         " harmlosere zuerst, Löschen nicht als Standardweg. Beide Einträge sind für jedes Mitglied des Teams da"
         " (M-002: alle gleichberechtigt).",
         DISTINCTION_NOTE,
     ]),
-    dict(caption="Termin-Detail · Zustand Normal: Menü „Weitere Aktionen“ geöffnet, Termin abgesagt", page=True,
+    dict(caption="Termin-Detail · Zustand Normal: Menü „Weitere Aktionen“ geöffnet, Termin entfällt", page=True,
          column=sd.COLUMN, draw=sd.detail_screen(s15.detail_factory(CANCELLED, edit=False, cancelled_notice=True,
                                                                       menu=MENU_CANCELLED)), notes=[
-        "Bei einem abgesagten Termin ist „Löschen“ aktiv; „Absagen“ bleibt deaktiviert (wie in S15, Zeile 21):"
-        " {text.muted}, aria-disabled, Erklärung „Der Termin ist bereits abgesagt.“ Ein abgesagter Termin lässt"
+        "Bei einem entfallenden Termin ist „Löschen“ aktiv; „Entfallen lassen“ bleibt deaktiviert (wie in S15, Zeile"
+        " 21): {text.muted}, aria-disabled, Erklärung „Der Termin entfällt bereits.“ Ein entfallender Termin lässt"
         " sich also löschen; was mit ihm danach passiert, ist dasselbe wie bei einem geplanten Termin.",
         "Beide Menüs zeigen immer beide Einträge, damit sich das Menü nicht von Termin zu Termin verändert.",
     ]),
@@ -160,19 +161,21 @@ SCREENS = [
         " damit auch zwei Termine mit gleichem Titel unterscheidbar sind.",
         "Text appointment-delete-text: Der Termin wird aus allen Listen entfernt und ist für niemanden mehr zu"
         " sehen. appointment-delete-instead ({typography.style.body-s-regular}, {text.secondary}) nennt die"
-        " Alternative, darunter der Textlink appointment-delete-cancel „Stattdessen absagen“ mit ban"
-        " ({text.brand}); er schließt diesen Dialog und öffnet den Absagen-Dialog (S15, Zeile 13).",
+        " Alternative, darunter der Textlink appointment-delete-cancel „Stattdessen entfallen lassen“ mit ban"
+        " ({text.brand}); er schließt diesen Dialog und öffnet den Dialog „Termin entfallen lassen“ (S15, Zeile 13).",
+        "Auf 320 px: Der Textlink „Stattdessen entfallen lassen“ ist länger als vorher, passt aber mit Symbol in eine"
+        " Zeile der Dialogbreite; ein Umbruch ist nicht nötig.",
         "Gefahr-Button appointment-delete-submit „Termin löschen“ ({bg.danger}, {text.on-brand}), daneben"
         " Abbrechen (button.cancel, sekundär). Fokus beim Öffnen auf „Abbrechen“, nicht auf dem Gefahr-Button;"
         " Enter bestätigt nicht von selbst. Kein Tippen des Namens, keine Checkbox (wie Team löschen, S12, und"
-        " Absagen, S15).",
+        " „Termin entfallen lassen“, S15).",
         "Beim Löschen wird niemand benachrichtigt (PO 2026-12-17); der Dialog erwähnt keine Benachrichtigung und keine"
-        " Zahl der Eingeladenen. Beim Absagen ist es anders (S15).",
+        " Zahl der Eingeladenen. Beim Entfallenlassen ist es anders (S15).",
     ]),
-    dict(caption="Dialog Termin löschen · Zustand Normal: Bestätigung, Termin abgesagt", draw=delete_dialog(
+    dict(caption="Dialog Termin löschen · Zustand Normal: Bestätigung, Termin entfällt", draw=delete_dialog(
         CANCELLED, body_cancelled()), notes=[
         DIALOG_NOTE,
-        "Bei einem abgesagten Termin entfällt „Stattdessen absagen“ (er ist es schon); der Text sagt das und"
+        "Bei einem entfallenden Termin gibt es „Stattdessen entfallen lassen“ nicht (er entfällt schon); der Text sagt das und"
         " erklärt, was Löschen zusätzlich bewirkt (appointment-delete-text-cancelled). Titel, Datum, Aktionen wie in"
         " Zeile 3.",
     ]),
@@ -189,7 +192,7 @@ SCREENS = [
         PLANNED, body_planned(), [(BTN_CANCEL, "deaktiviert"), (BTN_DELETE_SUBMIT, "laden")], busy=True), notes=[
         DIALOG_NOTE,
         "Haupt-Button zeigt button.loading „Lädt …“ (aria-busy), „Abbrechen“, der Schließen-Knopf und der Link"
-        " „Stattdessen absagen“ sind deaktiviert ({bg.muted}, {text.muted}); Escape und Wischen wirken nicht."
+        " „Stattdessen entfallen lassen“ sind deaktiviert ({bg.muted}, {text.muted}); Escape und Wischen wirken nicht."
         " Ein zweites Absenden ist so ausgeschlossen. Endet das Löschen, schließt der Dialog (Zeile 9).",
     ]),
     dict(caption="Dialog Termin löschen · Zustand Fehler: Löschen fehlgeschlagen", draw=delete_dialog(
@@ -213,7 +216,7 @@ SCREENS = [
         "Statusmeldung appointment-deleted „Termin gelöscht“ (Alert Erfolg mit Schließen, S105, role=status) über der"
         " Liste, Abstand {space.4}; der Fokus liegt auf der Meldung. Die Liste (S239, Task 269) zeigt den Termin"
         " „Leiterrunde Dezember“ nicht mehr, „Als Nächstes“ springt auf den folgenden Termin.",
-        "Zum Vergleich mit Absagen: dort bleibt der Termin sichtbar (Badge „Termin abgesagt“, S15, Zeile 19), hier"
+        "Zum Vergleich mit dem Entfallenlassen: dort bleibt der Termin sichtbar (Badge „Entfällt“, S15, Zeile 19), hier"
         " fehlt er ganz. Die Meldung nennt den Titel nicht, denn der Termin ist weg.",
     ]),
     dict(caption="Terminliste · Zustand Leer: letzter Termin gelöscht", draw=tl.centered_screen(
@@ -246,20 +249,20 @@ REUSE = "\n".join([
     "Im Wireframe gezeichnet, keine Komponenten (Regeln in designs/README.md, „Fehlende Komponenten“):",
     "· Menü „Weitere Aktionen“ mit aktivem Löschen: wie in S15; mit einem zweiten Wireframe, der es nutzt, lohnt"
     " sich eine Komponente „Aktionsmenü“ jetzt eher (Vorschlag an den PO, nicht in diesem Task).",
-    "· Textlink mit Symbol „Stattdessen absagen“ (ban, {text.brand}): das Linkmuster aus S239 mit vorangestelltem"
+    "· Textlink mit Symbol „Stattdessen entfallen lassen“ (ban, {text.brand}): das Linkmuster aus S239 mit vorangestelltem"
     " Symbol.",
     "Fehlende Tokens und Symbole: keine neuen. Offen wie in S15: border.warning und Spinner, Menübreite ohne Token.",
 ])
 
 CANVAS_NOTES = [
     "Story 143 „Termin löschen“ (Ticket 143, Task 288). Zu sehen: Menü „Weitere Aktionen“ mit aktivem Eintrag"
-    " „Löschen“ bei einem geplanten und bei einem abgesagten Termin, Bestätigungsdialog (Normal, Variante mit"
+    " „Löschen“ bei einem geplanten und bei einem entfallenden Termin, Bestätigungsdialog (Normal, Variante mit"
     " Hinweis zur Wiederherstellbarkeit, Laden, Fehler, nicht mehr verfügbar), Terminliste nach dem Löschen (auch"
     " als Leerzustand) und der gelöschte Termin per Link. Nicht Teil: Frontend-Umsetzung, Wiederherstellen"
     " (Ticket 35). Beim Löschen wird niemand benachrichtigt (PO 2026-12-17).",
-    "Vorlage: S15 (Menü, Absagen-Dialog), S12 (Bestätigungsdialog mit Gefahr-Button), S239 (Detail, Liste und"
-    " Leerzustand). Eigener Vorschlag dieses Wireframes (PO prüft im PR): Löschen und Absagen unterscheiden sich in"
-    " Menü, Dialogtitel, Button und Text; der Löschen-Dialog nennt „Stattdessen absagen“ als Ausweg. Der Hinweis"
+    "Vorlage: S15 (Menü, Dialog „Termin entfallen lassen“), S12 (Bestätigungsdialog mit Gefahr-Button), S239 (Detail, Liste und"
+    " Leerzustand). Eigener Vorschlag dieses Wireframes (PO prüft im PR): Löschen und Entfallen lassen unterscheiden sich in"
+    " Menü, Dialogtitel, Button und Text; der Löschen-Dialog nennt „Stattdessen entfallen lassen“ als Ausweg. Der Hinweis"
     " zur Wiederherstellbarkeit (30 Tage) kommt erst mit Ticket 35 und ist nicht Teil der ersten Umsetzung (PO"
     " 2026-12-17).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
