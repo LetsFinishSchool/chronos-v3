@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE notification n SET status = 'skipped', last_error = $2, next_attempt_at = NULL FROM notification_preference p WHERE n.status = 'pending' AND n.channel = ANY($1) AND (n.next_attempt_at IS NULL OR n.next_attempt_at <= now()) AND p.person = n.recipient AND p.event = n.kind AND p.channel = n.channel AND NOT p.enabled",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "TextArray",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "33bb2e75597719b7b8b1d1c960be0ebc186bcb431b66cd6263624a6600fb803e"
+}

@@ -20,7 +20,7 @@ use crate::notification_targets::confirmation_mail::{pending_address, scrub_link
 
 use super::{
     Channel, ClaimedNotification, NotificationError, NotificationId, claim_due, fail_stuck,
-    insert_email_fallback, mark_failed, mark_retry, mark_sent, mark_skipped,
+    insert_email_fallback, mark_failed, mark_retry, mark_sent, mark_skipped, skip_disabled,
 };
 
 const MAX_CLAIM: u32 = 100;
@@ -185,6 +185,7 @@ impl Operation for NotificationClaim {
             .iter()
             .map(|name| channel_of(name))
             .collect::<Result<Vec<_>, _>>()?;
+        skip_disabled(ctx.db(), &channels).await?;
         let claimed = claim_due(ctx.db(), &channels, i64::from(params.limit)).await?;
         let mut deliveries = Vec::with_capacity(claimed.len());
         for row in claimed {

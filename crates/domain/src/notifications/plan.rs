@@ -14,7 +14,9 @@ use serde_json::{Value, json};
 use sqlx::PgConnection;
 
 use super::planner::{ChannelPolicy, planners_for};
-use super::{Channel, EventId, PlannedNotification, insert_planned, insert_skipped};
+use super::{
+    Channel, EventId, PlannedNotification, SKIPPED_CHANNEL_DISABLED, insert_planned, insert_skipped,
+};
 use crate::notification_preferences::disabled_channels;
 use crate::notification_targets::confirmation_mail::without_confirmation_link;
 use crate::notification_targets::{NotificationTargets, targets_of};
@@ -22,10 +24,6 @@ use crate::notification_targets::{NotificationTargets, targets_of};
 /// Grund in `notification.last_error`, wenn ein Empfänger weder ein Push-Abo noch eine
 /// bestätigte Adresse hat.
 pub const SKIPPED_NO_TARGET: &str = "no_target";
-
-/// Grund in `notification.last_error`, wenn die Person den Kanal für diese Ereignisart
-/// abgeschaltet hat (#395). Eine solche Zeile löst keinen E-Mail-Rückfall aus.
-pub const SKIPPED_CHANNEL_DISABLED: &str = "channel_disabled";
 
 /// Kanal der `skipped`-Zeile eines Empfängers ohne nutzbaren Kanal: Die Tabelle verlangt
 /// einen, und Push ist der Kanal ohne Vorbedingung bei der Person.

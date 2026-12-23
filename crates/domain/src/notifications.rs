@@ -35,6 +35,10 @@ pub use planner::{ChannelPolicy, Planned, Planner, PlannerRegistration, planned_
 /// Längste gespeicherte Fehlermeldung in Unicode-Zeichen; längere werden gekürzt.
 pub const LAST_ERROR_MAX_CHARS: usize = 500;
 
+/// Grund in `last_error`, wenn die Person den Kanal für diese Ereignisart abgeschaltet hat
+/// (#395). Eine solche Zeile löst keinen E-Mail-Rückfall aus.
+pub const SKIPPED_CHANNEL_DISABLED: &str = "channel_disabled";
+
 /// Kennung eines Ereignisses der Outbox.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub struct EventId(i64);
@@ -305,6 +309,30 @@ pub async fn claim_due(
     Ok(claimed)
 }
 
+/// Beendet fällige `pending`-Zeilen der Kanäle `channels` als `skipped` mit
+/// [`SKIPPED_CHANNEL_DISABLED`], wenn die Person den Kanal für die Ereignisart (`kind`)
+/// abgeschaltet hat, und zählt sie. Läuft vor [`claim_due`], damit eine nach dem Planen
+/// abgeschaltete Zeile nie `sending` wird und der Kanal sie nie sieht (#395).
+pub async fn skip_disabled(
+    connection: &mut PgConnection,
+    channels: &[Channel],
+) -> Result<u64, sqlx::Error> {
+    let channels: Vec<String> = channels.iter().map(|c| c.as_db().to_owned()).collect();
+    let skipped = sqlx::query!(
+        "UPDATE notification n SET status = 'skipped', last_error = $2, next_attempt_at = NULL \
+         FROM notification_preference p \
+         WHERE n.status = 'pending' AND n.channel = ANY($1) \
+               AND (n.next_attempt_at IS NULL OR n.next_attempt_at <= now()) \
+               AND p.person = n.recipient AND p.event = n.kind AND p.channel = n.channel \
+               AND NOT p.enabled",
+        &channels,
+        SKIPPED_CHANNEL_DISABLED
+    )
+    .execute(connection)
+    .await?;
+    Ok(skipped.rows_affected())
+}
+
 /// `sending` → `sent`.
 pub async fn mark_sent(
     connection: &mut PgConnection,
@@ -404,8 +432,9 @@ async fn transitioned(
 
 /// Schlägt für das Ereignis von `failed` den Ersatzkanal E-Mail vor: fügt eine `email`-Zeile mit
 /// `fallback_of` ein, wenn die Person eine bestätigte Adresse hat. `false`, wenn es keine Adresse
-/// gibt oder für (Ereignis, Empfänger) schon eine E-Mail-Zeile besteht. Einstellungen je Kanal
-/// (Story #25) gibt es noch nicht, bis dahin gilt E-Mail als erlaubt.
+/// gibt oder für (Ereignis, Empfänger) schon eine E-Mail-Zeile besteht. Auch dann nicht, wenn die
+/// Person E-Mail für diese Ereignisart abgeschaltet hat oder `failed` selbst mit
+/// [`SKIPPED_CHANNEL_DISABLED`] endete (#395).
 pub async fn insert_email_fallback(
     connection: &mut PgConnection,
     failed: NotificationId,
@@ -418,9 +447,14 @@ pub async fn insert_email_fallback(
                 n.params, 'pending', n.id \
          FROM notification n JOIN person p ON p.id = n.recipient \
          WHERE n.id = $1 AND p.notify_email IS NOT NULL AND p.notify_email_confirmed_at IS NOT NULL \
+               AND n.last_error IS DISTINCT FROM $2 \
+               AND NOT EXISTS (SELECT 1 FROM notification_preference pref \
+                               WHERE pref.person = n.recipient AND pref.event = n.kind \
+                                     AND pref.channel = 'email' AND NOT pref.enabled) \
          ON CONFLICT (event_id, recipient, channel) DO NOTHING \
          RETURNING id",
-        failed.get()
+        failed.get(),
+        SKIPPED_CHANNEL_DISABLED
     )
     .fetch_optional(connection)
     .await?;

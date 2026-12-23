@@ -575,3 +575,111 @@ async fn a_sent_row_leads_to_event_actor_time_and_correlation_id_by_sql(pool: Pg
         )
     );
 }
+
+async fn disable(pool: &PgPool, person: PersonId, event: &str, channel: &str) {
+    sqlx::query(
+        "INSERT INTO notification_preference (person, event, channel, enabled) \
+         VALUES ($1, $2, $3, false)",
+    )
+    .bind(person.uuid())
+    .bind(event)
+    .bind(channel)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+#[sqlx::test]
+async fn a_channel_switched_off_after_planning_gets_nothing_and_others_are_untouched(pool: PgPool) {
+    let push = Probe::new("push");
+    let email = Probe::new("email");
+    let off = person(&pool, None, true, true).await;
+    let other = person(&pool, None, true, true).await;
+    let off_push = pending(&pool, off, "push", KIND).await;
+    let off_email = pending(&pool, off, "email", KIND).await;
+    let other_push = pending(&pool, other, "push", KIND).await;
+    disable(&pool, off, KIND, "push").await;
+
+    drain(&pool, &registry(&[&push, &email]), &instant_config()).await;
+
+    assert_eq!(
+        state(&pool, off_push).await,
+        ("skipped".to_owned(), 0, Some("channel_disabled".to_owned()))
+    );
+    assert_eq!(state(&pool, off_email).await.0, "sent");
+    assert_eq!(state(&pool, other_push).await.0, "sent");
+    assert_eq!(push.calls(), 1);
+    assert_eq!(email.calls(), 1);
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM notification")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 3, "kein Rückfall nach channel_disabled");
+}
+
+#[sqlx::test]
+async fn end_to_end_nothing_is_sent_on_switched_off_channels_and_no_fallback_follows(pool: PgPool) {
+    let push = Probe::new("push");
+    let email = Probe::new("email");
+    let actor = person(&pool, None, true, true).await;
+    disable(&pool, actor, PLANNED_KIND, "push").await;
+    disable(&pool, actor, PLANNED_KIND, "email").await;
+    sqlx::query(
+        "INSERT INTO outbox (event, payload, actor, correlation_id) VALUES ($1, '{}', $2, $3)",
+    )
+    .bind(PLANNED_KIND)
+    .bind(actor.uuid())
+    .bind(Uuid::new_v4())
+    .execute(&pool)
+    .await
+    .unwrap();
+    let frame = frame(&pool);
+    let mut consumers = ConsumerRegistry::new();
+    consumers.register(PLANNED_KIND, PlanConsumer::new(frame.clone()));
+    Outbox::new(pool.clone())
+        .process_batch(&consumers, 10)
+        .await
+        .unwrap();
+
+    drain(&pool, &registry(&[&push, &email]), &instant_config()).await;
+
+    let rows: Vec<(String, String, Option<String>)> =
+        sqlx::query_as("SELECT channel, status, last_error FROM notification ORDER BY channel")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(
+        rows,
+        [
+            (
+                "email".to_owned(),
+                "skipped".to_owned(),
+                Some("channel_disabled".to_owned())
+            ),
+            (
+                "push".to_owned(),
+                "skipped".to_owned(),
+                Some("channel_disabled".to_owned())
+            )
+        ]
+    );
+    assert_eq!(push.calls() + email.calls(), 0);
+}
+
+#[sqlx::test]
+async fn a_push_that_fails_for_good_gets_no_email_when_email_is_switched_off(pool: PgPool) {
+    let push = Probe::new("push").always(Err(ChannelError::permanent("rejected")));
+    let email = Probe::new("email");
+    let who = person(&pool, None, true, true).await;
+    pending(&pool, who, "push", KIND).await;
+    disable(&pool, who, KIND, "email").await;
+
+    drain(&pool, &registry(&[&push, &email]), &instant_config()).await;
+
+    let channels: Vec<String> = sqlx::query_scalar("SELECT channel FROM notification")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(channels, ["push"]);
+    assert_eq!(email.calls(), 0);
+}

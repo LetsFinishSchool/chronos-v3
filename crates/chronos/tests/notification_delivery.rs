@@ -425,3 +425,162 @@ async fn recover_fails_stuck_rows_and_falls_back_for_push(pool: PgPool) {
     }
     assert_eq!(status_of(&pool, fresh).await.0, "sending");
 }
+
+async fn disable(pool: &PgPool, person: PersonId, event: &str, channel: &str) {
+    sqlx::query(
+        "INSERT INTO notification_preference (person, event, channel, enabled) \
+         VALUES ($1, $2, $3, false)",
+    )
+    .bind(person.uuid())
+    .bind(event)
+    .bind(channel)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+const KIND: &str = "delivery_test.happened";
+
+#[sqlx::test]
+async fn a_channel_switched_off_after_planning_is_skipped_without_being_taken_over(pool: PgPool) {
+    let frame = frame(&pool);
+    let off = person(&pool, "off").await;
+    let other = person(&pool, "other").await;
+    for who in [off, other] {
+        subscribe(&pool, who, &format!("https://push.example/{}", who.uuid())).await;
+    }
+    let skipped = row(&pool, off, "push").await;
+    let untouched = row(&pool, other, "push").await;
+    disable(&pool, off, KIND, "push").await;
+
+    let claimed = claim(&frame, &["push", "email"]).await;
+
+    let ids: Vec<i64> = claimed["deliveries"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|d| d["id"].as_i64().unwrap())
+        .collect();
+    assert_eq!(ids, [untouched]);
+    assert_eq!(
+        status_of(&pool, skipped).await,
+        ("skipped".to_owned(), Some("channel_disabled".to_owned()))
+    );
+    let attempts: i32 = sqlx::query_scalar("SELECT attempts FROM notification WHERE id = $1")
+        .bind(skipped)
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(attempts, 0);
+    assert_eq!(status_of(&pool, untouched).await.0, "sending");
+}
+
+#[sqlx::test]
+async fn only_the_switched_off_channel_and_event_kind_is_skipped(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    confirm_email(&pool, who).await;
+    let email = row(&pool, who, "email").await;
+    disable(&pool, who, KIND, "push").await;
+    disable(&pool, who, "other.event", "email").await;
+
+    let claimed = claim(&frame, &["email"]).await;
+
+    assert_eq!(claimed["deliveries"].as_array().unwrap().len(), 1);
+    assert_eq!(status_of(&pool, email).await.0, "sending");
+}
+
+#[sqlx::test]
+async fn a_retry_row_switched_off_meanwhile_is_skipped_when_due(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    subscribe(&pool, who, "https://push.example/who").await;
+    let id = claimed_row(&pool, &frame, who, "push").await;
+    call(
+        &frame,
+        "notification.settle",
+        json!({ "id": id, "outcome": "retry", "in_secs": 0, "error": "busy" }),
+    )
+    .await
+    .unwrap();
+    disable(&pool, who, KIND, "push").await;
+
+    let claimed = claim(&frame, &["push"]).await;
+
+    assert!(claimed["deliveries"].as_array().unwrap().is_empty());
+    assert_eq!(
+        status_of(&pool, id).await,
+        ("skipped".to_owned(), Some("channel_disabled".to_owned()))
+    );
+}
+
+#[sqlx::test]
+async fn no_email_fallback_when_email_is_switched_off_for_the_event(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    confirm_email(&pool, who).await;
+    disable(&pool, who, KIND, "email").await;
+    let push = claimed_row(&pool, &frame, who, "push").await;
+
+    let settled = call(
+        &frame,
+        "notification.settle",
+        json!({ "id": push, "outcome": "failed", "error": "gone" }),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(settled, json!({ "fallback_created": false }));
+    let emails: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM notification WHERE channel = 'email'")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(emails, 0);
+}
+
+#[sqlx::test]
+async fn a_push_switched_off_does_not_block_the_fallback_of_another_event_kind(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    confirm_email(&pool, who).await;
+    disable(&pool, who, "other.event", "email").await;
+    let push = claimed_row(&pool, &frame, who, "push").await;
+
+    let settled = call(
+        &frame,
+        "notification.settle",
+        json!({ "id": push, "outcome": "failed", "error": "gone" }),
+    )
+    .await
+    .unwrap();
+
+    assert_eq!(settled, json!({ "fallback_created": true }));
+}
+
+#[sqlx::test]
+async fn a_row_ending_with_channel_disabled_triggers_no_fallback(pool: PgPool) {
+    let frame = frame(&pool);
+    let who = person(&pool, "who").await;
+    confirm_email(&pool, who).await;
+    let skipped = claimed_row(&pool, &frame, who, "push").await;
+    let failed = claimed_row(&pool, &frame, who, "push").await;
+
+    let settled = call(
+        &frame,
+        "notification.settle",
+        json!({ "id": skipped, "outcome": "skipped", "reason": "channel_disabled" }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(settled, json!({ "fallback_created": false }));
+    // Gegenprobe: ein anderer Grund löst den Rückfall aus.
+    let other = call(
+        &frame,
+        "notification.settle",
+        json!({ "id": failed, "outcome": "skipped", "reason": "no_subscription" }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(other, json!({ "fallback_created": true }));
+}
