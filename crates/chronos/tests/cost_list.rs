@@ -175,7 +175,6 @@ async fn filters_narrow_by_person_team_period_and_provider(pool: PgPool) {
         .unwrap();
     assert_eq!(ids(&page), [person_mail.to_string()]);
 
-    // Eine Person-Kennung als Team gefiltert findet nichts.
     let wrong_kind = with(period(), json!({ "kind": "team", "id": person }));
     assert!(ids(&list(&frame, &operator, wrong_kind).await.unwrap()).is_empty());
 }

@@ -32,7 +32,6 @@ async fn ten_items_trace_back_to_their_action_and_add_up_to_the_invoice(pool: Pg
         .unwrap();
     let recorder = CostRecorder::new(pool.clone());
 
-    // (Posten, Korrelations-ID, Termin) je echter Operation
     let mut expected = Vec::new();
     for (index, amount) in AMOUNTS_MICRO_EUR.into_iter().enumerate() {
         let correlation_id = Uuid::new_v4();

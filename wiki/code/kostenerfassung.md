@@ -49,7 +49,6 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 - **`cost.trace`** (`trace.rs`): Parameter `id`; unbekannt `not_found`. Ausgabe `item`, `history` (Aktion, Objektart, Objekt, Akteur, Zeit) und `events` (Name, Zeit, **ohne** Nutzlast), beide mit derselben `correlation_id`, älteste zuerst; leere Listen, wenn nichts passt.
 - **Stichprobe QA-009:** `crates/chronos/tests/cost_sample.rs` führt zehn echte `appointment.create` aus, bucht je einen Posten über `CostRecorder` (einer `Failed`) und prüft Rückführung und Summe über mehrere Seiten von `cost.list`.
 - Neue Operationen stehen in `tests/cli.rs` (`schema_lists_the_registered_operations`) sortiert in der Namensliste.
-- Stolperstein: Die Datenbank der Worktrees ist bei hoher Last langsam; Kompilieren aller Testbinaries kann sehr lange dauern.
 
 ## Stolpersteine
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
