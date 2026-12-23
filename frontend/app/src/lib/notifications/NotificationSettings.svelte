@@ -8,6 +8,7 @@
   import { t } from "#lib/i18n";
   import { getTargets, type Targets } from "./api";
   import EmailCard from "./EmailCard.svelte";
+  import PushCard from "./PushCard.svelte";
 
   type Status = "loading" | "ready" | "error";
 
@@ -51,6 +52,7 @@
   {:else}
     <div class="cards">
       <EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} />
+      <PushCard />
     </div>
   {/if}
 </section>
