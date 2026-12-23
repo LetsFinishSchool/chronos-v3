@@ -462,7 +462,7 @@ async fn after_a_restart_nothing_is_lost_and_nothing_is_delivered_twice(pool: Pg
         rows.push(pending(&pool, recipient, "push", KIND).await);
     }
     let config = DeliveryConfig {
-        stuck_after: Duration::ZERO,
+        stuck_after: Duration::from_secs(3600),
         ..instant_config()
     };
     let channels = registry(&[&blocked]);
@@ -482,6 +482,12 @@ async fn after_a_restart_nothing_is_lost_and_nothing_is_delivered_twice(pool: Pg
             .await
             .unwrap();
     assert_eq!(sending, 1, "the interrupted send stays unclear");
+    sqlx::query(
+        "UPDATE notification SET claimed_at = now() - interval '2 hours' WHERE status = 'sending'",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
     let push = Probe::new("push");
     let email = Probe::new("email");
     drain(&pool, &registry(&[&push, &email]), &config).await;

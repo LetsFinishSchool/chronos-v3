@@ -337,8 +337,7 @@ async fn worker() -> Result<(), Failure> {
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
-    // Die Kanäle selbst kommen mit #325 (Push) und #326 (E-Mail); bis dahin bleiben Zeilen
-    // `pending`, und der Lauf warnt beim Start.
+    // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
     let channels = ChannelRegistry::new();
     let renderer = Renderer::new(Catalog::new());
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());

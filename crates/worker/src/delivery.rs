@@ -18,7 +18,7 @@ use chronos_channels::{ChannelError, Outcome, PushTarget, Target};
 use chronos_core::{Frame, Run};
 use serde::Deserialize;
 use serde_json::{Value, json};
-use tokio::time::{sleep, timeout};
+use tokio::time::{Instant, sleep, timeout_at};
 use tokio_util::sync::CancellationToken;
 use tracing::{error, info, warn};
 use uuid::Uuid;
@@ -270,6 +270,9 @@ async fn attempt(
         Ok(message) => message,
         Err(error) => return (Verdict::Failed(error.reason().to_owned()), Vec::new()),
     };
+    // Dauert alles zusammen länger als die Hälfte der Frist, könnte `recover` die Zeile schon
+    // beendet haben; der Ausgang ist dann unklar und wird nicht wiederholt.
+    let deadline = Instant::now() + config.stuck_after / 2;
     let mut delivered = false;
     let mut gone = Vec::new();
     let mut retryable: Option<String> = None;
@@ -291,10 +294,8 @@ async fn attempt(
             ),
             DeliveryTarget::Email { address } => (None, Target::Address(address.clone())),
         };
-        // Ein Versand, der länger dauert als die Hälfte der Frist, könnte schon als hängend
-        // beendet worden sein; sein Ausgang ist dann unklar und wird nicht wiederholt.
         let sending = channels.send(&delivery.channel, &message, &target);
-        let answer = timeout(config.stuck_after / 2, sending)
+        let answer = timeout_at(deadline, sending)
             .await
             .unwrap_or_else(|_| Err(ChannelError::permanent("send_timeout")));
         match answer {
