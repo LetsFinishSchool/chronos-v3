@@ -9,6 +9,7 @@
 //! pending, sending --mark_skipped--> skipped
 //! ```
 
+mod plan;
 mod planner;
 
 use std::fmt;
@@ -21,8 +22,6 @@ use uuid::Uuid;
 
 #[doc(hidden)]
 pub use chronos_core::inventory;
-mod plan;
-
 pub use plan::{NotificationPlan, PlanNotifications, PlanSummary};
 pub use planner::{Planned, Planner, PlannerRegistration, planned_events};
 
