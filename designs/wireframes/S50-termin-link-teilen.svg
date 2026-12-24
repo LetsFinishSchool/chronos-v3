@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="13252" viewBox="-40 -64 3934.9 13252">
-<rect x="-40" y="-64" width="3934.9" height="13252" fill="#ffffff"/>
-<rect x="0" y="256" width="320" height="12892" fill="none" stroke="#bbbbbb"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="3934.9" height="13232" viewBox="-40 -64 3934.9 13232">
+<rect x="-40" y="-64" width="3934.9" height="13232" fill="#ffffff"/>
+<rect x="0" y="256" width="320" height="12872" fill="none" stroke="#bbbbbb"/>
 <text x="0" y="248" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Mobil 320 px</text>
 <rect x="832" y="256" width="768" height="11560" fill="none" stroke="#bbbbbb"/>
 <text x="832" y="248" font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563">Tablet 768 px</text>
@@ -317,8 +317,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="40" y="4985.6">Mara Weber</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="40" y="5006.9">Erzeugt am 10. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="40" y="5026.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="150.48" y="5044" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="172.83999999999997" y="5071.6">Widerrufen</tspan></text>
+<rect x="150.48" y="5044" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="172.83999999999997" y="5071.6">Widerrufen</tspan></text>
 <rect x="40" y="5052.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="60.0" cy="5066.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="62.667,5064.0 59.0,5067.667 57.334,5066.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -327,8 +327,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="40" y="5149.6">Jonas Keller</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="40" y="5170.9">Erzeugt am 8. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="40" y="5190.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="150.48" y="5208" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="172.83999999999997" y="5235.6">Widerrufen</tspan></text>
+<rect x="150.48" y="5208" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="172.83999999999997" y="5235.6">Widerrufen</tspan></text>
 <rect x="40" y="5216.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="60.0" cy="5230.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="62.667,5228.0 59.0,5231.667 57.334,5230.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -822,37 +822,37 @@
 <rect x="176.232" y="12336" width="119.768" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="197.956" y="12363.6">Schließen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="11978.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="11998.9">Komponente aus S105; Navigationspunkt Termine aktiv),</tspan><tspan x="344" y="12018.9">Inhalt mittig in höchstens {size.content-max}; Rand oben</tspan><tspan x="344" y="12038.9">{space.8}, seitlich {space.4}</tspan><tspan x="344" y="12058.9">· Mobil: Bottom Sheet am unteren Rand mit gestapelten</tspan><tspan x="344" y="12078.9">Aktionen (Hauptaktion oben), ab Tablet Dialog höchstens</tspan><tspan x="344" y="12098.9">{size.text-max} breit in der Mitte (S105, Overlay);</tspan><tspan x="344" y="12118.9">höchstens Fensterhöhe, der Inhalt scrollt, Titel und</tspan><tspan x="344" y="12138.9">Aktionen bleiben stehen.</tspan><tspan x="344" y="12158.9">· Erzeugen und Widerrufen darf jedes Mitglied des Teams,</tspan><tspan x="344" y="12178.9">Gäste und Nichtmitglieder nicht (PO 2026-12-24). Fällt</tspan><tspan x="344" y="12198.9">die Mitgliedschaft weg, während der Dialog offen ist</tspan><tspan x="344" y="12218.9">(oder ist der Termin gelöscht), antwortet der Server</tspan><tspan x="344" y="12238.9">gleich für beides: Alert Warnung (role=status)</tspan><tspan x="344" y="12258.9">invite-link-denied „Du bist nicht mehr Mitglied dieses</tspan><tspan x="344" y="12278.9">Teams, oder den Termin gibt es nicht mehr. Die Seite wird</tspan><tspan x="344" y="12298.9">neu geladen.“ ({bg.warning-subtle}, {text.warning}); nur</tspan><tspan x="344" y="12318.9">„Schließen“.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="12459.6">Termin-Detail · Zustand Ohne</tspan><tspan x="16" y="12479.6">Berechtigung (Nichtmitglied,</tspan><tspan x="16" y="12499.6">Gast)</tspan></text>
-<rect x="0" y="12516" width="320" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
-<rect x="0" y="12516" width="320" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
-<polyline points="40.999,12537.275 36.788,12534.844 32.0,12534.0 27.212,12534.844 23.001,12537.275 19.876,12541.0 18.213,12545.569 18.213,12550.431 19.876,12555.0 23.001,12558.724 27.212,12561.155 32.0,12562.0 36.788,12561.155 40.999,12558.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
-<line x1="32.0" y1="12548.0" x2="38.3" y2="12541.7" stroke="#9333EA" stroke-width="3"/>
-<ellipse cx="42.5" cy="12537.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="56" y="12554.3">Chronos</tspan></text>
-<rect x="260" y="12526.0" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<ellipse cx="282.0" cy="12548.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<ellipse cx="282.0" cy="12546.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
-<polyline points="277.0,12556.662 277.0,12555.0 277.025,12554.687 277.098,12554.382 277.218,12554.092 277.382,12553.824 277.586,12553.586 277.824,12553.382 278.092,12553.218 278.382,12553.098 278.687,12553.025 279.0,12553.0 285.0,12553.0 285.313,12553.025 285.618,12553.098 285.908,12553.218 286.176,12553.382 286.414,12553.586 286.618,12553.824 286.782,12554.092 286.902,12554.382 286.975,12554.687 287.0,12555.0 287.0,12556.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<rect x="8" y="12884" width="304" height="64" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
-<rect x="56.0" y="12893.0" width="56" height="30" rx="15.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
-<polyline points="80.0,12898.0 80.0,12901.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="88.0,12898.0 88.0,12901.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="77.0,12899.0 91.0,12899.0 91.313,12899.025 91.618,12899.098 91.908,12899.218 92.176,12899.382 92.414,12899.586 92.618,12899.824 92.782,12900.092 92.902,12900.382 92.975,12900.687 93.0,12901.0 93.0,12915.0 92.975,12915.313 92.902,12915.618 92.782,12915.908 92.618,12916.176 92.414,12916.414 92.176,12916.618 91.908,12916.782 91.618,12916.902 91.313,12916.975 91.0,12917.0 77.0,12917.0 76.687,12916.975 76.382,12916.902 76.092,12916.782 75.824,12916.618 75.586,12916.414 75.382,12916.176 75.218,12915.908 75.098,12915.618 75.025,12915.313 75.0,12915.0 75.0,12901.0 75.025,12900.687 75.098,12900.382 75.218,12900.092 75.382,12899.824 75.586,12899.586 75.824,12899.382 76.092,12899.218 76.382,12899.098 76.687,12899.025 77.0,12899.0 77.0,12899.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="75.0,12905.0 93.0,12905.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="61.739999999999995" y="12935.2">Termine</tspan></text>
-<rect x="208.0" y="12893.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
-<polyline points="240.0,12917.0 240.0,12915.0 239.951,12914.374 239.804,12913.764 239.564,12913.184 239.236,12912.649 238.828,12912.172 238.351,12911.764 237.816,12911.436 237.236,12911.196 236.626,12911.049 236.0,12911.0 230.0,12911.0 229.374,12911.049 228.764,12911.196 228.184,12911.436 227.649,12911.764 227.172,12912.172 226.764,12912.649 226.436,12913.184 226.196,12913.764 226.049,12914.374 226.0,12915.0 226.0,12917.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="240.0,12899.128 240.974,12899.523 241.811,12900.158 242.454,12900.989 242.858,12901.958 242.996,12903.0 242.858,12904.042 242.454,12905.011 241.811,12905.842 240.974,12906.477 240.0,12906.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<polyline points="246.0,12917.0 246.0,12915.0 245.965,12914.475 245.861,12913.958 245.691,12913.46 245.456,12912.989 245.161,12912.552 244.812,12912.158 244.414,12911.814 243.974,12911.524 243.5,12911.295 243.0,12911.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<ellipse cx="233.0" cy="12903.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="220.1" y="12935.2">Teams</tspan></text>
-<polyline points="26.0,12638.0 22.0,12634.0 26.0,12630.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="36.0" y="12639.6">Termine</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="12711.2">Termin nicht</tspan><tspan x="16.0" y="12751.2">gefunden</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="16.0" y="12789.6">Prüfe den Link oder wähle einen</tspan><tspan x="16.0" y="12813.6">Termin aus der Liste.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="12530.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="12550.9">Komponente aus S105; Navigationspunkt Termine aktiv),</tspan><tspan x="344" y="12570.9">Inhalt mittig in höchstens 1040 px (Maß ohne Token, im</tspan><tspan x="344" y="12590.9">Entwurf size.wide-max; Vorschlag in wiki/proposals); Rand</tspan><tspan x="344" y="12610.9">oben {space.8}, seitlich {space.4}</tspan><tspan x="344" y="12630.9">· Nichtmitglieder und Gäste mit einem Link sehen den</tspan><tspan x="344" y="12650.9">Menüeintrag nie, weil sie kein Menü haben: Für</tspan><tspan x="344" y="12670.9">Nichtmitglieder ist die Seite „Termin nicht gefunden“</tspan><tspan x="344" y="12690.9">(wie S239, ohne Hinweis auf die Existenz). Ein Gast sieht</tspan><tspan x="344" y="12710.9">die Seite über den Link, aber ohne Aktionen</tspan><tspan x="344" y="12730.9">(„Bearbeiten“, „…“); seine Oberfläche gehört zu den</tspan><tspan x="344" y="12750.9">Gast-Stories von Feature 49.</tspan></text>
-<rect x="8.0" y="12996" width="304" height="136" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="13018.9">Alle Zustände sind gezeichnet. Nicht</tspan><tspan x="16" y="13038.9">zutreffend: Leer im Termin-Detail</tspan><tspan x="16" y="13058.9">(ein Termin hat immer Titel, Team und</tspan><tspan x="16" y="13078.9">Beginn); Laden und Fehler der</tspan><tspan x="16" y="13098.9">Detailseite selbst wie in S239 (Task</tspan><tspan x="16" y="13118.9">270).</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="16" y="12459.6">Termin-Detail · Zustand Ohne</tspan><tspan x="16" y="12479.6">Berechtigung (Nichtmitglied)</tspan></text>
+<rect x="0" y="12496" width="320" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<rect x="0" y="12496" width="320" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
+<polyline points="40.999,12517.275 36.788,12514.844 32.0,12514.0 27.212,12514.844 23.001,12517.275 19.876,12521.0 18.213,12525.569 18.213,12530.431 19.876,12535.0 23.001,12538.724 27.212,12541.155 32.0,12542.0 36.788,12541.155 40.999,12538.724" fill="none" stroke="#9333EA" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+<line x1="32.0" y1="12528.0" x2="38.3" y2="12521.7" stroke="#9333EA" stroke-width="3"/>
+<ellipse cx="42.5" cy="12517.5" rx="2.6666666666666665" ry="2.6666666666666665" fill="#FFD4AE" stroke="#9333EA"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="18" fill="#2A1F17" font-weight="bold"><tspan x="56" y="12534.3">Chronos</tspan></text>
+<rect x="260" y="12506.0" width="44" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
+<ellipse cx="282.0" cy="12528.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<ellipse cx="282.0" cy="12526.0" rx="3.0" ry="3.0" fill="none" stroke="#9333EA" stroke-width="2"/>
+<polyline points="277.0,12536.662 277.0,12535.0 277.025,12534.687 277.098,12534.382 277.218,12534.092 277.382,12533.824 277.586,12533.586 277.824,12533.382 278.092,12533.218 278.382,12533.098 278.687,12533.025 279.0,12533.0 285.0,12533.0 285.313,12533.025 285.618,12533.098 285.908,12533.218 286.176,12533.382 286.414,12533.586 286.618,12533.824 286.782,12534.092 286.902,12534.382 286.975,12534.687 287.0,12535.0 287.0,12536.662" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<rect x="8" y="12864" width="304" height="64" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>
+<rect x="56.0" y="12873.0" width="56" height="30" rx="15.0" fill="#F8F0FF" stroke="#9333EA" stroke-width="2"/>
+<polyline points="80.0,12878.0 80.0,12881.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="88.0,12878.0 88.0,12881.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="77.0,12879.0 91.0,12879.0 91.313,12879.025 91.618,12879.098 91.908,12879.218 92.176,12879.382 92.414,12879.586 92.618,12879.824 92.782,12880.092 92.902,12880.382 92.975,12880.687 93.0,12881.0 93.0,12895.0 92.975,12895.313 92.902,12895.618 92.782,12895.908 92.618,12896.176 92.414,12896.414 92.176,12896.618 91.908,12896.782 91.618,12896.902 91.313,12896.975 91.0,12897.0 77.0,12897.0 76.687,12896.975 76.382,12896.902 76.092,12896.782 75.824,12896.618 75.586,12896.414 75.382,12896.176 75.218,12895.908 75.098,12895.618 75.025,12895.313 75.0,12895.0 75.0,12881.0 75.025,12880.687 75.098,12880.382 75.218,12880.092 75.382,12879.824 75.586,12879.586 75.824,12879.382 76.092,12879.218 76.382,12879.098 76.687,12879.025 77.0,12879.0 77.0,12879.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="75.0,12885.0 93.0,12885.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#2A1F17" font-weight="bold"><tspan x="61.739999999999995" y="12915.2">Termine</tspan></text>
+<rect x="208.0" y="12873.0" width="56" height="30" rx="15.0" fill="none" stroke="transparent"/>
+<polyline points="240.0,12897.0 240.0,12895.0 239.951,12894.374 239.804,12893.764 239.564,12893.184 239.236,12892.649 238.828,12892.172 238.351,12891.764 237.816,12891.436 237.236,12891.196 236.626,12891.049 236.0,12891.0 230.0,12891.0 229.374,12891.049 228.764,12891.196 228.184,12891.436 227.649,12891.764 227.172,12892.172 226.764,12892.649 226.436,12893.184 226.196,12893.764 226.049,12894.374 226.0,12895.0 226.0,12897.0" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="240.0,12879.128 240.974,12879.523 241.811,12880.158 242.454,12880.989 242.858,12881.958 242.996,12883.0 242.858,12884.042 242.454,12885.011 241.811,12885.842 240.974,12886.477 240.0,12886.872" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<polyline points="246.0,12897.0 246.0,12895.0 245.965,12894.475 245.861,12893.958 245.691,12893.46 245.456,12892.989 245.161,12892.552 244.812,12892.158 244.414,12891.814 243.974,12891.524 243.5,12891.295 243.0,12891.13" fill="none" stroke="#5B4738" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<ellipse cx="233.0" cy="12883.0" rx="4.0" ry="4.0" fill="none" stroke="#5B4738" stroke-width="2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="12" fill="#5B4738" font-weight="bold"><tspan x="220.1" y="12915.2">Teams</tspan></text>
+<polyline points="26.0,12618.0 22.0,12614.0 26.0,12610.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="36.0" y="12619.6">Termine</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="32" fill="#2A1F17" font-weight="bold"><tspan x="16.0" y="12691.2">Termin nicht</tspan><tspan x="16.0" y="12731.2">gefunden</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#5B4738"><tspan x="16.0" y="12769.6">Prüfe den Link oder wähle einen</tspan><tspan x="16.0" y="12793.6">Termin aus der Liste.</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="344" y="12510.9">· Mobil: Seite {bg.page} mit App-Rahmen (Platzhalter,</tspan><tspan x="344" y="12530.9">Komponente aus S105; Navigationspunkt Termine aktiv),</tspan><tspan x="344" y="12550.9">Inhalt mittig in höchstens 1040 px (Maß ohne Token, im</tspan><tspan x="344" y="12570.9">Entwurf size.wide-max; Vorschlag in wiki/proposals); Rand</tspan><tspan x="344" y="12590.9">oben {space.8}, seitlich {space.4}</tspan><tspan x="344" y="12610.9">· Nichtmitglieder und Gäste mit einem Link sehen den</tspan><tspan x="344" y="12630.9">Menüeintrag nie, weil sie kein Menü haben: Für</tspan><tspan x="344" y="12650.9">Nichtmitglieder ist die Seite „Termin nicht gefunden“</tspan><tspan x="344" y="12670.9">(wie S239, ohne Hinweis auf die Existenz). Ein Gast sieht</tspan><tspan x="344" y="12690.9">die Seite über den Link, aber ohne Aktionen</tspan><tspan x="344" y="12710.9">(„Bearbeiten“, „…“); seine Oberfläche gehört zu den</tspan><tspan x="344" y="12730.9">Gast-Stories von Feature 49.</tspan></text>
+<rect x="8.0" y="12976" width="304" height="136" rx="0" fill="none" stroke="#9ca3af" stroke-dasharray="8 6"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#4b5563"><tspan x="16" y="12998.9">Alle Zustände sind gezeichnet. Nicht</tspan><tspan x="16" y="13018.9">zutreffend: Leer im Termin-Detail</tspan><tspan x="16" y="13038.9">(ein Termin hat immer Titel, Team und</tspan><tspan x="16" y="13058.9">Beginn); Laden und Fehler der</tspan><tspan x="16" y="13078.9">Detailseite selbst wie in S239 (Task</tspan><tspan x="16" y="13098.9">270).</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="287.6">Termin-Detail · Zustand Normal: Menü „Weitere Aktionen“ mit „Link teilen“</tspan></text>
 <rect x="832" y="304" width="768" height="952" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="832" y="304" width="768" height="952" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
@@ -1155,8 +1155,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="968.0" y="4217.6">Mara Weber</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="968.0" y="4238.9">Erzeugt am 10. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="968.0" y="4258.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="1334.48" y="4276.0" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1356.84" y="4303.6">Widerrufen</tspan></text>
+<rect x="1334.48" y="4276.0" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1356.84" y="4303.6">Widerrufen</tspan></text>
 <rect x="968.0" y="4284.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="988.0" cy="4298.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="990.667,4296.0 987.0,4299.667 985.334,4298.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1165,8 +1165,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="968.0" y="4381.6">Jonas Keller</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="968.0" y="4402.9">Erzeugt am 8. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="968.0" y="4422.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="1334.48" y="4440.0" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1356.84" y="4467.6">Widerrufen</tspan></text>
+<rect x="1334.48" y="4440.0" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="1356.84" y="4467.6">Widerrufen</tspan></text>
 <rect x="968.0" y="4448.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="988.0" cy="4462.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="990.667,4460.0 987.0,4463.667 985.334,4462.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1650,7 +1650,7 @@
 <rect x="1360.232" y="11042.0" width="119.768" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="1381.956" y="11069.6">Schließen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="1624" y="10766.9">· Tablet ab {breakpoint.tablet}: Seite {bg.page} mit</tspan><tspan x="1624" y="10786.9">App-Rahmen (Platzhalter, Komponente aus S105;</tspan><tspan x="1624" y="10806.9">Navigationspunkt Termine aktiv), Inhalt mittig in</tspan><tspan x="1624" y="10826.9">höchstens {size.content-max}; Rand oben {space.16},</tspan><tspan x="1624" y="10846.9">seitlich {space.8}</tspan><tspan x="1624" y="10866.9">· Mobil: Bottom Sheet am unteren Rand mit gestapelten</tspan><tspan x="1624" y="10886.9">Aktionen (Hauptaktion oben), ab Tablet Dialog höchstens</tspan><tspan x="1624" y="10906.9">{size.text-max} breit in der Mitte (S105, Overlay);</tspan><tspan x="1624" y="10926.9">höchstens Fensterhöhe, der Inhalt scrollt, Titel und</tspan><tspan x="1624" y="10946.9">Aktionen bleiben stehen.</tspan><tspan x="1624" y="10966.9">· Erzeugen und Widerrufen darf jedes Mitglied des Teams,</tspan><tspan x="1624" y="10986.9">Gäste und Nichtmitglieder nicht (PO 2026-12-24). Fällt</tspan><tspan x="1624" y="11006.9">die Mitgliedschaft weg, während der Dialog offen ist</tspan><tspan x="1624" y="11026.9">(oder ist der Termin gelöscht), antwortet der Server</tspan><tspan x="1624" y="11046.9">gleich für beides: Alert Warnung (role=status)</tspan><tspan x="1624" y="11066.9">invite-link-denied „Du bist nicht mehr Mitglied dieses</tspan><tspan x="1624" y="11086.9">Teams, oder den Termin gibt es nicht mehr. Die Seite wird</tspan><tspan x="1624" y="11106.9">neu geladen.“ ({bg.warning-subtle}, {text.warning}); nur</tspan><tspan x="1624" y="11126.9">„Schließen“.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="11247.6">Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied, Gast)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="848" y="11247.6">Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied)</tspan></text>
 <rect x="832" y="11264" width="768" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="832" y="11264" width="768" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="832" y="11264" width="96" height="440" rx="0" fill="#FFF8F1" stroke="#F2E2D2"/>
@@ -1995,8 +1995,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2504.0" y="3993.6">Mara Weber</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2504.0" y="4014.9">Erzeugt am 10. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2504.0" y="4034.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="2870.48" y="4052.0" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2892.84" y="4079.6">Widerrufen</tspan></text>
+<rect x="2870.48" y="4052.0" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2892.84" y="4079.6">Widerrufen</tspan></text>
 <rect x="2504.0" y="4060.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="2524.0" cy="4074.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="2526.667,4072.0 2523.0,4075.667 2521.334,4074.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2005,8 +2005,8 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="2504.0" y="4157.6">Jonas Keller</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2504.0" y="4178.9">Erzeugt am 8. Dez. 2026</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="2504.0" y="4198.9">Gültig bis 13. Jan. 2027</tspan></text>
-<rect x="2870.48" y="4216.0" width="129.52" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2892.84" y="4243.6">Widerrufen</tspan></text>
+<rect x="2870.48" y="4216.0" width="129.52" height="44" rx="22.0" fill="#FBEFE3" stroke="#F2E2D2"/>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#6E5848" font-weight="bold"><tspan x="2892.84" y="4243.6">Widerrufen</tspan></text>
 <rect x="2504.0" y="4224.0" width="81.1" height="28" rx="9999" fill="#F0FDF4" stroke="#F0FDF4"/>
 <ellipse cx="2524.0" cy="4238.0" rx="6.666666666666666" ry="6.666666666666666" fill="none" stroke="#166534" stroke-width="2"/>
 <polyline points="2526.667,4236.0 2523.0,4239.667 2521.334,4238.0" fill="none" stroke="#166534" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2510,7 +2510,7 @@
 <rect x="2896.232" y="10818.0" width="119.768" height="44" rx="22.0" fill="#FFFFFF" stroke="#9333EA"/>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#9333EA" font-weight="bold"><tspan x="2917.956" y="10845.6">Schließen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#374151"><tspan x="3416" y="10542.9">· Desktop ab {breakpoint.desktop}: Seite {bg.page} mit</tspan><tspan x="3416" y="10562.9">App-Rahmen (Platzhalter, Komponente aus S105;</tspan><tspan x="3416" y="10582.9">Navigationspunkt Termine aktiv), Inhalt mittig in</tspan><tspan x="3416" y="10602.9">höchstens {size.content-max}; Rand oben {space.16},</tspan><tspan x="3416" y="10622.9">seitlich {space.12}</tspan><tspan x="3416" y="10642.9">· Mobil: Bottom Sheet am unteren Rand mit gestapelten</tspan><tspan x="3416" y="10662.9">Aktionen (Hauptaktion oben), ab Tablet Dialog höchstens</tspan><tspan x="3416" y="10682.9">{size.text-max} breit in der Mitte (S105, Overlay);</tspan><tspan x="3416" y="10702.9">höchstens Fensterhöhe, der Inhalt scrollt, Titel und</tspan><tspan x="3416" y="10722.9">Aktionen bleiben stehen.</tspan><tspan x="3416" y="10742.9">· Erzeugen und Widerrufen darf jedes Mitglied des Teams,</tspan><tspan x="3416" y="10762.9">Gäste und Nichtmitglieder nicht (PO 2026-12-24). Fällt</tspan><tspan x="3416" y="10782.9">die Mitgliedschaft weg, während der Dialog offen ist</tspan><tspan x="3416" y="10802.9">(oder ist der Termin gelöscht), antwortet der Server</tspan><tspan x="3416" y="10822.9">gleich für beides: Alert Warnung (role=status)</tspan><tspan x="3416" y="10842.9">invite-link-denied „Du bist nicht mehr Mitglied dieses</tspan><tspan x="3416" y="10862.9">Teams, oder den Termin gibt es nicht mehr. Die Seite wird</tspan><tspan x="3416" y="10882.9">neu geladen.“ ({bg.warning-subtle}, {text.warning}); nur</tspan><tspan x="3416" y="10902.9">„Schließen“.</tspan></text>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="11023.6">Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied, Gast)</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#4b5563"><tspan x="2128" y="11023.6">Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied)</tspan></text>
 <rect x="2112" y="11040" width="1280" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="2112" y="11040" width="1280" height="440" rx="0" fill="#FFF8F1" stroke="#9ca3af"/>
 <rect x="2120" y="11048" width="248" height="424" rx="28" fill="#FFFFFF" stroke="#F2E2D2"/>

@@ -15,7 +15,7 @@ sources:
   - issue:#270
   - issue:#445
 confidence: mittel
-last-verified: 2026-12-17
+last-verified: 2026-12-24
 ---
 
 # Symbolsatz (Lucide)

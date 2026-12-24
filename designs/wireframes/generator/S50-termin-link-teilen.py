@@ -310,7 +310,7 @@ SCREENS = [
 
 SCREENS += [
     dict(caption="Dialog Link teilen · Zustand Laden (Link wird erzeugt)",
-         draw=list_dialog(LINKS, [(BTN_CLOSE, "deaktiviert"), (BTN_CREATE, "laden")], busy=True), notes=[
+         draw=list_dialog(LINKS, [(BTN_CLOSE, "deaktiviert"), (BTN_CREATE, "laden")], busy=True, revoke_state="deaktiviert"), notes=[
         DIALOG_NOTE,
         "Der Button zeigt button.loading „Lädt …“ (aria-busy); „Schließen“ und der Schließen-Knopf sind deaktiviert,"
         " Escape und Wischen wirken nicht, damit der Link nicht verloren geht, der nur einmal erscheint. Die"
@@ -421,7 +421,7 @@ SCREENS += [
         " Teams, oder den Termin gibt es nicht mehr. Die Seite wird neu geladen.“ ({bg.warning-subtle},"
         " {text.warning}); nur „Schließen“.",
     ]),
-    dict(caption="Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied, Gast)", page=True, column=sd.COLUMN,
+    dict(caption="Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied)", page=True, column=sd.COLUMN,
          draw=sd.detail_screen(sd.page_not_found), notes=[
         "Nichtmitglieder und Gäste mit einem Link sehen den Menüeintrag nie, weil sie kein Menü haben: Für Nichtmitglieder"
         " ist die Seite „Termin nicht gefunden“ (wie S239, ohne Hinweis auf die Existenz). Ein Gast sieht die Seite"
