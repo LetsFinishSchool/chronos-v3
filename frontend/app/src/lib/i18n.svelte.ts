@@ -41,4 +41,9 @@ export function t(key: MessageKey, args?: MessageArgs): string {
   return translate(bundles, current, FALLBACK, key, args);
 }
 
+/** Für Schlüssel, die erst zur Laufzeit entstehen (etwa je Ereignisart); den Rückfall `de` kennt jede Sprache. */
+export function hasMessage(key: string): boolean {
+  return bundles.get(FALLBACK)?.hasMessage(key) ?? false;
+}
+
 setLanguage(detect());

@@ -1,5 +1,7 @@
 import { call } from "@chronos/api";
 import type { CallOptions } from "@chronos/api";
+import { hasMessage, t } from "#lib/i18n";
+import type { MessageKey } from "#lib/message-keys";
 
 export type Channel = "push" | "email";
 
@@ -22,9 +24,15 @@ export async function setPreference(event: string, channel: Channel, enabled: bo
   }
 }
 
-/** Schlüsselname der Beschriftung: Fluent-Namen kennen keinen Punkt, `appointment.created` wird `appointment-created`. */
-export function kindKey(event: string): string {
-  return `notification-kind-${event.replaceAll(".", "-")}`;
+// Fluent-Namen kennen keinen Punkt: `appointment.created` wird `appointment-created`.
+const kindKey = (event: string) => `notification-kind-${event.replaceAll(".", "-")}`;
+
+/** Beschriftung und Satz zur Ereignisart; ohne Fluent-Eintrag steht der Ereignisname da, ohne Satz. */
+export function kindText(event: string): { label: string; hint: string | undefined } {
+  const key = kindKey(event);
+  if (!hasMessage(key)) return { label: event, hint: undefined };
+  const hint = `${key}-hint`;
+  return { label: t(key as MessageKey), hint: hasMessage(hint) ? t(hint as MessageKey) : undefined };
 }
 
 export function noChannelOn(preference: EventPreference): boolean {

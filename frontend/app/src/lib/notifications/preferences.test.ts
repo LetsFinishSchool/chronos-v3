@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { kindKey, listPreferences, noChannelOn, setPreference } from "#lib/notifications/preferences";
+import { kindText, listPreferences, noChannelOn, setPreference } from "#lib/notifications/preferences";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -38,9 +38,13 @@ describe("setPreference", () => {
   });
 });
 
-describe("kindKey und noChannelOn", () => {
-  it("ersetzt Punkte durch Bindestriche", () => {
-    expect(kindKey("appointment.created")).toBe("notification-kind-appointment-created");
+describe("kindText und noChannelOn", () => {
+  it("liest Beschriftung und Satz zur bekannten Ereignisart", () => {
+    expect(kindText("appointment.created")).toEqual({ label: "Einladung zu einem Termin", hint: "Ein Termin wird angelegt und du bist eingeladen." });
+  });
+
+  it("zeigt bei unbekannter Ereignisart den Namen ohne Satz", () => {
+    expect(kindText("message.posted")).toEqual({ label: "message.posted", hint: undefined });
   });
 
   it("erkennt beide Kanäle aus", () => {
