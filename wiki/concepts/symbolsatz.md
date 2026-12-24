@@ -13,6 +13,7 @@ sources:
   - issue:#220
   - issue:#269
   - issue:#270
+  - issue:#445
 confidence: mittel
 last-verified: 2026-12-17
 ---
@@ -31,6 +32,8 @@ Entscheidung des Product Owners vom 2026-12-04 (Ticket 167): **Lucide** (ISC, Li
 Seit #269 (PO-Freigabe in der Session 2026-12-15, Auftrag gilt als Freigabe für K-012): `calendar-plus` (Termin anlegen, Button 20 / Icon-Button 24 px), `chevron-left` (Rücklink, 16 px), `clock` und `map-pin` (Zeit und Ort eines Termins, 16 px, `text.secondary`), `ban` (Badge „Termin abgesagt“, 16 px); `users` zusätzlich 16 px für das Team in „Als Nächstes“. Geometrie aus `@lucide/svelte` 1.89.0 (in `node_modules` des Haupt-Checkouts, der Worktree hat keine).
 
 Seit #270: `ellipsis` auch in `icons.py` und S105, für den Icon-Button „Weitere Aktionen“ im Termin-Detail (Menü mit Absagen und Löschen, PO 2026-12-17). Drei Kreise mit r = 1; in Feather hieß es `more-horizontal` (MIT). K-012 führt `ellipsis` nur als „Navigation Mehr“; die neue Verwendung und `calendar`/`clock`/`map-pin` mit 20 px in `text.brand` in der Karte „Wann und wo“ stehen als [Vorschlag](../proposals/2026-12-17-symbole-termin-detail.md).
+
+Seit #445: `link` (Menüeintrag „Link teilen“, 24 px), `copy` und `share-2` (Buttons „Kopieren“ und „Teilen“, 20 px) in `icons.py` und S105, Geometrie aus lucide-static 1.87.0; [Vorschlag](../proposals/2026-12-24-symbole-link-teilen.md) für K-012.
 
 ## Wireframes
 - `designs/wireframes/generator/icons.py` enthält die Lucide-Pfade (lucide-static 1.87.0) und flacht sie zu Linienzügen ab, weil Excalidraw keine SVG-Pfade kennt; `wirelib.py` hat dafür `polyline`. Lizenzvermerk im Modul, Wortlaut in `LICENSE-lucide.txt` daneben: `info`, `check`, `plus`, `x`, `triangle-alert` und `circle-x` stammen aus Feather (MIT), der Rest ist ISC.
