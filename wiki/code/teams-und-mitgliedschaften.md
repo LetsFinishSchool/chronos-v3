@@ -5,6 +5,7 @@ sources:
   - issue:#92
   - issue:#93
   - issue:#95
+  - issue:#453
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
   - crates/chronos/migrations/20261204000000_team_membership.sql
@@ -38,7 +39,7 @@ sources:
   - crates/domain/src/teams/tree.rs
   - crates/chronos/tests/team_tree.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-24
 ---
 
 # Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
@@ -120,3 +121,6 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 - **Nebenläufigkeit:** `appointment.create` hält `FOR SHARE` auf dem Team des Termins (auch ein Unter-Team). Der `UPDATE` der Ebene in `delete_team_tree` wartet an dieser Zeile, `delete_appointments_of_teams` läuft danach als neue Anweisung (READ COMMITTED) und sieht den Termin. Test `creating_an_appointment_while_the_team_is_being_deleted_leaves_no_living_appointment` (Technik wie bei `team.create`, `person`-Zeile mit `FOR UPDATE` festhalten, auf zwei wartende Sperren warten); ohne den Aufruf schlägt er fehl (geprüft).
 - **Bereinigung:** Nach 31 Tagen entfernt `team.purge_expired` Team und mitgelöschte Termine (Test in `team_purge.rs`); kein neuer Code nötig, siehe [Bereinigung](bereinigung-geloeschter-teams.md).
 - **Schema und Typen:** `team.delete`/`team.delete_preview` im Schema-Snapshot, `frontend/packages/api/schema.json` und `generated/types.ts` neu erzeugt; die Oberfläche nutzt die neuen Felder noch nicht (eigene Tasks).
+
+## Beitritt über Team-Link (#453)
+- `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).

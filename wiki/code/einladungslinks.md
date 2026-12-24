@@ -4,6 +4,9 @@ type: code
 sources:
   - issue:#443
   - issue:#444
+  - issue:#453
+  - crates/domain/src/invite_links/redeem.rs
+  - crates/chronos/tests/team_link_redeem.rs
   - crates/chronos/migrations/20261224100000_invite_link.sql
   - crates/core/src/invite_token.rs
   - crates/core/src/invite_links.rs
@@ -20,7 +23,7 @@ last-verified: 2026-12-24
 
 # Einladungslinks (Tabelle `invite_link`, `InviteToken`, Gültigkeit)
 
-Grundlage (#443) und Operationen `invite_link.create|list|revoke` (#444); Einlösen (#453, #448) und Oberfläche (#446) folgen. Entscheidungen PO 2026-12-23/24 (Feature #49): zwei Linkarten, je Ziel mehrere gleichzeitig, nur als Hash gespeichert (der Link ist nur beim Erzeugen sichtbar). Seit #447 liegen Kennung, `InviteLink`, `find_valid` und `is_valid` in `chronos_core::invite_links` (Ziele dort als `Uuid`); `chronos_domain::invite_links` führt Erzeugen, Auflisten und Widerrufen und gibt Kennung und Gültigkeit von `core` weiter. Die Gast-Sitzung steht in [Gäste](gaeste.md).
+Grundlage (#443) und Operationen `invite_link.create|list|revoke` (#444); Team-Beitritt `team_link.preview|redeem` (#453), Gast-Zweig (#448) und Oberfläche (#446) folgen. Entscheidungen PO 2026-12-23/24 (Feature #49): zwei Linkarten, je Ziel mehrere gleichzeitig, nur als Hash gespeichert (der Link ist nur beim Erzeugen sichtbar). Seit #447 liegen Kennung, `InviteLink`, `find_valid` und `is_valid` in `chronos_core::invite_links` (Ziele dort als `Uuid`); `chronos_domain::invite_links` führt Erzeugen, Auflisten und Widerrufen und gibt Kennung und Gültigkeit von `core` weiter. Die Gast-Sitzung steht in [Gäste](gaeste.md).
 
 - **Tabelle** `invite_link (id, kind, team_id, appointment_id, token_hash bytea UNIQUE, created_by → person, created_at, expires_at NULL, revoked_at NULL)`. Bedingungen: `invite_link_kind_known`, `invite_link_target` (genau ein Ziel passend zur Art), `invite_link_expiry` (Team-Link hat `expires_at`, Termin-Link nicht; Zusatz zum Issue), `invite_link_token_hash_length` (32 Byte). Teilindizes je Ziel. Ein CHECK verwirft nur `FALSE`, daher überall `IS NOT NULL`/`IS NULL`; Postgres meldet bei mehreren verletzten Bedingungen nur eine, Tests prüfen den Namen deshalb nur dort, wo genau eine verletzt ist.
 - **Token** `chronos_core::invite_token::InviteToken`: `generate()` (256 Bit `getrandom`, URL-sicher ohne Padding), `from_fragment`, `hash()` (SHA-256, öffentlich, weil `chronos-domain` die Suche macht), `Debug` ohne Wert. Muster `session/token.rs`.
@@ -38,3 +41,12 @@ Alle `Scope::Authenticated`; Eingabe von `create` und `list` ist `{ team_id }` *
 - **`revoke`** setzt `revoked_at` nur, wenn es noch leer ist (`UPDATE … WHERE revoked_at IS NULL`); nur dann Verlauf `invite_link.revoke` und Ereignis `invite_link.revoked`, ein zweiter Aufruf ändert nichts. Auch bei gelöschtem Termin darf ein Mitglied widerrufen.
 - **Verlauf** speichert keine Zustände (`history` hat nur Akteur, Aktion, Objekt, Korrelation, Bündel), `previous_state`/`new_state` einer `Change` landen nirgends in der Tabelle.
 - **Tests** `invite_link_operations.rs`: Hash-Speicherung, Token nirgends außer in der Antwort (Suche über `history`, `outbox`, `invite_link`, Liste), `not_found`-Gleichheit, Fristen, Liste, Idempotenz, Schema-Snapshot, HTTP. Gelöschte Ziele im Test über `team.delete` und `appointment.delete` herstellen; ein direktes `deleted_at` verletzt `team_deletion_state`.
+
+## Team-Beitritt mit Konto (#453)
+
+`invite_links/redeem.rs`, Tests `team_link_redeem.rs`.
+
+- **`team_link.preview`** (`Scope::Public`, lesend): `{ token }` → `{ team_name, guests_only }`. Unbekannt, widerrufen, abgelaufen, Termin-Link, gelöschtes Team: immer dasselbe `not_found`.
+- **`team_link.redeem`** (`Scope::Authenticated`): nur `ActorKind::Person` (Gast: `not_found`). Ablauf: `find_valid` → Team-Link? → Team `FOR SHARE` (wie `team.create`; fehlt die Zeile, weil gelöscht: `not_found`) → Unter-Team: `validation_error` Feld `token`, Grund `guests_only` (auch für Mitglieder, vor der Mitgliedschaftsprüfung) → `is_member` (auch über Unter-Team) → sonst `add_member`. Ausgabe `{ team_id, joined }`.
+- **Verlauf/Ereignis nur beim ersten Beitritt:** Aktion `team.member_add`, Objekt `team`, Ereignis `team.member_added` mit `team_id`, `person_id`, `via: "link"`, `link_id` (Task #462 plant daraus die Benachrichtigung).
+- **Teststolpern:** Zum Erzeugen eines Unter-Team-Links muss der Ersteller im Unter-Team selbst Mitglied sein (Mitgliedschaft im Oberteam genügt nicht, die Vererbung geht nur nach oben). `outbox` hat die Spalte `event`, nicht `name`. Nebenläufigkeitstest wie bei `team.delete` (`person`-Zeile `FOR UPDATE` festhalten).

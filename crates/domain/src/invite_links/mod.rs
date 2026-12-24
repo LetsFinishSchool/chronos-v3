@@ -11,6 +11,7 @@ use crate::teams::{TeamId, is_member, lock_member_team_shared};
 
 mod create;
 mod list;
+mod redeem;
 mod revoke;
 
 pub use chronos_core::invite_links::{
@@ -18,6 +19,10 @@ pub use chronos_core::invite_links::{
 };
 pub use create::{CreateInviteLink, InviteLinkCreate, InviteLinkCreated};
 pub use list::{InviteLinkEntry, InviteLinkList, InviteLinksListed, ListInviteLinks};
+pub use redeem::{
+    PreviewTeamLink, RedeemTeamLink, TeamLinkPreview, TeamLinkPreviewOperation, TeamLinkRedeem,
+    TeamLinkRedeemed,
+};
 pub use revoke::{InviteLinkRevoke, InviteLinkRevoked, RevokeInviteLink};
 
 /// Höchstzahl der Links, die `invite_link.list` zurückgibt.
