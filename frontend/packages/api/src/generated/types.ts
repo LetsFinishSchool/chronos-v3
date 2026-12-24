@@ -802,6 +802,24 @@ trigger_name: string
 unit: string
 }
 /**
+ * Parameters of `message.delete`.
+ */
+export interface MessageDeleteParams {
+/**
+ * Identifier of the message to delete.
+ */
+message_id: string
+}
+/**
+ * Result of `message.delete`.
+ */
+export interface MessageDeleteResult {
+/**
+ * Identifier of the deleted message.
+ */
+id: string
+}
+/**
  * Parameters of `message.list`.
  */
 export interface MessageListParams {

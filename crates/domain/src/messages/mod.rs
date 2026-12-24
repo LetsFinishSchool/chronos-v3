@@ -5,16 +5,18 @@
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
 use chronos_core::{Error, ErrorCode, PersonId};
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
+mod delete;
 mod list;
 mod post;
 
+pub use delete::{DeleteMessage, MessageDelete, MessageDeleted};
 pub use list::{ListMessages, MessageAuthor, MessageEntry, MessageList, MessagePage};
 pub use post::{MessagePost, PostMessage};
 
@@ -41,7 +43,7 @@ fn body_error(reason: &str) -> Error {
 }
 
 /// Identifier of a message.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct MessageId(Uuid);
@@ -68,7 +70,7 @@ pub enum MessageKind {
 }
 
 impl MessageKind {
-    fn from_db(value: &str) -> Result<Self, sqlx::Error> {
+    pub(crate) fn from_db(value: &str) -> Result<Self, sqlx::Error> {
         match value {
             "user" => Ok(Self::User),
             "system" => Ok(Self::System),
