@@ -381,15 +381,14 @@ async fn paginates_120_entries_without_gaps(pool: PgPool) {
     assert_eq!(third["next_before"], Value::Null);
     all.extend(ids(&third));
 
-    let mut expected: Vec<i64> =
+    let expected: Vec<i64> =
         sqlx::query_scalar("SELECT id FROM history WHERE object_id = $1 ORDER BY id DESC")
             .bind(team)
             .fetch_all(&pool)
             .await
             .unwrap();
     assert_eq!(all, expected);
-    expected.dedup();
-    assert_eq!(expected.len(), 120);
+    assert_eq!(all.len(), 120);
 }
 
 #[sqlx::test]

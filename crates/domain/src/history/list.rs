@@ -150,8 +150,7 @@ impl Operation for HistoryList {
     async fn run(ctx: &mut Context<'_>, params: ListHistory) -> Result<HistoryPage, Error> {
         let person = ctx.principal().id();
         // Zuerst die Mitgliedschaft, noch vor der Prüfung der übrigen Parameter: Ein
-        // Nichtmitglied sieht nur `not_found`. Keine Zeilensperre, Lesen läuft in einer
-        // schreibgeschützten Transaktion.
+        // Nichtmitglied sieht nur `not_found`.
         let team = match params.subject {
             HistorySubject::Team(team) => team,
             HistorySubject::Appointment(appointment) => appointment_team(ctx.db(), appointment)
