@@ -174,6 +174,130 @@ def loading_page(width, bp):
     return [text_part(width, LOADING, "body-s-regular", "text.muted")]
 
 
+# --- Terminseite des Gastes ---------------------------------------------------------
+
+WIDE = sd.WIDE_MAX
+WIDE_COLUMN = sd.COLUMN
+YES, NO = s18.YES, s18.NO
+GROUP_KEYS = ("zugesagt", "abgesagt", "offen")
+GROUPS = [g for g in s19.GROUPS if g["key"] in GROUP_KEYS]  # „Zeitweise“ (Story 55) fehlt für Gäste ohne Platz
+
+
+def guests(names, guest=()):
+    """Namen mit Gast-Kennzeichen: (Name, ist Gast)."""
+    return [(n, n in guest) for n in names]
+
+
+GUEST_PEERS = ("Tom Albers",)
+ROW_BEFORE = dict(
+    zugesagt=guests(["Emma Brandt", "Jonas Keller", "Tom Albers"], GUEST_PEERS),
+    abgesagt=guests(["Paul Neumann"]),
+    offen=guests(["Ben Hartmann", "Finn Roth"]))
+ROW_YES = dict(ROW_BEFORE, zugesagt=guests(["Anna Berg", "Emma Brandt", "Jonas Keller", "Tom Albers"],
+                                            GUEST_PEERS + (GUEST_NAME,)))
+ROW_NO = dict(ROW_BEFORE, abgesagt=guests(["Anna Berg", "Paul Neumann"], (GUEST_NAME,)))
+
+
+def draw_names(pen, x, y, width, names):
+    """Namen alphabetisch, spaltenweise; Gäste tragen den Zusatz „(Gast)“ in {text.muted}."""
+    line_gap = T.px("space.2")
+    line = T.type_style(s19.NAME_STYLE)["line"]
+    if not names:
+        return pen.text(x, y, s19.NOBODY, s19.NAME_STYLE, "text.muted", width=width)[1]
+    columns = s19.name_columns(width)
+    rows = -(-len(names) // columns)
+    col_w = width / columns
+    for n, (name, is_guest) in enumerate(names):
+        col, row = divmod(n, rows)
+        cx, cy = x + col * col_w, y + row * (line + line_gap)
+        nw = pen.text(cx, cy, name, s19.NAME_STYLE, "text.primary", width=col_w)[0]
+        if is_guest:
+            pen.text(cx + nw + T.px("space.1"), cy, GUEST_SUFFIX, s19.NAME_STYLE, "text.muted")
+    return rows * line + (rows - 1) * line_gap
+
+
+def draw_group(pen, x, y, width, group, names):
+    """Kopfzeile wie in S19 (Symbol, Name, Zahl, Winkel), darunter die Namen (hier immer aufgeklappt)."""
+    gap = T.px("space.3")
+    line = T.type_style(s19.GROUP_STYLE)["line"]
+    cy = y + (CONTROL - line) / 2
+    pen.icon(group["icon"], x, y + (CONTROL - s105.ICON_MD) / 2, s105.ICON_MD, group["color"])
+    label_x = x + s105.ICON_MD + gap
+    lw = pen.text(label_x, cy, group["label"], s19.GROUP_STYLE, "text.primary")[0]
+    pen.text(label_x + lw + T.px("space.2"), cy, "(%d)" % len(names), s19.GROUP_STYLE, "text.secondary")
+    pen.icon("chevron-down", x + width - s105.ICON_MD, y + (CONTROL - s105.ICON_MD) / 2, s105.ICON_MD,
+             "text.secondary")
+    h = CONTROL + T.px("space.1")
+    return h + draw_names(pen, label_x, y + h, width - s105.ICON_MD - gap, names)
+
+
+def groups_body(data):
+    def draw(pen, x, y, width):
+        cy = y
+        for group in GROUPS:
+            if cy > y:
+                pen.line(x, cy + T.px("space.2"), x + width, cy + T.px("space.2"), T.color("border.default"))
+                cy += T.px("space.2") * 2 + 1
+            cy += draw_group(pen, x, cy, width, group, data[group["key"]])
+        return cy - y
+    return draw
+
+
+def overview_block(data):
+    return lambda pen, x, y, width: s19.draw_card(pen, x, y, width, groups_body(data))
+
+
+def answer_block(st):
+    return lambda pen, x, y, width: s18.draw_answer_card(pen, x, y, width, st)
+
+
+def facts_block(item):
+    return lambda pen, x, y, width: sd.draw_facts_card(pen, x, y, width, item)
+
+
+def guest_head(width, bp, item, back=False):
+    """Kopf wie im Termin-Detail (Datumskachel, Team, Titel); ohne Aktionsplätze, Rücklink nur beim Team-Gast."""
+    def draw(pen, x, y):
+        h = 0
+        if back:
+            h = sd.top_row(width, bp, actions=False)(pen, x, y) + T.px("space.2")
+        return h + sd.draw_head(pen, x, y + h, width, bp, item)
+    return draw
+
+
+def appointment_page(item, st, data=None, extra=(), back=False):
+    """Terminseite des Gastes: Antwort zuerst (QA-005), dann Angaben, Antwortübersicht; extra: Blöcke nach der Antwort."""
+    feedback = item["kind"] == sd.MEETING
+
+    def factory(width, bp):
+        def alert(pen, x, y):
+            return s9.draw_alert(pen, x, y, width, sd.ALERT_WARNING, "Dieser Termin entfällt.", False)[1]
+
+        def body(pen, x, y):
+            main = ([answer_block(st)] + list(extra) if feedback else []) + [facts_block(item)]
+            side = [overview_block(data)] if feedback else []
+            if not sd.is_desktop(bp):
+                return sd.draw_column(pen, x, y, width, main + side)
+            gap = T.px("space.4")
+            main_w = sd.main_width(width, bp)
+            return max(sd.draw_column(pen, x, y, main_w, main),
+                       sd.draw_column(pen, x + main_w + gap, y, width - gap - main_w, side))
+        return [guest_head(width, bp, item, back)] + ([alert] if item["cancelled"] else []) + [body]
+    return factory
+
+
+def page_screen(factory):
+    return guest_screen(factory, max_width=WIDE)
+
+
+def appointment_loading(width, bp):
+    return [lambda pen, x, y: sd.draw_skeleton(pen, x, y, width, sd.main_width(width, bp))]
+
+
+def appointment_error(width, bp):
+    return [tl.error_block(width, "Der Termin konnte nicht geladen werden.", BTN_RETRY)]
+
+
 # --- Zustände -----------------------------------------------------------------------
 
 SCREENS = []
@@ -273,6 +397,91 @@ SCREENS += [
 ]
 
 
+# --- Terminseite --------------------------------------------------------------------
+
+PAGE_NOTE = (
+    "Terminseite des Gastes (Adresse /gast nach dem Einstieg, der Gast bleibt auf dieser Seite). Sie zeigt die"
+    " ganze Terminseite wie S239/S19: Kopf mit Datumskachel, Team und Titel, Angabenkarte „Wann und wo“,"
+    " Antwortübersicht. Ohne Rücklink, ohne Bearbeiten, Menü „…“, Entfallen lassen und Löschen (Entscheidung PO"
+    " 2026-12-24: Gäste lesen und setzen nur die eigene Antwort), ohne Links in Mitgliederbereiche.")
+ORDER_NOTE = (
+    "Reihenfolge anders als bei Mitgliedern (S239): Die Karte „Deine Antwort“ steht direkt unter dem Kopf, damit"
+    " Zusage und Absage auf 320 px ohne Scrollen sichtbar sind (QA-005, höchstens drei Interaktionen). Danach"
+    " Angaben, auf Mobil und Tablet zuletzt die Antwortübersicht; auf Desktop zwei Spalten (3 : 2), links Antwort"
+    " und Angaben, rechts die Übersicht. Platz für Nachrichten gibt es nicht (Nachrichten sind F-010,"
+    " nicht Teil von Story 51).")
+
+SCREENS += [
+    dict(caption="Terminseite · Zustand Normal (noch nicht geantwortet)",
+         draw=page_screen(appointment_page(EVENT, s18.state(), ROW_BEFORE)), page=True, column=WIDE_COLUMN, notes=[
+        PAGE_NOTE, ORDER_NOTE,
+        "Schritt 2: Antwortkarte aus S18 (Zustand „Noch nicht geantwortet“ hervorgehoben, {bg.brand-subtle},"
+        " {border.brand}, Badge Warnung response-status-open): response-title „Deine Antwort“, Buttons"
+        " response-yes „Zusage“ mit check und response-no „Absage“ mit x (Höhe {size.control}). Ein Tippen speichert"
+        " sofort, kein Bestätigen. Das ist Interaktion 3.",
+        "Antwortübersicht wie S19 (Karte „Antworten“, Gruppen Zugesagt, Abgesagt, Offen mit Zahl und Namen,"
+        " alphabetisch; Gruppen aufgeklappt), mit zwei Abweichungen: Gäste stehen mit dem Zusatz guest-suffix"
+        " „(Gast)“ ({typography.style.body-m-regular}, {text.muted}) hinter dem Namen, der Text ist die Kennzeichnung,"
+        " nicht die Farbe; der Platz für „Zeitweise“ (Story 55) fehlt. „Offen“ sind nur Team-Mitglieder ohne"
+        " Antwort; ein Gast ohne Antwort erscheint nirgends.",
+        "Zeiten in der Zeitzone des Termins (Europe/Berlin): Gäste haben keine eigene Zone, Intl.DateTimeFormat mit"
+        " der Zone des Termins und der Browsersprache.",
+    ]),
+    dict(caption="Terminseite · Zustand Laden (Termin wird geladen)",
+         draw=page_screen(appointment_loading), page=True, column=WIDE_COLUMN, notes=[
+        "Laden als Skelett wie im Termin-Detail (S239): Kachel, Team und Titel als Flächen, Karte mit drei Zeilen"
+        " ({bg.muted}), darunter list-loading „Lädt …“ ({text.muted}, role=status). Kein Spinner. Es gibt noch"
+        " keine Antwortkarte; sie erscheint mit den Daten.",
+    ]),
+    dict(caption="Terminseite · Zustand Fehler (Termin nicht geladen)",
+         draw=page_screen(appointment_error), page=True, column=WIDE_COLUMN, notes=[
+        "Netz- oder Serverfehler beim Lesen: Alert Fehler guest-appointment-error „Der Termin konnte nicht geladen"
+        " werden.“ ohne Schließen (role=alert) und Button sekundär guest-retry „Erneut versuchen“ mit refresh-cw,"
+        " er lädt den Termin neu. Ein ungültiger Link ist kein Fehler dieser Art (Seite „Dieser Link funktioniert"
+        " nicht“).",
+    ]),
+    dict(caption="Terminseite · Zustand Laden (Antwort wird gespeichert)",
+         draw=page_screen(appointment_page(EVENT, s18.state(busy=YES), ROW_BEFORE)), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Wie in S18: der gewählte Button im Zustand laden, der andere deaktiviert, darunter response-saving"
+        " „Antwort wird gespeichert …“ ({text.muted}). Der Rest der Seite bleibt lesbar.",
+    ]),
+    dict(caption="Terminseite · Zustand Fehler (Antwort nicht gespeichert)",
+         draw=page_screen(appointment_page(EVENT, s18.state(msg="error"), ROW_BEFORE)), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Alert Fehler response-error in der Antwortkarte (S18), beide Buttons wieder bedienbar. Der Gast versucht es"
+        " erneut; der Name ist schon gespeichert, nur die Antwort fehlt.",
+    ]),
+    dict(caption="Terminseite · Zustand Normal (Termin entfällt)",
+         draw=page_screen(appointment_page(sd.DETAIL_CANCELLED, s18.state(closed="cancelled"), ROW_BEFORE)),
+         page=True, column=WIDE_COLUMN, notes=[
+        "Wie S18/S239: Titel durchgestrichen, Alert Warnung „Dieser Termin entfällt.“, in der Antwortkarte statt der"
+        " Buttons der Text „Der Termin entfällt.“ (response-closed-cancelled) und das Badge des Status. Keine Antwort"
+        " mehr möglich. Der Gast sieht Angaben und Übersicht weiter, bis der Link abläuft.",
+    ]),
+    dict(caption="Terminseite · Zustand Normal (Termin hat begonnen)",
+         draw=page_screen(appointment_page(EVENT, s18.state(closed="started"), ROW_BEFORE)), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Beginnt der Termin, ist die Antwort nicht mehr änderbar (wie S18): response-closed-started „Der Termin hat"
+        " begonnen.“ statt der Buttons, Badge „Nicht geantwortet“ bzw. die gespeicherte Antwort. Der Zustand gilt"
+        " auch für einen Gast, der schon geantwortet hat; er behält seine Antwort.",
+    ]),
+    dict(caption="Terminseite · Zustand Normal (Nur Zeitpunkt)",
+         draw=page_screen(appointment_page(sd.DETAIL_DEADLINE, s18.state(), None)), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Art „Nur Zeitpunkt“ sammelt keine Antworten (F-005): nur Kopf und Angabenkarte, keine Antwortkarte und"
+        " keine Übersicht. Die Seite ist für Gäste nur lesbar.",
+    ]),
+    dict(caption="Terminseite · Zustand Ohne Berechtigung (Link zwischenzeitlich widerrufen)",
+         draw=guest_screen(uniform_error_page), page=True, notes=[
+        "Wird der Link während der Nutzung widerrufen oder läuft er ab (Termin-Link: Terminende + 30 Tage), antwortet"
+        " der nächste Aufruf mit not_found und die Seite zeigt dieselbe einheitliche Seite wie beim Einstieg, ohne"
+        " Daten. Cookie und Antwort des Gastes bleiben bis zur Anonymisierung gespeichert, werden aber nicht mehr"
+        " angezeigt.",
+    ]),
+]
+
+
 # --- Ende der Zustände --------------------------------------------------------------
 
 NOT_APPLICABLE = [
@@ -288,7 +497,7 @@ REUSE = "\n".join([
 ])
 
 CANVAS_NOTES = [
-    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt.",
+    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt, Terminseite des Gastes.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
