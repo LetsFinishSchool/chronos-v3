@@ -27,6 +27,8 @@ sources:
   - crates/channels/src/email/tests.rs
   - crates/chronos/src/smtp_config.rs
   - issue:#326
+  - issue:#478
+  - crates/channels/src/testing.rs
   - crates/channels/src/push.rs
   - crates/chronos/src/push_config.rs
   - docs/arc42/09-entscheidungen/ADR-004-sprache-und-laufzeit.md
@@ -44,7 +46,7 @@ sources:
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
   - docs/req42/06-qualitaet/QA-004-zuverlaessige-benachrichtigung.md
 confidence: high
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Zustellung (Tabelle `notification`)
@@ -180,3 +182,7 @@ Entscheidung PO 2026-12-23 (Story #25): Die Einstellung wirkt auch auf geplante,
 - **Stolpersteine:** Ein Doc-Kommentar an `PlanSummary` oder die `DESCRIPTION` einer Operation ändert Schema-Snapshot und `frontend/packages/api`; deshalb blieben diese Texte unverändert. Zwischen `skip_disabled` und `claim_due` bleibt ein Zeitfenster von Millisekunden, in dem eine Abschaltung noch zu einem Versand führen kann.
 - **Bestätigungsmail** (`ChannelPolicy::UnconfirmedEmail`): Die Einstellung gilt auch hier (Ereignisart = `event.name`); eine `channel_disabled`-Zeile bekommt wie `no_target` die Parameter ohne Bestätigungslink (`without_confirmation_link`); `skip_disabled` gibt die Ids zurück, der Claim ruft `scrub_link` darauf auf.
 - **Tests:** `notification_plan.rs`, `notification_delivery.rs`, `worker/delivery.rs`.
+
+## Kanäle des Workers (#478)
+- `delivery_channels(email, push)` in `crates/chronos/src/main.rs` meldet jeden gebauten Kanal an der `ChannelRegistry` an. Früher verwarf ein Platzhalter `drop(email)` den E-Mail-Kanal: Alle E-Mail-Zeilen blieben `pending`, obwohl das Log „email channel is configured“ zeigte. Wer einen neuen Kanal baut, muss ihn dort anmelden; `run_delivery` nennt die angemeldeten Kanäle beim Start (`channels`) und warnt vor Kanälen mit offenen Zeilen.
+- Testhilfen: Feature `test-support` von `chronos-channels` (`testing::mock_server`, `EmailChannel::plaintext_for_tests`), genutzt von `crates/chronos/tests/worker/delivery.rs`.

@@ -11,6 +11,9 @@ sources:
   - issue:#302
   - issue:#357
   - issue:#251
+  - issue:#412
+  - crates/domain/src/appointments/restore.rs
+  - crates/chronos/tests/appointment_restore.rs
   - crates/domain/src/appointments/reinstate.rs
   - crates/chronos/tests/appointment_reinstate.rs
   - crates/domain/src/appointments/update.rs
@@ -37,10 +40,10 @@ sources:
   - crates/chronos/tests/appointment_delete.rs
   - crates/chronos/tests/appointment_delete_operation.rs
 confidence: hoch
-last-verified: 2026-12-22
+last-verified: 2026-12-24
 ---
 
-# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`)
+# Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`, `appointment.restore`)
 
 - **Tabelle** (Migration `20261215000000_appointment.sql`): `appointment (id, team_id → team, kind, title, description, location, starts_at, ends_at, time_zone, status, created_at)`, Index `(team_id, starts_at)`. Zeiten sind `timestamptz`, `time_zone` ist der IANA-Name, in dem der Termin geplant wurde (PO 2026-12-13: die Zone steht von Anfang an im Termin). Frist/Marke hat nur einen Zeitpunkt (`ends_at IS NULL`).
 - **Bedingungen** (alle benannt, SQLSTATE `23514`): `appointment_kind_known` (`meeting`, `deadline`), `appointment_status_known` (`planned`, `cancelled`), `appointment_title_length` (1 bis 100), `appointment_location_length` (≤ 100), `appointment_description_length` (≤ 2000), jeweils `char_length`, also Unicode-Zeichen; `appointment_time_zone_not_empty`; `appointment_kind_ends_at` (Treffen: Ende vorhanden und nach Beginn, Frist/Marke: kein Ende). Die Längen sind eine Annahme der Planung und werden im Wireframe-PR bestätigt.
@@ -109,6 +112,14 @@ last-verified: 2026-12-22
 - **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team` (`FOR UPDATE`, eigene Zeile), Titel mit `SELECT … FOR UPDATE` auf den Termin, dann `delete_appointment`. Reihenfolge Team vor Termin wie bei `cancel`. Nichtmitglied, Gast, unbekannter oder bereits gelöschter Termin und gelöschtes Team ergeben `not_found` ohne Parameter; **nicht idempotent** (wie `team.delete`). Geplant, abgesagt und vergangen lassen sich löschen.
 - **Verlauf und Ereignis:** Aktion `appointment.delete`, `previous_state` mit dem Titel (nur Vorschau des Probelaufs, der Verlauf speichert keine Zustände); Ereignis `appointment.deleted` mit `id`, `team_id`, `deletion_group_id`. Entscheidung PO 2026-12-17: niemand wird benachrichtigt, das Ereignis hat keinen Verbraucher.
 - **Test mit festgehaltener Transaktion:** `appointment_delete_operation.rs` hält per `UPDATE` die Terminzeile fest, startet das Löschen, wartet in `pg_stat_activity` auf `wait_event_type = 'Lock'` und bestätigt dann; das Löschen muss den neuen Titel melden. Ohne `FOR UPDATE` schlägt er fehl (geprüft). **Stolperstein:** Der reine Wettlauf mit `cancel`/`update` (Trigger mit `pg_sleep`) belegt die Sperre des Löschens nicht, denn `UPDATE … WHERE deleted_at IS NULL` und die Sperren der anderen Operationen halten die Reihenfolge auch ohne sie; er prüft nur, dass das Ergebnis nie zwischen den Zuständen liegt.
+
+## Operation `appointment.restore` (#412)
+- **Code:** `appointments/restore.rs` (`AppointmentRestore`, `Mode::Write`, Scope `Authenticated`). Eingabe `id`, Ausgabe `{ id, title }` wie `delete`. Setzt `deleted_at` und `deletion_group_id` auf `NULL`; Status, Rückmeldungen und alles andere bleiben, `response.summary` zeigt die Antworten sofort wieder.
+- **Frist:** `deleted_at >= now() - make_interval(days => DELETION_RETENTION_DAYS)` in beiden Abfragen (Team lesen und Sperre), die Datenbank entscheidet die Zeit. Unbekannt, lebend, abgelaufen, Nichtmitglied, Gast und Termin eines **gelöschten Teams** ergeben `not_found` ohne Parameter; ein Termin, der mit seinem Team gelöscht wurde, kommt nur mit `team.restore` (#411) zurück.
+- **Sperren:** wie `delete` (Team ohne Sperre lesen, `lock_member_team`, Termin `FOR UPDATE`). Die Teamsperre schließt das gleichzeitige `team.delete` aus und serialisiert zwei gleichzeitige Wiederherstellungen.
+- **Verlauf und Ereignis:** Aktion `appointment.restore`, `bundle_id` = Gruppenkennung der Löschung (vor dem Zurücksetzen gelesen); Ereignis `appointment.restored` mit `id`, `team_id`, `deletion_group_id`, ohne Verbraucher (PO 2026-12-23).
+- **Tests:** `appointment_restore.rs`, darunter zwei Tests mit festgehaltener Transaktion (Team wird gleichzeitig gelöscht; zwei Wiederherstellungen). Ohne `lock_member_team` (nur `is_member`) scheitern beide (geprüft).
+- **Stolperstein `main`:** Zwei Migrationen mit Version `20261223000002` (`email_confirmation`, `history_indexes`) blockieren `migrate` und `#[sqlx::test]`; lokal half Umbenennen ohne Commit. Außerdem fehlte nach #430 an sechs `Change`-Aufrufen `bundle_id: None` (in #412 mit eigenem Commit ergänzt).
 
 ## Benachrichtigungen zu Termin-Ereignissen (#251)
 `appointment.created|updated|cancelled` führen über Planer zu Benachrichtigungen der Teammitglieder (ohne Auslöser); Einzelheiten, Parameter und Texte in [Zustellung](zustellung.md#termin-ereignisse-251). Die Ereignis-Nutzlast (`id`, `team_id`, `changed`, `previous_*`) bleibt unverändert; `appointment.updated` mit nur `description` in `changed` bleibt ohne Meldung.

@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # Die Merge-Queue baut einen temporären Branch `gh-readonly-queue/...`; ohne diesen Trigger
+  # bekommt er keine Pflicht-Checks und der Eintrag fällt nach dem Timeout aus der Queue.
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Neue Advisories und die Vorwarnung vor Ablauf erscheinen auch ohne PR.
@@ -40,10 +44,18 @@ jobs:
       - run: tools/ci/changed-areas.test.sh
       - id: areas
         env:
-          # Pull Request: Stand des Zielzweigs; Push: Stand von `main` vor dem Push.
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          # Pull Request und Merge-Queue: Stand des Zielzweigs, auf dem der Lauf aufsetzt;
+          # Push: Stand von `main` vor dem Push.
+          PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          PUSH_BASE: ${{ github.event.before }}
         # Ohne Pipe: Scheitert das Skript, scheitert der Schritt, statt alle Jobs stillschweigend zu überspringen.
         run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) BASE=$PULL_REQUEST_BASE ;;
+            merge_group) BASE=$MERGE_GROUP_BASE ;;
+            *) BASE=$PUSH_BASE ;;
+          esac
           tools/ci/changed-areas.sh "$BASE" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 

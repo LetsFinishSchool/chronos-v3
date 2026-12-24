@@ -20,6 +20,7 @@ sources:
   - frontend/app/static/manifest.webmanifest
   - frontend/app/src/lib/push/register.ts
   - frontend/e2e/service-worker.spec.ts
+  - issue:#393
   - issue:#374
   - issue:#103
   - issue:#116

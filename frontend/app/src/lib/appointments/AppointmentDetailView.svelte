@@ -32,7 +32,7 @@
   let cancelOpen = $state(false);
   let reinstateOpen = $state(false);
   let deleteOpen = $state(false);
-  // „Stattdessen absagen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
+  // „Stattdessen entfallen lassen“ wechselt von einem Dialog zum anderen; der Fokus gehört dann dem zweiten.
   let switching = false;
   let notice = $state<string>();
   let refreshSummary = $state(0);

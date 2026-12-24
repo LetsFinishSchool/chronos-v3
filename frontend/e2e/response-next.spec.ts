@@ -164,7 +164,7 @@ test.describe("Antwort in Terminzeile und Karte „Als Nächstes“", () => {
     }
   });
 
-  test("Meldet der Server „abgesagt“, wird der Block nur lesbar; „nicht mehr verfügbar“ lässt die Karte stehen", async ({ page, request }) => {
+  test("Meldet der Server „entfällt“, wird der Block nur lesbar; „nicht mehr verfügbar“ lässt die Karte stehen", async ({ page, request }) => {
     const f = await fixture(request);
     try {
       await listOnly(page, () => [f.next.id]);
@@ -172,7 +172,7 @@ test.describe("Antwort in Terminzeile und Karte „Als Nächstes“", () => {
       const card = cardOf(page, f.next.title);
       await page.route(RESPONSE_SET, (route) => json(route, { code: "validation_error", params: { field: "appointment", reason: "cancelled" } }, 422));
       await yes(card).click();
-      await expect(card.getByText("Der Termin ist abgesagt.")).toBeVisible();
+      await expect(card.getByText("Der Termin entfällt.")).toBeVisible();
       await expect(card.getByRole("button")).toHaveCount(0);
 
       await page.unroute(RESPONSE_SET);
@@ -186,7 +186,7 @@ test.describe("Antwort in Terminzeile und Karte „Als Nächstes“", () => {
     }
   });
 
-  test("Abgesagter Termin: die Zeile trägt nur „Termin abgesagt“, auch mit gegebener Antwort", async ({ page, request }) => {
+  test("Entfallender Termin: die Zeile trägt nur „Entfällt“, auch mit gegebener Antwort", async ({ page, request }) => {
     const f = await fixture(request);
     try {
       insertResponse(f.later.id, personOf(f.team.id), "accepted");
@@ -194,7 +194,7 @@ test.describe("Antwort in Terminzeile und Karte „Als Nächstes“", () => {
       await listOnly(page, () => [f.next.id, f.later.id]);
       await page.goto("/termine");
       const row = rowOf(page, f.later.title);
-      await expect(row).toContainText("Termin abgesagt");
+      await expect(row).toContainText("Entfällt");
       await expect(row).not.toContainText("Zugesagt");
       await expect(row).not.toContainText("Noch nicht geantwortet");
     } finally {

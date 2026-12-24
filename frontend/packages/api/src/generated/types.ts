@@ -17,6 +17,10 @@ export type Attributed = ("person" | "team")
  */
 export type TeamId = string
 /**
+ * Identifier of an invite link.
+ */
+export type InviteLinkId = string
+/**
  * Wohin eine übernommene Zustellung geht. Enthält Geheimnisse und gehört nie in Log oder Verlauf.
  */
 export type DeliveryTarget = ({
@@ -441,6 +445,19 @@ team_name: string
 time_zone: string
 /**
  * Title, 1 to 100 characters.
+ */
+title: string
+}
+export interface AppointmentRestoreParams {
+/**
+ * Identifier of an appointment.
+ */
+id: string
+}
+export interface AppointmentRestoreResult {
+id: AppointmentId
+/**
+ * Title of the restored appointment, for the confirmation message.
  */
 title: string
 }
@@ -893,6 +910,88 @@ id: string
  * Person, guest or rule.
  */
 kind: ("person" | "guest" | "rule")
+}
+export interface InviteLinkCreateParams {
+/**
+ * Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team to invite to. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkCreateResult {
+/**
+ * When the link stops working (RFC 3339, UTC).
+ */
+expires_at: string
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join. Always `false` for appointment links.
+ */
+guests_only: boolean
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `/gast` for appointment links, `/beitreten` for team links. The client builds the link
+ * as origin + path + `#` + token.
+ */
+path: string
+/**
+ * The secret. Only this response contains it; it cannot be read again.
+ */
+token: string
+}
+export interface InviteLinkListParams {
+/**
+ * Appointment whose links to list. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team whose links to list. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkListResult {
+links: InviteLinkEntry[]
+}
+export interface InviteLinkEntry {
+/**
+ * RFC 3339, UTC.
+ */
+created_at: string
+/**
+ * Display name of the creator, if the person has one.
+ */
+created_by?: (string | null)
+/**
+ * When the link stops working (RFC 3339, UTC); null if the appointment has no end.
+ */
+expires_at?: (string | null)
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `active`, `expired` or `revoked`; revoked wins over expired.
+ */
+state: string
+}
+export interface InviteLinkRevokeParams {
+/**
+ * Identifier of an invite link.
+ */
+link_id: string
+}
+export interface InviteLinkRevokeResult {
+id: InviteLinkId
 }
 /**
  * Parameters of `message.delete`.

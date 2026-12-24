@@ -1028,6 +1028,57 @@
       }
     },
     {
+      "description": "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.",
+      "mode": "write",
+      "name": "appointment.restore",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the deleted appointment to restore."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "RestoreAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId"
+          },
+          "title": {
+            "description": "Title of the restored appointment, for the confirmation message.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AppointmentRestored",
+        "type": "object"
+      }
+    },
+    {
       "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of. Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
       "mode": "write",
       "name": "appointment.update",
@@ -2076,6 +2127,252 @@
           "next_before"
         ],
         "title": "HistoryPage",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
+      "mode": "write",
+      "name": "invite_link.create",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "appointment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AppointmentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is\nrequired."
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team to invite to. Exactly one of `team_id` and `appointment_id` is required."
+          }
+        },
+        "title": "CreateInviteLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "expires_at": {
+            "description": "When the link stops working (RFC 3339, UTC).",
+            "type": "string"
+          },
+          "guests_only": {
+            "description": "`true` if the team is a sub-team: joining with an account is refused, only guests may\njoin. Always `false` for appointment links.",
+            "type": "boolean"
+          },
+          "id": {
+            "$ref": "#/$defs/InviteLinkId"
+          },
+          "kind": {
+            "description": "`team` or `appointment`.",
+            "type": "string"
+          },
+          "path": {
+            "description": "`/gast` for appointment links, `/beitreten` for team links. The client builds the link\nas origin + path + `#` + token.",
+            "type": "string"
+          },
+          "token": {
+            "description": "The secret. Only this response contains it; it cannot be read again.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "token",
+          "path",
+          "expires_at",
+          "guests_only"
+        ],
+        "title": "InviteLinkCreated",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
+      "mode": "read",
+      "name": "invite_link.list",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "appointment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AppointmentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Appointment whose links to list. Exactly one of `team_id` and `appointment_id` is\nrequired."
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team whose links to list. Exactly one of `team_id` and `appointment_id` is required."
+          }
+        },
+        "title": "ListInviteLinks",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkEntry": {
+            "properties": {
+              "created_at": {
+                "description": "RFC 3339, UTC.",
+                "type": "string"
+              },
+              "created_by": {
+                "description": "Display name of the creator, if the person has one.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expires_at": {
+                "description": "When the link stops working (RFC 3339, UTC); null if the appointment has no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "$ref": "#/$defs/InviteLinkId"
+              },
+              "kind": {
+                "description": "`team` or `appointment`.",
+                "type": "string"
+              },
+              "state": {
+                "description": "`active`, `expired` or `revoked`; revoked wins over expired.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "created_at",
+              "state"
+            ],
+            "type": "object"
+          },
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/$defs/InviteLinkEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "title": "InviteLinksListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Revokes an invite link. Any member of the target's team may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
+      "mode": "write",
+      "name": "invite_link.revoke",
+      "params": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "link_id": {
+            "$ref": "#/$defs/InviteLinkId",
+            "description": "Identifier of the invite link to revoke."
+          }
+        },
+        "required": [
+          "link_id"
+        ],
+        "title": "RevokeInviteLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/InviteLinkId"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "InviteLinkRevoked",
         "type": "object"
       }
     },
