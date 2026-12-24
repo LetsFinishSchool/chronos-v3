@@ -32,9 +32,10 @@
 
   // Zeigt die Person auf einen fehlenden Weg, soll die Tastatur dort weitermachen, wo er eingerichtet wird.
   function setup(card: "push" | "email") {
-    const target = (card === "push" ? pushWrap : emailWrap)?.querySelector<HTMLElement>("input, button");
-    target?.scrollIntoView({ block: "center" });
-    target?.focus();
+    const wrap = card === "push" ? pushWrap : emailWrap;
+    // Hat die Karte kein Bedienelement (etwa „Browser unterstützt kein Push“), bleibt das Scrollen zur Karte.
+    (wrap?.querySelector<HTMLElement>("input, button") ?? wrap)?.scrollIntoView({ block: "center" });
+    wrap?.querySelector<HTMLElement>("input, button")?.focus();
   }
 
   onMount(() => void load());
@@ -62,10 +63,8 @@
     </div>
   {:else}
     <div class="cards">
-      <div class="cards">
-        <div bind:this={emailWrap}><EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} /></div>
-        <div bind:this={pushWrap}><PushCard onchange={load} /></div>
-      </div>
+      <div bind:this={emailWrap}><EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} /></div>
+      <div bind:this={pushWrap}><PushCard onchange={load} /></div>
       <NotificationPreferences {targets} onsetup={setup} />
     </div>
   {/if}
