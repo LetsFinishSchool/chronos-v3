@@ -41,13 +41,26 @@ Schlägt der Start fehl (`agent_not_ready`, zum Beispiel wegen eines Vertrauensd
 herdr agent prompt issue-<N> "/resolve-issue <N>"
 ```
 
-Ohne `--wait`: Die Umsetzung dauert lange, dieser Skill wartet nicht darauf. Danach kurz mit `herdr agent get issue-<N>` prüfen, dass der Agent arbeitet (`working`). Bei `blocked` oder `agent_prompt_stalled` den Bildschirm lesen und berichten, nicht erneut senden.
+Ohne `--wait`: Die Umsetzung dauert lange, dieser Skill wartet nicht im Vordergrund darauf. Danach kurz mit `herdr agent get issue-<N>` prüfen, dass der Agent arbeitet (`working`). Bei `blocked` oder `agent_prompt_stalled` den Bildschirm lesen und berichten, nicht erneut senden.
 
 Der Branch `issue/<N>` existiert durch Schritt 1 bereits. Das passt zu `resolve-issue` Abschnitt 0, dort wird ein vorhandener Branch weiterverwendet.
 
-## 4. Bericht
+## 4. Abschluss melden lassen
 
-Je Issue eine Zeile: Issue, Worktree-Pfad, Workspace/Pane, Agent-Name. Dazu der Hinweis, wie man zuschaut (`herdr agent read issue-<N>`) und dass die PRs von einem Menschen geprüft und gemergt werden. Mehrere Issues werden nacheinander eingerichtet, jedes in einem eigenen Worktree.
+Damit der Orchestrator nicht pollen muss (das kostet Token und Kontext), je Issue **einen Wait im Hintergrund** starten, Bash mit `run_in_background: true`:
+
+```bash
+herdr agent wait issue-<N> --until working --timeout 120000 && herdr agent wait issue-<N> --until done --until blocked --timeout 14400000; herdr agent get issue-<N>
+```
+
+- Der erste Wait fängt einen veralteten Zustand `done` aus einem früheren Lauf ab (wiederverwendeter Worktree), sonst endete der zweite sofort.
+- Endet der Befehl, meldet das Harness es dem Orchestrator. Erst dann den Stand prüfen: bei `done` den PR (`gh pr list --head issue/<N> --state all`), bei `blocked` den Bildschirm (`herdr agent read issue-<N> --source recent-unwrapped --lines 80`). Ein Timeout oder `unknown` melden, nicht erneut senden.
+- Nicht zwischendurch mit `herdr agent get` oder `list` nachsehen und nicht schlafen, der Hintergrund-Wait ersetzt das.
+- Hintergrundbefehle überleben das Beenden der Orchestrator-Session nicht. In einer neuen Session mit `herdr agent list` den Stand holen und die Waits für Agenten im Zustand `working` neu starten (ohne den ersten Wait auf `working`).
+
+## 5. Bericht
+
+Je Issue eine Zeile: Issue, Worktree-Pfad, Workspace/Pane, Agent-Name. Dazu der Hinweis, wie man zuschaut (`herdr agent read issue-<N>`), dass der Abschluss per Hintergrund-Wait gemeldet wird und dass die PRs von einem Menschen geprüft und gemergt werden. Mehrere Issues werden nacheinander eingerichtet, jedes in einem eigenen Worktree.
 
 ## Regeln
 
