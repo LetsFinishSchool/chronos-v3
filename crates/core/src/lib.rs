@@ -11,6 +11,7 @@ pub mod db;
 mod environment;
 mod error;
 mod frame;
+pub mod guest;
 pub mod invite_links;
 pub mod invite_token;
 mod operation;

@@ -13,6 +13,10 @@ pub enum Scope {
     Rule,
     /// Nur der Betreiber (eine Person mit Betreiber-Merkmal).
     Operator,
+    /// Eine Person **oder** ein Gast, nicht die Regel. Für Operationen, die Gäste ausdrücklich
+    /// dürfen (Lesen, eigene Antwort); ob ein Gast an das Objekt herankommt, prüft die
+    /// Operation selbst über seinen Link ([`Principal::guest_link`]).
+    Participant,
 }
 
 impl Scope {
@@ -24,6 +28,7 @@ impl Scope {
             Self::Person(id) => principal.kind() != ActorKind::Rule && principal.id() == id,
             Self::Rule => principal.kind() == ActorKind::Rule,
             Self::Operator => principal.kind() == ActorKind::Person && principal.is_operator(),
+            Self::Participant => matches!(principal.kind(), ActorKind::Person | ActorKind::Guest),
         }
     }
 }
@@ -33,6 +38,7 @@ mod tests {
     use uuid::Uuid;
 
     use super::*;
+    use crate::invite_links::InviteLinkId;
 
     fn id() -> PersonId {
         PersonId::new(Uuid::new_v4())
@@ -47,6 +53,29 @@ mod tests {
     fn authenticated_refuses_guests() {
         assert!(Scope::Authenticated.permits(&Principal::person(id())));
         assert!(!Scope::Authenticated.permits(&Principal::guest(id())));
+    }
+
+    #[test]
+    fn participant_permits_persons_operators_and_guests_but_not_the_rule() {
+        assert!(Scope::Participant.permits(&Principal::person(id())));
+        assert!(Scope::Participant.permits(&Principal::operator(id())));
+        assert!(Scope::Participant.permits(&Principal::guest(id())));
+        assert!(Scope::Participant.permits(&Principal::guest_of_link(
+            id(),
+            InviteLinkId::new(Uuid::new_v4())
+        )));
+        assert!(!Scope::Participant.permits(&Principal::rule()));
+    }
+
+    #[test]
+    fn participant_is_not_authenticated_and_guests_stay_refused_there() {
+        let guest = Principal::guest_of_link(id(), InviteLinkId::new(Uuid::new_v4()));
+        assert!(Scope::Participant.permits(&guest));
+        assert!(!Scope::Authenticated.permits(&guest));
+        assert!(!Scope::Operator.permits(&guest));
+        assert!(!Scope::Rule.permits(&guest));
+        assert!(!Scope::Person(id()).permits(&guest));
+        assert!(Scope::Person(guest.id()).permits(&guest));
     }
 
     #[test]
