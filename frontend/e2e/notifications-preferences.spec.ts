@@ -78,6 +78,8 @@ test.describe("Profil: Meldungen je Ereignis", () => {
     await page.keyboard.press("Space");
     await expect(box(page, "Web Push", DE.created)).not.toBeChecked();
     expect(fake.preferences.setsOf()).toEqual([{ event: "appointment.created", channel: "push", enabled: false }]);
+    // Solange gespeichert wird, ist das Kästchen gesperrt und hat den Fokus nicht; erst nach „Gespeichert“ ist er zurück.
+    await expect(card(page).getByText(DE.saved, { exact: true })).toBeVisible();
     await expect(box(page, "Web Push", DE.created)).toBeFocused();
     await page.keyboard.press("Shift+Tab");
     await expect(box(page, "E-Mail", DE.cancelled)).toBeFocused();

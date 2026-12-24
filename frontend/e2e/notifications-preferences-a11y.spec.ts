@@ -49,6 +49,8 @@ for (const width of WIDTHS) {
     test.use({ viewport: { width, height: width === 320 ? 640 : 900 } });
 
     test("axe und Maße: normal, einzelne Kanäle aus, beide aus mit Hinweis, gespeichert", async ({ page }) => {
+      // Mehrere Zustände mit je einem axe-Lauf: unter Last reichen 30 s nicht.
+      test.slow();
       const fake = await open(page);
       await expectNoA11yViolations(page);
       await expectFitsViewport(page);
@@ -66,6 +68,8 @@ for (const width of WIDTHS) {
     });
 
     test("axe und Maße: Kanal ohne Ziel (Push, E-Mail, beide)", async ({ page }) => {
+      // Mehrere Zustände mit je einem axe-Lauf: unter Last reichen 30 s nicht.
+      test.slow();
       const fake = await open(page, new FakeTargets({ email: ADDRESS, confirmed: true }));
       await expect(card(page).getByText("Web Push ist noch auf keinem deiner Geräte")).toBeVisible();
       await expectNoA11yViolations(page);
@@ -88,6 +92,8 @@ for (const width of WIDTHS) {
     });
 
     test("axe und Maße: Speichern läuft und Speichern fehlgeschlagen", async ({ page }) => {
+      // Mehrere Zustände mit je einem axe-Lauf: unter Last reichen 30 s nicht.
+      test.slow();
       const fake = await open(page);
       let release!: () => void;
       const held = new Promise<void>((resolve) => (release = resolve));
@@ -110,6 +116,8 @@ for (const width of WIDTHS) {
     });
 
     test("axe und Maße: Laden, Ladefehler, ohne Ereignisart, unbekannte Ereignisart", async ({ page }) => {
+      // Mehrere Zustände mit je einem axe-Lauf: unter Last reichen 30 s nicht.
+      test.slow();
       const loading = ready();
       loading.preferences.loadHangs = true;
       await open(page, loading);
@@ -142,6 +150,8 @@ for (const width of WIDTHS) {
     });
 
     test("axe und Maße auf Englisch", async ({ page }) => {
+      // Mehrere Zustände mit je einem axe-Lauf: unter Last reichen 30 s nicht.
+      test.slow();
       const fake = await open(page, new FakeTargets(), "en");
       await expect(card(page, "en").getByText("Neither web push nor email is set up.")).toBeVisible();
       await page.getByRole("checkbox", { name: "Email: Appointment cancelled" }).uncheck();
