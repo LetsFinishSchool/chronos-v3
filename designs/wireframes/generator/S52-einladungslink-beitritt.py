@@ -316,7 +316,8 @@ LINKS = [
 LINKS_SUB = [dict(LINKS[0]), dict(LINKS[2])]
 
 ROOT_HINT = ("Mit Konto wird man Mitglied dieses Teams, als Gast ohne Konto gehört man nur zu diesem Team und darf"
-             " lesen und antworten. Ein Link gilt 30 Tage; vorher lässt er sich widerrufen.")
+             " lesen und antworten. Ein Link gilt 30 Tage; vorher lässt er sich widerrufen. Gäste verlieren den Zugang, wenn der"
+             " Link abläuft oder widerrufen wird.")
 SUB_HINT = ("Nur Gäste: Der Link gibt keinen Zugang zum Oberteam, Mitglieder mit Konto fügst du direkt hinzu.")
 CREATE_ERROR = "Der Link konnte nicht erzeugt werden. Bitte erneut versuchen."
 REVOKED_NOTICE = "Der Link von Jonas Keller (erzeugt am 10. Dez. 2026) wurde widerrufen."
@@ -413,7 +414,7 @@ HINT_NOTE = (
     "Hinweis darunter als Alert Info (S105, ohne Schließen, role=status; Ersatzfarben {bg.brand-subtle}, {border.brand},"
     " {text.info} wie dort vermerkt, {space.3} Abstand). Immer sichtbar, damit klar ist, was ein Link bewirkt, bevor man"
     " einen erzeugt. Wurzel-Team: invite-links-hint-root: Mit Konto wird man Mitglied dieses Teams, als Gast ohne Konto"
-    " gehört man nur zu diesem Team und darf lesen und antworten; 30 Tage gültig, vorher widerrufbar.")
+    " gehört man nur zu diesem Team und darf lesen und antworten; 30 Tage gültig, vorher widerrufbar; Gäste verlieren den Zugang, wenn er abläuft oder widerrufen wird.")
 ROW_NOTE = (
     "Eine Zeile je Link wie in S50 (Karte {bg.surface}, {border.default}, {radius.xl}, {space.4}): Erzeuger"
     " ({typography.style.body-m-semibold}), „Erzeugt am“, „Gültig bis“ bzw. „Widerrufen am“ bzw. „Abgelaufen am“"
@@ -478,7 +479,128 @@ TEAM_SCREENS = [
     ]),
 ]
 
-SCREENS = TEAM_SCREENS + JOIN_SCREENS
+# --- Dialoge: Link erzeugt, Widerrufen ------------------------------------------------
+
+paragraph = s53.paragraph
+stack_body = s53.stack_body
+alert_block = s53.alert_block
+DIALOG_NOTE = s53.DIALOG_NOTE
+
+BTN_DONE = s50.BTN_DONE
+BTN_CLOSE = s50.BTN_CLOSE
+BTN_KEEP = dict(s50.BTN_KEEP, key="invite-link-revoke-keep")
+BTN_REVOKE_SUBMIT = s50.BTN_REVOKE_SUBMIT
+
+# Das Fenster aus S50 zeigt den Link über diese Konstante; hier ist es eine Beitritts-Adresse (ADR-007).
+s50.LINK_TEXT = "https://chronos.example/beitreten#7Hk2xQpL9mWc4TvRn8ZsYd3Jb6Ae"
+
+CREATED_TITLE = "Neuer Link"
+CREATED_ROOT = "Neuer Einladungslink für „%s“. Er gilt bis 23. Jan. 2027." % ROOT_TEAM
+CREATED_SUB = "Neuer Gast-Link für „%s“. Er gilt bis 23. Jan. 2027." % SUB_TEAM
+SHOWN_ONCE = s50.SHOWN_ONCE_TEXT
+COPIED = s50.COPIED_TEXT
+REVOKE_TITLE = "Link widerrufen?"
+REVOKE_TEXT = ("Der Link von Jonas Keller (erzeugt am 10. Dez. 2026) funktioniert danach nicht mehr. Gäste, die über"
+               " diesen Link beigetreten sind, verlieren den Zugang. Mitglieder mit Konto bleiben im Team.")
+REVOKE_ERROR = "Der Link konnte nicht widerrufen werden. Bitte erneut versuchen."
+DENIED_TEXT = ("Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Seite wird neu geladen.")
+
+
+def created_dialog(text, variants, status=None):
+    """Dialog mit dem neuen Link (nur jetzt sichtbar), Kopieren und Teilen; Aktion „Fertig“."""
+    parts = [paragraph(text, "body-m-regular", "text.primary"), s50.link_box, alert_block(ALERT_WARNING, SHOWN_ONCE),
+             s50.share_buttons(variants)]
+    if status:
+        parts.append(alert_block(ALERT_SUCCESS, status))
+    return s53.dialog(CREATED_TITLE, stack_body(parts), [(BTN_DONE, "Fokus")], stacked=True)
+
+
+def revoke_dialog(state="normal", alert=None):
+    parts = [paragraph(REVOKE_TEXT, "body-m-regular", "text.primary")]
+    if alert:
+        parts.append(alert_block(ALERT_ERROR, alert))
+    busy = state == "laden"
+    return s53.dialog(REVOKE_TITLE, stack_body(parts), [(BTN_KEEP, "deaktiviert" if busy else "Fokus"),
+                                                        (BTN_REVOKE_SUBMIT, state)], busy=busy, stacked=True)
+
+
+def denied_dialog():
+    return s53.dialog("Link widerrufen?", stack_body([alert_block(ALERT_WARNING, DENIED_TEXT)]),
+                      [(BTN_CLOSE, "normal")], stacked=True)
+
+
+DIALOG_SCREENS = [
+    dict(caption="Dialog Neuer Link · Zustand Normal (Wurzel-Team, mit Teilen)",
+         draw=created_dialog(CREATED_ROOT, [s50.BTN_COPY, s50.BTN_SHARE]), notes=[
+        DIALOG_NOTE,
+        "Öffnet sich, sobald „Neuen Link erzeugen“ gelungen ist. Titel invite-link-created-title „Neuer Link“"
+        " ({typography.style.heading-h2}), Text invite-link-created-root nennt Team und Ablauf (30 Tage), darunter"
+        " der Link vollständig und umbrechend in einer Fläche {bg.muted} ({border.default}, {radius.xl}), markierbar;"
+        " das Token steht im Fragment (ADR-007), die Adresse ist /beitreten#token.",
+        "Alert Warnung (role=status) invite-link-shown-once „Dieser Link wird nur jetzt angezeigt. Kopiere ihn, bevor"
+        " du den Dialog schließt.“: In der Datenbank steht nur der Hash. Button primär invite-link-copy „Kopieren“ mit"
+        " copy und Button sekundär invite-link-share „Teilen“ mit share-2 (Web Share, wo vorhanden), auf Mobil"
+        " untereinander, wenn sie nicht nebeneinander passen. Aktion: Button sekundär invite-link-done „Fertig“"
+        " (Fokus beim Öffnen); danach steht der Link als „Aktiv“ oben in der Liste, der Fokus liegt auf dem Abschnitt.",
+        "Alles wie im Dialog „Link teilen“ aus S50 (Bausteine geteilt); nur Text und Anlass unterscheiden sich.",
+    ]),
+    dict(caption="Dialog Neuer Link · Zustand Normal (Unter-Team, Gast-Link)",
+         draw=created_dialog(CREATED_SUB, [s50.BTN_COPY, s50.BTN_SHARE]), notes=[
+        DIALOG_NOTE,
+        "Bei einem Unter-Team nennt der Text invite-link-created-sub „Gast-Link“, damit klar ist, dass über diesen"
+        " Link niemand mit Konto beitritt. Alles andere ist gleich.",
+    ]),
+    dict(caption="Dialog Neuer Link · Zustand Normal (kopiert, ohne Web Share)",
+         draw=created_dialog(CREATED_ROOT, [s50.BTN_COPIED], COPIED), notes=[
+        DIALOG_NOTE,
+        "Nach „Kopieren“ wechselt der Button zu invite-link-copied „Kopiert“ mit check, und die Statusmeldung"
+        " invite-link-copied-status „Link kopiert.“ (Alert Erfolg, role=status) bestätigt es auch für Hilfstechnik."
+        " Wo das Gerät Web Share nicht kennt, fehlt „Teilen“. Schlägt das Kopieren fehl, bleibt der Link markierbar und"
+        " die Meldung invite-link-copy-failed lautet „Kopieren nicht möglich. Markiere den Link und kopiere ihn von"
+        " Hand.“ (wie S50).",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Normal (Bestätigung)", draw=revoke_dialog(), notes=[
+        DIALOG_NOTE,
+        "„Widerrufen“ in einer Zeile öffnet diese Bestätigung. Titel invite-link-revoke-title „Link widerrufen?“, Text"
+        " invite-link-revoke-text nennt Erzeuger und Erzeugungsdatum (der Link selbst ist nicht sichtbar) und die"
+        " Folge: Der Link funktioniert nicht mehr, Gäste, die über ihn beigetreten sind, verlieren den Zugang"
+        " (Mitgliedschaft zählt nur bei gültigem Link, S51), Mitglieder mit Konto bleiben.",
+        "Aktionen: Button sekundär invite-link-revoke-keep „Link behalten“ (Fokus beim Öffnen, nicht auf der"
+        " Gefahr-Aktion) und Button Gefahr invite-link-revoke-submit „Link widerrufen“ ({bg.danger}, {text.on-brand})."
+        " Danach steht die Zeile als „Widerrufen“ in der Liste (nächster Zustand).",
+        "Offene Frage an den PO: Dass Gäste mit dem Link den Zugang verlieren, folgt aus der Festlegung, dass der Link"
+        " 30 Tage gilt und widerrufbar ist (Task 447); gezeichnet ist es als Folge, die der Text offen nennt.",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Laden (Widerrufen läuft)", draw=revoke_dialog("laden"), notes=[
+        DIALOG_NOTE,
+        "Gefahr-Button zeigt button.loading „Lädt …“ (aria-busy), „Link behalten“ und der Schließen-Knopf sind"
+        " deaktiviert; Escape und Wischen wirken nicht.",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Fehler (Widerrufen fehlgeschlagen)",
+         draw=revoke_dialog(alert=REVOKE_ERROR), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler invite-link-revoke-error ohne Schließen (role=alert) unter dem Text; der Dialog bleibt offen, alles"
+        " ist wieder bedienbar, „Link widerrufen“ versucht es erneut. Der Link gilt weiter, bis es gelingt.",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Ohne Berechtigung (Mitgliedschaft oder Team weg)",
+         draw=denied_dialog(), notes=[
+        DIALOG_NOTE,
+        "Fällt die Mitgliedschaft weg oder wird das Team gelöscht, während ein Dialog offen ist, antwortet der Server"
+        " gleich für beides: Alert Warnung invite-link-denied (S105, ohne Schließen, {bg.warning-subtle},"
+        " {text.warning}) und nur „Schließen“; danach lädt die Seite neu und zeigt „Team nicht gefunden“. Gilt ebenso"
+        " für den Dialog „Neuer Link“.",
+    ]),
+    dict(caption="Team-Seite · Zustand Normal (nach „Widerrufen“: Meldung, Zeile widerrufen)",
+         draw=team_page([LINKS[0], dict(LINKS[1], note="Widerrufen am 24. Dez. 2026", badge=BADGE_REVOKED)]
+                        + LINKS[2:], alert=(ALERT_SUCCESS, REVOKED_NOTICE, True)), page=True, notes=[
+        "Statusmeldung invite-link-revoked „Der Link von Jonas Keller (erzeugt am 10. Dez. 2026) wurde widerrufen.“"
+        " (Alert Erfolg mit Schließen, role=status) über der Liste; die Zeile trägt „Widerrufen am“ und das Abzeichen"
+        " „Widerrufen“, der Button entfällt. Der Fokus geht auf die Meldung, weil der auslösende Button nicht mehr"
+        " existiert. Das Widerrufen steht im Änderungsverlauf.",
+    ]),
+]
+
+SCREENS = TEAM_SCREENS + DIALOG_SCREENS + JOIN_SCREENS
 
 
 # --- Ende der Zustände --------------------------------------------------------------
@@ -489,16 +611,27 @@ NOT_APPLICABLE = [
 ]
 
 REUSE = "\n".join([
-    "Neue Komponenten: keine. Genutzt aus S105: Button, Alert, Logo, Eingabefeld; aus S51 der Gast-Rahmen und der"
-    " Namensschritt. Im Wireframe gezeichnet, keine Komponenten: Karte „Weg zum Beitritt“ (Erklärung und Button),"
-    " sie kommt nur auf dieser Seite vor.",
+    "Neue Komponenten: keine. Genutzt aus S105: Button, Alert, Abzeichen, Dialog und Bottom Sheet, Logo,"
+    " Eingabefeld; aus S50 Zeile eines Links und Fläche für den neuen Link; aus S51 Gast-Rahmen und Namensschritt;"
+    " aus S53 Seitenrahmen, Kopf und Dialograhmen. Im Wireframe gezeichnet, keine Komponenten: Karte „Weg zum Beitritt“"
+    " (Erklärung und Button, nur auf der Beitrittsseite), Abschnittskopf „Einladungslinks“ mit Aktion und das Skelett"
+    " der Linkzeilen.",
     "· Fehlt im Symbolsatz (nichts erfunden): „log-in“ für „Mit Konto beitreten“ (stattdessen circle-user).",
     "· Keine neuen Tokens.",
 ])
 
 CANVAS_NOTES = [
-    "Story 52 „Per Team-Link einladen und beitreten“ (Ticket 52), Task 454. Zu sehen: die Beitrittsseite"
-    " /beitreten#token. Nicht Teil: Umsetzung der Oberfläche, neue Tokens.",
+    "Story 52 „Per Team-Link einladen und beitreten“ (Ticket 52), Task 454. Zu sehen: der Abschnitt „Einladungslinks“"
+    " auf der Team-Seite /teams/[id] (Wurzel-Team und Unter-Team; Liste, Erzeugen mit Kopieren und Teilen, Widerrufen"
+    " mit Bestätigung) und die Beitrittsseite /beitreten#token (Besucher mit Konto oder als Gast, angemeldet, bereits"
+    " Mitglied, Erfolg, ungültiger Link). Nicht Teil: Umsetzung der Oberfläche, neue Tokens, Mitgliederliste (Wireframe"
+    " S53), Termin-Gastlink (Wireframe S50), Gast-Oberfläche nach dem Namensschritt (Wireframe S51).",
+    "Festlegungen des Product Owners (2026-12-23/24): Zwei Linkarten, je Ziel mehrere gleichzeitig, nur beim Erzeugen"
+    " sichtbar (Datenbank: Hash). Team-Link: gilt 30 Tage, vorher widerrufbar; Wurzel-Team: Beitritt mit Konto oder Gast"
+    " ohne Konto (nur dieses Team, nicht nach oben), Unter-Team: nur Gast-Link, Beitritt mit Konto wird abgelehnt."
+    " Gäste lesen und setzen die eigene Antwort, sonst nichts. Abweichung vom Ticket: Der Satz „Beitritt mit Konto macht"
+    " volles Mitglied (inklusive Unter-Teams)“ ist durch die Entscheidung des PO vom 2026-12-24 („keine Vererbung"
+    " zwischen Teams“, Kommentar an Feature 49) überholt; der Wireframe sagt nur „Mitglied dieses Teams“.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
