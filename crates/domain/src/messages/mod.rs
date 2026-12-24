@@ -12,6 +12,10 @@ use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
+mod record_system;
+
+pub use record_system::{MessageRecordSystem, RecordSystemMessage, SystemMessageRecorded};
+
 /// Höchstlänge einer Nutzernachricht in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const BODY_MAX_CHARS: usize = 2000;
 
