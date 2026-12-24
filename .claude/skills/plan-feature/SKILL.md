@@ -57,13 +57,30 @@ Alles, was `ready-for-agent` hat und **keinen offenen Blocker** mehr hat, sofort
 - Tasks ohne `ready-for-agent`,
 - Tasks, deren Entscheidung beim PO liegt.
 
-Danach dem PO berichten: was läuft (Issue, Agent), was wartet und worauf. Bei einem Agenten im Zustand `blocked` (zum Beispiel wegen einer Sandbox-Frage) nichts selbst freigeben: die Frage dem PO vorlegen.
+`delegate-issue` startet je Agent einen Hintergrund-Wait (Schritt 4 dort). Der Orchestrator pollt nicht und prüft Agenten erst, wenn ein Wait ihn weckt. Danach dem PO berichten: was läuft (Issue, Agent), was wartet und worauf.
+
+**Benachrichtigung durch die Agenten.** Die Session lässt sich melden, wenn ein Agent einen PR erstellt hat oder ein Problem hat. Dafür je Agent zusätzlich zum Wait aus `delegate-issue` einen zweiten Hintergrund-Befehl starten (Bash mit `run_in_background: true`), der endet, sobald der PR existiert, und danach die CI des PR bis zum Ergebnis beobachtet:
+
+```bash
+until N=$(gh pr list --head issue/<N> --state open --json number -q '.[0].number') && [ -n "$N" ]; do sleep 30; done; echo "PR $N erstellt"; gh pr checks "$N" --watch --fail-fast; gh pr view "$N" --json number,title,state,mergeable,mergeStateStatus,statusCheckRollup
+```
+
+Das Harness weckt die Session, wenn einer der Befehle endet. Was jeweils zu tun ist:
+
+| Meldung | Reaktion |
+|---|---|
+| PR erstellt, CI grün, Agent `done` | Der Agent mergt PRs ohne Wireframe und ohne `docs/` selbst (`resolve-issue`). Prüfen, ob gemergt ist (`gh pr view`), sonst den Grund klären. Freigewordene Tasks delegieren (Schritt 5). |
+| PR erstellt, CI rot oder Konflikt | Der Agent behebt das selbst (höchstens 3 Versuche). Ist er `done` oder `blocked` und der PR nicht gemergt, den Agenten mit `herdr agent prompt issue-<N>` auf das konkrete Problem hinweisen (rebase, Fehlerursache), nicht selbst am Code arbeiten. |
+| Agent `blocked` oder Wait-Timeout | Bildschirm lesen (`herdr agent read issue-<N> --source recent-unwrapped --lines 80`). Nichts selbst freigeben, die Frage dem PO vorlegen. |
+| PR mit `designs/`, `docs/` oder Titel „Wireframe“ | Wird nicht gemergt. PR dem PO nennen und offene Punkte des Agenten weitergeben. |
+
+Die PO-Regel dahinter steht in `wiki/lessons/wireframes-und-docs-nur-po-merge.md`.
 
 ## 5. Nachführen (Schleife)
 
-Der PO prüft und mergt PRs und meldet sich. Bei jeder Rückmeldung:
+Die Agenten mergen ihre PRs selbst, wenn die CI grün ist und der PR weder Wireframe (`designs/`, Titel „Wireframe“) noch `docs/` berührt. Der PO prüft und mergt nur Wireframe- und `docs/`-PRs und meldet sich. Bei jeder Rückmeldung oder Benachrichtigung eines Agenten:
 
-1. `git pull`, Stand der PRs (`gh pr list --state all`) und der Blocker je offenem Task abfragen (`dependencies/blocked_by`, nur offene), laufende Agenten (`herdr agent list`).
+1. `git pull`, Stand der PRs (`gh pr list --state all`) und der Blocker je offenem Task abfragen (`dependencies/blocked_by`, nur offene), laufende Agenten (`herdr agent list`, nur beim Start einer Runde oder nach Neustart der Session, sonst übernehmen das die Hintergrund-Waits).
 2. Neu freigewordene Tasks delegieren (Schritt 4). Mehrere gleichzeitig, jeder in eigenem Worktree.
 3. Entscheidungen, die jetzt anstehen, vorlegen; was nur beim PO liegt (Betrieb, Prüfung, Schließen von Tickets), klar als offen benennen.
 4. Merkt ein Agent beim Arbeiten, dass eine Voraussetzung fehlt (zum Beispiel ein Design-System-Task), legt er ein neues Ticket an und hält an. Dann den PO fragen und das Ticket nach Entscheidung bereit machen.
@@ -78,8 +95,9 @@ Nach jeder Runde Wiki nach `wiki/README.md` pflegen: Eintrag in `wiki/log/` (ein
 ## Regeln
 
 - Der PO entscheidet. Nie Architektur, Berechtigungen oder Umfang selbst festlegen, nur vorschlagen und festhalten.
-- Nicht mergen, keine Tickets des PO (Stories, Features, Betriebs-Tasks) schließen, nichts am Code ändern. Code schreiben die Agenten.
-- Keine Worktrees, Panes oder Agenten schließen oder entfernen.
+- PRs ohne Wireframe und ohne `docs/` mergen die Agenten (`resolve-issue`) oder, wenn ein Agent einen grünen PR meldet und nicht selbst gemergt hat, die Session (CI grün, `CLEAN`, `gh pr diff --name-only` ohne `docs/` und `designs/`). Wireframe- und `docs/`-PRs mergt nur der PO. Keine Tickets des PO (Stories, Features, Betriebs-Tasks) schließen, nichts am Code ändern. Code schreiben die Agenten.
+- Nach dem Merge eines PR (Auftrag des PO, 2026-12-24) die Umgebung dieses Agenten aufräumen: Worktree und Pane (`herdr worktree remove --workspace <ID>`, nur wenn `git status` sauber ist, nie mit `--force`) und den Postgres-Container des Agenten (`docker rm -f issue-<N>-pg`, `issue-<N>-postgres-1`). Nur die eigenen Issues, nie fremde Worktrees oder Container, und nichts mit offenem PR oder ungesicherten Änderungen.
+- Agenten nicht regelmäßig abfragen: die Hintergrund-Waits aus `delegate-issue` und der PR-Wait aus Schritt 4 melden Abschluss, PR und Probleme.
 - `docs/` ändern nur auf ausdrücklichen Auftrag des PO.
 - Wenn herdr nicht läuft (`HERDR_ENV` nicht 1), planen und Tickets bereitmachen, aber nicht delegieren, und das sagen.
 - Berichte kurz und mit Tabellen: Issue, Inhalt, Stand, Blocker. Offene Punkte beim PO am Ende, mit klarer Frage.

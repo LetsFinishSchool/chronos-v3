@@ -6,7 +6,7 @@
 //! Gültigkeit brauchen und `core` von keinem Workspace-Crate abhängen darf. Die Ziele tragen
 //! deshalb nackte Kennungen statt der Typen `TeamId` und `AppointmentId` aus `domain`.
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
@@ -20,7 +20,7 @@ use crate::time::{self, Timestamp};
 pub const LINK_LIFETIME_DAYS: i64 = 30;
 
 /// Identifier of an invite link.
-#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, JsonSchema)]
+#[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, Deserialize, JsonSchema)]
 #[serde(transparent)]
 #[schemars(crate = "crate::schema::schemars")]
 pub struct InviteLinkId(Uuid);

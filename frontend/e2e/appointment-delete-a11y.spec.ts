@@ -12,7 +12,7 @@ for (const language of LANGUAGES) {
   test.describe(`Barrierefreiheit von Termin löschen, ${language.locale}`, () => {
     test.use({ locale: language.locale });
 
-    test("Menü, Dialog (geplant, abgesagt, 320 px), Liste mit Meldung und gelöschter Termin: axe ohne Verstöße", async ({ page, request }) => {
+    test("Menü, Dialog (geplant, entfallend, 320 px), Liste mit Meldung und gelöschter Termin: axe ohne Verstöße", async ({ page, request }) => {
       const fixture = await createFixture(request);
       const done = await createFixture(request);
       try {

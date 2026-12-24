@@ -57,7 +57,7 @@ describe("ResponseBlock", () => {
 
   it("ist beim abgesagten Termin nur lesbar", () => {
     const out = html({ status: "cancelled", my_response: "accepted" });
-    expect(out).toContain("Der Termin ist abgesagt.");
+    expect(out).toContain("Der Termin entfällt.");
     expect(out).toContain("Zugesagt");
     expect(out).not.toContain("<button");
   });

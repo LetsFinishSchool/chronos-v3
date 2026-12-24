@@ -130,6 +130,16 @@ impl<S: CostSink> EmailChannel<S> {
         Self::with_transport(builder.build(), &config.from, costs)
     }
 
+    /// Verbindet ohne TLS und ohne Anmeldung zu `127.0.0.1:port`, für Tests mit
+    /// `testing::mock_server`.
+    #[cfg(feature = "test-support")]
+    pub fn plaintext_for_tests(port: u16, from: &str, costs: S) -> Result<Self, EmailConfigError> {
+        let transport = AsyncSmtpTransport::<Tokio1Executor>::builder_dangerous("127.0.0.1")
+            .port(port)
+            .build();
+        Self::with_transport(transport, from, costs)
+    }
+
     fn with_transport(
         transport: AsyncSmtpTransport<Tokio1Executor>,
         from: &str,

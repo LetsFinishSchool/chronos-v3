@@ -21,6 +21,14 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  HistoryListParams,
+  HistoryListResult,
+  InviteLinkCreateParams,
+  InviteLinkCreateResult,
+  InviteLinkListParams,
+  InviteLinkListResult,
+  InviteLinkRevokeParams,
+  InviteLinkRevokeResult,
   MessageDeleteParams,
   MessageDeleteResult,
   MessageListParams,
@@ -94,6 +102,10 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "history.list": { params: HistoryListParams; result: HistoryListResult };
+  "invite_link.create": { params: InviteLinkCreateParams; result: InviteLinkCreateResult };
+  "invite_link.list": { params: InviteLinkListParams; result: InviteLinkListResult };
+  "invite_link.revoke": { params: InviteLinkRevokeParams; result: InviteLinkRevokeResult };
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
@@ -137,6 +149,10 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "history.list",
+  "invite_link.create",
+  "invite_link.list",
+  "invite_link.revoke",
   "message.delete",
   "message.list",
   "message.post",

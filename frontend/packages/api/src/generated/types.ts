@@ -13,6 +13,14 @@ export type AppointmentId = string
  */
 export type Attributed = ("person" | "team")
 /**
+ * Identifier of a team.
+ */
+export type TeamId = string
+/**
+ * Identifier of an invite link.
+ */
+export type InviteLinkId = string
+/**
  * Wohin eine übernommene Zustellung geht. Enthält Geheimnisse und gehört nie in Log oder Verlauf.
  */
 export type DeliveryTarget = ({
@@ -45,10 +53,6 @@ outcome: "failed"
 outcome: "skipped"
 reason: string
 })
-/**
- * Identifier of a team.
- */
-export type TeamId = string
 
 export interface AppointmentCancelParams {
 /**
@@ -800,6 +804,181 @@ trigger_name: string
  * What `quantity` counts, e.g. `email`.
  */
 unit: string
+}
+/**
+ * Parameters of `history.list`.
+ */
+export interface HistoryListParams {
+/**
+ * Cursor of the page after: the `next_before` value of the previous answer (the `id` of
+ * the last entry delivered). Without it the newest entries are returned.
+ */
+before?: (number | null)
+/**
+ * Number of entries per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+/**
+ * Exactly one of `{ "team": id }` or `{ "appointment": id }`.
+ */
+subject: ({
+team: TeamId
+} | {
+appointment: AppointmentId
+})
+}
+/**
+ * One page of the history.
+ */
+export interface HistoryListResult {
+/**
+ * Entries, newest first.
+ */
+entries: HistoryEntry[]
+/**
+ * Cursor for the next (older) page, to pass as `before`; `null` if there is none.
+ */
+next_before: (number | null)
+/**
+ * Whether there are older entries than the last one of this page.
+ */
+truncated: boolean
+}
+/**
+ * One change.
+ */
+export interface HistoryEntry {
+/**
+ * Kind of change, for example `team.rename` or `appointment.cancel`; a machine-readable
+ * string, not translated.
+ */
+action: string
+actor: HistoryActor
+/**
+ * Entries with the same identifier belong to one action (for example a deletion with
+ * its sub-teams); `null` for a single change.
+ */
+bundle_id: (string | null)
+/**
+ * Identifier of the entry; ascending in time.
+ */
+id: number
+/**
+ * Identifier of the changed object; for `response` the identifier of the appointment.
+ */
+object_id: string
+/**
+ * `team`, `appointment` or `response`.
+ */
+object_kind: string
+/**
+ * Current name of the team or title of the appointment (for `response` the title of the
+ * appointment); `null` if the object cannot be resolved any more.
+ */
+object_name: (string | null)
+/**
+ * Time of the change as RFC 3339 timestamp in UTC.
+ */
+occurred_at: string
+}
+/**
+ * Who made the change.
+ */
+export interface HistoryActor {
+/**
+ * Display name; `null` if the actor has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the actor.
+ */
+id: string
+/**
+ * Person, guest or rule.
+ */
+kind: ("person" | "guest" | "rule")
+}
+export interface InviteLinkCreateParams {
+/**
+ * Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team to invite to. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkCreateResult {
+/**
+ * When the link stops working (RFC 3339, UTC).
+ */
+expires_at: string
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join. Always `false` for appointment links.
+ */
+guests_only: boolean
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `/gast` for appointment links, `/beitreten` for team links. The client builds the link
+ * as origin + path + `#` + token.
+ */
+path: string
+/**
+ * The secret. Only this response contains it; it cannot be read again.
+ */
+token: string
+}
+export interface InviteLinkListParams {
+/**
+ * Appointment whose links to list. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team whose links to list. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkListResult {
+links: InviteLinkEntry[]
+}
+export interface InviteLinkEntry {
+/**
+ * RFC 3339, UTC.
+ */
+created_at: string
+/**
+ * Display name of the creator, if the person has one.
+ */
+created_by?: (string | null)
+/**
+ * When the link stops working (RFC 3339, UTC); null if the appointment has no end.
+ */
+expires_at?: (string | null)
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `active`, `expired` or `revoked`; revoked wins over expired.
+ */
+state: string
+}
+export interface InviteLinkRevokeParams {
+/**
+ * Identifier of an invite link.
+ */
+link_id: string
+}
+export interface InviteLinkRevokeResult {
+id: InviteLinkId
 }
 /**
  * Parameters of `message.delete`.

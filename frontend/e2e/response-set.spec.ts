@@ -162,7 +162,7 @@ test.describe("Antwort setzen und ändern", () => {
     }
   });
 
-  test("Abgesagter Termin: nur lesbar, die Antwort bleibt sichtbar", async ({ page, request }) => {
+  test("Entfallender Termin: nur lesbar, die Antwort bleibt sichtbar", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
@@ -171,7 +171,7 @@ test.describe("Antwort setzen und ändern", () => {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
 
       await page.reload();
-      await expect(page.getByText("Der Termin ist abgesagt.")).toBeVisible();
+      await expect(page.getByText("Der Termin entfällt.")).toBeVisible();
       await expect(block(page)).toHaveCount(0);
       await expect(page.locator("section").filter({ hasText: "Deine Antwort" }).getByText("Abgesagt", { exact: true })).toBeVisible();
       await expect(page.getByRole("button", { name: "Zusage" })).toHaveCount(0);

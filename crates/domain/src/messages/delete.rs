@@ -84,10 +84,10 @@ impl Operation for MessageDelete {
         // Weder Verlauf noch Ereignis tragen den Text: Er soll nach dem Löschen nirgends
         // mehr stehen (Datenschutz).
         ctx.record_change(Change {
+            bundle_id: None,
             action: "message.delete".to_owned(),
             object_kind: "message".to_owned(),
             object_id: id.uuid(),
-            bundle_id: None,
             previous_state: None,
             new_state: Some(json!({ "deleted": true })),
         })?;

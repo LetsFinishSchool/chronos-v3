@@ -153,10 +153,10 @@ impl Operation for NotificationPreferenceSet {
         };
         if changed {
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "notification_preference.set".to_owned(),
                 object_kind: "person".to_owned(),
                 object_id: caller.uuid(),
-                bundle_id: None,
                 previous_state: None,
                 new_state: Some(json!({
                     "event": params.event,

@@ -40,7 +40,7 @@ export function blockBadge(view: BlockView, response: ResponseStatus | null): An
 
 type RowInput = Input & { my_response: ResponseStatus | null };
 
-/** Das Antwortbadge der Terminzeile; beim abgesagten Termin steht dort nur „Termin abgesagt“, bei „Nur Zeitpunkt“ nichts. */
+/** Das Antwortbadge der Terminzeile; beim entfallenden Termin steht dort nur „Entfällt“, bei „Nur Zeitpunkt“ nichts. */
 export function rowBadge(appointment: RowInput, now: number): AnswerBadge | undefined {
   const view = blockView(appointment, appointment.my_response, now);
   if (view.kind === "hidden" || (view.kind === "readonly" && view.reason === "cancelled")) return undefined;

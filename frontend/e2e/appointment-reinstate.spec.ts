@@ -7,46 +7,46 @@ import { uniqueName } from "./support/teams";
 
 const status = (id: string) => queryRows("SELECT status FROM appointment WHERE id = :'id'", { id })[0]![0];
 
-test.describe("Absage zurücknehmen", () => {
-  test("Menü und Dialog: Fokus auf der Haupt-Aktion, danach Detail und Liste ohne „abgesagt“, Statusmeldung, Menü des geplanten Termins", async ({ page, request }) => {
+test.describe("Wieder stattfinden lassen", () => {
+  test("Menü und Dialog: Fokus auf der Haupt-Aktion, danach Detail und Liste ohne „Entfällt“, Statusmeldung, Menü des geplanten Termins", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
-      await expect(page.getByText("Du kannst die Absage zurücknehmen.")).toBeVisible();
+      await expect(page.getByText("Du kannst ihn wieder stattfinden lassen.")).toBeVisible();
       const dialog = await openReinstate(page, fixture.title);
-      await expect(dialog.getByRole("button", { name: "Absage zurücknehmen" })).toBeFocused();
-      await expect(dialog.getByText("Das ist etwas anderes als Absagen und Löschen")).toBeVisible();
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await expect(dialog.getByRole("button", { name: "Wieder stattfinden lassen" })).toBeFocused();
+      await expect(dialog.getByText("Das ist etwas anderes als Entfallen lassen und Löschen")).toBeVisible();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
 
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByRole("status").filter({ hasText: `Absage von „${fixture.title}“ zurückgenommen. Der Termin ist wieder geplant.` })).toBeVisible();
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toHaveCount(0);
+      await expect(page.getByRole("status").filter({ hasText: `Termin „${fixture.title}“ findet wieder statt.` })).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toHaveCount(0);
       await expect(editButton(page, fixture.title)).toBeVisible();
       await expect(moreButton(page, fixture.title)).toBeFocused();
       expect(status(fixture.id)).toBe("planned");
 
       await moreButton(page, fixture.title).click();
-      await expect(page.getByRole("menuitem", { name: /^Absagen/ })).toBeVisible();
+      await expect(page.getByRole("menuitem", { name: /^Entfallen lassen/ })).toBeVisible();
       await expect(page.getByRole("menuitem", { name: /^Löschen/ })).toBeVisible();
-      await expect(page.getByRole("menuitem", { name: /^Absage zurücknehmen/ })).toHaveCount(0);
+      await expect(page.getByRole("menuitem", { name: /^Wieder stattfinden lassen/ })).toHaveCount(0);
       await page.keyboard.press("Escape");
 
       await page.goto("/termine");
       const row = page.locator("main a[href^='/termine/']").filter({ hasText: fixture.title });
       await expect(row).toBeVisible();
-      await expect(row.getByText("Termin abgesagt")).toHaveCount(0);
+      await expect(row.getByText("Entfällt")).toHaveCount(0);
     } finally {
       fixture.cleanup();
     }
   });
 
-  test("danach lässt sich der Termin wieder bearbeiten, absagen und löschen", async ({ page, request }) => {
+  test("danach lässt sich der Termin wieder bearbeiten, entfallen lassen und löschen", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
-      await (await openReinstate(page, fixture.title)).getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await (await openReinstate(page, fixture.title)).getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
 
       const edit = await openEdit(page, fixture.title);
@@ -55,11 +55,11 @@ test.describe("Absage zurücknehmen", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(queryRows("SELECT location FROM appointment WHERE id = :'id'", { id: fixture.id })).toEqual([["Pfarrsaal"]]);
 
-      await (await openCancel(page, fixture.title)).getByRole("button", { name: "Termin absagen" }).click();
+      await (await openCancel(page, fixture.title)).getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(status(fixture.id)).toBe("cancelled");
 
-      await (await openReinstate(page, fixture.title)).getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await (await openReinstate(page, fixture.title)).getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await (await openDelete(page, fixture.title)).getByRole("button", { name: "Termin löschen" }).click();
       await expect(page.getByRole("status").filter({ hasText: "Termin gelöscht" })).toBeVisible();
@@ -83,7 +83,7 @@ test.describe("Absage zurücknehmen", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
 
       expect(status(fixture.id)).toBe("cancelled");
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toBeVisible();
     } finally {
       fixture.cleanup();
     }
@@ -97,11 +97,11 @@ test.describe("Absage zurücknehmen", () => {
       const more = moreButton(page, fixture.title);
       await more.focus();
       await page.keyboard.press("Enter");
-      await expect(page.getByRole("menuitem", { name: /^Absage zurücknehmen/ })).toBeFocused();
+      await expect(page.getByRole("menuitem", { name: /^Wieder stattfinden lassen/ })).toBeFocused();
       await page.keyboard.press("ArrowDown");
       await expect(page.getByRole("menuitem", { name: /^Löschen/ })).toBeFocused();
       await page.keyboard.press("ArrowUp");
-      await expect(page.getByRole("menuitem", { name: /^Absage zurücknehmen/ })).toBeFocused();
+      await expect(page.getByRole("menuitem", { name: /^Wieder stattfinden lassen/ })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
       await expect(more).toBeFocused();
@@ -118,15 +118,15 @@ test.describe("Absage zurücknehmen", () => {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
       const dialog = await openReinstate(page, fixture.title);
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       const alert = dialog.getByRole("alert");
-      await expect(alert).toContainText("Die Absage konnte nicht zurückgenommen werden. Bitte erneut versuchen.");
+      await expect(alert).toContainText("Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.");
       await expect(alert).toBeFocused();
-      await expect(dialog.getByRole("button", { name: "Absage zurücknehmen" })).toBeEnabled();
+      await expect(dialog.getByRole("button", { name: "Wieder stattfinden lassen" })).toBeEnabled();
       expect(status(fixture.id)).toBe("cancelled");
 
       fail = false;
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(status(fixture.id)).toBe("planned");
     } finally {
@@ -141,9 +141,9 @@ test.describe("Absage zurücknehmen", () => {
       await openDetail(page, fixture);
       const dialog = await openReinstate(page, fixture.title);
       queryRows("UPDATE appointment SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE id = :'id'", { id: fixture.id });
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(dialog.getByText("Dieser Termin ist nicht mehr verfügbar.")).toBeVisible();
-      await expect(dialog.getByRole("button", { name: "Absage zurücknehmen" })).toHaveCount(0);
+      await expect(dialog.getByRole("button", { name: "Wieder stattfinden lassen" })).toHaveCount(0);
       await expect(dialog.getByRole("button", { name: "Schließen" }).last()).toBeFocused();
     } finally {
       fixture.cleanup();
@@ -157,7 +157,7 @@ test.describe("Absage zurücknehmen", () => {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
       const dialog = await openReinstate(page, fixture.title);
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(dialog.getByText("Dieser Termin ist nicht mehr verfügbar.")).toBeVisible();
     } finally {
       fixture.cleanup();
@@ -171,12 +171,12 @@ test.describe("Absage zurücknehmen", () => {
       await openDetail(page, fixture);
       const dialog = await openReinstate(page, fixture.title);
       await reinstateAppointmentViaApi(request, baseURL, fixture.id);
-      await dialog.getByRole("button", { name: "Absage zurücknehmen" }).click();
+      await dialog.getByRole("button", { name: "Wieder stattfinden lassen" }).click();
       await expect(dialog.getByText("Dieser Termin ist inzwischen wieder geplant. Die Seite wurde neu geladen.")).toBeVisible();
       await expect(dialog.getByRole("button", { name: "Schließen" }).last()).toBeFocused();
       await dialog.getByRole("button", { name: "Schließen" }).last().click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toHaveCount(0);
+      await expect(page.getByText("Dieser Termin entfällt.")).toHaveCount(0);
       await expect(editButton(page, fixture.title)).toBeVisible();
       expect(queryRows("SELECT count(*) FROM history WHERE object_id = :'id' AND action = 'appointment.reinstate'", { id: fixture.id })).toEqual([["1"]]);
     } finally {

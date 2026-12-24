@@ -85,10 +85,10 @@ pub(super) async fn request(ctx: &mut Context<'_>, person: PersonId) -> Result<(
     .fetch_one(ctx.db())
     .await?;
     ctx.record_change(Change {
+        bundle_id: None,
         action: "person.request_email_confirmation".to_owned(),
         object_kind: "person".to_owned(),
         object_id: person.uuid(),
-        bundle_id: None,
         previous_state: None,
         new_state: Some(json!({ "changed": ["email_confirmation"] })),
     })?;
@@ -191,10 +191,10 @@ impl Operation for EmailConfirm {
         .execute(ctx.db())
         .await?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "person.confirm_email".to_owned(),
             object_kind: "person".to_owned(),
             object_id: caller.uuid(),
-            bundle_id: None,
             previous_state: None,
             new_state: Some(json!({ "changed": ["email_confirmed"] })),
         })?;

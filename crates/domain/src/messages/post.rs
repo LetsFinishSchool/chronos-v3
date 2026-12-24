@@ -89,10 +89,10 @@ impl Operation for MessagePost {
         // Weder Verlauf noch Ereignis tragen den Text: Die Empfänger leitet der Planer beim
         // Planen ab (K-003), und der Verlauf bleibt datensparsam.
         ctx.record_change(Change {
+            bundle_id: None,
             action: "message.post".to_owned(),
             object_kind: "message".to_owned(),
             object_id: message.id.uuid(),
-            bundle_id: None,
             previous_state: None,
             new_state: Some(json!({ "appointment_id": id })),
         })?;
