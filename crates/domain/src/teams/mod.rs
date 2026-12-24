@@ -31,7 +31,8 @@ pub use leave::{LeaveTeam, TeamLeave, TeamLeft};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use members::{ListMembers, MembersListed, TeamMember, TeamMembers};
 pub use membership::{
-    is_member, lock_member_team, lock_member_team_shared, person_members_of, teams_of,
+    LockedDeletedTeam, is_member, is_member_including_deleted, lock_deleted_team, lock_member_team,
+    lock_member_team_shared, person_members_of, teams_of,
 };
 pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
 pub use remove_member::{MemberRemoved, RemoveMember, TeamRemoveMember};
