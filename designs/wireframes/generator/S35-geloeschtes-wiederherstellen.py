@@ -33,7 +33,6 @@ s12 = load("S12-team-loeschen.py")
 s143 = load("S143-termin-loeschen.py")
 s30 = load("S30-profil.py")
 tl = s143.tl
-tl.BADGE_CANCELLED = dict(tl.BADGE_CANCELLED, sample="Entfällt")  # Wortwahl nach Ticket 391
 s9 = tl.s9
 s105 = tl.s105
 T = s105.T

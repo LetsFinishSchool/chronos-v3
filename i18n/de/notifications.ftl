@@ -1,1 +1,36 @@
-# Benachrichtigungstexte des Servers (de). Die Texte kommen mit #23.
+# Benachrichtigungstexte des Servers (de). Schlüssel: notification-<art>-title|body, die Art mit
+# `-` statt `.` und `_`. Zeiten stehen in der Zone des Termins mit Zonenkürzel (siehe Renderer);
+# `actor_known` ist `true`, wenn der Auslöser einen Anzeigenamen hat.
+
+notification-appointment-created-title = Neuer Termin: { $title }
+notification-appointment-created-body =
+    { $actor_known ->
+        [true] { $actor }
+       *[other] Jemand
+    } hat im Team { $team } den Termin „{ $title }“ angelegt. Beginn: { $starts_at }.
+
+notification-appointment-updated-title = Termin geändert: { $title }
+notification-appointment-updated-body =
+    { $actor_known ->
+        [true] { $actor }
+       *[other] Jemand
+    } hat den Termin „{ $title }“ im Team { $team } geändert.
+    { $time_changed ->
+        [true] Neuer Beginn: { $starts_at } (bisher { $previous_starts_at }).
+       *[other] Beginn: { $starts_at }.
+    }
+
+notification-appointment-cancelled-title = Termin abgesagt: { $title }
+notification-appointment-cancelled-body =
+    { $actor_known ->
+        [true] { $actor }
+       *[other] Jemand
+    } hat den Termin „{ $title }“ im Team { $team } abgesagt. Er hätte am { $starts_at } stattgefunden.
+
+notification-person-email-confirmation-requested-title = E-Mail-Adresse bestätigen
+notification-person-email-confirmation-requested-body =
+    Bitte bestätige deine E-Mail-Adresse für Chronos über diesen Link. Er ist 24 Stunden gültig:
+
+    { $public_url }{ $url }
+
+    Wenn du das nicht angefordert hast, kannst du diese Nachricht ignorieren.

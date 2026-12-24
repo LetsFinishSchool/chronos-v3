@@ -21,11 +21,24 @@ pub struct Planned {
     pub params: Value,
 }
 
+/// Welche Kanäle für die Empfänger eines Planers zum Zug kommen.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ChannelPolicy {
+    /// Push bei mindestens einem Abo, E-Mail an die bestätigte Adresse.
+    Targets,
+    /// Ausschließlich E-Mail an die noch unbestätigte Adresse, kein Push und kein Rückfall.
+    /// Nur für die Bestätigungsmail selbst: Sie muss an die Adresse gehen, die sie erst
+    /// bestätigen soll.
+    UnconfirmedEmail,
+}
+
 /// Bestimmt die Empfänger für eine Ereignisart. Die Person, die das Ereignis ausgelöst hat
 /// (`event.actor`), ist nur Empfänger, wenn der Planer sie aufnimmt.
 pub trait Planner: 'static {
     /// Name des Ereignisses in der Outbox, zum Beispiel `appointment.created`.
     const EVENT: &'static str;
+
+    const POLICY: ChannelPolicy = ChannelPolicy::Targets;
 
     /// Läuft in der Transaktion von `notification.plan` und darf nur lesen.
     fn plan(
@@ -42,6 +55,7 @@ type PlanFn =
 /// erzeugbar.
 pub struct PlannerRegistration {
     pub event: &'static str,
+    pub(crate) policy: ChannelPolicy,
     pub(crate) plan: PlanFn,
 }
 
@@ -51,6 +65,7 @@ impl PlannerRegistration {
     pub const fn of<P: Planner>() -> Self {
         Self {
             event: P::EVENT,
+            policy: P::POLICY,
             plan: |db, event| Box::pin(P::plan(db, event)),
         }
     }

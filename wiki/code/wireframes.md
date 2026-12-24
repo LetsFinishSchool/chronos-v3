@@ -2,6 +2,10 @@
 title: Wireframe-Generator und Prüfung
 type: code
 sources:
+  - issue:#425
+  - designs/wireframes/generator/S73-terminnachrichten.py
+  - issue:#392
+  - issue:#391
   - issue:#374
   - issue:#114
   - designs/README.md
@@ -240,10 +244,12 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Offene Frage (Geräteliste):** Bei 10 Abos kann die Person kein fremdes Gerät entfernen, weil die Seite keine Geräteliste zeigt (`push_subscription.list` könnte sie liefern). Nicht Teil der Story 312.
 - **Stolpersteine:** `s105.draw_button` bricht Text nur ohne Symbol um (`width`); `button_row` setzt dafür `width`, wenn ein Button breiter als die Karte wäre, und die Beschriftung „Erneut senden“ ist kurz gehalten, damit ihr Symbol auf 320 px passt. `S30-profil.py` überschreibt beim Laden `tl.layout_line`; S312 setzt es danach neu.
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
+- **Wortwahl „entfällt“ (#392, Story #391):** Termin-Zustand „Entfällt“ (Badge), Aktion „Entfallen lassen“, Rücknahme „Wieder stattfinden lassen“ in S15, S18, S103, S105 (Badge, Dialogbeispiel, Symbolliste `ban`), S143 („Stattdessen entfallen lassen“) und S239 (Liste, Detail). „Zugesagt“/„Abgesagt“/„Zusage“/„Absage“ bleiben der Antwort vorbehalten (S18, S19; S19 unverändert). Fluent-Schlüssel unverändert (`appointment-cancel-*`, `appointment-reinstate-*`). Auf 320 px: Menü S15 bricht „Wieder stattfinden lassen“ um (`menu_layout` misst jetzt auch die Beschriftung), der Button im gestapelten Dialog bricht auf zwei Zeilen um und wächst mit. Geprüft: `check.py` grün, zweiter Lauf ohne Differenz. `docs/` (Glossar, M-003) nicht geändert.
+- **S73 Terminnachrichten (#425, Stories 73, 74, 419, 420):** Bereich „Nachrichten“ im Termin-Detail, 28 Zeilen je Rahmen (Normal gemischt, Menüs Löschen/Melden, vier Systemnachrichten, Leer, Laden, Fehler, Eingabe mit Zähler, gesperrt, Dialoge Löschen und Melden, Zustände danach). Skript lädt `S15-…py` (liefert `sd`, `tl`, `s9`, `s105`, Dialograhmen). **Platz-Vorschlag:** Mobil/Tablet unter der Antwortübersicht, Desktop als eigene Zone unter beiden Spalten (PO prüft im PR). **Neue S105-Komponenten:** „Textbereich mit Zähler“ (`draw_counter_field`, Warnschwelle 90 %) und „Nachrichtenblase“ (`draw_chat_message`: fremd, eigen, gelöscht, System; `draw_bubble` liefert den Menü-Anker). Menü wird nach allen Zeilen gezeichnet, sonst überdecken spätere Blasen es. Symbol `flag` fehlt, ersatzweise `triangle-alert`. Stolpersteine: „#391“ in Beschriftungen zählt als Hex-Wert (`Story 391` schreiben); `check.py` sucht Zustandswörter je Rahmen im umbrochenen Text, daher Zustand am Anfang der Beschriftung nennen (sonst bricht „Ohne Berechtigung“ auf Mobil um); fetter Text wird breiter gesetzt als gemessen (`LABEL_RENDER_FACTOR` für Name neben Zeit).
 
 ## S35 Gelöschtes wiederherstellen (#409)
 - `S35-geloeschtes-wiederherstellen.{excalidraw,svg}`: Seite „Gelöscht“ (`/geloescht`; Normal mit Gruppe ein-/ausgeklappt, Meldungen Team/Termin wiederhergestellt, Laden, Leer, Fehler, läuft, fehlgeschlagen, nicht mehr verfügbar, ohne Anmeldung), „Rückgängig“ in der Löschmeldung von Team (Teamliste) und Termin (Terminliste) mit je fünf Zuständen, beide Löschdialoge mit Hinweis auf die 30 Tage, Konto-Menü mit Eintrag „Gelöscht“.
 - **Keine neue Komponente.** Gezeichnet im Story-Wireframe: Alert mit Aktionszeile (`draw_notice`, Textlinks statt Button), Zeile mit Gruppe (`draw_entry`). Vorschlag: Alert-Variante in S105, sobald ein dritter Verwender kommt. Keine neuen Tokens oder Symbole (`trash-2` für den Menüeintrag).
 - **Entscheidungen (PO prüft im PR):** Zugang über das Konto-Menü (Link auf der Teamliste verworfen, Termine fehlten); Zeilen einer gemeinsamen Löschung sind gesperrt mit Link „Zuerst Team … wiederherstellen“ statt deaktiviertem Button; Meldung ohne Zeitgeber; „ihn“ statt „es“ beim Termin. Die Wörter Frist und Marke stehen nirgends (PO 2026-12-17), daher „30 Tage“.
-- **Technik:** lädt S12, S143 und S30 als Module und überschreibt `tl.layout_line` (Rahmenzeile ohne Navigationspunkt) sowie `tl.BADGE_CANCELLED` auf „Entfällt“ (Wortwahl #391; die alten Wireframes sagen noch „abgesagt“). Restzeit: Löschdatum + 30 Tage − „heute“ (14.12.2026).
+- **Technik:** lädt S12, S143 und S30 als Module und überschreibt `tl.layout_line` (Rahmenzeile ohne Navigationspunkt); die Wortwahl „entfällt“ kommt aus S105/S143 (#392). Restzeit: Löschdatum + 30 Tage − „heute“ (14.12.2026).
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` angesehen.

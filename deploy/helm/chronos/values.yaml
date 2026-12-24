@@ -30,8 +30,55 @@ instanceLabel: ""
 
 # Web Push (VAPID). The public key is not secret: the browser needs it to subscribe, and web
 # serves it in GET /api/v1/instance. Empty means push is not set up: the variable is not set.
+# The private key is not derived from it: both are set separately and must be a pair.
+# `subject` (mailto: or https: contact for the push services) switches sending on in the worker:
+# it then reads the private key from the key `privateKey` of the secret `existingSecret`, which
+# is created by hand (the chart never creates secrets). Empty subject: the worker has no push.
 push:
   publicKey: ""
+  subject: ""
+  existingSecret: chronos-vapid
+
+# SMTP relay for the worker's email channel (E-011). Empty host: the channel is off and no
+# SMTP variable is set. The password lives in a Secret with the key `password` that the chart
+# never creates (RB-008); it is only read when `user` is set.
+smtp:
+  host: ""
+  # Empty: 587 for `starttls`, 465 for `implicit`.
+  port: ""
+  user: ""
+  # Sender, optionally with a display name: `Chronos <chronos@example.org>`.
+  from: ""
+  # `starttls` or `implicit`.
+  tls: starttls
+  existingSecret: chronos-smtp
+  # Optional extra CA for a relay with a self-signed certificate (Mailpit on staging). Name of
+  # an existing Secret that holds a PEM file under `caKey`; the worker then trusts it in
+  # addition to the default roots. Certificate and host name checks stay on, there is no
+  # mode without TLS. Empty: not set. The chart never creates this Secret (RB-008).
+  caSecret: ""
+  caKey: ca.crt
+
+# Mail mock for staging (E-011): Mailpit takes the worker's mail over SMTP with STARTTLS and
+# delivers nothing. The certificates come from cert-manager (self-signed CA); the worker trusts
+# the CA through `smtp.caSecret: <caSecretName>`. The UI (port 8025) has no Ingress: use
+# `kubectl port-forward`. `existingSecret` is created by hand (RB-008) with the keys
+# `smtp-auth` and `ui-auth` (file format `user:password`, as for MP_SMTP_AUTH_FILE and MP_UI_AUTH_FILE).
+mailpit:
+  enabled: false
+  image: axllent/mailpit:v1.27.0
+  existingSecret: chronos-mailpit
+  smtpAuthKey: smtp-auth
+  uiAuthKey: ui-auth
+  # Name of the Secret that cert-manager fills with the CA (key `ca.crt`).
+  caSecretName: chronos-mailpit-ca
+  caDuration: 87600h
+  certDuration: 8760h
+  # Mails are not persisted (emptyDir); the oldest are dropped above this number.
+  maxMessages: 500
+  resources:
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {cpu: 100m, memory: 48Mi}
 
 # Limits per environment: 1 vCPU and 1 GiB in total (chapter 7). The split between
 # the three components is provisional until the load test (QA-001).

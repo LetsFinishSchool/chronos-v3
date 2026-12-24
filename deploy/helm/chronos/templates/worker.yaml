@@ -31,6 +31,32 @@ spec:
                   name: {{ .Values.databaseSecret }}
                   key: DATABASE_URL_APP
             {{- include "chronos.oidcEnv" . | nindent 12 }}
+            {{- include "chronos.smtpEnv" . | nindent 12 }}
+            {{- /* Without a subject the worker has no push channel; with one the secret is required. */ -}}
+            {{- with .Values.push.subject }}
+            - name: CHRONOS_VAPID_SUBJECT
+              value: {{ . | quote }}
+            - name: CHRONOS_VAPID_PRIVATE_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: {{ $.Values.push.existingSecret }}
+                  key: privateKey
+            {{- end }}
+          {{- if and .Values.smtp.host .Values.smtp.caSecret }}
+          volumeMounts:
+            - name: smtp-ca
+              mountPath: {{ include "chronos.smtpCaDir" . }}
+              readOnly: true
+          {{- end }}
           resources:
             {{- toYaml .Values.worker.resources | nindent 12 }}
           {{- include "chronos.containerSecurity" . | nindent 10 }}
+      {{- if and .Values.smtp.host .Values.smtp.caSecret }}
+      volumes:
+        - name: smtp-ca
+          secret:
+            secretName: {{ .Values.smtp.caSecret }}
+            items:
+              - key: {{ .Values.smtp.caKey }}
+                path: {{ .Values.smtp.caKey }}
+      {{- end }}

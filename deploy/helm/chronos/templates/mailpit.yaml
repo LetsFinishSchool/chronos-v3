@@ -1,0 +1,154 @@
+{{- if .Values.mailpit.enabled }}
+{{- /* cert-manager chain: self-signed Issuer -> CA certificate -> CA Issuer -> server certificate. The worker trusts the CA Secret via smtp.caSecret (key ca.crt). */ -}}
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: chronos-mailpit-selfsigned
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+spec:
+  selfSigned: {}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chronos-mailpit-ca
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+spec:
+  isCA: true
+  commonName: chronos-mailpit-ca
+  secretName: {{ .Values.mailpit.caSecretName }}
+  duration: {{ .Values.mailpit.caDuration }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  issuerRef:
+    name: chronos-mailpit-selfsigned
+    kind: Issuer
+---
+apiVersion: cert-manager.io/v1
+kind: Issuer
+metadata:
+  name: chronos-mailpit-ca
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+spec:
+  ca:
+    secretName: {{ .Values.mailpit.caSecretName }}
+---
+apiVersion: cert-manager.io/v1
+kind: Certificate
+metadata:
+  name: chronos-mailpit
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+spec:
+  secretName: chronos-mailpit-tls
+  duration: {{ .Values.mailpit.certDuration }}
+  privateKey:
+    algorithm: ECDSA
+    size: 256
+  usages: [server auth]
+  dnsNames:
+    - chronos-mailpit
+    - chronos-mailpit.{{ .Release.Namespace }}.svc
+  issuerRef:
+    name: chronos-mailpit-ca
+    kind: Issuer
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: chronos-mailpit
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+spec:
+  selector:
+    {{- include "chronos.selector" (dict "root" $ "component" "mailpit") | nindent 4 }}
+  ports:
+    - name: smtp
+      port: 1025
+    - name: http
+      port: 8025
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: chronos-mailpit
+  labels:
+    {{- include "chronos.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mailpit
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      {{- include "chronos.selector" (dict "root" $ "component" "mailpit") | nindent 6 }}
+  template:
+    metadata:
+      labels:
+        {{- include "chronos.selector" (dict "root" $ "component" "mailpit") | nindent 8 }}
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mailpit
+          image: {{ .Values.mailpit.image }}
+          env:
+            - name: MP_SMTP_TLS_CERT
+              value: /etc/mailpit/tls/tls.crt
+            - name: MP_SMTP_TLS_KEY
+              value: /etc/mailpit/tls/tls.key
+            - name: MP_SMTP_REQUIRE_STARTTLS
+              value: "true"
+            - name: MP_SMTP_AUTH_FILE
+              value: /etc/mailpit/auth/{{ .Values.mailpit.smtpAuthKey }}
+            - name: MP_UI_AUTH_FILE
+              value: /etc/mailpit/auth/{{ .Values.mailpit.uiAuthKey }}
+            - name: MP_DATABASE
+              value: /data/mailpit.db
+            - name: MP_MAX_MESSAGES
+              value: {{ .Values.mailpit.maxMessages | quote }}
+          ports:
+            - name: smtp
+              containerPort: 1025
+            - name: http
+              containerPort: 8025
+          readinessProbe:
+            tcpSocket:
+              port: smtp
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            periodSeconds: 30
+          resources:
+            {{- toYaml .Values.mailpit.resources | nindent 12 }}
+          {{- include "chronos.containerSecurity" . | nindent 10 }}
+          volumeMounts:
+            - name: tls
+              mountPath: /etc/mailpit/tls
+              readOnly: true
+            - name: auth
+              mountPath: /etc/mailpit/auth
+              readOnly: true
+            - name: data
+              mountPath: /data
+      volumes:
+        - name: tls
+          secret:
+            secretName: chronos-mailpit-tls
+        - name: auth
+          secret:
+            secretName: {{ .Values.mailpit.existingSecret }}
+        - name: data
+          emptyDir:
+            sizeLimit: 64Mi
+{{- end }}

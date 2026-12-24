@@ -499,6 +499,7 @@ impl IdentityProvider for OidcClient {
     async fn end_session_url(
         &self,
         post_logout_redirect_uri: &str,
+        id_token_hint: Option<&str>,
     ) -> Result<String, IdentityError> {
         let discovery = self.discovery().await?;
         let endpoint = discovery
@@ -510,6 +511,10 @@ impl IdentityProvider for OidcClient {
         url.query_pairs_mut()
             .append_pair("client_id", &self.config.client_id)
             .append_pair("post_logout_redirect_uri", post_logout_redirect_uri);
+        if let Some(id_token_hint) = id_token_hint {
+            url.query_pairs_mut()
+                .append_pair("id_token_hint", id_token_hint);
+        }
         Ok(url.into())
     }
 }

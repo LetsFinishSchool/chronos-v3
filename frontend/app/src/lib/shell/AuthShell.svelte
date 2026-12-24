@@ -1,8 +1,9 @@
 <script lang="ts">
-  import { onDestroy, untrack, type Snippet } from "svelte";
+  import { onDestroy, onMount, untrack, type Snippet } from "svelte";
   import { initInstance } from "#lib/instance";
   import { t } from "#lib/i18n";
   import { startProfile } from "#lib/profile";
+  import { registerServiceWorker } from "#lib/push/register";
   import { initSession, session } from "#lib/session";
   import AppNav from "./AppNav.svelte";
   import EndedView from "./EndedView.svelte";
@@ -14,6 +15,9 @@
   // Beim Erzeugen, nicht erst in onMount: Seiten darin rufen Operationen in ihrem eigenen onMount auf, und das läuft vor dem der Hülle.
   onDestroy(initSession());
   initInstance();
+  onMount(() => {
+    void registerServiceWorker();
+  });
 
   // Jede Seite hat genau ein `main`; ein Anker mit fester Kennung müsste in allen stehen.
   function skipToContent(event: MouseEvent) {

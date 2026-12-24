@@ -14,3 +14,27 @@ oidc:
   publicUrl: https://staging.chronos-live.de
   existingSecret: chronos-oidc
   operatorRole: OPERATOR
+
+smtp:
+  host: chronos-mailpit
+  port: 1025
+  tls: starttls
+  from: Chronos Staging <chronos@staging.chronos-live.de>
+  user: chronos
+  existingSecret: chronos-mailpit
+  caSecret: chronos-mailpit-ca
+
+mailpit:
+  enabled: true
+
+# Mailpit counts toward the 1 vCPU / 1 GiB of the namespace (chapter 7), so web and worker
+# give up a little: 350m + 150m + 400m + 100m CPU, 352Mi + 112Mi + 512Mi + 48Mi memory.
+web:
+  resources:
+    requests: {cpu: 10m, memory: 32Mi}
+    limits: {cpu: 350m, memory: 352Mi}
+
+worker:
+  resources:
+    requests: {cpu: 10m, memory: 16Mi}
+    limits: {cpu: 150m, memory: 112Mi}

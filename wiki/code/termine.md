@@ -10,6 +10,7 @@ sources:
   - issue:#289
   - issue:#302
   - issue:#357
+  - issue:#251
   - crates/domain/src/appointments/reinstate.rs
   - crates/chronos/tests/appointment_reinstate.rs
   - crates/domain/src/appointments/update.rs
@@ -100,7 +101,7 @@ last-verified: 2026-12-22
 - **Spalten** (Migration `20261217000000_appointment_soft_delete.sql`): `appointment.deleted_at timestamptz` und `deletion_group_id uuid`, beide NULL bei lebenden Terminen; `CHECK appointment_deletion_state` verlangt beide zugleich gesetzt oder beide NULL, Teilindex `appointment_deleted_at` (nur gelöschte Zeilen). Wie bei Teams, siehe [Teams](teams-und-mitgliedschaften.md).
 - **Funktionen** (`appointments/delete.rs`, Operation `appointment.delete` siehe unten): `delete_appointment(conn, AppointmentId) -> Option<DeletedAppointment { group_id }>` markiert einen lebenden Termin mit neuer Gruppenkennung (`gen_random_uuid()`, Zeit ist `now()` der Transaktion), ein gelöschter oder unbekannter Termin ergibt `None` und ändert nichts. `delete_appointments_of_teams(conn, &[TeamId], group_id) -> Vec<AppointmentId>` markiert alle lebenden Termine der Teams mit der **übergebenen** Kennung (`team.delete` seit #197: dieselbe wie das Team, siehe [Teams](teams-und-mitgliedschaften.md)); früher gelöschte Termine behalten ihre Gruppe.
 - **Filter:** `deleted_at IS NULL` in `find_appointment`, `entry::get_row`, beiden Listenabfragen und den Abfragen von `update` und `cancel` (Team-Lesen und Sperre). Ein gelöschter Termin ergibt überall `not_found`. Die Sperrabfrage in `update` nutzt `fetch_optional`, damit ein zwischen Team-Lesen und Sperre gelöschter Termin `not_found` statt `internal` ergibt. **Neue Abfragen auf `appointment` müssen den Filter selbst setzen.**
-- **Bereinigung:** siehe [Bereinigung](bereinigung-geloeschter-teams.md); `purge_appointments` entfernt auch einzeln gelöschte Termine nach 30 Tagen.
+- **Bereinigung:** siehe [Bereinigung](bereinigung-geloeschter-teams.md); `purge_appointments` entfernt auch einzeln gelöschte Termine nach 30 Tagen. Seit #199 auch deren Rückmeldungen und Verlauf.
 - **Tests:** `appointment_delete.rs` (alle Operationen `not_found`, Liste ohne den Termin, einzelnes Löschen und Wiederholung, Löschen mit Teams und Gruppenkennung), `appointments_schema.rs` (`appointment_deletion_state`), `team_purge.rs` (Bereinigung).
 
 ## Operation `appointment.delete` (#289)
@@ -108,3 +109,6 @@ last-verified: 2026-12-22
 - **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team` (`FOR UPDATE`, geerbt), Titel mit `SELECT … FOR UPDATE` auf den Termin, dann `delete_appointment`. Reihenfolge Team vor Termin wie bei `cancel`. Nichtmitglied, Gast, unbekannter oder bereits gelöschter Termin und gelöschtes Team ergeben `not_found` ohne Parameter; **nicht idempotent** (wie `team.delete`). Geplant, abgesagt und vergangen lassen sich löschen.
 - **Verlauf und Ereignis:** Aktion `appointment.delete`, `previous_state` mit dem Titel (nur Vorschau des Probelaufs, der Verlauf speichert keine Zustände); Ereignis `appointment.deleted` mit `id`, `team_id`, `deletion_group_id`. Entscheidung PO 2026-12-17: niemand wird benachrichtigt, das Ereignis hat keinen Verbraucher.
 - **Test mit festgehaltener Transaktion:** `appointment_delete_operation.rs` hält per `UPDATE` die Terminzeile fest, startet das Löschen, wartet in `pg_stat_activity` auf `wait_event_type = 'Lock'` und bestätigt dann; das Löschen muss den neuen Titel melden. Ohne `FOR UPDATE` schlägt er fehl (geprüft). **Stolperstein:** Der reine Wettlauf mit `cancel`/`update` (Trigger mit `pg_sleep`) belegt die Sperre des Löschens nicht, denn `UPDATE … WHERE deleted_at IS NULL` und die Sperren der anderen Operationen halten die Reihenfolge auch ohne sie; er prüft nur, dass das Ergebnis nie zwischen den Zuständen liegt.
+
+## Benachrichtigungen zu Termin-Ereignissen (#251)
+`appointment.created|updated|cancelled` führen über Planer zu Benachrichtigungen der Teammitglieder (ohne Auslöser); Einzelheiten, Parameter und Texte in [Zustellung](zustellung.md#termin-ereignisse-251). Die Ereignis-Nutzlast (`id`, `team_id`, `changed`, `previous_*`) bleibt unverändert; `appointment.updated` mit nur `description` in `changed` bleibt ohne Meldung.

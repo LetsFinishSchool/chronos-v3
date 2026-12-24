@@ -20,7 +20,14 @@ const NEXT_PENDING_SQL: &str = "SELECT id, event, payload, actor, correlation_id
      WHERE processed_at IS NULL AND id > $1 \
      ORDER BY id LIMIT 1 FOR NO KEY UPDATE SKIP LOCKED";
 
-const MARK_PROCESSED_SQL: &str = "UPDATE outbox SET processed_at = now() WHERE id = $1";
+/// Prefix of payload fields that only the consumers may read (for example a token for a mail).
+/// Marking the event as processed removes them, so a secret does not stay in the outbox.
+pub const SECRET_PAYLOAD_PREFIX: &str = "secret_";
+
+const MARK_PROCESSED_SQL: &str = "UPDATE outbox SET processed_at = now(), payload = CASE \
+     WHEN jsonb_typeof(payload) = 'object' THEN COALESCE((SELECT jsonb_object_agg(key, value) \
+     FROM jsonb_each(payload) WHERE left(key, length($2)) <> $2), '{}'::jsonb) \
+     ELSE payload END WHERE id = $1";
 
 /// Outcome of a batch.
 #[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
@@ -126,6 +133,7 @@ async fn process_next(
 
     sqlx::query(MARK_PROCESSED_SQL)
         .bind(event.id)
+        .bind(SECRET_PAYLOAD_PREFIX)
         .execute(&mut *transaction)
         .await?;
     transaction.commit().await?;

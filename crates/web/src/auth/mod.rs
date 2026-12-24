@@ -16,7 +16,7 @@ use axum::{
     extract::{RawQuery, Request, State},
     http::{
         HeaderMap, HeaderValue, StatusCode,
-        header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, SET_COOKIE},
+        header::{CACHE_CONTROL, CONTENT_TYPE, LOCATION, REFERRER_POLICY, SET_COOKIE},
     },
     middleware::{self, Next},
     response::Response,
@@ -363,11 +363,18 @@ pub(crate) async fn require_origin(
 }
 
 async fn logout(State(auth): State<Arc<Auth>>, headers: HeaderMap) -> Response {
-    if let Some(value) = cookie::read(&headers, cookie::SESSION)
-        && let Err(error) = auth
-            .sessions
-            .end(&SessionToken::from_cookie_value(value))
-            .await
+    let session = cookie::read(&headers, cookie::SESSION).map(SessionToken::from_cookie_value);
+    // Muss vor dem Beenden gelesen werden: Danach ist die Sitzung samt Token weg. Ein Lesefehler
+    // verhindert das Abmelden nicht, die Person bestätigt dann beim Identitätsdienst.
+    let id_token = match &session {
+        Some(token) => auth.sessions.id_token(token).await.unwrap_or_else(|error| {
+            tracing::warn!(%error, "ID token could not be read for logout");
+            None
+        }),
+        None => None,
+    };
+    if let Some(token) = &session
+        && let Err(error) = auth.sessions.end(token).await
     {
         // Das Cookie bleibt: Die Sitzung gilt weiter, und die Person soll es merken.
         tracing::error!(%error, "session could not be ended");
@@ -375,7 +382,7 @@ async fn logout(State(auth): State<Arc<Auth>>, headers: HeaderMap) -> Response {
     }
     let location = match auth
         .oidc
-        .end_session_url(&format!("{}{HOME}", auth.origin))
+        .end_session_url(&format!("{}{HOME}", auth.origin), id_token.as_deref())
         .await
     {
         Ok(url) => url,
@@ -384,7 +391,12 @@ async fn logout(State(auth): State<Arc<Auth>>, headers: HeaderMap) -> Response {
             HOME.to_owned()
         }
     };
-    redirect(&location, [cookie::clear(cookie::SESSION)])
+    let mut response = redirect(&location, [cookie::clear(cookie::SESSION)]);
+    // Die Adresse enthält das ID-Token; sie darf nirgends als Referrer weitergegeben werden.
+    response
+        .headers_mut()
+        .insert(REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
+    response
 }
 
 /// OIDC Back-Channel Logout 1.0: Der Identitätsdienst beendet Sitzungen sofort. Die Antwort nennt

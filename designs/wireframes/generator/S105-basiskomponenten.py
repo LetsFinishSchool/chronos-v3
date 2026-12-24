@@ -329,7 +329,7 @@ def draw_badge(variant):
 
 
 BADGE_CANCELLED = dict(BADGE_VARIANTS[0], name="neutral mit Symbol", key="appointment-cancelled",
-                       sample="Termin abgesagt", icon="ban")
+                       sample="Entfällt", icon="ban")
 
 
 def badge_section():
@@ -339,7 +339,7 @@ def badge_section():
         " {typography.style.body-s-semibold}. Nicht bedienbar.",
         "Immer mit Text; die Farbe trägt nie allein die Bedeutung (K-012 Regel 2).",
         "Symbol (optional, Task 269): vor dem Text in {size.icon-sm}, Farbe wie der Text, Abstand {space.1},"
-        " dekorativ (aria-hidden). Beispiel appointment-cancelled „Termin abgesagt“ mit ban (Terminliste S239).",
+        " dekorativ (aria-hidden). Beispiel appointment-cancelled „Entfällt“ (Termin, nicht Antwort) mit ban (Terminliste S239).",
         "neutral badge.neutral „Entwurf“: Fläche {bg.muted}, Text {text.secondary}.",
         "Marke badge.brand „Neu“: Fläche {bg.brand-subtle}, Text {text.brand}.",
         "Erfolg badge.success „Zugesagt“: Fläche {bg.success-subtle}, Text {text.success}.",
@@ -714,11 +714,245 @@ def field_section(bp):
     return Section("Eingabefelder", specimens, notes)
 
 
+# --- Textbereich mit Zähler ---------------------------------------------
+
+COUNTER_STYLE = "body-s-regular"
+COUNTER_WARN_SHARE = 0.9  # ab diesem Anteil des Limits warnt der Zähler
+COUNTER_LIMIT = 2000
+COUNTER_STATES = [
+    ("normal (leer)", dict(state="normal", value=None, count=0)),
+    ("Fokus, mit Text", dict(state="Fokus", value="Hallo zusammen, ich bringe Kuchen mit.", count=37)),
+    ("Fokus, fast voll", dict(state="Fokus", value="… und noch ein langer Absatz.", count=1874)),
+    ("Fehler, zu lang", dict(state="Fehler", value="… und noch ein langer Absatz.", count=2037,
+                              error="Die Nachricht darf höchstens 2000 Zeichen lang sein.")),
+    ("Fehler, leer", dict(state="Fehler", value=None, count=0, error="Bitte eine Nachricht eingeben.")),
+    ("deaktiviert", dict(state="deaktiviert", value=None, count=0)),
+]
+
+
+def counter_color(count, limit, state):
+    if state == "deaktiviert":
+        return "text.muted"
+    if count > limit:
+        return "text.danger"
+    return "text.warning" if count >= limit * COUNTER_WARN_SHARE else "text.secondary"
+
+
+def draw_counter_field(label, placeholder, limit, spec, width):
+    """Textbereich (Höhe wie der Textbereich oben) mit Zähler „n / Limit“ rechts unter dem Feld.
+
+    spec: state (normal, Fokus, deaktiviert, Fehler), value (Text oder None), count, error (optional).
+    Der Zähler steht in der Zeile der Fehlermeldung, damit beide eine Zeile teilen.
+    """
+    gap = T.px("space.1")
+
+    def draw(pen, x, y):
+        state = spec["state"]
+        disabled = state == "deaktiviert"
+        cy = y + pen.text(x, y, label, "body-s-semibold", "text.muted" if disabled else "text.primary")[1] + gap
+        draw_control_box(pen, x, cy, width, TEXTAREA_HEIGHT, state)
+        shown = spec["value"] or placeholder
+        pen.text(x + T.px("space.3"), cy + T.px("space.2"), shown, "body-m-regular",
+                 "text.primary" if spec["value"] else "text.muted", width=width - 2 * T.px("space.3"))
+        cy += TEXTAREA_HEIGHT + gap
+        counter = "%d / %d" % (spec["count"], limit)
+        cw, ch = Pen().text(0, 0, counter, COUNTER_STYLE, "text.primary")
+        pen.text(x + width - cw, cy, counter, COUNTER_STYLE, counter_color(spec["count"], limit, state))
+        room = width - cw - T.px("space.3")
+        message_h = draw_message(pen, x, cy, room, dict(hint=None, error=spec.get("error")), state)
+        return width, cy + max(ch, message_h) - y
+    return draw
+
+
+def counter_field_section(bp):
+    width = field_width(bp)
+    specimens = [Specimen("Textbereich mit Zähler · %s" % name,
+                          draw_counter_field("Nachricht", "Nachricht schreiben …", COUNTER_LIMIT, spec, width))
+                 for name, spec in COUNTER_STATES]
+    notes = [
+        "Neue Komponente aus Task 425 (Story 73), hier festgelegt. Textbereich wie oben mit Zähler „n / Limit“"
+        " rechtsbündig unter dem Feld ({typography.style.body-s-regular}). Gebraucht, wo ein Text ein hartes"
+        " Zeichenlimit hat und Eingaben lang werden: Nachricht (2000), Meldebegründung (500) und die Beschreibung"
+        " des Termins in S14, die bisher nur den Hinweis „Höchstens 2000 Zeichen.“ trägt.",
+        "Aufbau: Beschriftung ({typography.style.body-s-semibold}), Feld (Höhe 96 px, Rahmen {border.control},"
+        " Ecken {radius.lg}), darunter in einer Zeile links Hinweis oder Fehlermeldung wie bei den Eingabefeldern und"
+        " rechts der Zähler, Abstand {space.1}. Die Zeile hat auch ohne Meldung die Höhe des Zählers; eine lange"
+        " Meldung bricht links um und macht sie höher.",
+        "Zählerfarbe: {text.secondary}; ab 90 Prozent des Limits {text.warning}; über dem Limit {text.danger}. Der"
+        " Zählerstand ist immer als Zahl lesbar, die Farbe trägt nie allein (K-012 Regel 2). Über dem Limit tritt"
+        " zusätzlich die Fehlermeldung mit Symbol circle-x ({size.icon-sm}) und der Rahmen {border.danger} 2 px hinzu.",
+        "Das Feld begrenzt die Eingabe nicht hart (kein maxlength): Eingefügter Text wird nicht stumm gekürzt, der"
+        " Zähler zeigt das Übermaß, die Prüfung beim Absenden sperrt es. Gezählt werden Zeichen wie beim Server"
+        " (Unicode-Zeichen, keine Bytes).",
+        "Zugänglichkeit: Zähler und Meldung hängen per aria-describedby am Feld; der Zähler ist keine Live-Region"
+        " (sonst liest die Hilfstechnik jeden Anschlag vor). Nur wenn das Limit überschritten wird oder 90 Prozent"
+        " erreicht sind, kündigt eine unsichtbare Live-Region (aria-live=polite) „Noch n Zeichen“ bzw. „n Zeichen zu"
+        " viel“ an.",
+        "Zustände wie bei den Eingabefeldern: Fokus ({focus.ring} 2 px im Abstand 2 px), deaktiviert"
+        " ({bg.muted}, {text.muted}), Fehler. Fehler „leer“ (Pflichtfeld) erscheint erst beim Absenden.",
+    ]
+    return Section("Textbereich mit Zähler", specimens, notes)
+
+
+# --- Nachrichtenblase ---------------------------------------------------
+
+BUBBLE_MAX = T.px("size.text-max")
+BUBBLE_MENU = dict(BUTTON_VARIANTS[1], key="message.more", sample="Weitere Aktionen", icon="ellipsis",
+                   icon_only=True)
+BUBBLE_SYSTEM_STYLE = "body-s-regular"
+BUBBLE_TIME_STYLE = "caption"
+OWN_NAME = ("message.own", "Du")
+UNKNOWN_NAME = ("message.unknown", "Unbekannt")
+DELETED_TEXT = ("message.deleted", "Nachricht gelöscht")
+REPORTED_TEXT = ("message.reported", "Von dir gemeldet")
+SYSTEM_ICONS = dict(moved="clock", place="map-pin", cancelled="ban", reinstated="refresh-cw")
+BUBBLE_SAMPLES = [
+    ("fremd", dict(kind="other", name="Emma Brandt", time="09:15",
+                   text="Ich bringe Kuchen mit.\nKann jemand die Getränke übernehmen?")),
+    ("eigen", dict(kind="own", time="09:18", text="Getränke übernehme ich.")),
+    ("fremd, ohne Anzeigename", dict(kind="other", name=None, time="09:21", text="Bin etwas später da.")),
+    ("fremd, gemeldet", dict(kind="other", name="Jonas Keller", time="09:30", text="Das ist doch Quatsch.",
+                              reported=True)),
+    ("gelöscht", dict(kind="deleted")),
+    ("System: Termin verschoben", dict(kind="system", icon="clock", time="Fr 11. Dez, 18:42",
+                                       text="Termin verschoben: Mo, 14. Dez, 19:00 → Di, 15. Dez, 19:30 Uhr"
+                                            " (Europe/Berlin)")),
+    ("System: Ort geändert", dict(kind="system", icon="map-pin", time="Fr 11. Dez, 18:44",
+                                  text="Ort geändert: Gemeindehaus St. Markus → Pfarrsaal")),
+    ("System: Termin entfällt", dict(kind="system", icon="ban", time="Sa 12. Dez, 08:05", text="Termin entfällt")),
+    ("System: findet wieder statt", dict(kind="system", icon="refresh-cw", time="Sa 12. Dez, 10:20",
+                                         text="Termin findet wieder statt")),
+]
+
+
+def bubble_width(width):
+    """Breite der Blase: Spalte ohne Platz für den Menü-Button, höchstens so breit wie Fließtext."""
+    return min(width - CONTROL - T.px("space.2"), BUBBLE_MAX)
+
+
+def draw_bubble_head(pen, x, y, width, name, time):
+    """Name (fett) und Zeit; die Zeit steht daneben, wenn sie passt, sonst darunter."""
+    nw, nh = pen.text(x, y, name, "body-s-semibold", "text.primary", width=width)
+    tw, th = Pen().text(0, 0, time, "body-s-regular", "text.secondary")
+    nw *= LABEL_RENDER_FACTOR  # fetter Text wird breiter gesetzt, als gemessen
+    if nw + T.px("space.2") + tw <= width:
+        pen.text(x + nw + T.px("space.2"), y, time, "body-s-regular", "text.secondary")
+        return nh
+    return nh + pen.text(x, y + nh, time, "body-s-regular", "text.secondary")[1]
+
+
+def draw_bubble(pen, x, y, width, msg, menu=True):
+    """Nutzernachricht: Blase mit Kopf und Text, daneben der Button „Weitere Aktionen“, bei Meldung der Hinweis.
+
+    Eigene Nachrichten stehen rechts, Fläche {bg.brand-subtle}, Name „Du“; fremde links. Gibt Höhe und die Ecke
+    unter dem Button zurück (für ein Menü).
+    """
+    own = msg["kind"] == "own"
+    bw = bubble_width(width)
+    pad, gap = T.px("space.3"), T.px("space.2")
+    inner = bw - 2 * pad
+    name = OWN_NAME[1] if own else (msg.get("name") or UNKNOWN_NAME[1])
+
+    def content(pen_, left, top):
+        h = draw_bubble_head(pen_, left, top, inner, name, msg["time"]) + T.px("space.1")
+        return h + pen_.text(left, top + h, msg["text"], "body-m-regular", "text.primary", width=inner)[1]
+
+    x_bubble = x + width - bw if own else x
+    h = 2 * pad + content(Pen(), 0, 0)
+    pen.rect(x_bubble, y, bw, h, fill=T.color("bg.brand-subtle" if own else "bg.surface"),
+             stroke=T.color("border.brand" if own else "border.default"), radius=T.px("radius.xl"))
+    content(pen, x_bubble + pad, y + pad)
+    anchor = None
+    if menu:
+        mx = x_bubble - gap - CONTROL if own else x_bubble + bw + gap
+        draw_button(BUBBLE_MENU, "normal")(pen, mx, y)
+        anchor = (mx, y + CONTROL + T.px("space.1"), own)
+    if msg.get("reported"):
+        pen.icon("info", x_bubble, y + h + T.px("space.1") + (BODY_S_LINE - ICON_SM) / 2, ICON_SM, "text.secondary")
+        h += T.px("space.1") + pen.text(x_bubble + ICON_SM + T.px("space.2"), y + h + T.px("space.1"),
+                                          REPORTED_TEXT[1], "body-s-regular", "text.secondary")[1]
+    return h, anchor
+
+
+def draw_deleted(pen, x, y, width):
+    """Platzhalter für eine gelöschte Nachricht: gedämpft, ohne Name, Zeit und Menü, links."""
+    pad, gap = T.px("space.3"), T.px("space.2")
+    tw, th = Pen().text(0, 0, DELETED_TEXT[1], "body-s-regular", "text.muted")
+    h = max(th, ICON_SM) + 2 * T.px("space.2")
+    pen.rect(x, y, min(width, pad * 2 + ICON_SM + gap + tw), h, fill=T.color("bg.muted"),
+             stroke=T.color("border.default"), radius=T.px("radius.xl"))
+    pen.icon("trash-2", x + pad, y + (h - ICON_SM) / 2, ICON_SM, "text.muted")
+    pen.text(x + pad + ICON_SM + gap, y + (h - th) / 2, DELETED_TEXT[1], "body-s-regular", "text.muted")
+    return h
+
+
+def draw_system_message(pen, x, y, width, msg):
+    """Systemnachricht: zentrierte, dezente Zeile mit Symbol, Zeit darunter; kein Name, kein Menü."""
+    gap = T.px("space.2")
+    text_w = width - 2 * (ICON_SM + gap)
+    lines, _, _ = measure_text(msg["text"], T.type_style(BUBBLE_SYSTEM_STYLE)["size"],
+                               T.type_style(BUBBLE_SYSTEM_STYLE)["line"], text_w)
+    line_h = T.type_style(BUBBLE_SYSTEM_STYLE)["line"]
+    widest = max(Pen().text(0, 0, l, BUBBLE_SYSTEM_STYLE, "text.secondary")[0] for l in lines)
+    left = x + (width - widest - ICON_SM - gap) / 2
+    pen.icon(msg["icon"], left, y + (line_h - ICON_SM) / 2, ICON_SM, "text.muted")
+    for n, line in enumerate(lines):
+        pen.centered(left + ICON_SM + gap, y + n * line_h, widest, line_h, line, BUBBLE_SYSTEM_STYLE, "text.secondary")
+    top = y + len(lines) * line_h
+    time_h = T.type_style(BUBBLE_TIME_STYLE)["line"]
+    pen.centered(x, top, width, time_h, msg["time"], BUBBLE_TIME_STYLE, "text.muted")
+    return top + time_h - y
+
+
+def draw_chat_message(pen, x, y, width, msg, menu=True):
+    """Eine Nachricht je nach Art; gibt (Höhe, Menü-Anker oder None) zurück."""
+    if msg["kind"] == "system":
+        return draw_system_message(pen, x, y, width, msg), None
+    if msg["kind"] == "deleted":
+        return draw_deleted(pen, x, y, width), None
+    return draw_bubble(pen, x, y, width, msg, menu)
+
+
+def bubble_section(bp):
+    width = content_width(bp)
+    specimens = [Specimen("Nachrichtenblase · %s" % name, lambda pen, x, y, m=msg: (
+        width, draw_chat_message(pen, x, y, width, m)[0])) for name, msg in BUBBLE_SAMPLES]
+    notes = [
+        "Neue Komponente aus Task 425 (Story 73), hier festgelegt. Eine Nachricht im Verlauf eines Termins in vier"
+        " Arten: fremd, eigen, gelöscht und System. Sie ist für Story 73 (Nutzernachrichten), 74 (Systemnachrichten),"
+        " 419 (Löschen) und 420 (Melden) gemeinsam nötig und gebündelt, damit alle Arten dieselbe Zeile, dieselben"
+        " Abstände und dieselbe Bedienung haben.",
+        "Fremd: Blase links ({bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Innenabstand {space.3}),"
+        " Kopf aus Name ({typography.style.body-s-semibold}, {text.primary}) und Zeit ({typography.style.body-s-regular},"
+        " {text.secondary}) in einer Zeile, sonst die Zeit darunter; Text {typography.style.body-m-regular},"
+        " Zeilenumbrüche bleiben, Abstand {space.1}. Ohne Anzeigename steht message.unknown „Unbekannt“.",
+        "Eigen: Blase rechts ({bg.brand-subtle}, Rahmen {border.brand}), Name message.own „Du“. Der Unterschied"
+        " liegt in Ausrichtung und Beschriftung, nicht nur in der Farbe (K-012 Regel 2).",
+        "Breite der Blase: Spalte minus Button ({size.control}) minus {space.2}, höchstens {size.text-max}. Daneben,"
+        " außen, der Icon-Button message.more „Weitere Aktionen“ mit ellipsis (aria-label, aria-haspopup=menu): rechts"
+        " von fremden, links von eigenen Blasen, oben bündig. Der Inhalt des Menüs gehört zum Bildschirm, nicht zur"
+        " Komponente.",
+        "Gemeldet: unter der Blase message.reported „Von dir gemeldet“ mit info ({size.icon-sm}, {text.secondary},"
+        " {typography.style.body-s-regular}). Der Hinweis ist Text und hängt als aria-describedby an der Blase.",
+        "Gelöscht: Platzhalter message.deleted „Nachricht gelöscht“ mit trash-2 ({text.muted}), Fläche {bg.muted},"
+        " Rahmen {border.default}, {typography.style.body-s-regular}; ohne Name, Zeit und Menü, immer links, so breit"
+        " wie sein Text. Er bleibt an der Stelle der Nachricht.",
+        "System: zentrierte Zeile ohne Fläche und Rahmen: Symbol ({size.icon-sm}, {text.muted}) und Text"
+        " ({typography.style.body-s-regular}, {text.secondary}), darunter die Zeit ({typography.style.caption},"
+        " {text.muted}); ohne Name und ohne Menü. Symbole: clock (verschoben), map-pin (Ort), ban (entfällt),"
+        " refresh-cw (findet wieder statt). Sie ist als Teil der Liste lesbar; Hilfstechnik hört den Text wie bei"
+        " jeder Zeile, role=status ist nicht gesetzt (der Verlauf wird nicht automatisch nachgeladen).",
+        "Semantik: Die Liste ist eine Liste (ul, li je Nachricht); Zeit steht im time-Element mit datetime. Die"
+        " Zeitangabe zeigt die Zeit der Person (S16), bei Systemnachrichten zu Terminzeiten die Zeitzone des Termins.",
+    ]
+    return Section("Nachrichtenblase", specimens, notes)
+
+
 # --- Dialog -----------------------------------------------------------
 
-DIALOG_TITLE = ("dialog.title", "Termin absagen?")
+DIALOG_TITLE = ("dialog.title", "Termin entfallen lassen?")
 DIALOG_BUTTONS = [dict(BUTTON_VARIANTS[1], key="dialog.cancel", sample="Abbrechen"),
-                  dict(BUTTON_VARIANTS[2], key="dialog.confirm", sample="Absagen")]
+                  dict(BUTTON_VARIANTS[2], key="dialog.confirm", sample="Entfallen lassen")]
 DIALOG_TEXT = ("dialog.text", "Alle Eingeladenen erhalten eine Nachricht. Das lässt sich nicht rückgängig machen.")
 
 
@@ -761,12 +995,12 @@ def dialog_section(bp):
          "Breite höchstens {size.text-max}, in der Mitte der Seite (hier links gezeichnet)."),
         "Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.6},"
         " Schatten {shadow.lg} (im Wireframe nicht gezeichnet).",
-        "Titel dialog.title „Termin absagen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
+        "Titel dialog.title „Termin entfallen lassen?“: {typography.style.heading-h2}, {text.primary}; Inhalt dialog.text:"
         " {typography.style.body-m-regular}, {text.secondary}, Abstand {space.3}.",
         "Schließen-Button dialog.close „Schließen“: %d × %d px ({size.control}), rund, Rahmen {border.control}, Symbol"
         " x {text.secondary} ({size.icon-lg}); Escape schließt ebenfalls." % (CONTROL, CONTROL),
         "Aktionen rechtsbündig, Abstand {space.2}: Button sekundär dialog.cancel „Abbrechen“ und Button Gefahr"
-        " dialog.confirm „Absagen“.",
+        " dialog.confirm „Entfallen lassen“.",
         "Fokus beim Öffnen auf das erste Bedienelement, innerhalb des Dialogs gefangen, danach zurück zum"
         " Auslöser; Fokusrahmen {focus.ring}. Die Seite dahinter ist inaktiv (inert).",
         "Die Seite dahinter ist mit {overlay.scrim} abgedunkelt (nicht gezeichnet).",
@@ -1476,7 +1710,7 @@ SYMBOLS = [
     ("chevron-left", "Zurück (Rücklink)", "text.brand"),
     ("clock", "Zeit eines Termins", "text.secondary"),
     ("map-pin", "Ort eines Termins", "text.secondary"),
-    ("ban", "Termin abgesagt (Badge)", "text.secondary"),
+    ("ban", "Termin entfällt (Badge)", "text.secondary"),
     ("ellipsis", "Weitere Aktionen (Menü, Task 270)", "text.primary"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
@@ -1519,7 +1753,7 @@ def symbol_section():
 
 def sections(bp):
     return [button_section(), icon_button_section(), badge_section(), alert_section(bp), card_section(bp), list_section(bp),
-            toggle_section(bp), field_section(bp), dialog_section(bp), sheet_section(bp),
+            toggle_section(bp), field_section(bp), counter_field_section(bp), bubble_section(bp), dialog_section(bp), sheet_section(bp),
             sheet_stacked_section(bp), logo_section(), app_frame_section(bp), team_tile_section(bp), date_tile_section(), next_card_section(bp),
             symbol_section()]
 
@@ -1553,6 +1787,8 @@ MISSING_TOKENS = "\n".join([
     " festgelegt. Datumskachel {size.date-tile} (%d px) und {size.date-tile-large} (%d px)."
     % (DATE_TILE, DATE_TILE_LARGE),
     "· Maße ohne Token: Feldbreite 288 px (Hälfte von {size.text-max}), Höhe des Textbereichs 96 px.",
+    "· Textbereich mit Zähler und Nachrichtenblase: neue Komponenten aus Task 425 (Story 73), hier festgelegt."
+    " Ohne Token: Warnschwelle des Zählers bei 90 Prozent des Limits. Im Symbolsatz fehlt flag für „Melden“.",
     "· Laden: es gibt keinen Spinner; Platzhalterbalken in {bg.muted}, Button zeigt nur Text.",
 ])
 

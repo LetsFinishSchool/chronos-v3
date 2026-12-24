@@ -73,8 +73,12 @@ impl IdentityProvider for Probe {
         self.client.verify_logout_token(token).await
     }
 
-    async fn end_session_url(&self, uri: &str) -> Result<String, IdentityError> {
-        self.client.end_session_url(uri).await
+    async fn end_session_url(
+        &self,
+        uri: &str,
+        id_token_hint: Option<&str>,
+    ) -> Result<String, IdentityError> {
+        self.client.end_session_url(uri, id_token_hint).await
     }
 }
 
