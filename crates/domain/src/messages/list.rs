@@ -182,7 +182,7 @@ fn decode_cursor(text: &str) -> Option<MessageCursor> {
     })
 }
 
-fn entry(
+pub(super) fn entry(
     message: Message,
     caller: Uuid,
     names: &HashMap<Uuid, Option<String>>,

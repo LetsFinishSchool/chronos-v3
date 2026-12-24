@@ -13,9 +13,11 @@ use uuid::Uuid;
 use crate::appointments::AppointmentId;
 
 mod list;
+mod post;
 mod report;
 
 pub use list::{ListMessages, MessageAuthor, MessageEntry, MessageList, MessagePage};
+pub use post::{MessagePost, PostMessage};
 pub use report::{
     MessageReport, MessageReported, REASON_MAX_CHARS, ReportMessage, validate_reason,
 };

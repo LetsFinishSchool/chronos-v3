@@ -3,6 +3,9 @@ title: Nachrichten (Datenmodell und Lesen)
 type: code
 sources:
   - issue:#138
+  - issue:#423
+  - crates/domain/src/messages/post.rs
+  - crates/chronos/tests/message_post.rs
   - crates/chronos/migrations/20261224000000_message.sql
   - crates/domain/src/messages/mod.rs
   - crates/domain/src/messages/list.rs
@@ -30,7 +33,7 @@ Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, L
 - **Stolperstein CHECK und NULL:** wie bei [Termine](termine.md) verwirft ein CHECK nur `FALSE`. Deshalb steht überall ausdrücklich `IS NOT NULL`/`IS NULL`; ein gelöschter Text zusammen mit `deleted_at IS NULL` fällt sonst durch.
 - **`event_id` ist `bigint`, nicht `uuid`** (Abweichung vom Vorschlag im Issue): `outbox.id` ist `bigint`, wie bei `notification.event_id`. Kein Fremdschlüssel; partieller `UNIQUE`-Index `message_event_id_key WHERE event_id IS NOT NULL` (`23505`), damit die Systemnachricht je Ereignis nur einmal entsteht. Importierte Nachrichten (#45) haben `NULL`.
 - **Code:** `chronos_domain::messages` mit `MessageId`, `MessageKind`, `Message`, `NewMessage` (Enum `User`/`System`), `MessageCursor`, `insert_message` (`Option<Message>`: `None`, wenn `ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING` griff), `find_message` (auch gelöschte, ohne Filter auf den Termin), `list_messages_of_appointment(appointment, before, limit)` (die neuesten `limit` vor dem Cursor `(created_at, id)`, aufsteigend ausgegeben; nächste Seite = erste Nachricht der Seite als Cursor), `BODY_MAX_CHARS`, `validate_body` (trimmt, zählt Unicode-Zeichen, `ValidationError` mit `field = body`, `reason` `empty`/`too_long`, `max`). `insert_message` prüft nicht, die Datenbank schützt.
-- **Bereinigung:** `purge_appointments` löscht `message` vor dem Termin; ohne das scheitert der Fremdschlüssel (`23503`) und rollt die ganze Bereinigung zurück. Test in `team_purge.rs`. Verlauf zu Nachrichten gibt es noch nicht; schreibt eine spätere Operation welchen, muss die Bereinigung ihn mit entfernen.
+- **Bereinigung:** `purge_appointments` löscht `message` vor dem Termin; ohne das scheitert der Fremdschlüssel (`23503`) und rollt die ganze Bereinigung zurück. Test in `team_purge.rs`. Den Verlauf der Nachrichten (`object_kind = 'message'`, Objekt = Nachricht) löscht die Bereinigung vor den Nachrichten (#423); jede weitere Operation mit Verlauf zu Nachrichten bleibt damit abgedeckt, solange sie die Nachricht als Objekt nimmt.
 - **Tests:** `messages_schema.rs` (alle Bedingungen, Eindeutigkeit, Fremdschlüssel, Mehrbyte-Text mit genau 2000 Zeichen, gelöschter Text, Systemnachricht ohne `params`, Rechte), `messages.rs` (Kreis, `ON CONFLICT`, Sortierung bei gleicher `created_at`, Cursor-Seiten), Unit-Tests von `validate_body`.
 
 ## Lesen: `message.list` (#422)
@@ -43,11 +46,19 @@ Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, L
 - **Tests** `message_list.rs`: Reihenfolge, Seiten am Rand (`limit` und `limit + 1`, Seiten zu 2, 2 und 1), Platzhalter, Systemnachricht, `mine`, Autor ohne Namen, Unter-Team, Gast, alle `not_found`-Fälle, kein Verlauf, Schema-Snapshot. Stolperstein: Soft-Delete per SQL braucht `deletion_group_id` (CHECK `*_deletion_state`).
 - **Lokaler Lauf:** Ist Port 54329 durch einen anderen Worktree belegt, eine eigene Datenbank (`postgres:19`, `tools/db/init-roles.sql`, anderer Port) starten und mit `cargo sqlx migrate run --source crates/chronos/migrations` migrieren; `cargo sqlx prepare` bricht sonst halb ab und löscht `.sqlx/*.json` (mit `git checkout -- .sqlx` zurückholen).
 
+## Operation `message.post` (#423)
+
+- **Code:** `messages/post.rs` (`MessagePost`, `Mode::Write`, Scope `Authenticated`), Eingabe `appointment_id`, `body`; Ausgabe `MessageEntry` aus `messages/list.rs` (siehe oben), gebaut mit derselben Funktion `entry` wie `message.list` (Anzeigename des Autors per Abfrage auf `person`; `mine = true`).
+- **Ablauf:** Team des lebenden Termins lesen, `lock_member_team_shared` (sonst `not_found`, auch für Gäste, Geschwister-Team, gelöschte Termine und Teams), `SELECT … FOR SHARE` auf den Termin, dann Regeln, dann `validate_body`. Die Reihenfolge Berechtigung, Termin-Zustand, Text ist getestet (ungültiger Text bei Fremden bleibt `not_found`, bei abgesagtem Termin `cancelled`).
+- **Regeln:** `status = 'cancelled'` → `validation_error` `field: appointment`, `reason: cancelled`; `COALESCE(ends_at, starts_at) < now()` → `ended` (`now()` je Transaktion, ein laufendes Treffen nimmt noch an, eine Frist nur bis zu ihrem Zeitpunkt). Abgesagt geht vor vorbei.
+- **Verlauf und Ereignis:** `record_change` Aktion `message.post`, Objekt `message` mit der Kennung der Nachricht. Der Verlauf speichert seit #173 keinen Zustand, die Zuordnung zum Termin steht in `message`. Ereignis `message.posted` mit `id`, `appointment_id`, `team_id`, **kein Text** in beiden (Test sucht den Text in `history` und `outbox`). Kein Verbraucher: Benachrichtigung ist ein eigener Task.
+- **Tests:** `message_post.rs` (Anlegen, Unter-Team, `not_found`-Fälle mit gültigem und ungültigem Text, `cancelled`/`ended`, laufend und Frist, 2000/2001 Zeichen mit Mehrbyte, leer, Rollback über Trigger auf `outbox`, Probelauf, Warten auf festgehaltenes Absagen/Löschen, parallel mit `appointment.cancel|delete` und `team.delete`, Schema-Snapshot), `cli.rs`, `team_purge.rs` (Verlauf der Nachrichten).
+
 ## Melden: `message.report` und `message_report` (#427)
 
 - **Tabelle** (Migration `20261224010000_message_report.sql`): `message_report (id, message_id → message, reporter_id → person, reason, body_copy, created_at)`; `message_report_reason_length` (1 bis 500, `char_length`), `UNIQUE (message_id, reporter_id)`, Index auf `message_id`. `body_copy` ist der Text zum Zeitpunkt der Meldung und bleibt, wenn `message.body` beim Löschen auf `NULL` geht. `chronos_app` darf nicht ändern (`REVOKE UPDATE`), aber **löschen**: Die Bereinigung läuft als `chronos_app` (eine eigene Rolle gibt es nicht), ein `REVOKE DELETE` bräche sie.
 - **Operation** `messages/report.rs`, `Mode::Write`, `Scope::Authenticated`. Ablauf: Nachricht samt Termin lesen (unbekannt oder Termin gelöscht → `not_found`), `lock_member_team_shared` (Nichtmitglied, Team gelöscht → `not_found`, **vor** allen Regeln), Nachricht `FOR SHARE` lesen (Textkopie passt zum geprüften Stand), dann Regeln: `system`, `deleted`, `own` (alle `field = message`), danach Begründung (`field = reason`, `empty`/`too_long` mit `max`, getrimmt, Unicode-Zeichen). Melden geht auch nach Ende, Absage oder Entfallen des Termins. Zweite Meldung: `ON CONFLICT DO NOTHING`, Ergebnis `{ reported: true, already_reported: true }`, nichts ändert sich (auch kein Verlauf, die erste Begründung bleibt).
 - **Verlauf:** `message.report` auf Objekt `message`, ohne Begründung und Text; kein Ereignis, keine Benachrichtigung, keine Ausblendung (PO 2026-12-23).
-- **Bereinigung:** `purge_appointments` löscht jetzt zuerst `message_report` und den Verlauf der Nachrichten (`object_kind = 'message'`), dann `message`; Test in `team_purge.rs`.
+- **Bereinigung:** `purge_appointments` löscht zuerst `message_report`, dann den Verlauf der Nachrichten (seit #423), dann `message`; Tests in `team_purge.rs`.
 - **`message.list`:** `reported_by_me` (`bool`, erforderlich) je `MessageEntry`; eine Abfrage `message_report WHERE reporter_id = … AND message_id = ANY(Seite)` statt `EXISTS` je Zeile (das `Message`-Modell bleibt unverändert).
 - **Stolpersteine:** `history` hat keine Spalte `new_state` oder `previous_state` mehr (#173). Die Liste der Operationen in `cli.rs` (`schema_lists_the_registered_operations`) muss jede neue Operation nennen.
