@@ -5,11 +5,11 @@ import { expectNoA11yViolations } from "./support/axe";
 import { fillWhen } from "./support/appointment-form";
 import { queryRows } from "./support/db";
 
-// Story #15 „Termin ändern, verschieben und absagen“: Verlauf und Ereignisse je Aktion prüft der erste Test per psql (wie in #98),
+// Story #15 „Termin ändern, verschieben und entfallen lassen“: Verlauf und Ereignisse je Aktion prüft der erste Test per psql (wie in #98),
 // Bedienbarkeit auf 320 px, Tastatur und Barrierefreiheit die weiteren.
 
-test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
-  test("Verlaufseinträge und Ereignisse je Aktion: Ändern, Verschieben, Absagen", async ({ page, request }) => {
+test.describe("Story #15: Termin ändern, verschieben und entfallen lassen", () => {
+  test("Verlaufseinträge und Ereignisse je Aktion: Ändern, Verschieben, Entfallenlassen", async ({ page, request }) => {
     const fixture = await createFixture(request);
     const person = personOf(fixture.team.id);
     const moved = new Date(Date.now() + 14 * 86_400_000).toISOString().slice(0, 10);
@@ -28,7 +28,7 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
       await expect(page.getByRole("dialog")).toHaveCount(0);
 
       dialog = await openCancel(page, fixture.title);
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
 
       const history = queryRows(
@@ -56,12 +56,12 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
     }
   });
 
-  test("abgesagt: keine Bearbeiten-Aktion, Menü und Seite bleiben bedienbar", async ({ page, request }) => {
+  test("entfällt: keine Bearbeiten-Aktion, Menü und Seite bleiben bedienbar", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       const dialog = await openCancel(page, fixture.title);
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(editButton(page, fixture.title)).toHaveCount(0);
       await expect(page.getByRole("heading", { level: 1, name: fixture.title })).toBeVisible();
@@ -70,7 +70,7 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
     }
   });
 
-  test("auf 320 px bedienbar: nichts läuft über, Aktionen stehen im Blick, Speichern und Absagen gelingen", async ({ page, request }) => {
+  test("auf 320 px bedienbar: nichts läuft über, Aktionen stehen im Blick, Speichern und Entfallenlassen gelingen", async ({ page, request }) => {
     await page.setViewportSize({ width: 320, height: 568 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     const fixture = await createFixture(request);
@@ -97,7 +97,7 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
       const menu = (await page.getByRole("menu").boundingBox())!;
       expect(menu.x).toBeGreaterThanOrEqual(0);
       expect(menu.x + menu.width).toBeLessThanOrEqual(320);
-      await page.getByRole("menuitem", { name: /^Absagen/ }).click();
+      await page.getByRole("menuitem", { name: /^Entfallen lassen/ }).click();
       const cancel = page.getByRole("dialog");
       const buttons = await cancel.getByRole("button").all();
       for (const button of buttons) {
@@ -105,14 +105,14 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
         expect(b.x + b.width).toBeLessThanOrEqual(320);
         expect(b.y + b.height).toBeLessThanOrEqual(568);
       }
-      await cancel.getByRole("button", { name: "Termin absagen" }).click();
+      await cancel.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
     } finally {
       fixture.cleanup();
     }
   });
 
-  test("Tastatur: Bearbeiten und Absagen ohne Maus, Escape gibt den Fokus zurück", async ({ page, request }) => {
+  test("Tastatur: Bearbeiten und Entfallenlassen ohne Maus, Escape gibt den Fokus zurück", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
@@ -127,8 +127,8 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
       await moreButton(page, fixture.title).focus();
       await page.keyboard.press("Enter");
       await page.keyboard.press("Enter");
-      const cancel = page.getByRole("dialog", { name: `Termin „${fixture.title}“ absagen?` });
-      await expect(cancel.getByRole("button", { name: "Nicht absagen" })).toBeFocused();
+      const cancel = page.getByRole("dialog", { name: `Termin „${fixture.title}“ entfallen lassen?` });
+      await expect(cancel.getByRole("button", { name: "Termin behalten" })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(moreButton(page, fixture.title)).toBeFocused();
@@ -139,15 +139,15 @@ test.describe("Story #15: Termin ändern, verschieben und absagen", () => {
 });
 
 const LANGUAGES = [
-  { locale: "de-DE", edit: /bearbeiten$/, more: /^Weitere Aktionen/, cancelItem: /^Absagen/, cancelButton: "Termin absagen", save: "Speichern", editTitle: "Termin bearbeiten", wrong: "Titel" },
+  { locale: "de-DE", edit: /bearbeiten$/, more: /^Weitere Aktionen/, cancelItem: /^Entfallen lassen/, cancelButton: "Termin entfallen lassen", save: "Speichern", editTitle: "Termin bearbeiten", wrong: "Titel" },
   { locale: "en-GB", edit: /^Edit appointment/, more: /^More actions/, cancelItem: /^Cancel/, cancelButton: "Cancel appointment", save: "Save", editTitle: "Edit appointment", wrong: "Title" },
 ] as const;
 
 for (const language of LANGUAGES) {
-  test.describe(`Barrierefreiheit von Bearbeiten und Absagen, ${language.locale}`, () => {
+  test.describe(`Barrierefreiheit von Bearbeiten und Entfallenlassen, ${language.locale}`, () => {
     test.use({ locale: language.locale });
 
-    test("Detail, Menü, Dialoge, Feldfehler und abgesagter Termin: axe ohne Verstöße", async ({ page, request }) => {
+    test("Detail, Menü, Dialoge, Feldfehler und entfallender Termin: axe ohne Verstöße", async ({ page, request }) => {
       const fixture = await createFixture(request);
       try {
         await page.goto(`/termine/${fixture.id}`);
