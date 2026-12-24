@@ -9,7 +9,7 @@ use uuid::Uuid;
 use super::token::GuestToken;
 use crate::actor::{PersonId, Principal};
 use crate::error::Error;
-use crate::invite_links::{InviteLink, InviteLinkId, InviteLinkTarget, is_valid};
+use crate::invite_links::{InviteLink, InviteLinkId, InviteLinkTarget, find_valid_by_id, is_valid};
 use crate::person_name::validate_person_name;
 
 /// Name des Eingabefelds im `validation_error`.
@@ -79,11 +79,12 @@ impl GuestStore {
         let cookie = generate()?;
         let return_token = generate()?;
         let mut tx = self.pool.begin().await?;
-        // Geprüft in der Transaktion des Anlegens, nicht aus dem Wert des Aufrufers: Zwischen
-        // `find_valid` und `join` kann der Link widerrufen worden sein.
-        if !is_valid(&mut tx, link.id).await? {
+        // Gültigkeit und Ziel kommen aus der Datenbank, nicht aus dem Wert des Aufrufers: Der
+        // Link kann zwischen `find_valid` und `join` widerrufen worden sein, und `link.target`
+        // ist beschreibbar, würde den Gast sonst in ein beliebiges Team bringen.
+        let Some(link) = find_valid_by_id(&mut tx, link.id).await? else {
             return Err(GuestError::LinkInvalid);
-        }
+        };
         let person: Uuid = sqlx::query_scalar(
             "INSERT INTO person (kind, display_name) VALUES ('guest', $1) RETURNING id",
         )

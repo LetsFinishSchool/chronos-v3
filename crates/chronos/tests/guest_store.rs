@@ -215,12 +215,22 @@ async fn cookie_and_return_token_are_stored_only_as_hashes(pool: PgPool) {
 async fn person_session_and_membership_are_created_in_one_transaction(pool: PgPool) {
     let w = world(&pool).await;
     let store = GuestStore::new(pool.clone());
-    // Ein Link, dessen Ziel-Team nicht existiert: Person und Sitzung sind schon eingefügt, wenn
-    // die Mitgliedschaft am Fremdschlüssel scheitert. Nichts davon darf bleiben.
-    let mut broken = team_link(&pool, &w, w.parent).await;
-    broken.target = InviteLinkTarget::Team(Uuid::new_v4());
+    // Die Mitgliedschaft entsteht als Letztes; scheitert sie, dürfen Person und Sitzung nicht
+    // bleiben.
+    sqlx::raw_sql(
+        "CREATE FUNCTION refuse_membership() RETURNS trigger LANGUAGE plpgsql AS \
+         $$ BEGIN RAISE EXCEPTION 'refused'; END $$; \
+         CREATE TRIGGER refuse BEFORE INSERT ON membership \
+         FOR EACH ROW EXECUTE FUNCTION refuse_membership();",
+    )
+    .execute(&pool)
+    .await
+    .unwrap();
 
-    let error = store.join(&broken, "Emil").await.unwrap_err();
+    let error = store
+        .join(&team_link(&pool, &w, w.parent).await, "Emil")
+        .await
+        .unwrap_err();
 
     assert!(matches!(error, GuestError::Database(_)));
     assert_eq!(
@@ -229,6 +239,19 @@ async fn person_session_and_membership_are_created_in_one_transaction(pool: PgPo
     );
     assert_eq!(count(&pool, "SELECT count(*) FROM guest").await, 0);
     assert_eq!(count(&pool, "SELECT count(*) FROM membership").await, 0);
+}
+
+#[sqlx::test]
+async fn a_manipulated_target_does_not_choose_the_team(pool: PgPool) {
+    let w = world(&pool).await;
+    let store = GuestStore::new(pool.clone());
+    let mut tampered = team_link(&pool, &w, w.parent).await;
+    tampered.target = InviteLinkTarget::Team(w.child.uuid());
+
+    let (cookie, _) = store.join(&tampered, "Fynn").await.unwrap();
+
+    let guest = resolved(&store, &cookie).await.unwrap().id();
+    assert_eq!(memberships(&pool, guest).await, vec![w.parent.uuid()]);
 }
 
 #[sqlx::test]
@@ -287,6 +310,35 @@ async fn revoking_the_link_makes_the_cookie_useless_at_once(pool: PgPool) {
     revoke(&pool, &link).await;
 
     assert!(resolved(&store, &cookie).await.is_none());
+    assert!(
+        store
+            .exchange_return(&return_token)
+            .await
+            .unwrap()
+            .is_none()
+    );
+}
+
+#[sqlx::test]
+async fn exchange_return_gives_nothing_after_revocation_and_expiry(pool: PgPool) {
+    let w = world(&pool).await;
+    let store = GuestStore::new(pool.clone());
+    let link = team_link(&pool, &w, w.parent).await;
+    let (_, return_token) = store.join(&link, "Tom").await.unwrap();
+    assert!(
+        store
+            .exchange_return(&return_token)
+            .await
+            .unwrap()
+            .is_some()
+    );
+
+    sqlx::query("UPDATE invite_link SET expires_at = now() - interval '1 second' WHERE id = $1")
+        .bind(link.id.uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+
     assert!(
         store
             .exchange_return(&return_token)

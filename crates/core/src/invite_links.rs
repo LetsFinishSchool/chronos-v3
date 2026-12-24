@@ -72,6 +72,15 @@ pub async fn find_valid_at(
     find(connection, Some(token.hash().as_slice()), None, now).await
 }
 
+/// Der Link zur Kennung, wenn er jetzt gilt. Für Aufrufer, die Ziel und Gültigkeit aus der
+/// Datenbank lesen müssen statt aus einem Wert, den ihnen jemand gegeben hat.
+pub async fn find_valid_by_id(
+    connection: &mut PgConnection,
+    link: InviteLinkId,
+) -> Result<Option<InviteLink>, sqlx::Error> {
+    find(connection, None, Some(link.uuid()), None).await
+}
+
 /// Ob der Link jetzt gilt; für Gast-Sitzungen bei jedem Zugriff.
 pub async fn is_valid(
     connection: &mut PgConnection,
