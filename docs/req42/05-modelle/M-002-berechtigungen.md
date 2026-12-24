@@ -22,7 +22,9 @@ Alle Mitglieder eines Teams sind gleichberechtigt. Labels ([F-007](https://githu
 | Auf Termin antworten, Nachricht schreiben | eingeladene Mitglieder und Personen mit gültigem Link |
 | Eigene Antwort, Einstellungen, Feed-Link ändern | nur die Person selbst |
 
-**Vererbung:** Mitgliedschaft wird **nach oben** vererbt: Mitglieder eines Unter-Teams sind auch Mitglieder aller übergeordneten Teams. Gäste über Einladungslink sind nur Mitglied des konkreten Teams, für das sie eingeladen wurden.
+**Keine Vererbung:** Zwischen Teams wird Mitgliedschaft nicht vererbt, weder nach oben noch nach unten. Sie gilt nur für das Team selbst, auch die Gast-Mitgliedschaft über Einladungslink. Stattdessen gilt eine **Voraussetzung**: Wer Mitglied eines Unter-Teams werden will, muss Mitglied des Oberteams sein. Ausnahme sind Gäste über einen Gast-Link, sie brauchen keine Mitgliedschaft im Oberteam.
+
+**Hinzufügen:** Personen werden direkt nur zu Unter-Teams hinzugefügt (Voraussetzung: Mitglied des Oberteams). Zu Wurzel-Teams kommen Personen nur per Einladungslink.
 
 **Sichtbarkeit von Unter-Teams:** Mitglieder eines Teams sehen im Team-Baum zusätzlich Namen und Platz aller Unter-Teams beliebiger Tiefe, auch wenn sie dort nicht Mitglied sind. Weitere Inhalte (Termine, Mitglieder, Veranstaltungen) und alle Aktionen bleiben den Mitgliedern des jeweiligen Teams vorbehalten. Gäste sehen nur das Team, für das sie eingeladen wurden.
 

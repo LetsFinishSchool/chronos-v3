@@ -13,7 +13,7 @@ verknuepft: [SH-001]
 
 Alles mit **(?)** in req42 ist vorläufig. Bündelung:
 
-**Entschieden am 2026-11-20 (Entwurf):** Mitgliedschaft erbt nach oben, Gäste nicht; jedes Mitglied darf entfernen/löschen, mit Änderungsverlauf; Mindestteilnehmerzahl entfällt; Veranstaltung ist nur interne Klammer.
+**Entschieden am 2026-11-20 (Entwurf):** Mitgliedschaft erbt nach oben, Gäste nicht (**überholt** seit 2026-12-24: keine Vererbung zwischen Teams, Mitgliedschaft im Oberteam ist Voraussetzung, siehe [M-002](../05-modelle/M-002-berechtigungen.md)); jedes Mitglied darf entfernen/löschen, mit Änderungsverlauf; Mindestteilnehmerzahl entfällt; Veranstaltung ist nur interne Klammer.
 
 **Entschieden (Runde 5):** Mehrsprachigkeit Deutsch/Englisch; PR-Regeln sind keine Randbedingung (RB-007 entfallen); alles ist rückgängig machbar; Kosten je Benutzer/Team mit Einzelposten; Serientermine mit vollem RRULE und Schulferien-Ausnahmen; KI-Assistent mit Freigabe vor Schreiben; dauerhafte Zeitraumsregeln; schlanke Web-UI.
 

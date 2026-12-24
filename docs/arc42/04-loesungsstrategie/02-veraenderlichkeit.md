@@ -19,7 +19,7 @@ Das Projekt ist agil: Anforderungen kommen und gehen. Statt Zukünftiges zu rate
 | **Sprachen** | DE, EN | Weitere Sprache ohne Umbau ([RB-001](../../req42/07-randbedingungen/RB-001-mehrsprachigkeit.md)). |
 | **KI-Anbieter** | EU-Anbieter über KI-Gateway, anbieterneutral ([ADR-006](../09-entscheidungen/ADR-006-ki-anbindung.md)) | Anbieter- und Modellwechsel als Gateway-Konfiguration, ohne Änderung an Chronos. |
 | **Identität** | Keycloak | Gäste und Konten teilen ein Personenkonzept; ein anderer Identitätsdienst berührt nur den Zugang. |
-| **Berechtigungsmodell** | alle Mitglieder gleichberechtigt, Vererbung nach oben | Berechtigungsprüfung an einer Stelle; Rollen nachrüstbar, falls die Zielgruppe wächst ([RA-001](../../req42/12-risiken-annahmen/RA-001-zielgruppe-sind-leitungsteams.md)). |
+| **Berechtigungsmodell** | alle Mitglieder gleichberechtigt, keine Vererbung zwischen Teams | Berechtigungsprüfung an einer Stelle; Rollen nachrüstbar, falls die Zielgruppe wächst ([RA-001](../../req42/12-risiken-annahmen/RA-001-zielgruppe-sind-leitungsteams.md)). |
 | **Kalender-Ausgaben** | webcal-Feed | Weitere Ausgabeformate als Leser des Fachmodells. |
 | **Datenquellen** | chronos-root (einmalig) | Import-Pfad vom Betrieb getrennt, wiederholbar. |
 | **Entfallende Funktionen** | z. B. Mindestteilnehmerzahl, Freundschaften | Funktion lässt sich entfernen, ohne andere Bereiche anzufassen. |
