@@ -1,12 +1,16 @@
 //! Die zentrale Mitgliedschaftsregel (M-002): Eine Person ist Mitglied eines Teams, wenn sie
 //! dort oder in einem Unter-Team beliebiger Tiefe eine Zeile in `membership` hat. Ein Gast ist
-//! nur Mitglied der Teams mit eigener Zeile. Gelöschte Teams (#33) zählen nicht, auch nicht als
+//! nur Mitglied der Teams mit eigener Zeile, und nur solange der Link gilt, über den er
+//! beigetreten ist: Widerruf oder Ablauf des Links lässt alle Mitgliedschaften seiner Gäste
+//! sofort wirkungslos werden. Gelöschte Teams (#33) zählen nicht, auch nicht als
 //! Weg: Eine Zeile in einem gelöschten Unter-Team macht niemanden zum Mitglied des Oberteams.
 //!
 //! `is_member`, `teams_of` und `members_of_inherited` setzen dieselbe Regel in SQL um (von oben
 //! nach unten, von unten nach oben und für alle Personen eines Teams); wer sie ändert, ändert
-//! alle und [`inherits_membership`].
+//! alle und [`inherits_membership`]. Die Gültigkeit des Gast-Links gilt in `is_member` und
+//! `teams_of` über [`counts_for`]; `members_of_inherited` kennt nur Personen.
 
+use chronos_core::invite_links::{InviteLinkId, is_valid};
 use chronos_core::{ActorKind, PersonId};
 use sqlx::PgConnection;
 
@@ -18,6 +22,29 @@ pub(super) const fn inherits_membership(kind: ActorKind) -> bool {
     matches!(kind, ActorKind::Person)
 }
 
+/// Zählen die Mitgliedschaften dieser Person überhaupt? Für Personen und die Regel immer; für
+/// einen Gast nur mit Gast-Sitzung und gültigem Link. Ein Gast ohne Gast-Sitzung (es gibt keine
+/// Zeile, die ihn an einen Link bindet) zählt nicht.
+async fn counts_for(connection: &mut PgConnection, person: PersonId) -> Result<bool, sqlx::Error> {
+    let row = sqlx::query!(
+        r#"SELECT person.kind AS "kind!", guest.link_id AS "link_id?"
+           FROM person
+           LEFT JOIN guest ON guest.person_id = person.id
+           WHERE person.id = $1"#,
+        person.uuid()
+    )
+    .fetch_optional(&mut *connection)
+    .await?;
+    match row {
+        None => Ok(false),
+        Some(row) if row.kind != ActorKind::Guest.as_db() => Ok(true),
+        Some(row) => match row.link_id {
+            Some(link) => is_valid(connection, InviteLinkId::new(link)).await,
+            None => Ok(false),
+        },
+    }
+}
+
 /// Ist die Person Mitglied des Teams, direkt oder (bei Personen, nicht bei Gästen) über ein
 /// Unter-Team? Ein unbekanntes oder gelöschtes Team ergibt `false`.
 pub async fn is_member(
@@ -25,6 +52,9 @@ pub async fn is_member(
     person: PersonId,
     team: TeamId,
 ) -> Result<bool, sqlx::Error> {
+    if !counts_for(&mut *connection, person).await? {
+        return Ok(false);
+    }
     // Die Rekursion steigt vom Team in die lebenden Unter-Teams, aber nur, wenn die Person
     // kein Gast ist; für Gäste besteht `scope` aus dem Team allein.
     let found = sqlx::query_scalar!(
@@ -124,6 +154,9 @@ pub async fn teams_of(
     connection: &mut PgConnection,
     person: PersonId,
 ) -> Result<Vec<Team>, sqlx::Error> {
+    if !counts_for(&mut *connection, person).await? {
+        return Ok(Vec::new());
+    }
     let rows = sqlx::query!(
         r#"WITH RECURSIVE reachable (id) AS (
                SELECT team.id

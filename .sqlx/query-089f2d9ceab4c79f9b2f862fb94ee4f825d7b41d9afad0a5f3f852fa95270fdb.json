@@ -1,0 +1,40 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT person.kind AS \"kind!\", guest.link_id AS \"link_id?\"\n           FROM person\n           LEFT JOIN guest ON guest.person_id = person.id\n           WHERE person.id = $1",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "link_id?",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "guest",
+            "name": "link_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false,
+      true
+    ]
+  },
+  "hash": "089f2d9ceab4c79f9b2f862fb94ee4f825d7b41d9afad0a5f3f852fa95270fdb"
+}
