@@ -70,16 +70,17 @@ TEAM = "Jugendkreis"
 # --- Beispieldaten (erfunden; „heute“ ist Montag, der 14. Dezember 2026, 14:30 Uhr) ---------------------------
 
 TERMIN_ENTRIES = [
-    dict(text="Emma Brandt hat geantwortet", time="vor 5 Minuten"),
+    dict(text="Emma Brandt hat zugesagt", time="vor 5 Minuten"),
     dict(text="Jonas Keller hat den Termin geändert", time="vor 2 Stunden"),
-    dict(text="Lena Vogt hat geantwortet", time="vor 3 Stunden"),
+    dict(text="Lena Vogt hat abgesagt", time="vor 3 Stunden"),
     dict(text="Emma Brandt hat den Termin wieder stattfinden lassen", time="12. Dez., 18:52 Uhr"),
     dict(text="Emma Brandt hat den Termin entfallen lassen", time="12. Dez., 18:40 Uhr"),
+    dict(text="Mia Sommer hat geantwortet", time="9. Dez., 08:30 Uhr"),
     dict(text="Jonas Keller hat den Termin angelegt", time="8. Dez., 09:15 Uhr"),
 ]
 
 KINDS_ENTRIES = [
-    dict(text="Emma Brandt hat geantwortet", time="gerade eben"),
+    dict(text="Emma Brandt hat zugesagt", time="gerade eben"),
     dict(text="Eine Regel hat den Termin entfallen lassen", time="vor 40 Minuten"),
     dict(text="Eine unbekannte Person hat den Termin geändert", time="12. Dez., 18:40 Uhr"),
     dict(slot="Durch Assistent im Auftrag von <Name> (Story 85)"),
@@ -88,11 +89,13 @@ KINDS_ENTRIES = [
 
 BUNDLE_NAMES = ["Zeltlager-Team", "Bezirk Süd", "Küche"]
 TEAM_ENTRIES = [
-    dict(text="Mia Sommer hat auf „Winterfahrt“ geantwortet", time="vor 12 Minuten"),
+    dict(text="Mia Sommer hat auf „Winterfahrt“ zugesagt", time="vor 12 Minuten"),
     dict(text="Jonas Keller hat den Termin „Winterfahrt“ geändert", time="vor 1 Stunde"),
     dict(text="Jonas Keller hat 3 Teams gelöscht", time="vor 2 Stunden", bundle=BUNDLE_NAMES),
     dict(text="Emma Brandt hat das Team umbenannt", time="12. Dez., 19:03 Uhr"),
     dict(text="Emma Brandt hat den Termin „Anmeldeschluss Winterfahrt“ angelegt", time="10. Dez., 20:15 Uhr"),
+    dict(text="Ben Hartmann hat auf „Winterfahrt“ abgesagt", time="9. Dez., 17:45 Uhr"),
+    dict(text="Lena Vogt hat auf „Winterfahrt“ geantwortet", time="9. Dez., 08:10 Uhr"),
     dict(text="Jonas Keller hat das Team angelegt", time="8. Dez., 09:10 Uhr"),
 ]
 TEAM_EXPANDED = [dict(e, expanded=True) if e.get("bundle") else e for e in TEAM_ENTRIES]
@@ -290,14 +293,17 @@ SENTENCE_NOTE = (
     " {space.4} seitlich, {space.3} oben und unten): ein Satz mit Akteur, Aktion und Objekt in"
     " {typography.style.body-m-regular}, {text.primary}, etwa history-appointment-created „{ $actor } hat den Termin"
     " angelegt“. Neueste zuerst. Aktionen in Worten: angelegt, umbenannt, geändert, entfallen lassen, wieder"
-    " stattfinden lassen (Wortwahl Story 391), gelöscht, wiederhergestellt, geantwortet. Ein Fluent-Schlüssel je"
+    " stattfinden lassen (Wortwahl Story 391), gelöscht, wiederhergestellt, zugesagt, abgesagt, geantwortet. Ein Fluent-Schlüssel je"
     " Kombination aus Objekt und Aktion, damit Artikel und Endung stimmen (ADR-010). Ab Tablet steht der Zeitpunkt"
     " rechts in einer Spalte, auf Mobil unter dem Satz, damit nichts horizontal scrollt."
 )
 
 STATE_NOTE = (
-    "Der Verlauf kennt keinen Zustand (K-004): Er zeigt, dass etwas geändert wurde, nicht den alten Wert, und bei"
-    " Antworten nicht, ob zu- oder abgesagt wurde („hat geantwortet“). Rückgängig machen gibt es nicht."
+    "Der Verlauf kennt keinen Zustand (K-004): Er zeigt, dass etwas geändert wurde, nicht den alten Wert. Bei"
+    " Antworten hält schon der Aktionsname den Wert fest (PO 2026-12-24, Aktionen response.accepted und"
+    " response.declined): history-response-accepted „{ $actor } hat zugesagt“, history-response-declined „{ $actor }"
+    " hat abgesagt“. Ältere Einträge ohne Wert (Aktion response.set) zeigen history-response-set „{ $actor } hat"
+    " geantwortet“; beide Fassungen stehen nebeneinander in der Liste. Rückgängig machen gibt es nicht."
 )
 
 TERMIN_NOTES = [
@@ -307,7 +313,7 @@ TERMIN_NOTES = [
     " Team ({typography.style.body-m-regular}, {text.secondary}). Abstand der Teile {space.6}.",
     SENTENCE_NOTE, STATE_NOTE, TIME_NOTE,
     "Der Termin-Verlauf zeigt den Termin und seine Antworten: angelegt, geändert, entfallen lassen, wieder stattfinden"
-    " lassen, gelöscht, wiederhergestellt, geantwortet. Der Name des Termins steht nicht in jedem Satz, er steht in"
+    " lassen, gelöscht, wiederhergestellt, zugesagt, abgesagt, geantwortet (ältere Einträge). Der Name des Termins steht nicht in jedem Satz, er steht in"
     " der Kopfzeile. Wer ihn sieht: Mitglieder des Teams, auch über ein Unter-Team (M-002).",
 ]
 
@@ -394,7 +400,8 @@ TEAM_NOTES = [
     " Termin-Verlauf.",
     "Der Team-Verlauf enthält auch die Einträge der Termine des Teams (auch gelöschter) und deren Antworten: Der"
     " Satz nennt dann den Titel des Termins („hat den Termin „Winterfahrt“ geändert“, „hat auf „Winterfahrt“"
-    " geantwortet“), bei Aktionen am Team „das Team“. Unter-Teams haben einen eigenen Verlauf.",
+    " zugesagt“, „… abgesagt“, bei älteren Einträgen „… geantwortet“),"
+    " bei Aktionen am Team „das Team“. Unter-Teams haben einen eigenen Verlauf.",
     STATE_NOTE,
 ]
 
@@ -488,8 +495,8 @@ CANVAS_NOTES = [
     " Laden, Fehler, Nicht gefunden und Ohne Anmeldung. Nicht Teil: Umsetzung der Oberfläche (Ticket 417), die"
     " Operation (Ticket 414), die Seite „Gelöscht“ (Wireframe Ticket 409), Rückgängig machen beliebiger Änderungen.",
     "Entscheidungen des Product Owners vom 2026-12-23: Der Verlauf zeigt auch die Antworten. Er kennt keinen Zustand"
-    " (K-004): Er zeigt, dass etwas geändert wurde, nicht den alten Wert, und bei Antworten nicht, ob zu- oder"
-    " abgesagt wurde („hat geantwortet“). Ort und Zugang sind Vorschläge des Wireframes; der Product Owner prüft sie"
+    " (K-004): Er zeigt, dass etwas geändert wurde, nicht den alten Wert. Änderung des Product Owners vom 2026-12-24:"
+    " Bei Antworten steht „hat zugesagt“ oder „hat abgesagt“, ältere Einträge ohne Wert „hat geantwortet“. Ort und Zugang sind Vorschläge des Wireframes; der Product Owner prüft sie"
     " im Pull Request.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
