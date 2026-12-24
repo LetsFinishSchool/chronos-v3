@@ -60,6 +60,7 @@ BTN_RETRY = dict(SECONDARY, key="guest-retry", sample="Erneut versuchen", icon="
 
 NAME_SPEC = dict(hint="Alle, die diesen Termin sehen, können deinen Namen lesen.",
                  error="Bitte gib deinen Namen an.")
+NAME_SPEC_TEAM = dict(NAME_SPEC, hint="Alle im Team %s können deinen Namen lesen." % TEAM_NAME)
 NAME_SPEC_TOO_LONG = dict(NAME_SPEC, error="Der Name darf höchstens %d Zeichen lang sein." % NAME_MAX)
 TOO_LONG_NAME = "Anna Katharina Elisabeth Charlotte von Berg-Hohenstein-Rosenthal zu Nordhausen-Südfeld"
 
@@ -394,7 +395,7 @@ DEADLINE_JK = tl.appt("Anmeldeschluss Winterfahrt", TEAM_NAME, sd.DEADLINE, ("Do
 TEAM_ROWS = [
     ("Diese Woche", [
         DEADLINE_JK,
-        tl.appt("Winterfahrt", TEAM_NAME, sd.MEETING, ("Fr", "18", "Dez"), "18:00 Uhr – So, 20.12., 14:00 Uhr",
+        tl.appt("Winterfahrt", TEAM_NAME, sd.MEETING, ("Fr", "18", "Dez"), "Fr 18:00 – So 14:00 Uhr",
                 "Jugendherberge Hohenfels", answer=YES),
     ]),
     ("Nächste Woche", [
@@ -516,9 +517,11 @@ SCREENS += [
                                                        " Rückkehr-Link, statt den Namen noch einmal anzugeben."))),
          page=True, notes=[
         "Cookie verloren (anderes Gerät, Browserdaten gelöscht): Der Server erkennt das nicht und zeigt dasselbe"
-        " needs_name; wer schon geantwortet hat, würde sonst als zweiter Gast erscheinen. Darum steht immer, nicht"
-        " nur im Fehlerfall, ein Alert Info guest-name-returning ohne Schließen (S105, Ersatzfarben wie dort"
-        " vermerkt) über dem Feld, der auf den Rückkehr-Link verweist. Wortlaut Vorschlag.",
+        " needs_name; wer schon geantwortet hat, würde sonst als zweiter Gast erscheinen. Darum steht, auch ohne"
+        " Fehler, in dieser Variante des Normalzustands ein Alert Info guest-name-returning ohne Schließen (S105, Ersatzfarben wie dort"
+        " vermerkt) über dem Feld, der auf den Rückkehr-Link verweist. Wortlaut Vorschlag. Ob er in jedem Namensschritt"
+        " stehen soll (er liegt im Pfad der drei Interaktionen) oder nur nach einem Hinweis des Servers, ist offen"
+        " (Frage an den PO); die übrigen Namensschritte zeigen ihn nicht.",
         "Der Rückkehr-Link /gast/zurueck#token tauscht ein neues Cookie, die Antwort bleibt (Rückkehr-Seite siehe"
         " weiter unten). Wer den Link nicht mehr hat, antwortet als neuer Gast; der alte Eintrag bleibt dann"
         " als Doppelgänger in der Übersicht, bis die Gastdaten anonymisiert werden (Gastdaten bleiben bis zum Termin,"
@@ -560,7 +563,7 @@ SCREENS += [
         PAGE_NOTE, ORDER_NOTE,
         "Schritt 2: Antwortkarte aus S18 (Zustand „Noch nicht geantwortet“ hervorgehoben, {bg.brand-subtle},"
         " {border.brand}, Badge Warnung response-status-open): response-title „Deine Antwort“, Buttons"
-        " response-yes „Zusage“ mit check und response-no „Absage“ mit x (Höhe {size.control}). Ein Tippen speichert"
+        " response-yes „Zusage“ mit check und response-no „Absage“ mit x (Höhe {size.control}). Zwei Sofort-Buttons statt Formular mit Radiogruppe (ADR-007 G-3 nennt ein form; Abweichung wegen QA-005, offen für den PO). Ein Tippen speichert"
         " sofort, kein Bestätigen. Das ist Interaktion 3.",
         "Antwortübersicht wie S19 (Karte „Antworten“, Gruppen Zugesagt, Abgesagt, Offen mit Zahl und Namen,"
         " alphabetisch; Gruppen aufgeklappt), mit zwei Abweichungen: Gäste stehen mit dem Zusatz guest-suffix"
@@ -600,7 +603,7 @@ SCREENS += [
          page=True, column=WIDE_COLUMN, notes=[
         "Wie S18/S239: Titel durchgestrichen, Alert Warnung „Dieser Termin entfällt.“, in der Antwortkarte statt der"
         " Buttons der Text „Der Termin entfällt.“ (response-closed-cancelled) und das Badge des Status. Keine Antwort"
-        " mehr möglich. Der Gast sieht Angaben und Übersicht weiter, bis der Link abläuft.",
+        " mehr möglich. Der Gast sieht Angaben und Übersicht weiter, solange sein Link gilt.",
     ]),
     dict(caption="Terminseite · Zustand Normal (Termin hat begonnen)",
          draw=page_screen(appointment_page(EVENT, s18.state(closed="started"), ROW_BEFORE)), page=True,
@@ -620,7 +623,10 @@ SCREENS += [
         "Wird der Link während der Nutzung widerrufen oder läuft er ab (Termin-Link: Terminende + 30 Tage), antwortet"
         " der nächste Aufruf mit not_found und die Seite zeigt dieselbe einheitliche Seite wie beim Einstieg, ohne"
         " Daten. Cookie und Antwort des Gastes bleiben bis zur Anonymisierung gespeichert, werden aber nicht mehr"
-        " angezeigt.",
+        " angezeigt. Dasselbe gilt für einen gelöschten Termin.",
+        "Offene Frage an den PO: Nach dem Terminende werden Gäste laut Task 466 anonymisiert, der Link gilt aber"
+        " noch 30 Tage. Was ein Termin-Gast in dieser Zeit sieht (Terminseite ohne eigene Antwort oder die"
+        " einheitliche Seite), ist nicht festgelegt; gezeichnet ist nur der Zustand vor dem Terminende.",
     ]),
 ]
 
@@ -660,7 +666,7 @@ SCREENS += [
          draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
                                            extra=[saved_alert(YES), confirm_card(copy="copied")])), page=True,
          column=WIDE_COLUMN, notes=[
-        "Nach dem Kopieren zeigt der Button drei Sekunden „Kopiert“ mit check (guest-return-copied, role=status"
+        "Nach dem Kopieren zeigt der Button (Vorschlag) drei Sekunden „Kopiert“ mit check (guest-return-copied, role=status"
         " liest es vor), danach wieder „Link kopieren“. Das Feld bleibt unverändert.",
     ]),
     dict(caption="Bestätigung · Zustand Fehler (Kopieren fehlgeschlagen)",
@@ -732,7 +738,8 @@ TEAM_NOTE = (
 
 SCREENS += [
     dict(caption="Team-Gast · Schritt 1 · Zustand Normal (Wurzel-Team, „Als Gast fortfahren“)",
-         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM, back=True)), page=True,
+         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM, back=True,
+                                                   field=("normal", "", NAME_SPEC_TEAM))), page=True,
          notes=[
         TEAM_NOTE,
         "Für ein Wurzel-Team wählt die Person zuerst auf der Beitrittsseite (Konto oder Gast, Wireframe S52, Task 454;"
@@ -743,7 +750,8 @@ SCREENS += [
         " Termin-Link (Block Einstieg).",
     ]),
     dict(caption="Team-Gast · Schritt 1 · Zustand Normal (Unter-Team, nur Gast)",
-         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM)), page=True, notes=[
+         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM,
+                                                   field=("normal", "", NAME_SPEC_TEAM))), page=True, notes=[
         "Für ein Unter-Team gibt es nur den Gast-Link (guests_only): keine Wahl, kein Rücklink, der Namensschritt"
         " ist die erste Seite. Ein Beitritt mit Konto wird abgelehnt; die Seite bietet ihn nicht an. Der Server"
         " nennt nur den Teamnamen, nicht das Oberteam.",
@@ -757,7 +765,7 @@ SCREENS += [
         " Rechts steht der Antwortstatus des Gastes (Badges aus S18: „Zugesagt“, „Abgesagt“, „Noch nicht"
         " geantwortet“; „Entfällt“ bei einem Termin, der entfällt; bei „Nur Zeitpunkt“ nichts). Jede Zeile ist ein Link"
         " zur Terminseite.",
-        "Es erscheinen nur Termine des Teams selbst, nicht die von Unter-Teams oder des Oberteams (Task 449). Vergangene"
+        "Es erscheinen nur Termine des Teams selbst, nicht die von Unter-Teams oder des Oberteams (Task 449). Ein Platz „Konto anlegen“ fehlt in der Liste bewusst (ruhige Zeile nur auf der Terminseite). Vergangene"
         " Termine zeigt die Seite nicht; ob Gäste sie sehen sollen, ist offen (Frage an den PO im PR).",
         "Interaktionen bis zur ersten Antwort beim Team-Link: Name eingeben, „Weiter“, Termin öffnen, Zusage oder"
         " Absage, also vier. Die Grenze von drei Interaktionen (QA-005) gilt für den Termin-Link aus dem"
@@ -805,6 +813,7 @@ NOT_APPLICABLE = [
 REUSE = "\n".join([
     "Aus S105 und S9 wiederverwendet: Logo, Button, Alert, Eingabefeld (Rahmen und Meldung). Im Story-Wireframe"
     " gezeichnet, keine Komponenten:",
+    "· Gast-Texte: rund 30 Schlüssel guest-* (ADR-007 G-4 schätzt etwa 20), zusätzlich die response-*-Schlüssel aus S18; das betrifft das Größenbudget G-5 der Tasks 451 und 452.",
     "· Gast-Rahmen (Kopfzeile nur mit Logo): eine Variante des Rahmens ohne Navigation; er kehrt nur auf den"
     " Gastseiten wieder, die ohnehin ein eigenes kleines Bundle haben (ADR-007). Betrachtete Alternativen:"
     " S105-App-Rahmen abgemeldet (zeigt „Anmelden“, das widerspricht „kein Hinweis auf Mitglieder-Funktionen“).",
