@@ -1,7 +1,10 @@
 import { render } from "svelte/server";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
+import { setLanguage } from "#lib/i18n";
 import CounterTextArea from "./CounterTextArea.svelte";
 import { counterLevel, countChars } from "./counter";
+
+beforeEach(() => setLanguage("de"));
 
 function html(props: Record<string, unknown>) {
   return render(CounterTextArea, { props: { label: "Nachricht", maxLength: 10, ...props } } as never).body;

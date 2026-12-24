@@ -1,10 +1,13 @@
 import { createRawSnippet } from "svelte";
 import { render } from "svelte/server";
-import { expect, test } from "vitest";
+import { beforeEach, expect, test } from "vitest";
+import { setLanguage } from "#lib/i18n";
 import MessageBubble from "./MessageBubble.svelte";
 
 const text = createRawSnippet(() => ({ render: () => "<span>Ich bringe Kuchen mit.</span>" }));
 const menu = createRawSnippet(() => ({ render: () => '<button type="button">Weitere Aktionen</button>' }));
+
+beforeEach(() => setLanguage("de"));
 
 function html(props: Record<string, unknown>) {
   return render(MessageBubble, { props: { time: "09:15", datetime: "2026-12-11T09:15:00Z", ...props } } as never).body;
