@@ -1,0 +1,81 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.team_id, l.appointment_id, l.created_by,\n                  (extract(epoch FROM l.created_at) * 1000000)::bigint AS \"created_at_micros!\",\n                  (extract(epoch FROM l.expires_at) * 1000000)::bigint AS expires_at_micros\n           FROM invite_link l\n           LEFT JOIN team t ON t.id = l.team_id\n           LEFT JOIN appointment a ON a.id = l.appointment_id,\n           LATERAL (SELECT COALESCE(\n                        'epoch'::timestamptz + $3::bigint / 1000000 * interval '1 second'\n                                             + $3::bigint % 1000000 * interval '1 microsecond',\n                        now()) AS at) AS clock\n           WHERE ($1::bytea IS NULL OR l.token_hash = $1)\n             AND ($2::uuid IS NULL OR l.id = $2)\n             AND ($1::bytea IS NOT NULL OR $2::uuid IS NOT NULL)\n             AND l.revoked_at IS NULL\n             AND CASE l.kind\n                   WHEN 'team' THEN t.deleted_at IS NULL AND l.expires_at > clock.at\n                   ELSE a.deleted_at IS NULL AND a.ends_at IS NOT NULL\n                        AND a.ends_at + $4::bigint * interval '1 hour' > clock.at\n                 END",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "team_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "appointment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "appointment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_by",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "created_by"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "created_at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "expires_at_micros",
+        "type_info": "Int8",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Bytea",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true,
+      false,
+      null,
+      null
+    ]
+  },
+  "hash": "f94479a3ed5d9a93ef999e6f5dbfadb1bb0779db9d6d79c0b529cf19619a8c4b"
+}

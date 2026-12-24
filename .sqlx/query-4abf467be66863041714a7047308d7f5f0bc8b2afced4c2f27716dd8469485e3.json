@@ -1,0 +1,28 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.team_id\n           FROM appointment a\n           JOIN team ON team.id = a.team_id\n           WHERE a.id = $1 AND a.deleted_at IS NULL AND team.deleted_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "team_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "4abf467be66863041714a7047308d7f5f0bc8b2afced4c2f27716dd8469485e3"
+}

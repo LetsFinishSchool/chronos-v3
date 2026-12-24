@@ -67,6 +67,7 @@ impl Operation for AppointmentReinstate {
             .execute(ctx.db())
             .await?;
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "appointment.reinstate".to_owned(),
                 object_kind: "appointment".to_owned(),
                 object_id: id.uuid(),
