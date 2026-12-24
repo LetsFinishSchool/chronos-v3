@@ -4,23 +4,22 @@
   import Frame from "./Frame.svelte";
   import type { GuestFlow, GuestPage } from "./flow.svelte";
   import { t } from "./i18n";
-    import NameStep from "./NameStep.svelte";
+  import NameStep from "./NameStep.svelte";
   import ReturnLinkCard from "./ReturnLinkCard.svelte";
 
   let { flow, page }: { flow: GuestFlow; page: GuestPage } = $props();
 
-  // Der Fokus folgt dem Wechsel zwischen den Zuständen auf die Überschrift (ADR-007 N4); beim ersten Laden bleibt er am Anfang der Seite.
+  // Der Fokus folgt dem Wechsel zwischen den Zuständen auf die Überschrift (ADR-007 N4). Bis zur ersten Eingabe bleibt er am Anfang der Seite: Der erste Aufbau ist kein Seitenwechsel, und ein Rahmen um die Überschrift wäre dort Lärm.
   const view = $derived(flow.view);
-  let first = true;
+  let interacted = false;
   $effect(() => {
     void view.name;
-    if (first) {
-      first = false;
-      return;
-    }
+    if (!interacted) return;
     void tick().then(() => document.querySelector<HTMLElement>("[data-focus]")?.focus());
   });
 </script>
+
+<svelte:window onpointerdown={() => (interacted = true)} onkeydown={() => (interacted = true)} />
 
 <Frame>
   {#key view.name}
