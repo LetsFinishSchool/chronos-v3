@@ -805,6 +805,99 @@ trigger_name: string
  */
 unit: string
 }
+/**
+ * Parameters of `history.list`.
+ */
+export interface HistoryListParams {
+/**
+ * Cursor of the page after: the `next_before` value of the previous answer (the `id` of
+ * the last entry delivered). Without it the newest entries are returned.
+ */
+before?: (number | null)
+/**
+ * Number of entries per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+/**
+ * Exactly one of `{ "team": id }` or `{ "appointment": id }`.
+ */
+subject: ({
+team: TeamId
+} | {
+appointment: AppointmentId
+})
+}
+/**
+ * One page of the history.
+ */
+export interface HistoryListResult {
+/**
+ * Entries, newest first.
+ */
+entries: HistoryEntry[]
+/**
+ * Cursor for the next (older) page, to pass as `before`; `null` if there is none.
+ */
+next_before: (number | null)
+/**
+ * Whether there are older entries than the last one of this page.
+ */
+truncated: boolean
+}
+/**
+ * One change.
+ */
+export interface HistoryEntry {
+/**
+ * Kind of change, for example `team.rename` or `appointment.cancel`; a machine-readable
+ * string, not translated.
+ */
+action: string
+actor: HistoryActor
+/**
+ * Entries with the same identifier belong to one action (for example a deletion with
+ * its sub-teams); `null` for a single change.
+ */
+bundle_id: (string | null)
+/**
+ * Identifier of the entry; ascending in time.
+ */
+id: number
+/**
+ * Identifier of the changed object; for `response` the identifier of the appointment.
+ */
+object_id: string
+/**
+ * `team`, `appointment` or `response`.
+ */
+object_kind: string
+/**
+ * Current name of the team or title of the appointment (for `response` the title of the
+ * appointment); `null` if the object cannot be resolved any more.
+ */
+object_name: (string | null)
+/**
+ * Time of the change as RFC 3339 timestamp in UTC.
+ */
+occurred_at: string
+}
+/**
+ * Who made the change.
+ */
+export interface HistoryActor {
+/**
+ * Display name; `null` if the actor has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the actor.
+ */
+id: string
+/**
+ * Person, guest or rule.
+ */
+kind: ("person" | "guest" | "rule")
+}
 export interface InviteLinkCreateParams {
 /**
  * Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is

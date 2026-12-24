@@ -2,8 +2,8 @@
 
 Die Geometrie stammt aus lucide-static 1.87.0 (icons/<name>.svg, Raster 24 × 24), die später ergänzten Symbole
 (calendar, users, log-out, chevron-right, chevron-down, arrow-right, clock, map-pin, ban, calendar-plus,
-chevron-left, ellipsis) aus @lucide/svelte 1.89.0; das Rechteck von calendar steht als gleichwertiger Pfad. Das
-npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine
+chevron-left, ellipsis) aus @lucide/svelte 1.89.0, link, copy und share-2 (Task 445) aus lucide-static 1.87.0;
+das Rechteck von calendar und copy steht als gleichwertiger Pfad. Das npm-Paket @lucide/svelte nutzt dieselben Symbole. Die Wireframes zeichnen sie als Linienzüge, weil Excalidraw keine
 SVG-Pfade kennt. Neue Symbole nur über ein Design-System-Ticket ergänzen
 (siehe K-012 Abschnitt 5).
 
@@ -96,6 +96,22 @@ LUCIDE = {
         ("path", "M8 2v3"),
     ],
     "ellipsis": [("circle", 12, 12, 1), ("circle", 19, 12, 1), ("circle", 5, 12, 1)],
+    "link": [
+        ("path", "m11 6 1.5-1.5a5 5 0 0 1 8.415 3.51A5 5 0 0 1 19.5 11.5L18 13"),
+        ("path", "m13 18-1.5 1.5a5 5 0 0 1-8.415-3.51A5 5 0 0 1 4.5 12.5L6 11"),
+        ("path", "m9 15 6-6"),
+    ],
+    "copy": [
+        ("path", "M10 8h10a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H10a2 2 0 0 1-2-2V10a2 2 0 0 1 2-2z"),  # rect x=8 y=8 rx=2
+        ("path", "M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"),
+    ],
+    "share-2": [
+        ("circle", 18, 5, 3),
+        ("circle", 6, 12, 3),
+        ("circle", 18, 19, 3),
+        ("path", "M8.59 13.51 15.42 17.49"),
+        ("path", "M15.41 6.51 8.59 10.49"),
+    ],
 }
 
 _TOKEN = re.compile(r"([MmLlHhVvCcSsAaZz])|(-?(?:\d+\.?\d*|\.\d+)(?:e-?\d+)?)")

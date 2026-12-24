@@ -1712,6 +1712,9 @@ SYMBOLS = [
     ("map-pin", "Ort eines Termins", "text.secondary"),
     ("ban", "Termin entfällt (Badge)", "text.secondary"),
     ("ellipsis", "Weitere Aktionen (Menü, Task 270)", "text.primary"),
+    ("link", "Link teilen (Menüeintrag, Task 445)", "text.brand"),
+    ("copy", "Link kopieren (Button, Task 445)", "text.primary"),
+    ("share-2", "Link teilen per Gerät (Button, Task 445)", "text.brand"),
 ]
 ICON_STEPS = [("size.icon-sm", ICON_SM), ("size.icon-md", ICON_MD), ("size.icon-lg", ICON_LG)]
 
@@ -1743,7 +1746,7 @@ def symbol_section():
         "Liste: die Beschriftung unter dem Symbol nennt den Lucide-Namen und die Verwendung. Das Konto-Symbol"
         " circle-user steht im Konto-Knopf des App-Rahmens.",
         "Die Beispielzeichnung nutzt für circle-user, plus, check, pencil, refresh-cw, arrow-right, trash-2,"
-        " calendar-plus und ellipsis {text.primary};"
+        " calendar-plus, ellipsis und copy {text.primary};"
         " im (Icon-)Button gilt dessen Textfarbe, bei den übrigen Symbolen die in der Beschriftung genannte.",
     ]
     return Section("Symbole", specimens, notes)

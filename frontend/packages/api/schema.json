@@ -1844,6 +1844,242 @@
       }
     },
     {
+      "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
+      "mode": "read",
+      "name": "history.list",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "HistorySubject": {
+            "description": "Whose history to read.",
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "description": "The history of a team with all appointments of the team (not of its sub-teams).",
+                "properties": {
+                  "team": {
+                    "$ref": "#/$defs/TeamId"
+                  }
+                },
+                "required": [
+                  "team"
+                ],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "description": "The history of one appointment, with its responses.",
+                "properties": {
+                  "appointment": {
+                    "$ref": "#/$defs/AppointmentId"
+                  }
+                },
+                "required": [
+                  "appointment"
+                ],
+                "type": "object"
+              }
+            ]
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `history.list`.",
+        "properties": {
+          "before": {
+            "default": null,
+            "description": "Cursor of the page after: the `next_before` value of the previous answer (the `id` of\nthe last entry delivered). Without it the newest entries are returned.",
+            "format": "int64",
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "limit": {
+            "default": null,
+            "description": "Number of entries per page, 1 to 100; default 50.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "subject": {
+            "$ref": "#/$defs/HistorySubject",
+            "description": "Exactly one of `{ \"team\": id }` or `{ \"appointment\": id }`."
+          }
+        },
+        "required": [
+          "subject"
+        ],
+        "title": "ListHistory",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "HistoryActor": {
+            "description": "Who made a change.",
+            "properties": {
+              "display_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the actor has none, the interface then shows a replacement."
+              },
+              "id": {
+                "description": "Identifier of the actor.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "kind": {
+                "$ref": "#/$defs/HistoryActorKind",
+                "description": "Person, guest or rule."
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "display_name"
+            ],
+            "type": "object"
+          },
+          "HistoryActorKind": {
+            "description": "Kind of the actor of a change.",
+            "oneOf": [
+              {
+                "const": "person",
+                "description": "A person.",
+                "type": "string"
+              },
+              {
+                "const": "guest",
+                "description": "A guest.",
+                "type": "string"
+              },
+              {
+                "const": "rule",
+                "description": "A rule (work done by the system).",
+                "type": "string"
+              }
+            ]
+          },
+          "HistoryEntry": {
+            "description": "One change.",
+            "properties": {
+              "action": {
+                "description": "Kind of change, for example `team.rename` or `appointment.cancel`; a machine-readable\nstring, not translated.",
+                "type": "string"
+              },
+              "actor": {
+                "$ref": "#/$defs/HistoryActor",
+                "description": "Who made the change."
+              },
+              "bundle_id": {
+                "anyOf": [
+                  {
+                    "format": "uuid",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Entries with the same identifier belong to one action (for example a deletion with\nits sub-teams); `null` for a single change."
+              },
+              "id": {
+                "description": "Identifier of the entry; ascending in time.",
+                "format": "int64",
+                "type": "integer"
+              },
+              "object_id": {
+                "description": "Identifier of the changed object; for `response` the identifier of the appointment.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "object_kind": {
+                "description": "`team`, `appointment` or `response`.",
+                "type": "string"
+              },
+              "object_name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Current name of the team or title of the appointment (for `response` the title of the\nappointment); `null` if the object cannot be resolved any more."
+              },
+              "occurred_at": {
+                "description": "Time of the change as RFC 3339 timestamp in UTC.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "occurred_at",
+              "action",
+              "object_kind",
+              "object_id",
+              "object_name",
+              "actor",
+              "bundle_id"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "One page of the history.",
+        "properties": {
+          "entries": {
+            "description": "Entries, newest first.",
+            "items": {
+              "$ref": "#/$defs/HistoryEntry"
+            },
+            "type": "array"
+          },
+          "next_before": {
+            "anyOf": [
+              {
+                "format": "int64",
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Cursor for the next (older) page, to pass as `before`; `null` if there is none."
+          },
+          "truncated": {
+            "description": "Whether there are older entries than the last one of this page.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "entries",
+          "truncated",
+          "next_before"
+        ],
+        "title": "HistoryPage",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team (directly or through a sub-team) may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
       "mode": "write",
       "name": "invite_link.create",
