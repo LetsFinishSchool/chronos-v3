@@ -265,6 +265,16 @@ def guest_head(width, bp, item, back=False):
     return draw
 
 
+ACCOUNT_SLOT = "Konto anlegen (Story 54)"
+
+
+def account_slot(pen, x, y):
+    """Ruhiger Platz für „Konto anlegen“ (Story 54): gestrichelte Pille wie die übrigen Plätze, in der Oberfläche leer."""
+    w, h = tl.slot_size(ACCOUNT_SLOT)
+    tl.draw_slot(pen, x, y, w, h, ACCOUNT_SLOT)
+    return h
+
+
 def appointment_page(item, st, data=None, extra=(), back=False):
     """Terminseite des Gastes: Antwort zuerst (QA-005), dann Angaben, Antwortübersicht; extra: Blöcke nach der Antwort."""
     feedback = item["kind"] == sd.MEETING
@@ -282,7 +292,7 @@ def appointment_page(item, st, data=None, extra=(), back=False):
             main_w = sd.main_width(width, bp)
             return max(sd.draw_column(pen, x, y, main_w, main),
                        sd.draw_column(pen, x + main_w + gap, y, width - gap - main_w, side))
-        return [guest_head(width, bp, item, back)] + ([alert] if item["cancelled"] else []) + [body]
+        return [guest_head(width, bp, item, back)] + ([alert] if item["cancelled"] else []) + [body, account_slot]
     return factory
 
 
@@ -296,6 +306,78 @@ def appointment_loading(width, bp):
 
 def appointment_error(width, bp):
     return [tl.error_block(width, "Der Termin konnte nicht geladen werden.", BTN_RETRY)]
+
+
+# --- Bestätigung mit Rückkehr-Link --------------------------------------------------
+
+RETURN_URL = "https://chronos.example/gast/zurueck#Qm4zXwP9tLd2Vn8aRk7YcEhB3sFg6JuT"
+BTN_COPY = dict(SECONDARY, key="guest-return-copy", sample="Link kopieren")
+BTN_COPIED = dict(SECONDARY, key="guest-return-copied", sample="Kopiert", icon="check")
+BTN_RENEW = dict(SECONDARY, key="guest-return-renew", sample="Neuen Link erzeugen", icon="refresh-cw")
+SAVED_TEXT = {YES: "Danke! Deine Zusage ist gespeichert.", NO: "Danke! Deine Absage ist gespeichert."}
+CONFIRM_TITLE = "Antwort später ändern"
+CONFIRM_INTRO = "Mit deinem persönlichen Link kommst du zurück und kannst deine Antwort ändern."
+CONFIRM_ONCE = ("Aus Sicherheitsgründen zeigen wir den Link nur einmal. Brauchst du ihn noch einmal, erzeuge einen"
+                " neuen; der alte funktioniert dann nicht mehr.")
+CONFIRM_HINT = "Bewahre den Link gut auf. Wer ihn hat, kann in deinem Namen antworten."
+CONFIRM_COPY_FAILED = "Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn von Hand."
+CONFIRM_PRIVACY = ("Datenschutz: Dein Name ist für alle sichtbar, die den Termin sehen, und wird anonymisiert,"
+                   " sobald der Termin stattgefunden hat. Wir setzen kein Konto und keine Verfolgung ein.")
+
+
+def draw_return_field(pen, x, y, width, state):
+    """Schreibgeschütztes Feld mit dem Rückkehr-Link (eine Zeile, scrollt); bei Fokus markiert."""
+    s105.draw_control_box(pen, x, y, width, s105.CONTROL_HEIGHT, state)
+    pen.text(x + T.px("space.3"), y + (s105.CONTROL_HEIGHT - 24) / 2,
+             s9.fit_one_line(RETURN_URL, width - 2 * T.px("space.3")), "body-m-regular", "text.primary")
+    return s105.CONTROL_HEIGHT
+
+
+def confirm_card(width_hint=None, mode="link", copy="normal", error=None):
+    """Karte „Antwort später ändern“. mode: link (Link sichtbar, Kopieren) oder once (nur „Neuen Link erzeugen“)."""
+    def draw(pen, x, y, width):
+        pad, gap = T.px("space.4"), T.px("space.3")
+        inner = width - 2 * pad
+
+        def body(p, bx, by):
+            cy = by + p.text(bx, by, CONFIRM_TITLE, "heading-h3", "text.primary", width=inner)[1] + gap
+            cy += p.text(bx, cy, CONFIRM_INTRO, "body-s-regular", "text.secondary", width=inner)[1] + gap
+            if mode == "link":
+                field_state = "Fokus" if copy == "failed" else "normal"
+                cy += draw_return_field(p, bx, cy, inner, field_state) + gap
+                variant = BTN_COPIED if copy == "copied" else BTN_COPY
+                cy += s9.button(p, variant, "normal", bx, cy)[1] + gap
+                text, color = (CONFIRM_COPY_FAILED, "text.danger") if copy == "failed" else (CONFIRM_HINT,
+                                                                                            "text.secondary")
+                cy += p.text(bx, cy, text, "body-s-regular", color, width=inner)[1]
+            else:
+                cy += p.text(bx, cy, CONFIRM_ONCE, "body-s-regular", "text.secondary", width=inner)[1] + gap
+                state = "laden" if error == "busy" else "normal"
+                cy += s9.button(p, BTN_RENEW, state, bx, cy)[1]
+                if error == "failed":
+                    cy += gap
+                    cy += s9.draw_alert(p, bx, cy, inner, ALERT_ERROR,
+                                        "Der neue Link konnte nicht erzeugt werden. Der alte gilt weiter.", False)[1]
+            cy += gap
+            p.line(bx, cy, bx + inner, cy, T.color("border.default"))
+            cy += gap
+            cy += p.text(bx, cy, CONFIRM_PRIVACY, "body-s-regular", "text.secondary", width=inner)[1]
+            return cy - by
+
+        h = 2 * pad + body(Pen(), 0, 0)
+        pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.2xl"))
+        body(pen, x + pad, y + pad)
+        return h
+    return draw
+
+
+def saved_alert(answer):
+    return lambda pen, x, y, width: s9.draw_alert(pen, x, y, width, ALERT_SUCCESS, SAVED_TEXT[answer], False)[1]
+
+
+def return_page_error(width, bp):
+    return [tl.error_block(width, "Das hat nicht geklappt. Bitte versuche es noch einmal.", BTN_RETRY)]
 
 
 # --- Zustände -----------------------------------------------------------------------
@@ -482,6 +564,104 @@ SCREENS += [
 ]
 
 
+# --- Bestätigung --------------------------------------------------------------------
+
+CONFIRM_NOTE = (
+    "Nach dem Speichern bleibt der Gast auf der Terminseite; die Bestätigung erscheint zwischen Antwort und"
+    " Angaben (Desktop: linke Spalte). Zwei Teile: Alert Erfolg guest-saved-yes „Danke! Deine Zusage ist"
+    " gespeichert.“ bzw. guest-saved-no (S105, ohne Schließen, role=status, nimmt den Fokus nicht) und die Karte"
+    " „Antwort später ändern“. Die Antwortkarte darüber zeigt die gewählte Antwort und lässt sich weiter ändern:"
+    " ein Tippen auf die andere Antwort speichert sofort, die Bestätigung bleibt.")
+
+SCREENS += [
+    dict(caption="Bestätigung · Zustand Normal (Zusage gespeichert, Rückkehr-Link)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[saved_alert(YES), confirm_card()])), page=True,
+         column=WIDE_COLUMN, notes=[
+        CONFIRM_NOTE,
+        "Karte (card-soft: {bg.surface}, Rahmen {border.default}, Ecken {radius.2xl}, Innenabstand {space.4}):"
+        " h2 guest-return-title „Antwort später ändern“ ({typography.style.heading-h3}, {text.primary}), Text"
+        " guest-return-intro ({typography.style.body-s-regular}, {text.secondary}), der persönliche Rückkehr-Link"
+        " als schreibgeschütztes Textfeld (S105-Feld, Höhe {size.control}, eine Zeile, scrollt, ganzer Wert"
+        " markierbar), darunter Button sekundär guest-return-copy „Link kopieren“ (ohne Symbol: der Symbolsatz"
+        " hat kein Kopieren-Symbol, nichts erfunden), darunter der Hinweis guest-return-hint. Abstand {space.3}.",
+        "Der Rückkehr-Link (/gast/zurueck#token) erscheint nur jetzt: Der Server liefert den Token einmal"
+        " (POST /guest/session) und die Seite hält ihn im Speicher, nie in localStorage. Wer die Seite neu lädt,"
+        " sieht den nächsten Zustand.",
+        "Unter einer Trennlinie ({border.default}) der Datenschutzhinweis guest-return-privacy ({text.secondary}):"
+        " Name für alle sichtbar, die den Termin sehen; Anonymisierung nach dem Termin; kein Konto, keine"
+        " Verfolgung. Das ist ein Text, kein Link; eine Datenschutzerklärung der Instanz gibt es noch nicht.",
+        "Ganz unten, nach Übersicht und Angaben, steht der ruhige Platz „Konto anlegen“ (Story 54): gestrichelte"
+        " Pille wie die übrigen Plätze, in der Oberfläche leer; es gibt sonst keinen Hinweis auf Mitglieder-Funktionen.",
+        "Die Übersicht führt den Gast sofort mit (Anna Berg „(Gast)“, in alphabetischer Reihenfolge).",
+    ]),
+    dict(caption="Bestätigung · Zustand Normal (Link kopiert)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[saved_alert(YES), confirm_card(copy="copied")])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Nach dem Kopieren zeigt der Button drei Sekunden „Kopiert“ mit check (guest-return-copied, role=status"
+        " liest es vor), danach wieder „Link kopieren“. Das Feld bleibt unverändert.",
+    ]),
+    dict(caption="Bestätigung · Zustand Fehler (Kopieren fehlgeschlagen)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[saved_alert(YES), confirm_card(copy="failed")])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Die Zwischenablage ist gesperrt (ältere Browser, unsicherer Kontext): Das Feld erhält den Fokus und"
+        " markiert den Link, der Hinweis wechselt zu guest-return-copy-failed „Kopieren hat nicht geklappt. Markiere"
+        " den Link und kopiere ihn von Hand.“ in {text.danger}. Die Antwort ist selbst gespeichert, nur das"
+        " Kopieren schlug fehl.",
+    ]),
+    dict(caption="Bestätigung · Zustand Normal (Antwort geändert, Absage)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=NO), ROW_NO,
+                                           extra=[saved_alert(NO), confirm_card()])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Die Antwort lässt sich ändern: Absage statt Zusage, die Bestätigung lautet guest-saved-no, die Übersicht"
+        " führt Anna Berg unter Abgesagt. Rot bleibt der eigenen Absage vorbehalten (S18).",
+    ]),
+    dict(caption="Bestätigung · Zustand Normal (nach Neuladen, Link nicht mehr sichtbar)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[confirm_card(mode="once")])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Nach dem Neuladen (das Cookie gilt, der Token im Speicher ist weg): kein Erfolgs-Alert mehr, die Karte"
+        " guest-return-once „Aus Sicherheitsgründen zeigen wir den Link nur einmal …“ und der Button sekundär"
+        " guest-return-renew „Neuen Link erzeugen“ mit refresh-cw. Er ruft POST /guest/return-link, ersetzt den alten"
+        " Link und zeigt den neuen wie im ersten Zustand (Feld, Kopieren, Hinweis).",
+    ]),
+    dict(caption="Bestätigung · Zustand Laden (neuer Link wird erzeugt)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[confirm_card(mode="once", error="busy")])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Button im Zustand laden („Lädt …“, deaktiviert, aria-busy) bis die Antwort da ist.",
+    ]),
+    dict(caption="Bestätigung · Zustand Fehler (neuer Link nicht erzeugt)",
+         draw=page_screen(appointment_page(EVENT, s18.state(sel=YES), ROW_YES,
+                                           extra=[confirm_card(mode="once", error="failed")])), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Alert Fehler guest-return-error in der Karte (S105, role=alert): Der alte Link gilt weiter, nichts ist"
+        " verloren. Der Button ist wieder bedienbar.",
+    ]),
+
+    dict(caption="Rückkehr-Link · Zustand Laden (/gast/zurueck#token)", draw=guest_screen(loading_page),
+         page=True, notes=[
+        "Rückkehr-Link (aus der Bestätigung gesichert): eigene Adresse /gast/zurueck, Token im Fragment wie beim"
+        " Einstieg, sofort mit history.replaceState entfernt. Die Seite ruft POST /guest/return; es kommt ein neues"
+        " Cookie, die Antwort bleibt gespeichert, danach leitet sie zur Terminseite (mit der gespeicherten Antwort,"
+        " Zustand Normal im Block Terminseite) weiter. Bis dahin „Lädt …“ wie beim Einstieg.",
+    ]),
+    dict(caption="Rückkehr-Link · Zustand Fehler (Netz oder Server)", draw=guest_screen(return_page_error),
+         page=True, notes=[
+        "Netz- oder Serverfehler: Alert Fehler guest-error und Button sekundär guest-retry „Erneut versuchen“. Das"
+        " Token wurde schon aus der Adresszeile entfernt und liegt im Seitenzustand; „Erneut versuchen“ nutzt es"
+        " noch einmal, ein Neuladen der Seite führt zur einheitlichen Seite „Dieser Link funktioniert nicht“.",
+    ]),
+    dict(caption="Rückkehr-Link · Zustand Ohne Berechtigung (Link ersetzt, widerrufen oder unbekannt)",
+         draw=guest_screen(uniform_error_page), page=True, notes=[
+        "Ein ersetzter Rückkehr-Link (nach „Neuen Link erzeugen“), ein abgelaufener und ein unbekannter ergeben"
+        " dieselbe einheitliche Seite wie beim Einstieg, ohne Hinweis auf den Grund. Wer keinen gültigen"
+        " Rückkehr-Link mehr hat, öffnet den Termin-Link noch einmal und antwortet als neuer Gast.",
+    ]),
+]
+
 # --- Ende der Zustände --------------------------------------------------------------
 
 NOT_APPLICABLE = [
@@ -497,7 +677,7 @@ REUSE = "\n".join([
 ])
 
 CANVAS_NOTES = [
-    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt, Terminseite des Gastes.",
+    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt, Terminseite des Gastes, Bestätigung mit Rückkehr-Link.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
