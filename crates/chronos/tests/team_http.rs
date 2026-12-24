@@ -20,6 +20,7 @@ fn app(pool: &PgPool, environment: Environment) -> Router {
         std::path::Path::new(NO_FRONTEND),
         Frame::new(pool.clone(), environment),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     )
 }

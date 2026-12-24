@@ -351,6 +351,7 @@ async fn both_operations_are_reachable_over_http(pool: PgPool) {
         std::path::Path::new("/nonexistent-frontend"),
         Frame::new(pool.clone(), Environment::Test),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     );
     let post = |operation: &'static str, body: Value| {

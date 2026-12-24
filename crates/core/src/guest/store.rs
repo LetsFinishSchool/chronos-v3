@@ -2,6 +2,7 @@
 //! des Links allein `invite_links` (#443).
 
 use std::fmt;
+use std::time::Duration;
 
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -9,7 +10,11 @@ use uuid::Uuid;
 use super::token::GuestToken;
 use crate::actor::{PersonId, Principal};
 use crate::error::Error;
-use crate::invite_links::{InviteLink, InviteLinkId, InviteLinkTarget, find_valid_by_id, is_valid};
+use crate::invite_links::{
+    InviteLink, InviteLinkId, InviteLinkTarget, find_valid, find_valid_by_id, is_valid,
+    remaining_lifetime,
+};
+use crate::invite_token::InviteToken;
 use crate::person_name::validate_person_name;
 
 /// Name des Eingabefelds im `validation_error`.
@@ -56,6 +61,18 @@ fn generate() -> Result<GuestToken, GuestError> {
     GuestToken::generate().map_err(|_| GuestError::NoRandomness)
 }
 
+/// Was eine Person über einen gültigen Link vor dem Beitritt erfährt: das Ziel nur mit Titel,
+/// sonst nichts.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LinkPreview {
+    pub link: InviteLink,
+    /// Termintitel oder Teamname.
+    pub title: String,
+    /// Der Link lässt nur Gäste zu: ein Termin-Link und der Link eines Unter-Teams. Nur der Link
+    /// eines Wurzel-Teams erlaubt den Beitritt mit Konto.
+    pub guests_only: bool,
+}
+
 #[derive(Clone)]
 pub struct GuestStore {
     pool: PgPool,
@@ -64,6 +81,50 @@ pub struct GuestStore {
 impl GuestStore {
     pub fn new(pool: PgPool) -> Self {
         Self { pool }
+    }
+
+    /// Der gültige Link zum Token mit Titel des Ziels. `None` für unbekannte, widerrufene und
+    /// abgelaufene Links und für gelöschte Ziele, ohne dass man sie unterscheiden kann.
+    pub async fn find_link(&self, token: &InviteToken) -> Result<Option<LinkPreview>, GuestError> {
+        let mut tx = self.pool.begin().await?;
+        let Some(link) = find_valid(&mut tx, token).await? else {
+            return Ok(None);
+        };
+        let (title, guests_only): (String, bool) = match link.target {
+            InviteLinkTarget::Team(team) => {
+                let row: Option<(String, bool)> = sqlx::query_as(
+                    "SELECT name, parent_team_id IS NOT NULL FROM team WHERE id = $1",
+                )
+                .bind(team)
+                .fetch_optional(&mut *tx)
+                .await?;
+                let Some(row) = row else { return Ok(None) };
+                row
+            }
+            InviteLinkTarget::Appointment(appointment) => {
+                let title: Option<String> =
+                    sqlx::query_scalar("SELECT title FROM appointment WHERE id = $1")
+                        .bind(appointment)
+                        .fetch_optional(&mut *tx)
+                        .await?;
+                let Some(title) = title else { return Ok(None) };
+                (title, true)
+            }
+        };
+        Ok(Some(LinkPreview {
+            link,
+            title,
+            guests_only,
+        }))
+    }
+
+    /// So lange darf ein Cookie für diesen Link höchstens leben (siehe
+    /// [`remaining_lifetime`]).
+    pub async fn cookie_lifetime(&self, link: InviteLinkId) -> Result<Duration, GuestError> {
+        let mut connection = self.pool.acquire().await?;
+        Ok(remaining_lifetime(&mut connection, link)
+            .await?
+            .unwrap_or_default())
     }
 
     /// Legt Gast-Person, Gast-Sitzung und bei einem Team-Link die Mitgliedschaft in genau diesem
