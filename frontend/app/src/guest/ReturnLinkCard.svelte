@@ -3,7 +3,17 @@
   import { t } from "./i18n";
   import Notice from "./Notice.svelte";
 
+  import { tick } from "svelte";
+
   let { flow }: { flow: GuestFlow } = $props();
+
+  // Der Knopf verschwindet, sobald der neue Link da ist; der Fokus geht auf das Linkfeld, damit er nicht verloren ist und Hilfstechnik den Link vorliest.
+  async function renew() {
+    await flow.renewReturnLink();
+    if (flow.returnUrl === undefined) return;
+    await tick();
+    document.getElementById("guest-return-url")?.focus();
+  }
 </script>
 
 <section class="g-card" aria-labelledby="guest-return-title">
@@ -22,7 +32,7 @@
     <p class="g-hint">{t("guest-return-keep")}</p>
   {:else}
     <p class="g-hint">{t("guest-return-hidden")}</p>
-    <button type="button" class="g-button g-secondary" disabled={flow.renewing} aria-busy={flow.renewing ? "true" : undefined} onclick={() => flow.renewReturnLink()}>
+    <button type="button" class="g-button g-secondary" disabled={flow.renewing} aria-busy={flow.renewing ? "true" : undefined} onclick={renew}>
       {flow.renewing ? t("guest-loading") : t("guest-return-new")}
     </button>
     {#if flow.renewFailed}

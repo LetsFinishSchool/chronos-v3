@@ -41,6 +41,7 @@ const GUEST_PAGES = ["gast/index.html", "gast/zurueck/index.html", "beitreten/in
 function guestPageBytes(page) {
   const html = readFileSync(path.join(buildDir, page), "utf8");
   const refs = [...html.matchAll(/(?:src|href)="(\/_app\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+  if (refs.length === 0) throw new Error(`${page} verweist auf keine Datei unter /_app/; das Budget wäre sonst leer erfüllt.`);
   const parts = [{ name: page, bytes: gzipSync(html).length }];
   for (const ref of new Set(refs)) {
     parts.push({ name: ref.slice(1), bytes: gzipSync(readFileSync(path.join(buildDir, ref))).length });

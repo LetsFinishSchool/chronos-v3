@@ -4,7 +4,6 @@ import { appointmentGuestLink, revokeInviteLinkViaApi, teamGuestLink } from "./s
 
 const GUEST_COOKIE = "__Host-chronos_guest";
 
-
 async function enterName(page: Page, name: string) {
   await page.getByLabel("Dein Name").fill(name);
   await page.getByRole("button", { name: "Weiter" }).click();
@@ -229,7 +228,6 @@ test.describe("Rückkehr-Link", () => {
     await expect(visitor.page.getByLabel("Dein persönlicher Link")).toHaveCount(0);
     await expect(visitor.page.getByText("Aus Sicherheitsgründen zeigen wir den Link nur einmal.")).toBeVisible();
 
-    // Der Rückkehr-Token bleibt gültig, bis ein neuer erzeugt wird (er ist kein Cookie-Ersatz, sondern die Wiederkehr).
     const again = await freshVisitor(browser, baseURL!);
     await again.page.goto(returnUrl.replace(baseURL!, ""));
     await expect(again.page.getByRole("heading", { level: 1, name: "Du bist dabei" })).toBeVisible();
@@ -244,6 +242,7 @@ test.describe("Rückkehr-Link", () => {
     const visitor = await freshVisitor(browser, baseURL!);
     await visitor.page.goto(oldUrl.replace(baseURL!, ""));
     await visitor.page.getByRole("button", { name: "Neuen Link erzeugen" }).click();
+    await expect(visitor.page.getByLabel("Dein persönlicher Link")).toBeFocused();
     const newUrl = await visitor.page.getByLabel("Dein persönlicher Link").inputValue();
     expect(newUrl).not.toBe(oldUrl);
     expect(newUrl).toContain("/gast/zurueck#");
