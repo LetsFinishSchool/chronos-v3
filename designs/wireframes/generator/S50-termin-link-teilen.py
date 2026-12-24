@@ -81,9 +81,9 @@ STATE_LABEL = {BADGE_ACTIVE["key"]: "aktiv", BADGE_EXPIRED["key"]: "abgelaufen",
 
 # --- Bausteine im Dialog ----------------------------------------------------
 
-def dialog(body, buttons, busy=False):
+def dialog(body, buttons, busy=False, title=TITLE):
     """Mobil Bottom Sheet mit gestapelten Aktionen, ab Tablet Dialog in der Mitte (S15, S105)."""
-    return s15.dialog(TITLE, body, buttons, busy=busy, stacked=True)
+    return s15.dialog(title, body, buttons, busy=busy, stacked=True)
 
 
 def paragraph(text, style="body-m-regular", color="text.secondary"):
@@ -171,6 +171,73 @@ def list_dialog(links, actions=None, busy=False, extra=None, revoke_state="norma
     return dialog(stack_body(parts), actions or LIST_ACTIONS, busy=busy)
 
 
+# --- Link erzeugt und Widerrufen ----------------------------------------------
+
+SHOWN_ONCE_TEXT = "Dieser Link wird nur jetzt angezeigt. Kopiere ihn, bevor du den Dialog schließt."
+COPIED_TEXT = "Link kopiert."
+REVOKE_TITLE = "Link widerrufen?"
+REVOKE_ERROR_TEXT = "Der Link konnte nicht widerrufen werden. Bitte erneut versuchen."
+REVOKE_TEXT = ("Der Link von Mara Weber (erzeugt am 10. Dez. 2026) funktioniert danach nicht mehr: Wer ihn öffnet,"
+               " sieht nichts und kann nicht antworten. Antworten, die schon gegeben wurden, bleiben.")
+
+
+def break_anywhere(text, width):
+    """Bricht Text ohne Leerzeichen an beliebiger Stelle um (im Browser overflow-wrap: anywhere)."""
+    lines, line = [], ""
+    for ch in text:
+        if line and Pen().text(0, 0, line + ch, "body-m-regular", "text.primary")[0] > width:
+            lines.append(line)
+            line = ""
+        line += ch
+    return "\n".join(lines + [line])
+
+
+def link_box(pen, x, y, w):
+    """Der neue Link, vollständig und umbrechend, zum Markieren (kein Eingabefeld, nur Text)."""
+    pad = T.px("space.4")
+    text = break_anywhere(LINK_TEXT, (w - 2 * pad) * 0.95)
+    _, th = Pen().text(0, 0, text, "body-m-regular", "text.primary", width=w - 2 * pad)
+    pen.rect(x, y, w, th + 2 * pad, fill=T.color("bg.muted"), stroke=T.color("border.default"),
+             radius=T.px("radius.xl"))
+    pen.text(x + pad, y + pad, text, "body-m-regular", "text.primary", width=w - 2 * pad)
+    return th + 2 * pad
+
+
+def share_buttons(variants):
+    """Buttons nebeneinander, wenn sie in die Breite passen, sonst untereinander in voller Breite."""
+    def draw(pen, x, y, w):
+        widths = [s9.button(Pen(), v, "normal", 0, 0)[0] for v in variants]
+        if sum(widths) + (len(widths) - 1) * T.px("space.2") <= w:
+            for v, bw in zip(variants, widths):
+                s9.button(pen, v, "normal", x, y)
+                x += bw + T.px("space.2")
+            return s9.button(Pen(), variants[0], "normal", 0, 0)[1]
+        top = y
+        for n, v in enumerate(variants):
+            if n:
+                y += T.px("space.2")
+            y += s9.button(pen, v, "normal", x, y)[1]
+        return y - top
+    return draw
+
+
+def created_dialog(variants, status=None):
+    parts = [paragraph("Neuer Link für diesen Termin:", "body-m-regular", "text.primary"), link_box,
+             alert_block(ALERT_WARNING, SHOWN_ONCE_TEXT), share_buttons(variants)]
+    if status:
+        parts.append(alert_block(ALERT_SUCCESS, status))
+    return dialog(stack_body(parts), [(BTN_DONE, "Fokus")])
+
+
+def revoke_dialog(state="normal", alert=None):
+    parts = [paragraph(REVOKE_TEXT, "body-m-regular", "text.primary")]
+    if alert:
+        parts.append(alert_block(ALERT_ERROR, alert))
+    busy = state == "laden"
+    actions = [(BTN_KEEP, "deaktiviert" if busy else "Fokus"), (BTN_REVOKE_SUBMIT, state)]
+    return dialog(stack_body(parts), actions, busy=busy, title=REVOKE_TITLE)
+
+
 # --- Seite mit Menü -----------------------------------------------------------
 
 DETAIL = sd.DETAIL_MEETING
@@ -238,6 +305,69 @@ SCREENS = [
         " werden.“ ({bg.danger-subtle}, {border.danger}, {text.danger}) und darunter Button sekundär"
         " invite-link-retry „Erneut versuchen“ mit refresh-cw, der die Liste neu lädt (Zustand Laden).",
         "„Neuen Link erzeugen“ bleibt deaktiviert: Ohne Liste wüsste die Person nicht, welche Links es schon gibt.",
+    ]),
+]
+
+SCREENS += [
+    dict(caption="Dialog Link teilen · Zustand Laden (Link wird erzeugt)",
+         draw=list_dialog(LINKS, [(BTN_CLOSE, "deaktiviert"), (BTN_CREATE, "laden")], busy=True), notes=[
+        DIALOG_NOTE,
+        "Der Button zeigt button.loading „Lädt …“ (aria-busy); „Schließen“ und der Schließen-Knopf sind deaktiviert,"
+        " Escape und Wischen wirken nicht, damit der Link nicht verloren geht, der nur einmal erscheint. Die"
+        " „Widerrufen“-Buttons der Zeilen sind ebenfalls nicht bedienbar.",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Fehler (Erzeugen fehlgeschlagen)",
+         draw=list_dialog(LINKS, extra=alert_block(ALERT_ERROR, CREATE_ERROR_TEXT)), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler ohne Schließen (role=alert) invite-link-create-error „Der Link konnte nicht erzeugt werden."
+        " Bitte erneut versuchen.“ über der Liste ({bg.danger-subtle}, {border.danger}, {text.danger}); alle"
+        " Bedienelemente sind wieder aktiv, „Neuen Link erzeugen“ versucht es erneut. Es wurde kein Link angelegt,"
+        " die Liste ist unverändert.",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Normal (Link erzeugt, mit Teilen)",
+         draw=created_dialog([BTN_COPY, BTN_SHARE]), notes=[
+        DIALOG_NOTE,
+        "Nach dem Erzeugen ersetzt diese Ansicht die Liste. Text invite-link-created „Neuer Link für diesen Termin:“,"
+        " darunter der Link vollständig und umbrechend in einer Fläche {bg.muted} (Rahmen {border.default}, Ecken"
+        " {radius.xl}), markierbar; das Token steht im Fragment (ADR-007), die Adresse sonst im Klartext.",
+        "Alert Warnung (role=status) invite-link-shown-once „Dieser Link wird nur jetzt angezeigt. Kopiere ihn, bevor"
+        " du den Dialog schließt.“: In der Datenbank steht nur der Hash, der Link lässt sich später nicht erneut"
+        " anzeigen.",
+        "Button primär invite-link-copy „Kopieren“ mit copy (Zwischenablage) und Button sekundär invite-link-share"
+        " „Teilen“ mit share-2, der das Teilen-Fenster des Geräts öffnet (Web Share, wo vorhanden). Auf Mobil stehen"
+        " sie untereinander, wenn sie nicht nebeneinander passen. Aktion unten: Button"
+        " sekundär invite-link-done „Fertig“ (Fokus beim Öffnen), danach steht der Link als „Aktiv“ in der Liste.",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Normal (kopiert, ohne Web Share)",
+         draw=created_dialog([BTN_COPIED], COPIED_TEXT), notes=[
+        DIALOG_NOTE,
+        "Nach „Kopieren“ wechselt der Button zu invite-link-copied „Kopiert“ mit check, und eine Statusmeldung"
+        " invite-link-copied-status „Link kopiert.“ (Alert Erfolg, role=status) bestätigt es auch für Hilfstechnik.",
+        "Wo das Gerät Web Share nicht kennt (viele Desktop-Browser), fehlt „Teilen“; es bleibt „Kopieren“. Schlägt"
+        " das Kopieren fehl (keine Berechtigung für die Zwischenablage), bleibt der Link markierbar und die Meldung"
+        " lautet invite-link-copy-failed „Kopieren nicht möglich. Markiere den Link und kopiere ihn von Hand.“.",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Normal (Bestätigung)", draw=revoke_dialog(), notes=[
+        DIALOG_NOTE,
+        "„Widerrufen“ in einer Zeile ersetzt den Inhalt des Dialogs durch die Bestätigung (kein zweiter Dialog über"
+        " dem ersten): Titel invite-link-revoke-title „Link widerrufen?“, Text invite-link-revoke-text mit"
+        " Erzeuger und Erzeugungsdatum, damit klar ist, welcher Link gemeint ist (er selbst ist nicht sichtbar).",
+        "Aktionen: Button sekundär invite-link-revoke-keep „Link behalten“ (Fokus beim Öffnen, nicht auf der"
+        " Gefahr-Aktion) und Button Gefahr invite-link-revoke-submit „Link widerrufen“ ({bg.danger},"
+        " {text.on-brand}). Nach dem Widerrufen kehrt der Dialog zur Liste zurück; die Zeile zeigt „Widerrufen“, der"
+        " Fokus liegt auf dem Titel. Widerrufen steht im Änderungsverlauf (Story 50).",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Laden (Widerrufen läuft)", draw=revoke_dialog("laden"), notes=[
+        DIALOG_NOTE,
+        "Gefahr-Button zeigt button.loading „Lädt …“ (aria-busy), „Link behalten“ und der Schließen-Knopf sind"
+        " deaktiviert; Escape und Wischen wirken nicht.",
+    ]),
+    dict(caption="Dialog Link widerrufen · Zustand Fehler (Widerrufen fehlgeschlagen)",
+         draw=revoke_dialog(alert=REVOKE_ERROR_TEXT), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler ohne Schließen (role=alert) invite-link-revoke-error „Der Link konnte nicht widerrufen werden."
+        " Bitte erneut versuchen.“ unter dem Text; der Dialog bleibt offen, alle Bedienelemente sind aktiv, „Link"
+        " widerrufen“ versucht es erneut. Der Link gilt weiter, bis es gelingt.",
     ]),
 ]
 
