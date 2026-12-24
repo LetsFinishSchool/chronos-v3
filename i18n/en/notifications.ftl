@@ -34,3 +34,26 @@ notification-person-email-confirmation-requested-body =
     { $public_url }{ $url }
 
     If you did not request this, you can ignore this message.
+
+# Reminder for open responses. Fluent has no lists: `count` appointments, the first three as
+# `title_1` to `title_3` and `starts_at_1` to `starts_at_3`, further ones only as the number `more`.
+# `stage` is `days3` (starts within three days) or `week` (within seven days).
+notification-response-reminder-title =
+    { $count ->
+        [1] Please reply: { $title_1 }
+       *[other] { $count } appointments are waiting for your reply
+    }
+notification-response-reminder-body =
+    { $count ->
+        [1] Please let us know whether you will be at "{ $title_1 }". It starts on { $starts_at_1 }.
+        [2] Please let us know whether you will be there: "{ $title_1 }" ({ $starts_at_1 }) and "{ $title_2 }" ({ $starts_at_2 }).
+        [3] Please let us know whether you will be there: "{ $title_1 }" ({ $starts_at_1 }), "{ $title_2 }" ({ $starts_at_2 }) and "{ $title_3 }" ({ $starts_at_3 }).
+       *[other] Please let us know whether you will be there: "{ $title_1 }" ({ $starts_at_1 }), "{ $title_2 }" ({ $starts_at_2 }), "{ $title_3 }" ({ $starts_at_3 }) and { $more ->
+            [1] one more appointment
+           *[other] { $more } more appointments
+        }.
+    }
+    { $stage ->
+        [days3] They start within the next three days. You can reply until the start.
+       *[other] They start within the next week. You can reply until the start.
+    }
