@@ -21,6 +21,8 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  HistoryListParams,
+  HistoryListResult,
   MessageDeleteParams,
   MessageDeleteResult,
   MessageListParams,
@@ -94,6 +96,7 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "history.list": { params: HistoryListParams; result: HistoryListResult };
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
@@ -137,6 +140,7 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "history.list",
   "message.delete",
   "message.list",
   "message.post",

@@ -1,0 +1,128 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH found AS (\n               SELECT h.id FROM history h\n               WHERE h.object_kind = 'team' AND h.object_id = $1\n                 AND ($2::bigint IS NULL OR h.id < $2)\n             UNION ALL\n               SELECT h.id FROM appointment a\n               JOIN history h ON h.object_kind IN ('appointment', 'response')\n                             AND h.object_id = a.id\n               WHERE a.team_id = $1 AND ($2::bigint IS NULL OR h.id < $2)\n           ),\n           page AS (SELECT id FROM found ORDER BY id DESC LIMIT $3)\n           SELECT h.id AS \"id!\",\n                  (extract(epoch FROM h.occurred_at) * 1000000)::bigint AS \"occurred_at_micros!\",\n                  h.action AS \"action!\", h.object_kind AS \"object_kind!\",\n                  h.object_id AS \"object_id!\",\n                  COALESCE(t.name, a.title) AS object_name,\n                  h.actor AS \"actor_id!\", p.kind AS \"actor_kind!\",\n                  p.display_name AS actor_name, h.bundle_id\n           FROM page\n           JOIN history h ON h.id = page.id\n           JOIN person p ON p.id = h.actor\n           LEFT JOIN team t ON h.object_kind = 'team' AND t.id = h.object_id\n           LEFT JOIN appointment a\n                  ON h.object_kind IN ('appointment', 'response') AND a.id = h.object_id\n           ORDER BY h.id DESC",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id!",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "occurred_at_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 2,
+        "name": "action!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "action"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "object_kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "object_kind"
+          }
+        }
+      },
+      {
+        "ordinal": 4,
+        "name": "object_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "object_id"
+          }
+        }
+      },
+      {
+        "ordinal": 5,
+        "name": "object_name",
+        "type_info": "Text",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 6,
+        "name": "actor_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "actor"
+          }
+        }
+      },
+      {
+        "ordinal": 7,
+        "name": "actor_kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 8,
+        "name": "actor_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 9,
+        "name": "bundle_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "history",
+            "name": "bundle_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      null,
+      false,
+      false,
+      false,
+      null,
+      false,
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "6bc2d3b3eac3558c293fc95edf16287d0e38a9d3a6cdfbe39d2e12d56513d7f1"
+}
