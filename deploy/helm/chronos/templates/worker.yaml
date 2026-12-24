@@ -35,6 +35,12 @@ spec:
             {{- if .Values.costs.tariffs }}
             {{- $entries := list }}
             {{- range $key, $price := .Values.costs.tariffs }}
+            {{- if and (kindIs "string" $price) (not (regexMatch "^[0-9]+$" $price)) }}
+            {{- fail (printf "costs.tariffs.%s must be a whole number of micro-euros" $key) }}
+            {{- end }}
+            {{- if and (not (kindIs "string" $price)) (lt (float64 $price) 0.0) }}
+            {{- fail (printf "costs.tariffs.%s must not be negative" $key) }}
+            {{- end }}
             {{- $entries = append $entries (printf "%s=%d" $key (int64 $price)) }}
             {{- end }}
             - name: CHRONOS_COST_TARIFFS
