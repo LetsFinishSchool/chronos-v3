@@ -6,7 +6,7 @@ use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chronos_core::schema::JsonSchema;
 use chronos_core::schema::schemars::{Schema, SchemaGenerator, json_schema};
-use chronos_core::time::{self, Timestamp};
+use chronos_core::time;
 use chronos_core::{Context, Error, ErrorCode, Mode, Operation, Scope, register_operation};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -146,7 +146,7 @@ impl Operation for MessageList {
         let messages = messages
             .into_iter()
             .map(|message| entry(message, person.uuid(), &names))
-            .collect::<Result<_, _>>()?;
+            .collect();
         Ok(MessagePage {
             messages,
             has_older,
@@ -179,15 +179,10 @@ fn decode_cursor(text: &str) -> Option<MessageCursor> {
     })
 }
 
-fn entry(
-    message: Message,
-    caller: Uuid,
-    names: &HashMap<Uuid, Option<String>>,
-) -> Result<MessageEntry, Error> {
+fn entry(message: Message, caller: Uuid, names: &HashMap<Uuid, Option<String>>) -> MessageEntry {
     let author = message.author_id.uuid();
-    let timestamp: Timestamp = message.created_at;
     let user = message.kind == MessageKind::User;
-    Ok(MessageEntry {
+    MessageEntry {
         id: message.id,
         kind: message.kind,
         author: user.then(|| MessageAuthor {
@@ -196,10 +191,10 @@ fn entry(
         }),
         body: message.body,
         params: message.params,
-        created_at: timestamp.to_string(),
+        created_at: message.created_at.to_string(),
         deleted: message.deleted_at.is_some(),
         mine: user && author == caller,
-    })
+    }
 }
 
 /// Team des Termins; `None` bei unbekanntem oder gelöschtem Termin oder Team.

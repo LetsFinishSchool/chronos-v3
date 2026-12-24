@@ -208,7 +208,6 @@ async fn pages_follow_with_before_at_the_boundaries(pool: PgPool) {
         say(&pool, appointment, &me, &format!("m{n}"), n.min(4)).await;
     }
 
-    // Genau `limit` Zeilen: keine ältere Seite.
     let all = list(&frame, &me, appointment, json!({ "limit": 5 }))
         .await
         .unwrap();
@@ -216,7 +215,6 @@ async fn pages_follow_with_before_at_the_boundaries(pool: PgPool) {
     assert_eq!(all["has_older"], false);
     assert_eq!(all["older"], Value::Null);
 
-    // `limit + 1` Zeilen: eine ältere Seite.
     let newest = list(&frame, &me, appointment, json!({ "limit": 4 }))
         .await
         .unwrap();
@@ -249,7 +247,6 @@ async fn pages_follow_with_before_at_the_boundaries(pool: PgPool) {
     seen.sort();
     assert_eq!(seen, expected, "no message twice, none missing");
 
-    // Seiten zu zwei Nachrichten: drei Seiten, jeweils aufsteigend.
     let mut cursor: Option<String> = None;
     let mut collected: Vec<Vec<String>> = Vec::new();
     loop {
