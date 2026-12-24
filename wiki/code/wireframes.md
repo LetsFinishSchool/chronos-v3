@@ -4,6 +4,8 @@ type: code
 sources:
   - issue:#425
   - designs/wireframes/generator/S73-terminnachrichten.py
+  - issue:#457
+  - designs/wireframes/generator/S53-team-seite-mitglieder.py
   - issue:#392
   - issue:#391
   - issue:#374
@@ -50,7 +52,7 @@ sources:
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
 confidence: mittel
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Wireframe-Generator und Prüfung
@@ -244,3 +246,4 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` angesehen.
 - **Wortwahl „entfällt“ (#392, Story #391):** Termin-Zustand „Entfällt“ (Badge), Aktion „Entfallen lassen“, Rücknahme „Wieder stattfinden lassen“ in S15, S18, S103, S105 (Badge, Dialogbeispiel, Symbolliste `ban`), S143 („Stattdessen entfallen lassen“) und S239 (Liste, Detail). „Zugesagt“/„Abgesagt“/„Zusage“/„Absage“ bleiben der Antwort vorbehalten (S18, S19; S19 unverändert). Fluent-Schlüssel unverändert (`appointment-cancel-*`, `appointment-reinstate-*`). Auf 320 px: Menü S15 bricht „Wieder stattfinden lassen“ um (`menu_layout` misst jetzt auch die Beschriftung), der Button im gestapelten Dialog bricht auf zwei Zeilen um und wächst mit. Geprüft: `check.py` grün, zweiter Lauf ohne Differenz. `docs/` (Glossar, M-003) nicht geändert.
 - **S73 Terminnachrichten (#425, Stories 73, 74, 419, 420):** Bereich „Nachrichten“ im Termin-Detail, 28 Zeilen je Rahmen (Normal gemischt, Menüs Löschen/Melden, vier Systemnachrichten, Leer, Laden, Fehler, Eingabe mit Zähler, gesperrt, Dialoge Löschen und Melden, Zustände danach). Skript lädt `S15-…py` (liefert `sd`, `tl`, `s9`, `s105`, Dialograhmen). **Platz-Vorschlag:** Mobil/Tablet unter der Antwortübersicht, Desktop als eigene Zone unter beiden Spalten (PO prüft im PR). **Neue S105-Komponenten:** „Textbereich mit Zähler“ (`draw_counter_field`, Warnschwelle 90 %) und „Nachrichtenblase“ (`draw_chat_message`: fremd, eigen, gelöscht, System; `draw_bubble` liefert den Menü-Anker). Menü wird nach allen Zeilen gezeichnet, sonst überdecken spätere Blasen es. Symbol `flag` fehlt, ersatzweise `triangle-alert`. Stolpersteine: „#391“ in Beschriftungen zählt als Hex-Wert (`Story 391` schreiben); `check.py` sucht Zustandswörter je Rahmen im umbrochenen Text, daher Zustand am Anfang der Beschriftung nennen (sonst bricht „Ohne Berechtigung“ auf Mobil um); fetter Text wird breiter gesetzt als gemessen (`LABEL_RENDER_FACTOR` für Name neben Zeit).
+- **S53 Team-Seite mit Mitgliederliste (#457, Story 53):** neue Seite `/teams/[id]` (Vorschlag) im App-Rahmen mit Navigationspunkt Teams; Abschnitt „Mitglieder“ mit Zeilen direkt / „über <Unter-Team>“ (geerbt, ohne Aktion) / „Gast“ / „Du“ (Team verlassen), „Mitglied hinzufügen“ nur im Unter-Team, Platzhalter „Einladungslinks (S52)“ (Task 454). Dialoge Entfernen, Verlassen und Hinzufügen (Auswahl mit Suche, Optionsfelder) je mit Normal, Laden, Fehler, Ohne Berechtigung; Meldungen nach den Aktionen; Teamliste nach dem Verlassen. Skript lädt `S239-terminliste.py` (liefert `s9`, `s105`) und `S15-…py` (Dialograhmen, nur mit `framed_dialog(…, "teams")` neu gebaut, weil S15 den Navigationspunkt Termine setzt). **Keine neue S105-Komponente**; Mitgliederzeile bleibt im Story-Wireframe. Fehlende Symbole: `search`, `user-minus` (Suchfeld ohne Symbol, „Entfernen“ nur Text). Offene Fragen an den PO: zählen Gäste für „letztes Mitglied“ (gezeichnet: nein); darf ein nur über ein Unter-Team geerbtes Mitglied direkte Mitglieder entfernen (gezeichnet: ja); Verhalten, wenn die Person zusätzlich im Unter-Team ist (bleibt „über …“ in der Liste). Stolperstein: Suchfeldtext in `s105.draw_field` ist immer {text.muted}, darum eigener Zeichner `search_field`.
