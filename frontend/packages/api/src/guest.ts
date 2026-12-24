@@ -27,7 +27,6 @@ export interface GuestClient {
   newReturnLink(): Promise<string>;
 }
 
-/** Der Token aus dem Fragment (`#token`), `undefined` bei leerem Fragment. */
 export function tokenFromHash(hash: string): string | undefined {
   const raw = hash.startsWith("#") ? hash.slice(1) : hash;
   let token = raw;
@@ -61,7 +60,6 @@ export function takeTokenFromFragment(location: FragmentLocation, history: Repla
   return token;
 }
 
-/** Adresse des Rückkehr-Links zu einem Rückkehr-Token. */
 export function returnLinkUrl(origin: string, returnToken: string): string {
   return `${origin}${GUEST_RETURN_PATH}#${encodeURIComponent(returnToken)}`;
 }
@@ -141,7 +139,8 @@ export function createGuestClient(options: CallOptions = {}): GuestClient {
         return parseSession(await post("/guest/session", name === undefined ? { token } : { token, name }, options));
       } catch (error) {
         if (error instanceof ApiError && error.code === "validation_error" && error.params.field === "name") {
-          throw new GuestNameError(error.params.reason === "too_long" ? "too_long" : "empty");
+          // Ein Grund, den dieser Client nicht kennt, bleibt ein allgemeiner Fehler statt einer falschen Meldung.
+          if (error.params.reason === "too_long" || error.params.reason === "empty") throw new GuestNameError(error.params.reason);
         }
         throw error;
       }

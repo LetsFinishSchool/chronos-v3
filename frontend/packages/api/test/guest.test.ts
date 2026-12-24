@@ -105,6 +105,11 @@ describe("createGuestClient", () => {
     await expect(createGuestClient({ fetch: empty }).session("tok", "x")).rejects.toBeInstanceOf(GuestNameError);
   });
 
+  it("lässt einen unbekannten Ablehnungsgrund ein allgemeiner Fehler bleiben", async () => {
+    const fetch = vi.fn().mockResolvedValue(json({ code: "validation_error", params: { field: "name", reason: "neu" } }, 422));
+    await expect(createGuestClient({ fetch }).session("tok", "x")).rejects.toMatchObject({ code: "validation_error" });
+  });
+
   it("wirft eine unlesbare Antwort als invalid_response", async () => {
     const fetch = vi.fn().mockResolvedValue(json({ state: "irgendwas" }));
     await expect(createGuestClient({ fetch }).session("tok")).rejects.toMatchObject({ code: "invalid_response" });

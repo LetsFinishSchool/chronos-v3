@@ -1,11 +1,9 @@
 import { expect, test, type BrowserContext, type Page } from "@playwright/test";
 import { expectNoA11yViolations } from "./support/axe";
-import { appointmentGuestLink, createInviteLinkViaApi, revokeInviteLinkViaApi, teamGuestLink } from "./support/guest";
+import { appointmentGuestLink, revokeInviteLinkViaApi, teamGuestLink } from "./support/guest";
 
 const GUEST_COOKIE = "__Host-chronos_guest";
 
-// Alles, was die Person bis zur fertigen Seite tut (ADR-007: höchstens drei Interaktionen): Link öffnen, Namen eingeben, „Weiter“ wählen.
-const INTERACTIONS_TO_READY = ["Link öffnen", "Namen eingeben", "„Weiter“ wählen"] as const;
 
 async function enterName(page: Page, name: string) {
   await page.getByLabel("Dein Name").fill(name);
@@ -25,21 +23,17 @@ test.describe("Namensschritt", () => {
       if (!req.url().startsWith(baseURL!) && !req.url().startsWith("data:")) externalRequests.push(req.url());
     });
 
-    let interactions = 0;
+    // ADR-007: höchstens drei Interaktionen bis zur fertigen Seite: Link öffnen, Namen eingeben, „Weiter“ wählen. Der Test tut genau diese drei und nichts sonst.
     await page.goto(link.url);
-    interactions += 1;
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
     await expect(page.getByText("Du bist eingeladen")).toBeVisible();
     await expect(page.getByText("Alle, die diesen Termin sehen, können deinen Namen lesen.")).toBeVisible();
     expect(await context.cookies()).toEqual([]);
 
     await page.getByLabel("Dein Name").fill("Anna Berg");
-    interactions += 1;
     await page.getByRole("button", { name: "Weiter" }).click();
-    interactions += 1;
 
     await expect(page.getByRole("heading", { level: 1, name: "Du bist dabei" })).toBeVisible();
-    expect(interactions).toBe(INTERACTIONS_TO_READY.length);
     const cookie = (await context.cookies()).find((c) => c.name === GUEST_COOKIE);
     expect(cookie).toMatchObject({ httpOnly: true, secure: true, sameSite: "Lax", path: "/" });
 
@@ -57,7 +51,7 @@ test.describe("Namensschritt", () => {
     await page.getByRole("button", { name: "Weiter" }).click();
 
     const field = page.getByLabel("Dein Name");
-    await expect(page.getByText("Bitte gib deinen Namen an.")).toBeVisible();
+    await expect(page.getByRole("alert").filter({ hasText: "Bitte gib deinen Namen an." })).toBeVisible();
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toHaveAccessibleDescription(/Bitte gib deinen Namen an/);
     expect(posts.filter((url) => url.includes("/guest/session"))).toHaveLength(1);
@@ -321,7 +315,7 @@ test.describe("Beitrittsseite /beitreten", () => {
 
   test("zwei Team-Links sind getrennt: der Name des einen gilt nicht für den anderen", async ({ page, request, baseURL }) => {
     const { link } = await teamGuestLink(request, baseURL!);
-    const other = await createInviteLinkViaApi(request, baseURL!, { team_id: (await (await request.post("/api/v1/operations/team.create", { data: { name: `Z${Date.now().toString(36)}` }, headers: { origin: new URL(baseURL!).origin } })).json()).id });
+    const { link: other } = await teamGuestLink(request, baseURL!);
     await page.goto(link.url);
     await page.getByRole("button", { name: "Als Gast fortfahren" }).click();
     await enterName(page, "Anna Berg");

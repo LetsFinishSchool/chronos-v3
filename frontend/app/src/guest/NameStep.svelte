@@ -48,7 +48,7 @@
     {isTeam ? t("guest-name-hint-team", { title: link.title }) : t("guest-name-hint-appointment")}
   </p>
   {#if error !== undefined}
-    <p id="guest-name-error" class="g-error"><CircleX class="g-icon" aria-hidden="true" />{error}</p>
+    <p id="guest-name-error" class="g-error" role="alert"><CircleX class="g-icon" aria-hidden="true" />{error}</p>
   {/if}
   {#if flow.saveFailed}
     <Notice variant="danger">{t("guest-save-error")}</Notice>
