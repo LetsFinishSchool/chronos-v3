@@ -284,7 +284,7 @@ def account_slot(pen, x, y):
 
 
 def appointment_page(item, st, data=None, extra=(), back=False):
-    """Terminseite des Gastes: Antwort zuerst (QA-005), dann Angaben, Antwortübersicht; extra: Blöcke nach der Antwort."""
+    """Terminseite des Gastes: Reihenfolge wie S239: Angaben, Deine Antwort, Antwortübersicht; extra: Blöcke nach der Antwort."""
     feedback = item["kind"] == sd.MEETING
 
     def factory(width, bp):
@@ -292,7 +292,7 @@ def appointment_page(item, st, data=None, extra=(), back=False):
             return s9.draw_alert(pen, x, y, width, sd.ALERT_WARNING, "Dieser Termin entfällt.", False)[1]
 
         def body(pen, x, y):
-            main = ([answer_block(st)] + list(extra) if feedback else []) + [facts_block(item)]
+            main = [facts_block(item)] + ([answer_block(st)] + list(extra) if feedback else [])
             side = [overview_block(data)] if feedback else []
             if not sd.is_desktop(bp):
                 return sd.draw_column(pen, x, y, width, main + side)
@@ -551,11 +551,10 @@ PAGE_NOTE = (
     " Antwortübersicht. Ohne Bearbeiten, Menü „…“, Entfallen lassen und Löschen (Festlegung PO"
     " 2026-12-24 an Story 51: Gäste lesen nur und setzen die eigene Antwort; Rücklink und Aufbau sind Vorschlag), ohne Links in Mitgliederbereiche.")
 ORDER_NOTE = (
-    "Reihenfolge anders als bei Mitgliedern (S239): Die Karte „Deine Antwort“ steht direkt unter dem Kopf, damit"
-    " Zusage und Absage auf 320 px ohne Scrollen sichtbar sind (QA-005, höchstens drei Interaktionen). Danach"
-    " Angaben, auf Mobil und Tablet zuletzt die Antwortübersicht; auf Desktop zwei Spalten (3 : 2), links Antwort"
-    " und Angaben, rechts die Übersicht. Platz für Nachrichten gibt es nicht (Nachrichten sind F-010,"
-    " nicht Teil von Story 51).")
+    "Reihenfolge wie bei Mitgliedern (S239, Festlegung PO 2026-12-24 an Task 450): Kopf, Karte „Wann und wo“,"
+    " darunter „Deine Antwort“, zuletzt die Antwortübersicht. Auf Desktop zwei Spalten (3 : 2): links Angaben und"
+    " Antwort, rechts die Übersicht. Platz für Nachrichten gibt es nicht (Nachrichten sind F-010, nicht Teil von"
+    " Story 51).")
 
 SCREENS += [
     dict(caption="Terminseite · Zustand Normal (noch nicht geantwortet)",
@@ -563,7 +562,7 @@ SCREENS += [
         PAGE_NOTE, ORDER_NOTE,
         "Schritt 2: Antwortkarte aus S18 (Zustand „Noch nicht geantwortet“ hervorgehoben, {bg.brand-subtle},"
         " {border.brand}, Badge Warnung response-status-open): response-title „Deine Antwort“, Buttons"
-        " response-yes „Zusage“ mit check und response-no „Absage“ mit x (Höhe {size.control}). Zwei Sofort-Buttons statt Formular mit Radiogruppe (ADR-007 G-3 nennt ein form; Abweichung wegen QA-005, offen für den PO). Ein Tippen speichert"
+        " response-yes „Zusage“ mit check und response-no „Absage“ mit x (Höhe {size.control}). Zwei Sofort-Buttons statt Formular mit Radiogruppe (ADR-007 G-3 nennt ein form; Abweichung zur Einhaltung von QA-005, offen für den PO). Ein Tippen speichert"
         " sofort, kein Bestätigen. Das ist Interaktion 3.",
         "Antwortübersicht wie S19 (Karte „Antworten“, Gruppen Zugesagt, Abgesagt, Offen mit Zahl und Namen,"
         " alphabetisch; Gruppen aufgeklappt), mit zwei Abweichungen: Gäste stehen mit dem Zusatz guest-suffix"
