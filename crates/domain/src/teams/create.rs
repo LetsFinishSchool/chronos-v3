@@ -53,6 +53,7 @@ impl Operation for TeamCreate {
         let team = create_team(ctx.db(), name, params.parent_team_id).await?;
         add_member(ctx.db(), team.id, caller).await?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "team.create".to_owned(),
             object_kind: "team".to_owned(),
             object_id: team.id.uuid(),
