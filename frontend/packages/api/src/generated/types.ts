@@ -801,6 +801,93 @@ trigger_name: string
  */
 unit: string
 }
+/**
+ * Parameters of `message.list`.
+ */
+export interface MessageListParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Opaque cursor of the page before: the `older` value of the previous answer. Without it
+ * the newest messages are returned.
+ */
+before?: (string | null)
+/**
+ * Number of messages per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+}
+/**
+ * One page of messages.
+ */
+export interface MessageListResult {
+/**
+ * Whether there are messages older than the first one of this page.
+ */
+has_older: boolean
+/**
+ * Messages in ascending order of creation (oldest first).
+ */
+messages: MessageEntry[]
+/**
+ * Cursor for the page before, to pass as `before`; `null` if there is none.
+ */
+older: (string | null)
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessageEntry {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+}
+/**
+ * Author of a user message.
+ */
+export interface MessageAuthor {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the person.
+ */
+id: string
+}
 export interface MessagePostParams {
 /**
  * Identifier of an appointment.
@@ -817,11 +904,11 @@ body: string
  */
 export interface MessagePostResult {
 /**
- * Author of a user message; `null` for system messages.
+ * Author of a user message; `null` for a system message.
  */
 author: (MessageAuthor | null)
 /**
- * Plain text with line breaks; `null` for system messages and deleted messages.
+ * Text of a user message; `null` for a system message and for a deleted message.
  */
 body: (string | null)
 /**
@@ -837,7 +924,7 @@ deleted: boolean
  */
 id: string
 /**
- * Written by a person or generated from an event.
+ * Written by a person (`user`) or generated from an event (`system`).
  */
 kind: ("user" | "system")
 /**
@@ -845,24 +932,11 @@ kind: ("user" | "system")
  */
 mine: boolean
 /**
- * Parameters of the template of a system message; `null` for user messages.
+ * Parameters of the template of a system message; `null` for a user message.
  */
 params: ({
-
+[k: string]: unknown
 } | null)
-}
-/**
- * Author of a user message.
- */
-export interface MessageAuthor {
-/**
- * Display name; `null` if the person has none.
- */
-display_name: (string | null)
-/**
- * Identifier of the person.
- */
-id: string
 }
 export interface NotificationClaimParams {
 /**

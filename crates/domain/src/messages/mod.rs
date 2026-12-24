@@ -12,10 +12,10 @@ use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
-mod entry;
+mod list;
 mod post;
 
-pub use entry::{MessageAuthor, MessageEntry};
+pub use list::{ListMessages, MessageAuthor, MessageEntry, MessageList, MessagePage};
 pub use post::{MessagePost, PostMessage};
 
 /// Höchstlänge einer Nutzernachricht in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.

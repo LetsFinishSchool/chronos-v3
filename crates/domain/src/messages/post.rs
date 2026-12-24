@@ -7,7 +7,9 @@ use chronos_core::schema::JsonSchema;
 use chronos_core::{Change, Context, Error, ErrorCode, Event, Mode, Operation, Scope};
 use serde::Deserialize;
 use serde_json::json;
+use std::collections::HashMap;
 
+use super::list::entry;
 use super::{MessageEntry, NewMessage, insert_message, validate_body};
 use crate::appointments::AppointmentId;
 use crate::teams::{TeamId, lock_member_team_shared};
@@ -97,7 +99,8 @@ impl Operation for MessagePost {
             name: "message.posted".to_owned(),
             payload: json!({ "id": message.id, "appointment_id": id, "team_id": team_id }),
         })?;
-        Ok(MessageEntry::new(message, display_name, caller))
+        let names = HashMap::from([(caller.uuid(), display_name)]);
+        Ok(entry(message, caller.uuid(), &names))
     }
 }
 register_operation!(MessagePost);

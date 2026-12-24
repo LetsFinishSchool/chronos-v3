@@ -1,14 +1,16 @@
 ---
-title: Nachrichten (Datenmodell)
+title: Nachrichten (Datenmodell und Lesen)
 type: code
 sources:
   - issue:#138
   - issue:#423
   - crates/domain/src/messages/post.rs
-  - crates/domain/src/messages/entry.rs
   - crates/chronos/tests/message_post.rs
   - crates/chronos/migrations/20261224000000_message.sql
   - crates/domain/src/messages/mod.rs
+  - crates/domain/src/messages/list.rs
+  - crates/chronos/tests/message_list.rs
+  - issue:#422
   - crates/chronos/tests/messages_schema.rs
   - crates/chronos/tests/messages.rs
   - crates/domain/src/teams/purge.rs
@@ -19,7 +21,7 @@ last-verified: 2026-12-24
 
 # Nachrichten (Tabelle `message`, Modul `messages`)
 
-Nur Datenmodell; Operationen und Oberfläche folgen mit F-010 (#72, #73, #74, #419, #420). Entscheidung PO 2026-11-27 (Option A) und 2026-12-23. Geräteabos und Übernahme der Bestandsnachrichten (#45, #23) gehören nicht dazu.
+Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, Löschen, Melden und Oberfläche folgen mit F-010 (#72, #73, #74, #419, #420). Entscheidung PO 2026-11-27 (Option A) und 2026-12-23. Geräteabos und Übernahme der Bestandsnachrichten (#45, #23) gehören nicht dazu.
 
 - **Tabelle** (Migration `20261224000000_message.sql`): `message (id, appointment_id → appointment, author_id → person, kind, body NULL, params jsonb NULL, event_id bigint NULL, created_at, deleted_at NULL)`. Index `message_appointment_created (appointment_id, created_at, id)` für das seitenweise Lesen. Keine eigenen Löschgruppen-Spalten: Die Bereinigung entfernt die Zeilen mit dem Termin (wie bei [Antworten](antworten.md)).
 - **Bedingungen** (`23514`): `message_kind_known` (`user`, `system`); `message_body_length`: Nutzernachricht hat `body` mit 1 bis 2000 Zeichen (`char_length`) **oder** `body IS NULL` bei gesetztem `deleted_at` (Löschen entfernt den Text, der Platzhalter bleibt); `message_system_shape`: Systemnachricht hat `body IS NULL` und `params` als JSON-Objekt (`jsonb_typeof`); `message_deleted_only_user`.
@@ -29,9 +31,19 @@ Nur Datenmodell; Operationen und Oberfläche folgen mit F-010 (#72, #73, #74, #4
 - **Bereinigung:** `purge_appointments` löscht `message` vor dem Termin; ohne das scheitert der Fremdschlüssel (`23503`) und rollt die ganze Bereinigung zurück. Test in `team_purge.rs`. Den Verlauf der Nachrichten (`object_kind = 'message'`, Objekt = Nachricht) löscht die Bereinigung vor den Nachrichten (#423); jede weitere Operation mit Verlauf zu Nachrichten bleibt damit abgedeckt, solange sie die Nachricht als Objekt nimmt.
 - **Tests:** `messages_schema.rs` (alle Bedingungen, Eindeutigkeit, Fremdschlüssel, Mehrbyte-Text mit genau 2000 Zeichen, gelöschter Text, Systemnachricht ohne `params`, Rechte), `messages.rs` (Kreis, `ON CONFLICT`, Sortierung bei gleicher `created_at`, Cursor-Seiten), Unit-Tests von `validate_body`.
 
+## Lesen: `message.list` (#422)
+
+- **Operation** in `messages/list.rs`: `Mode::Read`, `Scope::Public` wie `appointment.get`. Parameter `appointment_id`, `before` (Cursor), `limit` (Standard 50, 1 bis 100, sonst `validation_error` mit `field = limit`).
+- **Berechtigung zuerst:** Termin samt Team laden (gelöscht = nicht da), dann `is_member`; erst danach werden `limit` und `before` geprüft. Fremd, unbekannt, Termin gelöscht und Team gelöscht ergeben dasselbe `not_found` ohne Parameter. Ein Gast, der Mitglied des Teams ist, liest wie ein Mitglied (nur eigenes Team; Gäste mit Link kommen mit F-002).
+- **Seiten:** `list_messages_of_appointment(limit + 1)`; ist das Ergebnis länger als `limit`, wird die älteste Zeile entfernt und `has_older = true`. Der Cursor ist base64url (ohne Füllzeichen) von `<Mikrosekunden>.<id>` der ersten Nachricht der Seite; die Antwort trägt ihn als `older` (`null` ohne ältere Seite), den der Client als `before` zurückgibt. Ungültiger Cursor: `validation_error`, `field = before`. Der Issue-Text nennt `has_older`, aber nicht, woher der Client den Cursor nimmt; `older` ist die Ergänzung dafür.
+- **`MessageEntry`:** `id`, `kind`, `author` (`{ id, display_name }`, bei Systemnachrichten `null`; `display_name` erforderlich und nullable), `body`, `params` (nur System), `created_at` (RFC 3339 UTC), `deleted`, `mine`. Anzeigenamen kommen mit einer zweiten Abfrage `person WHERE id = ANY(...)`. Nullable-Felder mit `schema_with` wie bei `response.summary`.
+- **Frontend-Schema:** `chronos schema > frontend/packages/api/schema.json` und `npm -w @chronos/api run generate` sind Pflicht bei jeder neuen Operation (sonst fällt die CI-Prüfung auf).
+- **Tests** `message_list.rs`: Reihenfolge, Seiten am Rand (`limit` und `limit + 1`, Seiten zu 2, 2 und 1), Platzhalter, Systemnachricht, `mine`, Autor ohne Namen, Unter-Team, Gast, alle `not_found`-Fälle, kein Verlauf, Schema-Snapshot. Stolperstein: Soft-Delete per SQL braucht `deletion_group_id` (CHECK `*_deletion_state`).
+- **Lokaler Lauf:** Ist Port 54329 durch einen anderen Worktree belegt, eine eigene Datenbank (`postgres:19`, `tools/db/init-roles.sql`, anderer Port) starten und mit `cargo sqlx migrate run --source crates/chronos/migrations` migrieren; `cargo sqlx prepare` bricht sonst halb ab und löscht `.sqlx/*.json` (mit `git checkout -- .sqlx` zurückholen).
+
 ## Operation `message.post` (#423)
 
-- **Code:** `messages/post.rs` (`MessagePost`, `Mode::Write`, Scope `Authenticated`), Eingabe `appointment_id`, `body`; Ausgabe `MessageEntry` aus `messages/entry.rs` (`id`, `kind`, `author` `{id, display_name}` nullable, `body`, `params`, `created_at`, `deleted`, `mine`). `MessageEntry::new(message, author_name, caller)` ist für `message.list` (#422) gedacht; wer zuerst merged, legt den Typ an, der andere gleicht an.
+- **Code:** `messages/post.rs` (`MessagePost`, `Mode::Write`, Scope `Authenticated`), Eingabe `appointment_id`, `body`; Ausgabe `MessageEntry` aus `messages/list.rs` (siehe oben), gebaut mit derselben Funktion `entry` wie `message.list` (Anzeigename des Autors per Abfrage auf `person`; `mine = true`).
 - **Ablauf:** Team des lebenden Termins lesen, `lock_member_team_shared` (sonst `not_found`, auch für Gäste, Geschwister-Team, gelöschte Termine und Teams), `SELECT … FOR SHARE` auf den Termin, dann Regeln, dann `validate_body`. Die Reihenfolge Berechtigung, Termin-Zustand, Text ist getestet (ungültiger Text bei Fremden bleibt `not_found`, bei abgesagtem Termin `cancelled`).
 - **Regeln:** `status = 'cancelled'` → `validation_error` `field: appointment`, `reason: cancelled`; `COALESCE(ends_at, starts_at) < now()` → `ended` (`now()` je Transaktion, ein laufendes Treffen nimmt noch an, eine Frist nur bis zu ihrem Zeitpunkt). Abgesagt geht vor vorbei.
 - **Verlauf und Ereignis:** `record_change` Aktion `message.post`, Objekt `message` mit der Kennung der Nachricht. Der Verlauf speichert seit #173 keinen Zustand, die Zuordnung zum Termin steht in `message`. Ereignis `message.posted` mit `id`, `appointment_id`, `team_id`, **kein Text** in beiden (Test sucht den Text in `history` und `outbox`). Kein Verbraucher: Benachrichtigung ist ein eigener Task.

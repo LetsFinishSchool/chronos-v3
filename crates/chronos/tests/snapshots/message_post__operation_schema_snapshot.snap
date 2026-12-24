@@ -46,11 +46,12 @@ expression: post
                 "type": "null"
               }
             ],
-            "description": "Display name; `null` if the person has none."
+            "description": "Display name; `null` if the person has none, the interface then shows a replacement."
           },
           "id": {
-            "$ref": "#/$defs/PersonId",
-            "description": "Identifier of the person."
+            "description": "Identifier of the person.",
+            "format": "uuid",
+            "type": "string"
           }
         },
         "required": [
@@ -78,11 +79,6 @@ expression: post
             "type": "string"
           }
         ]
-      },
-      "PersonId": {
-        "description": "Identifier of a person or guest.",
-        "format": "uuid",
-        "type": "string"
       }
     },
     "$schema": "https://json-schema.org/draft/2020-12/schema",
@@ -97,7 +93,7 @@ expression: post
             "type": "null"
           }
         ],
-        "description": "Author of a user message; `null` for system messages."
+        "description": "Author of a user message; `null` for a system message."
       },
       "body": {
         "anyOf": [
@@ -108,7 +104,7 @@ expression: post
             "type": "null"
           }
         ],
-        "description": "Plain text with line breaks; `null` for system messages and deleted messages."
+        "description": "Text of a user message; `null` for a system message and for a deleted message."
       },
       "created_at": {
         "description": "Creation time as RFC 3339 timestamp in UTC.",
@@ -124,7 +120,7 @@ expression: post
       },
       "kind": {
         "$ref": "#/$defs/MessageKind",
-        "description": "Written by a person or generated from an event."
+        "description": "Written by a person (`user`) or generated from an event (`system`)."
       },
       "mine": {
         "description": "Whether the calling person wrote the message.",
@@ -133,13 +129,14 @@ expression: post
       "params": {
         "anyOf": [
           {
+            "additionalProperties": true,
             "type": "object"
           },
           {
             "type": "null"
           }
         ],
-        "description": "Parameters of the template of a system message; `null` for user messages."
+        "description": "Parameters of the template of a system message; `null` for a user message."
       }
     },
     "required": [
