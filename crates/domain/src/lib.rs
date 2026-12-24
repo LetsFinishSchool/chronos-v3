@@ -4,6 +4,7 @@
 
 pub mod appointments;
 pub mod costs;
+pub mod invite_links;
 pub mod messages;
 pub mod notification_preferences;
 pub mod notification_targets;
