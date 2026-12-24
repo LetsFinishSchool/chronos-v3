@@ -521,11 +521,11 @@ SCREENS += [
         " vermerkt) über dem Feld, der auf den Rückkehr-Link verweist. Wortlaut Vorschlag.",
         "Der Rückkehr-Link /gast/zurueck#token tauscht ein neues Cookie, die Antwort bleibt (Rückkehr-Seite siehe"
         " weiter unten). Wer den Link nicht mehr hat, antwortet als neuer Gast; der alte Eintrag bleibt in der"
-        " Übersicht, bis der Termin stattgefunden hat und anonymisiert wird (Entscheidung PO 2026-12-24).",
+        " Übersicht, bis der Termin stattgefunden hat und anonymisiert wird (Festlegung PO 2026-12-23/24 an Feature 49).",
     ]),
     dict(caption="Einstieg · Zustand Ohne Berechtigung (Link widerrufen, abgelaufen oder unbekannt)",
          draw=guest_screen(uniform_error_page), page=True, notes=[
-        "Eine einheitliche Seite für jeden unbrauchbaren Link (Entscheidung PO 2026-12-24): widerrufen, abgelaufen"
+        "Eine einheitliche Seite für jeden unbrauchbaren Link (Festlegung PO 2026-12-24 an Story 51): widerrufen, abgelaufen"
         " (Termin-Link: Terminende + 30 Tage, Team-Link: 30 Tage) und unbekannt sehen gleich aus, auch in Status"
         " und Antwort des Servers (404 not_found). Kein Alert, es ist kein Systemfehler; kein Button, kein Link,"
         " kein Datum und kein Titel.",
@@ -543,8 +543,8 @@ SCREENS += [
 PAGE_NOTE = (
     "Terminseite des Gastes (Adresse /gast nach dem Einstieg, der Gast bleibt auf dieser Seite). Sie zeigt die"
     " ganze Terminseite wie S239/S19: Kopf mit Datumskachel, Team und Titel, Angabenkarte „Wann und wo“,"
-    " Antwortübersicht. Ohne Rücklink, ohne Bearbeiten, Menü „…“, Entfallen lassen und Löschen (Entscheidung PO"
-    " 2026-12-24: Gäste lesen und setzen nur die eigene Antwort), ohne Links in Mitgliederbereiche.")
+    " Antwortübersicht. Ohne Bearbeiten, Menü „…“, Entfallen lassen und Löschen (Festlegung PO"
+    " 2026-12-24 an Story 51: Gäste lesen nur und setzen die eigene Antwort; Rücklink und Aufbau sind Vorschlag), ohne Links in Mitgliederbereiche.")
 ORDER_NOTE = (
     "Reihenfolge anders als bei Mitgliedern (S239): Die Karte „Deine Antwort“ steht direkt unter dem Kopf, damit"
     " Zusage und Absage auf 320 px ohne Scrollen sichtbar sind (QA-005, höchstens drei Interaktionen). Danach"
@@ -643,13 +643,13 @@ SCREENS += [
         " guest-return-intro ({typography.style.body-s-regular}, {text.secondary}), der persönliche Rückkehr-Link"
         " als schreibgeschütztes Textfeld (S105-Feld, Höhe {size.control}, eine Zeile, scrollt, ganzer Wert"
         " markierbar), darunter Button sekundär guest-return-copy „Link kopieren“ (ohne Symbol: der Symbolsatz"
-        " hat kein Kopieren-Symbol, nichts erfunden), darunter der Hinweis guest-return-hint. Abstand {space.3}.",
+        " enthält das Kopieren-Symbol nicht (icons.py), Ergänzung offen, nichts erfunden), darunter der Hinweis guest-return-hint. Abstand {space.3}.",
         "Der Rückkehr-Link (/gast/zurueck#token) erscheint nur jetzt: Der Server liefert den Token einmal"
         " (POST /guest/session) und die Seite hält ihn im Speicher, nie in localStorage. Wer die Seite neu lädt,"
         " sieht den nächsten Zustand.",
         "Unter einer Trennlinie ({border.default}) der Datenschutzhinweis guest-return-privacy ({text.secondary}):"
         " Name für alle sichtbar, die den Termin sehen; Anonymisierung nach dem Termin; kein Konto, keine"
-        " Verfolgung. Das ist ein Text, kein Link; eine Datenschutzerklärung der Instanz gibt es noch nicht.",
+        " Verfolgung. Der Wortlaut ist ein Vorschlag, der Hinweis ein Text, kein Link; eine Datenschutzerklärung der Instanz gibt es noch nicht.",
         "Ganz unten, nach Übersicht und Angaben, steht der ruhige Platz „Konto anlegen“ (Story 54): gestrichelte"
         " Pille wie die übrigen Plätze, in der Oberfläche leer; es gibt sonst keinen Hinweis auf Mitglieder-Funktionen.",
         "Die Übersicht führt den Gast sofort mit (Anna Berg „(Gast)“, in alphabetischer Reihenfolge).",
@@ -724,7 +724,7 @@ SCREENS += [
 # --- Team-Gast ----------------------------------------------------------------------
 
 TEAM_NOTE = (
-    "Team-Link (/beitreten#token, Entscheidung PO 2026-12-24): gilt 30 Tage, vorher widerrufbar. Der Gast ist"
+    "Team-Link (/beitreten#token, Festlegung PO 2026-12-23/24 an Feature 49): gilt 30 Tage, vorher widerrufbar. Der Gast ist"
     " Mitglied nur in diesem Team, erbt nicht nach oben und sieht weder Unter-Teams noch das Oberteam. Er darf"
     " lesen und die eigene Antwort setzen, sonst nichts.")
 
@@ -794,6 +794,8 @@ SCREENS += [
 # --- Ende der Zustände --------------------------------------------------------------
 
 NOT_APPLICABLE = [
+    "Terminseite, Leer: nicht zutreffend. Ein Termin hat immer Titel, Team und Beginn; eine Übersicht ohne Antworten"
+    " zeigt „Niemand“ je Gruppe wie in S19.",
     "Ohne Berechtigung: gezeichnet als die einheitliche Linkfehler-Seite (Einstieg); sie gilt für jeden Gastzugriff.",
     "Gastseite, Leer: nicht zutreffend beim Einstieg; die Daten kommen erst mit der Terminseite (siehe dort).",
 ]
@@ -802,7 +804,8 @@ REUSE = "\n".join([
     "Aus S105 und S9 wiederverwendet: Logo, Button, Alert, Eingabefeld (Rahmen und Meldung). Im Story-Wireframe"
     " gezeichnet, keine Komponenten:",
     "· Gast-Rahmen (Kopfzeile nur mit Logo): eine Variante des Rahmens ohne Navigation; er kehrt nur auf den"
-    " Gastseiten wieder, die ohnehin ein eigenes kleines Bundle haben (ADR-007).",
+    " Gastseiten wieder, die ohnehin ein eigenes kleines Bundle haben (ADR-007). Betrachtete Alternativen:"
+    " S105-App-Rahmen abgemeldet (zeigt „Anmelden“, das widerspricht „kein Hinweis auf Mitglieder-Funktionen“).",
 ])
 
 CANVAS_NOTES = [
