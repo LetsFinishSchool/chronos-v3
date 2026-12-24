@@ -371,17 +371,89 @@ SCREENS += [
     ]),
 ]
 
+PAST = sd.appt("Leiterrunde November", "Leitungsteam", s15.MEETING, ("Mo", "2", "Nov"), "19:00 – 21:00 Uhr",
+               "Gemeindehaus St. Markus", date="Montag, 2. November")
+EXPIRED_LINK = dict(by="Mara Weber", created="28. Okt. 2026", note="Abgelaufen am 2. Dez. 2026", badge=BADGE_EXPIRED)
+NO_LINK_ACTIONS = [(BTN_CLOSE, "Fokus"), (BTN_CREATE, "deaktiviert")]
+DEADLINE_TEXT = "Für diesen Termin gibt es keinen Link. Links gibt es nur für Termine mit Ende."
+CANCELLED_TEXT = "Dieser Termin entfällt. Neue Links sind nicht möglich, bestehende lassen sich widerrufen."
+PAST_TEXT = "Der Termin ist mehr als 30 Tage her. Ein neuer Link wäre sofort abgelaufen."
+DENIED_TEXT = "Du bist nicht mehr Mitglied dieses Teams, oder den Termin gibt es nicht mehr. Die Seite wird neu geladen."
+
+SCREENS += [
+    dict(caption="Dialog Link teilen · Zustand Normal (Termin „Nur Zeitpunkt“: kein Link möglich)",
+         draw=dialog(stack_body([alert_block(ALERT_INFO, DEADLINE_TEXT)]), NO_LINK_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Fristen und Marken (Art „Nur Zeitpunkt“) haben kein Ende und bekommen keinen Gastlink (PO 2026-12-24). Das"
+        " Menü zeigt „Link teilen“ trotzdem; ein ausgeblendeter oder deaktivierter Eintrag verriete nicht, warum."
+        " Der Dialog erklärt es: Alert Info (role=status) invite-link-deadline „Für diesen Termin gibt es keinen"
+        " Link. Links gibt es nur für Termine mit Ende.“ ({bg.brand-subtle}, {border.brand}, {text.info}).",
+        "Weder Reichweitentext noch Liste noch „Neuen Link erzeugen“ erscheinen; nur „Schließen“ (Fokus).",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Normal (Termin entfällt)",
+         draw=dialog(stack_body([alert_block(ALERT_WARNING, CANCELLED_TEXT), link_list(LINKS[:2])]),
+                     NO_LINK_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Für einen abgesagten Termin entsteht kein neuer Link (PO 2026-12-24): Alert Warnung (role=status)"
+        " invite-link-cancelled „Dieser Termin entfällt. Neue Links sind nicht möglich, bestehende lassen sich"
+        " widerrufen.“, „Neuen Link erzeugen“ ist deaktiviert.",
+        "Vorschlag, der PO prüft ihn im PR: Bereits erzeugte Links bleiben sichtbar und widerrufbar, damit niemand"
+        " einen offenen Link nicht mehr schließen kann; ob sie bis dahin weiter funktionieren, legt Task 444"
+        " fest. Gibt es keine Links, steht nur der Alert.",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Normal (Termin vorbei, Link abgelaufen)",
+         draw=dialog(stack_body([alert_block(ALERT_INFO, PAST_TEXT), link_list([EXPIRED_LINK])]),
+                     NO_LINK_ACTIONS), notes=[
+        DIALOG_NOTE,
+        "Ein Link gilt bis Terminende + 30 Tage. Ist das vorbei („Leiterrunde November“, Ende 2. November, Ablauf"
+        " 2. Dezember), zeigt die Zeile das Abzeichen „Abgelaufen“ ({bg.muted}, mit clock) und „Abgelaufen am“; es"
+        " gibt keine Aktion, weil nichts mehr zu widerrufen ist.",
+        "Vorschlag, der PO prüft ihn im PR: Neue Links sind dann ebenfalls nicht möglich (Button deaktiviert,"
+        " Alert Info invite-link-past „Der Termin ist mehr als 30 Tage her. Ein neuer Link wäre sofort"
+        " abgelaufen.“), weil sie beim Erzeugen schon abgelaufen wären.",
+    ]),
+    dict(caption="Dialog Link teilen · Zustand Ohne Berechtigung (Mitgliedschaft weggefallen)",
+         draw=dialog(stack_body([alert_block(ALERT_WARNING, DENIED_TEXT)]), [(BTN_CLOSE, "normal")]), notes=[
+        DIALOG_NOTE,
+        "Erzeugen und Widerrufen darf jedes Mitglied des Teams, Gäste und Nichtmitglieder nicht (PO 2026-12-24)."
+        " Fällt die Mitgliedschaft weg, während der Dialog offen ist (oder ist der Termin gelöscht), antwortet der"
+        " Server gleich für beides: Alert Warnung (role=status) invite-link-denied „Du bist nicht mehr Mitglied dieses"
+        " Teams, oder den Termin gibt es nicht mehr. Die Seite wird neu geladen.“ ({bg.warning-subtle},"
+        " {text.warning}); nur „Schließen“.",
+    ]),
+    dict(caption="Termin-Detail · Zustand Ohne Berechtigung (Nichtmitglied, Gast)", page=True, column=sd.COLUMN,
+         draw=sd.detail_screen(sd.page_not_found), notes=[
+        "Nichtmitglieder und Gäste mit einem Link sehen den Menüeintrag nie, weil sie kein Menü haben: Für Nichtmitglieder"
+        " ist die Seite „Termin nicht gefunden“ (wie S239, ohne Hinweis auf die Existenz). Ein Gast sieht die Seite"
+        " über den Link, aber ohne Aktionen („Bearbeiten“, „…“); seine Oberfläche gehört zu den Gast-Stories"
+        " von Feature 49.",
+    ]),
+]
+
 NOT_APPLICABLE = [
-    "Ohne Berechtigung: siehe unten.",
+    "Alle Zustände sind gezeichnet. Nicht zutreffend: Leer im Termin-Detail (ein Termin hat immer Titel, Team und"
+    " Beginn); Laden und Fehler der Detailseite selbst wie in S239 (Task 270).",
 ]
 
 REUSE = "\n".join([
-    "Neue Komponenten: keine. Genutzt aus S105: Button (primär, sekundär, Gefahr), Alert, Abzeichen, Dialog und Bottom"
+    "Neue Komponenten: keine (neu nur die Symbole link, copy und share-2, Vorschlag in wiki/proposals). Genutzt aus S105: Button (primär, sekundär, Gefahr), Alert, Abzeichen, Dialog und Bottom"
     " Sheet mit gestapelten Aktionen, App-Rahmen; aus S15 das Menü „Weitere Aktionen“ und Skelett, aus S239 das Detail.",
+    "Im Wireframe gezeichnet, keine Komponenten: Zeile eines Links (Erzeuger, Daten, Abzeichen, Aktion) und Fläche für"
+    " den neuen Link; beide kommen nur in diesem Dialog vor. Menü „Weitere Aktionen“ jetzt mit drei Einträgen (S15,"
+    " S143, S50). Gestapelte Aktionen im Bottom Sheet tragen in S105 kein Symbol, daher hat „Neuen Link erzeugen“"
+    " keines.",
 ])
 
 CANVAS_NOTES = [
-    "Story 50 „Termin-Gastlink erzeugen und widerrufen“ (Ticket 50, Task 445).",
+    "Story 50 „Termin-Gastlink erzeugen und widerrufen“ (Ticket 50, Task 445). Zu sehen: Menüeintrag „Link teilen“,"
+    " Dialog mit Liste der Links (Aktiv, Abgelaufen, Widerrufen), Leer, Laden, Fehler, Erzeugen (mit Kopieren und"
+    " Teilen, Hinweis „nur jetzt angezeigt“), Widerrufen mit Bestätigung, Frist, abgesagter und vergangener Termin,"
+    " ohne Berechtigung. Nicht Teil: Umsetzung der Oberfläche (Task 446), Team-Links, Gast-Oberfläche.",
+    "Festlegungen des PO (2026-12-23/24): mehrere Links je Termin, nur beim Erzeugen sichtbar (Datenbank: Hash),"
+    " gültig bis Terminende + 30 Tage, nur für Treffen, nicht für Fristen und abgesagte Termine, Erzeugen und"
+    " Widerrufen für jedes Mitglied des Teams. Eigene Vorschläge dieses Wireframes (PO prüft im PR): Widerrufen als"
+    " Bestätigung im selben Dialog; Menüeintrag auch bei Fristen und abgesagten Terminen mit Erklärung im Dialog;"
+    " bestehende Links eines abgesagten Termins bleiben widerrufbar; bei vergangenem Termin kein neuer Link.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
