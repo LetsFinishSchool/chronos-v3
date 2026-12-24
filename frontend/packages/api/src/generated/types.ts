@@ -888,6 +888,32 @@ display_name: (string | null)
  */
 id: string
 }
+/**
+ * Parameters of `message.report`.
+ */
+export interface MessageReportParams {
+/**
+ * Identifier of the message to report.
+ */
+message_id: string
+/**
+ * Short reason, 1 to 500 characters after trimming.
+ */
+reason: string
+}
+/**
+ * Result of `message.report`.
+ */
+export interface MessageReportResult {
+/**
+ * `true` if the caller had reported the message before; nothing changed then.
+ */
+already_reported: boolean
+/**
+ * Always `true`: the message is reported by the caller.
+ */
+reported: boolean
+}
 export interface NotificationClaimParams {
 /**
  * Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.
