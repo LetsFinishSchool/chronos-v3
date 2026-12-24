@@ -10,6 +10,8 @@ sources:
   - crates/chronos/tests/invite_link_schema.rs
   - crates/chronos/tests/invite_link_token.rs
   - crates/domain/src/invite_links/create.rs
+  - crates/domain/src/invite_links/list.rs
+  - crates/domain/src/invite_links/revoke.rs
   - crates/chronos/tests/invite_link_operations.rs
   - docs/req42/05-modelle/M-002-berechtigungsmodell.md
 confidence: hoch
