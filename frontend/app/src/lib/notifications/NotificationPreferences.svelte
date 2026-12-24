@@ -254,9 +254,12 @@
     display: none;
   }
 
+  /* Ohne Beschriftung steht der Ereignisname da; er ist ein langes Wort ohne Umbruchstelle. */
   .kind {
     display: flex;
     flex-direction: column;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .name {

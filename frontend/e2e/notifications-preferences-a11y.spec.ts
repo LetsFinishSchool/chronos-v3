@@ -133,7 +133,7 @@ for (const width of WIDTHS) {
       await expectNoA11yViolations(page);
 
       const unknown = ready();
-      unknown.preferences.events = ["message.posted", "appointment.created"];
+      unknown.preferences.events = ["message.posted", "appointment.reminder_before_start_with_a_very_long_name", "appointment.created"];
       await page.unrouteAll();
       await open(page, unknown);
       await expect(card(page).getByText("message.posted", { exact: true })).toBeVisible();
