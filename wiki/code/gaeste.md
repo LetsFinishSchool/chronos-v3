@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#447
   - issue:#448
+  - issue:#451
   - crates/web/src/guest.rs
   - crates/chronos/tests/guest_http.rs
   - crates/chronos/migrations/20261224120000_guest.sql
@@ -41,6 +42,9 @@ Grundlage für Gäste über Einladungslinks ([Einladungslinks](einladungslinks.m
 - **`api::principal`:** Sitzungs-Cookie hat Vorrang; dann das Gast-Cookie (unbekannt, widerrufen, abgelaufen → 401); ein ungültiges Sitzungs-Cookie plus gültiges Gast-Cookie gilt als Gast; ohne beide Cookies der Test-Principal im Testmodus. Ein ungültiges Cookie fällt nie auf ihn zurück.
 - `Referrer-Policy: no-referrer` auf `/gast`, `/beitreten`, `/gast/zurueck` und darunter (`NO_REFERRER_PAGES` in `lib.rs`). Test `neither_tokens_nor_names_reach_the_log` fängt das Log auf TRACE ab.
 - Stolperstein Tests: Ein Termin wird in Tests mit `deleted_at` **und** `deletion_group_id` gelöscht (CHECK `appointment_deletion_state`). Der Test-Router braucht jetzt einen `GuestStore` (`GuestStore::new(pool)`; ohne Datenbankzugriff genügt `db::connect_lazy`). Bei hoher Rechnerlast laufen `sqlx::test`s in `PoolTimedOut`; einzeln wiederholen.
+
+## Frontend (#451)
+Die Seiten `/gast`, `/beitreten` und `/gast/zurueck` stehen in [Frontend-Gerüst](frontend.md#gast-einstieg-451). Der Server liefert sie als `gast/index.html` usw. aus (`/gast` leitet per 307 auf `/gast/`).
 
 ## Abweichung vom Issue-Text: Linkgültigkeit liegt in `core`
 `core` darf von keinem Workspace-Crate abhängen, `Principal` und `GuestStore` brauchen aber `InviteLinkId` und `is_valid`. Entscheidung PO (Rückfrage in der Session): Kennung, `InviteLink`, `find_valid` und `is_valid` wanderten von `chronos-domain` nach `chronos_core::invite_links` (Ziele als `Uuid`); `chronos_domain::invite_links` reicht Kennung und Gültigkeit weiter und behält die Operationen und den typisierten `InviteLinkTarget` (#444). Ebenso die Namensregel: `chronos_core::person_name::validate_person_name(name, field)`, `domain` delegiert (`display_name`). Erzeugen und Widerrufen (#444) kommen nach `domain` und nutzen die Typen aus `core`.
