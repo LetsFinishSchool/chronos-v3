@@ -142,15 +142,23 @@ def draw_name_field(pen, x, y, width, state, value, spec):
     return cy - y
 
 
-def name_step(width, bp, heading, field=("normal", "", NAME_SPEC), button_state="normal", alert=None, lead=None):
-    """Schritt 1: Hinweis auf den Link („Einladung“ mit Termin oder Team), Name, Weiter."""
+NAME_INTRO = "Sag uns, wie du heißt, und antworte dann. Du brauchst dafür kein Konto."
+NAME_INTRO_TEAM = ("Sag uns, wie du heißt. Als Gast siehst du die Termine von %s und kannst antworten."
+                   " Du brauchst dafür kein Konto." % TEAM_NAME)
+
+
+def name_step(width, bp, heading, field=("normal", "", NAME_SPEC), button_state="normal", alert=None, lead=None,
+              intro=NAME_INTRO, back=False):
+    """Schritt 1: Hinweis auf den Link („Einladung“ mit Termin oder Team), Name, Weiter; back: Rücklink zur Wahl."""
     def head(pen, x, y):
-        cy = y + pen.text(x, y, lead or "Du bist eingeladen", "body-s-semibold", "text.secondary", width=width)[1]
+        cy = y
+        if back:
+            cy += tl.draw_link(pen, x, y, "Zurück", "chevron-left", icon_first=True)[1] + T.px("space.4")
+        cy += pen.text(x, cy, lead or "Du bist eingeladen", "body-s-semibold", "text.secondary", width=width)[1]
         cy += T.px("space.1")
         cy += pen.text(x, cy, heading, title_style(bp), "text.primary", width=width)[1]
         cy += T.px("space.3")
-        cy += pen.text(x, cy, "Sag uns, wie du heißt, und antworte dann. Du brauchst dafür kein Konto.",
-                       "body-m-regular", "text.secondary", width=width)[1]
+        cy += pen.text(x, cy, intro, "body-m-regular", "text.secondary", width=width)[1]
         return cy - y
     parts = [head]
     if alert:
@@ -378,6 +386,58 @@ def saved_alert(answer):
 
 def return_page_error(width, bp):
     return [tl.error_block(width, "Das hat nicht geklappt. Bitte versuche es noch einmal.", BTN_RETRY)]
+
+
+# --- Team-Gast ----------------------------------------------------------------------
+
+DEADLINE_JK = tl.appt("Anmeldeschluss Winterfahrt", TEAM_NAME, sd.DEADLINE, ("Do", "17", "Dez"), "23:59 Uhr",
+                      answer=None)
+TEAM_ROWS = [
+    ("Diese Woche", [
+        DEADLINE_JK,
+        tl.appt("Winterfahrt", TEAM_NAME, sd.MEETING, ("Fr", "18", "Dez"), "18:00 Uhr – So, 20.12., 14:00 Uhr",
+                "Jugendherberge Hohenfels", answer=YES),
+    ]),
+    ("Nächste Woche", [
+        tl.appt("Elternabend Winterfahrt", TEAM_NAME, sd.MEETING, ("Di", "22", "Dez"), "19:30 – 21:00 Uhr",
+                "Pfarrsaal", answer=None),
+        tl.appt("Filmabend", TEAM_NAME, sd.MEETING, ("Mi", "23", "Dez"), "18:00 – 20:00 Uhr", "Jugendhaus",
+                cancelled=True, answer=NO),
+    ]),
+    ("Januar 2027", [
+        tl.appt("Neujahrsfrühstück", TEAM_NAME, sd.MEETING, ("Sa", "2", "Jan"), "10:00 – 12:00 Uhr",
+                "Gemeindehaus St. Markus", answer=None),
+    ]),
+]
+TEAM_EVENT = sd.appt("Winterfahrt", TEAM_NAME, sd.MEETING, ("Fr", "18", "Dez"), "Fr 18:00 – So 14:00 Uhr",
+                     "Jugendherberge Hohenfels", date="Freitag, 18. – Sonntag, 20. Dezember")
+
+
+def team_head(width, bp):
+    def draw(pen, x, y):
+        h = pen.text(x, y, "Du bist Gast", "body-s-semibold", "text.secondary", width=width)[1] + T.px("space.1")
+        return h + pen.text(x, y + h, TEAM_NAME, title_style(bp), "text.primary", width=width)[1]
+    return draw
+
+
+def team_list_page(width, bp):
+    return [team_head(width, bp)] + tl.groups(TEAM_ROWS, width, bp)
+
+
+def team_empty_page(width, bp):
+    return [team_head(width, bp), lambda pen, x, y: tl.draw_empty(pen, x, y, width,
+                                                                   "Für %s stehen keine Termine an." % TEAM_NAME)]
+
+
+def team_loading_page(width, bp):
+    def skeleton(pen, x, y):
+        h = tl.draw_skeleton_group(pen, x, y, width)
+        return h + T.px("space.2") + pen.text(x, y + h + T.px("space.2"), LOADING, "body-s-regular", "text.muted")[1]
+    return [team_head(width, bp), skeleton]
+
+
+def team_error_page(width, bp):
+    return [team_head(width, bp), tl.error_block(width, "Die Termine konnten nicht geladen werden.", BTN_RETRY)]
 
 
 # --- Zustände -----------------------------------------------------------------------
@@ -662,6 +722,76 @@ SCREENS += [
     ]),
 ]
 
+# --- Team-Gast ----------------------------------------------------------------------
+
+TEAM_NOTE = (
+    "Team-Link (/beitreten#token, Entscheidung PO 2026-12-24): gilt 30 Tage, vorher widerrufbar. Der Gast ist"
+    " Mitglied nur in diesem Team, erbt nicht nach oben und sieht weder Unter-Teams noch das Oberteam. Er darf"
+    " lesen und die eigene Antwort setzen, sonst nichts.")
+
+SCREENS += [
+    dict(caption="Team-Gast · Schritt 1 · Zustand Normal (Wurzel-Team, „Als Gast fortfahren“)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM, back=True)), page=True,
+         notes=[
+        TEAM_NOTE,
+        "Für ein Wurzel-Team wählt die Person zuerst auf der Beitrittsseite (Konto oder Gast, Wireframe S52, Task 454;"
+        " hier nicht gezeichnet). Dieser Schritt folgt auf „Als Gast fortfahren“: wie der Namensschritt des"
+        " Termin-Links, mit dem Teamnamen statt des Termintitels und dem Text guest-name-intro-team, und einem"
+        " Rücklink guest-back „Zurück“ mit chevron-left ({typography.style.nav}, {text.brand}) zur Wahl.",
+        "Alle Zustände des Namensschritts (ungültig, Speichern, Laden, Cookie verloren) sind dieselben wie beim"
+        " Termin-Link (Block Einstieg).",
+    ]),
+    dict(caption="Team-Gast · Schritt 1 · Zustand Normal (Unter-Team, nur Gast)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, TEAM_NAME, intro=NAME_INTRO_TEAM)), page=True, notes=[
+        "Für ein Unter-Team gibt es nur den Gast-Link (guests_only): keine Wahl, kein Rücklink, der Namensschritt"
+        " ist die erste Seite. Ein Beitritt mit Konto wird abgelehnt; die Seite bietet ihn nicht an. Der Server"
+        " nennt nur den Teamnamen, nicht das Oberteam.",
+    ]),
+    dict(caption="Team-Gast · Terminliste · Zustand Normal",
+         draw=page_screen(team_list_page), page=True, column=WIDE_COLUMN, notes=[
+        "Schritt 2 des Team-Gastes: die Terminliste seines Teams (appointment.list). Kopf: guest-team-lead „Du bist"
+        " Gast“ ({typography.style.body-s-semibold}, {text.secondary}) und h1 mit dem Teamnamen. Kein"
+        " „Termin anlegen“, keine Navigation, kein Link zu Teams oder Konto.",
+        "Gruppen und Zeilen wie in der Terminliste (S239): Wochengruppen, Datumskachel, Titel, Zeit, Ort, Team."
+        " Rechts steht der Antwortstatus des Gastes (Badges aus S18: „Zugesagt“, „Abgesagt“, „Noch nicht"
+        " geantwortet“; „Entfällt“ bei einem Termin, der entfällt; bei „Nur Zeitpunkt“ nichts). Jede Zeile ist ein Link"
+        " zur Terminseite.",
+        "Es erscheinen nur Termine des Teams selbst, nicht die von Unter-Teams oder des Oberteams (Task 449). Vergangene"
+        " Termine zeigt die Seite nicht; ob Gäste sie sehen sollen, ist offen (Frage an den PO im PR).",
+        "Interaktionen bis zur ersten Antwort beim Team-Link: Name eingeben, „Weiter“, Termin öffnen, Zusage oder"
+        " Absage, also vier. Die Grenze von drei Interaktionen (QA-005) gilt für den Termin-Link aus dem"
+        " Messenger; beim Team-Link kommt die Wahl des Termins dazu.",
+    ]),
+    dict(caption="Team-Gast · Terminliste · Zustand Leer",
+         draw=page_screen(team_empty_page), page=True, column=WIDE_COLUMN, notes=[
+        "Keine kommenden Termine: Karte mit guest-team-empty „Für Jugendkreis stehen keine Termine an.“"
+        " ({typography.style.body-m-regular}, {text.muted}), ohne Button (ein Gast legt keine Termine an).",
+    ]),
+    dict(caption="Team-Gast · Terminliste · Zustand Laden",
+         draw=page_screen(team_loading_page), page=True, column=WIDE_COLUMN, notes=[
+        "Skelett einer Gruppe wie in S239 ({bg.muted}) und „Lädt …“ (role=status). Der Kopf mit dem Teamnamen steht"
+        " schon (er kam mit dem Einstieg).",
+    ]),
+    dict(caption="Team-Gast · Terminliste · Zustand Fehler (Laden fehlgeschlagen)",
+         draw=page_screen(team_error_page), page=True, column=WIDE_COLUMN, notes=[
+        "Alert Fehler guest-team-error „Die Termine konnten nicht geladen werden.“ ohne Schließen (role=alert) und"
+        " Button sekundär guest-retry „Erneut versuchen“ mit refresh-cw.",
+    ]),
+    dict(caption="Team-Gast · Terminliste · Zustand Ohne Berechtigung (Team-Link widerrufen)",
+         draw=guest_screen(uniform_error_page), page=True, notes=[
+        "Wird der Team-Link widerrufen oder läuft er ab (30 Tage), wirkt das bei der nächsten Anfrage aller seiner Gäste"
+        " zugleich (Mitgliedschaft zählt nur bei gültigem Link, Task 447); sie sehen dieselbe einheitliche Seite wie"
+        " beim Einstieg, ohne Teamname und Termine.",
+    ]),
+    dict(caption="Team-Gast · Terminseite · Zustand Normal (aus der Liste geöffnet)",
+         draw=page_screen(appointment_page(TEAM_EVENT, s18.state(), ROW_BEFORE, back=True)), page=True,
+         column=WIDE_COLUMN, notes=[
+        "Terminseite wie beim Termin-Link (Block Terminseite, alle Zustände dort), zusätzlich oben der Rücklink"
+        " guest-back-appointments „Termine“ mit chevron-left ({typography.style.nav}, {text.brand}) zur Liste des"
+        " Teams, wie in S239. Beim Termin-Link fehlt er, dort gibt es nur diesen einen Termin.",
+    ]),
+]
+
 # --- Ende der Zustände --------------------------------------------------------------
 
 NOT_APPLICABLE = [
@@ -677,7 +807,7 @@ REUSE = "\n".join([
 ])
 
 CANVAS_NOTES = [
-    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt, Terminseite des Gastes, Bestätigung mit Rückkehr-Link.",
+    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt, Terminseite des Gastes, Bestätigung mit Rückkehr-Link, Team-Gast mit Terminliste.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
     " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
     " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
