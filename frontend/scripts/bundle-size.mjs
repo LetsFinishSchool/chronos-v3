@@ -33,7 +33,37 @@ const lines = [
   `| **Gesamt** | **${kb(total)}** |`,
   "",
 ];
+// G-5 (ADR-007): Der Einstieg der Gastseiten darf höchstens 60 KB komprimiert übertragen. Gezählt wird, was jede Gastseite lädt: HTML, JS, CSS.
+// Das Logo (SVG) und Schriften zählen nicht mit; der Einstieg lädt keine Webschriften.
+const GUEST_BUDGET_BYTES = 60 * 1024;
+const GUEST_PAGES = ["gast/index.html", "gast/zurueck/index.html", "beitreten/index.html"];
+
+function guestPageBytes(page) {
+  const html = readFileSync(path.join(buildDir, page), "utf8");
+  const refs = [...html.matchAll(/(?:src|href)="(\/_app\/[^"]+\.(?:js|css))"/g)].map((match) => match[1]);
+  const parts = [{ name: page, bytes: gzipSync(html).length }];
+  for (const ref of new Set(refs)) {
+    parts.push({ name: ref.slice(1), bytes: gzipSync(readFileSync(path.join(buildDir, ref))).length });
+  }
+  return { page, parts, total: parts.reduce((sum, part) => sum + part.bytes, 0) };
+}
+
+const guest = GUEST_PAGES.map(guestPageBytes);
+const overBudget = guest.filter((entry) => entry.total > GUEST_BUDGET_BYTES);
+lines.push(
+  "### Einstieg der Gastseiten (G-5, Budget 60 KB gzip)",
+  "",
+  "| Seite | KB | Budget |",
+  "|---|---:|---|",
+  ...guest.map((entry) => `| \`${entry.page}\` | ${kb(entry.total)} | ${entry.total > GUEST_BUDGET_BYTES ? "überschritten" : "eingehalten"} |`),
+  "",
+);
 const output = lines.join("\n");
 
 console.log(output);
 if (process.env.GITHUB_STEP_SUMMARY) appendFileSync(process.env.GITHUB_STEP_SUMMARY, output);
+
+if (overBudget.length > 0) {
+  console.error(`Größenbudget G-5 überschritten: ${overBudget.map((entry) => `${entry.page} (${kb(entry.total)} KB)`).join(", ")}`);
+  process.exit(1);
+}
