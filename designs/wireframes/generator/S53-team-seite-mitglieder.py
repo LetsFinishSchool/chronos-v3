@@ -67,9 +67,9 @@ INVITE_SLOT = "Einladungslinks (S52)"
 SKELETON_ROWS = 4
 
 
-def member(name, kind="direct", via=None, me=False):
-    """kind: direct (eigene Mitgliedschaft in diesem Team), via (geerbt über das Unter-Team via), guest (Team-Gast)."""
-    return dict(name=name, kind=kind, via=via, me=me)
+def member(name, kind="direct", me=False):
+    """kind: direct (Mitglied dieses Teams) oder guest (Team-Gast). Mitgliedschaft wird nicht zwischen Teams vererbt."""
+    return dict(name=name, kind=kind, me=me)
 
 
 # „Du“ ist Anna Albrecht. Reihenfolge alphabetisch nach Anzeigename.
@@ -78,9 +78,9 @@ SUB_TEAM = "Bezirk Nord"
 MEMBERS_ROOT = [
     member("Anna Albrecht", me=True),
     member("Emma Brandt"),
-    member("Jonas Keller", "via", "Bezirk Nord"),
-    member("Lena Vogt", "via", "Bezirk Nord"),
-    member("Mia Sommer", "via", "Bezirk Süd"),
+    member("Jonas Keller"),
+    member("Lena Vogt"),
+    member("Mia Sommer"),
     member("Paul Neumann", "guest"),
 ]
 MEMBERS_SUB = [
@@ -90,17 +90,11 @@ MEMBERS_SUB = [
     member("Lena Vogt"),
     member("Paul Neumann", "guest"),
 ]
-MEMBERS_VIA = [
-    member("Anna Albrecht", "via", SUB_TEAM, me=True),
-    member("Emma Brandt"),
-    member("Jonas Keller", "via", SUB_TEAM),
-    member("Mia Sommer", "via", "Bezirk Süd"),
-]
 MEMBERS_LONG = [
     member("Anna Albrecht", me=True),
     member("Maximilian Alexander von Hohenstein-Rosenberg"),
     member("Paul Neumann", "guest"),
-    member("Sophie-Charlotte Wagner-Lindenthal", "via", "Jugendkreis"),
+    member("Sophie-Charlotte Wagner-Lindenthal"),
 ]
 MEMBERS_MANY = [member("Anna Albrecht", me=True)] + [member(n) for n in
                                                      ("Ben Arnold", "Clara Bauer", "David Beck", "Eva Berger")]
@@ -113,9 +107,7 @@ REMOVED = "Emma Brandt"
 # --- Bausteine ---------------------------------------------------------------
 
 def actions_of(m, last):
-    """(Variante, Zustand) der Aktion in der Zeile oder None. Geerbte Zeilen haben nie eine Aktion."""
-    if m["kind"] == "via":
-        return None
+    """(Variante, Zustand) der Aktion in der Zeile; jeder Eintrag ist entfernbar, die eigene Person kann gehen."""
     if m["me"]:
         return BTN_LEAVE, "deaktiviert" if last else "normal"
     return BTN_REMOVE, "normal"
@@ -131,26 +123,21 @@ def badges_of(m):
 
 
 def sub_line(pen, x, y, m):
-    """Abzeichen und „über <Unter-Team>“ in einer Zeile; gibt die Höhe zurück (0 ohne Inhalt)."""
+    """Abzeichen „Du“ und „Gast“ in einer Zeile; gibt die Höhe zurück (0 ohne Abzeichen)."""
     badges = badges_of(m)
-    via = "über %s" % m["via"] if m["kind"] == "via" else None
-    if not badges and not via:
+    if not badges:
         return 0
     gap = T.px("space.2")
-    height = max([s105.draw_badge(b)(Pen(), 0, 0)[1] for b in badges]
-                 + [T.type_style("caption")["line"] if via else 0])
+    height = max(s105.draw_badge(b)(Pen(), 0, 0)[1] for b in badges)
     cx = x
     for b in badges:
         w, h = s105.draw_badge(b)(pen, cx, y + (height - s105.draw_badge(b)(Pen(), 0, 0)[1]) / 2)
         cx += w + gap
-    if via:
-        line = T.type_style("caption")["line"]
-        pen.text(cx, y + (height - line) / 2, via, "caption", "text.secondary")
     return height
 
 
 def draw_member_row(pen, x, y, width, m, bp, last=False, separator=False):
-    """Zeile: Initiale, Name, darunter Abzeichen und Herkunft; rechts (Mobil darunter) die Aktion."""
+    """Zeile: Initiale, Name, darunter Abzeichen; rechts (Mobil darunter) die Aktion."""
     pad, pad_y = T.px("space.4"), T.px("space.3")
     mobile = s9.is_mobile(bp)
     left = x + pad + AVATAR + T.px("space.3")
@@ -360,12 +347,12 @@ LIST_NOTE = (
     "Abschnitt „Mitglieder“: h2 team-members-title mit Zahl in Klammern ({typography.style.heading-h2}, Zahl"
     " {text.secondary}); die Zahl zählt alle sichtbaren Personen einschließlich Gäste. Die Liste ist eine Karte"
     " ({bg.surface}, {border.default}, Ecken {radius.xl}, Zeilen mit Trennlinie) wie die Teamliste (S9). Zeile: Initiale"
-    " der Person, Name ({typography.style.body-m-semibold}), darunter Abzeichen und Herkunft; Zeilenabstand innen"
+    " der Person, Name ({typography.style.body-m-semibold}), darunter Abzeichen; Zeilenabstand innen"
     " {space.3}. Reihenfolge alphabetisch nach Anzeigename; die eigene Person steht nicht oben, sondern trägt das"
     " Abzeichen „Du“.")
 ROWS_NOTE = (
-    "Zeilenarten: direktes Mitglied (kein Zusatz, Aktion „Entfernen“); geerbtes Mitglied: Zusatz team-member-via"
-    " „über Jugendkreis“ ({typography.style.caption}, {text.secondary}), keine Aktion; Team-Gast: Abzeichen"
+    "Zeilenarten (keine Vererbung zwischen Teams, PO 2026-12-24: die Liste zeigt nur direkte Mitglieder und"
+    " Team-Gäste): Mitglied (kein Zusatz, Aktion „Entfernen“); Team-Gast: Abzeichen"
     " team-member-guest „Gast“ (S105, neutral, {bg.muted}), Aktion „Entfernen“; die eigene Person: Abzeichen"
     " team-member-you „Du“ (S105, Marke, {bg.brand-subtle}), Aktion „Team verlassen“ mit Symbol log-out. Die"
     " Unterscheidung steht immer als Text, nie nur in Farbe.")
@@ -388,13 +375,12 @@ def screen(factory):
 
 
 SCREENS = [
-    dict(caption="Team-Seite · Zustand Normal (Wurzel-Team mit direkten, geerbten und Gast-Mitgliedern)",
+    dict(caption="Team-Seite · Zustand Normal (Wurzel-Team mit Mitgliedern und Gast)",
          draw=screen(page(MEMBERS_ROOT)), page=True, notes=[
         PAGE_NOTE, TITLE_NOTE, LIST_NOTE, ROWS_NOTE, ACTION_NOTE, ROOT_NOTE,
         "Hier ist „Anna Albrecht“ (Du) direktes Mitglied von „Verband Mitte“: Sie darf „Emma Brandt“ und den Gast"
-        " „Paul Neumann“ entfernen und selbst das Team verlassen. „Jonas Keller“, „Lena Vogt“ (über „Bezirk Nord“) und"
-        " „Mia Sommer“ (über „Bezirk Süd“) sind über Unter-Teams Mitglied; sie lassen sich hier nicht entfernen,"
-        " sondern nur im Unter-Team selbst.",
+        " „Paul Neumann“ entfernen und selbst das Team verlassen; jeder Eintrag außer der eigenen Zeile hat"
+        " „Entfernen“. Wer nur in einem Unter-Team ist, steht hier nicht.",
     ]),
     dict(caption="Team-Seite · Zustand Normal (Unter-Team mit „Mitglied hinzufügen“)",
          draw=screen(page(MEMBERS_SUB, SUB_TEAM, ROOT_TEAM, add=True)), page=True, notes=[
@@ -403,21 +389,11 @@ SCREENS = [
         " Überschrift „Mitglieder“ (auf Mobil nur das Symbol, aria-label bleibt). Er öffnet den Dialog „Mitglied"
         " hinzufügen“ (Auswahl aus dem Oberteam, siehe unten). Der Satz zum Einladungslink entfällt hier, weil"
         " ein Unter-Team nur Gast-Links kennt; deren Abschnitt steht im Platzhalter (S52).",
-        "Im Unter-Team gibt es keine geerbten Zeilen mit „über …“, solange es selbst keine Unter-Teams hat; hat es"
-        " welche, erscheinen sie wie im Wurzel-Team.",
-    ]),
-    dict(caption="Team-Seite · Zustand Normal (Mitglied eines Unter-Teams sieht das Oberteam)",
-         draw=screen(page(MEMBERS_VIA)), page=True, notes=[
-        "Wer nur im Unter-Team „Bezirk Nord“ Mitglied ist, ist über die Vererbung nach oben auch Mitglied von"
-        " „Verband Mitte“ und sieht dessen Seite. Die eigene Zeile trägt „Du“ und „über Bezirk Nord“ und hat"
-        " keine Aktion: Verlassen geht nur im Unter-Team, in dem die Mitgliedschaft liegt.",
-        "Auch die geerbten Zeilen („Jonas Keller“ über „Bezirk Nord“, „Mia Sommer“ über „Bezirk Süd“) haben keine"
-        " Aktion. Nur das direkte Mitglied „Emma Brandt“ hat „Entfernen“, weil jedes Mitglied Mitglieder"
-        " entfernen darf (Story 53, Kriterium 1). Annahme zur Prüfung durch den Product Owner: Das gilt auch für"
-        " Personen, die nur über ein Unter-Team Mitglied sind.",
+        "Die Liste des Unter-Teams zeigt nur dessen eigene Mitglieder und Gäste. Wer hinzugefügt wird, muss"
+        " Mitglied des Oberteams sein (Voraussetzung, keine Vererbung); Gäste kommen über den Gast-Link.",
     ]),
     dict(caption="Team-Seite · Zustand Normal (lange Namen)", draw=screen(page(MEMBERS_LONG)), page=True, notes=[
-        "Lange Namen brechen im Textblock um; Abzeichen, Herkunft und Aktion bleiben in der Zeile erreichbar."
+        "Lange Namen brechen im Textblock um; Abzeichen und Aktion bleiben in der Zeile erreichbar."
         " Auf Mobil stehen Aktion und Abzeichen unter dem Namen. Namen werden nie abgeschnitten.",
     ]),
     dict(caption="Team-Seite · Zustand Normal (viele Mitglieder, Grenze 500)",
@@ -470,8 +446,7 @@ SCREENS = [
          draw=s9.framed_screen(page_list_after_leave, "teams"), page=True, notes=[
         "Nach dem Verlassen verschwindet die Team-Seite für die Person: Sie landet auf der Teamliste (S9) mit Alert"
         " Erfolg team-left „Du hast das Team „Verband Mitte“ verlassen.“ (role=status, Schließen). Das Team steht"
-        " nicht mehr in der Liste, wenn die Person es nur über diese Mitgliedschaft sah; war es ein Unter-Team,"
-        " das das Oberteam sichtbar hielt, bleibt das Oberteam stehen (hier der Einfachheit halber nicht gezeichnet).",
+        " nicht mehr in der Liste. Die Mitgliedschaft im Oberteam bleibt davon unberührt.",
     ]),
 ]
 
@@ -523,12 +498,8 @@ def remove_title(name):
 
 REMOVE_DIRECT = "„Emma Brandt“ sieht das Team danach nicht mehr und wird benachrichtigt. Die übrigen Mitglieder werden ebenfalls benachrichtigt."
 REMOVE_GUEST = "Der Gast verliert den Zugang zum Team. Die Mitglieder des Teams werden benachrichtigt."
-REMOVE_STAYS = ("„Emma Brandt“ ist auch Mitglied von „Bezirk Nord“ und bleibt deshalb über das Unter-Team in der"
-                " Liste. Nur die direkte Mitgliedschaft endet. Die übrigen Mitglieder werden benachrichtigt.")
 LEAVE_PLAIN = ("Du siehst das Team danach nicht mehr, auch nicht seine Termine. Die übrigen Mitglieder werden"
                " benachrichtigt.")
-LEAVE_STAYS = ("Du bleibst über „Bezirk Nord“ Mitglied dieses Teams. Nur deine direkte Mitgliedschaft endet. Die"
-               " übrigen Mitglieder werden benachrichtigt.")
 REMOVE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_REMOVE_SUBMIT, "normal")]
 LEAVE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_LEAVE_SUBMIT, "normal")]
 
@@ -616,7 +587,7 @@ NOTICE_ADDED = "„Clara Bauer“ wurde zum Team hinzugefügt."
 MEMBERS_AFTER_ADD = sorted(MEMBERS_SUB + [member("Clara Bauer")], key=lambda m: m["name"])
 
 REMOVE_NOTE = ("Titel team-member-remove-title „„Emma Brandt“ entfernen?“ ({typography.style.heading-h2}), Text"
-               " team-member-remove-text (Fluent-Auswahl nach Art der Zeile: direkt, Gast, bleibt über Unter-Team)."
+               " team-member-remove-text (Fluent-Auswahl nach Art der Zeile: Mitglied, Gast)."
                " Folgen stehen im Text: die Person sieht das Team nicht mehr, Betroffene werden benachrichtigt"
                " (M-004: die entfernte Person und die übrigen Mitglieder). Gefahr-Button"
                " team-member-remove-submit „Entfernen“ ({bg.danger}, {text.on-brand}); Fokus beim Öffnen auf"
@@ -626,8 +597,8 @@ LEAVE_NOTE = ("Titel team-leave-title „Team „Verband Mitte“ verlassen?“,
               " M-004). Gefahr-Button team-leave-submit „Team verlassen“; Fokus auf „Abbrechen“. Wieder ins Team"
               " kommt man nur durch Einladung (Wurzel-Team) oder direktes Hinzufügen (Unter-Team).")
 ADD_NOTE = ("Titel team-add-title „Mitglied zu „Bezirk Nord“ hinzufügen“, Text team-add-text nennt das Oberteam und,"
-            " dass die Person benachrichtigt wird (M-004). Angeboten werden nur Mitglieder des Oberteams, die noch nicht"
-            " im Unter-Team sind (auch Mitglieder eines Unter-Unter-Teams); die Liste kommt vom Server"
+            " dass die Person benachrichtigt wird (M-004). Voraussetzung ist die Mitgliedschaft im Oberteam, es wird nichts vererbt. Angeboten werden nur Mitglieder des Oberteams, die noch nicht"
+            " im Unter-Team sind; die Liste kommt vom Server"
             " (team.add_candidates, Ticket 460), höchstens 500 Namen.")
 
 SCREENS_DIALOGS = [
@@ -638,13 +609,6 @@ SCREENS_DIALOGS = [
         DIALOG_NOTE,
         "Für Gäste (Team-Gast ohne Konto) nennt der Text nur den Verlust des Zugangs und die Benachrichtigung der"
         " Mitglieder; ein Gast ohne Konto bekommt keine Nachricht. Rest wie beim direkten Mitglied.",
-    ]),
-    dict(caption="Dialog Entfernen · Zustand Normal (Person bleibt über ein Unter-Team)",
-         draw=remove_dialog(REMOVE_STAYS), notes=[
-        DIALOG_NOTE,
-        "Ist die Person zusätzlich in einem Unter-Team, endet nur die direkte Mitgliedschaft: Sie steht danach mit"
-        " „über Bezirk Nord“ in der Liste (Vererbung nach oben, K-002). Der Text sagt das, damit „Entfernen“ nicht"
-        " mehr verspricht, als passiert. Vorschlag; der Product Owner prüft die Formulierung im PR.",
     ]),
     dict(caption="Dialog Entfernen · Zustand Laden (Entfernen läuft)",
          draw=remove_dialog(buttons=[(BTN_CANCEL, "deaktiviert"), (dict(BTN_REMOVE_SUBMIT), "laden")], busy=True),
@@ -673,12 +637,6 @@ SCREENS_DIALOGS = [
     ]),
     dict(caption="Dialog Verlassen · Zustand Normal (direktes Mitglied)", draw=leave_dialog(), notes=[
         DIALOG_NOTE, STACK_NOTE, LEAVE_NOTE]),
-    dict(caption="Dialog Verlassen · Zustand Normal (bleibt über ein Unter-Team Mitglied)",
-         draw=leave_dialog(LEAVE_STAYS), notes=[
-        DIALOG_NOTE,
-        "Ist die Person zusätzlich Mitglied eines Unter-Teams, endet nur die direkte Mitgliedschaft; das Team bleibt"
-        " für sie sichtbar (siehe „über …“). Vorschlag zur Prüfung durch den Product Owner.",
-    ]),
     dict(caption="Dialog Verlassen · Zustand Laden (Verlassen läuft)",
          draw=leave_dialog(buttons=[(BTN_CANCEL, "deaktiviert"), (BTN_LEAVE_SUBMIT, "laden")], busy=True), notes=[
         DIALOG_NOTE,
@@ -792,7 +750,7 @@ NOT_APPLICABLE = [
 REUSE = "\n".join([
     "Aus S9, S105 und S239 wiederverwendet: App-Rahmen, Seitenkopf der Teamliste, Teamliste, Avatar, Abzeichen"
     " (Marke, neutral), Alert, Button, Rücklink und Fehlerblock. Im Story-Wireframe gezeichnet, keine Komponenten:",
-    "· Mitgliederzeile (Initiale, Name, Abzeichen und Herkunft, Aktion): kommt nur in dieser Liste vor; ähnlich zur"
+    "· Mitgliederzeile (Initiale, Name, Abzeichen, Aktion): kommt nur in dieser Liste vor; ähnlich zur"
     " Teamliste, aber mit eigenem Aufbau. Brauchen weitere Stories dasselbe Muster (etwa Gäste eines Termins), wird es"
     " dann nach S105 gehoben.",
     "· Skelett der Liste, Platzhalter „Einladungslinks“ (gestrichelt).",
@@ -805,9 +763,9 @@ CANVAS_NOTES = [
     "Story 53 „Mitglieder entfernen und Team verlassen“ (Ticket 53), Task 457. Zu sehen: die neue Team-Seite"
     " /teams/[id] mit Abschnitt „Mitglieder“ in allen Zuständen. Nicht Teil: Umsetzung der Oberfläche, neue Tokens,"
     " Einladungslinks (Wireframe S52, Task 454), Team-Einstellungen (Ticket 349).",
-    "Festlegungen des Product Owners (2026-12-23/24): Die Liste zeigt direkte und über Unter-Teams geerbte Mitglieder"
-    " sowie Team-Gäste; geerbte sind nicht entfernbar. Das letzte Mitglied kann nicht gehen und nicht entfernt werden."
-    " Direktes Hinzufügen gibt es nur für Unter-Teams und nur aus dem Oberteam; Wurzel-Teams kommen per Link."
+    "Festlegungen des Product Owners (2026-12-23/24): Es gibt keine Vererbung zwischen Teams. Die Liste zeigt nur"
+    " direkte Mitglieder und Team-Gäste, jeder Eintrag ist entfernbar. Das letzte Mitglied kann nicht gehen und nicht entfernt werden."
+    " Direktes Hinzufügen gibt es nur für Unter-Teams und nur aus den Mitgliedern des Oberteams (Voraussetzung statt Vererbung); Wurzel-Teams kommen per Link."
     " Benachrichtigt wird nach M-004: hinzugefügte Person; entfernte Person und übrige Mitglieder; beim Verlassen die"
     " übrigen Mitglieder.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
