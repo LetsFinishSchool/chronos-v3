@@ -8,6 +8,9 @@ sources:
   - crates/domain/src/messages/list.rs
   - crates/chronos/tests/message_list.rs
   - issue:#422
+  - issue:#428
+  - crates/domain/src/messages/delete.rs
+  - crates/chronos/tests/message_delete.rs
   - crates/chronos/tests/messages_schema.rs
   - crates/chronos/tests/messages.rs
   - crates/domain/src/teams/purge.rs
@@ -18,7 +21,7 @@ last-verified: 2026-12-24
 
 # Nachrichten (Tabelle `message`, Modul `messages`)
 
-Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, Löschen, Melden und Oberfläche folgen mit F-010 (#72, #73, #74, #419, #420). Entscheidung PO 2026-11-27 (Option A) und 2026-12-23. Geräteabos und Übernahme der Bestandsnachrichten (#45, #23) gehören nicht dazu.
+Gesamtbild: Datenmodell (#138), Lesen mit `message.list` (#422) und Löschen mit `message.delete` (#428); Schreiben, Melden und Oberfläche folgen mit F-010 (#72, #73, #74, #419, #420). Entscheidung PO 2026-11-27 (Option A) und 2026-12-23. Geräteabos und Übernahme der Bestandsnachrichten (#45, #23) gehören nicht dazu.
 
 - **Tabelle** (Migration `20261224000000_message.sql`): `message (id, appointment_id → appointment, author_id → person, kind, body NULL, params jsonb NULL, event_id bigint NULL, created_at, deleted_at NULL)`. Index `message_appointment_created (appointment_id, created_at, id)` für das seitenweise Lesen. Keine eigenen Löschgruppen-Spalten: Die Bereinigung entfernt die Zeilen mit dem Termin (wie bei [Antworten](antworten.md)).
 - **Bedingungen** (`23514`): `message_kind_known` (`user`, `system`); `message_body_length`: Nutzernachricht hat `body` mit 1 bis 2000 Zeichen (`char_length`) **oder** `body IS NULL` bei gesetztem `deleted_at` (Löschen entfernt den Text, der Platzhalter bleibt); `message_system_shape`: Systemnachricht hat `body IS NULL` und `params` als JSON-Objekt (`jsonb_typeof`); `message_deleted_only_user`.
@@ -37,3 +40,11 @@ Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, L
 - **Frontend-Schema:** `chronos schema > frontend/packages/api/schema.json` und `npm -w @chronos/api run generate` sind Pflicht bei jeder neuen Operation (sonst fällt die CI-Prüfung auf).
 - **Tests** `message_list.rs`: Reihenfolge, Seiten am Rand (`limit` und `limit + 1`, Seiten zu 2, 2 und 1), Platzhalter, Systemnachricht, `mine`, Autor ohne Namen, Unter-Team, Gast, alle `not_found`-Fälle, kein Verlauf, Schema-Snapshot. Stolperstein: Soft-Delete per SQL braucht `deletion_group_id` (CHECK `*_deletion_state`).
 - **Lokaler Lauf:** Ist Port 54329 durch einen anderen Worktree belegt, eine eigene Datenbank (`postgres:19`, `tools/db/init-roles.sql`, anderer Port) starten und mit `cargo sqlx migrate run --source crates/chronos/migrations` migrieren; `cargo sqlx prepare` bricht sonst halb ab und löscht `.sqlx/*.json` (mit `git checkout -- .sqlx` zurückholen).
+
+## Löschen: `message.delete` (#428)
+
+- **Operation** in `messages/delete.rs`: `Mode::Write`, `Scope::Authenticated`, Eingabe `message_id`, Ergebnis `{ id }`.
+- **Ablauf:** Nachricht samt lebendem Termin lesen (unbekannt oder Termin gelöscht → `not_found`), `lock_member_team_shared` (Nichtmitglied, gelöschtes Team → `not_found`), dann `SELECT … FOR UPDATE OF message`. Reihenfolge der Prüfungen: Systemnachricht → `validation_error` (`field = message`, `reason = system`), dann fremde Nachricht → `not_found`. Löschen geht auch nach Absage und Ende des Termins (Datenschutz, PO 2026-12-23).
+- **Wirkung:** `UPDATE message SET body = NULL, deleted_at = now()`. Bereits gelöscht: nichts schreiben, gleiches Ergebnis, kein neuer Verlauf. Verlauf (`message.delete`, Objekt `message`) und Ereignis `message.deleted` (`id`, `appointment_id`) tragen keinen Text; kein Verbraucher. Textkopien in Meldungen (#420) bleiben bewusst unberührt.
+- **Stolpersteine:** `history` hat seit #173 keine Zustandsspalten mehr (nur `previous_state` wurde entfernt, `Change` trägt die Felder noch). `MessageId` ist jetzt auch `Deserialize`, `MessageKind::from_db` `pub(crate)`.
+- **Tests** `message_delete.rs`: Löschen mit Platzhalter in `message.list`, Text per SQL nirgends (message, history, outbox), Idempotenz, fremde und Systemnachricht, nach Absage und Ende, Unter-Team, `not_found`-Fälle, Probelauf, Rollback per Trigger auf `outbox`, Nebenläufigkeit (zweimal Löschen, `team.delete`), Schema-Snapshot, `cli.rs`.
