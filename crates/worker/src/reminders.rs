@@ -66,10 +66,10 @@ pub async fn run_reminders<C: Clock>(
     let mut last_run = None;
     while !shutdown.is_cancelled() {
         let now = system_time_to_timestamp(clock.now());
-        if let Some(day) = now.and_then(|now| due_day(now, last_run)) {
-            if remind_once(frame, now).await {
-                last_run = Some(day);
-            }
+        if let Some(day) = now.and_then(|now| due_day(now, last_run))
+            && remind_once(frame, now).await
+        {
+            last_run = Some(day);
         }
         tokio::select! {
             () = shutdown.cancelled() => {}
