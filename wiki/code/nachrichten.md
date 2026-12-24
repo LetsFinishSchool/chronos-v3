@@ -8,6 +8,11 @@ sources:
   - crates/domain/src/messages/list.rs
   - crates/chronos/tests/message_list.rs
   - issue:#422
+  - issue:#427
+  - crates/chronos/migrations/20261224010000_message_report.sql
+  - crates/domain/src/messages/report.rs
+  - crates/chronos/tests/message_report.rs
+  - crates/chronos/tests/message_report_schema.rs
   - crates/chronos/tests/messages_schema.rs
   - crates/chronos/tests/messages.rs
   - crates/domain/src/teams/purge.rs
@@ -37,3 +42,12 @@ Gesamtbild: Datenmodell (#138) und Lesen mit `message.list` (#422); Schreiben, L
 - **Frontend-Schema:** `chronos schema > frontend/packages/api/schema.json` und `npm -w @chronos/api run generate` sind Pflicht bei jeder neuen Operation (sonst fällt die CI-Prüfung auf).
 - **Tests** `message_list.rs`: Reihenfolge, Seiten am Rand (`limit` und `limit + 1`, Seiten zu 2, 2 und 1), Platzhalter, Systemnachricht, `mine`, Autor ohne Namen, Unter-Team, Gast, alle `not_found`-Fälle, kein Verlauf, Schema-Snapshot. Stolperstein: Soft-Delete per SQL braucht `deletion_group_id` (CHECK `*_deletion_state`).
 - **Lokaler Lauf:** Ist Port 54329 durch einen anderen Worktree belegt, eine eigene Datenbank (`postgres:19`, `tools/db/init-roles.sql`, anderer Port) starten und mit `cargo sqlx migrate run --source crates/chronos/migrations` migrieren; `cargo sqlx prepare` bricht sonst halb ab und löscht `.sqlx/*.json` (mit `git checkout -- .sqlx` zurückholen).
+
+## Melden: `message.report` und `message_report` (#427)
+
+- **Tabelle** (Migration `20261224010000_message_report.sql`): `message_report (id, message_id → message, reporter_id → person, reason, body_copy, created_at)`; `message_report_reason_length` (1 bis 500, `char_length`), `UNIQUE (message_id, reporter_id)`, Index auf `message_id`. `body_copy` ist der Text zum Zeitpunkt der Meldung und bleibt, wenn `message.body` beim Löschen auf `NULL` geht. `chronos_app` darf nicht ändern (`REVOKE UPDATE`), aber **löschen**: Die Bereinigung läuft als `chronos_app` (eine eigene Rolle gibt es nicht), ein `REVOKE DELETE` bräche sie.
+- **Operation** `messages/report.rs`, `Mode::Write`, `Scope::Authenticated`. Ablauf: Nachricht samt Termin lesen (unbekannt oder Termin gelöscht → `not_found`), `lock_member_team_shared` (Nichtmitglied, Team gelöscht → `not_found`, **vor** allen Regeln), Nachricht `FOR SHARE` lesen (Textkopie passt zum geprüften Stand), dann Regeln: `system`, `deleted`, `own` (alle `field = message`), danach Begründung (`field = reason`, `empty`/`too_long` mit `max`, getrimmt, Unicode-Zeichen). Melden geht auch nach Ende, Absage oder Entfallen des Termins. Zweite Meldung: `ON CONFLICT DO NOTHING`, Ergebnis `{ reported: true, already_reported: true }`, nichts ändert sich (auch kein Verlauf, die erste Begründung bleibt).
+- **Verlauf:** `message.report` auf Objekt `message`, ohne Begründung und Text; kein Ereignis, keine Benachrichtigung, keine Ausblendung (PO 2026-12-23).
+- **Bereinigung:** `purge_appointments` löscht jetzt zuerst `message_report` und den Verlauf der Nachrichten (`object_kind = 'message'`), dann `message`; Test in `team_purge.rs`.
+- **`message.list`:** `reported_by_me` (`bool`, erforderlich) je `MessageEntry`; eine Abfrage `message_report WHERE reporter_id = … AND message_id = ANY(Seite)` statt `EXISTS` je Zeile (das `Message`-Modell bleibt unverändert).
+- **Stolpersteine:** `history` hat keine Spalte `new_state` oder `previous_state` mehr (#173). Die Liste der Operationen in `cli.rs` (`schema_lists_the_registered_operations`) muss jede neue Operation nennen.
