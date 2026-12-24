@@ -4,7 +4,7 @@ Dieses Skript ist die Quelle von S35-geloeschtes-wiederherstellen.excalidraw und
 Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
 Es überschreibt beide Dateien und die Handarbeit geht verloren.
 
-Die Seite „Gelöscht“ steht im App-Rahmen aus S105 (über S9). Teamliste, Baum und Löschdialog kommen aus
+Die Seite „Papierkorb“ steht im App-Rahmen aus S105 (über S9). Teamliste, Baum und Löschdialog kommen aus
 S12-team-loeschen.py, Terminliste und Löschdialog des Termins aus S143-termin-loeschen.py, das Rahmenlayout aus
 S239-terminliste.py, die Abmelde-Weiterleitung aus S30-profil.py.
 
@@ -43,12 +43,12 @@ ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
 ALERT_WARNING = s105.ALERT_VARIANTS[2]
 ALERT_ERROR = s105.ALERT_VARIANTS[3]
 
-BTN_RESTORE = dict(SECONDARY, key="deleted-restore", sample="Wiederherstellen")
-BTN_RETRY = dict(SECONDARY, key="deleted-retry", sample="Erneut versuchen", icon="refresh-cw")
+BTN_RESTORE = dict(SECONDARY, key="trash-restore", sample="Zurückholen")
+BTN_RETRY = dict(SECONDARY, key="trash-retry", sample="Erneut versuchen", icon="refresh-cw")
 
 NAME = "Maria Becker"
 ACCOUNT = dict(name=NAME, items=[dict(label="Profil", icon="circle-user"),
-                                 dict(label="Gelöscht", icon="trash-2"), s105.ACCOUNT_ITEMS[0]])
+                                 dict(label="Papierkorb", icon="trash-2"), s105.ACCOUNT_ITEMS[0]])
 
 TEAM, SUBTEAM, APPT = "team", "subteam", "appointment"
 INDENT = T.px("space.6")
@@ -58,10 +58,10 @@ SKELETON_ROWS = 3
 
 # Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026 (wie in S143 und S239). Die 30 Tage
 # zählt ab dem Löschen: Löschdatum plus 30 Tage minus heute ergibt die Restzeit.
-TITLE = "Gelöscht"
-INTRO = "Gelöschte Teams und Termine kannst du 30 Tage lang wiederherstellen. Danach sind sie endgültig weg."
-EMPTY_TEXT = "Nichts gelöscht in den letzten 30 Tagen."
-LOAD_ERROR = "Die gelöschten Einträge konnten nicht geladen werden."
+TITLE = "Papierkorb"
+INTRO = "Hier bleiben gelöschte Teams und Termine 30 Tage und lassen sich zurückholen."
+EMPTY_TEXT = "Der Papierkorb ist leer."
+LOAD_ERROR = "Der Papierkorb konnte nicht geladen werden."
 
 
 def sub(title, parent):
@@ -94,7 +94,7 @@ JUGENDKREIS = dict(kind=TEAM, id="jugendkreis", title="Jugendkreis", by=NAME, on
 ELTERNABEND = dict(kind=APPT, id="elternabend", title="Elternabend Zeltlager 2027", when=("Di", "12", "Jan"),
                    team="Jugendkreis", meta="Jugendkreis · Di, 12.01.2027, 18:00 Uhr", by="Jonas Weber",
                    on="24.11.2026", rest=10)
-BLOCKED = "Zuerst Team „Jugendkreis“ wiederherstellen"
+BLOCKED = "Zuerst Team „Jugendkreis“ zurückholen"
 ELTERNABEND_BLOCKED = dict(ELTERNABEND, blocked=BLOCKED)
 
 ITEMS = [LEITERRUNDE, BIBER, JUGENDKREIS, ELTERNABEND_BLOCKED]
@@ -115,8 +115,8 @@ def link_text(pen, x, y, text, width=None, style="nav", color="text.brand"):
 
 
 def draw_disclosure(pen, x, y, expanded, count, width, disabled=False):
-    """Link „Enthaltene anzeigen (8)“ mit Winkel, bricht bei Platzmangel um; aria-expanded."""
-    label = "%s (%d)" % ("Enthaltene ausblenden" if expanded else "Enthaltene anzeigen", count)
+    """Link „8 Einträge anzeigen“ mit Winkel, bricht bei Platzmangel um; aria-expanded."""
+    label = "%d Einträge %s" % (count, "ausblenden" if expanded else "anzeigen")
     color = "text.muted" if disabled else "text.brand"
     shift = ICON_SM + T.px("space.1")
     lh = Pen().text(0, 0, label, "nav", color)[1]
@@ -132,9 +132,9 @@ def draw_lead(pen, x, y, item):
 
 
 def draw_entry(pen, x, y, width, bp, item, ctx, child=False, separator=False):
-    """Eine Zeile der Liste: Kennzeichen, Titel, Angaben, rechts „Wiederherstellen“; gibt die Höhe zurück.
+    """Eine Zeile der Liste: Kennzeichen, Titel, Angaben, rechts „Zurückholen“; gibt die Höhe zurück.
 
-    Eine Zeile mit Hinweis „Zuerst Team … wiederherstellen“ hat keinen Button. Auf Mobil steht der Button unter dem Text.
+    Eine Zeile mit Hinweis „Zuerst Team … zurückholen“ hat keinen Button. Auf Mobil steht der Button unter dem Text.
     """
     pad, pad_y, gap = T.px("space.4"), T.px("space.3"), T.px("space.3")
     mobile = s9.is_mobile(bp)
@@ -190,7 +190,7 @@ def flatten(items, ctx):
 
 
 def draw_list(pen, x, y, width, bp, items, ctx):
-    """Liste der wiederherstellbaren Einträge, neueste Löschung zuerst; die Unter-Teams und Termine einer Löschung
+    """Liste der zurückholbaren Einträge, neueste Löschung zuerst; die Unter-Teams und Termine einer Löschung
     stehen eingerückt unter ihrem Team (Einrückung wie S10)."""
     rows = flatten(items, ctx)
     heights = [draw_entry(Pen(), x, 0, width, bp, item, ctx, child) for item, child in rows]
@@ -282,7 +282,7 @@ def notice(width, variant, text, closable=True, actions=(), busy_text=None):
     return lambda pen, x, y: draw_notice(pen, x, y, width, variant, text, closable, actions, busy_text)[1]
 
 
-# --- Seite „Gelöscht“ -----------------------------------------------------------
+# --- Seite „Papierkorb“ -----------------------------------------------------------
 
 def head(width):
     def draw(pen, x, y):
@@ -302,12 +302,12 @@ def page(items, ctx=None, before=()):
     return factory
 
 
-def framed(parts_factory, active="geloescht"):
+def framed(parts_factory, active="papierkorb"):
     return s9.framed_screen(parts_factory, active)
 
 
 def menu_screen(parts_factory, active="teams"):
-    """Seite im App-Rahmen mit geöffnetem Konto-Menü (Eintrag „Gelöscht“), sonst wie s9.framed_screen."""
+    """Seite im App-Rahmen mit geöffnetem Konto-Menü (Eintrag „Papierkorb“), sonst wie s9.framed_screen."""
     def draw(pen, x, y, bp):
         _, (ax, ay, aw, _) = s105.draw_app_frame(bp["width"], 1000, "in", active)
         column = min(aw - 2 * T.px(bp["side"]), T.px("size.content-max"))
@@ -334,10 +334,10 @@ def page_error(width, bp):
     return [head(width), tl.error_block(width, LOAD_ERROR, BTN_RETRY)]
 
 
-RESTORED_TEAM = "Team „Jugendkreis“ wiederhergestellt"
-RESTORED_APPT = "Termin „Leiterrunde Dezember“ wiederhergestellt"
-RESTORE_ERROR = "„Jugendkreis“ konnte nicht wiederhergestellt werden. Bitte erneut versuchen."
-RESTORE_GONE = ("„Jugendkreis“ lässt sich nicht mehr wiederherstellen: Es ist schon zurückgeholt worden, oder die 30"
+RESTORED_TEAM = "Team „Jugendkreis“ zurückgeholt"
+RESTORED_APPT = "Termin „Leiterrunde Dezember“ zurückgeholt"
+RESTORE_ERROR = "„Jugendkreis“ konnte nicht zurückgeholt werden. Versuch es bitte noch einmal."
+RESTORE_GONE = ("„Jugendkreis“ lässt sich nicht mehr zurückholen: Es ist schon zurückgeholt worden, oder die 30"
                 " Tage sind vorbei. Die Liste wurde neu geladen.")
 LINK_TEAM, LINK_APPT = "Zum Team", "Zum Termin"
 LIST_NOTE = ("Liste: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radius.xl}, Trenner {border.default}, wie die"
@@ -345,112 +345,112 @@ LIST_NOTE = ("Liste: Fläche {bg.surface}, Rahmen {border.default}, Ecken {radiu
              " Termine eigener Teams (M-002, auch über ein gelöschtes Unter-Team).")
 
 SCREENS = [
-    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe eingeklappt", draw=framed(page(ITEMS)), page=True, notes=[
-        "Seitenkopf: h1 deleted-title „Gelöscht“ ({typography.style.heading-h1}, {text.primary}), darunter"
-        " deleted-intro ({typography.style.body-m-regular}, {text.secondary}) nennt die 30 Tage; kein Hinweis auf"
-        " Benachrichtigung (Wiederherstellen benachrichtigt niemanden).",
+    dict(caption="Seite „Papierkorb“ · Zustand Normal: Gruppe eingeklappt", draw=framed(page(ITEMS)), page=True, notes=[
+        "Seitenkopf: h1 trash-title „Papierkorb“ ({typography.style.heading-h1}, {text.primary}), darunter"
+        " trash-intro ({typography.style.body-m-regular}, {text.secondary}) nennt die 30 Tage; kein Hinweis auf"
+        " Benachrichtigung (Zurückholen benachrichtigt niemanden).",
         LIST_NOTE,
         "Zeile: links Kennzeichen (Team: Initiale wie in S9, Termin: Datumskachel wie in S239), Titel"
-        " ({typography.style.body-m-semibold}); darunter Art und Zugehörigkeit (deleted-meta, {typography.style.body-s-regular},"
-        " {text.secondary}): bei Terminen Team und Datum, bei Unter-Teams das Oberteam; darunter deleted-by"
+        " ({typography.style.body-m-semibold}); darunter Art und Zugehörigkeit (trash-meta, {typography.style.body-s-regular},"
+        " {text.secondary}): bei Terminen Team und Datum, bei Unter-Teams das Oberteam; darunter trash-by"
         " „Gelöscht von Maria Becker am 26.11.2026 · noch 12 Tage“ (Fluent-Mehrzahl für die Restzeit, Parameter $name,"
         " $date, $days). Art steht als Text, nicht nur als Form.",
-        "Rechts (Mobil unter dem Text) der Button sekundär deleted-restore „Wiederherstellen“ (S105), ohne Symbol;"
-        " aria-label mit Titel („Jugendkreis wiederherstellen“), damit die Zeilen unterscheidbar sind.",
-        "Team mit Unter-Teams und Terminen: deleted-includes „Team · kommt mit 3 Unter-Teams und 5 Terminen zurück“"
-        " (Zählung, Fluent-Mehrzahl) und der Link deleted-expand „Enthaltene anzeigen (8)“ mit chevron-right"
+        "Rechts (Mobil unter dem Text) der Button sekundär trash-restore „Zurückholen“ (S105), ohne Symbol;"
+        " aria-label mit Titel („Jugendkreis zurückholen“), damit die Zeilen unterscheidbar sind.",
+        "Team mit Unter-Teams und Terminen: trash-includes „Team · kommt mit 3 Unter-Teams und 5 Terminen zurück“"
+        " (Zählung, Fluent-Mehrzahl) und der Link trash-expand „8 Einträge anzeigen“ mit chevron-right"
         " ({typography.style.nav}, {text.brand}), aria-expanded. Vorschlag: eingeklappt beim Laden.",
-        "Gesperrte Zeile (Elternabend): statt des Buttons der Link deleted-blocked „Zuerst Team „Jugendkreis“"
-        " wiederherstellen“ ({text.brand}, unterstrichen), er springt zur Zeile des Teams und setzt den Fokus darauf."
+        "Gesperrte Zeile (Elternabend): statt des Buttons der Link trash-blocked „Zuerst Team „Jugendkreis“"
+        " zurückholen“ ({text.brand}, unterstrichen), er springt zur Zeile des Teams und setzt den Fokus darauf."
         " Kein deaktivierter Button: Die Erklärung ist der Text selbst (WCAG), und der Weg steht daneben. Der Termin"
-        " wurde früher einzeln gelöscht und kommt beim Wiederherstellen des Teams nicht mit; danach ist er frei.",
+        " wurde früher einzeln gelöscht und kommt beim Zurückholen des Teams nicht mit; danach ist er frei.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Normal: Gruppe ausgeklappt",
+    dict(caption="Seite „Papierkorb“ · Zustand Normal: Gruppe ausgeklappt",
          draw=framed(page(ITEMS, dict(expanded={"jugendkreis"}))), page=True, notes=[
-        "Ausgeklappt (Link deleted-collapse „Enthaltene ausblenden (8)“, chevron-down): die Unter-Teams und Termine"
+        "Ausgeklappt (Link trash-collapse „8 Einträge ausblenden“, chevron-down): die Unter-Teams und Termine"
         " derselben Löschung stehen unter dem Team, eingerückt {space.6} mit Führungslinie ({border.default}) wie"
         " der Baum in S10; zuerst Unter-Teams, dann Termine nach Datum. Alle drei Unter-Teams stehen auf einer Ebene"
         " mit Angabe ihres Oberteams, damit die Einrückung auch auf Mobil flach bleibt.",
-        "Jede enthaltene Zeile ist gesperrt (deleted-blocked, Verweis auf das Team): Sie kommt mit dem Team zurück"
+        "Jede enthaltene Zeile ist gesperrt (trash-blocked, Verweis auf das Team): Sie kommt mit dem Team zurück"
         " und lässt sich vorher nicht einzeln holen, denn das Team darüber ist gelöscht. Sie trägt kein eigenes"
         " „Gelöscht von …“, weil es dem des Teams entspricht (Vorschlag, der PO prüft ihn im PR).",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Normal: Team wiederhergestellt", draw=framed(page(
+    dict(caption="Seite „Papierkorb“ · Zustand Normal: Team zurückgeholt", draw=framed(page(
         ITEMS_AFTER_TEAM, before=[lambda w: notice(w, ALERT_SUCCESS, RESTORED_TEAM, True, [LINK_TEAM])])), page=True,
          notes=[
-        "Meldung deleted-restored-team „Team „Jugendkreis“ wiederhergestellt“: Alert Erfolg mit Schließen (S105),"
-        " role=status, Abstand {space.6}, darunter der Link deleted-restored-team-link „Zum Team“ ({text.brand}) zum"
+        "Meldung trash-restored-team „Team „Jugendkreis“ zurückgeholt“: Alert Erfolg mit Schließen (S105),"
+        " role=status, Abstand {space.6}, darunter der Link trash-restored-team-link „Zum Team“ ({text.brand}) zum"
         " Team in der Teamliste. Der Fokus geht auf die Meldung (die Zeile mit dem Button ist weg). Kein Hinweis auf"
         " Benachrichtigung.",
         "Die Liste lädt neu: Das Team, seine Unter-Teams und seine Termine fehlen darin. Der Elternabend ist jetzt"
         " frei (Button statt Hinweis); er blieb gelöscht, denn früher einzeln Gelöschtes kommt nicht mit.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Normal: Termin wiederhergestellt", draw=framed(page(
+    dict(caption="Seite „Papierkorb“ · Zustand Normal: Termin zurückgeholt", draw=framed(page(
         [BIBER, JUGENDKREIS, ELTERNABEND_BLOCKED], before=[lambda w: notice(
             w, ALERT_SUCCESS, RESTORED_APPT, True, [LINK_APPT])])), page=True, notes=[
-        "Meldung deleted-restored-appointment „Termin „Leiterrunde Dezember“ wiederhergestellt“ mit Link"
-        " deleted-restored-appointment-link „Zum Termin“ zur Detailseite des Termins (S239). Aufbau und Fokus wie bei"
-        " Teams. Ein entfallener Termin bleibt nach dem Wiederherstellen entfallen (Badge „Entfällt“ nach Ticket 391),"
+        "Meldung trash-restored-appointment „Termin „Leiterrunde Dezember“ zurückgeholt“ mit Link"
+        " trash-restored-appointment-link „Zum Termin“ zur Detailseite des Termins (S239). Aufbau und Fokus wie bei"
+        " Teams. Ein entfallener Termin bleibt nach dem Zurückholen entfallen (Badge „Entfällt“ nach Ticket 391),"
         " Rückmeldungen kommen unverändert zurück.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Laden", draw=framed(page_loading), page=True, notes=[
+    dict(caption="Seite „Papierkorb“ · Zustand Laden", draw=framed(page_loading), page=True, notes=[
         "Skelett wie die Terminliste (S239): Kachel, zwei Textbalken und der Button als Balken in {bg.muted}, Ecken"
-        " {radius.lg} bzw. {radius.md}, kein Spinner. Der Seitenkopf steht sofort. Statustext deleted-loading"
+        " {radius.lg} bzw. {radius.md}, kein Spinner. Der Seitenkopf steht sofort. Statustext trash-loading"
         " „Lädt …“ (role=status) für Hilfstechnik.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Leer", draw=framed(page_empty), page=True, notes=[
-        "Karte mit deleted-empty „Nichts gelöscht in den letzten 30 Tagen.“ ({typography.style.body-m-regular},"
-        " {text.muted}), ohne Button. Dieser Zustand gilt auch, wenn die letzte Zeile wiederhergestellt wurde (dann"
+    dict(caption="Seite „Papierkorb“ · Zustand Leer", draw=framed(page_empty), page=True, notes=[
+        "Karte mit trash-empty „Der Papierkorb ist leer.“ ({typography.style.body-m-regular},"
+        " {text.muted}), ohne Button. Dieser Zustand gilt auch, wenn die letzte Zeile zurückgeholt wurde (dann"
         " steht die Erfolgsmeldung darüber).",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Fehler: Laden fehlgeschlagen", draw=framed(page_error), page=True,
+    dict(caption="Seite „Papierkorb“ · Zustand Fehler: Laden fehlgeschlagen", draw=framed(page_error), page=True,
          notes=[
-        "Alert Fehler ohne Schließen deleted-error „Die gelöschten Einträge konnten nicht geladen werden.“"
-        " (role=alert) und Button sekundär deleted-retry „Erneut versuchen“ mit refresh-cw. Seitenkopf bleibt.",
+        "Alert Fehler ohne Schließen trash-error „Der Papierkorb konnte nicht geladen werden.“"
+        " (role=alert) und Button sekundär trash-retry „Erneut versuchen“ mit refresh-cw. Seitenkopf bleibt.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Laden: Wiederherstellen läuft", draw=framed(page(
+    dict(caption="Seite „Papierkorb“ · Zustand Laden: Zurückholen läuft", draw=framed(page(
         ITEMS, dict(busy="jugendkreis"))), page=True, notes=[
-        "Der Button der Zeile zeigt button.loading „Lädt …“ (aria-busy) und ihr Link „Enthaltene anzeigen“ ist"
+        "Der Button der Zeile zeigt button.loading „Lädt …“ (aria-busy) und ihr Link „8 Einträge anzeigen“ ist"
         " deaktiviert ({text.muted}); die Buttons der übrigen Zeilen sind ebenfalls deaktiviert ({bg.muted},"
-        " {text.muted}, {border.default}), damit nicht zwei Wiederherstellungen gleichzeitig laufen. Statustext"
-        " deleted-restoring „Wird wiederhergestellt …“ (role=status, nur für Hilfstechnik). Keine Schließen-Aktion."
+        " {text.muted}, {border.default}), damit nicht zwei Rückholungen gleichzeitig laufen. Statustext"
+        " trash-restoring „Wird zurückgeholt …“ (role=status, nur für Hilfstechnik). Keine Schließen-Aktion."
         " Endet der Vorgang, folgt Erfolg, Fehler oder „nicht mehr verfügbar“.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Fehler: Wiederherstellen fehlgeschlagen", draw=framed(page(
+    dict(caption="Seite „Papierkorb“ · Zustand Fehler: Zurückholen fehlgeschlagen", draw=framed(page(
         ITEMS, before=[lambda w: notice(w, ALERT_ERROR, RESTORE_ERROR, False)])), page=True, notes=[
-        "Alert Fehler ohne Schließen deleted-restore-error „„Jugendkreis“ konnte nicht wiederhergestellt werden."
-        " Bitte erneut versuchen.“ (role=alert) über der Liste; alle Bedienelemente sind wieder aktiv, der Button"
-        " der Zeile „Wiederherstellen“ versucht es erneut. Gilt für Netz- und Serverfehler. Vorschlag: Meldung statt"
+        "Alert Fehler ohne Schließen trash-restore-error „„Jugendkreis“ konnte nicht zurückgeholt werden."
+        " Versuch es bitte noch einmal.“ (role=alert) über der Liste; alle Bedienelemente sind wieder aktiv, der Button"
+        " der Zeile „Zurückholen“ versucht es erneut. Gilt für Netz- und Serverfehler. Vorschlag: Meldung statt"
         " Fehler in der Zeile, weil die Zeile bei Mobil sonst stark wächst.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Fehler: nicht mehr verfügbar", draw=framed(page(
+    dict(caption="Seite „Papierkorb“ · Zustand Fehler: nicht mehr verfügbar", draw=framed(page(
         ITEMS_AFTER_TEAM[:2] + [ELTERNABEND_BLOCKED], before=[lambda w: notice(w, ALERT_WARNING, RESTORE_GONE,
                                                                                True)])), page=True, notes=[
-        "Der Eintrag ist nicht mehr wiederherstellbar (die 30 Tage sind vorbei oder eine andere Person war schneller;"
-        " der Server antwortet in beiden Fällen gleich). Kein Fehler, sondern Alert Warnung deleted-restore-gone"
+        "Der Eintrag ist nicht mehr zurückholbar (die 30 Tage sind vorbei oder eine andere Person war schneller;"
+        " der Server antwortet in beiden Fällen gleich). Kein Fehler, sondern Alert Warnung trash-restore-gone"
         " (S105, role=status) mit Schließen; die Liste lädt neu und zeigt den Eintrag nicht mehr. Der Text nennt beide"
         " Möglichkeiten, ohne sie zu unterscheiden. Warnung statt Fehler: Es gibt nichts zu wiederholen.",
     ]),
-    dict(caption="Seite „Gelöscht“ · Zustand Ohne Anmeldung", draw=s30.signed_out, notes=[
+    dict(caption="Seite „Papierkorb“ · Zustand Ohne Anmeldung", draw=s30.signed_out, notes=[
         "Wie die übrigen Seiten (S30): Ohne Sitzung zeigt der App-Rahmen nur die Kopfzeile mit „Anmelden“, die Seite"
-        " leitet zur Anmeldung weiter (Weiterleitung zur Anmeldung …) und danach zurück nach /geloescht.",
+        " leitet zur Anmeldung weiter (Weiterleitung zur Anmeldung …) und danach zurück nach /papierkorb.",
     ]),
 ]
 
 
 # --- „Rückgängig“ in der Löschmeldung -------------------------------------------
 
-UNDO, VIEW = "Rückgängig", "Gelöscht ansehen"
+UNDO = "Rückgängig"
 TEAM_DELETED = "Team „Jugendkreis“ gelöscht"
 APPT_DELETED = "Termin „Leiterrunde Dezember“ gelöscht"
 UNDO_BUSY = "Wird rückgängig gemacht …"
-UNDO_ERROR = "Das Rückgängigmachen hat nicht geklappt. Bitte erneut versuchen."
+UNDO_ERROR = "Das hat nicht geklappt. Versuch es bitte noch einmal."
 UNDO_GONE_TEAM = ("„Jugendkreis“ lässt sich nicht mehr rückgängig machen: Es ist schon zurückgeholt worden, oder die 30"
                   " Tage sind vorbei.")
 UNDO_GONE_APPT = ("„Leiterrunde Dezember“ lässt sich nicht mehr rückgängig machen: Er ist schon zurückgeholt worden,"
                   " oder die 30 Tage sind vorbei.")
-HINT_TEAM = "Du kannst es 30 Tage lang wiederherstellen."
-HINT_APPT = "Du kannst ihn 30 Tage lang wiederherstellen."
+HINT_TEAM = "Du kannst es 30 Tage lang zurückholen."
+HINT_APPT = "Du kannst ihn 30 Tage lang zurückholen."
 
 
 def team_page(rows, *messages):
@@ -474,7 +474,7 @@ def appt_page(after_delete, *messages):
 
 
 def undo_message(text, busy=False):
-    return lambda w: notice(w, ALERT_SUCCESS, text, True, [] if busy else [UNDO, VIEW],
+    return lambda w: notice(w, ALERT_SUCCESS, text, True, [] if busy else [UNDO],
                             UNDO_BUSY if busy else None)
 
 
@@ -497,10 +497,10 @@ CLOSE_NOTE = ("Die Meldung verschwindet nicht von selbst: kein Zeitgeber (WCAG 2
 def undo_notes(what, key, page_note):
     return [
         page_note,
-        "Meldung %s.deleted „%s“ (Alert Erfolg mit Schließen, S105, role=status) mit zwei Textlinks unter dem Text (nebeneinander, auf Mobil bei Platzmangel untereinander)"
-        "  ({typography.style.nav}, {text.brand}): %s.undo „Rückgängig“ (Aktion) und"
-        " %s.deleted.view „Gelöscht ansehen“ (Link zur Seite „Gelöscht“, /geloescht). Der Fokus liegt nach dem"
-        " Löschen auf der Meldung." % (key, what, key, key),
+        "Meldung %s.deleted „%s“ (Alert Erfolg mit Schließen, S105, role=status) mit genau einer Aktion unter dem Text:"
+        " Textlink %s.undo „Rückgängig“ ({typography.style.nav}, {text.brand}). Kein Link zur Seite „Papierkorb“ (PO 2026-12-24);"
+        " wer sie braucht, findet sie im Konto-Menü. Der Fokus liegt nach dem"
+        " Löschen auf der Meldung." % (key, what, key),
         CLOSE_NOTE,
     ]
 
@@ -509,12 +509,12 @@ def undo_state_notes(key, kind):
     return {
         "busy": [
             "„Rückgängig“ läuft: Statustext %s.undo.busy „Wird rückgängig gemacht …“ (aria-busy, role=status,"
-            " {typography.style.body-s-regular}, {text.muted}) ersetzt die beiden Links; sie sind nicht bedienbar,"
+            " {typography.style.body-s-regular}, {text.muted}) ersetzt den Link; er ist nicht bedienbar,"
             " ein zweiter Klick ist ausgeschlossen. Schließen bleibt möglich, die Meldung bleibt dann bis zum"
             " Ergebnis im Hintergrund." % key,
         ],
         "ok": [
-            "Erfolg: Die Meldung wird zu %s.restored „%s wiederhergestellt“ mit Link %s.restored.link „%s“ und"
+            "Erfolg: Die Meldung wird zu %s.restored „%s zurückgeholt“ mit Link %s.restored.link „%s“ und"
             " Schließen; die Liste lädt neu und enthält den Eintrag wieder. Der Fokus geht auf die Meldung, weil"
             " „Rückgängig“ verschwunden ist. Niemand wird benachrichtigt." % (
                 key, kind[0], key, kind[1]),
@@ -525,9 +525,9 @@ def undo_state_notes(key, kind):
             " und Serverfehler." % key,
         ],
         "gone": [
-            "Nicht mehr verfügbar (zum Beispiel inzwischen von einer anderen Person wiederhergestellt oder die 30"
-            " Tage sind abgelaufen; der Server antwortet gleich): Alert Warnung %s.undo.gone (role=status) mit dem"
-            " Link „Gelöscht ansehen“ ersetzt die Meldung; „Rückgängig“ entfällt. Die Liste lädt neu." % key,
+            "Nicht mehr verfügbar (zum Beispiel inzwischen von einer anderen Person zurückgeholt oder die 30"
+            " Tage sind abgelaufen; der Server antwortet gleich): Alert Warnung %s.undo.gone (role=status) mit"
+            " nur erklärendem Text ersetzt die Meldung, ohne Link und ohne Aktion; „Rückgängig“ entfällt. Die Liste lädt neu." % key,
         ],
     }
 
@@ -554,7 +554,7 @@ SCREENS_UNDO = [
          draw=team_screen(TEAM_ROWS_NOW, undo_message(TEAM_DELETED), message(ALERT_ERROR, UNDO_ERROR, False)),
          notes=TEAM_NOTES["error"]),
     dict(caption="Teamliste · Zustand Fehler: „Rückgängig“ nicht mehr verfügbar", page=True,
-         draw=team_screen(TEAM_ROWS_NOW, message(ALERT_WARNING, UNDO_GONE_TEAM, True, [VIEW])),
+         draw=team_screen(TEAM_ROWS_NOW, message(ALERT_WARNING, UNDO_GONE_TEAM, True)),
          notes=TEAM_NOTES["gone"]),
     dict(caption="Terminliste · Zustand Normal: Meldung „Termin gelöscht“ mit „Rückgängig“", page=True,
          draw=appt_screen(True, undo_message(APPT_DELETED)),
@@ -569,7 +569,7 @@ SCREENS_UNDO = [
          draw=appt_screen(True, undo_message(APPT_DELETED), message(ALERT_ERROR, UNDO_ERROR, False)),
          notes=APPT_NOTES["error"]),
     dict(caption="Terminliste · Zustand Fehler: „Rückgängig“ nicht mehr verfügbar", page=True,
-         draw=appt_screen(True, message(ALERT_WARNING, UNDO_GONE_APPT, True, [VIEW])), notes=APPT_NOTES["gone"]),
+         draw=appt_screen(True, message(ALERT_WARNING, UNDO_GONE_APPT, True)), notes=APPT_NOTES["gone"]),
 ]
 
 TEAM_DIALOG_BODY = s12.stack_body([s12.body_for(s12.DELETED, s12.DELETED_CHILDREN, s12.DELETED_APPOINTMENTS),
@@ -591,35 +591,35 @@ SCREENS_DIALOGS = [
          draw=s12.delete_dialog(s12.title_of(s12.DELETED), TEAM_DIALOG_BODY,
                                 [(s12.BTN_CANCEL, "Fokus"), (s12.CONFIRM_CHILDREN_APPOINTMENTS, "normal")]),
          notes=[DIALOG_NOTE,
-                "Text team.delete.restorable „Du kannst es 30 Tage lang wiederherstellen.“ (Parameter keiner, steht"
+                "Text team.delete.restorable „Du kannst es 30 Tage lang zurückholen.“ (Parameter keiner, steht"
                 " in allen Varianten des Dialogs, auch ohne Unter-Teams und Termine). „es“ bezieht sich auf das Team"
                 " samt Unter-Teams und Terminen; sie kommen zusammen zurück. Der Hinweis nennt weder Seite noch"
                 " Meldung."]),
     dict(caption="Dialog Termin löschen · Zustand Normal: mit Hinweis auf die 30 Tage", dialog=True,
          active="termine", draw=s143.delete_dialog(s143.PLANNED, APPT_DIALOG_BODY),
          notes=[DIALOG_NOTE,
-                "Text appointment-delete-restore „Du kannst ihn 30 Tage lang wiederherstellen.“ Abweichung vom Wortlaut"
+                "Text appointment-delete-restore „Du kannst ihn 30 Tage lang zurückholen.“ Abweichung vom Wortlaut"
                 " „es“ im Ticket (Vorschlag, der PO prüft ihn im PR): „Termin“ ist männlich, „ihn“ ist"
                 " grammatisch richtig; „es“ bleibt beim Team. Der Hinweis ersetzt „Gelöschte Termine lassen sich 30 Tage"
-                " lang wiederherstellen.“ aus S143. Der Link heißt hier appointment-delete-cancel „Stattdessen entfallen lassen“"
+                " lang zurückholen.“ aus S143. Der Link heißt hier appointment-delete-cancel „Stattdessen entfallen lassen“"
                 " (Ticket 391)."]),
 ]
 
 SCREENS += SCREENS_UNDO + SCREENS_DIALOGS + [
-    dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Gelöscht“", draw=menu_screen(s9.page_list),
+    dict(caption="Teamliste · Zustand Normal: Konto-Menü mit Eintrag „Papierkorb“", draw=menu_screen(s9.page_list),
          page=True, active="teams", notes=[
-        "Zugang zur Seite (Vorschlag, der PO prüft ihn im PR): Eintrag „Gelöscht“ mit trash-2 im Konto-Menü, zwischen"
-        " „Profil“ (S30) und „Abmelden“ ({typography.style.nav}, Symbol {text.brand}, {size.icon-lg}), Ziel /geloescht."
+        "Zugang zur Seite (Vorschlag, der PO prüft ihn im PR): Eintrag „Papierkorb“ mit trash-2 im Konto-Menü, zwischen"
+        " „Profil“ (S30) und „Abmelden“ ({typography.style.nav}, Symbol {text.brand}, {size.icon-lg}), Ziel /papierkorb."
         " Das Menü ist die Komponente aus S105 mit einem weiteren Eintrag; es braucht nichts Neues.",
         "Warum das Konto-Menü: Es gilt für Teams und Termine gleichermaßen und steht auf jeder Seite, auf Mobil im"
         " Konto-Knopf der Kopfzeile, ab Tablet unten in Rail und Seitenleiste. Der Weg ist selten gebraucht und"
         " gehört deshalb nicht in die Hauptnavigation (die Leiste auf Mobil hat Platz für zwei Ziele).",
         "Verworfen: Link auf der Teamliste. Er fände nur, wer dort ist; gelöschte Termine fehlten an der Terminliste,"
-        " dort bräuchte es einen zweiten Link, und beide Seiten bekämen Sondermuster. Dazu kommt der Weg aus der"
-        " Löschmeldung („Gelöscht ansehen“) genau dann, wenn man ihn braucht.",
+        " dort bräuchte es einen zweiten Link, und beide Seiten bekämen Sondermuster. Die Löschmeldung verweist"
+        " bewusst nicht auf die Seite (PO 2026-12-24); sie bietet nur „Rückgängig“.",
         "Der Eintrag steht immer da, auch wenn nichts gelöscht ist (Leerzustand der Seite erklärt es); die Seite"
         " selbst hat in der Hauptnavigation keinen aktiven Punkt. Symbol: trash-2 ist im Symbolsatz (S105); ein"
-        " eigenes Symbol für „Wiederherstellen“ wäre ein Vorschlag, wird hier nicht gebraucht.",
+        " eigenes Symbol für „Zurückholen“ wäre ein Vorschlag, wird hier nicht gebraucht.",
     ]),
 ]
 
@@ -628,7 +628,7 @@ NOT_APPLICABLE = [
     " fehlen ohne Hinweis; es gibt keine Berechtigungsstufen (M-002), die Seite steht jeder angemeldeten Person offen."
     " Wer nicht angemeldet ist, sieht „Ohne Anmeldung“.",
     "Leer in den Löschmeldungen und Dialogen: nicht zutreffend, sie haben keine Liste; den Leerzustand der Seite zeigt"
-    " „Seite Gelöscht · Zustand Leer“, Laden und Fehler der Meldung stehen unter „Rückgängig läuft“ und"
+    " „Seite Papierkorb · Zustand Leer“, Laden und Fehler der Meldung stehen unter „Rückgängig läuft“ und"
     " „fehlgeschlagen“.",
 ]
 
@@ -638,10 +638,10 @@ REUSE = "\n".join([
     " S239: Seitenkopf, Baum, Terminliste, Löschdialoge, Leerzustand, Fehlerblock. Zugang: Konto-Menü aus S105 mit"
     " einem Eintrag mehr.",
     "Im Wireframe gezeichnet, keine Komponenten (Regeln in designs/README.md, „Fehlende Komponenten“):",
-    "· Alert mit Aktionszeile (Meldung plus Textlinks „Rückgängig“, „Gelöscht ansehen“, „Zum Team“): Der Alert aus"
+    "· Alert mit Aktionszeile (Meldung plus Textlinks „Rückgängig“, „Zum Team“, „Zum Termin“): Der Alert aus"
     " S105 trägt nur Text und Schließen. Betrachtet: Alert unverändert und Link im Fließtext (Linktext mitten im Satz"
     " bricht um und ist auf Mobil schwer zu treffen); Button statt Textlink (zu schwer für eine Nebenaktion). Gebraucht"
-    " an zwei Stellen mit je vier Zuständen (Team, Termin) und auf der Seite „Gelöscht“. Vorschlag an den PO: bei"
+    " an zwei Stellen mit je vier Zuständen (Team, Termin) und auf der Seite „Papierkorb“. Vorschlag an den PO: bei"
     " einem dritten Verwender als Variante des Alerts in S105 aufnehmen.",
     "· Zeile mit Kennzeichen, Angaben und Aktion samt ausklappbarer Gruppe: kehrt absehbar bei Änderungsverlauf"
     " (Ticket 38) wieder; dort entscheidet der Wireframe neu.",
@@ -649,14 +649,14 @@ REUSE = "\n".join([
 ])
 
 CANVAS_NOTES = [
-    "Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409). Zu sehen: die Seite „Gelöscht“ (/geloescht) in allen"
+    "Story 35 „Gelöschtes wiederherstellen“ (Ticket 35, Task 409). Zu sehen: die Seite „Papierkorb“ (/papierkorb) in allen"
     " Zuständen, der Zugang über das Konto-Menü, „Rückgängig“ in der Löschmeldung von Team und Termin (Normal, läuft,"
     " Erfolg, Fehler, nicht mehr verfügbar) und die beiden Löschdialoge mit dem Hinweis auf die 30 Tage. Nicht Teil:"
     " Frontend (Tickets 415, 416), Änderungsverlauf (Ticket 38), Serien, Labels und Nachrichten.",
-    "Festlegungen des PO (2026-12-23): eigene Seite plus „Rückgängig“ in der Löschmeldung; Teilbaum-Regel (ein Team"
+    "Festlegungen des PO (2026-12-23, ergänzt 2026-12-24: Name „Papierkorb“, Löschmeldung nur mit „Rückgängig“): eigene Seite plus „Rückgängig“ in der Löschmeldung; Teilbaum-Regel (ein Team"
     " kommt mit Unter-Teams und Terminen derselben Löschung zurück, ein Unter-Team oder Termin lässt sich einzeln"
-    " holen, aber nur, wenn das Team darüber lebt); Wiederherstellen benachrichtigt niemanden. Früher einzeln"
-    " Gelöschtes bleibt gelöscht, bis es selbst wiederhergestellt wird. Terminwortwahl nach Ticket 391 („Entfällt“).",
+    " holen, aber nur, wenn das Team darüber lebt); Zurückholen benachrichtigt niemanden. Früher einzeln"
+    " Gelöschtes bleibt gelöscht, bis es selbst zurückgeholt wird. Terminwortwahl nach Ticket 391 („Entfällt“).",
     "Eigene Vorschläge dieses Wireframes (der PO prüft sie im PR): Zugang über das Konto-Menü; Gruppen eingeklappt"
     " beim Laden; enthaltene Zeilen ohne eigenes „Gelöscht von“; Meldung ohne Zeitgeber; „ihn“ statt „es“ beim Termin.",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
@@ -668,8 +668,8 @@ CANVAS_NOTES = [
 
 
 def layout_line(screen, bp):
-    """Erste Anmerkung je Rahmen; die Seite „Gelöscht“ liegt im Konto-Menü und hat keinen Navigationspunkt."""
-    active = screen.get("active", "geloescht")
+    """Erste Anmerkung je Rahmen; die Seite „Papierkorb“ liegt im Konto-Menü und hat keinen Navigationspunkt."""
+    active = screen.get("active", "papierkorb")
     if active in s9.NAV_LABELS or screen.get("dialog"):
         return s9.frame_line(bp, not screen.get("page"), active, screen.get("column", "{size.content-max}"))
     return ("%s: Seite {bg.page} mit App-Rahmen (Platzhalter, Komponente aus S105; kein Navigationspunkt aktiv, die"
