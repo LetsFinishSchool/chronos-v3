@@ -1,12 +1,16 @@
 <script lang="ts">
-  import { Check, CircleX, Clock, Sparkles, TriangleAlert } from "@lucide/svelte";
+  import { Check, CircleX, Clock, Ellipsis, Sparkles, TriangleAlert } from "@lucide/svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
   import Card from "#lib/components/Card.svelte";
   import Checkbox from "#lib/components/Checkbox.svelte";
+  import CounterTextArea from "#lib/components/CounterTextArea.svelte";
   import Dialog from "#lib/components/Dialog.svelte";
+  import Icon from "#lib/components/Icon.svelte";
+  import IconButton from "#lib/components/IconButton.svelte";
   import List from "#lib/components/List.svelte";
+  import MessageBubble from "#lib/components/MessageBubble.svelte";
   import RadioGroup from "#lib/components/RadioGroup.svelte";
   import Select from "#lib/components/Select.svelte";
   import TextArea from "#lib/components/TextArea.svelte";
@@ -50,6 +54,17 @@
     { value: "no", label: "Absagen" },
   ];
 
+  const systemMessages = [
+    { kind: "moved", time: "Fr 11. Dez, 18:42", text: "Termin verschoben: Mo, 14. Dez, 19:00 → Di, 15. Dez, 19:30 Uhr (Europe/Berlin)" },
+    { kind: "place", time: "Fr 11. Dez, 18:44", text: "Ort geändert: Gemeindehaus St. Markus → Pfarrsaal" },
+    { kind: "cancelled", time: "Sa 12. Dez, 08:05", text: "Termin entfällt" },
+    { kind: "reinstated", time: "Sa 12. Dez, 10:20", text: "Termin findet wieder statt" },
+  ] as const;
+
+  const COUNTER_LIMIT = 2000;
+  const nearLimit = "Hallo zusammen. ".repeat(117);
+  const overLimit = "Hallo zusammen. ".repeat(127);
+
   let dialogOpen = $state(false);
   let stackedOpen = $state(false);
   let stackedBusyOpen = $state(false);
@@ -57,6 +72,8 @@
   let answer = $state<string | undefined>(undefined);
   let name = $state("");
   let note = $state("");
+  let message = $state("");
+  let draft = $state("Hallo zusammen, ich bringe Kuchen mit.");
   let group = $state("");
   let clicks = $state(0);
   let closed = $state(0);
@@ -171,6 +188,48 @@
     </div>
   </section>
 
+  <section aria-labelledby="h-counter">
+    <h2 id="h-counter">Textbereich mit Zähler</h2>
+    <div class="fields">
+      <CounterTextArea label="Nachricht" maxLength={20} bind:value={message} placeholder="Nachricht schreiben …" />
+      <CounterTextArea label="Nachricht mit Text" maxLength={COUNTER_LIMIT} bind:value={draft} />
+      <CounterTextArea label="Nachricht nahe am Limit" maxLength={COUNTER_LIMIT} value={nearLimit} />
+      <CounterTextArea label="Nachricht über dem Limit" maxLength={COUNTER_LIMIT} value={overLimit} />
+      <CounterTextArea label="Nachricht mit Fehler" maxLength={COUNTER_LIMIT} error="Bitte eine Nachricht eingeben." />
+      <CounterTextArea label="Nachricht mit Hinweis" maxLength={COUNTER_LIMIT} hint="Sichtbar für alle Eingeladenen." />
+      <CounterTextArea label="Nachricht deaktiviert" maxLength={COUNTER_LIMIT} value="Keine Änderung möglich." disabled />
+    </div>
+  </section>
+
+  <section aria-labelledby="h-bubble">
+    <h2 id="h-bubble">Nachrichtenblase</h2>
+    {#snippet more()}
+      <IconButton label="Weitere Aktionen" onclick={() => clicks++}><Icon icon={Ellipsis} size="lg" /></IconButton>
+    {/snippet}
+    <ul class="messages">
+      <li>
+        <MessageBubble variant="other" name="Emma Brandt" time="09:15" datetime="2026-12-11T09:15" menu={more}>
+          Ich bringe Kuchen mit.{"\n"}Kann jemand die Getränke übernehmen?
+        </MessageBubble>
+      </li>
+      <li>
+        <MessageBubble variant="own" time="09:18" datetime="2026-12-11T09:18" menu={more}>Getränke übernehme ich.</MessageBubble>
+      </li>
+      <li>
+        <MessageBubble variant="other" time="09:21" datetime="2026-12-11T09:21" menu={more}>Bin etwas später da.</MessageBubble>
+      </li>
+      <li>
+        <MessageBubble variant="other" name="Jonas Keller" time="09:30" datetime="2026-12-11T09:30" reported menu={more}>
+          Das ist doch Quatsch.
+        </MessageBubble>
+      </li>
+      <li><MessageBubble variant="deleted" /></li>
+      {#each systemMessages as { kind, time, text }}
+        <li><MessageBubble variant="system" {kind} {time}>{text}</MessageBubble></li>
+      {/each}
+    </ul>
+  </section>
+
   <section aria-labelledby="h-dialog">
     <h2 id="h-dialog">Dialog</h2>
     <Button variant="secondary" onclick={() => (dialogOpen = true)}>Dialog öffnen</Button>
@@ -277,6 +336,15 @@
     display: flex;
     flex-direction: column;
     gap: var(--space-4);
+  }
+
+  .messages {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    margin: 0;
+    padding: 0;
+    list-style: none;
   }
 
   .detail {
