@@ -3,7 +3,7 @@ source: crates/chronos/tests/appointment_cancel.rs
 expression: cancel
 ---
 {
-  "description": "Cancels a planned appointment, meeting or deadline. Members of the team (directly or through a sub-team) may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
+  "description": "Cancels a planned appointment, meeting or deadline. Members of the team may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
   "mode": "write",
   "name": "appointment.cancel",
   "params": {

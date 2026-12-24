@@ -31,7 +31,7 @@ impl Operation for AppointmentRestore {
     type Params = RestoreAppointment;
     type Output = AppointmentRestored;
     const NAME: &'static str = "appointment.restore";
-    const DESCRIPTION: &'static str = "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team (directly or through a sub-team) may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.";
+    const DESCRIPTION: &'static str = "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &RestoreAppointment) -> Scope {

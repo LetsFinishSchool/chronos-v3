@@ -50,7 +50,7 @@ impl Operation for InviteLinkList {
     type Params = ListInviteLinks;
     type Output = InviteLinksListed;
     const NAME: &'static str = "invite_link.list";
-    const DESCRIPTION: &'static str = "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team (directly or through a sub-team) may list; non-members, guests, unknown and deleted targets all get the same `not_found`.";
+    const DESCRIPTION: &'static str = "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team may list; non-members, guests, unknown and deleted targets all get the same `not_found`.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &ListInviteLinks) -> Scope {

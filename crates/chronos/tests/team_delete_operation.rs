@@ -338,22 +338,19 @@ async fn deleting_a_sub_team_leaves_parent_and_siblings_alive(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_only_a_sub_team_deletes_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_delete_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let deep_member = frame.test_actor(ActorKind::Person).await.unwrap();
     let root = add_team(&pool, "Verein", None, &[]).await;
     let child = add_team(&pool, "Chor", Some(root), &[]).await;
     add_team(&pool, "Sopran", Some(child), &[&deep_member]).await;
 
-    let result = delete(&frame, &deep_member, root, Run::Apply)
+    let error = delete(&frame, &deep_member, root, Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
 
-    assert_eq!(
-        result,
-        json!({ "id": root, "deleted_teams": 3, "deleted_appointments": 0 })
-    );
-    assert!(live_team_names(&pool).await.is_empty());
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(live_team_names(&pool).await.len(), 3);
 }
 
 #[sqlx::test]

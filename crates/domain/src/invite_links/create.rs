@@ -53,7 +53,7 @@ impl Operation for InviteLinkCreate {
     type Params = CreateInviteLink;
     type Output = InviteLinkCreated;
     const NAME: &'static str = "invite_link.create";
-    const DESCRIPTION: &'static str = "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team (directly or through a sub-team) may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.";
+    const DESCRIPTION: &'static str = "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &CreateInviteLink) -> Scope {

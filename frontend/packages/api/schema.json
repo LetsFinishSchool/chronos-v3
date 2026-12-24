@@ -1,7 +1,7 @@
 {
   "operations": [
     {
-      "description": "Cancels a planned appointment, meeting or deadline. Members of the team (directly or through a sub-team) may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
+      "description": "Cancels a planned appointment, meeting or deadline. Members of the team may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
       "mode": "write",
       "name": "appointment.cancel",
       "params": {
@@ -186,7 +186,7 @@
       }
     },
     {
-      "description": "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).",
+      "description": "Creates a meeting or a deadline in a team the caller is a member of. Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).",
       "mode": "write",
       "name": "appointment.create",
       "params": {
@@ -414,7 +414,7 @@
       }
     },
     {
-      "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
+      "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
       "mode": "write",
       "name": "appointment.delete",
       "params": {
@@ -465,7 +465,7 @@
       }
     },
     {
-      "description": "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
+      "description": "Returns one appointment with all details, including its description. Members of the team may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
       "mode": "read",
       "name": "appointment.get",
       "params": {
@@ -650,7 +650,7 @@
       }
     },
     {
-      "description": "Lists the appointments of the teams of the calling person (directly or through a sub-team, not those of sub-teams they are not a member of): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.",
+      "description": "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.",
       "mode": "read",
       "name": "appointment.list",
       "params": {
@@ -843,7 +843,7 @@
       }
     },
     {
-      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
+      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
       "mode": "write",
       "name": "appointment.reinstate",
       "params": {
@@ -1028,7 +1028,7 @@
       }
     },
     {
-      "description": "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team (directly or through a sub-team) may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.",
+      "description": "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.",
       "mode": "write",
       "name": "appointment.restore",
       "params": {
@@ -1079,7 +1079,7 @@
       }
     },
     {
-      "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
+      "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of. Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
       "mode": "write",
       "name": "appointment.update",
       "params": {
@@ -1895,7 +1895,7 @@
       }
     },
     {
-      "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
+      "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
       "mode": "read",
       "name": "history.list",
       "params": {
@@ -2131,7 +2131,7 @@
       }
     },
     {
-      "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team (directly or through a sub-team) may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
+      "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
       "mode": "write",
       "name": "invite_link.create",
       "params": {
@@ -2222,7 +2222,7 @@
       }
     },
     {
-      "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team (directly or through a sub-team) may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
+      "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
       "mode": "read",
       "name": "invite_link.list",
       "params": {
@@ -2331,7 +2331,7 @@
       }
     },
     {
-      "description": "Revokes an invite link. Any member of the target's team (directly or through a sub-team) may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
+      "description": "Revokes an invite link. Any member of the target's team may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
       "mode": "write",
       "name": "invite_link.revoke",
       "params": {
@@ -2377,7 +2377,7 @@
       }
     },
     {
-      "description": "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).",
+      "description": "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).",
       "mode": "write",
       "name": "message.delete",
       "params": {
@@ -2426,7 +2426,7 @@
       }
     },
     {
-      "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
+      "description": "Returns the messages of an appointment, a page at a time. Members of the team may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
       "mode": "read",
       "name": "message.list",
       "params": {
@@ -2629,7 +2629,7 @@
       }
     },
     {
-      "description": "Posts a message to a planned appointment that has not ended yet. Members of the team (directly or through a sub-team) may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
+      "description": "Posts a message to a planned appointment that has not ended yet. Members of the team may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
       "mode": "write",
       "name": "message.post",
       "params": {
@@ -2785,7 +2785,7 @@
       }
     },
     {
-      "description": "Reports a user message of an appointment of a team the caller is a member of (directly or through a sub-team), with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
+      "description": "Reports a user message of an appointment of a team the caller is a member of, with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
       "mode": "write",
       "name": "message.report",
       "params": {
@@ -3802,7 +3802,7 @@
       }
     },
     {
-      "description": "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of (directly or through a sub-team). Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.",
+      "description": "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of. Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.",
       "mode": "write",
       "name": "response.set",
       "params": {
@@ -3872,7 +3872,7 @@
       }
     },
     {
-      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment, directly or through a sub-team; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
+      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
       "mode": "read",
       "name": "response.summary",
       "params": {
@@ -3984,7 +3984,7 @@
       }
     },
     {
-      "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
+      "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.",
       "mode": "write",
       "name": "team.create",
       "params": {
@@ -4056,7 +4056,7 @@
       }
     },
     {
-      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete.",
       "mode": "write",
       "name": "team.delete",
       "params": {
@@ -4116,7 +4116,7 @@
       }
     },
     {
-      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask, also through a sub-team.",
+      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask.",
       "mode": "read",
       "name": "team.delete_preview",
       "params": {
@@ -4180,7 +4180,7 @@
       }
     },
     {
-      "description": "Lists the team tree of the calling person: the teams they are a member of (directly or through a sub-team) and all sub-teams of those, each flagged with whether they are a member, flat in depth-first order. Guests get only their own teams.",
+      "description": "Lists the teams the calling person is a member of, flat in depth-first order (a team follows its parent team if the caller is a member of that one too). Membership counts only for the team itself: sub-teams of a team the caller belongs to are not listed unless the caller is a member of them as well. Guests get only their own teams, without tree.",
       "mode": "read",
       "name": "team.list",
       "params": {
@@ -4196,7 +4196,7 @@
                 "$ref": "#/$defs/TeamId"
               },
               "member": {
-                "description": "Whether the calling person is a member (directly or through a sub-team); `false` for\nsub-teams that are only visible because a parent team is.",
+                "description": "Always `true`: the list holds only the teams the calling person is a member of.",
                 "type": "boolean"
               },
               "name": {
@@ -4231,7 +4231,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "teams": {
-            "description": "Forest of teams in depth-first order: roots by name, each followed by its sub-teams\n(sorted the same way).",
+            "description": "Forest of the teams the caller is a member of in depth-first order: roots by name, each\nfollowed by those of its sub-teams the caller is a member of (sorted the same way).",
             "items": {
               "$ref": "#/$defs/TeamEntry"
             },

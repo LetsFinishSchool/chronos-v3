@@ -283,7 +283,7 @@ async fn the_retention_period_ends_after_thirty_days(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_restores_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_restore_an_appointment_of_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
@@ -291,9 +291,10 @@ async fn member_of_a_sub_team_restores_an_appointment_of_the_parent_team(pool: P
     let id = insert_appointment(&pool, parent, "planned").await;
     mark_deleted(&pool, id, 1).await;
 
-    restore(&frame, &caller, id).await.unwrap();
+    let error = restore(&frame, &caller, id).await.unwrap_err();
 
-    assert!(!state_of(&pool, id).await.0);
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert!(state_of(&pool, id).await.0);
 }
 
 #[sqlx::test]

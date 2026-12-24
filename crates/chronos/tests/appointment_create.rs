@@ -242,18 +242,18 @@ async fn daylight_saving_changes_follow_the_compatible_rule(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_creates_in_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_create_in_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
 
-    let result = create(&frame, &caller, meeting(parent), Run::Apply)
+    let error = create(&frame, &caller, meeting(parent), Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
 
-    assert_eq!(result["team_id"], json!(parent));
-    assert_eq!(count(&pool, "appointment").await, 1);
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(count(&pool, "appointment").await, 0);
 }
 
 #[sqlx::test]

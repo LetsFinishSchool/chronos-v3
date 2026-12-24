@@ -68,7 +68,7 @@ test.describe("Terminliste mit dem echten Server", () => {
     }
   });
 
-  test("Mitglied eines Unter-Teams sieht den Termin des Oberteams, ein Fremder sieht ihn nicht, das Detail eines fremden Termins ist „nicht gefunden“", async ({ page, request }) => {
+  test("Mitglied eines Unter-Teams sieht dessen Termin, nicht den des Oberteams oder eines Fremden; fremde Details sind „nicht gefunden“", async ({ page, request }) => {
     const prefix = `Tv${uniqueName(6)}`;
     try {
       const own = await createTeamViaApi(request, baseURL, uniqueName());
@@ -77,17 +77,22 @@ test.describe("Terminliste mit dem echten Server", () => {
       const child = insertTeam(uniqueName(), parent);
       addMember(person, child);
       const stranger = insertTeam(uniqueName());
+      const ofChild = insertAppointment(child, `${prefix}Unter`, "3 days");
       const ofParent = insertAppointment(parent, `${prefix}Ober`, "3 days");
       const ofStranger = insertAppointment(stranger, `${prefix}Fremd`, "3 days");
 
       await page.goto("/termine");
       await expect(appointmentLinks(page, prefix)).toHaveCount(1);
-      await expect(appointmentLinks(page, prefix)).toContainText(`${prefix}Ober`);
+      await expect(appointmentLinks(page, prefix)).toContainText(`${prefix}Unter`);
+      await expect(page.getByText(`${prefix}Ober`)).toHaveCount(0);
       await expect(page.getByText(`${prefix}Fremd`)).toHaveCount(0);
 
       await appointmentLinks(page, prefix).click();
-      await expect(page).toHaveURL(new RegExp(`/termine/${ofParent}$`));
-      await expect(page.getByRole("heading", { level: 1, name: `${prefix}Ober` })).toBeVisible();
+      await expect(page).toHaveURL(new RegExp(`/termine/${ofChild}$`));
+      await expect(page.getByRole("heading", { level: 1, name: `${prefix}Unter` })).toBeVisible();
+
+      await page.goto(`/termine/${ofParent}`);
+      await expect(page.getByRole("heading", { level: 1, name: "Termin nicht gefunden" })).toBeFocused();
 
       await page.goto(`/termine/${ofStranger}`);
       await expect(page.getByRole("heading", { level: 1, name: "Termin nicht gefunden" })).toBeFocused();

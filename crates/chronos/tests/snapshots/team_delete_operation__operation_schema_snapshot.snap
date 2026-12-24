@@ -3,7 +3,7 @@ source: crates/chronos/tests/team_delete_operation.rs
 expression: delete
 ---
 {
-  "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+  "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete.",
   "mode": "write",
   "name": "team.delete",
   "params": {

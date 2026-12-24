@@ -1,6 +1,6 @@
 //! Operation `response.set`: die handelnde Person sagt zu einem Termin ihres Teams zu oder ab
-//! und ändert die Antwort bis zum Beginn (M-003). Mitglied des Teams ist, wer dort oder in einem
-//! Unter-Team Mitglied ist (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
+//! und ändert die Antwort bis zum Beginn (M-003). Mitglied des Teams ist, wer dort eine eigene
+//! Zeile hat (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{
@@ -35,7 +35,7 @@ impl Operation for ResponseSetOperation {
     type Params = SetResponse;
     type Output = ResponseSet;
     const NAME: &'static str = "response.set";
-    const DESCRIPTION: &'static str = "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of (directly or through a sub-team). Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.";
+    const DESCRIPTION: &'static str = "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of. Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &SetResponse) -> Scope {

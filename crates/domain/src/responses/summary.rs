@@ -73,7 +73,7 @@ impl Operation for ResponseSummarize {
     type Params = SummarizeResponses;
     type Output = ResponseSummary;
     const NAME: &'static str = "response.summary";
-    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment, directly or through a sub-team; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
+    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &SummarizeResponses) -> Scope {
@@ -147,7 +147,7 @@ struct InvitedRow {
     total: i64,
 }
 
-/// Eingeladene (Personen mit Zeile in `membership` im Team oder einem lebenden Unter-Team)
+/// Eingeladene (Personen mit eigener Zeile in `membership` im lebenden Team)
 /// mit ihrer Antwort, `open` ohne Zeile in `response`. Je Antwort höchstens
 /// [`PEOPLE_LIMIT`] Zeilen in der Anzeigereihenfolge, dazu die volle Zahl. Gäste sind nicht
 /// eingeladen; Antworten von Nichtmitgliedern fehlen, weil nur von den Mitgliedern aus
@@ -159,19 +159,12 @@ async fn invited_rows(
 ) -> Result<Vec<InvitedRow>, sqlx::Error> {
     sqlx::query_as!(
         InvitedRow,
-        r#"WITH RECURSIVE scope (id) AS (
-               SELECT id FROM team WHERE id = $2 AND deleted_at IS NULL
-             UNION
-               SELECT child.id
-               FROM scope
-               JOIN team child ON child.parent_team_id = scope.id
-               WHERE child.deleted_at IS NULL
-           ),
-           invited AS (
-               SELECT DISTINCT person.id, person.display_name
+        r#"WITH invited AS (
+               SELECT person.id, person.display_name
                FROM membership
+               JOIN team ON team.id = membership.team_id AND team.deleted_at IS NULL
                JOIN person ON person.id = membership.person_id AND person.kind = 'person'
-               WHERE membership.team_id IN (SELECT id FROM scope)
+               WHERE membership.team_id = $2
            ),
            answered AS (
                SELECT invited.id, invited.display_name,
