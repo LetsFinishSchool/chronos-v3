@@ -78,7 +78,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="76.0" y="586.9">Wer was wann geändert hat.</tspan></text>
 <ellipse cx="52.0" cy="650.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
 <polyline points="44.929,642.929 59.07,657.071" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="76.0" y="625.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="76.0" y="625.6">Entfallen lassen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="76.0" y="646.9">Bleibt sichtbar,</tspan><tspan x="76.0" y="666.9">Eingeladene werden</tspan><tspan x="76.0" y="686.9">benachrichtigt.</tspan></text>
 <polyline points="50.0,739.0 50.0,745.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="54.0,739.0 54.0,745.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1102,7 +1102,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1340.0" y="482.9">Wer was wann geändert hat.</tspan></text>
 <ellipse cx="1316.0" cy="546.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
 <polyline points="1308.929,538.929 1323.07,553.071" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1340.0" y="521.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="1340.0" y="521.6">Entfallen lassen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="1340.0" y="542.9">Bleibt sichtbar,</tspan><tspan x="1340.0" y="562.9">Eingeladene werden</tspan><tspan x="1340.0" y="582.9">benachrichtigt.</tspan></text>
 <polyline points="1314.0,635.0 1314.0,641.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="1318.0,635.0 1318.0,641.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
@@ -2130,7 +2130,7 @@
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="3116.0" y="482.9">Wer was wann geändert hat.</tspan></text>
 <ellipse cx="3092.0" cy="546.0" rx="10.0" ry="10.0" fill="none" stroke="#9333EA" stroke-width="2"/>
 <polyline points="3084.929,538.929 3099.07,553.071" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="3116.0" y="521.6">Absagen</tspan></text>
+<text font-family="Inter, Helvetica, Arial, sans-serif" font-size="16" fill="#2A1F17" font-weight="bold"><tspan x="3116.0" y="521.6">Entfallen lassen</tspan></text>
 <text font-family="Inter, Helvetica, Arial, sans-serif" font-size="14" fill="#5B4738"><tspan x="3116.0" y="542.9">Bleibt sichtbar,</tspan><tspan x="3116.0" y="562.9">Eingeladene werden</tspan><tspan x="3116.0" y="582.9">benachrichtigt.</tspan></text>
 <polyline points="3090.0,635.0 3090.0,641.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
 <polyline points="3094.0,635.0 3094.0,641.0" fill="none" stroke="#9333EA" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
