@@ -35,6 +35,13 @@ export function loginHref(): string {
   return loginUrl(returnPath(new URL(window.location.href)));
 }
 
+/** Für Seiten, die ohne Sitzung nichts zeigen können: sofort zur Anmeldung, Rückkehr auf dieselbe Seite. */
+export function redirectToLogin(): void {
+  const target = loginHref();
+  controller.startLogin();
+  window.location.assign(target);
+}
+
 /**
  * Für den Link „Anmelden“: Beim einfachen Klick zeigt die Oberfläche „Weiterleitung …“, bis die Anmeldeseite kommt.
  * Der Zustand wechselt erst nach dem Klick, denn ein Link, der noch im Klick aus dem Dokument verschwindet, löst

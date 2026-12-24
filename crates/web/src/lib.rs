@@ -60,11 +60,20 @@ const CACHE_IMMUTABLE: &str = "public, max-age=31536000, immutable";
 /// The shell must be revalidated: after a deploy it points at new hashed files.
 const CACHE_REVALIDATE: &str = "no-cache";
 const IMMUTABLE_ASSET_PREFIX: &str = "/_app/immutable/";
+const SERVICE_WORKER_PATH: &str = "/sw.js";
+const SERVICE_WORKER_ALLOWED: &str = "Service-Worker-Allowed";
 
 async fn cache_control(request: Request, next: Next) -> Response {
-    let immutable = decode_path(request.uri().path()).starts_with(IMMUTABLE_ASSET_PREFIX);
+    let path = decode_path(request.uri().path());
+    let immutable = path.starts_with(IMMUTABLE_ASSET_PREFIX);
+    let service_worker = path == SERVICE_WORKER_PATH;
     let mut response = next.run(request).await;
     let status = response.status();
+    if service_worker && status.is_success() {
+        response
+            .headers_mut()
+            .insert(SERVICE_WORKER_ALLOWED, HeaderValue::from_static("/"));
+    }
     let revalidated = status.is_success() || status == StatusCode::NOT_MODIFIED;
     let value = if immutable && revalidated {
         CACHE_IMMUTABLE
@@ -362,6 +371,40 @@ mod tests {
 
     async fn get(frontend: &Frontend, path: &str) -> (StatusCode, Vec<u8>) {
         request(frontend, Method::GET, path).await
+    }
+
+    #[tokio::test]
+    async fn service_worker_is_revalidated_and_may_control_the_whole_origin() {
+        let frontend = Frontend::new("service-worker");
+        std::fs::write(frontend.path().join("sw.js"), "self.x = 1;\n").unwrap();
+        let response = router(frontend.path(), frame(), None, Instance::default())
+            .oneshot(
+                Request::builder()
+                    .uri("/sw.js")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(response.status(), StatusCode::OK);
+        assert_eq!(response.headers()["cache-control"], "no-cache");
+        assert_eq!(response.headers()["service-worker-allowed"], "/");
+        assert!(
+            response.headers()["content-type"]
+                .to_str()
+                .unwrap()
+                .contains("javascript")
+        );
+    }
+
+    #[tokio::test]
+    async fn other_files_do_not_carry_the_service_worker_header() {
+        let frontend = Frontend::new("no-sw-header");
+        let response = router(frontend.path(), frame(), None, Instance::default())
+            .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert!(response.headers().get("service-worker-allowed").is_none());
     }
 
     #[tokio::test]

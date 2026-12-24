@@ -24,20 +24,23 @@ use sqlx::migrate::Migrator;
 use tokio::net::TcpListener;
 use tokio::signal::unix::{SignalKind, signal};
 use tokio_util::sync::CancellationToken;
-use tracing::info;
+use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
 mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
+mod push_config;
+mod smtp_config;
 
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
 // `inventory` in `chronos-core`) gelinkt werden, obwohl `chronos-web` sie
 // nicht kennt.
 use chronos_domain::notifications::planned_events;
 
+use chronos_channels::EmailChannel;
+use chronos_core::costs::NoopCostSink;
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
-use chronos_channels as _;
 use chronos_core as _;
 
 mod auth_config;
@@ -64,6 +67,8 @@ const ENV_WORKER_POLL_MS: &str = "CHRONOS_WORKER_POLL_MS";
 const ENV_WORKER_BATCH_SIZE: &str = "CHRONOS_WORKER_BATCH_SIZE";
 /// Comma-separated event types the `LogConsumer` is registered for.
 const ENV_WORKER_LOG_EVENTS: &str = "CHRONOS_WORKER_LOG_EVENTS";
+/// Links in mails are paths; without the public address they are unusable.
+const ENV_PUBLIC_URL: &str = "CHRONOS_PUBLIC_URL";
 /// Nur für lokale Entwicklung: `serve` und `worker` migrieren vor dem Start selbst.
 const ENV_MIGRATE_ON_START: &str = "CHRONOS_MIGRATE_ON_START";
 
@@ -305,6 +310,21 @@ fn shutdown_on_signal() -> Result<CancellationToken, Failure> {
     Ok(token)
 }
 
+/// Ohne `CHRONOS_SMTP_HOST` startet der Worker trotzdem; der Kanal fehlt dann (#323 ordnet
+/// Benachrichtigungen ohne Kanal zu).
+fn email_channel(
+    get: impl Fn(&str) -> Option<String>,
+) -> Result<Option<EmailChannel<NoopCostSink>>, Failure> {
+    let Some(config) = smtp_config::from_env(get).map_err(Failure::Config)? else {
+        warn!("email channel is off: {} is not set", smtp_config::ENV_HOST);
+        return Ok(None);
+    };
+    let channel =
+        EmailChannel::new(&config, NoopCostSink).map_err(|e| Failure::Config(e.to_string()))?;
+    info!("email channel is configured");
+    Ok(Some(channel))
+}
+
 async fn worker() -> Result<(), Failure> {
     init_logging();
     let config = worker_config(
@@ -321,8 +341,16 @@ async fn worker() -> Result<(), Failure> {
     let purge = purge_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
         .map_err(Failure::Config)?;
+    let email = email_channel(|name| std::env::var(name).ok())?;
+    let push = push_config::load(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    if push.is_none() {
+        warn!("push channel is off: CHRONOS_VAPID_PRIVATE_KEY is not set");
+    }
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
+    // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
+    // Konfiguration sich in einen Kanal umsetzen lässt.
+    drop(email);
     // The worker never uses the test principal; the rule actor works in every environment.
     let frame = Frame::new(pool.clone(), Environment::Production);
     // Events without a planner and without an entry in the log list count as "no consumer".
@@ -338,8 +366,15 @@ async fn worker() -> Result<(), Failure> {
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
     // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
-    let channels = ChannelRegistry::new();
-    let renderer = Renderer::new(Catalog::new());
+    let mut channels = ChannelRegistry::new();
+    if let Some(push) = push {
+        channels.register(push);
+    }
+    let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
+    if public_url.trim().is_empty() {
+        warn!("{ENV_PUBLIC_URL} is not set: links in mails will be relative and unusable");
+    }
+    let renderer = Renderer::new(Catalog::new()).with_public_url(&public_url);
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
@@ -398,11 +433,41 @@ mod tests {
 
     use clap::CommandFactory;
 
-    use super::{Cli, worker_config};
+    use super::{Cli, email_channel, worker_config};
 
     #[test]
     fn cli_definition_is_consistent() {
         Cli::command().debug_assert();
+    }
+
+    #[test]
+    fn the_worker_starts_without_an_email_channel_when_no_smtp_host_is_set() {
+        assert!(email_channel(|_| None).unwrap().is_none());
+    }
+
+    #[test]
+    fn the_email_channel_is_built_from_a_complete_configuration() {
+        let channel = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            _ => None,
+        });
+
+        assert!(channel.unwrap().is_some());
+    }
+
+    #[test]
+    fn a_ca_file_that_cannot_be_read_stops_the_email_channel() {
+        let error = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            "CHRONOS_SMTP_CA_FILE" => Some("/nonexistent/ca.crt".to_owned()),
+            _ => None,
+        })
+        .err()
+        .expect("refused");
+
+        assert!(error.to_string().contains("/nonexistent/ca.crt"), "{error}");
     }
 
     #[test]

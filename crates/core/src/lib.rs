@@ -27,5 +27,5 @@ pub use frame::{Frame, Outcome, Run};
 #[doc(hidden)]
 pub use inventory;
 pub use operation::{Mode, Operation, Registration, all as registered_operations};
-pub use outbox::{BatchStats, Outbox, OutboxError};
+pub use outbox::{BatchStats, Outbox, OutboxError, SECRET_PAYLOAD_PREFIX};
 pub use scope::Scope;

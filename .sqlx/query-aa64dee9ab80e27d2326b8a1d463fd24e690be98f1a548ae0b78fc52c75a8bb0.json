@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM history WHERE object_kind IN ('appointment', 'response') AND object_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "aa64dee9ab80e27d2326b8a1d463fd24e690be98f1a548ae0b78fc52c75a8bb0"
+}

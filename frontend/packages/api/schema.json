@@ -1903,6 +1903,11 @@
               "params": {
                 "description": "Text parameters as planned."
               },
+              "recipient": {
+                "description": "The recipient, whom cost-causing channels charge (K-005).",
+                "format": "uuid",
+                "type": "string"
+              },
               "targets": {
                 "description": "Current targets of the recipient on this channel; empty if there is none any more.",
                 "items": {
@@ -1921,6 +1926,7 @@
               "channel",
               "attempts",
               "correlation_id",
+              "recipient",
               "params",
               "language",
               "time_zone",
@@ -2197,12 +2203,161 @@
       }
     },
     {
+      "description": "Lists, for every event kind that can notify, whether the calling person receives it by push and by email. Without a stored choice both are on.",
+      "mode": "read",
+      "name": "notification_preference.list",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ListNotificationPreferences",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PreferenceEntry": {
+            "properties": {
+              "email": {
+                "description": "Whether email notifications are on for this event kind.",
+                "type": "boolean"
+              },
+              "event": {
+                "description": "Name of the event kind, for example `appointment.created`.",
+                "type": "string"
+              },
+              "push": {
+                "description": "Whether web push notifications are on for this event kind.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "event",
+              "push",
+              "email"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "events": {
+            "description": "One entry per event kind that is planned for notification, sorted by name.",
+            "items": {
+              "$ref": "#/$defs/PreferenceEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "events"
+        ],
+        "title": "NotificationPreferencesListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Turns one channel of one event kind on or off for the calling person. An unknown `event` or `channel` is a `validation_error` with reason `unknown`. Repeating a call changes nothing and writes no history.",
+      "mode": "write",
+      "name": "notification_preference.set",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "channel": {
+            "description": "`push` or `email`.",
+            "type": "string"
+          },
+          "enabled": {
+            "description": "`true` for notifications on (the default), `false` for off.",
+            "type": "boolean"
+          },
+          "event": {
+            "description": "Name of an event kind from `notification_preference.list`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "channel",
+          "enabled"
+        ],
+        "title": "SetNotificationPreference",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "channel": {
+            "type": "string"
+          },
+          "enabled": {
+            "type": "boolean"
+          },
+          "event": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "channel",
+          "enabled"
+        ],
+        "title": "PreferenceSet",
+        "type": "object"
+      }
+    },
+    {
       "description": "Removes the notification address and its confirmation of the calling person; a no-op without an address.",
       "mode": "write",
       "name": "person.clear_email",
       "params": {
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "title": "ClearEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Confirms the notification address with the token of the confirmation mail. A token that is unknown or belongs to another person is `not_found`; an expired or used token, or one for an address that was changed since, is a `validation_error` with the reason `expired`, `used` or `address_changed`.",
+      "mode": "write",
+      "name": "person.confirm_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "Token from the link of the confirmation mail.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "ConfirmEmail",
         "type": "object"
       },
       "result": {
@@ -2312,7 +2467,46 @@
       }
     },
     {
-      "description": "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.",
+      "description": "Sends the confirmation mail for the unconfirmed notification address of the calling person again (a new link, valid for 24 hours; at most 5 open confirmations per person and hour). Without an address or with a confirmed one it is a `validation_error`. Emits `person.email_confirmation_requested`; the history never contains the token.",
+      "mode": "write",
+      "name": "person.request_email_confirmation",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "RequestEmailConfirmation",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed` and requests the confirmation mail like `person.request_email_confirmation`, so it fails with `validation_error` (reason `rate_limited`) when 5 confirmations are already open within the hour and then changes nothing. The history never contains the address.",
       "mode": "write",
       "name": "person.set_email",
       "params": {
@@ -2455,6 +2649,40 @@
           "id"
         ],
         "title": "PushSubscriptionAdded",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Returns the identifier of the calling person's push subscription for an endpoint, so a device can find its own subscription without endpoints appearing in lists. An unknown endpoint and one of another person both give `id: null`.",
+      "mode": "read",
+      "name": "push_subscription.find",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "endpoint": {
+            "description": "Push service URL of the device's subscription; must start with `https://`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint"
+        ],
+        "title": "FindPushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the subscription, `null` if the endpoint is unknown or belongs to another person.",
+            "format": "uuid",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "PushSubscriptionFound",
         "type": "object"
       }
     },

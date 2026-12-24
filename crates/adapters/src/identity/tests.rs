@@ -1,5 +1,6 @@
 //! Tests of the identity adapter against the mock identity service.
 
+use std::collections::HashMap;
 use std::io;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -804,7 +805,7 @@ async fn end_session_url_points_to_the_logout_endpoint() {
     let (mock, client) = setup().await;
 
     let url = client
-        .end_session_url("https://chronos.example/")
+        .end_session_url("https://chronos.example/", None)
         .await
         .unwrap();
 
@@ -813,6 +814,57 @@ async fn end_session_url_points_to_the_logout_endpoint() {
         mock.issuer()
     )));
     assert!(url.contains("post_logout_redirect_uri=https%3A%2F%2Fchronos.example%2F"));
+    assert!(!url.contains("id_token_hint"));
+}
+
+#[tokio::test]
+async fn end_session_url_with_an_id_token_carries_it_as_hint() {
+    let (_mock, client) = setup().await;
+    let url = client
+        .end_session_url("https://chronos.example/", Some("a.b.c"))
+        .await
+        .unwrap();
+    let query: HashMap<_, _> = url::Url::parse(&url)
+        .unwrap()
+        .query_pairs()
+        .into_owned()
+        .collect();
+    assert_eq!(query["id_token_hint"], "a.b.c");
+    assert_eq!(query["client_id"], CLIENT_ID);
+}
+
+#[tokio::test]
+async fn mock_logout_with_the_issued_id_token_redirects_without_asking() {
+    let (mock, client) = setup().await;
+    let login = login(&mock, &client).await;
+
+    let url = client
+        .end_session_url("https://chronos.example/", Some(login.id_token.expose()))
+        .await
+        .unwrap();
+    let (status, location, _) = mock.follow_logout(&url).await;
+
+    assert_eq!(status, axum::http::StatusCode::FOUND);
+    assert_eq!(location.as_deref(), Some("https://chronos.example/"));
+    assert_eq!(mock.ended_sessions(), vec![login.session_id.clone()]);
+}
+
+#[tokio::test]
+async fn mock_logout_without_or_with_a_foreign_id_token_asks_for_confirmation() {
+    let (mock, client) = setup().await;
+    login(&mock, &client).await;
+
+    for hint in [None, Some("forged.id.token")] {
+        let url = client
+            .end_session_url("https://chronos.example/", hint)
+            .await
+            .unwrap();
+        let (status, location, body) = mock.follow_logout(&url).await;
+        assert_eq!(status, axum::http::StatusCode::OK, "{hint:?}");
+        assert_eq!(location, None);
+        assert!(body.contains("Do you want to log out?"));
+    }
+    assert!(mock.ended_sessions().is_empty());
 }
 
 #[derive(Clone, Default)]

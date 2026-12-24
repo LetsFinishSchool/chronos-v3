@@ -496,3 +496,51 @@ fn operation_schema_snapshot() {
         .unwrap();
     insta::assert_json_snapshot!(set);
 }
+
+/// Rückmeldungen hängen am Termin und haben keinen eigenen Löschzustand (#199): Nach dem Löschen
+/// des Termins oder seines Teams ist keine Operation mehr erreichbar, die sie liefert oder ändert.
+#[sqlx::test]
+async fn responses_of_deleted_appointments_and_teams_are_unreachable(pool: PgPool) {
+    let (frame, caller) = frame_and_caller(&pool).await;
+    let alone = insert_team(&pool, "Chor", None).await;
+    let whole = insert_team(&pool, "Band", None).await;
+    for team in [alone, whole] {
+        insert_membership(&pool, &caller, team).await;
+    }
+    let deleted_appointment = insert_appointment(&pool, alone).await;
+    let deleted_with_team = insert_appointment(&pool, whole).await;
+    for appointment in [deleted_appointment, deleted_with_team] {
+        set(&frame, &caller, appointment, "accepted").await.unwrap();
+    }
+    for (name, params) in [
+        ("appointment.delete", json!({ "id": deleted_appointment })),
+        ("team.delete", json!({ "team_id": whole })),
+    ] {
+        frame
+            .execute(&caller, name, params, Uuid::new_v4(), Run::Apply)
+            .await
+            .unwrap();
+    }
+
+    for appointment in [deleted_appointment, deleted_with_team] {
+        let reads = [
+            (
+                "response.set",
+                json!({ "appointment_id": appointment, "status": "declined" }),
+            ),
+            ("response.summary", json!({ "appointment_id": appointment })),
+            ("appointment.get", json!({ "id": appointment })),
+        ];
+        for (name, params) in reads {
+            let error = frame
+                .execute(&caller, name, params, Uuid::new_v4(), Run::Apply)
+                .await
+                .unwrap_err();
+            assert_eq!(error.code, ErrorCode::NotFound, "{name}");
+        }
+        assert_eq!(
+            stored_status(&pool, appointment, &caller).await.as_deref(),
+            Some("accepted")
+        );
+    }
+}

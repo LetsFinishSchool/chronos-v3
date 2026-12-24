@@ -230,4 +230,12 @@ export type MessageKey =
   | "answers-nobody"
   | "answers-more"
   | "answers-unnamed"
-  | "answers-error";
+  | "answers-error"
+  | "email-confirm-title"
+  | "email-confirm-loading"
+  | "email-confirm-done"
+  | "email-confirm-invalid"
+  | "email-confirm-invalid-hint"
+  | "email-confirm-error"
+  | "email-confirm-to-profile"
+  | "email-confirm-retry";

@@ -29,18 +29,28 @@ import type {
   NotificationRecoverResult,
   NotificationSettleParams,
   NotificationSettleResult,
+  NotificationPreferenceListParams,
+  NotificationPreferenceListResult,
+  NotificationPreferenceSetParams,
+  NotificationPreferenceSetResult,
   PersonClearEmailParams,
   PersonClearEmailResult,
+  PersonConfirmEmailParams,
+  PersonConfirmEmailResult,
   PersonGetProfileParams,
   PersonGetProfileResult,
   PersonNotificationTargetsParams,
   PersonNotificationTargetsResult,
+  PersonRequestEmailConfirmationParams,
+  PersonRequestEmailConfirmationResult,
   PersonSetEmailParams,
   PersonSetEmailResult,
   PersonUpdateProfileParams,
   PersonUpdateProfileResult,
   PushSubscriptionAddParams,
   PushSubscriptionAddResult,
+  PushSubscriptionFindParams,
+  PushSubscriptionFindResult,
   PushSubscriptionListParams,
   PushSubscriptionListResult,
   PushSubscriptionRemoveParams,
@@ -80,12 +90,17 @@ export interface Operations {
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
   "notification.recover": { params: NotificationRecoverParams; result: NotificationRecoverResult };
   "notification.settle": { params: NotificationSettleParams; result: NotificationSettleResult };
+  "notification_preference.list": { params: NotificationPreferenceListParams; result: NotificationPreferenceListResult };
+  "notification_preference.set": { params: NotificationPreferenceSetParams; result: NotificationPreferenceSetResult };
   "person.clear_email": { params: PersonClearEmailParams; result: PersonClearEmailResult };
+  "person.confirm_email": { params: PersonConfirmEmailParams; result: PersonConfirmEmailResult };
   "person.get_profile": { params: PersonGetProfileParams; result: PersonGetProfileResult };
   "person.notification_targets": { params: PersonNotificationTargetsParams; result: PersonNotificationTargetsResult };
+  "person.request_email_confirmation": { params: PersonRequestEmailConfirmationParams; result: PersonRequestEmailConfirmationResult };
   "person.set_email": { params: PersonSetEmailParams; result: PersonSetEmailResult };
   "person.update_profile": { params: PersonUpdateProfileParams; result: PersonUpdateProfileResult };
   "push_subscription.add": { params: PushSubscriptionAddParams; result: PushSubscriptionAddResult };
+  "push_subscription.find": { params: PushSubscriptionFindParams; result: PushSubscriptionFindResult };
   "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
   "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
@@ -114,12 +129,17 @@ export const operationNames = [
   "notification.plan",
   "notification.recover",
   "notification.settle",
+  "notification_preference.list",
+  "notification_preference.set",
   "person.clear_email",
+  "person.confirm_email",
   "person.get_profile",
   "person.notification_targets",
+  "person.request_email_confirmation",
   "person.set_email",
   "person.update_profile",
   "push_subscription.add",
+  "push_subscription.find",
   "push_subscription.list",
   "push_subscription.remove",
   "push_subscription.remove_expired",

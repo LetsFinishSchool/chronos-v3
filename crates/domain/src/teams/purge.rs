@@ -1,6 +1,6 @@
 //! Endgültiges Entfernen gelöschter Teams nach der Aufbewahrungsfrist (K-004, K-008) durch den
 //! Worker. Die Operation `team.purge_expired` ruft je Objektart eine Funktion auf; spätere
-//! Objektarten (#199 bis #202) hängen ihre Bereinigung an derselben Stelle ein.
+//! Objektarten (#200 bis #202) hängen ihre Bereinigung an derselben Stelle ein.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{Context, Error, Mode, Operation, Scope, register_operation};
@@ -25,9 +25,9 @@ async fn lock_expired_teams(connection: &mut PgConnection) -> Result<Vec<Uuid>, 
 }
 
 /// Termine abgelaufener Teams (Fremdschlüssel `appointment.team_id`) und einzeln gelöschte
-/// Termine nach Ablauf der Frist, samt ihren Verlaufseinträgen. Zuerst, weil
-/// `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in Kennungsreihenfolge
-/// gesperrt, wie bei den Teams.
+/// Termine nach Ablauf der Frist, samt ihren Rückmeldungen, Nachrichten und Verlaufseinträgen.
+/// Zuerst, weil `appointment.team_id` auf das Team zeigt. Die Zeilen werden vorher in
+/// Kennungsreihenfolge gesperrt, wie bei den Teams.
 async fn purge_appointments(
     connection: &mut PgConnection,
     teams: &[Uuid],
@@ -45,7 +45,21 @@ async fn purge_appointments(
         return Ok(0);
     }
     sqlx::query!(
-        "DELETE FROM history WHERE object_kind = 'appointment' AND object_id = ANY($1)",
+        "DELETE FROM response WHERE appointment_id = ANY($1)",
+        &appointments
+    )
+    .execute(&mut *connection)
+    .await?;
+    sqlx::query!(
+        "DELETE FROM message WHERE appointment_id = ANY($1)",
+        &appointments
+    )
+    .execute(&mut *connection)
+    .await?;
+    // Der Verlauf der Antworten hängt an der Kennung des Termins (`responses/set.rs`).
+    sqlx::query!(
+        "DELETE FROM history \
+         WHERE object_kind IN ('appointment', 'response') AND object_id = ANY($1)",
         &appointments
     )
     .execute(&mut *connection)

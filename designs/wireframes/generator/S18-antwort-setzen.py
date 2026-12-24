@@ -45,7 +45,7 @@ TITLE = "Deine Antwort"
 SAVING_TEXT = "Antwort wird gespeichert …"
 ERROR_TEXT = "Die Antwort konnte nicht gespeichert werden. Bitte erneut versuchen."
 GONE_TEXT = "Dieser Termin ist nicht mehr verfügbar."
-CLOSED_TEXT = {"started": "Der Termin hat begonnen.", "cancelled": "Der Termin ist abgesagt."}
+CLOSED_TEXT = {"started": "Der Termin hat begonnen.", "cancelled": "Der Termin entfällt."}
 
 BUTTONS = {
     YES: dict(key="response-yes", sample="Zusage", icon="check"),
@@ -182,7 +182,7 @@ def detail_factory(item, st):
         parts = [sd.head_part(width, bp, item)]
         if item["cancelled"]:
             parts.append(lambda pen, x, y: s9.draw_alert(pen, x, y, width, sd.ALERT_WARNING,
-                                                         "Dieser Termin wurde abgesagt.", False)[1])
+                                                         "Dieser Termin entfällt.", False)[1])
         return parts + [detail_body(width, bp, item, st)]
     return sd.detail_screen(factory)
 
@@ -223,9 +223,9 @@ DETAIL_SCREENS = [
         "Statusmeldung: Nach dem Speichern liest eine Live-Region (role=status, unsichtbar) „Zugesagt“ bzw."
         " „Abgesagt“ vor.",
     ]),
-    ("Zustand Normal: abgesagt", DETAIL, state(NO), [
+    ("Zustand Normal: Antwort abgesagt", DETAIL, state(NO), [
         "Eigene Absage: Button Gefahr ({bg.danger}), Zusage sekundär. Mit „Absage“ meint die Antwort die Person, nicht"
-        " den Termin; der Termin hat die Kennzeichnung „Termin abgesagt“ (S15).",
+        " den Termin; der Termin hat die Kennzeichnung „Entfällt“ (S15).",
         "Wechsel ist jederzeit bis Terminbeginn möglich, in beide Richtungen, ohne Rückfrage.",
     ]),
     ("Zustand Laden: Antwort wird gespeichert", DETAIL, state(busy=YES), [
@@ -253,9 +253,9 @@ DETAIL_SCREENS = [
 ]
 
 CANCELLED_NOTE = (
-    "Termin abgesagt: Alert Warnung „Dieser Termin wurde abgesagt.“ wie in S239. Die Antwort ist nur noch lesbar:"
+    "Termin entfällt: Alert Warnung „Dieser Termin entfällt.“ wie in S239. Die Antwort ist nur noch lesbar:"
     " Überschrift, Badge mit der gegebenen Antwort (response-status-yes bzw. -no) und response-closed-cancelled"
-    " „Der Termin ist abgesagt.“ ({typography.style.body-s-regular}, {text.muted}); keine Buttons.")
+    " „Der Termin entfällt.“ ({typography.style.body-s-regular}, {text.muted}); keine Buttons.")
 
 
 def detail_extra_screens():
@@ -272,7 +272,7 @@ def detail_extra_screens():
             "Wer nicht geantwortet hat, sieht das neutrale Badge response-status-none „Nicht geantwortet“ ({bg.muted},"
             " {text.secondary}) statt der Hervorhebung: Nach Beginn gibt es nichts mehr zu tun.",
         ]),
-        dict(caption="Termin-Detail · Zustand Normal: Termin abgesagt, Antwort nur lesbar",
+        dict(caption="Termin-Detail · Zustand Normal: Termin entfällt, Antwort nur lesbar",
              draw=detail_factory(DETAIL_CANCELLED, state(YES, closed="cancelled")), page=True, column=sd.COLUMN,
              notes=[CANCELLED_NOTE]),
         dict(caption="Termin-Detail · Zustand Normal: Nur Zeitpunkt (keine Antwort)",
@@ -291,7 +291,7 @@ def detail_extra_screens():
 # --- Terminzeile --------------------------------------------------------------
 
 def row_badge(item):
-    """Rechts in der Zeile: bei abgesagtem Termin dessen Badge, bei „Nur Zeitpunkt“ nichts, sonst der Antwortstatus."""
+    """Rechts in der Zeile: bei einem Termin, der entfällt, dessen Badge, bei „Nur Zeitpunkt“ nichts, sonst der Antwortstatus."""
     if item["cancelled"]:
         return s105.BADGE_CANCELLED
     if item["kind"] != sd.MEETING:
@@ -368,9 +368,9 @@ def list_screens():
             "Badge je Zeile: Warnung response-status-open „Noch nicht geantwortet“ (hervorgehoben, Gruppenstunde),"
             " Erfolg response-status-yes „Zugesagt“ (Winterfahrt), Gefahr response-status-no „Abgesagt“ (Weihnachtsfeier;"
             " Rot bleibt der eigenen Absage). Ab Tablet steht das Badge rechts senkrecht mittig, auf Mobil unter dem"
-            " Team wie das Absage-Badge in S239.",
-            "Bei einem abgesagten Termin (Kassenprüfung) steht wie in S239 nur das Badge „Termin abgesagt“ (neutral,"
-            " ban); die Antwort ist dort nur lesbar und steht im Detail (Zeile „Termin abgesagt“ oben). Termine „Nur"
+            " Team wie das Badge „Entfällt“ in S239.",
+            "Bei einem Termin, der entfällt (Kassenprüfung), steht wie in S239 nur das Badge „Entfällt“ (neutral,"
+            " ban); die Antwort ist dort nur lesbar und steht im Detail (Zeile „Termin entfällt“ oben). Termine „Nur"
             " Zeitpunkt“ (Anmeldeschluss) zeigen nichts, wie in S239.",
             "Terminzeilen laden und scheitern nicht einzeln: Sie sind Teil der Liste (Skelett und Fehler wie in S239,"
             " Task 269). Die Antwort ändert sich nach dem Speichern im Detail; beim Zurückgehen lädt die Liste neu.",
@@ -446,11 +446,11 @@ CANVAS_NOTES = [
     " S239: „Deine Antwort“ im Termin-Detail (Task 270), die Antwort in der Terminzeile und in „Als Nächstes“"
     " (Task 269). Zu sehen: Normal (noch nicht geantwortet, zugesagt, abgesagt), Laden (wird gespeichert), Fehler"
     " (Speichern fehlgeschlagen), Ohne Berechtigung (Termin nicht mehr verfügbar, nicht gefunden), Termin hat begonnen,"
-    " Termin abgesagt, Nur Zeitpunkt. Nicht Teil: „Zeitweise“ (RM-003), Antwort per Link ohne Konto (F-002, #51),"
+    " Termin entfällt, Nur Zeitpunkt. Nicht Teil: „Zeitweise“ (RM-003), Antwort per Link ohne Konto (F-002, #51),"
     " Antwortübersicht (Story 19), Nachrichten (Story 73), Umsetzung der Oberfläche.",
     "Festlegungen (Product Owner 2026-12-18): Antworten sind Zusage und Absage, kein „zeitweise“, kein Hinweistext."
     " Jetzt nur für angemeldete Personen; „Mitglied und Externer gleichwertig“ gilt mit dem Gastpfad (#51) später."
-    " Nach Terminbeginn und bei abgesagtem Termin ist die Antwort nur lesbar; Termine „Nur Zeitpunkt“ haben keine"
+    " Nach Terminbeginn und bei einem Termin, der entfällt, ist die Antwort nur lesbar; Termine „Nur Zeitpunkt“ haben keine"
     " Antwort. Ziel: auf 320 px höchstens zwei Interaktionen bis zur gespeicherten Antwort (QA-005): in Detail und"
     " „Als Nächstes“ eine (Zusage oder Absage antippen), aus der Terminzeile zwei (Zeile, dann Antwort).",
     "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"

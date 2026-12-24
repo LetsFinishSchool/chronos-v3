@@ -84,3 +84,39 @@ template:
   value: {{ . | quote }}
 {{- end }}
 {{- end }}
+
+{{- define "chronos.smtpCaDir" -}}/etc/chronos/smtp-ca{{- end }}
+
+{{- define "chronos.smtpCaPath" -}}
+{{ include "chronos.smtpCaDir" . }}/{{ .Values.smtp.caKey }}
+{{- end }}
+
+{{- define "chronos.smtpEnv" -}}
+{{- with .Values.smtp }}
+{{- if .host }}
+- name: CHRONOS_SMTP_HOST
+  value: {{ .host | quote }}
+{{- if .port }}
+- name: CHRONOS_SMTP_PORT
+  value: {{ .port | toString | quote }}
+{{- end }}
+- name: CHRONOS_SMTP_FROM
+  value: {{ required "smtp.from is required with smtp.host" .from | quote }}
+- name: CHRONOS_SMTP_TLS
+  value: {{ .tls | quote }}
+{{- if .caSecret }}
+- name: CHRONOS_SMTP_CA_FILE
+  value: {{ include "chronos.smtpCaPath" $ | quote }}
+{{- end }}
+{{- if .user }}
+- name: CHRONOS_SMTP_USER
+  value: {{ .user | quote }}
+- name: CHRONOS_SMTP_PASSWORD
+  valueFrom:
+    secretKeyRef:
+      name: {{ required "smtp.existingSecret is required with smtp.user" .existingSecret }}
+      key: password
+{{- end }}
+{{- end }}
+{{- end }}
+{{- end }}
