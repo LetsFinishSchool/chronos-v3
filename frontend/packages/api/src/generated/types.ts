@@ -900,10 +900,72 @@ export interface NotificationSettleResult {
  */
 fallback_created: boolean
 }
+export interface NotificationPreferenceListParams {
+
+}
+export interface NotificationPreferenceListResult {
+/**
+ * One entry per event kind that is planned for notification, sorted by name.
+ */
+events: PreferenceEntry[]
+}
+export interface PreferenceEntry {
+/**
+ * Whether email notifications are on for this event kind.
+ */
+email: boolean
+/**
+ * Name of the event kind, for example `appointment.created`.
+ */
+event: string
+/**
+ * Whether web push notifications are on for this event kind.
+ */
+push: boolean
+}
+export interface NotificationPreferenceSetParams {
+/**
+ * `push` or `email`.
+ */
+channel: string
+/**
+ * `true` for notifications on (the default), `false` for off.
+ */
+enabled: boolean
+/**
+ * Name of an event kind from `notification_preference.list`.
+ */
+event: string
+}
+export interface NotificationPreferenceSetResult {
+channel: string
+enabled: boolean
+event: string
+}
 export interface PersonClearEmailParams {
 
 }
 export interface PersonClearEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface PersonConfirmEmailParams {
+/**
+ * Token from the link of the confirmation mail.
+ */
+token: string
+}
+export interface PersonConfirmEmailResult {
 /**
  * Address for notifications, `null` if none is set.
  */
@@ -940,6 +1002,23 @@ export interface PersonNotificationTargetsParams {
 
 }
 export interface PersonNotificationTargetsResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface PersonRequestEmailConfirmationParams {
+
+}
+export interface PersonRequestEmailConfirmationResult {
 /**
  * Address for notifications, `null` if none is set.
  */
@@ -1019,6 +1098,18 @@ export interface PushSubscriptionAddResult {
  * Identifier of the stored subscription; unchanged when an existing one was updated.
  */
 id: string
+}
+export interface PushSubscriptionFindParams {
+/**
+ * Push service URL of the device's subscription; must start with `https://`.
+ */
+endpoint: string
+}
+export interface PushSubscriptionFindResult {
+/**
+ * Identifier of the subscription, `null` if the endpoint is unknown or belongs to another person.
+ */
+id?: (string | null)
 }
 export interface PushSubscriptionListParams {
 

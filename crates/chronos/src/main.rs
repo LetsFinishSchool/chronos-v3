@@ -30,6 +30,7 @@ use tracing_subscriber::EnvFilter;
 mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
+mod push_config;
 mod smtp_config;
 
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
@@ -66,6 +67,8 @@ const ENV_WORKER_POLL_MS: &str = "CHRONOS_WORKER_POLL_MS";
 const ENV_WORKER_BATCH_SIZE: &str = "CHRONOS_WORKER_BATCH_SIZE";
 /// Comma-separated event types the `LogConsumer` is registered for.
 const ENV_WORKER_LOG_EVENTS: &str = "CHRONOS_WORKER_LOG_EVENTS";
+/// Links in mails are paths; without the public address they are unusable.
+const ENV_PUBLIC_URL: &str = "CHRONOS_PUBLIC_URL";
 /// Nur für lokale Entwicklung: `serve` und `worker` migrieren vor dem Start selbst.
 const ENV_MIGRATE_ON_START: &str = "CHRONOS_MIGRATE_ON_START";
 
@@ -339,6 +342,10 @@ async fn worker() -> Result<(), Failure> {
     let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
         .map_err(Failure::Config)?;
     let email = email_channel(|name| std::env::var(name).ok())?;
+    let push = push_config::load(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    if push.is_none() {
+        warn!("push channel is off: CHRONOS_VAPID_PRIVATE_KEY is not set");
+    }
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
     // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
@@ -359,8 +366,15 @@ async fn worker() -> Result<(), Failure> {
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
     // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
-    let channels = ChannelRegistry::new();
-    let renderer = Renderer::new(Catalog::new());
+    let mut channels = ChannelRegistry::new();
+    if let Some(push) = push {
+        channels.register(push);
+    }
+    let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
+    if public_url.trim().is_empty() {
+        warn!("{ENV_PUBLIC_URL} is not set: links in mails will be relative and unusable");
+    }
+    let renderer = Renderer::new(Catalog::new()).with_public_url(&public_url);
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
@@ -440,6 +454,20 @@ mod tests {
         });
 
         assert!(channel.unwrap().is_some());
+    }
+
+    #[test]
+    fn a_ca_file_that_cannot_be_read_stops_the_email_channel() {
+        let error = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            "CHRONOS_SMTP_CA_FILE" => Some("/nonexistent/ca.crt".to_owned()),
+            _ => None,
+        })
+        .err()
+        .expect("refused");
+
+        assert!(error.to_string().contains("/nonexistent/ca.crt"), "{error}");
     }
 
     #[test]

@@ -15,9 +15,12 @@ use serde_json::Value;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+use crate::notification_targets::CONFIRMATION_REQUESTED;
+use crate::notification_targets::confirmation_mail::{pending_address, scrub_link};
+
 use super::{
     Channel, ClaimedNotification, NotificationError, NotificationId, claim_due, fail_stuck,
-    insert_email_fallback, mark_failed, mark_retry, mark_sent, mark_skipped,
+    insert_email_fallback, mark_failed, mark_retry, mark_sent, mark_skipped, skip_disabled,
 };
 
 const MAX_CLAIM: u32 = 100;
@@ -84,6 +87,7 @@ impl Operation for NotificationRecover {
             fallbacks: 0,
         };
         for row in stuck {
+            scrub_link(ctx.db(), row.id).await?;
             if fall_back(ctx.db(), row.id, row.channel).await? {
                 summary.fallbacks += 1;
             }
@@ -181,6 +185,9 @@ impl Operation for NotificationClaim {
             .iter()
             .map(|name| channel_of(name))
             .collect::<Result<Vec<_>, _>>()?;
+        for id in skip_disabled(ctx.db(), &channels).await? {
+            scrub_link(ctx.db(), id).await?;
+        }
         let claimed = claim_due(ctx.db(), &channels, i64::from(params.limit)).await?;
         let mut deliveries = Vec::with_capacity(claimed.len());
         for row in claimed {
@@ -205,11 +212,17 @@ async fn describe(
     .await?;
     let targets = match row.channel {
         Channel::Push => push_targets(connection, row.recipient).await?,
-        Channel::Email => person
-            .email
-            .map(|address| DeliveryTarget::Email { address })
-            .into_iter()
-            .collect(),
+        Channel::Email => {
+            let address = if row.kind == CONFIRMATION_REQUESTED {
+                pending_address(connection, row.recipient, &row.params).await?
+            } else {
+                person.email
+            };
+            address
+                .map(|address| DeliveryTarget::Email { address })
+                .into_iter()
+                .collect()
+        }
     };
     Ok(Delivery {
         id: row.id.get(),
@@ -327,6 +340,9 @@ impl Operation for NotificationSettle {
                 fall_back(ctx.db(), id, channel).await?
             }
         };
+        if !matches!(params.settled, Settled::Retry { .. }) {
+            scrub_link(ctx.db(), id).await?;
+        }
         Ok(SettledDelivery {
             fallback_created: fallback,
         })

@@ -1,5 +1,6 @@
-//! Operationen `person.set_email` und `person.clear_email`. Die Adresse ist unbestätigt, bis
-//! #329 sie bestätigt; jede Änderung setzt die Bestätigung zurück.
+//! Operationen `person.set_email` und `person.clear_email`. Die Adresse ist unbestätigt, bis die
+//! Person sie bestätigt (`confirmation.rs`); jede Änderung setzt die Bestätigung zurück und
+//! löst die Bestätigungsmail aus.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{
@@ -58,7 +59,7 @@ impl Operation for EmailSet {
     type Params = SetEmail;
     type Output = NotificationTargets;
     const NAME: &'static str = "person.set_email";
-    const DESCRIPTION: &'static str = "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed`; the history never contains the address.";
+    const DESCRIPTION: &'static str = "Sets the notification address of the calling person and resets its confirmation, even if the address stays the same. Emits `person.email_changed` and requests the confirmation mail like `person.request_email_confirmation`, so it fails with `validation_error` (reason `rate_limited`) when 5 confirmations are already open within the hour and then changes nothing. The history never contains the address.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &SetEmail) -> Scope {
@@ -87,6 +88,7 @@ impl Operation for EmailSet {
             name: "person.email_changed".to_owned(),
             payload: json!({ "id": caller }),
         })?;
+        super::confirmation::request(ctx, caller).await?;
         Ok(targets_of(ctx.db(), caller).await?)
     }
 }

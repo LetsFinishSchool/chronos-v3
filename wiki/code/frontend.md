@@ -3,6 +3,10 @@ title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
 sources:
   - issue:#330
+  - issue:#332
+  - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
+  - frontend/app/src/lib/profile/email-confirmation.ts
+  - frontend/e2e/email-confirm.spec.ts
   - frontend/app/static/sw.js
   - frontend/app/static/sw-core.js
   - frontend/app/static/offline.html
@@ -456,3 +460,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Server:** `crates/web` setzt für `/sw.js` `Service-Worker-Allowed: /`; `Cache-Control: no-cache` gilt schon für alles außer `/_app/immutable/`. Rust-Test in `crates/web/src/lib.rs`.
 - **Playwright-Stolperstein:** Playwright fängt Anfragen aus Service Workern nicht ab, `page.route` griffe bei Navigationen ins Leere (neun Tests in `auth.spec.ts` und `app-frame.spec.ts` schlugen fehl). `playwright.config.ts` setzt `serviceWorkers: "block"`; `e2e/service-worker.spec.ts` schaltet mit `test.use({ serviceWorkers: "allow" })` ein. Der Manifest-Beleg kommt aus `Page.getAppManifest` und `Page.getInstallabilityErrors` (CDP).
 - **Stolperstein `main`:** `crates/chronos/migrations/` enthält zweimal die Version `20261223000000` (`notification_delivery` aus #323, `session_id_token` aus #381). Eine frische Datenbank lässt sich damit nicht migrieren (`duplicate key … _sqlx_migrations_pkey`), was auch den CI-Job `frontend` trifft. Lokal half Umbenennen einer Datei, ohne es zu committen.
+
+## Seite „E-Mail-Adresse bestätigen“ (#332)
+- Route `/profil/email-bestaetigen`, Logik in `lib/profile/email-confirmation.ts` (`tokenFromHash`, `keepToken`/`pendingToken`/`dropToken`, `confirmEmail` mit Ergebnis `confirmed|invalid|failed`). `invalid` = `not_found` oder `validation_error` mit Feld `token` (abgelaufen, benutzt, Adresse geändert, fremd: ein Text); alles andere `failed` mit „Erneut versuchen“.
+- **Token nie an den Server:** Es steht im Fragment. Beim Aufruf wird es in `sessionStorage` gelegt und das Fragment sofort per `history.replaceState` entfernt. **Das Fragment überlebt die Anmeldung nicht** (`returnPath` verwirft es; im `return_to` ginge es als Cookie an den Server), deshalb wartet das Token in `sessionStorage` und wird erst bei `confirmed`/`invalid` gelöscht (bei `failed` und 401 bleibt es).
+- Ohne Sitzung (`session.status === "signed-out"`) ruft die Seite `redirectToLogin()` (neu in `session.svelte.ts`: `startLogin` plus Navigation) und zeigt „Weiterleitung zur Anmeldung …“.
+- **Stolperstein:** Ein zweiter Link im selben Tab ändert nur das Fragment, die Seite lädt nicht neu; `svelte:window onhashchange` startet die Aufnahme neu (`round`). In Playwright gilt dasselbe für `page.goto` auf dieselbe Adresse mit anderem Fragment.
+- **E2E** (`email-confirm.spec.ts`): nachgebildetes API, echter Server mit Zeilen direkt in `email_confirmation` (Token-Hash = SHA-256 des Token-Textes, `decode(…, 'hex')`), Test-Principal über `membership` eines frisch angelegten Teams. Die Prüfung „Profil zeigt bestätigt“ liegt bei #331 (Profilkarte fehlt noch), hier wird `person.notification_targets` geprüft.
+- **Stolperstein lokale Datenbank:** Eine auf anderem Branch migrierte gemeinsame Datenbank meldet „previously applied but has been modified“. Eigene Datenbank anlegen (`CREATE DATABASE chronos_<n>` mit der Migrationsrolle), dort `cargo sqlx migrate run --source crates/chronos/migrations`, `DATABASE_URL(_APP)` darauf setzen.

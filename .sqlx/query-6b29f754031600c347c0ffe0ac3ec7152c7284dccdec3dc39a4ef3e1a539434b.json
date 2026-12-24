@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE person SET notify_email_confirmed_at = COALESCE(notify_email_confirmed_at, now()) WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "6b29f754031600c347c0ffe0ac3ec7152c7284dccdec3dc39a4ef3e1a539434b"
+}

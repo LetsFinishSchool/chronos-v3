@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO notification (event_id, kind, recipient, channel, trigger_actor, correlation_id, params, status, fallback_of) SELECT n.event_id, n.kind, n.recipient, 'email', n.trigger_actor, n.correlation_id, n.params, 'pending', n.id FROM notification n JOIN person p ON p.id = n.recipient WHERE n.id = $1 AND p.notify_email IS NOT NULL AND p.notify_email_confirmed_at IS NOT NULL AND n.last_error IS DISTINCT FROM $2 AND NOT EXISTS (SELECT 1 FROM notification_preference pref WHERE pref.person = n.recipient AND pref.event = n.kind AND pref.channel = 'email' AND NOT pref.enabled) ON CONFLICT (event_id, recipient, channel) DO NOTHING RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Int8",
+        "origin": {
+          "Table": {
+            "table": "notification",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "7e19501582ebb56b3e2363ad66ffe19a7b5d08fc330cf4e818d56daf0343c242"
+}

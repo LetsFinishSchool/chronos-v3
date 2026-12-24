@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT p.notify_email AS \"email!\" FROM email_confirmation c\n           JOIN person p ON p.id = c.person AND p.notify_email = c.email\n           WHERE c.id = $1 AND c.person = $2 AND c.used_at IS NULL\n             AND p.notify_email_confirmed_at IS NULL",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "email!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "notify_email"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      true
+    ]
+  },
+  "hash": "b26f521939d582e8761087d93d31d7a49e8c0b88151e9e2de31005dcc2ae0409"
+}

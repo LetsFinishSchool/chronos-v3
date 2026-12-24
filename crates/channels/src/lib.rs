@@ -10,6 +10,11 @@ pub use email::{EmailChannel, EmailConfigError, SmtpConfig, SmtpLogin, SmtpTls};
 
 use std::error::Error;
 use std::fmt;
+use std::time::Duration;
+
+mod push;
+
+pub use push::{PushChannel, PushConfigError, VapidKey};
 
 use chronos_core::PersonId;
 use chronos_core::costs::{Attribution, CallMeta};
@@ -102,6 +107,8 @@ pub struct ChannelError {
     /// Ob ein weiterer Versuch Aussicht auf Erfolg hat (Netzwerkfehler, Überlast) oder nicht
     /// (abgelehnte Adresse, ungültige Daten).
     pub retryable: bool,
+    /// Wartezeit, die der Anbieter verlangt (`Retry-After`); nur bei wiederholbaren Fehlern.
+    pub retry_after: Option<Duration>,
     pub reason: String,
 }
 
@@ -109,13 +116,23 @@ impl ChannelError {
     pub fn retryable(reason: impl Into<String>) -> Self {
         Self {
             retryable: true,
+            retry_after: None,
             reason: reason.into(),
+        }
+    }
+
+    /// Wiederholbar, aber frühestens nach `wait`.
+    pub fn retryable_after(reason: impl Into<String>, wait: Duration) -> Self {
+        Self {
+            retry_after: Some(wait),
+            ..Self::retryable(reason)
         }
     }
 
     pub fn permanent(reason: impl Into<String>) -> Self {
         Self {
             retryable: false,
+            retry_after: None,
             reason: reason.into(),
         }
     }
@@ -212,6 +229,10 @@ mod tests {
         assert_eq!(sent, Ok(Outcome::Delivered));
         assert!(!refused.unwrap_err().retryable);
         assert!(ChannelError::retryable("timeout").retryable);
+        assert_eq!(ChannelError::retryable("timeout").retry_after, None);
+        let waiting = ChannelError::retryable_after("busy", Duration::from_secs(30));
+        assert!(waiting.retryable);
+        assert_eq!(waiting.retry_after, Some(Duration::from_secs(30)));
     }
 
     #[test]

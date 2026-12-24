@@ -314,3 +314,168 @@ fn operation_schema_snapshot() {
         .unwrap();
     insta::assert_json_snapshot!(plan);
 }
+
+async fn disable(pool: &PgPool, person: PersonId, event: &str, channel: &str) {
+    sqlx::query(
+        "INSERT INTO notification_preference (person, event, channel, enabled) \
+         VALUES ($1, $2, $3, false)",
+    )
+    .bind(person.uuid())
+    .bind(event)
+    .bind(channel)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+type RowOf = (String, String, Option<String>);
+
+async fn of(pool: &PgPool, id: PersonId) -> Vec<RowOf> {
+    rows(pool)
+        .await
+        .into_iter()
+        .filter(|row| row.0 == id.uuid())
+        .map(|row| (row.1, row.2, row.3))
+        .collect()
+}
+
+fn row_of(channel: &str, status: &str, reason: Option<&str>) -> RowOf {
+    (
+        channel.to_owned(),
+        status.to_owned(),
+        reason.map(str::to_owned),
+    )
+}
+
+#[sqlx::test]
+async fn a_disabled_channel_is_not_planned_but_leaves_a_channel_disabled_row(pool: PgPool) {
+    let push_off = person(&pool, "push-off").await;
+    let email_off = person(&pool, "email-off").await;
+    let both_on = person(&pool, "both-on").await;
+    for who in [push_off, email_off, both_on] {
+        subscribe(&pool, who, &format!("https://push.example/{}", who.uuid())).await;
+        set_email(&pool, who, true).await;
+    }
+    disable(&pool, push_off, EVENT, "push").await;
+    disable(&pool, email_off, EVENT, "email").await;
+    let event = emit(&pool, EVENT, &[push_off, email_off, both_on]).await;
+
+    let summary = plan(&frame(&pool), &event).await;
+
+    assert_eq!(
+        summary,
+        json!({ "planned": 4, "skipped": 2, "existing": 0 })
+    );
+    assert_eq!(
+        of(&pool, push_off).await,
+        [
+            row_of("email", "pending", None),
+            row_of("push", "skipped", Some("channel_disabled"))
+        ]
+    );
+    assert_eq!(
+        of(&pool, email_off).await,
+        [
+            row_of("email", "skipped", Some("channel_disabled")),
+            row_of("push", "pending", None)
+        ]
+    );
+    assert_eq!(
+        of(&pool, both_on).await,
+        [
+            row_of("email", "pending", None),
+            row_of("push", "pending", None)
+        ]
+    );
+}
+
+#[sqlx::test]
+async fn with_both_channels_off_only_channel_disabled_rows_exist_and_repeating_adds_nothing(
+    pool: PgPool,
+) {
+    let who = person(&pool, "both-off").await;
+    subscribe(&pool, who, "https://push.example/both-off").await;
+    set_email(&pool, who, true).await;
+    disable(&pool, who, EVENT, "push").await;
+    disable(&pool, who, EVENT, "email").await;
+    let event = emit(&pool, EVENT, &[who]).await;
+    let frame = frame(&pool);
+
+    let first = plan(&frame, &event).await;
+    let second = plan(&frame, &event).await;
+
+    assert_eq!(first, json!({ "planned": 0, "skipped": 2, "existing": 0 }));
+    assert_eq!(second, json!({ "planned": 0, "skipped": 0, "existing": 2 }));
+    assert_eq!(
+        of(&pool, who).await,
+        [
+            row_of("email", "skipped", Some("channel_disabled")),
+            row_of("push", "skipped", Some("channel_disabled"))
+        ]
+    );
+}
+
+#[sqlx::test]
+async fn settings_for_other_events_do_not_apply_and_no_target_stays_no_target(pool: PgPool) {
+    let other_event = person(&pool, "other-event").await;
+    let no_target = person(&pool, "no-target").await;
+    subscribe(&pool, other_event, "https://push.example/other-event").await;
+    disable(&pool, other_event, "other.event", "push").await;
+    disable(&pool, no_target, EVENT, "push").await;
+    disable(&pool, no_target, EVENT, "email").await;
+    let event = emit(&pool, EVENT, &[other_event, no_target]).await;
+
+    plan(&frame(&pool), &event).await;
+
+    assert_eq!(
+        of(&pool, other_event).await,
+        [row_of("push", "pending", None)]
+    );
+    assert_eq!(
+        of(&pool, no_target).await,
+        [row_of("push", "skipped", Some("no_target"))]
+    );
+}
+
+#[sqlx::test]
+async fn a_switched_off_confirmation_mail_is_logged_without_its_link(pool: PgPool) {
+    let who = person(&pool, "who").await;
+    set_email(&pool, who, false).await;
+    disable(&pool, who, "person.email_confirmation_requested", "email").await;
+    let correlation_id = Uuid::new_v4();
+    let id: i64 = sqlx::query_scalar(
+        "INSERT INTO outbox (event, payload, actor, correlation_id) \
+         VALUES ('person.email_confirmation_requested', $1, $2, $3) RETURNING id",
+    )
+    .bind(json!({
+        "id": who.uuid().to_string(),
+        "confirmation": Uuid::new_v4().to_string(),
+        "secret_token": "geheim"
+    }))
+    .bind(who.uuid())
+    .bind(correlation_id)
+    .fetch_one(&pool)
+    .await
+    .unwrap();
+    let event = Emitted {
+        id,
+        correlation_id,
+        actor: who,
+    };
+
+    let summary = plan(&frame(&pool), &event).await;
+
+    assert_eq!(
+        summary,
+        json!({ "planned": 0, "skipped": 1, "existing": 0 })
+    );
+    assert_eq!(
+        of(&pool, who).await,
+        [row_of("email", "skipped", Some("channel_disabled"))]
+    );
+    let params: Value = sqlx::query_scalar("SELECT params::jsonb FROM notification")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert!(params.get("url").is_none(), "{params}");
+}

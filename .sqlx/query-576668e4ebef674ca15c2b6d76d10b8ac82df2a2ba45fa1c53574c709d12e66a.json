@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM notification_preference WHERE person = $1 AND event = $2 AND channel = $3",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Text",
+        "Text"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "576668e4ebef674ca15c2b6d76d10b8ac82df2a2ba45fa1c53574c709d12e66a"
+}

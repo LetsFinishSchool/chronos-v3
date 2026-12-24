@@ -1,5 +1,7 @@
 //! Zugang zum SMTP-Relay für den E-Mail-Kanal von `chronos worker` aus der Umgebung (#325).
 
+use std::path::PathBuf;
+
 use chronos_channels::{SmtpConfig, SmtpLogin, SmtpTls};
 
 pub const ENV_HOST: &str = "CHRONOS_SMTP_HOST";
@@ -8,6 +10,7 @@ pub const ENV_USER: &str = "CHRONOS_SMTP_USER";
 pub const ENV_PASSWORD: &str = "CHRONOS_SMTP_PASSWORD";
 pub const ENV_FROM: &str = "CHRONOS_SMTP_FROM";
 pub const ENV_TLS: &str = "CHRONOS_SMTP_TLS";
+pub const ENV_CA_FILE: &str = "CHRONOS_SMTP_CA_FILE";
 
 const PORT_STARTTLS: u16 = 587;
 const PORT_IMPLICIT: u16 = 465;
@@ -56,6 +59,7 @@ pub fn from_env(get: impl Fn(&str) -> Option<String>) -> Result<Option<SmtpConfi
         login,
         from,
         tls,
+        ca_file: value(ENV_CA_FILE).map(PathBuf::from),
     }))
 }
 
@@ -140,6 +144,22 @@ mod tests {
             assert!(error.contains(name), "{error}");
             assert!(!error.contains(value), "{error}");
         }
+    }
+
+    #[test]
+    fn the_ca_file_is_optional_and_empty_means_unset() {
+        assert_eq!(config(&MINIMAL).unwrap().unwrap().ca_file, None);
+
+        let mut pairs = MINIMAL.to_vec();
+        pairs.push((ENV_CA_FILE, "  "));
+        assert_eq!(config(&pairs).unwrap().unwrap().ca_file, None);
+
+        pairs.pop();
+        pairs.push((ENV_CA_FILE, "/etc/chronos/smtp-ca/ca.crt"));
+        assert_eq!(
+            config(&pairs).unwrap().unwrap().ca_file,
+            Some(PathBuf::from("/etc/chronos/smtp-ca/ca.crt"))
+        );
     }
 
     #[test]

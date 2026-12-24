@@ -3,8 +3,9 @@
 //! nur Mitglied der Teams mit eigener Zeile. Gelöschte Teams (#33) zählen nicht, auch nicht als
 //! Weg: Eine Zeile in einem gelöschten Unter-Team macht niemanden zum Mitglied des Oberteams.
 //!
-//! `is_member` und `teams_of` setzen dieselbe Regel in SQL um (einmal von oben nach unten, einmal
-//! von unten nach oben); wer sie ändert, ändert beide und [`inherits_membership`].
+//! `is_member`, `teams_of` und `members_of_inherited` setzen dieselbe Regel in SQL um (von oben
+//! nach unten, von unten nach oben und für alle Personen eines Teams); wer sie ändert, ändert
+//! alle und [`inherits_membership`].
 
 use chronos_core::{ActorKind, PersonId};
 use sqlx::PgConnection;
@@ -46,6 +47,33 @@ pub async fn is_member(
     .fetch_one(connection)
     .await?;
     Ok(found)
+}
+
+/// Alle Personen der Art `person` (keine Gäste und Regeln), für die [`is_member`] beim Team gilt,
+/// nach Kennung sortiert. Ein unbekanntes oder gelöschtes Team hat keine.
+pub async fn members_of_inherited(
+    connection: &mut PgConnection,
+    team: TeamId,
+) -> Result<Vec<PersonId>, sqlx::Error> {
+    let rows = sqlx::query_scalar!(
+        r#"WITH RECURSIVE scope (id) AS (
+               SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL
+             UNION
+               SELECT child.id
+               FROM scope
+               JOIN team child ON child.parent_team_id = scope.id
+               WHERE child.deleted_at IS NULL
+           )
+           SELECT DISTINCT membership.person_id AS "person_id!"
+           FROM membership
+           JOIN person ON person.id = membership.person_id
+           WHERE membership.team_id IN (SELECT id FROM scope) AND person.kind = 'person'
+           ORDER BY 1"#,
+        team.uuid()
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().map(PersonId::new).collect())
 }
 
 /// Liefert den Namen des Teams, wenn die Person Mitglied ist (siehe [`is_member`]), und sperrt
