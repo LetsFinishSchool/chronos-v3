@@ -8,6 +8,8 @@ sources:
   - issue:#445
   - designs/wireframes/generator/S50-termin-link-teilen.py
   - designs/wireframes/generator/S73-terminnachrichten.py
+  - issue:#457
+  - designs/wireframes/generator/S53-team-seite-mitglieder.py
   - issue:#392
   - issue:#391
   - issue:#374
@@ -278,3 +280,4 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Entscheidungen (PO prüft im PR):** Kanal ohne Ziel bleibt bedienbar (Wahl wirkt, sobald ein Weg eingerichtet ist), Alert Info und Textlink zu den Karten darüber; nach Fehler springt das Kästchen zurück, Alert statt Wiederholen-Button; Fluent-Schlüssel `notify-pref-*`.
 - **Offen:** M-004 nennt 15 Ereignisarten, S25 zeigt die drei des Planers; Gruppierung bei langer Liste (Mobil Blöcke) ist nicht gezeichnet.
 - Operationsnamen `notification_preference.list|set` und die Prüfung im Zustelllauf sind Planungsstand (Task 394, 395); heute prüft der E-Mail-Rückfall nur die bestätigte Adresse, Task 395 muss ihn an die Einstellung binden.
+- **S53 Team-Seite mit Mitgliederliste (#457, Story 53):** neue Seite `/teams/[id]` (Vorschlag) im App-Rahmen mit Navigationspunkt Teams; Abschnitt „Mitglieder“ mit direkten Mitgliedern, „Gast“ und „Du“ (Team verlassen); **keine Vererbung zwischen Teams** (Entscheidung PO 2026-12-24, Kommentar an #457: keine Zeilen „über Unter-Team“, jeder Eintrag entfernbar außer dem letzten Mitglied, Voraussetzung statt Vererbung: wer einem Unter-Team hinzugefügt wird, muss Mitglied des Oberteams sein). „Mitglied hinzufügen“ nur im Unter-Team, Platzhalter „Einladungslinks (S52)“ (Task 454). Dialoge Entfernen, Verlassen und Hinzufügen (Auswahl mit Suche, Optionsfelder) je mit Normal, Laden, Fehler, Ohne Berechtigung; Meldungen nach den Aktionen; Teamliste nach dem Verlassen. Skript lädt `S239-terminliste.py` (liefert `s9`, `s105`) und `S15-…py` (Dialoginhalte; Dialograhmen mit `framed_dialog(…, "teams")` neu gebaut, weil S15 den Navigationspunkt Termine setzt). **Keine neue S105-Komponente**. Fehlende Symbole: `search`, `user-minus`. Offene Frage an den PO: Zählen Gäste für „letztes Mitglied“ (gezeichnet: nein). Stolperstein: Suchfeldtext in `s105.draw_field` ist immer {text.muted}, darum eigener Zeichner `search_field`.
