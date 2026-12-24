@@ -94,12 +94,48 @@ async fn lists_nothing_without_membership(pool: PgPool) {
     assert!(teams::teams_of(&mut conn, person).await.unwrap().is_empty());
 }
 
-async fn insert_guest(pool: &PgPool) -> PersonId {
+/// Ein Gast mit gültigem Team-Link: Seine Mitgliedschaften zählen nur, solange der Link gilt
+/// (#447). Gibt Gast und Kennung des Links zurück.
+async fn insert_guest_with_link(pool: &PgPool) -> (PersonId, Uuid) {
+    let creator: Uuid =
+        sqlx::query_scalar("INSERT INTO person (kind) VALUES ('person') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name) VALUES ('Einladung') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let link: Uuid = sqlx::query_scalar(
+        "INSERT INTO invite_link (kind, team_id, token_hash, created_by, expires_at) \
+         VALUES ('team', $1, sha256(gen_random_uuid()::text::bytea), $2, \
+                 now() + interval '30 days') RETURNING id",
+    )
+    .bind(team)
+    .bind(creator)
+    .fetch_one(pool)
+    .await
+    .unwrap();
     let id: Uuid = sqlx::query_scalar("INSERT INTO person (kind) VALUES ('guest') RETURNING id")
         .fetch_one(pool)
         .await
         .unwrap();
-    PersonId::new(id)
+    sqlx::query(
+        "INSERT INTO guest (person_id, link_id, session_hash, return_hash) \
+         VALUES ($1, $2, sha256(gen_random_uuid()::text::bytea), \
+                 sha256(gen_random_uuid()::text::bytea))",
+    )
+    .bind(id)
+    .bind(link)
+    .execute(pool)
+    .await
+    .unwrap();
+    (PersonId::new(id), link)
+}
+
+async fn insert_guest(pool: &PgPool) -> PersonId {
+    insert_guest_with_link(pool).await.0
 }
 
 async fn insert_team(pool: &PgPool, name: &str, parent: Option<TeamId>) -> TeamId {
@@ -198,6 +234,72 @@ async fn membership_has_no_effect_on_other_teams_of_the_tree(pool: PgPool) {
     .await;
 
     assert_eq!(answers, [false, true, false, false]);
+}
+
+#[sqlx::test]
+async fn a_guest_membership_ends_with_its_link_everywhere(pool: PgPool) {
+    let (guest, link) = insert_guest_with_link(&pool).await;
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, guest)
+        .await
+        .unwrap();
+    assert!(
+        teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        teams::lock_member_team_shared(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert_eq!(teams::teams_of(&mut conn, guest).await.unwrap().len(), 1);
+
+    sqlx::query("UPDATE invite_link SET revoked_at = now() WHERE id = $1")
+        .bind(link)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    assert!(
+        !teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        !teams::lock_member_team_shared(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        teams::lock_member_team(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(teams::teams_of(&mut conn, guest).await.unwrap().is_empty());
+}
+
+#[sqlx::test]
+async fn a_guest_row_without_a_guest_session_is_no_member(pool: PgPool) {
+    let id: Uuid = sqlx::query_scalar("INSERT INTO person (kind) VALUES ('guest') RETURNING id")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let guest = PersonId::new(id);
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, guest)
+        .await
+        .unwrap();
+
+    assert!(
+        !teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(teams::teams_of(&mut conn, guest).await.unwrap().is_empty());
 }
 
 #[sqlx::test]

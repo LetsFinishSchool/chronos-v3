@@ -144,6 +144,8 @@ pub async fn add_member(
     Ok(result.rows_affected() == 1)
 }
 
+/// Rohe Mitgliedszeilen des Teams. Anders als [`is_member`] zählt das auch Gäste, deren Link
+/// widerrufen oder abgelaufen ist; wer wissen will, wer gerade Mitglied ist, fragt `is_member`.
 pub async fn members_of(
     connection: &mut PgConnection,
     team: TeamId,

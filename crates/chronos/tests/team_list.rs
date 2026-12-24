@@ -16,6 +16,41 @@ async fn join_new_team(pool: &PgPool, name: &str, member: &Principal) -> Uuid {
     team.id.uuid()
 }
 
+/// Bindet den Test-Gast an einen frischen, gültigen Team-Link: Die Mitgliedschaft eines Gastes
+/// zählt nur, solange sein Link gilt (#447). Gibt die Kennung des Links zurück.
+async fn bind_to_valid_link(pool: &PgPool, guest: &Principal) -> Uuid {
+    let creator: Uuid =
+        sqlx::query_scalar("INSERT INTO person (kind) VALUES ('person') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name) VALUES ('Einladung') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let link: Uuid = sqlx::query_scalar(
+        "INSERT INTO invite_link (kind, team_id, token_hash, created_by, expires_at) \
+         VALUES ('team', $1, sha256(gen_random_uuid()::text::bytea), $2, now() + interval '30 days') \
+         RETURNING id",
+    )
+    .bind(team)
+    .bind(creator)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO guest (person_id, link_id, session_hash, return_hash) \
+         VALUES ($1, $2, sha256(gen_random_uuid()::text::bytea), sha256(gen_random_uuid()::text::bytea))",
+    )
+    .bind(guest.id().uuid())
+    .bind(link)
+    .execute(pool)
+    .await
+    .unwrap();
+    link
+}
+
 async fn list(frame: &Frame, caller: &Principal) -> Value {
     let outcome = frame
         .execute(caller, "team.list", json!({}), Uuid::new_v4(), Run::Apply)
@@ -110,6 +145,7 @@ async fn guest_gets_only_the_team_it_is_invited_to(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    bind_to_valid_link(&pool, &guest).await;
     let invited = join_new_team(&pool, "Chor", &guest).await;
     join_new_team(&pool, "Band", &member).await;
 
@@ -316,6 +352,7 @@ async fn guest_in_a_sub_team_sees_only_that_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    bind_to_valid_link(&pool, &guest).await;
     let club = join_new_team(&pool, "Verein", &member).await;
     let choir = join_child_team(&pool, "Chor", club, &guest).await;
 
@@ -330,6 +367,7 @@ async fn guest_sees_neither_sub_teams_nor_a_tree_even_with_two_related_teams(poo
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    bind_to_valid_link(&pool, &guest).await;
     let club = join_new_team(&pool, "Verein", &member).await;
     child_team(&pool, "Orchester", club).await;
     let choir = join_child_team(&pool, "Chor", club, &guest).await;
@@ -346,6 +384,44 @@ async fn guest_sees_neither_sub_teams_nor_a_tree_even_with_two_related_teams(poo
         list(&frame, &guest).await,
         json!({ "teams": [root(choir, "Chor", true), root(club, "Verein", true)] })
     );
+}
+
+#[sqlx::test]
+async fn guest_with_a_revoked_or_expired_link_gets_an_empty_list(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    let link = bind_to_valid_link(&pool, &guest).await;
+    join_new_team(&pool, "Chor", &guest).await;
+    assert_eq!(
+        list(&frame, &guest).await["teams"]
+            .as_array()
+            .unwrap()
+            .len(),
+        1
+    );
+
+    sqlx::query("UPDATE invite_link SET revoked_at = now() WHERE id = $1")
+        .bind(link)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(list(&frame, &guest).await, json!({ "teams": [] }));
+
+    sqlx::query("UPDATE invite_link SET revoked_at = NULL, expires_at = now() - interval '1 second' WHERE id = $1")
+        .bind(link)
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert_eq!(list(&frame, &guest).await, json!({ "teams": [] }));
+}
+
+#[sqlx::test]
+async fn guest_without_a_link_has_no_teams_even_with_a_membership_row(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
+    join_new_team(&pool, "Chor", &guest).await;
+
+    assert_eq!(list(&frame, &guest).await, json!({ "teams": [] }));
 }
 
 #[sqlx::test]

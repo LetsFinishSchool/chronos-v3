@@ -1,14 +1,42 @@
 //! Die zentrale Mitgliedschaftsregel (M-002): Eine Person ist Mitglied eines Teams, wenn sie dort
 //! eine eigene Zeile in `membership` hat. Die Mitgliedschaft wirkt nur auf dieses eine Team, nicht
-//! auf Ober- oder Unter-Teams, auch nicht für Gäste. Gelöschte Teams (#33) zählen nicht.
+//! auf Ober- oder Unter-Teams, auch nicht für Gäste. Ein Gast ist zudem nur Mitglied, solange der Link gilt,
+//! über den er beigetreten ist: Widerruf oder Ablauf des Links lässt alle Mitgliedschaften seiner
+//! Gäste sofort wirkungslos werden. Gelöschte Teams (#33) zählen nicht.
 //!
 //! `is_member`, `teams_of` und `person_members_of` setzen dieselbe Regel in SQL um (für ein Team,
 //! für alle Teams einer Person und für alle Personen eines Teams); wer sie ändert, ändert alle.
+//! Die Gültigkeit des Gast-Links gilt in `is_member` und `teams_of` über `counts_for`;
+//! `person_members_of` kennt nur Personen.
 
-use chronos_core::PersonId;
+use chronos_core::invite_links::{InviteLinkId, is_valid};
+use chronos_core::{ActorKind, PersonId};
 use sqlx::PgConnection;
 
 use super::{Team, TeamId};
+
+/// Zählen die Mitgliedschaften dieser Person überhaupt? Für Personen und die Regel immer; für
+/// einen Gast nur mit Gast-Sitzung und gültigem Link. Ein Gast ohne Gast-Sitzung (es gibt keine
+/// Zeile, die ihn an einen Link bindet) zählt nicht.
+async fn counts_for(connection: &mut PgConnection, person: PersonId) -> Result<bool, sqlx::Error> {
+    let row = sqlx::query!(
+        r#"SELECT person.kind AS "kind!", guest.link_id AS "link_id?"
+           FROM person
+           LEFT JOIN guest ON guest.person_id = person.id
+           WHERE person.id = $1"#,
+        person.uuid()
+    )
+    .fetch_optional(&mut *connection)
+    .await?;
+    match row {
+        None => Ok(false),
+        Some(row) if row.kind != ActorKind::Guest.as_db() => Ok(true),
+        Some(row) => match row.link_id {
+            Some(link) => is_valid(connection, InviteLinkId::new(link)).await,
+            None => Ok(false),
+        },
+    }
+}
 
 /// Hat die Person eine eigene Zeile in `membership` für das Team? Ein unbekanntes oder
 /// gelöschtes Team ergibt `false`.
@@ -17,6 +45,9 @@ pub async fn is_member(
     person: PersonId,
     team: TeamId,
 ) -> Result<bool, sqlx::Error> {
+    if !counts_for(&mut *connection, person).await? {
+        return Ok(false);
+    }
     let found = sqlx::query_scalar!(
         r#"SELECT EXISTS (
                SELECT 1
@@ -101,6 +132,9 @@ pub async fn teams_of(
     connection: &mut PgConnection,
     person: PersonId,
 ) -> Result<Vec<Team>, sqlx::Error> {
+    if !counts_for(&mut *connection, person).await? {
+        return Ok(Vec::new());
+    }
     let rows = sqlx::query!(
         r#"SELECT team.id, team.name, team.parent_team_id
            FROM membership
