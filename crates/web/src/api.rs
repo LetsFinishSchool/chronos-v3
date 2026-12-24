@@ -17,11 +17,13 @@ use axum::{
     response::{IntoResponse, Response},
     routing::{get, post},
 };
+use chronos_core::guest::GuestStore;
 use chronos_core::{Error, ErrorCode, Frame, Principal, Registration, Run};
 use serde_json::{Value, json};
 use uuid::Uuid;
 
 use crate::auth::{Auth, NO_STORE, SessionLookup, require_origin};
+use crate::guest;
 use crate::{Instance, InstanceLabel};
 
 const OPERATIONS_PATH: &str = "/api/v1/operations/{name}";
@@ -39,12 +41,18 @@ pub(crate) const MAX_BODY_BYTES: usize = 2 * 1024 * 1024;
 #[derive(Clone)]
 struct ApiState {
     frame: Frame,
+    guests: GuestStore,
     /// Ohne `Auth` gibt es keine Sitzungen (nur außerhalb der Produktion).
     auth: Option<Arc<Auth>>,
     instance: Instance,
 }
 
-pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>, instance: Instance) -> Router {
+pub(crate) fn routes(
+    frame: Frame,
+    auth: Option<Arc<Auth>>,
+    guests: GuestStore,
+    instance: Instance,
+) -> Router {
     let mut routes = Router::new()
         .route(OPERATIONS_PATH, post(call_operation))
         .route(SESSION_PATH, get(session_state))
@@ -59,6 +67,7 @@ pub(crate) fn routes(frame: Frame, auth: Option<Arc<Auth>>, instance: Instance) 
     }
     routes.with_state(ApiState {
         frame,
+        guests,
         auth,
         instance,
     })
@@ -81,7 +90,7 @@ pub(crate) async fn route_not_found() -> Response {
 
 /// Methodenprüfung und Bodygrenze beantwortet axum, bevor der Handler läuft. Der Layer ersetzt
 /// diese Antworten durch das Fehlerformat; der Handler selbst liefert diese Status nie.
-async fn framework_rejections_as_errors(request: Request, next: Next) -> Response {
+pub(crate) async fn framework_rejections_as_errors(request: Request, next: Next) -> Response {
     let response = next.run(request).await;
     let code = match response.status() {
         StatusCode::METHOD_NOT_ALLOWED => ErrorCode::MethodNotAllowed,
@@ -188,21 +197,37 @@ fn malformed_body(name: &str) -> Error {
     Error::new(code).with("operation", name)
 }
 
-/// Quelle des Akteurs: das Sitzungs-Cookie. Der Testmodus ist die zweite Quelle und gilt nur,
-/// wenn die Anfrage kein Sitzungs-Cookie trägt; ein ungültiges Cookie fällt nie auf ihn zurück.
-/// Der Rahmen verweigert den Test-Principal in Produktion, dann ist die Anfrage nicht angemeldet.
+/// Quellen des Akteurs in dieser Reihenfolge: das Sitzungs-Cookie einer Person, das Gast-Cookie,
+/// im Testmodus der Test-Principal. Dieser gilt nur, wenn die Anfrage gar kein Cookie trägt; ein
+/// ungültiges Cookie fällt nie auf ihn zurück. Der Rahmen verweigert den Test-Principal in
+/// Produktion, dann ist die Anfrage nicht angemeldet.
 async fn principal(state: &ApiState, headers: &HeaderMap) -> Result<Principal, Error> {
+    let mut cookie_seen = false;
     if let Some(auth) = &state.auth {
         match auth.lookup(headers).await {
             Ok(SessionLookup::Found(principal)) => return Ok(principal),
-            // Unbekannt, beendet oder abgelaufen: eine Antwort, die nichts davon verrät.
-            Ok(SessionLookup::Unknown) => return Err(Error::new(ErrorCode::Unauthenticated)),
+            // Unbekannt, beendet oder abgelaufen: nur ein gültiges Gast-Cookie rettet die Anfrage.
+            Ok(SessionLookup::Unknown) => cookie_seen = true,
             Ok(SessionLookup::NoCookie) => {}
             Err(error) => {
                 tracing::error!(%error, "session lookup failed");
                 return Err(Error::new(ErrorCode::Internal));
             }
         }
+    }
+    if let Some(cookie) = guest::cookie_token(headers) {
+        return match state.guests.resolve(&cookie).await {
+            Ok(Some(principal)) => Ok(principal),
+            // Unbekannt, widerrufen oder abgelaufen sieht gleich aus.
+            Ok(None) => Err(Error::new(ErrorCode::Unauthenticated)),
+            Err(error) => {
+                tracing::error!(%error, "guest lookup failed");
+                Err(Error::new(ErrorCode::Internal))
+            }
+        };
+    }
+    if cookie_seen {
+        return Err(Error::new(ErrorCode::Unauthenticated));
     }
     match state.frame.test_principal().await {
         Err(error) if error.code == ErrorCode::TestPrincipalForbidden => {
@@ -214,7 +239,7 @@ async fn principal(state: &ApiState, headers: &HeaderMap) -> Result<Principal, E
 
 /// Bewusst ohne Auffangzweig: Ein neuer Fehlercode zwingt zu einer Entscheidung über den Status.
 /// Berechtigung (403) und Konflikt (409) haben noch keinen Code; sie kommen mit ihm hierher.
-const fn status_of(code: ErrorCode) -> StatusCode {
+pub(crate) const fn status_of(code: ErrorCode) -> StatusCode {
     match code {
         ErrorCode::Unauthenticated => StatusCode::UNAUTHORIZED,
         ErrorCode::TestPrincipalForbidden | ErrorCode::InvalidOrigin => StatusCode::FORBIDDEN,
@@ -234,7 +259,7 @@ const fn hides_details(code: ErrorCode) -> bool {
     matches!(code, ErrorCode::Database | ErrorCode::Internal)
 }
 
-fn error_body(error: &Error, correlation_id: Uuid) -> Value {
+pub(crate) fn error_body(error: &Error, correlation_id: Uuid) -> Value {
     let params = if hides_details(error.code) {
         Default::default()
     } else {
@@ -248,7 +273,7 @@ fn error_body(error: &Error, correlation_id: Uuid) -> Value {
 }
 
 /// Jede Antwort der API hängt von der Sitzung ab und wird nie zwischengespeichert.
-fn answer(status: StatusCode, body: Value, correlation_id: Uuid) -> Response {
+pub(crate) fn answer(status: StatusCode, body: Value, correlation_id: Uuid) -> Response {
     let mut response = (
         status,
         [(CORRELATION_HEADER, correlation_id.to_string())],

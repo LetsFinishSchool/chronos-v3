@@ -7,10 +7,11 @@ use std::time::Duration;
 use axum::http::{HeaderMap, HeaderValue, header::COOKIE};
 
 pub(super) const SESSION: &str = "__Host-chronos_session";
+pub(crate) const GUEST: &str = "__Host-chronos_guest";
 pub(super) const LOGIN_STATE: &str = "__Host-chronos_login";
 
 /// Wert des Cookies `name`; bei mehreren Köpfen oder gleichnamigen Cookies gilt das erste.
-pub(super) fn read(headers: &HeaderMap, name: &str) -> Option<String> {
+pub(crate) fn read(headers: &HeaderMap, name: &str) -> Option<String> {
     headers
         .get_all(COOKIE)
         .iter()
@@ -23,7 +24,7 @@ pub(super) fn read(headers: &HeaderMap, name: &str) -> Option<String> {
 
 /// `Set-Cookie` für einen Wert aus `A–Z a–z 0–9 - _ .`; jeder andere Wert wäre ein Fehler im
 /// Aufrufer und liefert `None`.
-pub(super) fn set(name: &str, value: &str, max_age: Duration) -> Option<HeaderValue> {
+pub(crate) fn set(name: &str, value: &str, max_age: Duration) -> Option<HeaderValue> {
     let safe = value
         .bytes()
         .all(|b| b.is_ascii_alphanumeric() || matches!(b, b'-' | b'_' | b'.'));

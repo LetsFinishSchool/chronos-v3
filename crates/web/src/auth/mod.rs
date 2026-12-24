@@ -4,7 +4,7 @@
 //! sprechen mit dem Browser (Weiterleitungen, Cookies) und dem Identitätsdienst. Konten und
 //! Sitzungen liegen in `chronos_core::session`, das Protokoll im Adapter `identity`.
 
-mod cookie;
+pub(crate) mod cookie;
 mod guard;
 
 use std::sync::Arc;

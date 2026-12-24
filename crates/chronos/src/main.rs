@@ -229,8 +229,9 @@ async fn serve() -> Result<(), Failure> {
     chronos_web::serve(
         listener,
         &frontend,
-        Frame::new(pool, environment),
+        Frame::new(pool.clone(), environment),
         auth,
+        chronos_core::guest::GuestStore::new(pool),
         instance,
         shutdown,
     )
