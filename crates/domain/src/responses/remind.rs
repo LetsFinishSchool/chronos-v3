@@ -21,7 +21,8 @@ const DAYS3_HOURS: i32 = 3 * 24;
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct RemindDue {
     /// Point in time the reminders are computed for, RFC 3339 in UTC; default is the database
-    /// clock. Only the tests set it.
+    /// clock. The worker passes the scheduled time of its daily run, so a later catch-up finds the
+    /// same appointments.
     pub now: Option<String>,
 }
 

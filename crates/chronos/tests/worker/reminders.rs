@@ -135,6 +135,10 @@ async fn a_start_after_eight_catches_up_the_missed_run_but_a_restart_adds_nothin
     wait_for_events(&pool, 1).await;
     stop(handle, &token).await;
 
+    // Later that day a restart finds the window of 08:00, not that of its own start: an
+    // appointment that enters the week only after 08:00 waits for tomorrow.
+    clock.set("2027-01-15T15:00:00Z");
+    add_meeting(&pool, team, "2027-01-22T10:00:00Z").await;
     let (handle, token) = start(&pool, &clock);
     tokio::time::sleep(QUIET).await;
     stop(handle, &token).await;
