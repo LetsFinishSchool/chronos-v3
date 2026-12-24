@@ -1844,6 +1844,55 @@
       }
     },
     {
+      "description": "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).",
+      "mode": "write",
+      "name": "message.delete",
+      "params": {
+        "$defs": {
+          "MessageId": {
+            "description": "Identifier of a message.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `message.delete`.",
+        "properties": {
+          "message_id": {
+            "$ref": "#/$defs/MessageId",
+            "description": "Identifier of the message to delete."
+          }
+        },
+        "required": [
+          "message_id"
+        ],
+        "title": "DeleteMessage",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "MessageId": {
+            "description": "Identifier of a message.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Result of `message.delete`.",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/MessageId",
+            "description": "Identifier of the deleted message."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "MessageDeleted",
+        "type": "object"
+      }
+    },
+    {
       "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller.",
       "mode": "read",
       "name": "message.list",

@@ -21,6 +21,8 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  MessageDeleteParams,
+  MessageDeleteResult,
   MessageListParams,
   MessageListResult,
   NotificationClaimParams,
@@ -88,6 +90,7 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "notification.claim": { params: NotificationClaimParams; result: NotificationClaimResult };
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
@@ -128,6 +131,7 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "message.delete",
   "message.list",
   "notification.claim",
   "notification.plan",
