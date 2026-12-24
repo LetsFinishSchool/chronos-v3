@@ -77,6 +77,7 @@ async fn count(pool: &PgPool, table: &str) -> i64 {
         "membership" => "SELECT count(*) FROM membership",
         "appointment" => "SELECT count(*) FROM appointment",
         "response" => "SELECT count(*) FROM response",
+        "response_reminder" => "SELECT count(*) FROM response_reminder",
         "history" => "SELECT count(*) FROM history",
         "outbox" => "SELECT count(*) FROM outbox",
         other => panic!("unknown table {other}"),
@@ -630,4 +631,41 @@ async fn removes_reports_and_message_history_of_purged_appointments(pool: PgPool
             .await
             .unwrap();
     assert_eq!(history, [messages[1]]);
+}
+
+async fn add_reminder(pool: &PgPool, appointment: Uuid, stage: &str) {
+    sqlx::query(
+        "INSERT INTO response_reminder (appointment_id, stage, starts_at) \
+         SELECT id, $2, starts_at FROM appointment WHERE id = $1",
+    )
+    .bind(appointment)
+    .bind(stage)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
+/// Regressionsfall zu #507: Der Fremdschlüssel `response_reminder.appointment_id` darf das
+/// Entfernen der Termine nicht mit `23503` scheitern lassen.
+#[sqlx::test]
+async fn removes_reminders_of_purged_appointments_and_keeps_the_others(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let old_appointment = add_appointment(&pool, expired, "planned", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    for appointment in [old_appointment, kept] {
+        add_reminder(&pool, appointment, "week").await;
+        add_reminder(&pool, appointment, "days3").await;
+    }
+    delete_days_ago(&pool, &[expired], 31).await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 1, "purged_appointments": 1 })
+    );
+    assert_eq!(count(&pool, "response_reminder").await, 2);
 }
