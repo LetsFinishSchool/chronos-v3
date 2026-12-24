@@ -6,7 +6,9 @@ use std::sync::atomic::{AtomicUsize, Ordering};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
-use chronos_channels::{Channel, ChannelError, Charge, Message, Outcome, Target};
+use chronos_channels::testing::{ACCEPT, mock_server};
+use chronos_channels::{Channel, ChannelError, Charge, EmailChannel, Message, Outcome, Target};
+use chronos_core::costs::NoopCostSink;
 use chronos_core::{ConsumerRegistry, Environment, Error, Frame, Outbox, OutboxEvent, PersonId};
 use chronos_domain::notifications::{Planned, Planner};
 use chronos_domain::register_planner;
@@ -682,4 +684,38 @@ async fn a_push_that_fails_for_good_gets_no_email_when_email_is_switched_off(poo
         .unwrap();
     assert_eq!(channels, ["push"]);
     assert_eq!(email.calls(), 0);
+}
+
+/// Ein echter E-Mail-Kanal gegen einen lokalen SMTP-Server statt eines Testkanals (#478).
+fn smtp_registry(port: u16) -> ChannelRegistry {
+    let channel =
+        EmailChannel::plaintext_for_tests(port, "Chronos <chronos@example.org>", NoopCostSink)
+            .unwrap();
+    let mut registry = ChannelRegistry::new();
+    registry.register(channel);
+    registry
+}
+
+#[sqlx::test]
+async fn a_pending_email_row_is_sent_through_the_smtp_relay(pool: PgPool) {
+    let (port, relay) = mock_server(ACCEPT).await;
+    let recipient = person(&pool, Some("de"), true, false).await;
+    let id = pending(&pool, recipient, "email", KIND).await;
+
+    drain(&pool, &smtp_registry(port), &instant_config()).await;
+
+    assert_eq!(state(&pool, id).await, ("sent".to_owned(), 1, None));
+    let received = relay.await.unwrap();
+    assert!(received.contains("RCPT TO:<p@example.org>"), "{received}");
+    assert!(received.contains("Hallo Ada"), "{received}");
+}
+
+#[sqlx::test]
+async fn an_email_row_stays_pending_without_an_email_channel(pool: PgPool) {
+    let recipient = person(&pool, Some("de"), true, false).await;
+    let id = pending(&pool, recipient, "email", KIND).await;
+
+    drain(&pool, &ChannelRegistry::new(), &instant_config()).await;
+
+    assert_eq!(state(&pool, id).await, ("pending".to_owned(), 0, None));
 }
