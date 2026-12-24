@@ -30,7 +30,7 @@ pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
 pub use delete::{
     AppointmentDelete, AppointmentDeleted, DeleteAppointment, DeletedAppointment,
-    delete_appointment, delete_appointments_of_teams,
+    delete_appointment, delete_appointments_of_teams, restore_appointments_of_teams,
 };
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};

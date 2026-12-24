@@ -18,6 +18,7 @@ mod membership;
 mod purge;
 mod remove_member;
 mod rename;
+mod restore;
 mod tree;
 
 pub use add_member::{
@@ -37,6 +38,7 @@ pub use membership::{
 pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
 pub use remove_member::{MemberRemoved, RemoveMember, TeamRemoveMember};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
+pub use restore::{RestoreTeam, TeamRestore, TeamRestored};
 pub use tree::{ancestors_of, descendants_of};
 
 /// Höchstlänge eines Teamnamens in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
