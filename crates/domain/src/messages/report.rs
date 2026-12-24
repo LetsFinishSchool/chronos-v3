@@ -102,6 +102,7 @@ impl Operation for MessageReport {
         .await?;
         if inserted.is_some() {
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "message.report".to_owned(),
                 object_kind: "message".to_owned(),
                 object_id: id.uuid(),
