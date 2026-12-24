@@ -1,0 +1,91 @@
+---
+source: crates/chronos/tests/team_members.rs
+expression: "operation_description(\"team.members\")"
+---
+{
+  "description": "Lists the members of a team: people with their own membership in exactly this team and guests whose link is still valid. Membership is not inherited between teams, so members of sub-teams or parent teams are not listed. Every member of the team may read it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Sorted by name, at most 500 entries, `truncated` tells whether there are more. No e-mail addresses.",
+  "mode": "read",
+  "name": "team.members",
+  "params": {
+    "$defs": {
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `team.members`.",
+    "properties": {
+      "team_id": {
+        "$ref": "#/$defs/TeamId",
+        "description": "Identifier of the team."
+      }
+    },
+    "required": [
+      "team_id"
+    ],
+    "title": "ListMembers",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "TeamMember": {
+        "description": "A member of the team.",
+        "properties": {
+          "guest": {
+            "description": "Whether the member is a guest (joined through a team link without an account).",
+            "type": "boolean"
+          },
+          "name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+          },
+          "person_id": {
+            "description": "Identifier of the person.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "self": {
+            "description": "Whether this is the caller.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "person_id",
+          "name",
+          "guest",
+          "self"
+        ],
+        "type": "object"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "members": {
+        "description": "At most 500 members, sorted by name (case-insensitive, people without a name last),\nthen by identifier.",
+        "items": {
+          "$ref": "#/$defs/TeamMember"
+        },
+        "type": "array"
+      },
+      "truncated": {
+        "description": "Whether there are more members than listed.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "members",
+      "truncated"
+    ],
+    "title": "MembersListed",
+    "type": "object"
+  }
+}

@@ -11,6 +11,7 @@ mod create;
 mod delete;
 mod delete_preview;
 mod list;
+mod members;
 mod membership;
 mod purge;
 mod rename;
@@ -20,6 +21,7 @@ pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_tree};
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use members::{ListMembers, MembersListed, TeamMember, TeamMembers};
 pub use membership::{
     is_member, lock_member_team, lock_member_team_shared, person_members_of, teams_of,
 };
