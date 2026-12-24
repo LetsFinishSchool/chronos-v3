@@ -1,0 +1,306 @@
+"""Wireframe zu Story 51 „Als Gast ohne Konto antworten“ (Task 450).
+
+Dieses Skript ist die Quelle von S51-gastseite.excalidraw und S51-gastseite.svg.
+Wird die Excalidraw-Datei im Editor von Hand bearbeitet, dieses Skript danach nicht mehr ausführen:
+Es überschreibt beide Dateien und die Handarbeit geht verloren.
+
+Die Gastseite hat einen eigenen, schlanken Rahmen (Logo, keine Navigation). Termin-Detail, Antwortblock,
+Antwortübersicht und Terminzeilen kommen aus S239-termin-detail.py, S18-antwort-setzen.py und
+S19-antwortuebersicht.py, Button, Alert, Eingabefeld und Logo aus S105-basiskomponenten.py, Rahmenlayout aus
+S239-terminliste.py.
+
+Aufruf: python3 -I designs/wireframes/generator/S51-gastseite.py
+"""
+import importlib.util
+import os
+import sys
+
+# -I nimmt das Skriptverzeichnis nicht in sys.path auf.
+GENERATOR_DIR = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, GENERATOR_DIR)
+
+
+def load(filename):
+    """Lädt ein Nachbarskript; die Dateinamen haben einen Bindestrich und sind nicht importierbar."""
+    spec = importlib.util.spec_from_file_location(filename, os.path.join(GENERATOR_DIR, filename))
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+s18 = load("S18-antwort-setzen.py")
+s19 = load("S19-antwortuebersicht.py")
+sd = s18.sd
+tl = s18.tl
+s9 = s18.s9
+s105 = s18.s105
+
+T = s105.T
+Pen = s105.Pen
+CONTROL = s105.CONTROL
+
+PRIMARY = s105.BUTTON_VARIANTS[0]
+SECONDARY = s105.BUTTON_VARIANTS[1]
+ALERT_INFO = s105.ALERT_VARIANTS[0]
+ALERT_SUCCESS = s105.ALERT_VARIANTS[1]
+ALERT_WARNING = s105.ALERT_VARIANTS[2]
+ALERT_ERROR = s105.ALERT_VARIANTS[3]
+
+NARROW = "size.text-max"  # Einstiegsseiten: schmale Spalte, ein Feld und ein Button
+MIN_HEIGHT = 440
+LOADING = "Lädt …"
+NAME_MAX = 64  # wie person.update_profile (wiki/code/profil.md)
+GUEST_SUFFIX = "(Gast)"
+
+TEAM_NAME = "Jugendkreis"
+EVENT = sd.DETAIL_MEETING
+GUEST_NAME = "Anna Berg"
+
+BTN_NAME_NEXT = dict(PRIMARY, key="guest-name-submit", sample="Weiter", icon="arrow-right")
+BTN_RETRY = dict(SECONDARY, key="guest-retry", sample="Erneut versuchen", icon="refresh-cw")
+
+NAME_SPEC = dict(hint="Alle, die diesen Termin sehen, können deinen Namen lesen.",
+                 error="Bitte gib deinen Namen an.")
+NAME_SPEC_TOO_LONG = dict(NAME_SPEC, error="Der Name darf höchstens %d Zeichen lang sein." % NAME_MAX)
+TOO_LONG_NAME = "Anna Katharina Elisabeth Charlotte von Berg-Hohenstein-Rosenthal zu Nordhausen-Südfeld"
+
+
+# --- Rahmen der Gastseite -----------------------------------------------------------
+
+def draw_guest_header(pen, x, y, width, side):
+    """Kopfzeile nur mit Logo: keine Navigation, kein „Anmelden“, kein Konto-Knopf."""
+    _, logo_h = s105.draw_logo()(Pen(), 0, 0)
+    s105.draw_logo()(pen, x + side, y + (s105.BAR_HEIGHT - logo_h) / 2)
+
+
+def guest_screen(parts_factory, max_width=None):
+    """Seite im Gast-Rahmen: Kopfzeile mit Logo, Inhalt mittig in der Spalte (NARROW oder max_width in px)."""
+    def draw(pen, x, y, bp):
+        side = T.px(bp["side"])
+        column = min(bp["width"] - 2 * side, max_width or T.px(NARROW))
+        parts = parts_factory(column, bp)
+        top = s105.BAR_HEIGHT + T.px(s9.FRAME_TOP)
+        height = max(MIN_HEIGHT, top + s9.stack(Pen(), 0, 0, parts) + T.px("space.8"))
+        pen.rect(x, y, bp["width"], height, fill=T.color("bg.page"), stroke=s105.CHROME_STROKE)
+        draw_guest_header(pen, x, y, bp["width"], side)
+        s9.stack(pen, x + (bp["width"] - column) / 2, y + top, parts)
+        return height
+    return draw
+
+
+def layout_line(screen, bp):
+    column = screen.get("column", "{%s}" % NARROW)
+    return ("%s: Seite {bg.page} mit Gast-Rahmen (Platzhalter: Kopfzeile mit Logo aus S105, ohne Navigation, ohne"
+            " „Anmelden“), Inhalt mittig in höchstens %s; Rand oben {%s}, seitlich {%s}"
+            % (bp["range"], column, s9.FRAME_TOP, bp["side"]))
+
+
+tl.layout_line = layout_line
+
+
+# --- Bausteine ----------------------------------------------------------------------
+
+def title_style(bp):
+    return "heading-h2" if s9.is_mobile(bp) else "heading-h1"
+
+
+def block(*items):
+    """Mehrere Zeichner mit Abstand space.4 zu einem Teil zusammenfassen."""
+    def draw(pen, x, y):
+        top = y
+        for n, item in enumerate(items):
+            if n:
+                y += T.px("space.4")
+            y += item(pen, x, y)
+        return y - top
+    return draw
+
+
+def text_part(width, text, style, color):
+    return lambda pen, x, y: pen.text(x, y, text, style, color, width=width)[1]
+
+
+def button_part(variant, state="normal"):
+    return lambda pen, x, y: s9.button(pen, variant, state, x, y)[1]
+
+
+def alert_part(width, variant, text):
+    return lambda pen, x, y: s9.draw_alert(pen, x, y, width, variant, text, False)[1]
+
+
+def draw_name_field(pen, x, y, width, state, value, spec):
+    """Textfeld „Dein Name“ mit Hinweis oder Fehlermeldung; leerer Wert zeigt den Platzhalter."""
+    gap = T.px("space.1")
+    cy = y + pen.text(x, y, "Dein Name", "body-s-semibold", "text.primary")[1] + gap
+    s105.draw_control_box(pen, x, cy, width, s105.CONTROL_HEIGHT, state)
+    text, color = (value, "text.primary") if value else ("Vor- und Nachname", "text.muted")
+    pen.text(x + T.px("space.3"), cy + (s105.CONTROL_HEIGHT - 24) / 2,
+             s9.fit_one_line(text, width - 2 * T.px("space.3")), "body-m-regular", color)
+    cy += s105.CONTROL_HEIGHT
+    message_state = "Fehler" if state == "Fehler" else "mit Hinweistext"
+    cy += gap + s105.draw_message(pen, x, cy + gap, width, spec, message_state)
+    return cy - y
+
+
+def name_step(width, bp, heading, field=("normal", "", NAME_SPEC), button_state="normal", alert=None, lead=None):
+    """Schritt 1: Hinweis auf den Link („Einladung“ mit Termin oder Team), Name, Weiter."""
+    def head(pen, x, y):
+        cy = y + pen.text(x, y, lead or "Du bist eingeladen", "body-s-semibold", "text.secondary", width=width)[1]
+        cy += T.px("space.1")
+        cy += pen.text(x, cy, heading, title_style(bp), "text.primary", width=width)[1]
+        cy += T.px("space.3")
+        cy += pen.text(x, cy, "Sag uns, wie du heißt, und antworte dann. Du brauchst dafür kein Konto.",
+                       "body-m-regular", "text.secondary", width=width)[1]
+        return cy - y
+    parts = [head]
+    if alert:
+        parts.append(alert_part(width, *alert))
+    parts += [lambda pen, x, y: draw_name_field(pen, x, y, width, *field), button_part(BTN_NAME_NEXT, button_state)]
+    return parts
+
+
+def uniform_error_page(width, bp):
+    """Eine Seite für widerrufen, abgelaufen und unbekannt: ohne Daten, ohne Hinweis auf den Grund."""
+    def message(pen, x, y):
+        h = pen.text(x, y, "Dieser Link funktioniert nicht", title_style(bp), "text.primary", width=width)[1]
+        h += T.px("space.3")
+        return h + pen.text(x, y + h, "Er ist abgelaufen, wurde zurückgezogen oder stimmt nicht. Frag bei der"
+                            " Person nach, die ihn dir geschickt hat, ob es einen neuen gibt.",
+                            "body-m-regular", "text.secondary", width=width)[1]
+    return [message]
+
+
+def loading_page(width, bp):
+    return [text_part(width, LOADING, "body-s-regular", "text.muted")]
+
+
+# --- Zustände -----------------------------------------------------------------------
+
+SCREENS = []
+
+ENTRY_NOTE = (
+    "Einstieg /gast#token (Termin-Link) und /beitreten#token (Team-Link): eigene, schlanke Seite ohne Router (ADR-007),"
+    " nur Logo in der Kopfzeile. Das Token steht im Fragment und wird sofort mit history.replaceState aus der"
+    " Adresszeile entfernt; es geht nie an den Server außer im POST /guest/session.")
+
+SCREENS += [
+    dict(caption="Einstieg · Zustand Laden (Link wird geprüft)", draw=guest_screen(loading_page), page=True, notes=[
+        ENTRY_NOTE,
+        "Nach dem Öffnen steht sofort list-loading „Lädt …“ ({typography.style.body-s-regular}, {text.muted},"
+        " role=status) in der Spalte, bis POST /guest/session antwortet. Kein Spinner, keine Daten. Die Seite wartet"
+        " nicht auf das Laden von Schriften; Texte stammen aus dem eigenen kleinen Katalog (G-4).",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Normal (Name)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, EVENT["title"])), page=True, notes=[
+        "Schritt 1 von 2, Antwort auf state „needs_name“ (nur Titel des Termins bzw. Name des Teams, sonst nichts"
+        " vom Server). Reihenfolge: guest-name-lead „Du bist eingeladen“ ({typography.style.body-s-semibold},"
+        " {text.secondary}), h1 mit dem Titel ({typography.style.heading-h1}, auf Mobil {typography.style.heading-h2},"
+        " {text.primary}), guest-name-intro ({typography.style.body-m-regular}, {text.secondary}), Feld, Button."
+        " Abstand Kopf–Feld {space.4}, Titelabstand {space.1} und {space.3}.",
+        "Ein Feld: Textfeld guest-name-label „Dein Name“ (S105-Eingabefeld, Höhe {size.control}, Rahmen"
+        " {border.control}) mit Hinweis guest-name-hint ({typography.style.body-s-regular}, {text.secondary}):"
+        " Der Name ist für alle sichtbar, die den Termin sehen. Autocomplete=name, Sprache der Seite aus der"
+        " Browsersprache (Rückfall Deutsch). Enter im Feld sendet.",
+        "Button primär guest-name-submit „Weiter“ mit arrow-right ({brand.primary}, {text.on-brand}, Höhe"
+        " {size.control}, Pille). Er speichert den Namen und legt Cookie und Rückkehr-Link an (POST /guest/session"
+        " mit name); danach folgt die Terminseite. Interaktion 1: Namen eingeben, 2: „Weiter“, 3: Zusage oder Absage"
+        " (QA-005, drei Interaktionen bis zur gespeicherten Antwort).",
+        "Die Seite bietet nichts außer dem Namen an: kein Menü, keine Links in Mitgliederbereiche, keine Anmeldung.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Normal (Name ausgefüllt)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, EVENT["title"], field=("Fokus", GUEST_NAME, NAME_SPEC))),
+         page=True, notes=[
+        "Feld mit Fokus (2 px Ring {focus.ring}, Abstand 2 px) und eingetipptem Namen in {text.primary}. Der Button"
+        " ist immer bedienbar; ein leeres Feld meldet erst beim Senden (nächster Zustand), damit niemand vor"
+        " einem grauen Button steht.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Fehler (Name ungültig)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, EVENT["title"], field=("Fehler", "", NAME_SPEC))),
+         page=True, notes=[
+        "Name leer (validation_error, field name, reason empty): Feld mit Rahmen {border.danger} 2 px, darunter"
+        " circle-x ({size.icon-sm}) und guest-name-error-empty „Bitte gib deinen Namen an.“ in {text.danger}; der"
+        " Fokus springt ins Feld, die Meldung hängt per aria-describedby am Feld. Die Farbe ist nie der einzige"
+        " Träger (K-012 Regel 2). Leerzeichen am Rand zählen nicht (getrimmt, wie person.update_profile).",
+        "Zu lang (reason too_long, max 64): dieselbe Darstellung mit guest-name-error-too-long „Der Name darf"
+        " höchstens 64 Zeichen lang sein.“; die Zahl kommt aus dem Fehler des Servers.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Fehler (Name ungültig, zu lang)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, EVENT["title"],
+                                                   field=("Fehler", TOO_LONG_NAME, NAME_SPEC_TOO_LONG))),
+         page=True, notes=[
+        "Zu lange Eingabe: das Feld scrollt waagerecht, es bricht nicht um (im Wireframe mit „…“ gekürzt)."
+        " Der Name wird nicht abgeschnitten, die Person kürzt selbst.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Laden (Name wird gespeichert)",
+         draw=guest_screen(lambda w, bp: name_step(w, bp, EVENT["title"], field=("normal", GUEST_NAME, NAME_SPEC),
+                                                   button_state="laden")), page=True, notes=[
+        "Button im Zustand laden (S105: Text „Lädt …“, deaktiviert, aria-busy), das Feld bleibt, ist aber nicht"
+        " änderbar. Ein zweiter Klick legt keinen zweiten Gast an. Das dauert nur einen Augenblick.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Fehler (Speichern fehlgeschlagen)",
+         draw=guest_screen(lambda w, bp: name_step(
+             w, bp, EVENT["title"], field=("normal", GUEST_NAME, NAME_SPEC),
+             alert=(ALERT_ERROR, "Das hat nicht geklappt. Bitte versuche es noch einmal."))), page=True, notes=[
+        "Netz- oder Serverfehler beim Senden: Alert Fehler guest-error ohne Schließen (S105, role=alert) über dem"
+        " Feld; Name und Button bleiben, „Weiter“ versucht es erneut. Kein eigener Button „Erneut versuchen“, die"
+        " Eingabe geht nicht verloren. Der Text nennt keine Einzelheiten.",
+    ]),
+    dict(caption="Einstieg · Schritt 1 · Zustand Normal (Cookie verloren)",
+         draw=guest_screen(lambda w, bp: name_step(
+             w, bp, EVENT["title"], alert=(ALERT_INFO, "Hast du schon geantwortet? Öffne dann deinen persönlichen"
+                                                       " Rückkehr-Link, statt den Namen noch einmal anzugeben."))),
+         page=True, notes=[
+        "Cookie verloren (anderes Gerät, Browserdaten gelöscht): Der Server erkennt das nicht und zeigt dasselbe"
+        " needs_name; wer schon geantwortet hat, würde sonst als zweiter Gast erscheinen. Darum steht immer, nicht"
+        " nur im Fehlerfall, ein Alert Info guest-name-returning ohne Schließen (S105, Ersatzfarben wie dort"
+        " vermerkt) über dem Feld, der auf den Rückkehr-Link verweist. Wortlaut Vorschlag.",
+        "Der Rückkehr-Link /gast/zurueck#token tauscht ein neues Cookie, die Antwort bleibt (Rückkehr-Seite siehe"
+        " weiter unten). Wer den Link nicht mehr hat, antwortet als neuer Gast; der alte Eintrag bleibt in der"
+        " Übersicht, bis der Termin stattgefunden hat und anonymisiert wird (Entscheidung PO 2026-12-24).",
+    ]),
+    dict(caption="Einstieg · Zustand Ohne Berechtigung (Link widerrufen, abgelaufen oder unbekannt)",
+         draw=guest_screen(uniform_error_page), page=True, notes=[
+        "Eine einheitliche Seite für jeden unbrauchbaren Link (Entscheidung PO 2026-12-24): widerrufen, abgelaufen"
+        " (Termin-Link: Terminende + 30 Tage, Team-Link: 30 Tage) und unbekannt sehen gleich aus, auch in Status"
+        " und Antwort des Servers (404 not_found). Kein Alert, es ist kein Systemfehler; kein Button, kein Link,"
+        " kein Datum und kein Titel.",
+        "h1 guest-invalid-title „Dieser Link funktioniert nicht“ ({typography.style.heading-h1}, auf Mobil"
+        " {typography.style.heading-h2}, {text.primary}), Text guest-invalid-text ({typography.style.body-m-regular},"
+        " {text.secondary}) nennt alle Gründe zusammen und verweist auf die Person, die den Link geschickt hat.",
+        "Dieselbe Seite erscheint, wenn ein Link erst während der Nutzung ungültig wird (Widerruf, nächster Aufruf)"
+        " und für einen unbrauchbaren Rückkehr-Link.",
+    ]),
+]
+
+
+# --- Ende der Zustände --------------------------------------------------------------
+
+NOT_APPLICABLE = [
+    "Ohne Berechtigung: gezeichnet als die einheitliche Linkfehler-Seite (Einstieg); sie gilt für jeden Gastzugriff.",
+    "Gastseite, Leer: nicht zutreffend beim Einstieg; die Daten kommen erst mit der Terminseite (siehe dort).",
+]
+
+REUSE = "\n".join([
+    "Aus S105 und S9 wiederverwendet: Logo, Button, Alert, Eingabefeld (Rahmen und Meldung). Im Story-Wireframe"
+    " gezeichnet, keine Komponenten:",
+    "· Gast-Rahmen (Kopfzeile nur mit Logo): eine Variante des Rahmens ohne Navigation; er kehrt nur auf den"
+    " Gastseiten wieder, die ohnehin ein eigenes kleines Bundle haben (ADR-007).",
+])
+
+CANVAS_NOTES = [
+    "Story 51 „Als Gast ohne Konto antworten“ (Ticket 51), Task 450. Zu sehen: Einstieg /gast#token mit Namensschritt.",
+    "Farben, Abstände, Radien und Schriftstile als Token-Namen aus designs/tokens/tokens.json in geschweiften"
+    " Klammern. Texte als Fluent-Schlüssel mit Beispieltext (ADR-010). Füllfarben zeigen den hellen Modus."
+    " Layoutstufen: Mobil ab 320 px, Tablet ab {breakpoint.tablet}, Desktop ab {breakpoint.desktop}. Beispieldaten"
+    " sind erfunden.",
+    REUSE,
+]
+
+
+def main():
+    tl.write_wireframe("S51-gastseite", "S51 Gastseite: Wireframe zu Ticket 51 (Task 450)", CANVAS_NOTES, SCREENS,
+                       NOT_APPLICABLE)
+
+
+if __name__ == "__main__":
+    main()
