@@ -1,0 +1,207 @@
+---
+source: crates/chronos/tests/message_list.rs
+expression: operation
+---
+{
+  "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
+  "mode": "read",
+  "name": "message.list",
+  "params": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `message.list`.",
+    "properties": {
+      "appointment_id": {
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the appointment."
+      },
+      "before": {
+        "default": null,
+        "description": "Opaque cursor of the page before: the `older` value of the previous answer. Without it\nthe newest messages are returned.",
+        "type": [
+          "string",
+          "null"
+        ]
+      },
+      "limit": {
+        "default": null,
+        "description": "Number of messages per page, 1 to 100; default 50.",
+        "format": "uint32",
+        "minimum": 0,
+        "type": [
+          "integer",
+          "null"
+        ]
+      }
+    },
+    "required": [
+      "appointment_id"
+    ],
+    "title": "ListMessages",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "MessageAuthor": {
+        "description": "Author of a user message.",
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+          },
+          "id": {
+            "description": "Identifier of the person.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "MessageEntry": {
+        "description": "A message of an appointment as members see it.",
+        "properties": {
+          "author": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/MessageAuthor"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Author of a user message; `null` for a system message."
+          },
+          "body": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Text of a user message; `null` for a system message and for a deleted message."
+          },
+          "created_at": {
+            "description": "Creation time as RFC 3339 timestamp in UTC.",
+            "type": "string"
+          },
+          "deleted": {
+            "description": "`true` for the placeholder of a deleted message; `body` is then `null`.",
+            "type": "boolean"
+          },
+          "id": {
+            "$ref": "#/$defs/MessageId",
+            "description": "Identifier of the message."
+          },
+          "kind": {
+            "$ref": "#/$defs/MessageKind",
+            "description": "Written by a person (`user`) or generated from an event (`system`)."
+          },
+          "mine": {
+            "description": "Whether the calling person wrote the message.",
+            "type": "boolean"
+          },
+          "params": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Parameters of the template of a system message; `null` for a user message."
+          },
+          "reported_by_me": {
+            "description": "Whether the calling person has reported the message.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "author",
+          "body",
+          "params",
+          "created_at",
+          "deleted",
+          "mine",
+          "reported_by_me"
+        ],
+        "type": "object"
+      },
+      "MessageId": {
+        "description": "Identifier of a message.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "MessageKind": {
+        "description": "Kind of a message.",
+        "oneOf": [
+          {
+            "const": "user",
+            "description": "Written by a person.",
+            "type": "string"
+          },
+          {
+            "const": "system",
+            "description": "Generated from an event; the text comes from a template and its parameters.",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "One page of messages.",
+    "properties": {
+      "has_older": {
+        "description": "Whether there are messages older than the first one of this page.",
+        "type": "boolean"
+      },
+      "messages": {
+        "description": "Messages in ascending order of creation (oldest first).",
+        "items": {
+          "$ref": "#/$defs/MessageEntry"
+        },
+        "type": "array"
+      },
+      "older": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Cursor for the page before, to pass as `before`; `null` if there is none."
+      }
+    },
+    "required": [
+      "messages",
+      "has_older",
+      "older"
+    ],
+    "title": "MessagePage",
+    "type": "object"
+  }
+}

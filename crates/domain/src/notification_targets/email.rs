@@ -77,6 +77,7 @@ impl Operation for EmailSet {
         .execute(ctx.db())
         .await?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "person.set_email".to_owned(),
             object_kind: "person".to_owned(),
             object_id: caller.uuid(),
@@ -123,6 +124,7 @@ impl Operation for EmailClear {
         .rows_affected();
         if cleared > 0 {
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "person.clear_email".to_owned(),
                 object_kind: "person".to_owned(),
                 object_id: caller.uuid(),

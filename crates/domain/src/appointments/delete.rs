@@ -114,6 +114,7 @@ impl Operation for AppointmentDelete {
             .await?
             .ok_or_else(Error::not_found)?;
         ctx.record_change(Change {
+            bundle_id: Some(deleted.group_id),
             action: "appointment.delete".to_owned(),
             object_kind: "appointment".to_owned(),
             object_id: id.uuid(),

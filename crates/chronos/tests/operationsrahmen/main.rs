@@ -341,6 +341,29 @@ mod operationsrahmen {
     }
 
     #[sqlx::test]
+    async fn history_has_indexes_for_objects_and_bundles(pool: PgPool) {
+        let definitions: Vec<(String, String)> = sqlx::query_as(
+            "SELECT indexname::text, indexdef FROM pg_indexes \
+             WHERE schemaname = current_schema() AND tablename = 'history'",
+        )
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+        let definition = |name: &str| {
+            definitions
+                .iter()
+                .find(|(index, _)| index == name)
+                .map(|(_, definition)| definition.as_str())
+                .unwrap_or_else(|| panic!("index {name} missing: {definitions:?}"))
+        };
+
+        assert!(definition("history_object_idx").ends_with("(object_kind, object_id, id)"));
+        assert!(
+            definition("history_bundle_idx").ends_with("(bundle_id) WHERE (bundle_id IS NOT NULL)")
+        );
+    }
+
+    #[sqlx::test]
     async fn failure_after_writes_leaves_nothing_behind(pool: PgPool) {
         let (frame, principal) = setup(&pool).await;
 

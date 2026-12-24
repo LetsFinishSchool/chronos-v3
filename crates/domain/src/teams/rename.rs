@@ -63,6 +63,7 @@ impl Operation for TeamRename {
         .execute(ctx.db())
         .await?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "team.rename".to_owned(),
             object_kind: "team".to_owned(),
             object_id: params.team_id.uuid(),

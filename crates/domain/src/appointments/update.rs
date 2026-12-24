@@ -206,6 +206,7 @@ async fn store(
         payload["previous_ends_at"] = json!(current.ends_at.map(|at| at.to_string()));
     }
     ctx.record_change(Change {
+        bundle_id: None,
         action: "appointment.update".to_owned(),
         object_kind: "appointment".to_owned(),
         object_id: current.id.uuid(),
