@@ -197,7 +197,7 @@ CARD_NOTE = (
     " Abstand {space.6}. Die Erklärung sagt, was der Weg bedeutet, damit niemand ein Konto anlegt, der nur antworten"
     " will.")
 
-SCREENS = [
+JOIN_SCREENS = [
     dict(caption="Beitrittsseite · Zustand Laden (Link wird geprüft)", guest=True, page=True,
          draw=guest(loading_page), notes=[
         ENTRY_NOTE,
@@ -295,6 +295,190 @@ SCREENS = [
         " Link während des Beitritts widerrufen wird.",
     ]),
 ]
+
+
+# --- Abschnitt „Einladungslinks“ auf der Team-Seite -----------------------------------
+
+BADGE_ACTIVE = s50.BADGE_ACTIVE
+BADGE_EXPIRED = s50.BADGE_EXPIRED
+BADGE_REVOKED = s50.BADGE_REVOKED
+
+BTN_CREATE = dict(SECONDARY, key="invite-link-create", sample="Neuen Link erzeugen", icon="plus")
+BTN_RETRY_LIST = s50.BTN_RETRY
+
+# „Heute“ ist Donnerstag, der 24. Dezember 2026; ein Link gilt 30 Tage ab Erzeugung.
+LINKS = [
+    dict(by="Emma Brandt", created="22. Dez. 2026", note="Gültig bis 21. Jan. 2027", badge=BADGE_ACTIVE),
+    dict(by="Jonas Keller", created="10. Dez. 2026", note="Gültig bis 9. Jan. 2027", badge=BADGE_ACTIVE),
+    dict(by="Emma Brandt", created="2. Dez. 2026", note="Widerrufen am 9. Dez. 2026", badge=BADGE_REVOKED),
+    dict(by="Jonas Keller", created="20. Nov. 2026", note="Abgelaufen am 20. Dez. 2026", badge=BADGE_EXPIRED),
+]
+LINKS_SUB = [dict(LINKS[0]), dict(LINKS[2])]
+
+ROOT_HINT = ("Mit Konto wird man Mitglied dieses Teams, als Gast ohne Konto gehört man nur zu diesem Team und darf"
+             " lesen und antworten. Ein Link gilt 30 Tage; vorher lässt er sich widerrufen.")
+SUB_HINT = ("Nur Gäste: Der Link gibt keinen Zugang zum Oberteam, Mitglieder mit Konto fügst du direkt hinzu.")
+CREATE_ERROR = "Der Link konnte nicht erzeugt werden. Bitte erneut versuchen."
+REVOKED_NOTICE = "Der Link von Jonas Keller (erzeugt am 10. Dez. 2026) wurde widerrufen."
+
+
+def create_variant(bp):
+    return dict(BTN_CREATE, icon_only=True) if s9.is_mobile(bp) else BTN_CREATE
+
+
+def draw_invite_head(pen, x, y, width, bp, state="normal"):
+    """h2 „Einladungslinks“, rechts „Neuen Link erzeugen“ (auf Mobil nur das Symbol)."""
+    h = pen.text(x, y, "Einladungslinks", "heading-h2", "text.primary")[1]
+    v = create_variant(bp)
+    bw, bh = s9.button(Pen(), v, "normal", 0, 0)
+    s9.button(pen, v, state, x + width - bw, y + (h - bh) / 2)
+    return max(h, bh)
+
+
+def draw_skeleton_links(pen, x, y, width):
+    """Zwei Zeilen aus Balken in {bg.muted}, darunter „Lädt …“ (role=status)."""
+    muted = T.color("bg.muted")
+    pad = T.px("space.4")
+    row_h = 2 * pad + 3 * T.px("space.4") + 2 * T.px("space.2")
+    for n in range(2):
+        top = y + n * (row_h + T.px("space.3"))
+        pen.rect(x, top, width, row_h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.xl"))
+        for k, share in enumerate((0.45, 0.6, 0.35)):
+            pen.rect(x + pad, top + pad + k * (T.px("space.4") + T.px("space.2")), (width - 2 * pad) * share,
+                     T.px("space.4"), fill=muted, stroke=muted, radius=T.px("radius.md"))
+    total = 2 * row_h + T.px("space.3")
+    return total + T.px("space.2") + pen.text(x, y + total + T.px("space.2"), LOADING, "body-s-regular",
+                                              "text.muted")[1]
+
+
+def invite_block(width, bp, links, sub, mode="list", create_state="normal", revoke_state="normal", alert=None):
+    """Abschnitt: Kopf, Hinweis (Wurzel oder Unter-Team), optional Meldung, dann Liste, Leer, Laden oder Fehler."""
+    def draw(pen, x, y):
+        top = y
+        y += draw_invite_head(pen, x, y, width, bp, create_state) + T.px("space.3")
+        y += s9.draw_alert(pen, x, y, width, ALERT_INFO, SUB_HINT if sub else ROOT_HINT, False)[1] + T.px("space.3")
+        if alert:
+            y += s9.draw_alert(pen, x, y, width, *alert)[1] + T.px("space.3")
+        if mode == "list":
+            y += s50.link_list(links, revoke_state)(pen, x, y, width)
+        elif mode == "empty":
+            y += s50.empty_block(pen, x, y, width)
+        elif mode == "loading":
+            y += draw_skeleton_links(pen, x, y, width)
+        else:
+            y += s50.retry_block(pen, x, y, width)
+        return y - top
+    return draw
+
+
+def members_placeholder(pen, x, y, width):
+    """Platz für den Abschnitt „Mitglieder“ (Wireframe S53): gestrichelt, in der Oberfläche die Mitgliederliste."""
+    h = 2 * CONTROL
+    pen.rect(x, y, width, h, stroke=T.color("border.default"), radius=T.px("radius.xl"), dashed=True)
+    pen.centered(x, y, width, h, "Mitglieder (S53)", "body-s-regular", "text.muted")
+    return h
+
+
+def team_page(links, sub=False, members=False, **kwargs):
+    """Team-Seite /teams/[id] im App-Rahmen: Rücklink, Titel, Mitglieder (Platzhalter oder gezeichnet), Einladungslinks."""
+    name, parent = (SUB_TEAM, ROOT_TEAM) if sub else (ROOT_TEAM, None)
+
+    def factory(width, bp):
+        def member_part(pen, x, y):
+            if not members:
+                return members_placeholder(pen, x, y, width)
+            m = s53.MEMBERS_ROOT[:3] + [s53.MEMBERS_ROOT[-1]]
+            h = s53.draw_section_head(pen, x, y, width, bp, len(m))
+            return h + T.px("space.3") + s53.draw_member_list(pen, x, y + h + T.px("space.3"), width, m, bp)
+        return [s53.draw_back, lambda pen, x, y: s53.draw_title(pen, x, y, width, bp, name, parent), member_part,
+                invite_block(width, bp, links, sub, **kwargs)]
+    return s9.framed_screen(factory, "teams")
+
+
+def page_denied(width, bp):
+    return s53.page_not_found(width, bp)
+
+
+PAGE_NOTE = (
+    "Team-Seite /teams/[id] aus S53 (Rücklink „Teams“, Kopf mit Initiale und Teamname, Navigationspunkt Teams aktiv);"
+    " dieser Wireframe ergänzt den Abschnitt „Einladungslinks“ unter „Mitglieder“. Der Abschnitt „Mitglieder“ ist hier"
+    " nur als Platz „Mitglieder (S53)“ gezeichnet, in der Oberfläche steht dort die Mitgliederliste aus S53.")
+HEAD_NOTE = (
+    "Kopf: h2 invite-links-title „Einladungslinks“ ({typography.style.heading-h2}, {text.primary}), rechts Button"
+    " sekundär invite-link-create „Neuen Link erzeugen“ mit plus (auf Mobil nur das Symbol, aria-label bleibt), wie"
+    " „Mitglied hinzufügen“ in S53. Ein Klick erzeugt sofort einen Link und öffnet den Dialog „Neuer Link“ (Dialoge"
+    " weiter unten); es gibt keine Rückfrage.")
+HINT_NOTE = (
+    "Hinweis darunter als Alert Info (S105, ohne Schließen, role=status; Ersatzfarben {bg.brand-subtle}, {border.brand},"
+    " {text.info} wie dort vermerkt, {space.3} Abstand). Immer sichtbar, damit klar ist, was ein Link bewirkt, bevor man"
+    " einen erzeugt. Wurzel-Team: invite-links-hint-root: Mit Konto wird man Mitglied dieses Teams, als Gast ohne Konto"
+    " gehört man nur zu diesem Team und darf lesen und antworten; 30 Tage gültig, vorher widerrufbar.")
+ROW_NOTE = (
+    "Eine Zeile je Link wie in S50 (Karte {bg.surface}, {border.default}, {radius.xl}, {space.4}): Erzeuger"
+    " ({typography.style.body-m-semibold}), „Erzeugt am“, „Gültig bis“ bzw. „Widerrufen am“ bzw. „Abgelaufen am“"
+    " ({typography.style.body-s-regular}, {text.secondary}), darunter Abzeichen (Aktiv {bg.success-subtle}, Abgelaufen"
+    " {bg.muted}, Widerrufen {bg.danger-subtle}; der Zustand steht immer als Text) und bei „Aktiv“ rechts Button"
+    " sekundär invite-link-revoke „Widerrufen“. Sortiert nach Erzeugungsdatum, der neueste oben. Der Link selbst steht"
+    " nicht da: Er ist nur beim Erzeugen sichtbar (in der Datenbank steht nur der Hash). „Gültig bis“ ist Erzeugung"
+    " + 30 Tage.")
+MEMBERS_NOTE = (
+    "Beispiel mit gezeichneter Mitgliederliste (S53), damit die Reihenfolge der Seite sichtbar ist: Kopf, Mitglieder,"
+    " Einladungslinks. Jedes Mitglied darf Links erzeugen und widerrufen (wie beim Termin-Link, S50); Gäste und"
+    " Nichtmitglieder sehen die Seite nicht.")
+
+TEAM_SCREENS = [
+    dict(caption="Team-Seite · Zustand Normal (Wurzel-Team, Einladungslinks mit Mitgliederliste)",
+         draw=team_page(LINKS, members=True), page=True, notes=[PAGE_NOTE, MEMBERS_NOTE, HEAD_NOTE, HINT_NOTE, ROW_NOTE]),
+    dict(caption="Team-Seite · Zustand Normal (Unter-Team: Nur Gäste)",
+         draw=team_page(LINKS_SUB, sub=True), page=True, notes=[
+        "Unter-Team „Bezirk Nord“ (Oberteam „Verband Mitte“, Kopf wie in S53): Der Hinweis invite-links-hint-sub lautet"
+        " „Nur Gäste: Der Link gibt keinen Zugang zum Oberteam, Mitglieder mit Konto fügst du direkt hinzu.“ Er steht"
+        " im selben Alert Info über der Liste, damit er nicht übersehen wird; „Mitglieder mit Konto fügst du direkt"
+        " hinzu“ verweist auf „Mitglied hinzufügen“ im Abschnitt „Mitglieder“ (S53), das nur bei Unter-Teams da ist.",
+        "Der Rest ist wie beim Wurzel-Team: Liste, Zustände und Aktionen sind gleich, nur die Wirkung des Links"
+        " (Gast statt Mitglied) steht anders im Hinweis. Die Links eines Unter-Teams gelten nur für dieses Team.",
+    ]),
+    dict(caption="Team-Seite · Zustand Leer (noch kein Link)",
+         draw=team_page([], mode="empty"), page=True, notes=[
+        "Statt der Liste invite-links-empty „Noch kein Link erzeugt.“ ({typography.style.body-m-regular},"
+        " {text.muted}) im gestrichelten Rahmen wie in S50. Der Hinweis und „Neuen Link erzeugen“ bleiben, so ist"
+        " der nächste Schritt klar. Bei einem Unter-Team ist es derselbe Zustand mit dem Hinweis „Nur Gäste“.",
+    ]),
+    dict(caption="Team-Seite · Zustand Laden (Links werden geladen)",
+         draw=team_page([], mode="loading", create_state="deaktiviert"), page=True, notes=[
+        "Skelett aus zwei Zeilen in {bg.muted} (Ecken {radius.md}) und invite-links-loading „Lädt …“"
+        " ({typography.style.body-s-regular}, {text.muted}, role=status), kein Spinner. „Neuen Link erzeugen“ ist"
+        " deaktiviert ({bg.muted}, {text.muted}, {border.default}), bis die Liste da ist: Ohne Liste wüsste niemand, welche"
+        " Links es schon gibt. Mitglieder und Kopf der Seite sind schon da.",
+    ]),
+    dict(caption="Team-Seite · Zustand Fehler (Links nicht ladbar)",
+         draw=team_page([], mode="error", create_state="deaktiviert"), page=True, notes=[
+        "Alert Fehler invite-links-error „Die Links konnten nicht geladen werden.“ ohne Schließen (S105, role=alert) und"
+        " darunter Button sekundär invite-link-retry „Erneut versuchen“ mit refresh-cw, der nur den Abschnitt neu lädt."
+        " Die Mitglieder der Seite bleiben bedienbar; „Neuen Link erzeugen“ bleibt deaktiviert.",
+    ]),
+    dict(caption="Team-Seite · Zustand Laden (Link wird erzeugt)",
+         draw=team_page(LINKS, create_state="laden", revoke_state="deaktiviert"), page=True, notes=[
+        "Der Button zeigt button.loading „Lädt …“ (aria-busy); die „Widerrufen“-Buttons der Zeilen sind deaktiviert,"
+        " damit nicht zugleich erzeugt und widerrufen wird. Danach öffnet der Dialog „Neuer Link“ mit dem Link.",
+    ]),
+    dict(caption="Team-Seite · Zustand Fehler (Erzeugen fehlgeschlagen)",
+         draw=team_page(LINKS, alert=(ALERT_ERROR, CREATE_ERROR, False)), page=True, notes=[
+        "Alert Fehler invite-link-create-error „Der Link konnte nicht erzeugt werden. Bitte erneut versuchen.“ ohne"
+        " Schließen (role=alert) über der Liste; alle Bedienelemente sind wieder aktiv, „Neuen Link erzeugen“ versucht"
+        " es erneut. Es wurde kein Link angelegt, die Liste ist unverändert.",
+    ]),
+    dict(caption="Team-Seite · Zustand Ohne Berechtigung (Nichtmitglied, Gast oder Team gelöscht)",
+         draw=s9.framed_screen(page_denied, "teams"), page=True, notes=[
+        "Wer nicht Mitglied ist, sieht die Seite und damit die Links nicht: Der Server antwortet für ein fremdes,"
+        " gelöschtes und ein nie vorhandenes Team gleich, die Seite zeigt „Team nicht gefunden“ (S53). Auch ein"
+        " Team-Gast sieht sie nicht: Er hat über den Link nur Lese- und Antwortrechte, keine Team-Seite. Es gibt keine"
+        " Teilrechte: Jedes Mitglied darf Links erzeugen und widerrufen.",
+    ]),
+]
+
+SCREENS = TEAM_SCREENS + JOIN_SCREENS
 
 
 # --- Ende der Zustände --------------------------------------------------------------
