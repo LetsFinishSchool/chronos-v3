@@ -59,6 +59,12 @@ smtp:
   caSecret: ""
   caKey: ca.crt
 
+# Prices of the worker's channels for the cost items (K-005), as `provider/unit: micro-euros`
+# (1 EUR = 1,000,000), e.g. `smtp/email: 1000`. Empty: the worker books every send with amount 0
+# and `CHRONOS_COST_TARIFFS` is not set. Units as in the channels: `smtp/email`, `web-push/push`.
+costs:
+  tariffs: {}
+
 # Mail mock for staging (E-011): Mailpit takes the worker's mail over SMTP with STARTTLS and
 # delivers nothing. The certificates come from cert-manager (self-signed CA); the worker trusts
 # the CA through `smtp.caSecret: <caSecretName>`. The UI (port 8025) has no Ingress: use
