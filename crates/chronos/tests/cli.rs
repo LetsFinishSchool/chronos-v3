@@ -662,6 +662,7 @@ fn schema_lists_the_registered_operations() {
             "cost.summary",
             "cost.trace",
             "message.list",
+            "message.report",
             "notification.claim",
             "notification.plan",
             "notification.recover",

@@ -1844,7 +1844,7 @@
       }
     },
     {
-      "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller.",
+      "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
       "mode": "read",
       "name": "message.list",
       "params": {
@@ -1971,6 +1971,10 @@
                   }
                 ],
                 "description": "Parameters of the template of a system message; `null` for a user message."
+              },
+              "reported_by_me": {
+                "description": "Whether the calling person has reported the message.",
+                "type": "boolean"
               }
             },
             "required": [
@@ -1981,7 +1985,8 @@
               "params",
               "created_at",
               "deleted",
-              "mine"
+              "mine",
+              "reported_by_me"
             ],
             "type": "object"
           },

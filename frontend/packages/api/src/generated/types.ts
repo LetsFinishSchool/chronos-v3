@@ -874,6 +874,10 @@ mine: boolean
 params: ({
 [k: string]: unknown
 } | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
 }
 /**
  * Author of a user message.
