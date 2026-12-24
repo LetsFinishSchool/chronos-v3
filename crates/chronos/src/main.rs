@@ -38,7 +38,7 @@ mod smtp_config;
 // nicht kennt.
 use chronos_domain::notifications::planned_events;
 
-use chronos_channels::EmailChannel;
+use chronos_channels::{EmailChannel, PushChannel};
 use chronos_core::costs::NoopCostSink;
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
 use chronos_core as _;
@@ -325,6 +325,22 @@ fn email_channel(
     Ok(Some(channel))
 }
 
+/// Jeder gebaute Kanal wird angemeldet. Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`,
+/// und der Zustelllauf warnt beim Start.
+fn delivery_channels(
+    email: Option<EmailChannel<NoopCostSink>>,
+    push: Option<PushChannel<NoopCostSink>>,
+) -> ChannelRegistry {
+    let mut channels = ChannelRegistry::new();
+    if let Some(email) = email {
+        channels.register(email);
+    }
+    if let Some(push) = push {
+        channels.register(push);
+    }
+    channels
+}
+
 async fn worker() -> Result<(), Failure> {
     init_logging();
     let config = worker_config(
@@ -348,9 +364,6 @@ async fn worker() -> Result<(), Failure> {
     }
     let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
-    // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
-    // Konfiguration sich in einen Kanal umsetzen lässt.
-    drop(email);
     // The worker never uses the test principal; the rule actor works in every environment.
     let frame = Frame::new(pool.clone(), Environment::Production);
     // Events without a planner and without an entry in the log list count as "no consumer".
@@ -365,11 +378,7 @@ async fn worker() -> Result<(), Failure> {
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
-    // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
-    let mut channels = ChannelRegistry::new();
-    if let Some(push) = push {
-        channels.register(push);
-    }
+    let channels = delivery_channels(email, push);
     let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
     if public_url.trim().is_empty() {
         warn!("{ENV_PUBLIC_URL} is not set: links in mails will be relative and unusable");
@@ -433,7 +442,7 @@ mod tests {
 
     use clap::CommandFactory;
 
-    use super::{Cli, email_channel, worker_config};
+    use super::{Cli, delivery_channels, email_channel, worker_config};
 
     #[test]
     fn cli_definition_is_consistent() {
@@ -454,6 +463,23 @@ mod tests {
         });
 
         assert!(channel.unwrap().is_some());
+    }
+
+    #[test]
+    fn a_built_email_channel_is_registered_for_delivery() {
+        let email = email_channel(|name| match name {
+            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+            _ => None,
+        })
+        .unwrap();
+
+        assert_eq!(delivery_channels(email, None).names(), ["email"]);
+    }
+
+    #[test]
+    fn without_any_built_channel_none_is_registered() {
+        assert!(delivery_channels(None, None).names().is_empty());
     }
 
     #[test]
