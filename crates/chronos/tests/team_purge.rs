@@ -517,7 +517,8 @@ fn operation_schema_snapshot() {
     insta::assert_json_snapshot!(purge);
 }
 
-/// Der Fremdschlüssel `message.appointment_id` darf das Entfernen eines Termins nicht blockieren.
+/// Der Fremdschlüssel `message.appointment_id` darf das Entfernen eines Termins nicht blockieren;
+/// der Verlauf der entfernten Nachrichten geht mit.
 #[sqlx::test]
 async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
@@ -528,18 +529,20 @@ async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPo
     let kept = add_appointment(&pool, alive, "planned", &person).await;
     for appointment in [old_appointment, kept] {
         for (kind, body, params) in [("user", Some("Hallo"), None), ("system", None, Some("{}"))] {
-            sqlx::query(
+            let message: Uuid = sqlx::query_scalar(
                 "INSERT INTO message (appointment_id, author_id, kind, body, params) \
-                 VALUES ($1, $2, $3, $4, $5::jsonb)",
+                 VALUES ($1, $2, $3, $4, $5::jsonb) RETURNING id",
             )
             .bind(appointment)
             .bind(person.id().uuid())
             .bind(kind)
             .bind(body)
             .bind(params)
-            .execute(&pool)
+            .fetch_one(&pool)
             .await
             .unwrap();
+            // Wie `message.post`: Verlauf mit der Kennung der Nachricht als Objekt.
+            add_history(&pool, "message", message, &person).await;
         }
     }
     delete_days_ago(&pool, &[expired], 31).await;
@@ -555,4 +558,18 @@ async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPo
         .await
         .unwrap();
     assert_eq!(remaining, [kept, kept]);
+    let history: Vec<Uuid> =
+        sqlx::query_scalar("SELECT object_id FROM history WHERE object_kind = 'message'")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let remaining_ids: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM message")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    let mut history = history;
+    let mut remaining_ids = remaining_ids;
+    history.sort();
+    remaining_ids.sort();
+    assert_eq!(history, remaining_ids);
 }
