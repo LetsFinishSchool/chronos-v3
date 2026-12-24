@@ -7,6 +7,7 @@ mod heartbeat;
 mod log_consumer;
 mod plan_consumer;
 mod purge;
+mod reminders;
 mod runner;
 
 pub use delivery::{
@@ -19,4 +20,5 @@ pub use heartbeat::{
 pub use log_consumer::LogConsumer;
 pub use plan_consumer::PlanConsumer;
 pub use purge::{PurgeConfig, run_purge};
+pub use reminders::{REMINDER_TIME, REMINDER_TIME_ZONE, RemindersConfig, run_reminders};
 pub use runner::{WorkerConfig, run};

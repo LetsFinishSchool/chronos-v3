@@ -62,7 +62,8 @@ impl Operation for ResponseRemindDue {
         // Die frühere Stufe wird vermerkt, damit sie später nicht nachkommt.
         sqlx::query!(
             r#"WITH clock AS (
-                   SELECT COALESCE(timestamptz 'epoch' + $1::bigint * interval '1 microsecond',
+                   SELECT COALESCE('epoch'::timestamptz + $1::bigint / 1000000 * interval '1 second'
+                                         + $1::bigint % 1000000 * interval '1 microsecond',
                                    now()) AS now
                )
                INSERT INTO response_reminder (appointment_id, stage, starts_at, run_at, skipped)
@@ -82,7 +83,8 @@ impl Operation for ResponseRemindDue {
 
         let entered = sqlx::query!(
             r#"WITH clock AS (
-                   SELECT COALESCE(timestamptz 'epoch' + $1::bigint * interval '1 microsecond',
+                   SELECT COALESCE('epoch'::timestamptz + $1::bigint / 1000000 * interval '1 second'
+                                         + $1::bigint % 1000000 * interval '1 microsecond',
                                    now()) AS now
                ),
                due AS (
