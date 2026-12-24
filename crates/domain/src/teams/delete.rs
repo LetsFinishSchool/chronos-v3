@@ -130,6 +130,7 @@ impl Operation for TeamDelete {
                 .find(|row| row.id == team.uuid())
                 .map(|row| row.name.as_str());
             ctx.record_change(Change {
+                bundle_id: Some(deleted.group_id),
                 action: "team.delete".to_owned(),
                 object_kind: "team".to_owned(),
                 object_id: team.uuid(),

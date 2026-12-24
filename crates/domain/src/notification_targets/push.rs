@@ -138,6 +138,7 @@ impl Operation for PushSubscriptionAdd {
         .await?
         .ok_or_else(|| invalid("endpoint", "taken"))?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "push_subscription.add".to_owned(),
             object_kind: "push_subscription".to_owned(),
             object_id: id,
@@ -180,6 +181,7 @@ async fn delete_subscription(
     .is_some();
     if removed {
         ctx.record_change(Change {
+            bundle_id: None,
             action: action.to_owned(),
             object_kind: "push_subscription".to_owned(),
             object_id: id,
