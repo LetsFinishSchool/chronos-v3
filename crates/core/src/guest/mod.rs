@@ -8,5 +8,5 @@
 mod store;
 mod token;
 
-pub use store::{GuestError, GuestStore};
+pub use store::{GuestError, GuestStore, LinkPreview};
 pub use token::GuestToken;

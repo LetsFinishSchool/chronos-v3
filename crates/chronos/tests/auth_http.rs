@@ -88,6 +88,7 @@ impl World {
             Path::new(NO_FRONTEND),
             Frame::new(pool.clone(), environment),
             Some(auth),
+            chronos_core::guest::GuestStore::new(pool.clone()),
             Instance {
                 label: Some(InstanceLabel::Staging),
                 vapid_public_key: Some(VAPID_PUBLIC_KEY.to_owned()),

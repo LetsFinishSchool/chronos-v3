@@ -9,6 +9,7 @@ sources:
   - issue:#307
   - issue:#320
   - issue:#382
+  - issue:#448
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
   - docs/req42/06-qualitaet/QA-007-sicherheit-und-datenschutz.md
   - crates/web/src/auth/
@@ -46,10 +47,12 @@ Verbindlich sind ADR-008 Abschnitt 1 und QA-007. Diese Seite ist die Landkarte d
 `__Host-chronos_session` (Wert = `SessionToken`) und `__Host-chronos_login`; beide `Secure; HttpOnly; SameSite=Lax; Path=/`, kein `Domain`. Sitzungs-Cookie `Max-Age` 400 Tage: Über das Ende entscheidet der Server (30 Tage Leerlauf), das Cookie darf nie früher ablaufen. Der Anmeldezustand (`state`, `nonce`, PKCE-Verifier, Ziel, Ablaufzeit) ist JSON, verschlüsselt mit `SessionKeys::seal_text` (AES-256-GCM wie das Refresh-Token, Zweck `chronos-login-state` als zugehörige Daten, Format `nonce.chiffrat.kennung`, nur `A–Z a–z 0–9 - _ .`). Die Ablaufzeit steckt zusätzlich im Inhalt, `Max-Age` steuert nur der Client. Cookies werden von Hand gelesen und geschrieben (`auth/cookie.rs`), keine Cookie-Bibliothek.
 
 ## Principal-Quelle und Testmodus
+Seit #448 prüft `api::principal` nach dem Sitzungs-Cookie das Gast-Cookie `__Host-chronos_guest` (Einzelheiten und Endpunkte `/guest/*`: [Gäste](gaeste.md)); ein ungültiges Sitzungs-Cookie allein ergibt weiter 401, mit gültigem Gast-Cookie gilt der Gast. Die Aussagen unten gelten für das Sitzungs-Cookie.
+
 `api::principal`: Sitzungs-Cookie vorhanden → nur die Sitzung zählt; unbekannt, beendet oder abgelaufen ergibt dieselbe Antwort (401 `unauthenticated`), ein ungültiges Cookie fällt **nie** auf den Test-Principal zurück. Ohne Cookie gilt der Testmodus (`CHRONOS_ENV` ungleich Produktion), sonst 401. Alle Antworten unter `/api` und alle `/auth`-Antworten tragen `Cache-Control: no-store`; die Seitenregel in `lib.rs` überschreibt einen gesetzten Wert nicht mehr.
 
 ## CSRF
-Middleware `require_origin` (gilt für die Browser-Routen, **nicht** für den Back-Channel-Logout): Jede Anfrage mit unsicherer Methode (nicht GET/HEAD/OPTIONS/TRACE) auf `/api/v1/…` und `/auth/…` muss `Origin` gleich der Herkunft von `CHRONOS_PUBLIC_URL` tragen, sonst 403 `invalid_origin` (Fehlerformat, vor allem anderen). **Ohne `Auth` (Testmodus ohne Konfiguration) gibt es keine Prüfung und keine `/auth`-Routen.**
+Middleware `require_origin` (gilt für die Browser-Routen, **nicht** für den Back-Channel-Logout): Jede Anfrage mit unsicherer Methode (nicht GET/HEAD/OPTIONS/TRACE) auf `/api/v1/…`, `/auth/…` und `/guest/…` muss `Origin` gleich der Herkunft von `CHRONOS_PUBLIC_URL` tragen, sonst 403 `invalid_origin` (Fehlerformat, vor allem anderen). **Ohne `Auth` (Testmodus ohne Konfiguration) gibt es keine Prüfung und keine `/auth`-Routen.**
 
 ## Konfiguration (`crates/chronos/src/auth_config.rs`)
 `CHRONOS_PUBLIC_URL`, `CHRONOS_OIDC_ISSUER`, `CHRONOS_OIDC_CLIENT_ID`, `CHRONOS_OIDC_CLIENT_SECRET` (oder `…_FILE`, nur eines von beiden; ein Zeilenende am Ende fällt weg), `CHRONOS_SESSION_KEYS`, optional `CHRONOS_OPERATOR_ROLE` (Standard `chronos-operator`; leer oder mit Leer-/Steuerzeichen ist Exit 1, geprüft in `serve` und `worker` vor der Datenbank, auch ohne Anmeldekonfiguration). Format der Schlüssel: `kennung:base64,kennung2:base64`, je 32 Byte (`openssl rand -base64 32`), Kennung aus `A–Z a–z 0–9 - _`; der **erste** Eintrag ist der aktuelle (Rotation: neuen vorn eintragen, alten dahinter lassen). Produktion verlangt alles, sonst darf alles fehlen (dann keine Anmeldung); eine halbe Konfiguration ist Exit 1. Meldungen nennen nie einen Wert. Die Konfiguration wird vor der Datenbank geprüft. `OidcClient::new` fragt den Dienst nicht ab: Ein Ausfall beim Start hindert `serve` nicht. `serve` richtet seit #158 das Logging ein (JSON, stderr), vorher gab es dort keinen Subscriber.

@@ -5,7 +5,7 @@
 //! Voraussetzung: `DATABASE_URL` und `DATABASE_URL_APP`.
 
 use chronos_core::guest::{GuestError, GuestStore, GuestToken};
-use chronos_core::invite_links::{InviteLink, InviteLinkTarget, find_valid};
+use chronos_core::invite_links::{InviteLink, InviteLinkId, InviteLinkTarget, find_valid};
 use chronos_core::invite_token::InviteToken;
 use chronos_core::time::Timestamp;
 use chronos_core::{ActorKind, ErrorCode, PersonId};
@@ -568,4 +568,77 @@ async fn a_guest_stays_bound_to_the_link_it_joined_through(pool: PgPool) {
     );
     revoke(&pool, &second).await;
     assert!(resolved(&store, &cookie).await.is_some());
+}
+
+#[sqlx::test]
+async fn find_link_shows_only_title_and_whether_guests_only(pool: PgPool) {
+    let w = world(&pool).await;
+    let store = GuestStore::new(pool.clone());
+    let cases = [
+        (InviteLinkTarget::Team(w.parent.uuid()), "Chor", false),
+        (InviteLinkTarget::Team(w.child.uuid()), "Sopran", true),
+        (
+            InviteLinkTarget::Appointment(w.appointment.uuid()),
+            "Probe",
+            true,
+        ),
+    ];
+    for (target, title, guests_only) in cases {
+        let (link, token) = link(&pool, &w, target).await;
+        let preview = store.find_link(&token).await.unwrap().unwrap();
+        assert_eq!(preview.link, link);
+        assert_eq!(preview.title, title);
+        assert_eq!(preview.guests_only, guests_only);
+    }
+}
+
+#[sqlx::test]
+async fn find_link_is_none_for_unknown_revoked_and_expired_links(pool: PgPool) {
+    let w = world(&pool).await;
+    let store = GuestStore::new(pool.clone());
+    let unknown = InviteToken::generate().unwrap();
+    assert!(store.find_link(&unknown).await.unwrap().is_none());
+
+    let (revoked, revoked_token) = link(&pool, &w, InviteLinkTarget::Team(w.parent.uuid())).await;
+    revoke(&pool, &revoked).await;
+    assert!(store.find_link(&revoked_token).await.unwrap().is_none());
+
+    let (expired, expired_token) = link(&pool, &w, InviteLinkTarget::Team(w.parent.uuid())).await;
+    sqlx::query("UPDATE invite_link SET expires_at = now() - interval '1 second' WHERE id = $1")
+        .bind(expired.id.uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+    assert!(store.find_link(&expired_token).await.unwrap().is_none());
+}
+
+#[sqlx::test]
+async fn cookie_lifetime_follows_the_end_of_the_link(pool: PgPool) {
+    let w = world(&pool).await;
+    let store = GuestStore::new(pool.clone());
+    let team = team_link(&pool, &w, w.parent).await;
+    sqlx::query("UPDATE invite_link SET expires_at = now() + interval '90 seconds' WHERE id = $1")
+        .bind(team.id.uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+    let lifetime = store.cookie_lifetime(team.id).await.unwrap().as_secs();
+    assert!((88..=90).contains(&lifetime), "{lifetime}");
+
+    let appointment = appointment_link(&pool, &w).await;
+    sqlx::query("UPDATE appointment SET starts_at = now(), ends_at = now() + interval '1 hour' WHERE id = $1")
+        .bind(w.appointment.uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+    let lifetime = store
+        .cookie_lifetime(appointment.id)
+        .await
+        .unwrap()
+        .as_secs();
+    let expected = (30 * 24 + 1) * 3600;
+    assert!((expected - 5..=expected).contains(&lifetime), "{lifetime}");
+
+    let unknown = InviteLinkId::new(Uuid::new_v4());
+    assert_eq!(store.cookie_lifetime(unknown).await.unwrap().as_secs(), 0);
 }
