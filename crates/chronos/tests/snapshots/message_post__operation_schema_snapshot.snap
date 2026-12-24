@@ -3,7 +3,7 @@ source: crates/chronos/tests/message_post.rs
 expression: post
 ---
 {
-  "description": "Posts a message to a planned appointment that has not ended yet. Members of the team (directly or through a sub-team) may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
+  "description": "Posts a message to a planned appointment that has not ended yet. Members of the team may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
   "mode": "write",
   "name": "message.post",
   "params": {

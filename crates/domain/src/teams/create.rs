@@ -1,6 +1,6 @@
 //! Operation `team.create`: legt ein Wurzel-Team oder ein Unter-Team an und macht die aufrufende
-//! Person zum Mitglied. Für ein Unter-Team muss sie im Elternteam Mitglied sein (M-002, auch durch
-//! Vererbung). Transaktion, Verlauf und Outbox trägt der Rahmen.
+//! Person zum Mitglied. Für ein Unter-Team muss sie im Elternteam Mitglied sein (M-002, eigene
+//! Zeile). Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{Change, Context, Error, Event, Mode, Operation, Scope, register_operation};
@@ -33,7 +33,7 @@ impl Operation for TeamCreate {
     type Params = CreateTeam;
     type Output = TeamCreated;
     const NAME: &'static str = "team.create";
-    const DESCRIPTION: &'static str = "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).";
+    const DESCRIPTION: &'static str = "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &CreateTeam) -> Scope {

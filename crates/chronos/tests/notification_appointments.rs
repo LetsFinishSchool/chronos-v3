@@ -2,13 +2,13 @@
 //! Voraussetzung: `docker compose up --wait` sowie `DATABASE_URL` und `DATABASE_URL_APP`.
 
 use chronos_core::{ActorKind, Environment, Frame, Principal, Run};
-use chronos_domain::teams::{is_member, members_of_inherited};
+use chronos_domain::teams::{is_member, person_members_of};
 use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
 /// Team „Chor“ mit Unter-Team „Alt“; der Auslöser und `parent_member` sind im Team, `child_member`
-/// im Unter-Team, `outsider` nirgends.
+/// nur im Unter-Team (und damit kein Empfänger), `outsider` nirgends.
 struct World {
     frame: Frame,
     pool: PgPool,
@@ -17,7 +17,6 @@ struct World {
     child_member: Principal,
     outsider: Principal,
     team: Uuid,
-    child: Uuid,
 }
 
 async fn world(pool: PgPool) -> World {
@@ -54,7 +53,6 @@ async fn world(pool: PgPool) -> World {
         child_member,
         outsider,
         team,
-        child,
     }
 }
 
@@ -145,12 +143,7 @@ impl World {
     }
 
     fn expected(&self) -> Vec<Uuid> {
-        let mut expected = vec![
-            self.parent_member.id().uuid(),
-            self.child_member.id().uuid(),
-        ];
-        expected.sort_unstable();
-        expected
+        vec![self.parent_member.id().uuid()]
     }
 
     async fn rows(&self, event: i64) -> i64 {
@@ -172,14 +165,14 @@ async fn a_new_appointment_goes_to_the_members_of_team_and_subteam_but_not_to_th
 
     let summary = world.plan(event).await;
 
-    assert_eq!(summary["planned"], 2);
+    assert_eq!(summary["planned"], 1);
     assert_eq!(world.recipients(event).await, world.expected());
     let (kind, channel, trigger, params): (String, String, Uuid, Value) = sqlx::query_as(
         "SELECT kind, channel, trigger_actor, params FROM notification \
          WHERE event_id = $1 AND recipient = $2",
     )
     .bind(event)
-    .bind(world.child_member.id().uuid())
+    .bind(world.parent_member.id().uuid())
     .fetch_one(&world.pool)
     .await
     .unwrap();
@@ -213,9 +206,9 @@ async fn a_new_appointment_goes_to_the_members_of_team_and_subteam_but_not_to_th
     let again = world.plan(event).await;
     assert_eq!(
         (again["planned"].clone(), again["existing"].clone()),
-        (json!(0), json!(2))
+        (json!(0), json!(1))
     );
-    assert_eq!(world.rows(event).await, 2);
+    assert_eq!(world.rows(event).await, 1);
 }
 
 #[sqlx::test]
@@ -379,7 +372,7 @@ async fn members_are_derived_by_the_membership_rule_at_planning_time(pool: PgPoo
     world.create().await;
     let event = world.last_event("appointment.created").await;
     let late = world.frame.test_actor(ActorKind::Person).await.unwrap();
-    insert_membership(&world.pool, &late, world.child).await;
+    insert_membership(&world.pool, &late, world.team).await;
 
     world.plan(event).await;
 
@@ -408,7 +401,7 @@ async fn members_are_derived_by_the_membership_rule_at_planning_time(pool: PgPoo
             by_rule.push(person.id());
         }
     }
-    let derived = members_of_inherited(
+    let derived = person_members_of(
         &mut connection,
         chronos_domain::teams::TeamId::new(world.team),
     )

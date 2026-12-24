@@ -1,5 +1,5 @@
 //! Operation `appointment.cancel`: sagt einen geplanten Termin ab (M-003, geplant → abgesagt).
-//! Mitglied des Teams ist, wer dort oder in einem Unter-Team Mitglied ist (M-002). Transaktion,
+//! Mitglied des Teams ist, wer dort eine eigene Zeile hat (M-002). Transaktion,
 //! Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::register_operation;
@@ -25,7 +25,7 @@ impl Operation for AppointmentCancel {
     type Params = CancelAppointment;
     type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.cancel";
-    const DESCRIPTION: &'static str = "Cancels a planned appointment, meeting or deadline. Members of the team (directly or through a sub-team) may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.";
+    const DESCRIPTION: &'static str = "Cancels a planned appointment, meeting or deadline. Members of the team may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &CancelAppointment) -> Scope {

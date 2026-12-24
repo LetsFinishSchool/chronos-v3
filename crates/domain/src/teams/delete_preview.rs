@@ -34,7 +34,7 @@ impl Operation for TeamDeletePreviewOperation {
     type Output = TeamDeletePreview;
     const NAME: &'static str = "team.delete_preview";
     const DESCRIPTION: &'static str = "Counts what deleting a team takes with it: the living \
-         sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask, also through a sub-team.";
+         sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &PreviewTeamDelete) -> Scope {

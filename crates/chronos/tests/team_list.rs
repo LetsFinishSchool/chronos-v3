@@ -137,82 +137,50 @@ async fn join_child_team(pool: &PgPool, name: &str, parent: Uuid, member: &Princ
 }
 
 #[sqlx::test]
-async fn member_of_a_root_sees_all_levels_below_in_depth_first_order(pool: PgPool) {
+async fn member_of_a_root_does_not_see_its_sub_teams_without_an_own_row(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
     let other = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = join_new_team(&pool, "Verein", &person).await;
-    // Angelegt in umgekehrter Reihenfolge, damit die Sortierung sichtbar wird.
-    let orchestra = child_team(&pool, "Orchester", club).await;
     let choir = child_team(&pool, "Chor", club).await;
-    let old = child_team(&pool, "Alt", choir).await;
-    let soprano = child_team(&pool, "Sopran", choir).await;
-    let violins = child_team(&pool, "Geigen", orchestra).await;
-    let solo = child_team(&pool, "Solo", soprano).await;
+    child_team(&pool, "Alt", choir).await;
+    child_team(&pool, "Orchester", club).await;
     join_new_team(&pool, "Fremd", &other).await;
 
     let listed = list(&frame, &person).await;
 
-    assert_eq!(
-        listed,
-        json!({ "teams": [
-            root(club, "Verein", true),
-            entry(choir, "Chor", Some(club), false),
-            entry(old, "Alt", Some(choir), false),
-            entry(soprano, "Sopran", Some(choir), false),
-            entry(solo, "Solo", Some(soprano), false),
-            entry(orchestra, "Orchester", Some(club), false),
-            entry(violins, "Geigen", Some(orchestra), false),
-        ] })
-    );
+    assert_eq!(listed, json!({ "teams": [root(club, "Verein", true)] }));
     assert_complete_forest(&listed);
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_sees_parents_as_members_and_all_sub_teams_of_them(pool: PgPool) {
+async fn member_of_only_a_sub_team_sees_just_that_team_as_a_root(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
     let other = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = join_new_team(&pool, "Verein", &other).await;
     let choir = join_child_team(&pool, "Chor", club, &other).await;
     let soprano = join_child_team(&pool, "Sopran", choir, &person).await;
-    let solo = child_team(&pool, "Solo", soprano).await;
-    // Geschwister auf jeder Ebene, ohne Mitgliedschaft der Person, samt Unterbaum.
-    let orchestra = child_team(&pool, "Orchester", club).await;
-    let violins = child_team(&pool, "Geigen", orchestra).await;
-    let alto = child_team(&pool, "Alt", choir).await;
-    // Andere Wurzel der anderen Person.
-    let stranger = join_new_team(&pool, "Fremd", &other).await;
-    child_team(&pool, "Fremd-Kind", stranger).await;
+    child_team(&pool, "Solo", soprano).await;
+    child_team(&pool, "Alt", choir).await;
+    child_team(&pool, "Orchester", club).await;
 
     let listed = list(&frame, &person).await;
 
-    assert_eq!(
-        listed,
-        json!({ "teams": [
-            root(club, "Verein", true),
-            entry(choir, "Chor", Some(club), true),
-            entry(alto, "Alt", Some(choir), false),
-            entry(soprano, "Sopran", Some(choir), true),
-            entry(solo, "Solo", Some(soprano), false),
-            entry(orchestra, "Orchester", Some(club), false),
-            entry(violins, "Geigen", Some(orchestra), false),
-        ] })
-    );
+    assert_eq!(listed, json!({ "teams": [root(soprano, "Sopran", true)] }));
     assert_complete_forest(&listed);
 }
 
 #[sqlx::test]
-async fn teams_reachable_by_several_paths_appear_once_with_their_own_flag(pool: PgPool) {
+async fn member_of_several_levels_gets_exactly_those_teams_as_a_tree(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
-    // Mitglied der Wurzel und zweier Unter-Teams, eines davon eine Ebene tiefer.
     let club = join_new_team(&pool, "Verein", &person).await;
     let choir = join_child_team(&pool, "Chor", club, &person).await;
     let orchestra = join_child_team(&pool, "Orchester", club, &person).await;
     let soprano = join_child_team(&pool, "Sopran", choir, &person).await;
-    let alto = child_team(&pool, "Alt", choir).await;
-    let violins = child_team(&pool, "Geigen", orchestra).await;
+    child_team(&pool, "Alt", choir).await;
+    child_team(&pool, "Geigen", orchestra).await;
 
     let listed = list(&frame, &person).await;
 
@@ -221,10 +189,8 @@ async fn teams_reachable_by_several_paths_appear_once_with_their_own_flag(pool: 
         json!({ "teams": [
             root(club, "Verein", true),
             entry(choir, "Chor", Some(club), true),
-            entry(alto, "Alt", Some(choir), false),
             entry(soprano, "Sopran", Some(choir), true),
             entry(orchestra, "Orchester", Some(club), true),
-            entry(violins, "Geigen", Some(orchestra), false),
         ] })
     );
     assert_complete_forest(&listed);
@@ -242,17 +208,17 @@ async fn several_roots_are_sorted_by_name_then_id_and_each_followed_by_its_branc
         (twin_b, twin_a)
     };
     let band = join_new_team(&pool, "Band", &person).await;
-    let drums = child_team(&pool, "Schlagzeug", band).await;
-    let child_of_second = child_team(&pool, "Kinder", second).await;
+    let drums = join_child_team(&pool, "Schlagzeug", band, &person).await;
+    child_team(&pool, "Gitarre", band).await;
+    child_team(&pool, "Kinder", second).await;
 
     assert_eq!(
         list(&frame, &person).await,
         json!({ "teams": [
             root(band, "Band", true),
-            entry(drums, "Schlagzeug", Some(band), false),
+            entry(drums, "Schlagzeug", Some(band), true),
             root(first, "Chor", true),
             root(second, "Chor", true),
-            entry(child_of_second, "Kinder", Some(second), false),
         ] })
     );
 }
@@ -266,8 +232,8 @@ async fn deep_trees_are_listed_completely(pool: PgPool) {
     let mut expected = vec![root(top, "Ebene 0", true)];
     for level in 1..=12 {
         let name = format!("Ebene {level}");
-        let id = child_team(&pool, &name, parent).await;
-        expected.push(entry(id, &name, Some(parent), false));
+        let id = join_child_team(&pool, &name, parent, &person).await;
+        expected.push(entry(id, &name, Some(parent), true));
         parent = id;
     }
 
@@ -279,16 +245,16 @@ async fn deleted_branches_are_missing_with_their_sub_teams(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = join_new_team(&pool, "Verein", &person).await;
-    let choir = child_team(&pool, "Chor", club).await;
-    child_team(&pool, "Sopran", choir).await;
-    let orchestra = child_team(&pool, "Orchester", club).await;
+    let choir = join_child_team(&pool, "Chor", club, &person).await;
+    join_child_team(&pool, "Sopran", choir, &person).await;
+    let orchestra = join_child_team(&pool, "Orchester", club, &person).await;
     delete_tree(&pool, choir).await;
 
     assert_eq!(
         list(&frame, &person).await,
         json!({ "teams": [
             root(club, "Verein", true),
-            entry(orchestra, "Orchester", Some(club), false),
+            entry(orchestra, "Orchester", Some(club), true),
         ] })
     );
 }

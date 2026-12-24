@@ -1,5 +1,5 @@
 //! Operation `appointment.reinstate`: nimmt die Absage eines Termins zurück (M-003, abgesagt →
-//! geplant). Mitglied des Teams ist, wer dort oder in einem Unter-Team Mitglied ist (M-002).
+//! geplant). Mitglied des Teams ist, wer dort eine eigene Zeile hat (M-002).
 //! Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::register_operation;
@@ -25,7 +25,7 @@ impl Operation for AppointmentReinstate {
     type Params = ReinstateAppointment;
     type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.reinstate";
-    const DESCRIPTION: &'static str = "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.";
+    const DESCRIPTION: &'static str = "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &ReinstateAppointment) -> Scope {

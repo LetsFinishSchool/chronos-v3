@@ -377,7 +377,7 @@ async fn default_and_maximum_limit(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_sees_the_messages_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_does_not_see_the_messages_of_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let parent = new_team(&pool, "Chor", None).await;
     let child = new_team(&pool, "Alt", Some(parent)).await;
@@ -386,8 +386,10 @@ async fn member_of_a_sub_team_sees_the_messages_of_the_parent_team(pool: PgPool)
     join(&pool, child, &member).await;
     say(&pool, appointment, &member, "hallo", 1).await;
 
-    let page = list(&frame, &member, appointment, json!({})).await.unwrap();
-    assert_eq!(bodies(&page), ["hallo"]);
+    let error = list(&frame, &member, appointment, json!({}))
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

@@ -504,7 +504,7 @@ async fn everyone_else_gets_not_found(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_member_of_a_sub_team_reads_the_history_of_the_parent_team(pool: PgPool) {
+async fn a_member_of_only_a_sub_team_cannot_read_the_history_of_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let me = frame.test_actor(ActorKind::Person).await.unwrap();
     let sub_member = frame.test_actor(ActorKind::Person).await.unwrap();
@@ -514,10 +514,10 @@ async fn a_member_of_a_sub_team_reads_the_history_of_the_parent_team(pool: PgPoo
     join(&pool, sub, &sub_member).await;
     create_appointment(&frame, &me, parent, "Hauptversammlung").await;
 
-    let page = history_of(&frame, &sub_member, json!({ "team": parent }), json!({}))
+    let error = history_of(&frame, &sub_member, json!({ "team": parent }), json!({}))
         .await
-        .unwrap();
-    assert_eq!(actions(&page), ["appointment.create"]);
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

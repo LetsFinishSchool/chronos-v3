@@ -155,7 +155,7 @@ async fn member_of(pool: &PgPool, person: PersonId, candidates: &[TeamId]) -> Ve
 }
 
 #[sqlx::test]
-async fn person_in_a_grandchild_is_member_of_all_ancestors_but_not_of_siblings(pool: PgPool) {
+async fn person_in_a_grandchild_is_member_of_that_team_only(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -178,11 +178,11 @@ async fn person_in_a_grandchild_is_member_of_all_ancestors_but_not_of_siblings(p
     )
     .await;
 
-    assert_eq!(answers, [true, true, true, true, false, false, false]);
+    assert_eq!(answers, [true, false, false, false, false, false, false]);
 }
 
 #[sqlx::test]
-async fn membership_is_not_inherited_downwards(pool: PgPool) {
+async fn membership_has_no_effect_on_other_teams_of_the_tree(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -197,7 +197,7 @@ async fn membership_is_not_inherited_downwards(pool: PgPool) {
     )
     .await;
 
-    assert_eq!(answers, [true, true, false, false]);
+    assert_eq!(answers, [false, true, false, false]);
 }
 
 #[sqlx::test]
@@ -229,7 +229,7 @@ async fn guest_is_member_only_of_the_teams_with_its_own_row(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn deleted_teams_do_not_count_neither_as_membership_nor_as_a_path(pool: PgPool) {
+async fn deleted_teams_do_not_count_as_membership(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -261,12 +261,12 @@ async fn unknown_team_has_no_members(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn teams_of_lists_inherited_teams_once_sorted_by_name_then_id(pool: PgPool) {
+async fn teams_of_lists_the_teams_with_an_own_row_sorted_by_name_then_id(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let twin = insert_team(&pool, "Chor", Some(tree.club)).await;
     let mut conn = pool.acquire().await.unwrap();
-    // Zwei Wege zum Chor (über Sopran 1 und über Alt) und ein direkter Eintrag im Verein.
+    // Der Chor selbst hat keine Zeile, sein gleichnamiger Zwilling schon.
     for team in [tree.soprano_one, tree.alto, tree.club, twin] {
         teams::add_member(&mut conn, team, person).await.unwrap();
     }
@@ -274,21 +274,12 @@ async fn teams_of_lists_inherited_teams_once_sorted_by_name_then_id(pool: PgPool
     let listed = teams::teams_of(&mut conn, person).await.unwrap();
 
     let names: Vec<_> = listed.iter().map(|team| team.name.as_str()).collect();
-    assert_eq!(
-        names,
-        ["Alt", "Chor", "Chor", "Sopran", "Sopran 1", "Verein"]
-    );
-    let same_name: Vec<_> = listed
-        .iter()
-        .filter(|team| team.name == "Chor")
-        .map(|team| team.id.uuid())
-        .collect();
-    assert!(same_name.is_sorted());
-    assert!(same_name.contains(&tree.choir.uuid()) && same_name.contains(&twin.uuid()));
+    assert_eq!(names, ["Alt", "Chor", "Sopran 1", "Verein"]);
+    assert_eq!(listed[1].id, twin);
 }
 
 #[sqlx::test]
-async fn a_deleted_intermediate_team_is_no_path_to_the_living_parent(pool: PgPool) {
+async fn a_deleted_intermediate_team_does_not_affect_the_living_team_with_a_row(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -330,7 +321,7 @@ async fn creates_a_team_below_a_parent(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn shared_lock_follows_the_membership_rule_including_inheritance(pool: PgPool) {
+async fn shared_lock_follows_the_membership_rule(pool: PgPool) {
     let person = insert_person(&pool).await;
     let guest = insert_guest(&pool).await;
     let tree = tree(&pool).await;
@@ -358,7 +349,7 @@ async fn shared_lock_follows_the_membership_rule_including_inheritance(pool: PgP
         );
     }
 
-    assert_eq!(answers, [true, true, false, true, false, false]);
+    assert_eq!(answers, [true, false, false, true, false, false]);
 }
 
 #[sqlx::test]

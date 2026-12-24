@@ -3,7 +3,7 @@ source: crates/chronos/tests/appointment_reinstate.rs
 expression: reinstate
 ---
 {
-  "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
+  "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
   "mode": "write",
   "name": "appointment.reinstate",
   "params": {

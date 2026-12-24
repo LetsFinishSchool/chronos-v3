@@ -106,7 +106,7 @@ impl Operation for MessageList {
     type Params = ListMessages;
     type Output = MessagePage;
     const NAME: &'static str = "message.list";
-    const DESCRIPTION: &'static str = "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.";
+    const DESCRIPTION: &'static str = "Returns the messages of an appointment, a page at a time. Members of the team may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &ListMessages) -> Scope {
