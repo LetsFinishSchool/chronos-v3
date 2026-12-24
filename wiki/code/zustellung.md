@@ -6,6 +6,9 @@ sources:
   - issue:#321
   - issue:#323
   - issue:#251
+  - issue:#424
+  - crates/domain/src/notifications/messages.rs
+  - crates/chronos/tests/notification_messages.rs
   - crates/domain/src/notifications/appointments.rs
   - crates/chronos/tests/notification_appointments.rs
   - crates/chronos/tests/worker/appointments.rs
@@ -44,7 +47,7 @@ sources:
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
   - docs/req42/06-qualitaet/QA-004-zuverlaessige-benachrichtigung.md
 confidence: high
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Zustellung (Tabelle `notification`)
@@ -117,6 +120,14 @@ pending, sending --mark_skipped--> skipped
 - **Texte:** `i18n/{de,en}/notifications.ftl`, Schlüssel `notification-appointment-created|updated|cancelled-title|body`.
 - **Tests:** `tests/notification_appointments.rs` (Empfänger, Auslöser, Unter-Team, Beschreibung, gelöscht, Wiederholung, Gäste, gelöschtes Unter-Team), `tests/worker/appointments.rs` (Sprache, Zone, Verschiebung, Ende-zu-Ende bis `sent`).
 - **Stolperstein:** jiff 1.x: `Timestamp::to_zoned_datetime(zone)` statt `to_zoned`. Bei hoher Maschinenlast brauchen volle Testläufe sehr lange; gezielte Läufe mit `-E 'binary(…)'`.
+## Terminnachrichten (#424)
+- **Planer** `MessagePostedPlanner` (`domain/notifications/messages.rs`, Ereignis `message.posted`), Muster wie #251: Empfänger `members_of_inherited` des Teams, ohne `outbox.actor` (Autor). Eine Benachrichtigung je Nachricht, keine Bündelung (PO 2026-12-23; Bündelung nach QA-010 wäre eine eigene Story). `actor_display_name` aus `appointments.rs` wird wiederverwendet (`pub(super)`). Die Registrierung im Worker läuft von selbst über `planned_events()`, `main.rs` blieb unverändert.
+- **Parameter:** `appointment_id`, `title`, `author` und `author_known` (Text sagt „Jemand“/„Someone“ ohne Anzeigenamen), `team`, `url` (`/termine/<id>`). **Kein Nachrichtentext** in Parametern, Betreff oder Text (Push auf dem Sperrbildschirm); Tests suchen den Text in `params` und im gerenderten Text.
+- **Gelöscht:** Termin, Team oder Nachricht (`deleted_at`) inzwischen gelöscht: nichts geplant, `info` im Log. Termin und Team werden über `message.appointment_id` gelesen, nicht aus der Nutzlast des Ereignisses.
+- **Texte:** `notification-message-posted-title|body` in `i18n/{de,en}/notifications.ftl`.
+- **Tests:** `tests/notification_messages.rs` (Empfänger, Unter-Team, Autor ausgeschlossen, Wiederholung, eine Zeile je Nachricht, kein Text, gelöschte Nachricht und gelöschter Termin), `tests/worker/appointments.rs` (Ende-zu-Ende bis `sent`, Sprache de/en).
+- **Stolperstein:** Ein Testbinary braucht `use chronos_domain as _;`, sonst fehlt die Operation (`UnknownOperation`). Ist Port 54329 belegt, eigene Datenbank starten (siehe `nachrichten.md`).
+
 ## Auswertung per SQL (#333)
 Nur für den Betreiber, ohne Operation und Oberfläche (Entscheidung PO 2026-12-18). Migration `20261223100000_notification_log_views.sql` legt zwei Sichten an; `chronos_app` darf nur lesen (die Default-Privilegien vergeben auch Schreibrechte auf Sichten, die Migration entzieht sie).
 
