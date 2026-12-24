@@ -5,6 +5,7 @@ sources:
   - issue:#193
   - issue:#198
   - issue:#199
+  - issue:#138
   - docs/arc42/08-konzepte/K-008-sicherheit-und-datenschutz.md
   - docs/arc42/08-konzepte/K-004-aenderungsverlauf-und-rueckgaengig.md
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
@@ -49,3 +50,4 @@ Teams, die vor mehr als 30 Tagen gelöscht wurden (`deleted_at`), entfernt der W
 - Lokale Test-Datenbank unter Last: Postgres mit `--tmpfs /var/lib/postgresql`, `-c fsync=off -c synchronous_commit=off -c full_page_writes=off` und `--shm-size 256m` startet auch bei hoher Rechnerlast; danach `init-roles.sql` und Migrationen (`cargo sqlx migrate run --source crates/chronos/migrations`). Fremde Datenbank-Container nicht mitbenutzen.
 - Erstes Übersetzen gegen eine leere Datenbank scheitert (`_sqlx_migrations` fehlt): Migrationen mit `cargo sqlx migrate run --source crates/chronos/migrations` einspielen, dann `cargo sqlx prepare --workspace -- --all-targets`. Scheitert `prepare`, löscht es vorher `.sqlx`; mit `git checkout -- .sqlx` zurückholen.
 - `cargo run -- schema` ändert `schema.json`; danach `npm --prefix frontend -w @chronos/api run generate`. Neue Operationen stehen auch in `cli.rs` (`schema_lists_the_registered_operations`).
+- **Nachrichten (#138):** `purge_appointments` löscht `message` vor dem Termin (Fremdschlüssel), siehe [Nachrichten](nachrichten.md).

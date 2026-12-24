@@ -516,3 +516,43 @@ fn operation_schema_snapshot() {
         .unwrap();
     insta::assert_json_snapshot!(purge);
 }
+
+/// Der Fremdschlüssel `message.appointment_id` darf das Entfernen eines Termins nicht blockieren.
+#[sqlx::test]
+async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let old_appointment = add_appointment(&pool, expired, "planned", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    for appointment in [old_appointment, kept] {
+        for (kind, body, params) in [("user", Some("Hallo"), None), ("system", None, Some("{}"))] {
+            sqlx::query(
+                "INSERT INTO message (appointment_id, author_id, kind, body, params) \
+                 VALUES ($1, $2, $3, $4, $5::jsonb)",
+            )
+            .bind(appointment)
+            .bind(person.id().uuid())
+            .bind(kind)
+            .bind(body)
+            .bind(params)
+            .execute(&pool)
+            .await
+            .unwrap();
+        }
+    }
+    delete_days_ago(&pool, &[expired], 31).await;
+
+    let result = purge(&frame).await;
+
+    assert_eq!(
+        result,
+        json!({ "purged_teams": 1, "purged_appointments": 1 })
+    );
+    let remaining: Vec<Uuid> = sqlx::query_scalar("SELECT appointment_id FROM message")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(remaining, [kept, kept]);
+}
