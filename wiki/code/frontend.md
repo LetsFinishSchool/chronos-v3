@@ -8,6 +8,10 @@ sources:
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
+  - issue:#485
+  - frontend/app/src/lib/components/MessageBubble.svelte
+  - frontend/app/src/lib/components/CounterTextArea.svelte
+  - frontend/e2e/components/messages.spec.ts
   - issue:#331
   - frontend/app/src/lib/notifications/
   - frontend/e2e/support/notifications.ts
@@ -147,7 +151,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -485,3 +489,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **E2E:** `support/notifications.ts` mit `FakeTargets` (alle Operationen nachgebildet, `failNext`) und `mockPush` (Init-Script ersetzt `navigator.serviceWorker`, `Notification`, `PushManager`; iOS und fehlende API einstellbar). Die Tests ändern nie die Ziele des gemeinsamen Test-Principals. Stolpersteine: `getByRole("button", { name: "Speichern" })` trifft „Adresse speichern“ (Teilname), daher `exact: true` in `profile.spec.ts`; `[aria-busy=true]` im Abschnitt suchen, das Profil setzt es auch; die Fokusprüfung im Dialog muss `body` zulassen (Fokus geht hinter dem letzten Element an die Browser-Oberfläche).
 - **Stolperstein Port 4318:** Läuft in einem anderen Worktree schon ein Server auf 4318/4319 (`reuseExistingServer`), testet Playwright dessen Build. Lokal eine ungetrackte Kopie der Konfiguration mit anderen Ports verwenden und nicht committen.
 - Nicht Teil: Geräteliste (PO 2026-12-23), Bestätigungsseite (#332), Einstellungen je Ereignisart (#25). `pushsubscriptionchange` im Worker meldet weiterhin selbst (#330).
+
+## Nachrichtenblase und Textbereich mit Zähler (#485, S105)
+- **`CounterTextArea.svelte`** ist eine eigene Komponente, keine Erweiterung von `TextArea`: Die vorhandenen Aufrufer (Termin anlegen/bearbeiten) nutzen das native `maxlength`, das den Text stumm kürzt; das Wireframe verlangt das Gegenteil (kein `maxlength`, Übermaß zeigen). Props `maxLength` (Pflicht), `label`, `value`, `hint`, `error`, `disabled`. Über dem Limit gilt `aria-invalid` mit der Standardmeldung `counter-over-limit`, ein übergebenes `error` hat Vorrang.
+- **`Field.svelte`** hat dafür den optionalen Snippet `aside` (rechts in der Zeile von Hinweis und Fehler, `${id}-aside`); `aria-describedby` nennt dann Meldung und Zähler. Ohne `aside` ist der Aufbau wie vorher (`TextArea.test.ts` sichert das).
+- **Zähler:** `counter.ts` (`countChars` zählt Unicode-Zeichen wie der Server, `counterLevel`: ab 90 % `warn`, ab Limit + 1 `over`). Die unsichtbare Live-Region (`aria-live=polite`) ändert sich nur beim Wechsel der Stufe: „Noch n Zeichen“ beim Erreichen von 90 % und beim Zurückkehren unter das Limit, „n Zeichen zu viel“ beim Überschreiten; dazwischen bleibt der Text stehen. Fluent formatiert Zahlen nach Sprache („2.000“), E2E-Texte entsprechend.
+- **`MessageBubble.svelte`:** `variant` `other|own|deleted|system`; `other`/`own` mit `reported`, `menu` (Snippet, steht außen neben der Blase, Inhalt gehört dem Aufrufer), `time`/`datetime` (`<time>`); `system` mit `kind` `moved|place|cancelled|reinstated` (Symbole `clock`, `map-pin`, `ban`, `refresh-cw`). Text kommt als Kind-Snippet, Zeilenumbrüche bleiben (`pre-wrap`). Schlüssel `message-own|unknown|deleted|reported`. Der Aufrufer baut die Liste (`ul`/`li`), die Komponente ist nur der Inhalt eines Eintrags. Gemeldet: Hinweis als `<p>` an der Blase per `aria-describedby`.
+- **Vorschau/E2E:** Abschnitte „Textbereich mit Zähler“ und „Nachrichtenblase“ in `Preview.svelte`; `messages.spec.ts` (Zustände, Schwellen, Ausrichtung, Maße bei 320/768/1280 px); axe läuft über die ganze Vorschau in `preview.spec.ts`. Stolperstein: Die Vorschau enthält jetzt mehr als drei Listen, `preview.spec.ts` zählt nur noch im Abschnitt „Liste“.
+- Nicht Teil: der Bereich „Nachrichten“ im Termin-Detail, das Aktionsmenü als Komponente (Entscheidung PO offen).
