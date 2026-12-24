@@ -801,6 +801,69 @@ trigger_name: string
  */
 unit: string
 }
+export interface MessagePostParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Plain text, 1 to 2000 characters after trimming. Line breaks are kept, markup is not
+ * interpreted.
+ */
+body: string
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessagePostResult {
+/**
+ * Author of a user message; `null` for system messages.
+ */
+author: (MessageAuthor | null)
+/**
+ * Plain text with line breaks; `null` for system messages and deleted messages.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person or generated from an event.
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for user messages.
+ */
+params: ({
+
+} | null)
+}
+/**
+ * Author of a user message.
+ */
+export interface MessageAuthor {
+/**
+ * Display name; `null` if the person has none.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the person.
+ */
+id: string
+}
 export interface NotificationClaimParams {
 /**
  * Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.
