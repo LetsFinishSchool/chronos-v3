@@ -56,7 +56,7 @@ BTN_RETRY = dict(tl.BTN_RETRY, key="team-members-retry")
 BTN_BACK_LIST = "Teams"
 
 LIMIT = 500
-MORE_COUNT = 612
+MORE_COUNT = 117
 LAST_MEMBER_HINT = ("Du bist das letzte Mitglied und kannst das Team nicht verlassen. Wenn du es nicht mehr brauchst,"
                     " lösche das Team in der Teamliste.")
 ROOT_HINT = "Neue Mitglieder kommen über einen Einladungslink dazu."
@@ -342,7 +342,7 @@ def page_not_found(width, bp):
 def page_list_after_leave(width, bp):
     return [lambda pen, x, y: s9.draw_header(pen, x, y, width, bp),
             lambda pen, x, y: s9.draw_alert(pen, x, y, width, ALERT_SUCCESS,
-                                            "Du hast das Team „%s“ verlassen." % SUB_TEAM, True)[1],
+                                            "Du hast das Team „%s“ verlassen." % ROOT_TEAM, True)[1],
             lambda pen, x, y: s9.draw_team_list(pen, x, y, width)[1]]
 
 
@@ -375,7 +375,7 @@ ACTION_NOTE = (
     " unterscheiden. Ab Tablet rechts in der Zeile, auf Mobil unter dem Namen. Ein Klick öffnet den"
     " Bestätigungsdialog, nie wird direkt entfernt.")
 ROOT_NOTE = (
-    "Wurzel-Team: kein Button „Mitglied hinzufügen“. Statt dessen steht unter der Überschrift der Satz"
+    "Wurzel-Team: kein Button „Mitglied hinzufügen“. Stattdessen steht unter der Überschrift der Satz"
     " team-members-root-hint „Neue Mitglieder kommen über einen Einladungslink dazu.“ ({typography.style.body-s-regular},"
     " {text.secondary}); der Abschnitt „Einladungslinks“ darunter kommt in Wireframe S52 (Task 454), hier nur ein"
     " gestrichelter Platzhalter „Einladungslinks (S52)“ (Höhe 2 × {size.control}, {border.default}, {text.muted}).")
@@ -422,9 +422,9 @@ SCREENS = [
     ]),
     dict(caption="Team-Seite · Zustand Normal (viele Mitglieder, Grenze 500)",
          draw=screen(page(MEMBERS_MANY, more=MORE_COUNT)), page=True, notes=[
-        "Es werden höchstens 500 Mitglieder gezeigt, danach eine Zeile team-members-more „und 612 weitere“"
+        "Es werden höchstens 500 Mitglieder gezeigt, danach eine Zeile team-members-more „und 117 weitere“"
         " ({typography.style.body-m-regular}, {text.muted}) ohne Aktion, wie bei S19. Die Zahl in der Überschrift ist die"
-        " Gesamtzahl (hier 617). Aus Platzgründen sind nur fünf Namen gezeichnet. Wer nicht in den ersten 500 steht,"
+        " Gesamtzahl (hier 122). Aus Platzgründen sind nur fünf Namen gezeichnet. Wer nicht in den ersten 500 steht,"
         " lässt sich hier nicht entfernen; die Grenze ist eine Annahme aus Story 19, der Product Owner prüft sie.",
     ]),
     dict(caption="Team-Seite · Zustand Leer (nur man selbst)",
@@ -469,7 +469,7 @@ SCREENS = [
     dict(caption="Teamliste · Zustand Normal (nach „Team verlassen“)",
          draw=s9.framed_screen(page_list_after_leave, "teams"), page=True, notes=[
         "Nach dem Verlassen verschwindet die Team-Seite für die Person: Sie landet auf der Teamliste (S9) mit Alert"
-        " Erfolg team-left „Du hast das Team „Bezirk Nord“ verlassen.“ (role=status, Schließen). Das Team steht"
+        " Erfolg team-left „Du hast das Team „Verband Mitte“ verlassen.“ (role=status, Schließen). Das Team steht"
         " nicht mehr in der Liste, wenn die Person es nur über diese Mitgliedschaft sah; war es ein Unter-Team,"
         " das das Oberteam sichtbar hielt, bleibt das Oberteam stehen (hier der Einfachheit halber nicht gezeichnet).",
     ]),
