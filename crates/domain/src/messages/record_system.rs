@@ -18,6 +18,10 @@ const UPDATED: &str = "appointment.updated";
 const CANCELLED: &str = "appointment.cancelled";
 const REINSTATED: &str = "appointment.reinstated";
 
+/// Ereignisse, aus denen `message.record_system` eine Nachricht machen kann; der Worker
+/// registriert seinen Verbraucher für genau diese.
+pub const SYSTEM_MESSAGE_EVENTS: [&str; 3] = [UPDATED, CANCELLED, REINSTATED];
+
 /// Felder von `changed`, die eine Zeitnachricht auslösen. Titel, Beschreibung und Art fehlen
 /// bewusst (Entscheidung PO 2026-12-23): Sie ändern nicht, wann und wo man sein muss.
 const TIME_FIELDS: [&str; 2] = ["starts_at", "ends_at"];
@@ -56,7 +60,7 @@ impl Operation for MessageRecordSystem {
         params: RecordSystemMessage,
     ) -> Result<SystemMessageRecorded, Error> {
         let event = load_event(ctx.db(), params.event_id).await?;
-        if ![UPDATED, CANCELLED, REINSTATED].contains(&event.name.as_str()) {
+        if !SYSTEM_MESSAGE_EVENTS.contains(&event.name.as_str()) {
             return Err(event_error("unsupported_event"));
         }
         let appointment = event.payload["id"]
@@ -203,12 +207,12 @@ fn updated_params(payload: &Value, current: &Current) -> Result<Option<Value>, E
         });
     }
     if touches(&LOCATION_FIELDS) {
-        let previous = payload["previous_location"]
-            .as_str()
-            .ok_or_else(|| event_error("malformed_payload"))?;
+        // Ereignisse aus der Zeit vor #426 nennen den alten Ort nicht; sie bleiben lesbar,
+        // statt dauerhaft zu scheitern und in der Outbox liegen zu bleiben.
+        let previous = payload["previous_location"].as_str().and_then(nullable);
         params["location"] = json!({
             "location": nullable(&current.location),
-            "previous_location": nullable(previous),
+            "previous_location": previous,
         });
     }
     Ok((params.as_object().is_some_and(|map| map.len() > 1)).then_some(params))

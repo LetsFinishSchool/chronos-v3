@@ -430,3 +430,26 @@ fn operation_schema_snapshot() {
         .unwrap();
     insta::assert_json_snapshot!(operation);
 }
+
+#[sqlx::test]
+async fn an_older_event_without_previous_location_gets_a_message_without_it(pool: PgPool) {
+    let setup = setup(pool).await;
+    let event = setup
+        .act("appointment.update", json!({ "location": "Aula" }))
+        .await;
+    sqlx::query("UPDATE outbox SET payload = payload - 'previous_location' WHERE id = $1")
+        .bind(event)
+        .execute(&setup.pool)
+        .await
+        .unwrap();
+
+    assert_eq!(
+        setup.record(event).await.unwrap(),
+        json!({ "recorded": true })
+    );
+    assert_eq!(
+        setup.messages().await[0].params,
+        Some(json!({ "type": "updated",
+                     "location": { "location": "Aula", "previous_location": null } }))
+    );
+}

@@ -16,7 +16,7 @@ use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_i18n::Catalog;
 use chronos_worker::{
     ChannelRegistry, HeartbeatConfig, LogConsumer, PlanConsumer, Renderer, SystemClock,
-    WorkerConfig, run_delivery, run_heartbeat, run_purge,
+    SystemMessageConsumer, WorkerConfig, run_delivery, run_heartbeat, run_purge,
 };
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -36,6 +36,7 @@ mod smtp_config;
 // Bindet die Fachbereiche ein, damit ihre Operationen (Registrierung über
 // `inventory` in `chronos-core`) gelinkt werden, obwohl `chronos-web` sie
 // nicht kennt.
+use chronos_domain::messages::SYSTEM_MESSAGE_EVENTS;
 use chronos_domain::notifications::planned_events;
 
 use chronos_channels::EmailChannel;
@@ -357,6 +358,9 @@ async fn worker() -> Result<(), Failure> {
     let mut registry = ConsumerRegistry::new();
     for event in planned_events() {
         registry.register(event, PlanConsumer::new(frame.clone()));
+    }
+    for event in SYSTEM_MESSAGE_EVENTS {
+        registry.register(event, SystemMessageConsumer::new(frame.clone()));
     }
     let logged = std::env::var(ENV_WORKER_LOG_EVENTS).unwrap_or_default();
     for event in logged.split(',').map(str::trim).filter(|e| !e.is_empty()) {
