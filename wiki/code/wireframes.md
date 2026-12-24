@@ -51,6 +51,8 @@ sources:
   - designs/wireframes/generator/S312-kanaele-einrichten.py
   - issue:#409
   - designs/wireframes/generator/S35-geloeschtes-wiederherstellen.py
+  - issue:#133
+  - designs/wireframes/generator/S25-kanaele-einstellen.py
 confidence: mittel
 last-verified: 2026-12-24
 ---
@@ -253,3 +255,10 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Entscheidungen (PO prüft im PR):** Zugang über das Konto-Menü (Link auf der Teamliste verworfen, Termine fehlten); Zeilen einer gemeinsamen Löschung sind gesperrt mit Link „Zuerst Team … zurückholen“ statt deaktiviertem Button; Meldung ohne Zeitgeber und nur mit „Rückgängig“ (kein Link zum Papierkorb, PO 2026-12-24); „ihn“ statt „es“ beim Termin. Wortwahl nach PO 2026-12-24: Alltagssprache („zurückholen“ statt „wiederherstellen“, „8 Einträge anzeigen“), je Text Vorschlag und Alternative im PR. Die Wörter Frist und Marke stehen nirgends (PO 2026-12-17), daher „30 Tage“.
 - **Technik:** lädt S12, S143 und S30 als Module und überschreibt `tl.layout_line` (Rahmenzeile ohne Navigationspunkt); die Wortwahl „entfällt“ kommt aus S105/S143 (#392). Restzeit: Löschdatum + 30 Tage − „heute“ (14.12.2026).
 - Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` angesehen.
+## S25 Kanäle je Ereignisart einstellen (#133)
+- `S25-kanaele-einstellen.{excalidraw,svg}`, zehn Bildschirme je Rahmen: Karte „Meldungen je Ereignis“ auf `/profil` (letzter Teil des Abschnitts „Benachrichtigungen“, S312 und S30 als gestrichelte Plätze): normal alle an, einzelne aus (mit Warnzeile, wenn beide Kanäle einer Ereignisart aus sind), gerade gespeichert, ohne Push-Abo, ohne bestätigte Adresse, weder noch, Laden (Skelett), Speichern läuft, Fehler beim Speichern, Liste nicht ladbar. „Ohne Berechtigung“ nicht zutreffend (Weiterleitung wie S30).
+- Das Skript lädt S312 (`card`, `vstack`, `alert_part`, `button_row`, `framed`) und überschreibt danach `tl.layout_line`. Matrix: unter 480 px Kartenbreite Blöcke mit zwei Zeilen à 44 px, darüber Tabelle mit Spalten à 96 px.
+- **Keine neue Komponente.** Auswahlkästchen aus S105 statt Schalter: sofortiges Speichern braucht keinen Switch. **Lücke:** S105 zeichnet die Checkbox nur ungewählt; „gewählt“ ist lokal in `draw_checkbox` gezeichnet (Meldung im PR, Folgetask im Komponentenprojekt möglich).
+- **Entscheidungen (PO prüft im PR):** Kanal ohne Ziel bleibt bedienbar (Wahl wirkt, sobald ein Weg eingerichtet ist), Alert Info und Textlink zu den Karten darüber; nach Fehler springt das Kästchen zurück, Alert statt Wiederholen-Button; Fluent-Schlüssel `notify-pref-*`.
+- **Offen:** M-004 nennt 15 Ereignisarten, S25 zeigt die drei des Planers; Gruppierung bei langer Liste (Mobil Blöcke) ist nicht gezeichnet.
+- Operationsnamen `notification_preference.list|set` und die Prüfung im Zustelllauf sind Planungsstand (Task 394, 395); heute prüft der E-Mail-Rückfall nur die bestätigte Adresse, Task 395 muss ihn an die Einstellung binden.
