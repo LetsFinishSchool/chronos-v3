@@ -40,7 +40,7 @@ erDiagram
 |---|---|
 | Person | Konto-Person (Keycloak-Kennung) **oder** Gast-Person (Name, aus Einladungslink, ohne Konto) |
 | Team | Name, optional übergeordnetes Team (Baum, beliebige Tiefe) |
-| Mitgliedschaft | Person in Team; alle Mitglieder gleichberechtigt; Mitgliedschaft erbt nach oben ([M-002](M-002-berechtigungen.md)) |
+| Mitgliedschaft | Person in Team; alle Mitglieder gleichberechtigt; Mitgliedschaft gilt nur für das Team selbst; für ein Unter-Team ist die Mitgliedschaft im Oberteam Voraussetzung ([M-002](M-002-berechtigungen.md)) |
 | Veranstaltung | Titel, Beschreibung, Zeitraum; gehört einem Team |
 | Termin | Team, optional Veranstaltung, Art (Treffen \| Frist/Marke), Titel, Ort, Beginn, Ende (nur bei Treffen; eine Frist/Marke hat nur einen Zeitpunkt), Zeitzone, Status ([M-003](M-003-zustaende.md)) |
 | Rückmeldung | Person zu Termin: offen \| zugesagt \| abgesagt \| zeitweise, ggf. Hinweis |

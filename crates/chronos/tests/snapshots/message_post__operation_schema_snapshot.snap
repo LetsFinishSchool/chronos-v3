@@ -137,6 +137,10 @@ expression: post
           }
         ],
         "description": "Parameters of the template of a system message; `null` for a user message."
+      },
+      "reported_by_me": {
+        "description": "Whether the calling person has reported the message.",
+        "type": "boolean"
       }
     },
     "required": [
@@ -147,7 +151,8 @@ expression: post
       "params",
       "created_at",
       "deleted",
-      "mine"
+      "mine",
+      "reported_by_me"
     ],
     "title": "MessageEntry",
     "type": "object"

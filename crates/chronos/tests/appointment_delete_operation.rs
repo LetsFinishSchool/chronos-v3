@@ -113,11 +113,12 @@ async fn deletes_a_planned_appointment_with_history_and_event(pool: PgPool) {
     assert!(deleted);
     let group = group.expect("deletion_group_id is set");
 
-    let history: (Uuid, String, String, Uuid, Uuid) =
-        sqlx::query_as("SELECT actor, action, object_kind, object_id, correlation_id FROM history")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
+    let history: (Uuid, String, String, Uuid, Uuid, Option<Uuid>) = sqlx::query_as(
+        "SELECT actor, action, object_kind, object_id, correlation_id, bundle_id FROM history",
+    )
+    .fetch_one(&pool)
+    .await
+    .unwrap();
     assert_eq!(
         history,
         (
@@ -126,6 +127,7 @@ async fn deletes_a_planned_appointment_with_history_and_event(pool: PgPool) {
             "appointment".to_owned(),
             id,
             correlation_id,
+            Some(group),
         )
     );
     let event: (String, Value, Uuid) = sqlx::query_as("SELECT event, payload, actor FROM outbox")

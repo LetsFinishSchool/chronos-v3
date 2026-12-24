@@ -67,6 +67,7 @@ impl Operation for AppointmentCreate {
             .ok_or(sqlx::Error::RowNotFound)?
             .into_entry()?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "appointment.create".to_owned(),
             object_kind: "appointment".to_owned(),
             object_id: appointment.id.uuid(),

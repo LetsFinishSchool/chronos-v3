@@ -11,6 +11,7 @@ pub mod db;
 mod environment;
 mod error;
 mod frame;
+pub mod invite_token;
 mod operation;
 mod outbox;
 pub mod schema;

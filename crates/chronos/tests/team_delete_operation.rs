@@ -174,8 +174,8 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
     .unwrap();
     assert_eq!(one_deletion_time, 1);
 
-    let history: Vec<(Uuid, String, String, Uuid, Uuid, bool)> = sqlx::query_as(
-        "SELECT actor, action, object_kind, object_id, correlation_id, occurred_at IS NOT NULL \
+    let history: Vec<(Uuid, String, String, Uuid, Uuid, Option<Uuid>)> = sqlx::query_as(
+        "SELECT actor, action, object_kind, object_id, correlation_id, bundle_id \
          FROM history WHERE action = 'team.delete' ORDER BY object_id",
     )
     .fetch_all(&pool)
@@ -190,12 +190,18 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
                 "team".to_owned(),
                 team,
                 correlation_id,
-                true,
+                Some(group),
             )
         })
         .collect();
     expected.sort_by_key(|row| row.3);
     assert_eq!(history, expected);
+    let without_time: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM history WHERE occurred_at IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(without_time, 0);
 
     let events: Vec<(String, Value, Uuid, Uuid)> = sqlx::query_as(
         "SELECT event, payload, actor, correlation_id FROM outbox WHERE event = 'team.deleted'",

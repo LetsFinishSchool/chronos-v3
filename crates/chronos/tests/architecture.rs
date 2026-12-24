@@ -645,3 +645,95 @@ fn does_not_mistake_similar_names_for_the_hull() {
         vec!["reqwest::"]
     );
 }
+
+/// Dateien mit schreibender Operation, die bewusst keinen Verlaufseintrag schreiben (K-004).
+/// Jede Ausnahme braucht eine Begründung; neue Schreiboperationen schreiben stattdessen
+/// `record_change`.
+const WRITE_WITHOUT_HISTORY: &[(&str, &str)] = &[
+    (
+        "notifications/delivery.rs",
+        "Zustellläufe des Workers ändern nur den Zustand einer Zustellung, keine Fachobjekte (K-003)",
+    ),
+    (
+        "teams/purge.rs",
+        "keine Änderung, kein Ereignis: endgültiges Entfernen nach der Frist (#193)",
+    ),
+];
+
+/// Ob die Datei eine Operation mit `Mode::Write` registriert, aber `record_change(` nie aufruft.
+fn writes_without_history(source: &str) -> bool {
+    let code = without_comments(source);
+    code.contains("register_operation!(")
+        && code.contains("MODE: Mode = Mode::Write")
+        && !code.contains("record_change(")
+}
+
+/// Jede schreibende Operation hinterlässt einen Verlaufseintrag (ADR-005, K-004). Textsuche pro
+/// Datei: Sie sieht nicht, ob jeder Pfad einer Operation `record_change` erreicht, fängt aber
+/// die vergessene Operation.
+#[test]
+fn every_write_operation_records_history_or_is_an_exception() {
+    let sources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../domain/src");
+    let problems: Vec<String> = rust_files(&sources)
+        .into_iter()
+        .filter_map(|file| {
+            let relative = file
+                .strip_prefix(&sources)
+                .expect("file is below the sources")
+                .to_string_lossy()
+                .replace('\\', "/");
+            let source = std::fs::read_to_string(&file).expect("source file is readable");
+            let excepted = WRITE_WITHOUT_HISTORY
+                .iter()
+                .any(|(path, _)| *path == relative);
+            (writes_without_history(&source) && !excepted).then(|| {
+                format!(
+                    "{} registers a write operation without `record_change(`",
+                    file.display()
+                )
+            })
+        })
+        .collect();
+    assert!(
+        problems.is_empty(),
+        "{}",
+        report(
+            "Write operations must record a history entry (ADR-005, K-004) or be listed in WRITE_WITHOUT_HISTORY with a reason:",
+            &problems
+        )
+    );
+}
+
+/// Eine Ausnahme, die keine Schreiboperation ohne Verlauf mehr betrifft, ist veraltet.
+#[test]
+fn history_exceptions_are_still_needed() {
+    let sources = Path::new(env!("CARGO_MANIFEST_DIR")).join("../domain/src");
+    let stale: Vec<String> = WRITE_WITHOUT_HISTORY
+        .iter()
+        .filter(|(path, reason)| {
+            let source = std::fs::read_to_string(sources.join(path)).unwrap_or_default();
+            reason.is_empty() || !writes_without_history(&source)
+        })
+        .map(|(path, _)| format!("{path} is listed but needs no exception"))
+        .collect();
+    assert!(
+        stale.is_empty(),
+        "{}",
+        report("Stale entries in WRITE_WITHOUT_HISTORY:", &stale)
+    );
+}
+
+#[test]
+fn detects_write_operations_without_history() {
+    let write = "register_operation!(X);\nconst MODE: Mode = Mode::Write;\n";
+    assert!(writes_without_history(write));
+    assert!(!writes_without_history(&format!(
+        "{write}ctx.record_change(change)?;"
+    )));
+    assert!(!writes_without_history(
+        "register_operation!(X);\nconst MODE: Mode = Mode::Read;\n"
+    ));
+    assert!(writes_without_history(&format!(
+        "{write}// ctx.record_change(change)?;\n"
+    )));
+}
