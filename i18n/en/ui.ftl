@@ -329,3 +329,17 @@ notify-push-remove-title = Remove device?
 notify-push-remove-text = This device will no longer receive push notifications. You can turn push back on here at any time.
 notify-push-remove-confirm = Remove device
 notify-push-remove-error = The device could not be removed. Please try again.
+
+counter-over-limit = At most { $max } characters allowed.
+counter-remaining = { $remaining ->
+    [one] 1 character left
+   *[other] { $remaining } characters left
+}
+counter-excess = { $excess ->
+    [one] 1 character too many
+   *[other] { $excess } characters too many
+}
+message-own = You
+message-unknown = Unknown
+message-deleted = Message deleted
+message-reported = Reported by you

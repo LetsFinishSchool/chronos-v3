@@ -329,3 +329,17 @@ notify-push-remove-title = Gerät entfernen?
 notify-push-remove-text = Dieses Gerät bekommt danach keine Push-Benachrichtigungen mehr. Du kannst Push hier jederzeit wieder aktivieren.
 notify-push-remove-confirm = Gerät entfernen
 notify-push-remove-error = Das Gerät konnte nicht entfernt werden. Bitte versuche es erneut.
+
+counter-over-limit = Höchstens { $max } Zeichen erlaubt.
+counter-remaining = { $remaining ->
+    [one] Noch 1 Zeichen
+   *[other] Noch { $remaining } Zeichen
+}
+counter-excess = { $excess ->
+    [one] 1 Zeichen zu viel
+   *[other] { $excess } Zeichen zu viel
+}
+message-own = Du
+message-unknown = Unbekannt
+message-deleted = Nachricht gelöscht
+message-reported = Von dir gemeldet

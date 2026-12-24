@@ -291,4 +291,11 @@ export type MessageKey =
   | "notify-push-remove-title"
   | "notify-push-remove-text"
   | "notify-push-remove-confirm"
-  | "notify-push-remove-error";
+  | "notify-push-remove-error"
+  | "counter-over-limit"
+  | "counter-remaining"
+  | "counter-excess"
+  | "message-own"
+  | "message-unknown"
+  | "message-deleted"
+  | "message-reported";
