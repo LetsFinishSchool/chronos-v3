@@ -49,12 +49,14 @@ sources:
   - designs/wireframes/generator/S19-antwortuebersicht.py
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
+  - issue:#409
+  - designs/wireframes/generator/S35-geloeschtes-wiederherstellen.py
   - issue:#133
   - designs/wireframes/generator/S25-kanaele-einstellen.py
   - issue:#410
   - designs/wireframes/generator/S38-aenderungsverlauf.py
 confidence: mittel
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Wireframe-Generator und Prüfung
@@ -249,6 +251,12 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Wortwahl „entfällt“ (#392, Story #391):** Termin-Zustand „Entfällt“ (Badge), Aktion „Entfallen lassen“, Rücknahme „Wieder stattfinden lassen“ in S15, S18, S103, S105 (Badge, Dialogbeispiel, Symbolliste `ban`), S143 („Stattdessen entfallen lassen“) und S239 (Liste, Detail). „Zugesagt“/„Abgesagt“/„Zusage“/„Absage“ bleiben der Antwort vorbehalten (S18, S19; S19 unverändert). Fluent-Schlüssel unverändert (`appointment-cancel-*`, `appointment-reinstate-*`). Auf 320 px: Menü S15 bricht „Wieder stattfinden lassen“ um (`menu_layout` misst jetzt auch die Beschriftung), der Button im gestapelten Dialog bricht auf zwei Zeilen um und wächst mit. Geprüft: `check.py` grün, zweiter Lauf ohne Differenz. `docs/` (Glossar, M-003) nicht geändert.
 - **S73 Terminnachrichten (#425, Stories 73, 74, 419, 420):** Bereich „Nachrichten“ im Termin-Detail, 28 Zeilen je Rahmen (Normal gemischt, Menüs Löschen/Melden, vier Systemnachrichten, Leer, Laden, Fehler, Eingabe mit Zähler, gesperrt, Dialoge Löschen und Melden, Zustände danach). Skript lädt `S15-…py` (liefert `sd`, `tl`, `s9`, `s105`, Dialograhmen). **Platz-Vorschlag:** Mobil/Tablet unter der Antwortübersicht, Desktop als eigene Zone unter beiden Spalten (PO prüft im PR). **Neue S105-Komponenten:** „Textbereich mit Zähler“ (`draw_counter_field`, Warnschwelle 90 %) und „Nachrichtenblase“ (`draw_chat_message`: fremd, eigen, gelöscht, System; `draw_bubble` liefert den Menü-Anker). Menü wird nach allen Zeilen gezeichnet, sonst überdecken spätere Blasen es. Symbol `flag` fehlt, ersatzweise `triangle-alert`. Stolpersteine: „#391“ in Beschriftungen zählt als Hex-Wert (`Story 391` schreiben); `check.py` sucht Zustandswörter je Rahmen im umbrochenen Text, daher Zustand am Anfang der Beschriftung nennen (sonst bricht „Ohne Berechtigung“ auf Mobil um); fetter Text wird breiter gesetzt als gemessen (`LABEL_RENDER_FACTOR` für Name neben Zeit).
 
+## S35 Gelöschtes wiederherstellen (#409)
+- `S35-geloeschtes-wiederherstellen.{excalidraw,svg}`: Seite „Papierkorb“ (`/papierkorb`; Normal mit Gruppe ein-/ausgeklappt, Meldungen Team/Termin zurückgeholt, Laden, Leer, Fehler, läuft, fehlgeschlagen, nicht mehr verfügbar, ohne Anmeldung), „Rückgängig“ in der Löschmeldung von Team (Teamliste) und Termin (Terminliste) mit je fünf Zuständen, beide Löschdialoge mit Hinweis auf die 30 Tage, Konto-Menü mit Eintrag „Papierkorb“.
+- **Keine neue Komponente.** Gezeichnet im Story-Wireframe: Alert mit Aktionszeile (`draw_notice`, Textlinks statt Button), Zeile mit Gruppe (`draw_entry`). Vorschlag: Alert-Variante in S105, sobald ein dritter Verwender kommt. Keine neuen Tokens oder Symbole (`trash-2` für den Menüeintrag).
+- **Entscheidungen (PO prüft im PR):** Zugang über das Konto-Menü (Link auf der Teamliste verworfen, Termine fehlten); Zeilen einer gemeinsamen Löschung sind gesperrt mit Link „Zuerst Team … zurückholen“ statt deaktiviertem Button; Meldung ohne Zeitgeber und nur mit „Rückgängig“ (kein Link zum Papierkorb, PO 2026-12-24); „ihn“ statt „es“ beim Termin. Wortwahl nach PO 2026-12-24: Alltagssprache („zurückholen“ statt „wiederherstellen“, „8 Einträge anzeigen“), je Text Vorschlag und Alternative im PR. Die Wörter Frist und Marke stehen nirgends (PO 2026-12-17), daher „30 Tage“.
+- **Technik:** lädt S12, S143 und S30 als Module und überschreibt `tl.layout_line` (Rahmenzeile ohne Navigationspunkt); die Wortwahl „entfällt“ kommt aus S105/S143 (#392). Restzeit: Löschdatum + 30 Tage − „heute“ (14.12.2026).
+- Geprüft: `check.py` grün, zweiter Lauf ohne Diff, SVG mit `rsvg-convert` angesehen.
 ## S38 Änderungsverlauf (#410)
 - `S38-aenderungsverlauf.{excalidraw,svg}`, 21 Bildschirme je Rahmen: Termin (Zugang über das Menü „Weitere Aktionen“ aus S15, Normal, Akteur-Arten mit Platz für den Assistenten, Mehr laden normal/läuft/Fehler, Leer, Laden, Fehler, Nicht gefunden, Ohne Anmeldung) und Team (Zugang über vierte Aktion in der Teamliste, Normal, gelöscht/wiederhergestellt, Bündel zu- und ausgeklappt, Mehr laden, Leer, Laden, Fehler, Nicht gefunden).
 - **Vorschläge (PO prüft im PR):** Termin-Verlauf als Unterseite `/termine/[id]/verlauf` mit Menüpunkt „Verlauf“ (an erster Stelle, ohne Zahl der Einträge), Team-Verlauf `/teams/[id]/verlauf` mit Icon-Button „Verlauf“ als vierter Aktion der Teamzeile (S10/S12). Zeile ist ein Satz („X hat den Termin geändert“) mit Zeitpunkt rechts (Mobil darunter), Bündel (gleiche `bundle_id`) als ausklappbare Zeile „3 Teams gelöscht“, Akteur-Arten als Satzteil („Eine Regel“, „Eine unbekannte Person“).
