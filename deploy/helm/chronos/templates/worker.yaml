@@ -32,6 +32,14 @@ spec:
                   key: DATABASE_URL_APP
             {{- include "chronos.oidcEnv" . | nindent 12 }}
             {{- include "chronos.smtpEnv" . | nindent 12 }}
+            {{- if .Values.costs.tariffs }}
+            {{- $entries := list }}
+            {{- range $key, $price := .Values.costs.tariffs }}
+            {{- $entries = append $entries (printf "%s=%d" $key (int64 $price)) }}
+            {{- end }}
+            - name: CHRONOS_COST_TARIFFS
+              value: {{ join "," $entries | quote }}
+            {{- end }}
             {{- /* Without a subject the worker has no push channel; with one the secret is required. */ -}}
             {{- with .Values.push.subject }}
             - name: CHRONOS_VAPID_SUBJECT
