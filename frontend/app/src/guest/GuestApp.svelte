@@ -1,0 +1,45 @@
+<script lang="ts">
+  import { tick } from "svelte";
+  import ChoiceStep from "./ChoiceStep.svelte";
+  import Frame from "./Frame.svelte";
+  import type { GuestFlow, GuestPage } from "./flow.svelte";
+  import { t } from "./i18n";
+    import NameStep from "./NameStep.svelte";
+  import ReturnLinkCard from "./ReturnLinkCard.svelte";
+
+  let { flow, page }: { flow: GuestFlow; page: GuestPage } = $props();
+
+  // Der Fokus folgt dem Wechsel zwischen den Zuständen auf die Überschrift (ADR-007 N4); beim ersten Laden bleibt er am Anfang der Seite.
+  const view = $derived(flow.view);
+  let first = true;
+  $effect(() => {
+    void view.name;
+    if (first) {
+      first = false;
+      return;
+    }
+    void tick().then(() => document.querySelector<HTMLElement>("[data-focus]")?.focus());
+  });
+</script>
+
+<Frame>
+  {#key view.name}
+    {#if view.name === "loading"}
+      <p role="status">{t("guest-loading")}</p>
+    {:else if view.name === "invalid"}
+      <h1 tabindex="-1" data-focus>{t("guest-invalid-title")}</h1>
+      <p>{t("guest-invalid-text")}</p>
+    {:else if view.name === "unavailable"}
+      <p role="alert" tabindex="-1" data-focus>{t("guest-save-error")}</p>
+      <button type="button" class="g-button" onclick={() => void flow.start()}>{t("guest-retry")}</button>
+    {:else if view.name === "choice"}
+      <ChoiceStep {flow} link={view.link} />
+    {:else if view.name === "name"}
+      <NameStep {flow} link={view.link} canGoBack={view.canGoBack} showOnlyNote={page === "join"} />
+    {:else}
+      <h1 tabindex="-1" data-focus>{t("guest-ready-title")}</h1>
+      <p>{t("guest-ready-text")}</p>
+      <ReturnLinkCard {flow} />
+    {/if}
+  {/key}
+</Frame>
