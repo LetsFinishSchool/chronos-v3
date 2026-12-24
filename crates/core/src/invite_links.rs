@@ -1,17 +1,19 @@
-//! Fachbereich „Einladungslinks“: Termin-Gastlink und Team-Link (K-002, ADR-008). Hier steht
-//! die Gültigkeit an einer Stelle; Erzeugen und Widerrufen sowie die Gast-Sitzung folgen in
-//! eigenen Tasks und prüfen nur über [`find_valid`] und [`is_valid`].
+//! Einladungslinks: Termin-Gastlink und Team-Link (K-002, ADR-008). Hier steht die Gültigkeit
+//! an einer Stelle; Erzeugen und Widerrufen folgen in `chronos-domain`, die Gast-Sitzung
+//! (`guest`) und die Mitgliedschaftsregel prüfen nur über [`find_valid`] und [`is_valid`].
+//!
+//! Das Modul liegt in `core`, weil `Principal` und `GuestStore` die Link-Kennung und die
+//! Gültigkeit brauchen und `core` von keinem Workspace-Crate abhängen darf. Die Ziele tragen
+//! deshalb nackte Kennungen statt der Typen `TeamId` und `AppointmentId` aus `domain`.
 
-use chronos_core::PersonId;
-use chronos_core::invite_token::InviteToken;
-use chronos_core::schema::JsonSchema;
-use chronos_core::time::{self, Timestamp};
 use serde::Serialize;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::appointments::AppointmentId;
-use crate::teams::TeamId;
+use crate::actor::PersonId;
+use crate::invite_token::InviteToken;
+use crate::schema::JsonSchema;
+use crate::time::{self, Timestamp};
 
 /// So viele Tage nach dem Terminende gilt ein Termin-Link; ein Team-Link bekommt dieselbe Dauer
 /// ab Anlage beim Erzeugen in `expires_at`.
@@ -20,7 +22,7 @@ pub const LINK_LIFETIME_DAYS: i64 = 30;
 /// Identifier of an invite link.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash, Serialize, JsonSchema)]
 #[serde(transparent)]
-#[schemars(crate = "chronos_core::schema::schemars")]
+#[schemars(crate = "crate::schema::schemars")]
 pub struct InviteLinkId(Uuid);
 
 impl InviteLinkId {
@@ -36,10 +38,10 @@ impl InviteLinkId {
 /// Wohin der Link einlädt.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum InviteLinkTarget {
-    /// Team-Link: Beitritt mit Konto oder als Gast.
-    Team(TeamId),
-    /// Termin-Gastlink: Zugang zur Terminseite ohne Mitgliedschaft.
-    Appointment(AppointmentId),
+    /// Team-Link (Kennung des Teams): Beitritt mit Konto oder als Gast.
+    Team(Uuid),
+    /// Termin-Gastlink (Kennung des Termins): Zugang zur Terminseite ohne Mitgliedschaft.
+    Appointment(Uuid),
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -144,10 +146,8 @@ impl Row {
         let timestamp =
             |micros| time::from_micros(micros).map_err(|e| sqlx::Error::Decode(e.into()));
         let target = match (self.team_id, self.appointment_id) {
-            (Some(team), None) => InviteLinkTarget::Team(TeamId::new(team)),
-            (None, Some(appointment)) => {
-                InviteLinkTarget::Appointment(AppointmentId::new(appointment))
-            }
+            (Some(team), None) => InviteLinkTarget::Team(team),
+            (None, Some(appointment)) => InviteLinkTarget::Appointment(appointment),
             _ => {
                 return Err(sqlx::Error::Decode(
                     "invite link must have exactly one target".into(),

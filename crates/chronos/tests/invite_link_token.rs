@@ -8,15 +8,16 @@ use std::collections::HashSet;
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use chronos_core::PersonId;
+use chronos_core::invite_links::{
+    InviteLinkId, InviteLinkTarget, LINK_LIFETIME_DAYS, find_valid, find_valid_at, is_valid,
+    is_valid_at,
+};
 use chronos_core::invite_token::InviteToken;
 use chronos_core::time::{self, Timestamp};
 use chronos_domain::appointments::{
     AppointmentId, AppointmentKind, DEFAULT_TIME_ZONE, NewAppointment, insert_appointment,
 };
-use chronos_domain::invite_links::{
-    InviteLinkId, InviteLinkTarget, LINK_LIFETIME_DAYS, find_valid, find_valid_at, is_valid,
-    is_valid_at,
-};
+
 use chronos_domain::teams::{TeamId, create_team};
 use sqlx::{PgConnection, PgPool};
 use uuid::Uuid;
@@ -98,10 +99,8 @@ async fn link(
 ) -> (InviteToken, InviteLinkId) {
     let token = InviteToken::generate().unwrap();
     let (kind, team, appointment) = match target {
-        InviteLinkTarget::Team(team) => ("team", Some(team.uuid()), None),
-        InviteLinkTarget::Appointment(appointment) => {
-            ("appointment", None, Some(appointment.uuid()))
-        }
+        InviteLinkTarget::Team(team) => ("team", Some(team), None),
+        InviteLinkTarget::Appointment(appointment) => ("appointment", None, Some(appointment)),
     };
     let id: Uuid = sqlx::query_scalar(
         "INSERT INTO invite_link (kind, team_id, appointment_id, token_hash, created_by, expires_at) \
@@ -148,7 +147,7 @@ fn debug_does_not_reveal_the_token() {
 #[sqlx::test]
 async fn the_database_never_holds_the_plaintext(pool: PgPool) {
     let w = world(&pool).await;
-    let (token, _) = link(&pool, w.person, InviteLinkTarget::Team(w.team), 0).await;
+    let (token, _) = link(&pool, w.person, InviteLinkTarget::Team(w.team.uuid()), 0).await;
 
     let mut columns: Vec<String> = sqlx::query_scalar(
         "SELECT column_name::text FROM information_schema.columns \
@@ -189,13 +188,25 @@ async fn the_database_never_holds_the_plaintext(pool: PgPool) {
 #[sqlx::test]
 async fn finds_the_link_only_for_its_own_token(pool: PgPool) {
     let w = world(&pool).await;
-    let (token, id) = link(&pool, w.person, InviteLinkTarget::Team(w.team), FAR_FUTURE).await;
-    let (other, other_id) = link(&pool, w.person, InviteLinkTarget::Team(w.team), FAR_FUTURE).await;
+    let (token, id) = link(
+        &pool,
+        w.person,
+        InviteLinkTarget::Team(w.team.uuid()),
+        FAR_FUTURE,
+    )
+    .await;
+    let (other, other_id) = link(
+        &pool,
+        w.person,
+        InviteLinkTarget::Team(w.team.uuid()),
+        FAR_FUTURE,
+    )
+    .await;
     let mut connection = pool.acquire().await.unwrap();
 
     let found = find_valid(&mut connection, &token).await.unwrap().unwrap();
     assert_eq!(found.id, id);
-    assert_eq!(found.target, InviteLinkTarget::Team(w.team));
+    assert_eq!(found.target, InviteLinkTarget::Team(w.team.uuid()));
     assert_eq!(found.created_by, w.person);
     assert_eq!(
         find_valid(&mut connection, &other)
@@ -227,11 +238,17 @@ async fn finds_the_link_only_for_its_own_token(pool: PgPool) {
 #[sqlx::test]
 async fn revoked_links_are_not_found(pool: PgPool) {
     let w = world(&pool).await;
-    let team_link = link(&pool, w.person, InviteLinkTarget::Team(w.team), FAR_FUTURE).await;
+    let team_link = link(
+        &pool,
+        w.person,
+        InviteLinkTarget::Team(w.team.uuid()),
+        FAR_FUTURE,
+    )
+    .await;
     let appointment_link = link(
         &pool,
         w.person,
-        InviteLinkTarget::Appointment(w.appointment),
+        InviteLinkTarget::Appointment(w.appointment.uuid()),
         0,
     )
     .await;
@@ -266,7 +283,13 @@ async fn revoked_links_are_not_found(pool: PgPool) {
 async fn team_link_is_valid_until_its_expiry(pool: PgPool) {
     let w = world(&pool).await;
     let expiry = secs(1_000_000_000);
-    let (token, id) = link(&pool, w.person, InviteLinkTarget::Team(w.team), expiry).await;
+    let (token, id) = link(
+        &pool,
+        w.person,
+        InviteLinkTarget::Team(w.team.uuid()),
+        expiry,
+    )
+    .await;
     let mut connection = pool.acquire().await.unwrap();
 
     assert!(
@@ -297,7 +320,7 @@ async fn team_link_ends_with_a_deleted_team(pool: PgPool) {
     let (token, id) = link(
         &pool,
         w.person,
-        InviteLinkTarget::Team(w.team),
+        InviteLinkTarget::Team(w.team.uuid()),
         secs(STARTS * 2),
     )
     .await;
@@ -328,7 +351,7 @@ async fn appointment_link_is_valid_until_the_end_plus_30_days(pool: PgPool) {
     let (token, id) = link(
         &pool,
         w.person,
-        InviteLinkTarget::Appointment(w.appointment),
+        InviteLinkTarget::Appointment(w.appointment.uuid()),
         0,
     )
     .await;
@@ -340,7 +363,10 @@ async fn appointment_link_is_valid_until_the_end_plus_30_days(pool: PgPool) {
             .await
             .unwrap()
             .unwrap();
-        assert_eq!(found.target, InviteLinkTarget::Appointment(w.appointment));
+        assert_eq!(
+            found.target,
+            InviteLinkTarget::Appointment(w.appointment.uuid())
+        );
         assert_eq!(found.expires_at, None);
         assert!(is_valid_at(&mut connection, id, at(now)).await.unwrap());
     }
@@ -361,7 +387,7 @@ async fn moving_the_appointment_moves_the_expiry(pool: PgPool) {
     let (token, _) = link(
         &pool,
         w.person,
-        InviteLinkTarget::Appointment(w.appointment),
+        InviteLinkTarget::Appointment(w.appointment.uuid()),
         0,
     )
     .await;
@@ -409,7 +435,7 @@ async fn appointment_link_ends_with_a_deleted_appointment(pool: PgPool) {
     let (token, id) = link(
         &pool,
         w.person,
-        InviteLinkTarget::Appointment(w.appointment),
+        InviteLinkTarget::Appointment(w.appointment.uuid()),
         0,
     )
     .await;
@@ -439,7 +465,13 @@ async fn deadline_appointment_links_are_never_valid(pool: PgPool) {
     let w = world(&pool).await;
     let mut connection = pool.acquire().await.unwrap();
     let deadline = new_appointment(&mut connection, w.team, AppointmentKind::Deadline).await;
-    let (token, id) = link(&pool, w.person, InviteLinkTarget::Appointment(deadline), 0).await;
+    let (token, id) = link(
+        &pool,
+        w.person,
+        InviteLinkTarget::Appointment(deadline.uuid()),
+        0,
+    )
+    .await;
     let now = at(secs(STARTS));
     assert!(
         find_valid_at(&mut connection, &token, now)
