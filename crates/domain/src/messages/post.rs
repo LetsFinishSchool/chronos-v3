@@ -92,6 +92,7 @@ impl Operation for MessagePost {
             action: "message.post".to_owned(),
             object_kind: "message".to_owned(),
             object_id: message.id.uuid(),
+            bundle_id: None,
             previous_state: None,
             new_state: Some(json!({ "appointment_id": id })),
         })?;

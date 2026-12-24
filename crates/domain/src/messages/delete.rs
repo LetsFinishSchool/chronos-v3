@@ -87,6 +87,7 @@ impl Operation for MessageDelete {
             action: "message.delete".to_owned(),
             object_kind: "message".to_owned(),
             object_id: id.uuid(),
+            bundle_id: None,
             previous_state: None,
             new_state: Some(json!({ "deleted": true })),
         })?;
