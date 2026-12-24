@@ -1,4 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
+import { setLanguage } from "#lib/i18n";
 import { kindText, listPreferences, noChannelOn, setPreference } from "#lib/notifications/preferences";
 
 function reply(body: unknown, status = 200): Response {
@@ -40,6 +41,7 @@ describe("setPreference", () => {
 
 describe("kindText und noChannelOn", () => {
   it("liest Beschriftung und Satz zur bekannten Ereignisart", () => {
+    setLanguage("de");
     expect(kindText("appointment.created")).toEqual({ label: "Einladung zu einem Termin", hint: "Ein Termin wird angelegt und du bist eingeladen." });
   });
 
