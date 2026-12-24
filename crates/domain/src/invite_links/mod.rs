@@ -13,7 +13,8 @@ use uuid::Uuid;
 use crate::appointments::AppointmentId;
 use crate::teams::TeamId;
 
-/// Ein Team-Link gilt ab Anlage und ein Termin-Link ab Terminende so viele Tage.
+/// So viele Tage nach dem Terminende gilt ein Termin-Link; ein Team-Link bekommt dieselbe Dauer
+/// ab Anlage beim Erzeugen in `expires_at`.
 pub const LINK_LIFETIME_DAYS: i64 = 30;
 
 /// Identifier of an invite link.
