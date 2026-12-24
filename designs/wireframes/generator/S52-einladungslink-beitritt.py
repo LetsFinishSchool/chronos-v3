@@ -414,7 +414,7 @@ HINT_NOTE = (
     "Hinweis darunter als Alert Info (S105, ohne Schließen, role=status; Ersatzfarben {bg.brand-subtle}, {border.brand},"
     " {text.info} wie dort vermerkt, {space.3} Abstand). Immer sichtbar, damit klar ist, was ein Link bewirkt, bevor man"
     " einen erzeugt. Wurzel-Team: invite-links-hint-root: Mit Konto wird man Mitglied dieses Teams, als Gast ohne Konto"
-    " gehört man nur zu diesem Team und darf lesen und antworten; 30 Tage gültig, vorher widerrufbar; Gäste verlieren den Zugang, wenn er abläuft oder widerrufen wird.")
+    " gehört man nur zu diesem Team und darf lesen und antworten; 30 Tage gültig, vorher widerrufbar; Gäste verlieren den Zugang, wenn er abläuft oder widerrufen wird (Vorschlag, siehe offene Frage im Dialog „Link widerrufen“).")
 ROW_NOTE = (
     "Eine Zeile je Link wie in S50 (Karte {bg.surface}, {border.default}, {radius.xl}, {space.4}): Erzeuger"
     " ({typography.style.body-m-semibold}), „Erzeugt am“, „Gültig bis“ bzw. „Widerrufen am“ bzw. „Abgelaufen am“"
@@ -525,7 +525,7 @@ def revoke_dialog(state="normal", alert=None):
 
 
 def denied_dialog():
-    return s53.dialog("Link widerrufen?", stack_body([alert_block(ALERT_WARNING, DENIED_TEXT)]),
+    return s53.dialog("Nicht mehr möglich", stack_body([alert_block(ALERT_WARNING, DENIED_TEXT)]),
                       [(BTN_CLOSE, "normal")], stacked=True)
 
 
@@ -564,7 +564,8 @@ DIALOG_SCREENS = [
         "„Widerrufen“ in einer Zeile öffnet diese Bestätigung. Titel invite-link-revoke-title „Link widerrufen?“, Text"
         " invite-link-revoke-text nennt Erzeuger und Erzeugungsdatum (der Link selbst ist nicht sichtbar) und die"
         " Folge: Der Link funktioniert nicht mehr, Gäste, die über ihn beigetreten sind, verlieren den Zugang"
-        " (Mitgliedschaft zählt nur bei gültigem Link, S51), Mitglieder mit Konto bleiben.",
+        " (Mitgliedschaft zählt nur bei gültigem Link, S51), Mitglieder mit Konto bleiben. Bei einem Unter-Team entfällt der"
+        " letzte Satz, weil dort niemand mit Konto über einen Link beitritt.",
         "Aktionen: Button sekundär invite-link-revoke-keep „Link behalten“ (Fokus beim Öffnen, nicht auf der"
         " Gefahr-Aktion) und Button Gefahr invite-link-revoke-submit „Link widerrufen“ ({bg.danger}, {text.on-brand})."
         " Danach steht die Zeile als „Widerrufen“ in der Liste (nächster Zustand).",
@@ -587,7 +588,7 @@ DIALOG_SCREENS = [
         DIALOG_NOTE,
         "Fällt die Mitgliedschaft weg oder wird das Team gelöscht, während ein Dialog offen ist, antwortet der Server"
         " gleich für beides: Alert Warnung invite-link-denied (S105, ohne Schließen, {bg.warning-subtle},"
-        " {text.warning}) und nur „Schließen“; danach lädt die Seite neu und zeigt „Team nicht gefunden“. Gilt ebenso"
+        " {text.warning}) und nur „Schließen“ (Titel invite-link-denied-title „Nicht mehr möglich“, neutral für beide Dialoge); danach lädt die Seite neu und zeigt „Team nicht gefunden“. Gilt ebenso"
         " für den Dialog „Neuer Link“.",
     ]),
     dict(caption="Team-Seite · Zustand Normal (nach „Widerrufen“: Meldung, Zeile widerrufen)",
