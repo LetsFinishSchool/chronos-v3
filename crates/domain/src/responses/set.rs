@@ -93,6 +93,7 @@ impl Operation for ResponseSetOperation {
         if previous != Some(status) {
             upsert_response(ctx.db(), id, caller, status).await?;
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "response.set".to_owned(),
                 object_kind: "response".to_owned(),
                 object_id: id.uuid(),

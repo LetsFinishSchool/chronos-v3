@@ -4,9 +4,16 @@ type: code
 sources:
   - issue:#330
   - issue:#332
+  - issue:#441
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
+  - issue:#331
+  - frontend/app/src/lib/notifications/
+  - frontend/e2e/support/notifications.ts
+  - frontend/e2e/notifications-email.spec.ts
+  - frontend/e2e/notifications-push.spec.ts
+  - frontend/e2e/notifications-a11y.spec.ts
   - frontend/app/static/sw.js
   - frontend/app/static/sw-core.js
   - frontend/app/static/offline.html
@@ -279,6 +286,7 @@ Wireframe `designs/wireframes/S12-team-loeschen.*`, Server: `team.delete_preview
 - **Dialog:** Zeile „Termine n“ unter „Unter-Teams n“ (je eigenes `dl`, bei 0 entfällt die Zeile). Gefahr-Button: „Team löschen“, „Team und 1 Termin löschen“, „Team, 3 Unter-Teams und 5 Termine löschen“.
 - **`Dialog` `alwaysStacked`:** Nur mit `stackedActions`. Erzwingt die gestapelte Anordnung (Hauptaktion oben, volle Breite) auch ab Tablet; `TeamDeleteDialog` setzt es, wenn Unter-Teams **und** Termine zu löschen sind (längster Button, Wireframe S12). Die Anordnung hängt jetzt an der Klasse `column` (`!tablet.current || alwaysStacked`) statt an einer Media-Query, damit DOM-Reihenfolge und Layout nie auseinanderlaufen.
 - **Stolperstein Fokus:** Wechselt die Anordnung nach der Zählung (`counting` → `ready` mit beiden Zahlen), baut Svelte die Aktionen neu und „Abbrechen“ verliert den Fokus (`document.body`). `refocusIfLost` holt ihn nach der Zählung zurück, aber nur wenn er verloren ging (Fokus auf „Schließen“ bleibt). Der Test „Tastaturreihenfolge … gestapelt“ in `teams.spec.ts` belegt das.
+- **Unstetigkeit der Fokusprüfung (#441):** Der Test „Tastaturreihenfolge … gestapelt“ scheiterte bei etwa jedem zweiten CI-Lauf (zweite `toBeFocused`-Prüfung, nach 5 s Timeout, `Received: inactive`). Ursache war der Test, nicht die Komponente: Er drückte `Shift+Tab`, solange die Zählung noch lief (Hauptaktion gesperrt, nicht fokussierbar), sodass der Fokus woanders landete. Lokal ohne Verzögerung und auch unter Last (32 Busy-Loops, 16 Worker) nie reproduzierbar; erst eine verzögerte Zählantwort (`page.route` mit 150 ms) macht ihn deterministisch rot. Behoben: vor der Fokusprüfung auf den fertigen Zustand warten (`toBeEnabled()` auf den Button mit beiden Zahlen). **Regel:** Vor Tastatureingaben auf ein beobachtbares Zeichen des Endzustands warten, nicht auf Zeit; eine erste `toBeFocused`-Prüfung kann schon im Zwischenzustand bestehen. Gleiche Muster in anderen Specs gibt es nicht (alle `keyboard.press` nach Fokusprüfung im Löschdialog folgen auf eine Prüfung des Endzustands).
 - **Tests:** `api.test.ts`; `teams.spec.ts` (Blöcke „Team löschen mit Terminen (de|en)“: sechs Zählvarianten je Sprache mit Satz, Zeilen und Button, Löschfehler mit Zahlen; „Anordnung der Aktionen“ bei 768 und 1280 px, Fokus); `story-team-delete.spec.ts` (echter Server mit Terminen: Dialog, Liste und Detail „nicht gefunden“, per `psql` `deleted_at` und gleiche `deletion_group_id` bei Team, Unter-Team und Terminen, fremder Termin bleibt; Team ohne Termine ohne Zeile); `teams-a11y.spec.ts` (Zustände `ready-appointments`, `ready-both` in axe de/en, Dunkelmodus, 320 px, dazu der Dialog mit beiden Zahlen auf drei Breiten).
 - **Lokal testen:** Eigener Postgres-Container (`docker run … postgres:19`, Port frei wählen), `tools/db/init-roles.sql`, `cargo run -- migrate`, dann `npm run build` im Frontend, bevor Playwright den Build `frontend/app/build` ausliefert (ohne neuen Build testet man den alten Stand).
 
@@ -468,3 +476,12 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Stolperstein:** Ein zweiter Link im selben Tab ändert nur das Fragment, die Seite lädt nicht neu; `svelte:window onhashchange` startet die Aufnahme neu (`round`). In Playwright gilt dasselbe für `page.goto` auf dieselbe Adresse mit anderem Fragment.
 - **E2E** (`email-confirm.spec.ts`): nachgebildetes API, echter Server mit Zeilen direkt in `email_confirmation` (Token-Hash = SHA-256 des Token-Textes, `decode(…, 'hex')`), Test-Principal über `membership` eines frisch angelegten Teams. Die Prüfung „Profil zeigt bestätigt“ liegt bei #331 (Profilkarte fehlt noch), hier wird `person.notification_targets` geprüft.
 - **Stolperstein lokale Datenbank:** Eine auf anderem Branch migrierte gemeinsame Datenbank meldet „previously applied but has been modified“. Eigene Datenbank anlegen (`CREATE DATABASE chronos_<n>` mit der Migrationsrolle), dort `cargo sqlx migrate run --source crates/chronos/migrations`, `DATABASE_URL(_APP)` darauf setzen.
+
+## Abschnitt „Benachrichtigungen“ im Profil (#331)
+- **Aufbau:** `src/lib/notifications/`: `api.ts` (Client-Schicht, Ergebnisarten statt Ausnahmen; `validateEmail` prüft wie der Server), `push.ts` (Gerätelogik mit austauschbarem `PushBrowser`), `NotificationSettings.svelte` (Abschnitt, lädt `person.notification_targets`, Skelett/Fehler), `EmailCard`, `EmailRemoveDialog`, `PushCard`, `PushRemoveDialog`. Eingebaut unter dem Profilformular in `routes/profil/+page.svelte`, lädt unabhängig vom Profil.
+- **`getInstance()`** liefert jetzt `vapidPublicKey` (`null` ohne Schlüssel; ein unbrauchbarer Wert zählt als `null`, damit das Staging-Band nicht verschwindet). `enablePush` holt ihn beim Klick frisch.
+- **Push-Ablauf:** Zustände `ios-install` (vor `unsupported`, denn im iOS-Tab fehlt die API nur wegen der fehlenden App), `unsupported`, `denied`, `active` (Abo-ID über `push_subscription.find` mit dem Endpunkt aus `getSubscription()`), `off`. `Notification.requestPermission()` steht vor jedem `await`. Entfernen: erst Server (`push_subscription.remove`, `not_found` gilt als erledigt), dann `unsubscribe()` (Fehler ignoriert); so bleibt bei Serverfehler ein neuer Versuch möglich. Wird der Service Worker nie bereit (z. B. Playwright blockiert ihn), bricht `READY_TIMEOUT_MS` (4 s) ab: Info-Meldung mit „Erneut prüfen“, bewusst kein `role=alert`, damit bestehende Tests mit `getByRole("alert")` nicht stolpern. Texte dazu (`notify-push-error-detect`, `notify-push-retry`) stehen nicht im Wireframe.
+- **Dialoge:** Fokus beim Öffnen auf „Abbrechen“; nach Erfolg zuerst `open = false`, dann Fokus setzen (sonst gibt das native `dialog` den Fokus an den entfernten Auslöser zurück).
+- **E2E:** `support/notifications.ts` mit `FakeTargets` (alle Operationen nachgebildet, `failNext`) und `mockPush` (Init-Script ersetzt `navigator.serviceWorker`, `Notification`, `PushManager`; iOS und fehlende API einstellbar). Die Tests ändern nie die Ziele des gemeinsamen Test-Principals. Stolpersteine: `getByRole("button", { name: "Speichern" })` trifft „Adresse speichern“ (Teilname), daher `exact: true` in `profile.spec.ts`; `[aria-busy=true]` im Abschnitt suchen, das Profil setzt es auch; die Fokusprüfung im Dialog muss `body` zulassen (Fokus geht hinter dem letzten Element an die Browser-Oberfläche).
+- **Stolperstein Port 4318:** Läuft in einem anderen Worktree schon ein Server auf 4318/4319 (`reuseExistingServer`), testet Playwright dessen Build. Lokal eine ungetrackte Kopie der Konfiguration mit anderen Ports verwenden und nicht committen.
+- Nicht Teil: Geräteliste (PO 2026-12-23), Bestätigungsseite (#332), Einstellungen je Ereignisart (#25). `pushsubscriptionchange` im Worker meldet weiterhin selbst (#330).
