@@ -50,6 +50,15 @@ async fn purge_appointments(
     )
     .execute(&mut *connection)
     .await?;
+    // Der Verlauf der Nachrichten hängt an der Kennung der Nachricht (`messages/post.rs`) und
+    // muss vor den Nachrichten gehen, danach fehlt die Zuordnung zum Termin.
+    sqlx::query!(
+        "DELETE FROM history WHERE object_kind = 'message' AND object_id IN \
+         (SELECT id FROM message WHERE appointment_id = ANY($1))",
+        &appointments
+    )
+    .execute(&mut *connection)
+    .await?;
     sqlx::query!(
         "DELETE FROM message WHERE appointment_id = ANY($1)",
         &appointments

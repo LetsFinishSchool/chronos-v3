@@ -906,6 +906,56 @@ display_name: (string | null)
  */
 id: string
 }
+export interface MessagePostParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Plain text, 1 to 2000 characters after trimming. Line breaks are kept, markup is not
+ * interpreted.
+ */
+body: string
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessagePostResult {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+}
 export interface NotificationClaimParams {
 /**
  * Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.

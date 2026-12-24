@@ -179,7 +179,11 @@ fn decode_cursor(text: &str) -> Option<MessageCursor> {
     })
 }
 
-fn entry(message: Message, caller: Uuid, names: &HashMap<Uuid, Option<String>>) -> MessageEntry {
+pub(super) fn entry(
+    message: Message,
+    caller: Uuid,
+    names: &HashMap<Uuid, Option<String>>,
+) -> MessageEntry {
     let author = message.author_id.uuid();
     let user = message.kind == MessageKind::User;
     MessageEntry {

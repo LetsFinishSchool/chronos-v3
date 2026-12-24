@@ -14,9 +14,11 @@ use crate::appointments::AppointmentId;
 
 mod delete;
 mod list;
+mod post;
 
 pub use delete::{DeleteMessage, MessageDelete, MessageDeleted};
 pub use list::{ListMessages, MessageAuthor, MessageEntry, MessageList, MessagePage};
+pub use post::{MessagePost, PostMessage};
 
 /// Höchstlänge einer Nutzernachricht in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.
 pub const BODY_MAX_CHARS: usize = 2000;
