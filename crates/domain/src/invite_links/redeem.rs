@@ -88,7 +88,7 @@ pub struct RedeemTeamLink {
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct TeamLinkRedeemed {
     pub team_id: TeamId,
-    /// `false` if the person already was a member (directly or through a sub-team).
+    /// `false` if the person already has a membership in this team itself.
     pub joined: bool,
 }
 

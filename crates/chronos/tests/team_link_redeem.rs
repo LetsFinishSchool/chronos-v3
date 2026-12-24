@@ -198,7 +198,7 @@ async fn joining_again_changes_nothing_and_writes_no_history_or_event(pool: PgPo
 }
 
 #[sqlx::test]
-async fn a_member_through_a_sub_team_joins_nothing_and_writes_no_history(pool: PgPool) {
+async fn a_member_of_a_sub_team_only_joins_the_root_team_like_anybody_else(pool: PgPool) {
     let s = setup(pool).await;
     let root = insert_team(&s.pool, "Verein", None).await;
     let child = insert_team(&s.pool, "Chor", Some(root)).await;
@@ -211,17 +211,15 @@ async fn a_member_through_a_sub_team_joins_nothing_and_writes_no_history(pool: P
 
     let result = s.redeem(&s.joiner, &token).await.unwrap();
 
-    assert_eq!(result, json!({ "team_id": root, "joined": false }));
-    assert!(!s.is_direct_member(&s.joiner, root).await);
+    // Seit #481 erbt die Mitgliedschaft nicht: Die Zeile im Unter-Team macht niemanden zum
+    // Mitglied des Wurzel-Teams.
+    assert_eq!(result, json!({ "team_id": root, "joined": true }));
+    assert!(s.is_direct_member(&s.joiner, root).await);
+    assert!(s.is_direct_member(&s.joiner, child).await);
     assert_eq!(
         s.count("SELECT count(*) FROM history WHERE action = 'team.member_add'")
             .await,
-        0
-    );
-    assert_eq!(
-        s.count("SELECT count(*) FROM outbox WHERE event = 'team.member_added'")
-            .await,
-        0
+        1
     );
 }
 

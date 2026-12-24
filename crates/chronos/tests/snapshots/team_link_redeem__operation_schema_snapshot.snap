@@ -69,7 +69,7 @@ expression: found
       "$schema": "https://json-schema.org/draft/2020-12/schema",
       "properties": {
         "joined": {
-          "description": "`false` if the person already was a member (directly or through a sub-team).",
+          "description": "`false` if the person already has a membership in this team itself.",
           "type": "boolean"
         },
         "team_id": {
