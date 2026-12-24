@@ -12,10 +12,12 @@ use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
+mod delete;
 mod list;
 mod post;
 mod report;
 
+pub use delete::{DeleteMessage, MessageDelete, MessageDeleted};
 pub use list::{ListMessages, MessageAuthor, MessageEntry, MessageList, MessagePage};
 pub use post::{MessagePost, PostMessage};
 pub use report::{
@@ -72,7 +74,7 @@ pub enum MessageKind {
 }
 
 impl MessageKind {
-    fn from_db(value: &str) -> Result<Self, sqlx::Error> {
+    pub(crate) fn from_db(value: &str) -> Result<Self, sqlx::Error> {
         match value {
             "user" => Ok(Self::User),
             "system" => Ok(Self::System),
