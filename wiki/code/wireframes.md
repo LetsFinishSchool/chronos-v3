@@ -49,6 +49,8 @@ sources:
   - designs/wireframes/generator/S19-antwortuebersicht.py
   - issue:#327
   - designs/wireframes/generator/S312-kanaele-einrichten.py
+  - issue:#133
+  - designs/wireframes/generator/S25-kanaele-einstellen.py
   - issue:#410
   - designs/wireframes/generator/S38-aenderungsverlauf.py
 confidence: mittel
@@ -254,3 +256,11 @@ PO 2026-12-17: Die Radiogruppe „Art“ heißt „Mit Ende“ (Beginn und Ende,
 - **Antworten (PO 2026-12-24, Task #440):** Sätze „hat zugesagt“ / „hat abgesagt“ (Aktionen `response.accepted`/`response.declined`, Schlüssel `history-response-accepted`/`-declined`); ältere Einträge `response.set` zeigen „hat geantwortet“ (`history-response-set`). Beide Fassungen stehen im Wireframe nebeneinander. Das ersetzt die Festlegung vom 2026-12-23 („hat geantwortet“ ohne Wert); K-004 bleibt unberührt, weil der Aktionsname den Wert trägt.
 - **Keine neue S105-Komponente, keine neuen Tokens.** Fehlendes Symbol `history`, ersatzweise `clock` (wie S19).
 - Geprüft: `check.py` grün, zweiter Lauf mit gleicher Prüfsumme, SVG mit `rsvg-convert` bei Mobil, Tablet und Desktop angesehen.
+
+## S25 Kanäle je Ereignisart einstellen (#133)
+- `S25-kanaele-einstellen.{excalidraw,svg}`, zehn Bildschirme je Rahmen: Karte „Meldungen je Ereignis“ auf `/profil` (letzter Teil des Abschnitts „Benachrichtigungen“, S312 und S30 als gestrichelte Plätze): normal alle an, einzelne aus (mit Warnzeile, wenn beide Kanäle einer Ereignisart aus sind), gerade gespeichert, ohne Push-Abo, ohne bestätigte Adresse, weder noch, Laden (Skelett), Speichern läuft, Fehler beim Speichern, Liste nicht ladbar. „Ohne Berechtigung“ nicht zutreffend (Weiterleitung wie S30).
+- Das Skript lädt S312 (`card`, `vstack`, `alert_part`, `button_row`, `framed`) und überschreibt danach `tl.layout_line`. Matrix: unter 480 px Kartenbreite Blöcke mit zwei Zeilen à 44 px, darüber Tabelle mit Spalten à 96 px.
+- **Keine neue Komponente.** Auswahlkästchen aus S105 statt Schalter: sofortiges Speichern braucht keinen Switch. **Lücke:** S105 zeichnet die Checkbox nur ungewählt; „gewählt“ ist lokal in `draw_checkbox` gezeichnet (Meldung im PR, Folgetask im Komponentenprojekt möglich).
+- **Entscheidungen (PO prüft im PR):** Kanal ohne Ziel bleibt bedienbar (Wahl wirkt, sobald ein Weg eingerichtet ist), Alert Info und Textlink zu den Karten darüber; nach Fehler springt das Kästchen zurück, Alert statt Wiederholen-Button; Fluent-Schlüssel `notify-pref-*`.
+- **Offen:** M-004 nennt 15 Ereignisarten, S25 zeigt die drei des Planers; Gruppierung bei langer Liste (Mobil Blöcke) ist nicht gezeichnet.
+- Operationsnamen `notification_preference.list|set` und die Prüfung im Zustelllauf sind Planungsstand (Task 394, 395); heute prüft der E-Mail-Rückfall nur die bestätigte Adresse, Task 395 muss ihn an die Einstellung binden.

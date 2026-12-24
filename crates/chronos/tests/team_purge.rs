@@ -517,7 +517,8 @@ fn operation_schema_snapshot() {
     insta::assert_json_snapshot!(purge);
 }
 
-/// Der Fremdschlüssel `message.appointment_id` darf das Entfernen eines Termins nicht blockieren.
+/// Der Fremdschlüssel `message.appointment_id` darf das Entfernen eines Termins nicht blockieren;
+/// der Verlauf der entfernten Nachrichten geht mit.
 #[sqlx::test]
 async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
@@ -528,18 +529,20 @@ async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPo
     let kept = add_appointment(&pool, alive, "planned", &person).await;
     for appointment in [old_appointment, kept] {
         for (kind, body, params) in [("user", Some("Hallo"), None), ("system", None, Some("{}"))] {
-            sqlx::query(
+            let message: Uuid = sqlx::query_scalar(
                 "INSERT INTO message (appointment_id, author_id, kind, body, params) \
-                 VALUES ($1, $2, $3, $4, $5::jsonb)",
+                 VALUES ($1, $2, $3, $4, $5::jsonb) RETURNING id",
             )
             .bind(appointment)
             .bind(person.id().uuid())
             .bind(kind)
             .bind(body)
             .bind(params)
-            .execute(&pool)
+            .fetch_one(&pool)
             .await
             .unwrap();
+            // Wie `message.post`: Verlauf mit der Kennung der Nachricht als Objekt.
+            add_history(&pool, "message", message, &person).await;
         }
     }
     delete_days_ago(&pool, &[expired], 31).await;
@@ -555,4 +558,76 @@ async fn removes_messages_of_purged_appointments_and_keeps_the_others(pool: PgPo
         .await
         .unwrap();
     assert_eq!(remaining, [kept, kept]);
+    let history: Vec<Uuid> =
+        sqlx::query_scalar("SELECT object_id FROM history WHERE object_kind = 'message'")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let remaining_ids: Vec<Uuid> = sqlx::query_scalar("SELECT id FROM message")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    let mut history = history;
+    let mut remaining_ids = remaining_ids;
+    history.sort();
+    remaining_ids.sort();
+    assert_eq!(history, remaining_ids);
+}
+
+/// Meldungen (Fremdschlüssel auf `message`) und der Verlauf der Nachrichten dürfen das Entfernen
+/// nicht blockieren und verschwinden mit dem Termin; die der anderen Termine bleiben.
+#[sqlx::test]
+async fn removes_reports_and_message_history_of_purged_appointments(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let expired = add_team(&pool, "Alt", None).await;
+    let alive = add_team(&pool, "Lebend", None).await;
+    let old_appointment = add_appointment(&pool, expired, "planned", &person).await;
+    let kept = add_appointment(&pool, alive, "planned", &person).await;
+    let mut messages = Vec::new();
+    for appointment in [old_appointment, kept] {
+        let message: Uuid = sqlx::query_scalar(
+            "INSERT INTO message (appointment_id, author_id, kind, body) \
+             VALUES ($1, $2, 'user', 'Hallo') RETURNING id",
+        )
+        .bind(appointment)
+        .bind(person.id().uuid())
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO message_report (message_id, reporter_id, reason, body_copy) \
+             VALUES ($1, $2, 'Grund', 'Hallo')",
+        )
+        .bind(message)
+        .bind(person.id().uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+        sqlx::query(
+            "INSERT INTO history (action, object_kind, object_id, actor, correlation_id) \
+             VALUES ('message.report', 'message', $1, $2, gen_random_uuid())",
+        )
+        .bind(message)
+        .bind(person.id().uuid())
+        .execute(&pool)
+        .await
+        .unwrap();
+        messages.push(message);
+    }
+    delete_days_ago(&pool, &[expired], 31).await;
+
+    purge(&frame).await;
+
+    let reports: Vec<Uuid> = sqlx::query_scalar("SELECT message_id FROM message_report")
+        .fetch_all(&pool)
+        .await
+        .unwrap();
+    assert_eq!(reports, [messages[1]]);
+    let history: Vec<Uuid> =
+        sqlx::query_scalar("SELECT object_id FROM history WHERE object_kind = 'message'")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    assert_eq!(history, [messages[1]]);
 }

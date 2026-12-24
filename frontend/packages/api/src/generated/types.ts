@@ -801,6 +801,195 @@ trigger_name: string
  */
 unit: string
 }
+/**
+ * Parameters of `message.delete`.
+ */
+export interface MessageDeleteParams {
+/**
+ * Identifier of the message to delete.
+ */
+message_id: string
+}
+/**
+ * Result of `message.delete`.
+ */
+export interface MessageDeleteResult {
+/**
+ * Identifier of the deleted message.
+ */
+id: string
+}
+/**
+ * Parameters of `message.list`.
+ */
+export interface MessageListParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Opaque cursor of the page before: the `older` value of the previous answer. Without it
+ * the newest messages are returned.
+ */
+before?: (string | null)
+/**
+ * Number of messages per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+}
+/**
+ * One page of messages.
+ */
+export interface MessageListResult {
+/**
+ * Whether there are messages older than the first one of this page.
+ */
+has_older: boolean
+/**
+ * Messages in ascending order of creation (oldest first).
+ */
+messages: MessageEntry[]
+/**
+ * Cursor for the page before, to pass as `before`; `null` if there is none.
+ */
+older: (string | null)
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessageEntry {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
+}
+/**
+ * Author of a user message.
+ */
+export interface MessageAuthor {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the person.
+ */
+id: string
+}
+export interface MessagePostParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Plain text, 1 to 2000 characters after trimming. Line breaks are kept, markup is not
+ * interpreted.
+ */
+body: string
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessagePostResult {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
+}
+/**
+ * Parameters of `message.report`.
+ */
+export interface MessageReportParams {
+/**
+ * Identifier of the message to report.
+ */
+message_id: string
+/**
+ * Short reason, 1 to 500 characters after trimming.
+ */
+reason: string
+}
+/**
+ * Result of `message.report`.
+ */
+export interface MessageReportResult {
+/**
+ * `true` if the caller had reported the message before; nothing changed then.
+ */
+already_reported: boolean
+/**
+ * Always `true`: the message is reported by the caller.
+ */
+reported: boolean
+}
 export interface NotificationClaimParams {
 /**
  * Channels the worker can send on (`push`, `email`); rows of other channels stay `pending`.

@@ -1739,6 +1739,8 @@ test.describe("Team löschen: Anordnung der Aktionen", () => {
     await fakeDeletion(page, [entry(1, "Alpha")], { subTeams: () => 3, appointments: () => 5 });
     await page.goto("/teams");
     await openDelete(page, "Alpha");
+    // Erst wenn die Zählung da ist, hat die Anordnung ihre endgültige Form und der Fokus ist zurück auf „Abbrechen“; vorher ist die Hauptaktion gesperrt.
+    await expect(button(page, "Team, 3 Unter-Teams und 5 Termine löschen")).toBeEnabled();
     await expect(button(page, "Abbrechen")).toBeFocused();
 
     await page.keyboard.press("Shift+Tab");

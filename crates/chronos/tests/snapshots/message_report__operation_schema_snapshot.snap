@@ -1,0 +1,56 @@
+---
+source: crates/chronos/tests/message_report.rs
+expression: report
+---
+{
+  "description": "Reports a user message of an appointment of a team the caller is a member of (directly or through a sub-team), with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
+  "mode": "write",
+  "name": "message.report",
+  "params": {
+    "$defs": {
+      "MessageId": {
+        "description": "Identifier of a message.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `message.report`.",
+    "properties": {
+      "message_id": {
+        "$ref": "#/$defs/MessageId",
+        "description": "Identifier of the message to report."
+      },
+      "reason": {
+        "description": "Short reason, 1 to 500 characters after trimming.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "message_id",
+      "reason"
+    ],
+    "title": "ReportMessage",
+    "type": "object"
+  },
+  "result": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Result of `message.report`.",
+    "properties": {
+      "already_reported": {
+        "description": "`true` if the caller had reported the message before; nothing changed then.",
+        "type": "boolean"
+      },
+      "reported": {
+        "description": "Always `true`: the message is reported by the caller.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "reported",
+      "already_reported"
+    ],
+    "title": "MessageReported",
+    "type": "object"
+  }
+}
