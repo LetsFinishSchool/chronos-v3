@@ -136,6 +136,68 @@ async fn messages_come_in_ascending_order_with_author_and_mine(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn reported_by_me_is_true_only_for_the_reporter(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let team = new_team(&pool, "Chor", None).await;
+    let appointment = meeting(&pool, team).await;
+    let me = frame.test_actor(ActorKind::Person).await.unwrap();
+    let anna = frame.test_actor(ActorKind::Person).await.unwrap();
+    for person in [&me, &anna] {
+        join(&pool, team, person).await;
+    }
+    let reported = say(&pool, appointment, &anna, "gemeldet", 10).await;
+    say(&pool, appointment, &anna, "nicht gemeldet", 20).await;
+    let own = say(&pool, appointment, &me, "meine", 30).await;
+    sqlx::query(
+        "INSERT INTO message_report (message_id, reporter_id, reason, body_copy) \
+         VALUES ($1, $2, 'Grund', 'gemeldet')",
+    )
+    .bind(reported)
+    .bind(me.id().uuid())
+    .execute(&pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO message_report (message_id, reporter_id, reason, body_copy) \
+         VALUES ($1, $2, 'Grund', 'meine')",
+    )
+    .bind(own)
+    .bind(anna.id().uuid())
+    .execute(&pool)
+    .await
+    .unwrap();
+
+    let seen_by_me = list(&frame, &me, appointment, json!({})).await.unwrap();
+    let flags: Vec<(&str, bool)> = seen_by_me["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| {
+            (
+                m["body"].as_str().unwrap(),
+                m["reported_by_me"].as_bool().unwrap(),
+            )
+        })
+        .collect();
+    assert_eq!(
+        flags,
+        [
+            ("gemeldet", true),
+            ("nicht gemeldet", false),
+            ("meine", false)
+        ]
+    );
+    let seen_by_anna = list(&frame, &anna, appointment, json!({})).await.unwrap();
+    let flags: Vec<bool> = seen_by_anna["messages"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|m| m["reported_by_me"].as_bool().unwrap())
+        .collect();
+    assert_eq!(flags, [false, false, true]);
+}
+
+#[sqlx::test]
 async fn author_without_display_name_is_null(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let team = new_team(&pool, "Chor", None).await;

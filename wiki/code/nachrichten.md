@@ -14,6 +14,12 @@ sources:
   - issue:#428
   - crates/domain/src/messages/delete.rs
   - crates/chronos/tests/message_delete.rs
+
+  - issue:#427
+  - crates/chronos/migrations/20261224010000_message_report.sql
+  - crates/domain/src/messages/report.rs
+  - crates/chronos/tests/message_report.rs
+  - crates/chronos/tests/message_report_schema.rs
   - crates/chronos/tests/messages_schema.rs
   - crates/chronos/tests/messages.rs
   - crates/domain/src/teams/purge.rs
@@ -59,3 +65,12 @@ Gesamtbild: Datenmodell (#138), Lesen mit `message.list` (#422) und Löschen mit
 - **Regeln:** `status = 'cancelled'` → `validation_error` `field: appointment`, `reason: cancelled`; `COALESCE(ends_at, starts_at) < now()` → `ended` (`now()` je Transaktion, ein laufendes Treffen nimmt noch an, eine Frist nur bis zu ihrem Zeitpunkt). Abgesagt geht vor vorbei.
 - **Verlauf und Ereignis:** `record_change` Aktion `message.post`, Objekt `message` mit der Kennung der Nachricht. Der Verlauf speichert seit #173 keinen Zustand, die Zuordnung zum Termin steht in `message`. Ereignis `message.posted` mit `id`, `appointment_id`, `team_id`, **kein Text** in beiden (Test sucht den Text in `history` und `outbox`). Kein Verbraucher: Benachrichtigung ist ein eigener Task.
 - **Tests:** `message_post.rs` (Anlegen, Unter-Team, `not_found`-Fälle mit gültigem und ungültigem Text, `cancelled`/`ended`, laufend und Frist, 2000/2001 Zeichen mit Mehrbyte, leer, Rollback über Trigger auf `outbox`, Probelauf, Warten auf festgehaltenes Absagen/Löschen, parallel mit `appointment.cancel|delete` und `team.delete`, Schema-Snapshot), `cli.rs`, `team_purge.rs` (Verlauf der Nachrichten).
+
+## Melden: `message.report` und `message_report` (#427)
+
+- **Tabelle** (Migration `20261224010000_message_report.sql`): `message_report (id, message_id → message, reporter_id → person, reason, body_copy, created_at)`; `message_report_reason_length` (1 bis 500, `char_length`), `UNIQUE (message_id, reporter_id)`, Index auf `message_id`. `body_copy` ist der Text zum Zeitpunkt der Meldung und bleibt, wenn `message.body` beim Löschen auf `NULL` geht. `chronos_app` darf nicht ändern (`REVOKE UPDATE`), aber **löschen**: Die Bereinigung läuft als `chronos_app` (eine eigene Rolle gibt es nicht), ein `REVOKE DELETE` bräche sie.
+- **Operation** `messages/report.rs`, `Mode::Write`, `Scope::Authenticated`. Ablauf: Nachricht samt Termin lesen (unbekannt oder Termin gelöscht → `not_found`), `lock_member_team_shared` (Nichtmitglied, Team gelöscht → `not_found`, **vor** allen Regeln), Nachricht `FOR SHARE` lesen (Textkopie passt zum geprüften Stand), dann Regeln: `system`, `deleted`, `own` (alle `field = message`), danach Begründung (`field = reason`, `empty`/`too_long` mit `max`, getrimmt, Unicode-Zeichen). Melden geht auch nach Ende, Absage oder Entfallen des Termins. Zweite Meldung: `ON CONFLICT DO NOTHING`, Ergebnis `{ reported: true, already_reported: true }`, nichts ändert sich (auch kein Verlauf, die erste Begründung bleibt).
+- **Verlauf:** `message.report` auf Objekt `message`, ohne Begründung und Text; kein Ereignis, keine Benachrichtigung, keine Ausblendung (PO 2026-12-23).
+- **Bereinigung:** `purge_appointments` löscht zuerst `message_report`, dann den Verlauf der Nachrichten (seit #423), dann `message`; Tests in `team_purge.rs`.
+- **`message.list`:** `reported_by_me` (`bool`, erforderlich) je `MessageEntry`; eine Abfrage `message_report WHERE reporter_id = … AND message_id = ANY(Seite)` statt `EXISTS` je Zeile (das `Message`-Modell bleibt unverändert).
+- **Stolpersteine:** `history` hat keine Spalte `new_state` oder `previous_state` mehr (#173). Die Liste der Operationen in `cli.rs` (`schema_lists_the_registered_operations`) muss jede neue Operation nennen.

@@ -7,7 +7,7 @@ use chronos_core::schema::JsonSchema;
 use chronos_core::{Change, Context, Error, ErrorCode, Event, Mode, Operation, Scope};
 use serde::Deserialize;
 use serde_json::json;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use super::list::entry;
 use super::{MessageEntry, NewMessage, insert_message, validate_body};
@@ -100,7 +100,8 @@ impl Operation for MessagePost {
             payload: json!({ "id": message.id, "appointment_id": id, "team_id": team_id }),
         })?;
         let names = HashMap::from([(caller.uuid(), display_name)]);
-        Ok(entry(message, caller.uuid(), &names))
+        // Die eigene Nachricht lässt sich nicht melden, die neue also auch nicht gemeldet sein.
+        Ok(entry(message, caller.uuid(), &names, &HashSet::new()))
     }
 }
 register_operation!(MessagePost);

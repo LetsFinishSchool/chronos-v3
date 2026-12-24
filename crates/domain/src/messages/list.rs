@@ -1,6 +1,6 @@
 //! Operation `message.list`: die Nachrichten eines Termins für alle Mitglieder des Teams.
 
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 
 use base64::Engine;
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
@@ -83,6 +83,8 @@ pub struct MessageEntry {
     pub deleted: bool,
     /// Whether the calling person wrote the message.
     pub mine: bool,
+    /// Whether the calling person has reported the message.
+    pub reported_by_me: bool,
 }
 
 /// One page of messages.
@@ -104,7 +106,7 @@ impl Operation for MessageList {
     type Params = ListMessages;
     type Output = MessagePage;
     const NAME: &'static str = "message.list";
-    const DESCRIPTION: &'static str = "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller.";
+    const DESCRIPTION: &'static str = "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &ListMessages) -> Scope {
@@ -143,9 +145,10 @@ impl Operation for MessageList {
             .then(|| messages.first().map(|first| encode_cursor(first.into())))
             .flatten();
         let names = author_names(ctx.db(), &messages).await?;
+        let reported = reported_by(ctx.db(), person.uuid(), &messages).await?;
         let messages = messages
             .into_iter()
-            .map(|message| entry(message, person.uuid(), &names))
+            .map(|message| entry(message, person.uuid(), &names, &reported))
             .collect();
         Ok(MessagePage {
             messages,
@@ -183,6 +186,7 @@ pub(super) fn entry(
     message: Message,
     caller: Uuid,
     names: &HashMap<Uuid, Option<String>>,
+    reported: &HashSet<Uuid>,
 ) -> MessageEntry {
     let author = message.author_id.uuid();
     let user = message.kind == MessageKind::User;
@@ -198,6 +202,7 @@ pub(super) fn entry(
         created_at: message.created_at.to_string(),
         deleted: message.deleted_at.is_some(),
         mine: user && author == caller,
+        reported_by_me: reported.contains(&message.id.uuid()),
     }
 }
 
@@ -237,4 +242,21 @@ async fn author_names(
         .into_iter()
         .map(|row| (row.id, row.display_name))
         .collect())
+}
+
+/// Kennungen der Nachrichten dieser Seite, die die Person gemeldet hat.
+async fn reported_by(
+    connection: &mut PgConnection,
+    person: Uuid,
+    messages: &[Message],
+) -> Result<HashSet<Uuid>, sqlx::Error> {
+    let ids: Vec<Uuid> = messages.iter().map(|message| message.id.uuid()).collect();
+    let rows = sqlx::query_scalar!(
+        "SELECT message_id FROM message_report WHERE reporter_id = $1 AND message_id = ANY($2)",
+        person,
+        &ids
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(rows.into_iter().collect())
 }

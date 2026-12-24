@@ -892,6 +892,10 @@ mine: boolean
 params: ({
 [k: string]: unknown
 } | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
 }
 /**
  * Author of a user message.
@@ -955,6 +959,36 @@ mine: boolean
 params: ({
 [k: string]: unknown
 } | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
+}
+/**
+ * Parameters of `message.report`.
+ */
+export interface MessageReportParams {
+/**
+ * Identifier of the message to report.
+ */
+message_id: string
+/**
+ * Short reason, 1 to 500 characters after trimming.
+ */
+reason: string
+}
+/**
+ * Result of `message.report`.
+ */
+export interface MessageReportResult {
+/**
+ * `true` if the caller had reported the message before; nothing changed then.
+ */
+already_reported: boolean
+/**
+ * Always `true`: the message is reported by the caller.
+ */
+reported: boolean
 }
 export interface NotificationClaimParams {
 /**

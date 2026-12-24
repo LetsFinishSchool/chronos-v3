@@ -27,6 +27,8 @@ import type {
   MessageListResult,
   MessagePostParams,
   MessagePostResult,
+  MessageReportParams,
+  MessageReportResult,
   NotificationClaimParams,
   NotificationClaimResult,
   NotificationPlanParams,
@@ -95,6 +97,7 @@ export interface Operations {
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
+  "message.report": { params: MessageReportParams; result: MessageReportResult };
   "notification.claim": { params: NotificationClaimParams; result: NotificationClaimResult };
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
   "notification.recover": { params: NotificationRecoverParams; result: NotificationRecoverResult };
@@ -137,6 +140,7 @@ export const operationNames = [
   "message.delete",
   "message.list",
   "message.post",
+  "message.report",
   "notification.claim",
   "notification.plan",
   "notification.recover",
