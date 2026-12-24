@@ -10,9 +10,11 @@ use uuid::Uuid;
 
 use crate::appointments::AppointmentId;
 
+mod remind;
 mod set;
 mod summary;
 
+pub use remind::{RemindDue, RemindersDue, ResponseRemindDue, STAGE_DAYS3, STAGE_WEEK};
 pub use set::{ResponseSet, ResponseSetOperation, SetResponse};
 pub use summary::{
     ResponseGroup, ResponsePerson, ResponseSummarize, ResponseSummary, SummarizeResponses,

@@ -1,0 +1,44 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH clock AS (\n                   SELECT COALESCE(timestamptz 'epoch' + $1::bigint * interval '1 microsecond',\n                                   now()) AS now\n               ),\n               due AS (\n                   SELECT a.id, a.starts_at, clock.now,\n                          CASE WHEN a.starts_at <= clock.now + make_interval(hours => $3)\n                               THEN $2 ELSE $4 END AS stage\n                   FROM appointment a, clock\n                   WHERE a.deleted_at IS NULL AND a.status <> 'cancelled' AND a.kind = 'meeting'\n                     AND a.starts_at > clock.now\n                     AND a.starts_at <= clock.now + make_interval(hours => $5)\n               )\n               INSERT INTO response_reminder (appointment_id, stage, starts_at, run_at)\n               SELECT id, stage, starts_at, now FROM due\n               ORDER BY starts_at, id\n               ON CONFLICT DO NOTHING\n               RETURNING appointment_id, stage",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "appointment_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "response_reminder",
+            "name": "appointment_id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "stage",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "response_reminder",
+            "name": "stage"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      false
+    ]
+  },
+  "hash": "3cf4fde9e910ea2e4e45e0bf8bce7ef06aba6f5e1e01371e5effb35910f5016d"
+}

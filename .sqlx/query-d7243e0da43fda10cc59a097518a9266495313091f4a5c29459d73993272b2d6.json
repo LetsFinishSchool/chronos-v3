@@ -1,0 +1,16 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "WITH clock AS (\n                   SELECT COALESCE(timestamptz 'epoch' + $1::bigint * interval '1 microsecond',\n                                   now()) AS now\n               )\n               INSERT INTO response_reminder (appointment_id, stage, starts_at, run_at, skipped)\n               SELECT a.id, $2, a.starts_at, clock.now, true\n               FROM appointment a, clock\n               WHERE a.deleted_at IS NULL AND a.status <> 'cancelled' AND a.kind = 'meeting'\n                 AND a.starts_at > clock.now\n                 AND a.starts_at <= clock.now + make_interval(hours => $3)\n               ORDER BY a.starts_at, a.id\n               ON CONFLICT DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Int8",
+        "Text",
+        "Int4"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "d7243e0da43fda10cc59a097518a9266495313091f4a5c29459d73993272b2d6"
+}

@@ -1539,6 +1539,19 @@ export interface PushSubscriptionRemoveExpiredResult {
  */
 id: string
 }
+export interface ResponseRemindDueParams {
+/**
+ * Point in time the reminders are computed for, RFC 3339 in UTC; default is the database
+ * clock. Only the tests set it.
+ */
+now?: (string | null)
+}
+export interface ResponseRemindDueResult {
+/**
+ * Number of appointments newly entered for a reminder in this run.
+ */
+reminded_appointments: number
+}
 export interface ResponseSetParams {
 /**
  * Identifier of an appointment.

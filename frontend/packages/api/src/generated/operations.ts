@@ -75,6 +75,8 @@ import type {
   PushSubscriptionRemoveResult,
   PushSubscriptionRemoveExpiredParams,
   PushSubscriptionRemoveExpiredResult,
+  ResponseRemindDueParams,
+  ResponseRemindDueResult,
   ResponseSetParams,
   ResponseSetResult,
   ResponseSummaryParams,
@@ -131,6 +133,7 @@ export interface Operations {
   "push_subscription.list": { params: PushSubscriptionListParams; result: PushSubscriptionListResult };
   "push_subscription.remove": { params: PushSubscriptionRemoveParams; result: PushSubscriptionRemoveResult };
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
+  "response.remind_due": { params: ResponseRemindDueParams; result: ResponseRemindDueResult };
   "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "response.summary": { params: ResponseSummaryParams; result: ResponseSummaryResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
@@ -179,6 +182,7 @@ export const operationNames = [
   "push_subscription.list",
   "push_subscription.remove",
   "push_subscription.remove_expired",
+  "response.remind_due",
   "response.set",
   "response.summary",
   "team.create",
