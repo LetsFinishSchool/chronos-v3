@@ -13,6 +13,8 @@ import type {
   AppointmentListResult,
   AppointmentReinstateParams,
   AppointmentReinstateResult,
+  AppointmentRestoreParams,
+  AppointmentRestoreResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
   CostListParams,
@@ -92,6 +94,7 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.reinstate": { params: AppointmentReinstateParams; result: AppointmentReinstateResult };
+  "appointment.restore": { params: AppointmentRestoreParams; result: AppointmentRestoreResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
@@ -136,6 +139,7 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.reinstate",
+  "appointment.restore",
   "appointment.update",
   "cost.list",
   "cost.summary",
