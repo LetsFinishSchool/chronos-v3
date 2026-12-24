@@ -42,6 +42,7 @@ struct ProbeParams {}
 #[schemars(crate = "chronos_core::schema::schemars")]
 struct Probed {
     reached: bool,
+    caller: String,
 }
 
 struct ParticipantProbe;
@@ -57,8 +58,11 @@ impl Operation for ParticipantProbe {
         Scope::Participant
     }
 
-    async fn run(_ctx: &mut Context<'_>, _params: ProbeParams) -> Result<Probed, Error> {
-        Ok(Probed { reached: true })
+    async fn run(ctx: &mut Context<'_>, _params: ProbeParams) -> Result<Probed, Error> {
+        Ok(Probed {
+            reached: true,
+            caller: ctx.principal().kind().as_db().to_owned(),
+        })
     }
 }
 register_operation!(ParticipantProbe);
@@ -70,6 +74,7 @@ struct World {
     child: TeamId,
     appointment: AppointmentId,
     creator: Uuid,
+    sessions: SessionStore,
     _mock: MockIdentityService,
 }
 
@@ -116,7 +121,7 @@ impl World {
             PUBLIC_URL,
             OidcClient::new(mock.config()).unwrap(),
             SessionStore::new(pool.clone(), keys.clone()),
-            keys,
+            keys.clone(),
         )
         .unwrap();
         let app = chronos_web::router(
@@ -155,12 +160,13 @@ impl World {
                 .unwrap();
         drop(conn);
         Self {
-            pool,
+            pool: pool.clone(),
             app,
             parent,
             child,
             appointment,
             creator,
+            sessions: SessionStore::new(pool, keys),
             _mock: mock,
         }
     }
@@ -432,7 +438,10 @@ async fn a_guest_calls_operations_until_the_link_is_revoked(pool: PgPool) {
 
     let allowed = w.probe(Some(&cookie)).await;
     assert_eq!(allowed.status, StatusCode::OK, "{:?}", allowed.json());
-    assert_eq!(allowed.json(), json!({ "reached": true }));
+    assert_eq!(
+        allowed.json(),
+        json!({ "reached": true, "caller": "guest" })
+    );
 
     w.revoke(&link).await;
     let after = w.probe(Some(&cookie)).await;
@@ -690,4 +699,63 @@ async fn neither_tokens_nor_names_reach_the_log(pool: PgPool) {
     for secret in secrets {
         assert!(!log.contains(&secret), "{secret} in {log}");
     }
+}
+
+/// `name=wert` eines Sitzungs-Cookies für eine angemeldete Person.
+async fn session_cookie(w: &World) -> String {
+    let token = w
+        .sessions
+        .sign_in(
+            "subject-1",
+            Some("Dora"),
+            false,
+            Some("sid-1"),
+            "refresh",
+            None,
+            std::time::SystemTime::now(),
+        )
+        .await
+        .unwrap();
+    format!("__Host-chronos_session={}", token.as_str())
+}
+
+#[sqlx::test]
+async fn in_test_mode_a_valid_guest_cookie_is_the_guest_not_the_test_principal(pool: PgPool) {
+    let w = World::with_environment(pool, Environment::Test).await;
+    let (_, token) = w.appointment_link().await;
+    let cookie = w.session(&token, Some("Anna"), None).await.cookie_pair();
+
+    let as_guest = w.probe(Some(&cookie)).await;
+    let as_test_principal = w.probe(None).await;
+
+    assert_eq!(as_guest.json()["caller"], "guest");
+    assert_eq!(as_test_principal.json()["caller"], "person");
+}
+
+#[sqlx::test]
+async fn the_session_cookie_of_a_person_wins_over_a_guest_cookie(pool: PgPool) {
+    let w = World::new(pool).await;
+    let (_, token) = w.appointment_link().await;
+    let guest = w.session(&token, Some("Anna"), None).await.cookie_pair();
+    let person = session_cookie(&w).await;
+
+    let reply = w.probe(Some(&format!("{guest}; {person}"))).await;
+
+    assert_eq!(reply.status, StatusCode::OK, "{:?}", reply.json());
+    assert_eq!(reply.json()["caller"], "person");
+}
+
+#[sqlx::test]
+async fn an_unknown_session_cookie_is_unauthenticated_unless_a_guest_cookie_is_valid(pool: PgPool) {
+    let w = World::new(pool).await;
+    let (_, token) = w.appointment_link().await;
+    let guest = w.session(&token, Some("Anna"), None).await.cookie_pair();
+    let stale = "__Host-chronos_session=unknown-token";
+
+    let alone = w.probe(Some(stale)).await;
+    let with_guest = w.probe(Some(&format!("{stale}; {guest}"))).await;
+
+    assert_eq!(alone.status, StatusCode::UNAUTHORIZED);
+    assert_eq!(with_guest.status, StatusCode::OK);
+    assert_eq!(with_guest.json()["caller"], "guest");
 }

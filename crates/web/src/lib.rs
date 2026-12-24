@@ -75,8 +75,8 @@ const CACHE_REVALIDATE: &str = "no-cache";
 const IMMUTABLE_ASSET_PREFIX: &str = "/_app/immutable/";
 const SERVICE_WORKER_PATH: &str = "/sw.js";
 const SERVICE_WORKER_ALLOWED: &str = "Service-Worker-Allowed";
-/// Seiten, deren Adresse ein Token trägt (Fragment, aber auch ein späterer Wechsel der Seite
-/// darf den Ursprung nicht weiterreichen): Sie geben keinen Referrer heraus (ADR-007).
+/// Seiten, auf denen ein Link-Token im Fragment steht: Sie und alles darunter geben keinen
+/// Referrer heraus (ADR-007).
 const NO_REFERRER_PAGES: &[&str] = &["/gast", "/beitreten", "/gast/zurueck"];
 
 async fn cache_control(request: Request, next: Next) -> Response {

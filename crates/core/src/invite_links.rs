@@ -123,7 +123,7 @@ pub async fn remaining_lifetime(
     .fetch_optional(connection)
     .await?
     .flatten();
-    Ok(seconds.map(|seconds| Duration::from_secs(seconds.max(0).unsigned_abs())))
+    Ok(seconds.map(|seconds| Duration::from_secs(u64::try_from(seconds).unwrap_or(0))))
 }
 
 async fn find(
