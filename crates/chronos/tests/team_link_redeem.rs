@@ -555,6 +555,7 @@ fn app(pool: &PgPool) -> Router {
         std::path::Path::new("/nonexistent-frontend"),
         Frame::new(pool.clone(), Environment::Test),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     )
 }
