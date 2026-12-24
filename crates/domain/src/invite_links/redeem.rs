@@ -10,7 +10,9 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use sqlx::PgConnection;
 
-use super::{InviteLink, InviteLinkId, InviteLinkTarget, find_valid};
+use chronos_core::invite_links::{InviteLink, InviteLinkTarget};
+
+use super::find_valid;
 use crate::teams::{TeamId, add_member, is_member};
 
 /// Der Team-Link zum Token samt Team, oder `None`. Termin-Links, unbekannte, widerrufene und
@@ -21,7 +23,7 @@ async fn find_team_link(
 ) -> Result<Option<(InviteLink, TeamId)>, sqlx::Error> {
     let found = find_valid(connection, &InviteToken::from_fragment(token)).await?;
     Ok(found.and_then(|link| match link.target {
-        InviteLinkTarget::Team(team) => Some((link, team)),
+        InviteLinkTarget::Team(team) => Some((link, TeamId::new(team))),
         InviteLinkTarget::Appointment(_) => None,
     }))
 }
@@ -141,7 +143,7 @@ impl Operation for TeamLinkRedeem {
                 joined: false,
             });
         }
-        let link_id: InviteLinkId = link.id;
+        let link_id = link.id;
         ctx.record_change(Change {
             bundle_id: None,
             action: "team.member_add".to_owned(),
