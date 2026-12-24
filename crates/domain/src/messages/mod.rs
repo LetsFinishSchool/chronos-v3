@@ -103,6 +103,9 @@ pub enum NewMessage {
         author_id: PersonId,
         params: Value,
         event_id: i64,
+        /// Zeitpunkt des Ereignisses, damit die Reihenfolge im Termin stimmt, auch wenn der
+        /// Worker erst später verarbeitet.
+        created_at: Timestamp,
     },
 }
 
@@ -133,15 +136,20 @@ pub async fn insert_message(
             author_id,
             params,
             event_id,
+            created_at,
         } => {
+            // Die exakte Form für `timestamptz` steht im Doc von `time::micros`.
             sqlx::query_scalar!(
-                "INSERT INTO message (appointment_id, author_id, kind, params, event_id) \
-                 VALUES ($1, $2, 'system', $3, $4) \
+                "INSERT INTO message (appointment_id, author_id, kind, params, event_id, created_at) \
+                 VALUES ($1, $2, 'system', $3, $4, \
+                         'epoch'::timestamptz + $5::bigint / 1000000 * interval '1 second' \
+                                              + $5::bigint % 1000000 * interval '1 microsecond') \
                  ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING RETURNING id",
                 appointment_id.uuid(),
                 author_id.uuid(),
                 params,
                 event_id,
+                time::micros(*created_at),
             )
             .fetch_optional(&mut *connection)
             .await?
