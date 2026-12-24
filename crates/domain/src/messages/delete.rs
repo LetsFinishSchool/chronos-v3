@@ -88,9 +88,8 @@ impl Operation for MessageDelete {
             object_kind: "message".to_owned(),
             object_id: id.uuid(),
             previous_state: None,
-            new_state: None,
+            new_state: Some(json!({ "deleted": true })),
         })?;
-        // Niemand wird benachrichtigt, das Ereignis hat keinen Verbraucher.
         ctx.emit(Event {
             name: "message.deleted".to_owned(),
             payload: json!({ "id": id, "appointment_id": appointment_id }),

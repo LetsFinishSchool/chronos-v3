@@ -167,6 +167,12 @@ async fn author_deletes_own_message_and_the_placeholder_stays(pool: PgPool) {
         )
     );
 
+    let notifications: i64 = sqlx::query_scalar("SELECT count(*) FROM notification")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    assert_eq!(notifications, 0);
+
     let page = call(
         &frame,
         &me,
@@ -306,7 +312,6 @@ async fn everyone_else_gets_the_same_not_found(pool: PgPool) {
     let own = say(&pool, appointment, &me, "meine").await;
     let outsiders = say(&pool, appointment, &outsider, "fremd").await;
 
-    // Termin gelöscht
     let gone_appointment = new_appointment(&pool, team).await;
     let in_gone_appointment = say(&pool, gone_appointment, &me, "weg").await;
     sqlx::query(
@@ -318,7 +323,6 @@ async fn everyone_else_gets_the_same_not_found(pool: PgPool) {
     .await
     .unwrap();
 
-    // Team gelöscht
     let gone_team = new_team(&pool, "Alt", None).await;
     join(&pool, gone_team, &me).await;
     let appointment_of_gone_team = new_appointment(&pool, gone_team).await;
