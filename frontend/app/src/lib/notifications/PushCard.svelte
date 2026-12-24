@@ -11,6 +11,13 @@
   import { detectPush, enablePush, type PushState } from "./push";
   import PushRemoveDialog from "./PushRemoveDialog.svelte";
 
+  type Props = {
+    /** Das Gerät wurde eingerichtet oder entfernt; die Zahl der Abos hat sich geändert. */
+    onchange?: () => void;
+  };
+
+  let { onchange }: Props = $props();
+
   type View = { kind: "detecting" } | { kind: "detect-failed" } | PushState;
   type Notice = { variant: "success" | "warning" | "danger"; key: MessageKey; closable: boolean };
 
@@ -46,6 +53,7 @@
     enabling = false;
     if (result.kind === "enabled") {
       view = { kind: "active", subscriptionId: result.subscriptionId };
+      onchange?.();
       return focus(removeId);
     }
     if (result.kind === "denied") {
@@ -60,6 +68,7 @@
 
   async function removed() {
     view = { kind: "off" };
+    onchange?.();
     notice = { variant: "success", key: "notify-push-removed", closable: true };
     await focus(enableId);
   }

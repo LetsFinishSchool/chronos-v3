@@ -333,6 +333,7 @@ notify-pref-title = Meldungen je Ereignis
 notify-pref-intro = Lege fest, auf welchen Wegen du jedes Ereignis bekommst. Eine Änderung gilt sofort, auch für Meldungen, die schon geplant, aber noch nicht verschickt sind.
 notify-pref-loading = Die Einstellungen werden geladen.
 notify-pref-load-error = Die Einstellungen konnten nicht geladen werden.
+notify-pref-empty = Es gibt noch keine Ereignisse, die du einstellen kannst.
 notify-pref-retry = Erneut versuchen
 notify-pref-push = Web Push
 notify-pref-email = E-Mail

@@ -8,6 +8,7 @@
   import { t } from "#lib/i18n";
   import { getTargets, type Targets } from "./api";
   import EmailCard from "./EmailCard.svelte";
+  import NotificationPreferences from "./NotificationPreferences.svelte";
   import PushCard from "./PushCard.svelte";
 
   type Status = "loading" | "ready" | "error";
@@ -24,6 +25,15 @@
     } catch {
       if (!targets) status = "error";
     }
+  }
+
+  let cards = $state<HTMLElement>();
+
+  // Zeigt die Person auf einen fehlenden Weg, soll die Tastatur dort weitermachen, wo er eingerichtet wird.
+  function setup() {
+    const target = cards?.querySelector<HTMLElement>("input, button");
+    target?.scrollIntoView({ block: "center" });
+    target?.focus();
   }
 
   onMount(() => void load());
@@ -51,8 +61,11 @@
     </div>
   {:else}
     <div class="cards">
-      <EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} />
-      <PushCard />
+      <div class="cards" bind:this={cards}>
+        <EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} />
+        <PushCard onchange={load} />
+      </div>
+      <NotificationPreferences {targets} onsetup={setup} />
     </div>
   {/if}
 </section>

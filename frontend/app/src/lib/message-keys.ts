@@ -296,6 +296,7 @@ export type MessageKey =
   | "notify-pref-intro"
   | "notify-pref-loading"
   | "notify-pref-load-error"
+  | "notify-pref-empty"
   | "notify-pref-retry"
   | "notify-pref-push"
   | "notify-pref-email"
