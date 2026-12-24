@@ -9,6 +9,10 @@ sources:
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
   - issue:#331
+  - issue:#396
+  - frontend/e2e/notifications-preferences.spec.ts
+  - frontend/e2e/notifications-preferences-a11y.spec.ts
+  - frontend/e2e/support/preferences.ts
   - frontend/app/src/lib/notifications/
   - frontend/e2e/support/notifications.ts
   - frontend/e2e/notifications-email.spec.ts
@@ -148,7 +152,7 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -486,3 +490,12 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **E2E:** `support/notifications.ts` mit `FakeTargets` (alle Operationen nachgebildet, `failNext`) und `mockPush` (Init-Script ersetzt `navigator.serviceWorker`, `Notification`, `PushManager`; iOS und fehlende API einstellbar). Die Tests ändern nie die Ziele des gemeinsamen Test-Principals. Stolpersteine: `getByRole("button", { name: "Speichern" })` trifft „Adresse speichern“ (Teilname), daher `exact: true` in `profile.spec.ts`; `[aria-busy=true]` im Abschnitt suchen, das Profil setzt es auch; die Fokusprüfung im Dialog muss `body` zulassen (Fokus geht hinter dem letzten Element an die Browser-Oberfläche).
 - **Stolperstein Port 4318:** Läuft in einem anderen Worktree schon ein Server auf 4318/4319 (`reuseExistingServer`), testet Playwright dessen Build. Lokal eine ungetrackte Kopie der Konfiguration mit anderen Ports verwenden und nicht committen.
 - Nicht Teil: Geräteliste (PO 2026-12-23), Bestätigungsseite (#332), Einstellungen je Ereignisart (#25). `pushsubscriptionchange` im Worker meldet weiterhin selbst (#330).
+
+## Kanäle je Ereignisart im Profil (#396)
+- **Aufbau:** `NotificationPreferences.svelte` (Karte „Meldungen je Ereignis“, unter den Karten E-Mail und Push in `NotificationSettings`), `preferences.ts` (`listPreferences`, `setPreference` mit Ergebnis `saved|failed`, `kindText`, `noChannelOn`). Die Liste kommt von `notification_preference.list` und steht in der Reihenfolge des Servers (nach Namen sortiert, nicht wie im Wireframe nach Reihenfolge der Story).
+- **Sofort speichern:** Umschalten setzt den Wert zuerst in der Oberfläche und ruft `notification_preference.set` (Wert setzen, nicht umschalten). Das Kästchen ist während des Aufrufs gesperrt, die übrigen bleiben bedienbar; danach kehrt der Fokus zurück, aber nur, wenn die Person ihn nicht inzwischen woanders hingesetzt hat. Bei Fehler springt das Kästchen zurück (`Checkbox` hat dafür `invalid`: Fehlerrahmen ohne eigenen Text), ein `Alert` meldet es.
+- **Beschriftungen:** Fluent-Schlüssel `notification-kind-<Ereignis>` mit Punkten als Bindestrichen (`appointment.created` → `notification-kind-appointment-created`), Satz unter `…-hint`. `hasMessage()` in `i18n.svelte.ts` prüft zur Laufzeit; ohne Eintrag steht der Ereignisname da. **Neue Planer ergänzen ihre Beschriftung in `i18n/de|en/ui.ftl` im eigenen Task** und lassen `npm run i18n:keys` laufen.
+- **Kanal ohne Ziel:** Hinweis aus `person.notification_targets` (`pushCount === 0`, E-Mail nicht bestätigt) mit Link, der den Fokus ins erste Bedienelement der Karte des fehlenden Wegs setzt (fehlen beide: E-Mail). Damit der Hinweis aktuell bleibt, meldet `PushCard` (`onchange`) das Einrichten und Entfernen, und `NotificationSettings` lädt die Ziele neu.
+- **Anordnung:** Container Query bei 480 px Kartenbreite (nicht Viewportbreite): darunter Blöcke mit je 44 px hohem Etikett (Kästchen und Text klickbar), darüber Tabelle mit Spaltenkopf (`aria-hidden`) und nur für Hilfstechnik sichtbarem Etikett. Der Name des Kästchens ist immer „Kanal: Ereignis“ (`aria-label`).
+- **E2E:** `support/preferences.ts` mit `FakePreferences` (Zustand bleibt über Neuladen, `failNext`, `loadFails`, `loadHangs`); `FakeTargets.install` installiert sie mit, sonst zeigt jede Profilseite einen Ladefehler. Der echte Server wird nicht gefragt (Test-Principal wäre zwischen parallelen Dateien geteilt). Stolperstein: Playwrights `uncheck()` scheitert, wenn das Kästchen nach dem Klick zurückspringt, im Fehlerfall `click()` nehmen. Das Etikett „E-Mail“ trifft auch das Feld „E-Mail-Adresse“, Locator auf die Karte begrenzen.
+- Nicht Teil: Erinnerungszeitpunkte (#26), Gruppierung bei vielen Ereignisarten (offene Frage im Wireframe S25).
