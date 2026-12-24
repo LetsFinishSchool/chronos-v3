@@ -27,6 +27,13 @@ notification-appointment-cancelled-body =
        *[other] Someone
     } cancelled the appointment "{ $title }" in team { $team }. It would have taken place on { $starts_at }.
 
+notification-message-posted-title = New message on "{ $title }"
+notification-message-posted-body =
+    { $author_known ->
+        [true] { $author }
+       *[other] Someone
+    } wrote on the appointment "{ $title }" in team { $team }.
+
 notification-person-email-confirmation-requested-title = Confirm your email address
 notification-person-email-confirmation-requested-body =
     Please confirm your email address for Chronos using this link. It is valid for 24 hours:
