@@ -498,6 +498,64 @@ async fn restoring_against_deleting_the_parent_never_leaves_a_live_team_below_a_
     assert_eq!(deleted.unwrap()["deleted_teams"], 2);
 }
 
+#[sqlx::test]
+async fn restoring_a_sub_team_holds_no_lock_on_it_while_waiting_for_the_parent(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None, &[&member]).await;
+    let chor = add_team(&pool, "Chor", Some(root), &[&member]).await;
+    delete(&frame, &member, root).await.unwrap();
+
+    // Ein gleichzeitiges `team.restore` auf das Elternteil hält dessen Zeile und will danach
+    // das Kind ändern. Wartete das Kind mit gehaltener eigener Sperre, verklemmten sich beide.
+    let mut holding = pool.begin().await.unwrap();
+    sqlx::query("SELECT id FROM team WHERE id = $1 FOR UPDATE")
+        .bind(root)
+        .fetch_one(&mut *holding)
+        .await
+        .unwrap();
+    let restoring = tokio::spawn({
+        let (frame, member) = (frame.clone(), member);
+        async move { restore(&frame, &member, chor, Run::Apply).await }
+    });
+    wait_until_statements_wait_for_a_lock(&pool, 1).await;
+
+    let child_is_free: Option<Uuid> =
+        sqlx::query_scalar("SELECT id FROM team WHERE id = $1 FOR UPDATE NOWAIT")
+            .bind(chor)
+            .fetch_optional(&pool)
+            .await
+            .unwrap();
+    holding.commit().await.unwrap();
+    let error = restoring.await.unwrap().unwrap_err();
+
+    assert_eq!(child_is_free, Some(chor));
+    assert_eq!(error["params"]["reason"], "parent_deleted");
+}
+
+#[sqlx::test]
+async fn restoring_parent_and_child_at_once_ends_without_an_internal_error(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let root = add_team(&pool, "Verein", None, &[&member]).await;
+    let chor = add_team(&pool, "Chor", Some(root), &[&member]).await;
+    delete(&frame, &member, root).await.unwrap();
+
+    let (parent, child) = tokio::join!(
+        restore(&frame, &member, root, Run::Apply),
+        restore(&frame, &member, chor, Run::Apply)
+    );
+
+    assert_eq!(parent.unwrap()["restored_teams"], 2);
+    let error = child.unwrap_err();
+    assert!(
+        error["code"] == ErrorCode::NotFound.as_str()
+            || error["params"]["reason"] == "parent_deleted",
+        "{error}"
+    );
+    assert_eq!(deletion(&pool, "team", chor).await, (false, None));
+}
+
 async fn wait_until_statements_wait_for_a_lock(pool: &PgPool, expected: i64) {
     for _ in 0..100 {
         let waiting: i64 = sqlx::query_scalar(

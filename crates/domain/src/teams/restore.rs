@@ -13,7 +13,7 @@ use serde_json::json;
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use super::{TeamId, lock_deleted_team};
+use super::{TeamId, is_member_including_deleted, lock_deleted_team};
 use crate::appointments::restore_appointments_of_teams;
 
 /// Ein zurückgeholtes Team.
@@ -95,25 +95,41 @@ impl Operation for TeamRestore {
 
     async fn run(ctx: &mut Context<'_>, params: RestoreTeam) -> Result<TeamRestored, Error> {
         let caller = ctx.principal().id();
+        // Erst das Elternteil, dann das Team: `team.restore` auf das Elternteil sperrt zuerst
+        // dessen Zeile und ändert dann die Kinder der Gruppe. Hielte das Kind seine Sperre
+        // schon, während es auf das Elternteil wartet, verklemmten sich beide (40P01). Die
+        // Kennung des Elternteils ändert sich nie, ein ungesperrtes Lesen genügt. Die
+        // Mitgliedschaft kommt vorher, damit ein Nichtmitglied keine Sperre hält.
+        let parent = sqlx::query_scalar!(
+            "SELECT parent_team_id FROM team WHERE id = $1",
+            params.team_id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?
+        .flatten();
+        let parent_deleted = match parent {
+            Some(parent)
+                if is_member_including_deleted(ctx.db(), caller, params.team_id).await? =>
+            {
+                // Geteilte Sperre: Ein gleichzeitiges Löschen des Elternteils (`FOR UPDATE` in
+                // `lock_member_team`) wartet, und diese Prüfung sieht danach `deleted_at`.
+                sqlx::query_scalar!(
+                    r#"SELECT deleted_at IS NOT NULL AS "deleted!" FROM team WHERE id = $1 FOR SHARE"#,
+                    parent
+                )
+                .fetch_one(ctx.db())
+                .await?
+            }
+            _ => false,
+        };
+
         let deleted = lock_deleted_team(ctx.db(), caller, params.team_id)
             .await?
             .ok_or_else(Error::not_found)?;
-
-        if let Some(parent) = deleted.parent_team_id {
-            // Geteilte Sperre auf dem Elternteil: Ein gleichzeitiges Löschen des Elternteils
-            // (`FOR UPDATE` in `lock_member_team`) wartet, und diese Prüfung sieht danach
-            // `deleted_at`. Reihenfolge Team vor Elternteil wie bei `team.create`.
-            let parent_deleted = sqlx::query_scalar!(
-                r#"SELECT deleted_at IS NOT NULL AS "deleted!" FROM team WHERE id = $1 FOR SHARE"#,
-                parent.uuid()
-            )
-            .fetch_one(ctx.db())
-            .await?;
-            if parent_deleted {
-                return Err(Error::new(ErrorCode::ValidationError)
-                    .with("field", "team")
-                    .with("reason", "parent_deleted"));
-            }
+        if parent_deleted {
+            return Err(Error::new(ErrorCode::ValidationError)
+                .with("field", "team")
+                .with("reason", "parent_deleted"));
         }
 
         let teams = restore_team_tree(ctx.db(), params.team_id, deleted.deletion_group_id).await?;
