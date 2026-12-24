@@ -133,7 +133,14 @@ impl Operation for TeamLinkRedeem {
                 joined: false,
             });
         }
-        add_member(ctx.db(), team, person).await?;
+        // Zwei gleichzeitige Einlösungen der Person sehen beide „kein Mitglied“; nur die, deren
+        // Einfügen wirklich eine Zeile anlegt, schreibt Verlauf und Ereignis.
+        if !add_member(ctx.db(), team, person).await? {
+            return Ok(TeamLinkRedeemed {
+                team_id: team,
+                joined: false,
+            });
+        }
         let link_id: InviteLinkId = link.id;
         ctx.record_change(Change {
             bundle_id: None,

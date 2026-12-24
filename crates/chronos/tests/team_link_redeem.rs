@@ -453,6 +453,48 @@ async fn redeeming_while_the_team_is_being_deleted_never_leaves_a_member_of_a_li
 }
 
 #[sqlx::test]
+async fn two_simultaneous_redemptions_by_one_person_write_history_and_event_once(pool: PgPool) {
+    let s = setup(pool).await;
+    let team = insert_team(&s.pool, "Jugendchor", None).await;
+    insert_membership(&s.pool, &s.owner, team).await;
+    let token = s.team_link(team).await["token"]
+        .as_str()
+        .unwrap()
+        .to_owned();
+
+    let redeem = || {
+        let (frame, joiner, token) = (s.frame.clone(), s.joiner, token.clone());
+        tokio::spawn(async move {
+            call(
+                &frame,
+                &joiner,
+                "team_link.redeem",
+                json!({ "token": token }),
+            )
+            .await
+        })
+    };
+    let (first, second) = (redeem(), redeem());
+    let results = [
+        first.await.unwrap().unwrap(),
+        second.await.unwrap().unwrap(),
+    ];
+
+    let joined = results.iter().filter(|r| r["joined"] == true).count();
+    assert_eq!(joined, 1, "{results:?}");
+    assert_eq!(
+        s.count("SELECT count(*) FROM history WHERE action = 'team.member_add'")
+            .await,
+        1
+    );
+    assert_eq!(
+        s.count("SELECT count(*) FROM outbox WHERE event = 'team.member_added'")
+            .await,
+        1
+    );
+}
+
+#[sqlx::test]
 async fn redeeming_after_the_team_is_deleted_is_not_found(pool: PgPool) {
     let s = setup(pool).await;
     let team = insert_team(&s.pool, "Jugendchor", None).await;
