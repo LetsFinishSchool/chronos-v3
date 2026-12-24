@@ -28,6 +28,10 @@ sources:
   - crates/chronos/src/smtp_config.rs
   - issue:#326
   - issue:#478
+  - issue:#507
+  - crates/domain/src/responses/remind.rs
+  - crates/domain/src/notifications/reminders.rs
+  - crates/worker/src/reminders.rs
   - crates/channels/src/testing.rs
   - crates/channels/src/push.rs
   - crates/chronos/src/push_config.rs
@@ -186,3 +190,11 @@ Entscheidung PO 2026-12-23 (Story #25): Die Einstellung wirkt auch auf geplante,
 ## Kanäle des Workers (#478)
 - `delivery_channels(email, push)` in `crates/chronos/src/main.rs` meldet jeden gebauten Kanal an der `ChannelRegistry` an. Früher verwarf ein Platzhalter `drop(email)` den E-Mail-Kanal: Alle E-Mail-Zeilen blieben `pending`, obwohl das Log „email channel is configured“ zeigte. Wer einen neuen Kanal baut, muss ihn dort anmelden; `run_delivery` nennt die angemeldeten Kanäle beim Start (`channels`) und warnt vor Kanälen mit offenen Zeilen.
 - Testhilfen: Feature `test-support` von `chronos-channels` (`testing::mock_server`, `EmailChannel::plaintext_for_tests`), genutzt von `crates/chronos/tests/worker/delivery.rs`.
+
+## Erinnerungen an offene Rückmeldungen (#507)
+- **Tabelle `response_reminder`** (`UNIQUE (appointment_id, stage, starts_at)`, `skipped` für übergangene Stufen): Merker „schon erinnert“ und Sperre gegen doppelte Läufe. Wird der Termin verschoben, ändert sich `starts_at` und die Stufen laufen neu. `purge_appointments` löscht die Zeilen vor dem Termin (Regressionstest in `tests/team_purge.rs`).
+- **Operation `response.remind_due`** (`domain/responses/remind.rs`, `Scope::Rule`, Parameter `now` nur für Tests): nur **Treffen** (Fristen nehmen keine Antwort an), nicht gelöscht, nicht abgesagt, nicht begonnen. `days3` bei höchstens 72 Stunden, sonst `week` bei höchstens 168; die frühere Stufe wird als `skipped` vermerkt. Ein Ereignis `response.reminder` mit `{ appointments: [{ id, stage }] }`, nur bei neuen Zeilen.
+- **Takt:** `run_reminders` (`crates/worker/src/reminders.rs`), täglich 08:00 Europe/Berlin (`REMINDER_TIME`, `REMINDER_TIME_ZONE`), Uhr als Parameter (`Clock`). Ein Start nach 08:00 holt den Lauf nach; der Merker „heute gelaufen“ liegt nur im Prozess, doppelte Einträge verhindert die Tabelle.
+- **Planer `ResponseReminderPlanner`** (`notifications/reminders.rs`): Mitglieder mit Unter-Teams ohne `response`-Zeile, eine Nachricht je Person; Params `count`, `more`, `stage` (kürzere), `title_1..3`, `starts_at_1..3`, `url`. Gelöschte, abgesagte und begonnene Termine entfallen beim Planen.
+- **Renderer:** `*_at` mit Zähler (`starts_at_2`) wird ebenfalls als Zeitpunkt formatiert. Texte `notification-response-reminder-title|body` mit Fluent-Auswahl über `count` (1, 2, 3, sonst).
+- **Tests:** `tests/response_remind.rs`, `tests/notification_reminders.rs`, `tests/worker/reminders.rs`, Renderer-Tests in `render.rs`.
