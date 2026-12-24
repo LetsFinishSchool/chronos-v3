@@ -6,6 +6,8 @@
 //! Gültigkeit brauchen und `core` von keinem Workspace-Crate abhängen darf. Die Ziele tragen
 //! deshalb nackte Kennungen statt der Typen `TeamId` und `AppointmentId` aus `domain`.
 
+use std::time::Duration;
+
 use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
@@ -98,6 +100,30 @@ pub async fn is_valid_at(
     Ok(find(connection, None, Some(link.uuid()), now)
         .await?
         .is_some())
+}
+
+/// Wie lange der Link noch gilt, allein nach seinem Ablaufdatum (Team-Link: `expires_at`,
+/// Termin-Link: Terminende plus [`LINK_LIFETIME_DAYS`]); Widerruf und gelöschte Ziele zählen
+/// nicht, das prüft [`find_valid`]. `None` für eine unbekannte Kennung und für einen Termin ohne
+/// Ende. Ein Cookie darf nicht länger leben als der Link.
+pub async fn remaining_lifetime(
+    connection: &mut PgConnection,
+    link: InviteLinkId,
+) -> Result<Option<Duration>, sqlx::Error> {
+    let lifetime_hours = LINK_LIFETIME_DAYS * 24;
+    let seconds: Option<i64> = sqlx::query_scalar(
+        "SELECT floor(extract(epoch FROM (CASE l.kind \
+                    WHEN 'team' THEN l.expires_at \
+                    ELSE a.ends_at + $2::bigint * interval '1 hour' END) - now()))::bigint \
+         FROM invite_link l LEFT JOIN appointment a ON a.id = l.appointment_id \
+         WHERE l.id = $1",
+    )
+    .bind(link.uuid())
+    .bind(lifetime_hours)
+    .fetch_optional(connection)
+    .await?
+    .flatten();
+    Ok(seconds.map(|seconds| Duration::from_secs(seconds.max(0).unsigned_abs())))
 }
 
 async fn find(
