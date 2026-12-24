@@ -475,6 +475,314 @@ SCREENS = [
     ]),
 ]
 
+# --- Dialoge -----------------------------------------------------------------
+
+s15 = load("S15-termin-aendern-absagen.py")
+paragraph = s15.paragraph
+stack_body = s15.stack_body
+alert_block = s15.alert_block
+DIALOG_NOTE = s15.DIALOG_NOTE
+STACK_NOTE = s15.STACK_NOTE
+BTN_CANCEL = SECONDARY
+BTN_CLOSE = s15.BTN_CLOSE
+BTN_REMOVE_SUBMIT = dict(DANGER, key="team-member-remove-submit", sample="Entfernen")
+BTN_LEAVE_SUBMIT = dict(DANGER, key="team-leave-submit", sample="Team verlassen")
+BTN_ADD_SUBMIT = dict(PRIMARY, key="team-member-add-submit", sample="Hinzufügen", icon="plus")
+BTN_CANDIDATES_RETRY = dict(tl.BTN_RETRY, key="team-add-candidates-retry")
+
+REMOVE_ERROR = "„Emma Brandt“ konnte nicht entfernt werden. Bitte erneut versuchen."
+LEAVE_ERROR = "Du konntest das Team nicht verlassen. Bitte erneut versuchen."
+LEAVE_LAST_ERROR = "Du bist inzwischen das letzte Mitglied und kannst das Team nicht verlassen."
+REMOVE_LAST_ERROR = "Das letzte Mitglied kann nicht entfernt werden."
+GONE_TEXT = "Das Team gibt es nicht mehr, oder du bist nicht mehr Mitglied. Die Seite wird neu geladen."
+REMOVE_GONE_TEXT = "„Emma Brandt“ ist nicht mehr im Team. Die Liste wird neu geladen."
+ADD_ERROR = "Die Person konnte nicht hinzugefügt werden. Bitte erneut versuchen."
+ADD_ALREADY = "„Clara Bauer“ ist inzwischen schon im Team. Die Auswahl wurde neu geladen."
+CANDIDATES_ERROR = "Die Mitglieder von „Verband Mitte“ konnten nicht geladen werden."
+CANDIDATES = ["Ben Arnold", "Clara Bauer", "Eva Berger", "Felix Böhm", "Greta Fischer"]
+SELECTED = "Clara Bauer"
+LOADING = "Lädt …"
+
+
+def dialog(title, body, buttons, busy=False, stacked=False):
+    """Mobil ein Bottom Sheet (mit gestapelten Aktionen, wenn gewünscht), sonst ein Dialog in der Mitte."""
+    def draw(pen, x, y, bp):
+        mobile = s9.is_mobile(bp)
+        width = bp["width"] if mobile else s9.content_width(bp)
+        left = x if mobile else x + (bp["width"] - width) / 2
+        top = T.px("space.12") if mobile else T.px(bp["top"])
+        _, h = s105.draw_overlay(pen, left, y + top, width, title, body, buttons, sheet=mobile, busy=busy,
+                                 stacked=stacked and mobile and len(buttons) > 1)
+        return top + h + (0 if mobile else top)
+    return s9.framed_dialog(draw, "teams")
+
+
+def remove_title(name):
+    return "„%s“ entfernen?" % name
+
+
+REMOVE_DIRECT = "„Emma Brandt“ sieht das Team danach nicht mehr und wird benachrichtigt. Die übrigen Mitglieder werden ebenfalls benachrichtigt."
+REMOVE_GUEST = "Der Gast verliert den Zugang zum Team. Die Mitglieder des Teams werden benachrichtigt."
+REMOVE_STAYS = ("„Emma Brandt“ ist auch Mitglied von „Bezirk Nord“ und bleibt deshalb über das Unter-Team in der"
+                " Liste. Nur die direkte Mitgliedschaft endet. Die übrigen Mitglieder werden benachrichtigt.")
+LEAVE_PLAIN = ("Du siehst das Team danach nicht mehr, auch nicht seine Termine. Die übrigen Mitglieder werden"
+               " benachrichtigt.")
+LEAVE_STAYS = ("Du bleibst über „Bezirk Nord“ Mitglied dieses Teams. Nur deine direkte Mitgliedschaft endet. Die"
+               " übrigen Mitglieder werden benachrichtigt.")
+REMOVE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_REMOVE_SUBMIT, "normal")]
+LEAVE_ACTIONS = [(BTN_CANCEL, "Fokus"), (BTN_LEAVE_SUBMIT, "normal")]
+
+
+def remove_dialog(text=REMOVE_DIRECT, name="Emma Brandt", buttons=None, busy=False, alert=None, alert_variant=None):
+    parts = [paragraph(text)] + ([alert_block(alert_variant or ALERT_ERROR, alert)] if alert else [])
+    return dialog(remove_title(name), stack_body(parts), buttons or REMOVE_ACTIONS, busy=busy, stacked=True)
+
+
+def leave_dialog(text=LEAVE_PLAIN, buttons=None, busy=False, alert=None, alert_variant=None):
+    parts = [paragraph(text)] + ([alert_block(alert_variant or ALERT_ERROR, alert)] if alert else [])
+    return dialog("Team „%s“ verlassen?" % ROOT_TEAM, stack_body(parts), buttons or LEAVE_ACTIONS, busy=busy,
+                  stacked=True)
+
+
+# Auswahl der Person: Suchfeld und Liste mit Optionsfeldern
+
+def search_field(state, value=None):
+    def draw(pen, x, y, w):
+        h = pen.text(x, y, "Person suchen", "body-s-semibold", "text.muted" if state == "deaktiviert" else
+                     "text.primary")[1] + T.px("space.1")
+        s105.draw_control_box(pen, x, y + h, w, CONTROL, state)
+        line = T.type_style("body-m-regular")["line"]
+        pen.text(x + T.px("space.3"), y + h + (CONTROL - line) / 2, value or "Name eingeben", "body-m-regular",
+                 "text.primary" if value else "text.muted", width=w - 2 * T.px("space.3"))
+        return h + CONTROL
+    return draw
+
+
+def candidate_list(names, selected=None, disabled=False):
+    """Eine Zeile je Person: Optionsfeld und Name; die gewählte Zeile in {bg.brand-subtle}. Höchstens fünf sichtbar."""
+    def draw(pen, x, y, w):
+        row_h = CONTROL + T.px("space.2")
+        pen.rect(x, y, w, row_h * len(names), fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                 radius=T.px("radius.lg"))
+        for n, name in enumerate(names):
+            top = y + n * row_h
+            if name == selected:
+                pen.rect(x + 1, top + 1, w - 2, row_h - 2, fill=T.color("bg.brand-subtle"),
+                         stroke=T.color("bg.brand-subtle"), radius=T.px("radius.lg"))
+            elif n:
+                pen.line(x, top, x + w, top, T.color("border.default"))
+            s105.draw_choice(pen, x + T.px("space.3"), top + (row_h - s105.CHOICE_SIZE) / 2, True, name == selected,
+                             "deaktiviert" if disabled else "normal")
+            line = T.type_style("body-m-regular")["line"]
+            pen.text(x + T.px("space.3") + s105.CHOICE_SIZE + T.px("space.3"), top + (row_h - line) / 2, name,
+                     "body-m-regular", "text.muted" if disabled else "text.primary")
+        return row_h * len(names)
+    return draw
+
+
+def skeleton_candidates(pen, x, y, w):
+    muted = T.color("bg.muted")
+    h = pen.text(x, y, LOADING, "body-s-regular", "text.muted", width=w)[1]
+    bar_h = 2 * T.px("space.4")
+    for n, share in enumerate((0.7, 0.5, 0.6)):
+        pen.rect(x, y + h + T.px("space.2") + n * (bar_h + T.px("space.3")), w * share, bar_h, fill=muted,
+                 stroke=muted, radius=T.px("radius.md"))
+    return h + T.px("space.2") + 3 * (bar_h + T.px("space.3")) - T.px("space.3")
+
+
+def candidates_error(pen, x, y, w):
+    ah = s9.draw_alert(pen, x, y, w, ALERT_ERROR, CANDIDATES_ERROR, False)[1]
+    return ah + T.px("space.4") + s9.button(pen, BTN_CANDIDATES_RETRY, "normal", x, y + ah + T.px("space.4"))[1]
+
+
+def add_title():
+    return "Mitglied zu „%s“ hinzufügen" % SUB_TEAM
+
+
+ADD_INTRO = "Wähle eine Person aus „%s“. Sie wird benachrichtigt." % ROOT_TEAM
+ADD_ACTIONS_OFF = [(BTN_CANCEL, "normal"), (BTN_ADD_SUBMIT, "deaktiviert")]
+ADD_ACTIONS_ON = [(BTN_CANCEL, "normal"), (BTN_ADD_SUBMIT, "normal")]
+
+
+def add_dialog(parts, buttons, busy=False):
+    return dialog(add_title(), stack_body([paragraph(ADD_INTRO)] + parts), buttons, busy=busy)
+
+
+def no_match(pen, x, y, w):
+    return pen.text(x, y, "Keine Person gefunden.", "body-m-regular", "text.muted", width=w)[1]
+
+
+NOTICE_ADDED = "„Clara Bauer“ wurde zum Team hinzugefügt."
+MEMBERS_AFTER_ADD = sorted(MEMBERS_SUB + [member("Clara Bauer")], key=lambda m: m["name"])
+
+REMOVE_NOTE = ("Titel team-member-remove-title „„Emma Brandt“ entfernen?“ ({typography.style.heading-h2}), Text"
+               " team-member-remove-text (Fluent-Auswahl nach Art der Zeile: direkt, Gast, bleibt über Unter-Team)."
+               " Folgen stehen im Text: die Person sieht das Team nicht mehr, Betroffene werden benachrichtigt"
+               " (M-004: die entfernte Person und die übrigen Mitglieder). Gefahr-Button"
+               " team-member-remove-submit „Entfernen“ ({bg.danger}, {text.on-brand}); Fokus beim Öffnen auf"
+               " „Abbrechen“ ({focus.ring}), Enter bestätigt nicht von selbst. Der Name im Titel ist der Anzeigename.")
+LEAVE_NOTE = ("Titel team-leave-title „Team „Verband Mitte“ verlassen?“, Text team-leave-text mit den Folgen für die"
+              " Person (Team und Termine nicht mehr sichtbar) und die übrigen Mitglieder (werden benachrichtigt,"
+              " M-004). Gefahr-Button team-leave-submit „Team verlassen“; Fokus auf „Abbrechen“. Wieder ins Team"
+              " kommt man nur durch Einladung (Wurzel-Team) oder direktes Hinzufügen (Unter-Team).")
+ADD_NOTE = ("Titel team-add-title „Mitglied zu „Bezirk Nord“ hinzufügen“, Text team-add-text nennt das Oberteam und,"
+            " dass die Person benachrichtigt wird (M-004). Angeboten werden nur Mitglieder des Oberteams, die noch nicht"
+            " im Unter-Team sind (auch Mitglieder eines Unter-Unter-Teams); die Liste kommt vom Server"
+            " (team.add_candidates, Ticket 460), höchstens 500 Namen.")
+
+SCREENS_DIALOGS = [
+    dict(caption="Dialog Entfernen · Zustand Normal (direktes Mitglied)", draw=remove_dialog(), notes=[
+        DIALOG_NOTE, STACK_NOTE, REMOVE_NOTE]),
+    dict(caption="Dialog Entfernen · Zustand Normal (Gast)",
+         draw=remove_dialog(REMOVE_GUEST, "Paul Neumann"), notes=[
+        DIALOG_NOTE,
+        "Für Gäste (Team-Gast ohne Konto) nennt der Text nur den Verlust des Zugangs und die Benachrichtigung der"
+        " Mitglieder; ein Gast ohne Konto bekommt keine Nachricht. Rest wie beim direkten Mitglied.",
+    ]),
+    dict(caption="Dialog Entfernen · Zustand Normal (Person bleibt über ein Unter-Team)",
+         draw=remove_dialog(REMOVE_STAYS), notes=[
+        DIALOG_NOTE,
+        "Ist die Person zusätzlich in einem Unter-Team, endet nur die direkte Mitgliedschaft: Sie steht danach mit"
+        " „über Bezirk Nord“ in der Liste (Vererbung nach oben, K-002). Der Text sagt das, damit „Entfernen“ nicht"
+        " mehr verspricht, als passiert. Vorschlag; der Product Owner prüft die Formulierung im PR.",
+    ]),
+    dict(caption="Dialog Entfernen · Zustand Laden (Entfernen läuft)",
+         draw=remove_dialog(buttons=[(BTN_CANCEL, "deaktiviert"), (dict(BTN_REMOVE_SUBMIT), "laden")], busy=True),
+         notes=[
+        DIALOG_NOTE,
+        "Gefahr-Button zeigt button.loading „Lädt …“ (aria-busy); „Abbrechen“ und Schließen sind deaktiviert"
+        " ({bg.muted}, {text.muted}, {border.default}), Escape und Wischen wirken nicht. Der Text bleibt stehen.",
+    ]),
+    dict(caption="Dialog Entfernen · Zustand Fehler (Entfernen fehlgeschlagen)",
+         draw=remove_dialog(alert=REMOVE_ERROR), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler team-member-remove-error ohne Schließen (S105) über den Aktionen, Abstand {space.4}; der Dialog"
+        " bleibt offen, alle Bedienelemente sind wieder aktiv, es wurde nichts entfernt.",
+        "Weitere Fehlerfälle des Servers, mit eigenem Text derselben Form: team-member-remove-last „Das letzte"
+        " Mitglied kann nicht entfernt werden.“ (die Person ist inzwischen das letzte Mitglied); der Dialog bleibt"
+        " offen, „Entfernen“ entfällt dann.",
+    ]),
+    dict(caption="Dialog Entfernen · Zustand Ohne Berechtigung (Person oder Team nicht mehr da)",
+         draw=remove_dialog(buttons=[(BTN_CLOSE, "normal")], alert=REMOVE_GONE_TEXT, alert_variant=ALERT_WARNING),
+         notes=[
+        DIALOG_NOTE,
+        "Die Person wurde inzwischen von jemand anderem entfernt, oder die eigene Mitgliedschaft ist weg. Alert"
+        " Warnung team-member-remove-gone ohne Schließen ({bg.warning-subtle}, {text.warning}); nur der Button"
+        " sekundär dialog.close „Schließen“. Im Hintergrund lädt die Liste neu; war es das Team selbst, steht danach"
+        " „Team nicht gefunden“.",
+    ]),
+    dict(caption="Dialog Verlassen · Zustand Normal (direktes Mitglied)", draw=leave_dialog(), notes=[
+        DIALOG_NOTE, STACK_NOTE, LEAVE_NOTE]),
+    dict(caption="Dialog Verlassen · Zustand Normal (bleibt über ein Unter-Team Mitglied)",
+         draw=leave_dialog(LEAVE_STAYS), notes=[
+        DIALOG_NOTE,
+        "Ist die Person zusätzlich Mitglied eines Unter-Teams, endet nur die direkte Mitgliedschaft; das Team bleibt"
+        " für sie sichtbar (siehe „über …“). Vorschlag zur Prüfung durch den Product Owner.",
+    ]),
+    dict(caption="Dialog Verlassen · Zustand Laden (Verlassen läuft)",
+         draw=leave_dialog(buttons=[(BTN_CANCEL, "deaktiviert"), (BTN_LEAVE_SUBMIT, "laden")], busy=True), notes=[
+        DIALOG_NOTE,
+        "Wie beim Entfernen: „Lädt …“ im Button, alles andere deaktiviert.",
+    ]),
+    dict(caption="Dialog Verlassen · Zustand Fehler (Verlassen fehlgeschlagen)",
+         draw=leave_dialog(alert=LEAVE_ERROR), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler team-leave-error im Dialog; der Dialog bleibt offen, nichts wurde geändert.",
+    ]),
+    dict(caption="Dialog Verlassen · Zustand Fehler (inzwischen letztes Mitglied)",
+         draw=leave_dialog(buttons=[(BTN_CLOSE, "normal")], alert=LEAVE_LAST_ERROR), notes=[
+        DIALOG_NOTE,
+        "Hat inzwischen jemand anderes das Team verlassen, ist die Person das letzte Mitglied: Der Server lehnt ab,"
+        " Alert Fehler team-leave-last „Du bist inzwischen das letzte Mitglied und kannst das Team nicht verlassen.“;"
+        " nur „Schließen“. Die Seite lädt neu und zeigt den deaktivierten Button mit Hinweis (siehe Zustand Leer).",
+    ]),
+    dict(caption="Dialog Verlassen · Zustand Ohne Berechtigung (Mitgliedschaft nicht mehr da)",
+         draw=leave_dialog(buttons=[(BTN_CLOSE, "normal")], alert=GONE_TEXT, alert_variant=ALERT_WARNING), notes=[
+        DIALOG_NOTE,
+        "Die Mitgliedschaft besteht nicht mehr oder das Team ist gelöscht: Alert Warnung team-leave-gone und"
+        " „Schließen“; danach lädt die Seite neu und zeigt „Team nicht gefunden“.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Normal (nichts gewählt)", draw=add_dialog(
+        [search_field("Fokus"), candidate_list(CANDIDATES)], ADD_ACTIONS_OFF), notes=[
+        DIALOG_NOTE, ADD_NOTE,
+        "Suchfeld team-add-search „Person suchen“ (S105-Feld, Fokus beim Öffnen, {focus.ring}) filtert die Liste"
+        " beim Tippen nach Namen, ohne Symbol (im Symbolsatz fehlt „search“). Darunter die Auswahl als Optionsfelder"
+        " (S105, eine Person) in einer Karte ({border.default}, Ecken {radius.lg}); Zeilenhöhe {size.control} plus"
+        " {space.2}, bei mehr als fünf Zeilen scrollt die Liste im Dialog. Button primär team-member-add-submit"
+        " „Hinzufügen“ mit plus ist deaktiviert, bis eine Person gewählt ist.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Normal (Person gewählt)", draw=add_dialog(
+        [search_field("normal"), candidate_list(CANDIDATES, SELECTED)], ADD_ACTIONS_ON), notes=[
+        DIALOG_NOTE,
+        "Die gewählte Zeile ist in {bg.brand-subtle} unterlegt und hat ein gefülltes Optionsfeld; „Hinzufügen“ ist"
+        " aktiv. Es gibt keine Mehrfachauswahl: pro Aufruf eine Person (Operation team.add_member).",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Normal (Suche ohne Treffer)", draw=add_dialog(
+        [search_field("Fokus", "Xa"), no_match], ADD_ACTIONS_OFF), notes=[
+        DIALOG_NOTE,
+        "Ohne Treffer steht team-add-no-match „Keine Person gefunden.“ ({typography.style.body-m-regular},"
+        " {text.muted}, role=status) statt der Liste; „Hinzufügen“ bleibt deaktiviert.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Leer (alle Mitglieder des Oberteams sind schon dabei)",
+         draw=dialog(add_title(), stack_body([paragraph("Alle Mitglieder des Oberteams sind schon dabei.", "body-m-regular",
+                                                         "text.muted")]), [(BTN_CLOSE, "normal")]), notes=[
+        DIALOG_NOTE,
+        "Leerer Zustand team-add-empty „Alle Mitglieder des Oberteams sind schon dabei“ ({text.muted}) statt"
+        " Suchfeld und Liste; nur der Button sekundär dialog.close „Schließen“. Der Button „Mitglied hinzufügen“ auf"
+        " der Seite bleibt sichtbar, der Zustand entsteht erst im Dialog.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Laden (Auswahl lädt)", draw=add_dialog(
+        [search_field("deaktiviert"), skeleton_candidates], ADD_ACTIONS_OFF), notes=[
+        DIALOG_NOTE,
+        "Suchfeld deaktiviert, statt der Liste team-add-loading „Lädt …“ (role=status, {text.muted}) und"
+        " Platzhalterbalken in {bg.muted}, kein Spinner. „Abbrechen“ und Schließen sind bedienbar.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Laden (Hinzufügen läuft)", draw=add_dialog(
+        [search_field("deaktiviert"), candidate_list(CANDIDATES, SELECTED, disabled=True)],
+        [(BTN_CANCEL, "deaktiviert"), (BTN_ADD_SUBMIT, "laden")], busy=True), notes=[
+        DIALOG_NOTE,
+        "Button zeigt „Lädt …“ ohne Symbol (aria-busy); Feld, Liste, „Abbrechen“ und Schließen sind deaktiviert.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Fehler (Auswahl nicht ladbar)", draw=add_dialog(
+        [candidates_error], ADD_ACTIONS_OFF), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler team-add-candidates-error ohne Schließen (S105) und Button sekundär"
+        " team-add-candidates-retry „Erneut versuchen“, der die Auswahl neu lädt (Zustand Laden). „Hinzufügen“"
+        " bleibt deaktiviert.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Fehler (Hinzufügen fehlgeschlagen)", draw=add_dialog(
+        [search_field("normal"), candidate_list(CANDIDATES, SELECTED), alert_block(ALERT_ERROR, ADD_ERROR)],
+        ADD_ACTIONS_ON), notes=[
+        DIALOG_NOTE,
+        "Alert Fehler team-add-error unter der Liste, Abstand {space.4}; die Auswahl bleibt, „Hinzufügen“ versucht es"
+        " erneut.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Fehler (Person inzwischen schon dabei)", draw=add_dialog(
+        [search_field("normal"), candidate_list([c for c in CANDIDATES if c != SELECTED]),
+         alert_block(ALERT_WARNING, ADD_ALREADY)], ADD_ACTIONS_OFF), notes=[
+        DIALOG_NOTE,
+        "Hat jemand anderes die Person gerade hinzugefügt, lehnt der Server ab. Alert Warnung team-add-already"
+        " ({bg.warning-subtle}, {text.warning}); die Liste ist neu geladen und ohne die Person, die Auswahl ist leer,"
+        " „Hinzufügen“ deaktiviert.",
+    ]),
+    dict(caption="Dialog Hinzufügen · Zustand Ohne Berechtigung (kein Mitglied des Oberteams oder Team weg)",
+         draw=dialog(add_title(), stack_body([alert_block(ALERT_WARNING, GONE_TEXT)]), [(BTN_CLOSE, "normal")]),
+         notes=[
+        DIALOG_NOTE,
+        "Das Team gibt es nicht mehr, oder die Person ist nicht (mehr) Mitglied des Oberteams: Der Server antwortet in"
+        " beiden Fällen gleich. Alert Warnung team-add-gone ohne Schließen und „Schließen“; danach lädt die Seite neu"
+        " (bei einem verlorenen Team steht dort „Team nicht gefunden“).",
+    ]),
+    dict(caption="Team-Seite · Zustand Normal (nach „Hinzufügen“: Meldung, Liste mit der Person)",
+         draw=screen(page(MEMBERS_AFTER_ADD, SUB_TEAM, ROOT_TEAM, add=True, notice=NOTICE_ADDED)), page=True, notes=[
+        "Statusmeldung team-member-added „„Clara Bauer“ wurde zum Team hinzugefügt.“ (Alert Erfolg mit Schließen, S105,"
+        " role=status); die Liste ist neu geladen, die Zahl um eins größer. Der Fokus kehrt auf „Mitglied"
+        " hinzufügen“ zurück, weil der Dialog dort geöffnet wurde.",
+    ]),
+]
+
+SCREENS += SCREENS_DIALOGS
+
 NOT_APPLICABLE = [
     "Team-Seite, Leer: gezeichnet als „nur man selbst“, weil die Liste nie ohne Zeile ist (wer die Seite sieht, ist"
     " Mitglied). Ohne Berechtigung: gezeichnet als „Team nicht gefunden“, die Seite hat keine Teilrechte (jedes"
