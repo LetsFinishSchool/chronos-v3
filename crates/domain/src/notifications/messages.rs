@@ -74,7 +74,7 @@ struct Target {
     title: String,
 }
 
-/// Die Nachricht samt Termin und Team, solange keines davon gelöscht ist.
+/// Systemnachrichten fallen heraus: Die Termin-Ereignisse melden sich schon selbst.
 async fn load_target(
     db: &mut PgConnection,
     message_id: Uuid,
@@ -87,7 +87,9 @@ async fn load_target(
            JOIN team ON team.id = appointment.team_id
            WHERE message.id = $1
              AND message.deleted_at IS NULL
-             AND appointment.deleted_at IS NULL"#,
+             AND message.kind = 'user'
+             AND appointment.deleted_at IS NULL
+             AND team.deleted_at IS NULL"#,
         message_id
     )
     .fetch_optional(db)

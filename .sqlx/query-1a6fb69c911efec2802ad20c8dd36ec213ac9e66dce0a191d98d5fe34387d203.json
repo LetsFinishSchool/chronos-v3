@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT appointment.id AS appointment_id, appointment.title,\n                  team.id AS team_id, team.name AS team_name\n           FROM message\n           JOIN appointment ON appointment.id = message.appointment_id\n           JOIN team ON team.id = appointment.team_id\n           WHERE message.id = $1\n             AND message.deleted_at IS NULL\n             AND appointment.deleted_at IS NULL",
+  "query": "SELECT appointment.id AS appointment_id, appointment.title,\n                  team.id AS team_id, team.name AS team_name\n           FROM message\n           JOIN appointment ON appointment.id = message.appointment_id\n           JOIN team ON team.id = appointment.team_id\n           WHERE message.id = $1\n             AND message.deleted_at IS NULL\n             AND message.kind = 'user'\n             AND appointment.deleted_at IS NULL\n             AND team.deleted_at IS NULL",
   "describe": {
     "columns": [
       {
@@ -60,5 +60,5 @@
       false
     ]
   },
-  "hash": "00f5af3990cf0895220ec779dbae19e3f14fe4e48717cd8c600f2c569c5f1cd6"
+  "hash": "1a6fb69c911efec2802ad20c8dd36ec213ac9e66dce0a191d98d5fe34387d203"
 }

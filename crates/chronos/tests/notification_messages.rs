@@ -305,3 +305,33 @@ async fn an_appointment_deleted_before_planning_plans_nothing(pool: PgPool) {
     );
     assert!(world.recipients(event).await.is_empty());
 }
+
+#[sqlx::test]
+async fn a_system_message_and_a_deleted_team_plan_nothing(pool: PgPool) {
+    let world = world(pool).await;
+    let (id, event) = world.post(&world.author).await;
+    sqlx::query(
+        "UPDATE message SET kind = 'system', body = NULL, params = '{}' WHERE id = $1::uuid",
+    )
+    .bind(&id)
+    .execute(&world.pool)
+    .await
+    .unwrap();
+    let empty = json!({ "planned": 0, "skipped": 0, "existing": 0 });
+
+    assert_eq!(world.plan(event).await, empty);
+
+    sqlx::query("UPDATE message SET kind = 'user', body = 'x', params = NULL WHERE id = $1::uuid")
+        .bind(&id)
+        .execute(&world.pool)
+        .await
+        .unwrap();
+    sqlx::query(
+        "UPDATE team SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE name = 'Chor'",
+    )
+    .execute(&world.pool)
+    .await
+    .unwrap();
+    assert_eq!(world.plan(event).await, empty);
+    assert!(world.recipients(event).await.is_empty());
+}
