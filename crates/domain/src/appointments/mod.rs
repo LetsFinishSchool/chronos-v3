@@ -1,7 +1,7 @@
 //! Fachbereich „Termine“: Typen, Prüfregeln sowie Anlegen und Lesen eines Termins auf
 //! Datenbankebene (M-001, M-003, K-007) sowie die Operationen `appointment.list`,
 //! `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`,
-//! `appointment.reinstate` und `appointment.delete`.
+//! `appointment.reinstate`, `appointment.delete` und `appointment.restore`.
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::time::{self, Timestamp};
@@ -19,6 +19,7 @@ mod entry;
 mod get;
 mod list;
 mod reinstate;
+mod restore;
 mod update;
 
 pub use cancel::{AppointmentCancel, CancelAppointment};
@@ -31,6 +32,7 @@ pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
 pub use list::{AppointmentList, AppointmentsListed, ListAppointments};
 pub use reinstate::{AppointmentReinstate, ReinstateAppointment};
+pub use restore::{AppointmentRestore, AppointmentRestored, RestoreAppointment};
 pub use update::{AppointmentUpdate, UpdateAppointment};
 
 /// Höchstlänge des Titels in Unicode-Zeichen; dieselbe Grenze erzwingt die Datenbank.

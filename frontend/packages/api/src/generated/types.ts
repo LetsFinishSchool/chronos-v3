@@ -448,6 +448,19 @@ time_zone: string
  */
 title: string
 }
+export interface AppointmentRestoreParams {
+/**
+ * Identifier of an appointment.
+ */
+id: string
+}
+export interface AppointmentRestoreResult {
+id: AppointmentId
+/**
+ * Title of the restored appointment, for the confirmation message.
+ */
+title: string
+}
 export interface AppointmentUpdateParams {
 /**
  * New description, at most 2000 characters; an empty text clears it.
