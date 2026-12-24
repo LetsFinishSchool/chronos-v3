@@ -130,7 +130,7 @@ fn titles(listed: &Value) -> Vec<&str> {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_sees_appointments_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_does_not_see_appointments_of_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = new_team(&pool, "Verein", None).await;
@@ -140,14 +140,12 @@ async fn member_of_a_sub_team_sees_appointments_of_the_parent_team(pool: PgPool)
     let parent = meeting(&pool, club, "Mitgliederversammlung", 2 * HOUR).await;
 
     let listed = list(&frame, &person, false).await;
-    assert_eq!(ids(&listed), [own.to_string(), parent.to_string()]);
+    assert_eq!(ids(&listed), [own.to_string()]);
     assert_eq!(listed["truncated"], false);
-    assert_eq!(listed["appointments"][1]["team_name"], "Verein");
-    assert!(
-        call(&frame, &person, "appointment.get", json!({ "id": parent }))
-            .await
-            .is_ok()
-    );
+    let error = call(&frame, &person, "appointment.get", json!({ "id": parent }))
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

@@ -1692,16 +1692,15 @@ export interface TeamListParams {
 }
 export interface TeamListResult {
 /**
- * Forest of teams in depth-first order: roots by name, each followed by its sub-teams
- * (sorted the same way).
+ * Forest of the teams the caller is a member of in depth-first order: roots by name, each
+ * followed by those of its sub-teams the caller is a member of (sorted the same way).
  */
 teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
 /**
- * Whether the calling person is a member (directly or through a sub-team); `false` for
- * sub-teams that are only visible because a parent team is.
+ * Always `true`: the list holds only the teams the calling person is a member of.
  */
 member: boolean
 name: string

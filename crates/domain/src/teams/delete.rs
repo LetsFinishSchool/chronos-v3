@@ -96,7 +96,7 @@ impl Operation for TeamDelete {
     type Params = DeleteTeam;
     type Output = TeamDeleted;
     const NAME: &'static str = "team.delete";
-    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.";
+    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &DeleteTeam) -> Scope {

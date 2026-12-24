@@ -21,7 +21,7 @@ pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
 pub use membership::{
-    is_member, lock_member_team, lock_member_team_shared, members_of_inherited, teams_of,
+    is_member, lock_member_team, lock_member_team_shared, person_members_of, teams_of,
 };
 pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
@@ -72,13 +72,12 @@ pub struct Team {
     pub parent_team_id: Option<TeamId>,
 }
 
-/// Ein Team im sichtbaren Wald einer Person (`team.list`).
+/// Ein Team im Wald einer Person (`team.list`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TeamNode {
     pub id: TeamId,
     pub name: String,
     pub parent_team_id: Option<TeamId>,
-    pub member: bool,
 }
 
 /// Legt ein Team an, ohne `parent` als Wurzel-Team. Ob das Elternteam existiert und der

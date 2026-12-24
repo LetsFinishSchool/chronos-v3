@@ -196,17 +196,17 @@ async fn a_cancelled_appointment_cannot_be_changed_with_update(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_cancels_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_gets_not_found_for_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
     let id = insert_appointment(&pool, parent).await;
 
-    let result = cancel(&frame, &caller, id, Run::Apply).await.unwrap();
+    let error = cancel(&frame, &caller, id, Run::Apply).await.unwrap_err();
 
-    assert_eq!(result["status"], "cancelled");
-    assert_eq!(status_of(&pool, id).await, "cancelled");
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(status_of(&pool, id).await, "planned");
 }
 
 #[sqlx::test]

@@ -140,7 +140,7 @@ impl Operation for HistoryList {
     type Params = ListHistory;
     type Output = HistoryPage;
     const NAME: &'static str = "history.list";
-    const DESCRIPTION: &'static str = "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.";
+    const DESCRIPTION: &'static str = "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &ListHistory) -> Scope {
