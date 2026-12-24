@@ -328,8 +328,8 @@ CONFIRM_ONCE = ("Aus Sicherheitsgründen zeigen wir den Link nur einmal. Brauchs
                 " neuen; der alte funktioniert dann nicht mehr.")
 CONFIRM_HINT = "Bewahre den Link gut auf. Wer ihn hat, kann in deinem Namen antworten."
 CONFIRM_COPY_FAILED = "Kopieren hat nicht geklappt. Markiere den Link und kopiere ihn von Hand."
-CONFIRM_PRIVACY = ("Datenschutz: Dein Name ist für alle sichtbar, die den Termin sehen, und wird anonymisiert,"
-                   " sobald der Termin stattgefunden hat. Wir setzen kein Konto und keine Verfolgung ein.")
+CONFIRM_PRIVACY = ("Datenschutz: Dein Name ist für alle sichtbar, die den Termin sehen, und wird später"
+                   " anonymisiert: nach dem Termin, bei einem Team-Link nach Ablauf des Links.")
 
 
 def draw_return_field(pen, x, y, width, state):
@@ -520,8 +520,10 @@ SCREENS += [
         " nur im Fehlerfall, ein Alert Info guest-name-returning ohne Schließen (S105, Ersatzfarben wie dort"
         " vermerkt) über dem Feld, der auf den Rückkehr-Link verweist. Wortlaut Vorschlag.",
         "Der Rückkehr-Link /gast/zurueck#token tauscht ein neues Cookie, die Antwort bleibt (Rückkehr-Seite siehe"
-        " weiter unten). Wer den Link nicht mehr hat, antwortet als neuer Gast; der alte Eintrag bleibt in der"
-        " Übersicht, bis der Termin stattgefunden hat und anonymisiert wird (Festlegung PO 2026-12-23/24 an Feature 49).",
+        " weiter unten). Wer den Link nicht mehr hat, antwortet als neuer Gast; der alte Eintrag bleibt dann"
+        " als Doppelgänger in der Übersicht, bis die Gastdaten anonymisiert werden (Gastdaten bleiben bis zum Termin,"
+        " Festlegung PO 2026-12-23/24 an Feature 49). Der Doppelgänger und der dauerhafte Hinweis im Pfad der drei"
+        " Interaktionen sind Vorschlag und offene Frage an den PO.",
     ]),
     dict(caption="Einstieg · Zustand Ohne Berechtigung (Link widerrufen, abgelaufen oder unbekannt)",
          draw=guest_screen(uniform_error_page), page=True, notes=[
@@ -783,9 +785,9 @@ SCREENS += [
         " beim Einstieg, ohne Teamname und Termine.",
     ]),
     dict(caption="Team-Gast · Terminseite · Zustand Normal (aus der Liste geöffnet)",
-         draw=page_screen(appointment_page(TEAM_EVENT, s18.state(), ROW_BEFORE, back=True)), page=True,
+         draw=page_screen(appointment_page(TEAM_EVENT, s18.state(sel=YES), ROW_YES, back=True)), page=True,
          column=WIDE_COLUMN, notes=[
-        "Terminseite wie beim Termin-Link (Block Terminseite, alle Zustände dort), zusätzlich oben der Rücklink"
+        "Terminseite wie beim Termin-Link (Block Terminseite, alle Zustände dort; hier mit der in der Liste gezeigten Zusage), zusätzlich oben der Rücklink"
         " guest-back-appointments „Termine“ mit chevron-left ({typography.style.nav}, {text.brand}) zur Liste des"
         " Teams, wie in S239. Beim Termin-Link fehlt er, dort gibt es nur diesen einen Termin.",
     ]),
