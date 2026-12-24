@@ -27,11 +27,12 @@
     }
   }
 
-  let cards = $state<HTMLElement>();
+  let emailWrap = $state<HTMLElement>();
+  let pushWrap = $state<HTMLElement>();
 
   // Zeigt die Person auf einen fehlenden Weg, soll die Tastatur dort weitermachen, wo er eingerichtet wird.
-  function setup() {
-    const target = cards?.querySelector<HTMLElement>("input, button");
+  function setup(card: "push" | "email") {
+    const target = (card === "push" ? pushWrap : emailWrap)?.querySelector<HTMLElement>("input, button");
     target?.scrollIntoView({ block: "center" });
     target?.focus();
   }
@@ -61,9 +62,9 @@
     </div>
   {:else}
     <div class="cards">
-      <div class="cards" bind:this={cards}>
-        <EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} />
-        <PushCard onchange={load} />
+      <div class="cards">
+        <div bind:this={emailWrap}><EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} /></div>
+        <div bind:this={pushWrap}><PushCard onchange={load} /></div>
       </div>
       <NotificationPreferences {targets} onsetup={setup} />
     </div>

@@ -13,8 +13,8 @@
 
   type Props = {
     targets: Targets;
-    /** Springt zu den Karten E-Mail und Push, damit die Person dort einen fehlenden Weg einrichtet. */
-    onsetup: () => void;
+    /** Springt zur Karte des fehlenden Wegs; fehlen beide, zur ersten (E-Mail). */
+    onsetup: (target: "push" | "email") => void;
   };
 
   let { targets, onsetup }: Props = $props();
@@ -69,8 +69,10 @@
       saved = true;
     }
     // Das gesperrte Kästchen hat den Fokus verloren; er kehrt zurück, damit Tastaturbedienung nicht von vorn beginnt.
+    // Hat die Person inzwischen ein anderes Element erreicht, bleibt der Fokus dort.
     await tick();
-    list?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(key)}"] input`)?.focus();
+    const input = list?.querySelector<HTMLElement>(`[data-cell="${CSS.escape(key)}"] input`);
+    if (input && (document.activeElement === document.body || document.activeElement === input)) input.focus();
   }
 
   onMount(() => void load());
@@ -95,7 +97,7 @@
       {#if missing}
         <Alert variant="info">{t(missing)}</Alert>
         <div>
-          <button type="button" class="link" onclick={onsetup}>{t("notify-pref-setup")}</button>
+          <button type="button" class="link" onclick={() => onsetup(emailMissing ? "email" : "push")}>{t("notify-pref-setup")}</button>
         </div>
       {/if}
       <div class="feedback">

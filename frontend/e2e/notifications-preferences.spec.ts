@@ -149,6 +149,8 @@ test.describe("Profil: Meldungen je Ereignis", () => {
     await open(page, email);
     await expect(card(page).getByText(DE.pushMissing)).toBeVisible();
     await expect(card(page).getByText(DE.emailMissing)).toHaveCount(0);
+    await card(page).getByRole("button", { name: DE.setup }).click();
+    await expect(page.getByRole("button", { name: "Auf diesem Gerät aktivieren" })).toBeFocused();
   });
 
   test("nur E-Mail fehlt: Hinweis zur Adresse, auch bei unbestätigter Adresse", async ({ page }) => {
@@ -157,6 +159,23 @@ test.describe("Profil: Meldungen je Ereignis", () => {
     await open(page, fake);
     await expect(card(page).getByText(DE.emailMissing)).toBeVisible();
     await expect(card(page).getByText(DE.pushMissing)).toHaveCount(0);
+    await card(page).getByRole("button", { name: DE.setup }).click();
+    await expect(page.getByLabel("E-Mail-Adresse")).toBeFocused();
+  });
+
+  test("zwei Speichervorgänge gleichzeitig: der Fokus bleibt beim später erreichten Kästchen", async ({ page }) => {
+    const fake = await open(page);
+    let release!: () => void;
+    const held = new Promise<void>((resolve) => (release = resolve));
+    fake.preferences.failNext("notification_preference.set", async (route) => {
+      await held;
+      await route.fulfill({ json: { event: "appointment.cancelled", channel: "push", enabled: false } });
+    });
+    await box(page, "Web Push", DE.cancelled).uncheck({ noWaitAfter: true });
+    await box(page, "E-Mail", DE.updated).focus();
+    release();
+    await expect(card(page).getByText(DE.saved, { exact: true })).toBeVisible();
+    await expect(box(page, "E-Mail", DE.updated)).toBeFocused();
   });
 
   test("Push einrichten nimmt den Hinweis zurück", async ({ page }) => {
