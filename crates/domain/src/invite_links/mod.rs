@@ -1,5 +1,6 @@
 //! Fachbereich „Einladungslinks“: Termin-Gastlink und Team-Link (K-002, ADR-008). Hier steht
-//! die Gültigkeit an einer Stelle; Die Gast-Sitzung folgt in einem eigenen Task und prüft nur über [`find_valid`] und [`is_valid`].
+//! die Gültigkeit an einer Stelle; die Gast-Sitzung folgt in einem eigenen Task und prüft nur
+//! über [`find_valid`] und [`is_valid`].
 
 use chronos_core::invite_token::InviteToken;
 use chronos_core::schema::JsonSchema;
