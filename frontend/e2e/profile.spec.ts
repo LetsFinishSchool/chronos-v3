@@ -1,6 +1,7 @@
 import { expect, test, type Page } from "@playwright/test";
 import { mockSession } from "./support/auth";
 import { expectNoA11yViolations } from "./support/axe";
+import { mockPush } from "./support/notifications";
 import { failWith, FakeProfile } from "./support/profile";
 
 const WIDTHS = [320, 768, 1280] as const;
@@ -32,6 +33,8 @@ const EN = {
 
 async function open(page: Page, fake = new FakeProfile(), path = "/profil") {
   await mockSession(page, { authenticated: true });
+  // Chromium im Test meldet Benachrichtigungen als blockiert; die Push-Karte würde sonst eine zweite Warnung neben den Profilmeldungen zeigen.
+  await mockPush(page);
   await fake.install(page);
   await page.goto(path);
   return fake;
@@ -51,11 +54,11 @@ test.describe("Profilseite", () => {
     await expect(page.getByLabel(DE.language).locator("option")).toHaveText(["Browsersprache", "Deutsch", "English"]);
 
     await page.getByLabel(DE.name).fill("  Maria B.  ");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByRole("status").filter({ hasText: DE.saved })).toBeVisible();
     expect(fake.updates).toEqual([{ display_name: "Maria B.", language: null }]);
     await expect(page.getByLabel(DE.name)).toHaveValue("Maria B.");
-    await expect(page.getByRole("button", { name: DE.save })).toBeFocused();
+    await expect(page.getByRole("button", { name: DE.save, exact: true })).toBeFocused();
   });
 
   test("das Konto-Menü zeigt den neuen Namen ohne Neuladen", async ({ page }) => {
@@ -66,7 +69,7 @@ test.describe("Profilseite", () => {
     await page.keyboard.press("Escape");
 
     await page.getByLabel(DE.name).fill("Maria B.");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.saved)).toBeVisible();
     await page.getByRole("button", { name: DE.account }).click();
     await expect(page.locator("[data-account-menu] .menu-name")).toHaveText("Maria B.");
@@ -88,7 +91,7 @@ test.describe("Profilseite", () => {
     const field = page.getByLabel(DE.name);
 
     await field.fill("   ");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.required)).toBeVisible();
     await expect(field).toHaveAttribute("aria-invalid", "true");
     await expect(field).toBeFocused();
@@ -98,7 +101,7 @@ test.describe("Profilseite", () => {
       input.value = "x".repeat(65);
       input.dispatchEvent(new Event("input", { bubbles: true }));
     });
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.tooLong)).toBeVisible();
     await expect(page.getByText(DE.required)).toHaveCount(0);
     expect(fake.updates).toEqual([]);
@@ -106,7 +109,7 @@ test.describe("Profilseite", () => {
     await field.fill("x".repeat(70));
     await expect(field).toHaveValue("x".repeat(64));
     await expect(page.getByText(DE.tooLong)).toHaveCount(0);
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.saved)).toBeVisible();
     expect(fake.updates).toHaveLength(1);
   });
@@ -116,12 +119,12 @@ test.describe("Profilseite", () => {
     await ready(page);
     fake.nextUpdates.push(failWith(422, { code: "validation_error", params: { field: "display_name", reason: "too_long", max: "64" } }));
     await page.getByLabel(DE.name).fill("Maria B.");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.tooLong)).toBeVisible();
     await expect(page.getByLabel(DE.name)).toHaveValue("Maria B.");
 
     fake.nextUpdates.push(failWith(422, { code: "validation_error", params: { field: "display_name", reason: "empty" } }));
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.required)).toBeVisible();
   });
 
@@ -131,17 +134,17 @@ test.describe("Profilseite", () => {
     fake.nextUpdates.push(failWith(500, { code: "internal", params: {} }));
     await page.getByLabel(DE.name).fill("Maria B.");
     await page.getByLabel(DE.language).selectOption("en");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByRole("alert")).toContainText(DE.saveError);
     // Wireframe S30: Die Meldung steht zwischen Feldern und Button.
     const alertBox = (await page.getByRole("alert").boundingBox())!;
     expect(alertBox.y).toBeGreaterThan((await page.getByLabel(DE.language).boundingBox())!.y);
-    expect(alertBox.y).toBeLessThan((await page.getByRole("button", { name: DE.save }).boundingBox())!.y);
+    expect(alertBox.y).toBeLessThan((await page.getByRole("button", { name: DE.save, exact: true }).boundingBox())!.y);
     await expect(page.getByLabel(DE.name)).toHaveValue("Maria B.");
     await expect(page.getByLabel(DE.language)).toHaveValue("en");
     await expect(page.getByRole("heading", { level: 1, name: DE.title })).toBeVisible();
 
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: EN.title })).toBeVisible();
     await expect(page.getByRole("alert")).toHaveCount(0);
   });
@@ -156,7 +159,7 @@ test.describe("Profilseite", () => {
       return route.fulfill({ json: { display_name: "Maria B.", language: null } });
     });
     await page.getByLabel(DE.name).fill("Maria B.");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     const busy = page.getByRole("button", { name: "Lädt …" });
     await expect(busy).toBeDisabled();
     await expect(busy).toHaveAttribute("aria-busy", "true");
@@ -192,7 +195,7 @@ test.describe("Sprache", () => {
     await ready(page);
     await page.getByLabel(DE.language).selectOption("en");
     await expect(page.getByRole("heading", { level: 1, name: DE.title })).toBeVisible();
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: EN.title })).toBeVisible();
     await expect(page.getByText(EN.saved)).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "en");
@@ -213,7 +216,7 @@ test.describe("Sprache", () => {
     const fake = await open(page, new FakeProfile({ display_name: "Maria Becker", language: "en" }));
     await ready(page, EN);
     await page.getByLabel(EN.language).selectOption({ label: "Browser language" });
-    await page.getByRole("button", { name: EN.save }).click();
+    await page.getByRole("button", { name: EN.save, exact: true }).click();
     await expect(page.getByRole("heading", { level: 1, name: DE.title })).toBeVisible();
     await expect(page.locator("html")).toHaveAttribute("lang", "de");
     expect(fake.profile.language).toBeNull();
@@ -267,7 +270,7 @@ for (const width of WIDTHS) {
       await page.keyboard.press("Tab");
       await expect(page.getByLabel(DE.language)).toBeFocused();
       await page.keyboard.press("Tab");
-      await expect(page.getByRole("button", { name: DE.save })).toBeFocused();
+      await expect(page.getByRole("button", { name: DE.save, exact: true })).toBeFocused();
       await page.getByLabel(DE.name).fill("Tastatur");
       await page.keyboard.press("Enter");
       await expect(page.getByText(DE.saved)).toBeVisible();
@@ -278,7 +281,7 @@ for (const width of WIDTHS) {
       const fake = await open(page);
       await ready(page);
       fake.nextUpdates.push(() => new Promise(() => {}));
-      await page.getByRole("button", { name: DE.save }).click();
+      await page.getByRole("button", { name: DE.save, exact: true }).click();
       await expect(page.getByRole("button", { name: "Lädt …" })).toBeDisabled();
       await expectNoA11yViolations(page);
     });
@@ -309,17 +312,17 @@ for (const width of WIDTHS) {
           await expectNoA11yViolations(page);
 
           await page.getByLabel(text.name).fill("   ");
-          await page.getByRole("button", { name: text.save }).click();
+          await page.getByRole("button", { name: text.save, exact: true }).click();
           await expect(page.getByLabel(text.name)).toHaveAttribute("aria-invalid", "true");
           await expectNoA11yViolations(page);
 
           await page.getByLabel(text.name).fill("Maria B.");
-          await page.getByRole("button", { name: text.save }).click();
+          await page.getByRole("button", { name: text.save, exact: true }).click();
           await expect(page.getByText(text.saved)).toBeVisible();
           await expectNoA11yViolations(page);
 
           fake.nextUpdates.push(failWith(500, { code: "internal", params: {} }));
-          await page.getByRole("button", { name: text.save }).click();
+          await page.getByRole("button", { name: text.save, exact: true }).click();
           await expect(page.getByRole("alert")).toBeVisible();
           await expectNoA11yViolations(page);
 
@@ -343,14 +346,14 @@ for (const width of WIDTHS) {
             input.value = "Maria Katharina Sophia Charlotte Elisabeth von Hohenlohe-Langenburg-Schillingsfürst";
             input.dispatchEvent(new Event("input", { bubbles: true }));
           });
-          await page.getByRole("button", { name: text.save }).click();
+          await page.getByRole("button", { name: text.save, exact: true }).click();
           await expect(page.getByLabel(text.name)).toHaveAttribute("aria-invalid", "true");
           await expectNoA11yViolations(page);
           expect(await overflow()).toBeLessThanOrEqual(0);
 
           await page.getByLabel(text.name).fill("Maria B.");
           await page.getByLabel(text.language).selectOption(locale === "de-DE" ? "en" : "de");
-          await page.getByRole("button", { name: text.save }).click();
+          await page.getByRole("button", { name: text.save, exact: true }).click();
           await expect(page.getByRole("status").filter({ hasText: /Profil gespeichert|Profile saved/ })).toBeVisible();
           await expectNoA11yViolations(page);
           expect(await overflow()).toBeLessThanOrEqual(0);
@@ -387,7 +390,7 @@ test.describe("Mit dem echten Server", () => {
     await ready(page);
     await page.getByLabel(DE.name).fill(name);
     await page.getByLabel(DE.language).selectOption("de");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.saved)).toBeVisible();
 
     const fresh = await browser.newContext({ locale: "de-DE" });
@@ -401,7 +404,7 @@ test.describe("Mit dem echten Server", () => {
     await fresh.close();
 
     await page.getByLabel(DE.language).selectOption("");
-    await page.getByRole("button", { name: DE.save }).click();
+    await page.getByRole("button", { name: DE.save, exact: true }).click();
     await expect(page.getByText(DE.saved)).toBeVisible();
   });
 });
