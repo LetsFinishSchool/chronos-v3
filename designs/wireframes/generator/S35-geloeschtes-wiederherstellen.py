@@ -57,7 +57,7 @@ ICON_SM = s105.ICON_SM
 SKELETON_ROWS = 3
 
 # Beispieldaten, erfunden. „Heute“ ist Montag, der 14. Dezember 2026 (wie in S143 und S239). Die 30 Tage
-# zählt ab dem Löschen: Löschdatum plus 30 Tage minus heute ergibt die Restzeit.
+# zählen ab dem Löschen: Löschdatum plus 30 Tage minus heute ergibt die Restzeit.
 TITLE = "Papierkorb"
 INTRO = "Hier bleiben gelöschte Teams und Termine 30 Tage und lassen sich zurückholen."
 EMPTY_TEXT = "Der Papierkorb ist leer."
