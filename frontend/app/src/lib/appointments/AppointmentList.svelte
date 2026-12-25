@@ -44,7 +44,7 @@
     try {
       const { appointments, truncated } = await listAppointments(past);
       // Die Teamliste entscheidet nur, welche der beiden Leervarianten gilt; sonst braucht die Seite sie nicht.
-      const member = past || appointments.length > 0 || (await listTeams()).some((team) => team.member);
+      const member = past || appointments.length > 0 || (await listTeams()).length > 0;
       // „Als Nächstes“ steht nicht noch einmal in der Liste darunter.
       const first = past ? undefined : nextAppointment(appointments);
       const rest = first ? appointments.filter((appointment) => appointment !== first) : appointments;

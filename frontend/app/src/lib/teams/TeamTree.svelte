@@ -1,6 +1,5 @@
 <script lang="ts">
   import { ChevronDown, ChevronRight, Pencil, Plus, Trash2 } from "@lucide/svelte";
-  import Badge from "#lib/components/Badge.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import IconButton from "#lib/components/IconButton.svelte";
   import { t } from "#lib/i18n";
@@ -58,35 +57,31 @@
               <Icon icon={folded ? ChevronRight : ChevronDown} size="lg" />
             </button>
           {/if}
-          <span class="avatar" class:muted={!node.team.member} data-initial={initial(node.team.name)} aria-hidden="true"></span>
-          <span class="name" class:muted={!node.team.member}>{node.team.name}</span>
+          <span class="avatar" data-initial={initial(node.team.name)} aria-hidden="true"></span>
+          <span class="name">{node.team.name}</span>
           {#if folded}
             <span class="hidden-count">{t("team-tree-descendants", { count: node.descendantCount })}</span>
           {/if}
         </div>
-        {#if node.team.member}
-          <div class="aside actions">
-            <IconButton
-              label={t("team-rename-action", { name: node.team.name })}
-              data-rename-team={node.team.id}
-              onclick={(event) => onrename(event, node.team)}
-            >
-              <Icon icon={Pencil} size="lg" />
-            </IconButton>
-            <IconButton label={t("team-child-create-action", { name: node.team.name })} onclick={(event) => oncreatechild(event, node.team)}>
-              <Icon icon={Plus} size="lg" />
-            </IconButton>
-            <IconButton
-              label={t("team-delete-action", { name: node.team.name })}
-              data-delete-team={node.team.id}
-              onclick={(event) => ondelete(event, node.team)}
-            >
-              <Icon icon={Trash2} size="lg" />
-            </IconButton>
-          </div>
-        {:else}
-          <div class="aside"><Badge>{t("team-tree-not-member")}</Badge></div>
-        {/if}
+        <div class="aside actions">
+          <IconButton
+            label={t("team-rename-action", { name: node.team.name })}
+            data-rename-team={node.team.id}
+            onclick={(event) => onrename(event, node.team)}
+          >
+            <Icon icon={Pencil} size="lg" />
+          </IconButton>
+          <IconButton label={t("team-child-create-action", { name: node.team.name })} onclick={(event) => oncreatechild(event, node.team)}>
+            <Icon icon={Plus} size="lg" />
+          </IconButton>
+          <IconButton
+            label={t("team-delete-action", { name: node.team.name })}
+            data-delete-team={node.team.id}
+            onclick={(event) => ondelete(event, node.team)}
+          >
+            <Icon icon={Trash2} size="lg" />
+          </IconButton>
+        </div>
       </div>
       {#if node.children.length > 0 && !folded}
         <ul
@@ -209,11 +204,6 @@
     content: attr(data-initial);
   }
 
-  .avatar.muted {
-    background: var(--bg-muted);
-    color: var(--text-secondary);
-  }
-
   .toggle {
     grid-column: 1;
     grid-row: 2;
@@ -244,10 +234,6 @@
     color: var(--text-secondary);
     font-size: var(--typography-body-s-regular-font-size);
     line-height: var(--typography-body-s-regular-line-height);
-  }
-
-  .muted {
-    color: var(--text-secondary);
   }
 
   .path {

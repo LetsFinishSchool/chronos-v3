@@ -2,8 +2,8 @@ import type { TeamEntry } from "@chronos/api";
 import { describe, expect, it } from "vitest";
 import { buildTree, type TeamNode } from "#lib/teams/tree";
 
-function entry(name: string, parent: string | null, member = true): TeamEntry {
-  return { id: `id-${name}`, name, parent_team_id: parent === null ? null : `id-${parent}`, member };
+function entry(name: string, parent: string | null): TeamEntry {
+  return { id: `id-${name}`, name, parent_team_id: parent === null ? null : `id-${parent}` };
 }
 
 function outline(nodes: TeamNode[]): string[] {
@@ -23,10 +23,10 @@ describe("buildTree", () => {
       entry("A111", "A11"),
       entry("A1111", "A111"),
       entry("A11111", "A1111"),
-      entry("A12", "A1", false),
-      entry("A2", "A", false),
+      entry("A12", "A1"),
+      entry("A2", "A"),
       entry("B", null),
-      entry("B1", "B", false),
+      entry("B1", "B"),
     ];
     const roots = buildTree(teams);
 
@@ -60,13 +60,13 @@ describe("buildTree", () => {
     expect(outline(buildTree([entry("A", "A")]))).toEqual(["0:A"]);
   });
 
-  it("zählt die Unter-Teams beliebiger Tiefe, auch ohne Mitgliedschaft", () => {
+  it("zählt die Unter-Teams beliebiger Tiefe", () => {
     const roots = buildTree([
       entry("A", null),
       entry("A1", "A"),
-      entry("A11", "A1", false),
-      entry("A111", "A11", false),
-      entry("A2", "A", false),
+      entry("A11", "A1"),
+      entry("A111", "A11"),
+      entry("A2", "A"),
       entry("B", null),
     ]);
     const counts = (nodes: TeamNode[]): string[] => nodes.flatMap((node) => [`${node.team.name}:${node.descendantCount}`, ...counts(node.children)]);

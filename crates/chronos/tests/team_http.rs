@@ -82,7 +82,7 @@ async fn create_list_and_rename_a_team_over_http(pool: PgPool) {
     assert_eq!(
         listed.body,
         json!({ "teams": [{
-            "id": id, "name": "Jugendchor", "parent_team_id": null, "member": true
+            "id": id, "name": "Jugendchor", "parent_team_id": null
         }] })
     );
 
@@ -99,7 +99,7 @@ async fn create_list_and_rename_a_team_over_http(pool: PgPool) {
     assert_eq!(
         listed.body,
         json!({ "teams": [{
-            "id": id, "name": "Kinderchor", "parent_team_id": null, "member": true
+            "id": id, "name": "Kinderchor", "parent_team_id": null
         }] })
     );
 }

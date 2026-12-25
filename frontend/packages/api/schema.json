@@ -4242,10 +4242,6 @@
               "id": {
                 "$ref": "#/$defs/TeamId"
               },
-              "member": {
-                "description": "Always `true`: the list holds only the teams the calling person is a member of.",
-                "type": "boolean"
-              },
               "name": {
                 "type": "string"
               },
@@ -4264,8 +4260,7 @@
             "required": [
               "id",
               "name",
-              "parent_team_id",
-              "member"
+              "parent_team_id"
             ],
             "type": "object"
           },
