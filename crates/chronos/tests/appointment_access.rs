@@ -225,3 +225,53 @@ async fn holder_cannot_respond_to_another_appointment(pool: PgPool) {
     assert_eq!(code(&error), "not_found");
     assert_eq!(stored_status(&s, other, &s.holder).await, None);
 }
+
+#[sqlx::test]
+async fn holder_reads_the_summary_but_is_not_counted_as_a_member(pool: PgPool) {
+    let s = setup(pool).await;
+    let member = s.frame.test_actor(ActorKind::Person).await.unwrap();
+    sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
+        .bind(member.id().uuid())
+        .bind(s.team)
+        .execute(&s.pool)
+        .await
+        .unwrap();
+    call(
+        &s,
+        &s.holder,
+        "response.set",
+        json!({ "appointment_id": s.appointment, "status": "accepted" }),
+    )
+    .await
+    .unwrap();
+
+    let summary = call(
+        &s,
+        &s.holder,
+        "response.summary",
+        json!({ "appointment_id": s.appointment }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(summary["open"]["count"], 1);
+    assert_eq!(
+        summary["open"]["people"][0]["id"],
+        json!(member.id().uuid())
+    );
+    assert_eq!(summary["accepted"]["count"], 0);
+}
+
+#[sqlx::test]
+async fn holder_cannot_read_the_summary_of_another_appointment(pool: PgPool) {
+    let s = setup(pool).await;
+    let other = insert_appointment(&s.pool, s.team, "3 days", "4 days").await;
+    let error = call(
+        &s,
+        &s.holder,
+        "response.summary",
+        json!({ "appointment_id": other }),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&error), "not_found");
+}
