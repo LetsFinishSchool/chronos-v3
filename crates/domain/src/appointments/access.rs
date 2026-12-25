@@ -1,5 +1,6 @@
-//! Termin-Zugang einer Person (#531): Ein Konto behält nach `guest.claim` Zugang zu genau einem
-//! Termin, ohne Mitglied des Teams zu sein. Der Zugang erlaubt das Lesen der Terminseite und das
+//! Termin-Zugang einer Person (#531): Ein Konto hat Zugang zu genau einem Termin, ohne Mitglied
+//! des Teams zu sein. Der Zugang hängt an der Person, nicht an einer Gast-Identität: Er entsteht
+//! in `guest.claim` (#463), auch für ein Konto, das nie als Gast geantwortet hat. Der Zugang erlaubt das Lesen der Terminseite und das
 //! Setzen der eigenen Antwort, nichts am Termin selbst und nichts am Team.
 //!
 //! Er gilt wie der Termin-Gastlink bis Terminende plus [`LINK_LIFETIME_DAYS`] und nur für einen
