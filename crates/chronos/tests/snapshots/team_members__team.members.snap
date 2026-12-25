@@ -1,6 +1,6 @@
 ---
 source: crates/chronos/tests/team_members.rs
-expression: "operation_description(\"team.members\")"
+expression: operation_description(name)
 ---
 {
   "description": "Lists the members of a team: people with their own membership in exactly this team and guests whose link is still valid. Membership is not inherited between teams, so members of sub-teams or parent teams are not listed. Every member of the team may read it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Sorted by name, at most 500 entries, `truncated` tells whether there are more. No e-mail addresses.",

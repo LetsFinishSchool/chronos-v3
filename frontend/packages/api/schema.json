@@ -4180,6 +4180,53 @@
       }
     },
     {
+      "description": "Leaves a team: removes the calling person's own membership in exactly this team. Non-members, guests, unknown identifiers and deleted teams get `not_found`. The last person of a team cannot leave: `validation_error` on field `person` with reason `last_member`. Sub-teams and parent teams are not touched.",
+      "mode": "write",
+      "name": "team.leave",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.leave`.",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team to leave."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "LeaveTeam",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "TeamLeft",
+        "type": "object"
+      }
+    },
+    {
       "description": "Lists the teams the calling person is a member of, flat in depth-first order (a team follows its parent team if the caller is a member of that one too). Membership counts only for the team itself: sub-teams of a team the caller belongs to are not listed unless the caller is a member of them as well. Guests get only their own teams, without tree.",
       "mode": "read",
       "name": "team.list",
@@ -4246,6 +4293,93 @@
       }
     },
     {
+      "description": "Lists the members of a team: people with their own membership in exactly this team and guests whose link is still valid. Membership is not inherited between teams, so members of sub-teams or parent teams are not listed. Every member of the team may read it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Sorted by name, at most 500 entries, `truncated` tells whether there are more. No e-mail addresses.",
+      "mode": "read",
+      "name": "team.members",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.members`.",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "ListMembers",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamMember": {
+            "description": "A member of the team.",
+            "properties": {
+              "guest": {
+                "description": "Whether the member is a guest (joined through a team link without an account).",
+                "type": "boolean"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "person_id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "self": {
+                "description": "Whether this is the caller.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "person_id",
+              "name",
+              "guest",
+              "self"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "members": {
+            "description": "At most 500 members, sorted by name (case-insensitive, people without a name last),\nthen by identifier.",
+            "items": {
+              "$ref": "#/$defs/TeamMember"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Whether there are more members than listed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "members",
+          "truncated"
+        ],
+        "title": "MembersListed",
+        "type": "object"
+      }
+    },
+    {
       "description": "Removes teams and appointments deleted more than 30 days ago for good, with sub-teams, memberships, appointments of removed teams and history entries; reserved for the rule actor.",
       "mode": "write",
       "name": "team.purge_expired",
@@ -4275,6 +4409,72 @@
           "purged_appointments"
         ],
         "title": "TeamsPurged",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Removes a member or a guest from a team. Any member of the team may remove any person with their own membership in exactly this team (also themselves). Non-members, guests, unknown identifiers and deleted teams get `not_found`. A person without a membership in this team gives a `validation_error` on field `person` with reason `not_direct`; removing the last person of the team gives reason `last_member`. Sub-teams and parent teams are not touched.",
+      "mode": "write",
+      "name": "team.remove_member",
+      "params": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.remove_member`.",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId",
+            "description": "Identifier of the person or guest to remove."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team."
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "RemoveMember",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "MemberRemoved",
         "type": "object"
       }
     },
