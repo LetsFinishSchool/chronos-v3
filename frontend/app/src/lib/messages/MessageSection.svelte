@@ -85,7 +85,7 @@
       await tick();
       // Der Lesepunkt bleibt stehen: Die bisher oberste Nachricht behält ihre Stelle im Fenster.
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
-      if (!hasOlder) heading?.focus();
+      if (!hasOlder) heading?.focus({ preventScroll: true });
     } catch {
       olderFailed = true;
     } finally {
