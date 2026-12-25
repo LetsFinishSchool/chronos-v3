@@ -178,6 +178,15 @@ describe("Beitritt mit Konto", () => {
     expect(navigate).toHaveBeenCalledOnce();
   });
 
+  it("gibt nach der Rückkehr aus dem Verlauf die Knöpfe frei und leert den Speicher", async () => {
+    const { flow, store } = setup("join", "#tok", rootTeam);
+    await flow.start();
+    flow.continueWithAccount();
+    flow.resume();
+    expect(flow.leaving).toBe(false);
+    expect(store.data.size).toBe(0);
+  });
+
   it("holt das Token nach der Anmeldung aus dem Speicher und löscht es dort sofort", async () => {
     const store = memoryStore("tok");
     const { flow, join } = setup("join", "", {}, undefined, { store, join: signedIn });

@@ -22,7 +22,11 @@
   });
 </script>
 
-<svelte:window onpointerdown={() => (interacted = true)} onkeydown={() => (interacted = true)} />
+<svelte:window
+  onpointerdown={() => (interacted = true)}
+  onkeydown={() => (interacted = true)}
+  onpageshow={(event) => event.persisted && flow.resume()}
+/>
 
 <Frame>
   {#key view.name}

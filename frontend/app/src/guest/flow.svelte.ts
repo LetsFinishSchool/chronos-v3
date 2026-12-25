@@ -153,6 +153,13 @@ export function createGuestFlow(page: GuestPage, env: Environment) {
     navigate(loginUrl(JOIN_PATH));
   }
 
+  /** Die Seite kommt aus dem Zurück-Verlauf des Browsers (bfcache) zurück, etwa nach einem Abbruch der Anmeldung: Der Umweg ist beendet. */
+  function resume() {
+    if (!leaving) return;
+    leaving = false;
+    stash?.drop();
+  }
+
   async function joinTeam() {
     if (view.name !== "account" || token === undefined || joining) return;
     const current = view.link;
@@ -269,6 +276,7 @@ export function createGuestFlow(page: GuestPage, env: Environment) {
     start,
     continueAsGuest,
     continueWithAccount,
+    resume,
     joinTeam,
     goBack,
     submit,
