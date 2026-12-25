@@ -43,6 +43,17 @@ const card = (page: Page) => page.locator("article", { has: page.getByRole("head
 const box = (page: Page, channel: "Web Push" | "E-Mail", kind: string) => page.getByRole("checkbox", { name: `${channel}: ${kind}` });
 
 test.describe("Profil: Meldungen je Ereignis", () => {
+  test("die Liste zeigt nur die drei Termin-Ereignisse, die Bestätigungsmail ist nicht schaltbar", async ({ page }) => {
+    await open(page);
+
+    await expect(card(page).getByRole("checkbox")).toHaveCount(6);
+    for (const kind of [DE.created, DE.updated, DE.cancelled]) {
+      await expect(box(page, "Web Push", kind)).toBeVisible();
+      await expect(box(page, "E-Mail", kind)).toBeVisible();
+    }
+    await expect(card(page).getByText("person.email_confirmation_requested")).toHaveCount(0);
+  });
+
   test("Standard ist an; ausschalten wird gespeichert und bleibt nach dem Neuladen, wieder einschalten ebenso", async ({ page }) => {
     const fake = await open(page);
     for (const kind of [DE.created, DE.updated, DE.cancelled]) {

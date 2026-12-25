@@ -30,7 +30,10 @@ pub use delivery::{
     Settled, SettledDelivery,
 };
 pub use plan::{NotificationPlan, PlanNotifications, PlanSummary};
-pub use planner::{ChannelPolicy, Planned, Planner, PlannerRegistration, planned_events};
+pub use planner::{
+    ChannelPolicy, Planned, Planner, PlannerRegistration, is_system_event, planned_events,
+    switchable_events,
+};
 
 /// Längste gespeicherte Fehlermeldung in Unicode-Zeichen; längere werden gekürzt.
 pub const LAST_ERROR_MAX_CHARS: usize = 500;
@@ -318,16 +321,22 @@ pub async fn skip_disabled(
     channels: &[Channel],
 ) -> Result<Vec<NotificationId>, sqlx::Error> {
     let channels: Vec<String> = channels.iter().map(|c| c.as_db().to_owned()).collect();
+    let system_events: Vec<String> = planned_events()
+        .into_iter()
+        .filter(|event| is_system_event(event))
+        .map(str::to_owned)
+        .collect();
     let skipped = sqlx::query_scalar!(
         "UPDATE notification n SET status = 'skipped', last_error = $2, next_attempt_at = NULL \
          FROM notification_preference p \
          WHERE n.status = 'pending' AND n.channel = ANY($1) \
                AND (n.next_attempt_at IS NULL OR n.next_attempt_at <= now()) \
                AND p.person = n.recipient AND p.event = n.kind AND p.channel = n.channel \
-               AND NOT p.enabled \
+               AND NOT p.enabled AND n.kind <> ALL($3) \
          RETURNING n.id",
         &channels,
-        SKIPPED_CHANNEL_DISABLED
+        SKIPPED_CHANNEL_DISABLED,
+        &system_events
     )
     .fetch_all(connection)
     .await?;
