@@ -17,6 +17,10 @@ sources:
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
+  - issue:#485
+  - frontend/app/src/lib/components/MessageBubble.svelte
+  - frontend/app/src/lib/components/CounterTextArea.svelte
+  - frontend/e2e/components/messages.spec.ts
   - issue:#331
   - issue:#396
   - frontend/e2e/notifications-preferences.spec.ts
@@ -562,3 +566,11 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Nach dem Hinzufügen:** wie beim Entfernen bleibt der Dialog bis zum stillen Neuladen im Ladezustand, die Meldung „… wurde zum Team hinzugefügt“ erscheint erst beim Schließen, der Fokus geht auf die Zeile der neuen Person (sonst zurück an den Knopf).
 - **E2E** (`e2e/team-member-add.spec.ts`, `FakeMembers.candidates`): alle Zustände des Wireframes, Wurzel-Team ohne Knopf, axe de/en bei 320/768/1280 px.
 - **Stolperstein lokal:** Ein liegengebliebener Server auf Port 4318 (z. B. ein statischer Server einer anderen Session) wird von Playwright wiederverwendet (`reuseExistingServer`) und liefert dann „Seite nicht gefunden“ für alle Specs. `ss -ltnp | grep 4318` prüfen. Ausweg ohne fremden Prozess zu beenden: ungetrackte Kopie der Konfiguration mit anderem Port (`playwright.local.config.ts`, gitignoriert) und `DATABASE_URL`/`DATABASE_URL_APP` aus `.envrc.example`.
+
+## Nachrichtenblase und Textbereich mit Zähler (#485, S105)
+- **`CounterTextArea.svelte`** ist eine eigene Komponente, keine Erweiterung von `TextArea`: Die vorhandenen Aufrufer (Termin anlegen/bearbeiten) nutzen das native `maxlength`, das den Text stumm kürzt; das Wireframe verlangt das Gegenteil (kein `maxlength`, Übermaß zeigen). Props `maxLength` (Pflicht), `label`, `value`, `hint`, `error`, `disabled`. Über dem Limit gilt `aria-invalid` mit der Standardmeldung `counter-over-limit`, ein übergebenes `error` hat Vorrang.
+- **`Field.svelte`** hat dafür den optionalen Snippet `aside` (rechts in der Zeile von Hinweis und Fehler, `${id}-aside`); `aria-describedby` nennt dann Meldung und Zähler. Ohne `aside` ist der Aufbau wie vorher (`TextArea.test.ts` sichert das).
+- **Zähler:** `counter.ts` (`countChars` zählt Unicode-Zeichen wie der Server, `counterLevel`: ab 90 % `warn`, ab Limit + 1 `over`). Die unsichtbare Live-Region (`aria-live=polite`) ändert sich nur beim Wechsel der Stufe: „Noch n Zeichen“ beim Erreichen von 90 % und beim Zurückkehren unter das Limit, „n Zeichen zu viel“ beim Überschreiten; dazwischen bleibt der Text stehen. Fluent formatiert Zahlen nach Sprache („2.000“), E2E-Texte entsprechend.
+- **`MessageBubble.svelte`:** `variant` `other|own|deleted|system`; `other`/`own` mit `reported`, `menu` (Snippet, steht außen neben der Blase, Inhalt gehört dem Aufrufer), `time`/`datetime` (`<time>`); `system` mit `kind` `moved|place|cancelled|reinstated` (Symbole `clock`, `map-pin`, `ban`, `refresh-cw`). Text kommt als Kind-Snippet, Zeilenumbrüche bleiben (`pre-wrap`). Schlüssel `message-own|unknown|deleted|reported`. Der Aufrufer baut die Liste (`ul`/`li`), die Komponente ist nur der Inhalt eines Eintrags. Gemeldet: Hinweis als `<p>` an der Blase per `aria-describedby`.
+- **Vorschau/E2E:** Abschnitte „Textbereich mit Zähler“ und „Nachrichtenblase“ in `Preview.svelte`; `messages.spec.ts` (Zustände, Schwellen, Ausrichtung, Maße bei 320/768/1280 px); axe läuft über die ganze Vorschau in `preview.spec.ts`. Stolperstein: Die Vorschau enthält jetzt mehr als drei Listen, `preview.spec.ts` zählt nur noch im Abschnitt „Liste“.
+- Nicht Teil: der Bereich „Nachrichten“ im Termin-Detail, das Aktionsmenü als Komponente (Entscheidung PO offen).

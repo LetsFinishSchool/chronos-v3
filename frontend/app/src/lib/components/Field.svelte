@@ -10,19 +10,30 @@
     error?: string;
     disabled?: boolean;
     control: Snippet<[ControlProps]>;
+    /** Steht rechts in der Zeile von Hinweis und Fehlermeldung (Zähler, Wireframe S105) und hängt per aria-describedby am Steuerelement. */
+    aside?: Snippet<[{ id: string }]>;
   };
 
-  let { label, hint, error, disabled = false, control }: Props = $props();
+  let { label, hint, error, disabled = false, control, aside }: Props = $props();
 
   const id = $props.id();
   const messageId = `${id}-message`;
+  const asideId = `${id}-aside`;
   const hasMessage = $derived(!!(error || hint));
+  const describedby = $derived([hasMessage ? messageId : undefined, aside ? asideId : undefined].filter(Boolean).join(" ") || undefined);
 </script>
 
 <div class="field" class:disabled>
   <label for={id}>{label}</label>
-  {@render control({ id, describedby: hasMessage ? messageId : undefined, invalid: !!error })}
-  {#if hasMessage}
+  {@render control({ id, describedby, invalid: !!error })}
+  {#if aside}
+    <div class="footer">
+      {#if hasMessage}
+        <div class="message"><FieldMessage id={messageId} {hint} {error} /></div>
+      {/if}
+      <div class="aside">{@render aside({ id: asideId })}</div>
+    </div>
+  {:else if hasMessage}
     <FieldMessage id={messageId} {hint} {error} />
   {/if}
 </div>
@@ -33,6 +44,22 @@
     flex-direction: column;
     gap: var(--space-2);
     max-width: calc(var(--size-text-max) / 2);
+  }
+
+  .footer {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .message {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+
+  .aside {
+    flex: none;
+    margin-left: auto;
   }
 
   label {
