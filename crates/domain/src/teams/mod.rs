@@ -7,6 +7,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+mod add_member;
 mod create;
 mod delete;
 mod delete_preview;
@@ -19,6 +20,10 @@ mod remove_member;
 mod rename;
 mod tree;
 
+pub use add_member::{
+    AddCandidate, AddCandidatesListed, AddMember, ListAddCandidates, MemberAdded,
+    TeamAddCandidates, TeamAddMember,
+};
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_tree};
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};

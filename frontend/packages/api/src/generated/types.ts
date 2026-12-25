@@ -1638,6 +1638,64 @@ count: number
  */
 people: ResponsePerson[]
 }
+/**
+ * Parameters of `team.add_candidates`.
+ */
+export interface TeamAddCandidatesParams {
+/**
+ * Optional search text: part of the display name, case-insensitive.
+ */
+query?: (string | null)
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddCandidatesResult {
+/**
+ * At most 200 people, sorted by name (case-insensitive, people without a name last), then
+ * by identifier.
+ */
+candidates: AddCandidate[]
+/**
+ * Whether there are more candidates than listed.
+ */
+truncated: boolean
+}
+/**
+ * A person who can be added.
+ */
+export interface AddCandidate {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+name: (string | null)
+/**
+ * Identifier of the person.
+ */
+person_id: string
+}
+/**
+ * Parameters of `team.add_member`.
+ */
+export interface TeamAddMemberParams {
+/**
+ * Identifier of the person to add; must be a member of the parent team.
+ */
+person_id: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddMemberResult {
+/**
+ * `false` if the person already had their own membership in the team; nothing changed then.
+ */
+added: boolean
+person_id: PersonId
+team_id: TeamId
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
@@ -1784,7 +1842,7 @@ purged_teams: number
  */
 export interface TeamRemoveMemberParams {
 /**
- * Identifier of the person or guest to remove.
+ * Identifier of a person or guest.
  */
 person_id: string
 /**
