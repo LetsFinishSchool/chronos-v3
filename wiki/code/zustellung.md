@@ -24,6 +24,7 @@ sources:
   - issue:#388
   - issue:#394
   - issue:#395
+  - issue:#520
   - crates/channels/src/email.rs
   - crates/channels/src/email/tests.rs
   - crates/chronos/src/smtp_config.rs
@@ -47,7 +48,7 @@ sources:
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
   - docs/req42/06-qualitaet/QA-004-zuverlaessige-benachrichtigung.md
 confidence: high
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 ---
 
 # Zustellung (Tabelle `notification`)
