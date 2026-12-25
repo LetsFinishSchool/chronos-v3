@@ -30,7 +30,7 @@ impl Operation for TeamLeave {
     type Params = LeaveTeam;
     type Output = TeamLeft;
     const NAME: &'static str = "team.leave";
-    const DESCRIPTION: &'static str = "Leaves a team: removes the calling person's own membership in exactly this team. Non-members, guests, unknown identifiers and deleted teams get `not_found`. The last person of a team cannot leave: `validation_error` on field `person` with reason `last_member`. Sub-teams and parent teams are not touched.";
+    const DESCRIPTION: &'static str = "Leaves a team: removes the calling person's own membership in exactly this team. Non-members, guests, unknown identifiers and deleted teams get `not_found`. The last person (not guest) of a team cannot leave: `validation_error` on field `person` with reason `last_member`. Sub-teams and parent teams are not touched.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &LeaveTeam) -> Scope {

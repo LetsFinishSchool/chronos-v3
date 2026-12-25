@@ -35,7 +35,7 @@ impl Operation for TeamRemoveMember {
     type Params = RemoveMember;
     type Output = MemberRemoved;
     const NAME: &'static str = "team.remove_member";
-    const DESCRIPTION: &'static str = "Removes a member or a guest from a team. Any member of the team may remove any person with their own membership in exactly this team (also themselves). Non-members, guests, unknown identifiers and deleted teams get `not_found`. A person without a membership in this team gives a `validation_error` on field `person` with reason `not_direct`; removing the last person of the team gives reason `last_member`. Sub-teams and parent teams are not touched.";
+    const DESCRIPTION: &'static str = "Removes a member or a guest from a team. Any member of the team may remove any person with their own membership in exactly this team (also themselves). Non-members, guests, unknown identifiers and deleted teams get `not_found`. A person without a membership in this team gives a `validation_error` on field `person` with reason `not_direct`; removing the last person (not guest) of the team gives reason `last_member`; guests do not count as a replacement. Sub-teams and parent teams are not touched.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &RemoveMember) -> Scope {

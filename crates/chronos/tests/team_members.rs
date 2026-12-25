@@ -436,6 +436,23 @@ async fn a_guest_can_be_removed_and_disappears_from_the_list(pool: PgPool) {
 }
 
 #[sqlx::test]
+async fn a_guest_with_an_expired_link_can_still_be_removed(pool: PgPool) {
+    let Fixture { frame, team } = fixture(&pool, "Jugendchor").await;
+    let anna = member(&frame, &pool, team, Some("Anna")).await;
+    let link = team_link(&pool, team, &anna).await;
+    let gast = guest(&frame, &pool, team, link, "Gast").await;
+    sqlx::query("UPDATE invite_link SET revoked_at = now() WHERE id = $1")
+        .bind(link)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    remove(&frame, &anna, team, &gast).await.unwrap();
+
+    assert_eq!(member_count(&pool, team).await, 1);
+}
+
+#[sqlx::test]
 async fn only_people_with_their_own_membership_in_the_team_can_be_removed(pool: PgPool) {
     let Fixture { frame, team } = fixture(&pool, "Chor").await;
     let child = new_team(&pool, "Sopran", Some(team)).await;
