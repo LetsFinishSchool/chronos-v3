@@ -16,8 +16,11 @@ sources:
   - crates/domain/src/teams/membership.rs
   - crates/chronos/tests/guest_store.rs
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-bff-und-gast-identitaet.md
+  - issue:#522
+  - crates/domain/src/notification_targets/guest.rs
+  - crates/chronos/tests/guest_notification_targets.rs
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 ---
 
 # Gast-Sitzungen (#447)
@@ -56,3 +59,6 @@ Tabelle und Prüfung für Konten, die über einen Termin-Gastlink Antworten übe
 - Tests mit Gästen, die Mitgliedschaften brauchen, müssen den Gast an einen gültigen Link binden (Hilfen in `teams.rs`, `team_list.rs`, `appointment_read.rs`, `message_list.rs`); eine rohe `membership`-Zeile ohne `guest`-Zeile zählt nicht.
 - Team in Tests löschen heißt `deleted_at` **und** `deletion_group_id` setzen (CHECK `team_deletion_state`).
 - Die volle `chronos`-Suite braucht lokal fast eine Stunde (819 Tests); gezielt mit `-E 'binary(...)'` laufen lassen und im Hintergrund starten.
+
+## Adresse und Push-Abo des Gastes (#522)
+Siehe [Zustellziele](zustellziele.md#gast-operationen-522): vier Operationen `guest.*` mit `Scope::Participant`, Prüfung von Link und `guest`-Zeile in jeder Operation.
