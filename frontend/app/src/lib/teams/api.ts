@@ -88,3 +88,58 @@ export async function deleteTeam(teamId: string, options?: CallOptions): Promise
     return { kind: "failed" };
   }
 }
+
+export type Member = { personId: string; name: string | null; guest: boolean; self: boolean };
+
+export type ListMembersResult = { kind: "loaded"; members: Member[]; truncated: boolean } | { kind: "not-permitted" } | { kind: "failed" };
+
+// Nichtmitglieder, Gäste, unbekannte und gelöschte Teams bekommen gleich `not_found` (#458).
+export async function listMembers(teamId: string, options?: CallOptions): Promise<ListMembersResult> {
+  try {
+    const { members, truncated } = await call("team.members", { team_id: teamId }, options);
+    return {
+      kind: "loaded",
+      members: members.map((member) => ({ personId: member.person_id, name: member.name, guest: member.guest, self: member.self })),
+      truncated,
+    };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "not-permitted" };
+    return { kind: "failed" };
+  }
+}
+
+function isLastMember(error: ApiError): boolean {
+  return error.code === "validation_error" && error.params.field === "person" && error.params.reason === "last_member";
+}
+
+// `gone`: Das Team, die eigene Mitgliedschaft oder die der Person gibt es nicht mehr (`not_found`, Grund `not_direct`).
+export type RemoveMemberResult = { kind: "removed" } | { kind: "gone" } | { kind: "last-member" } | { kind: "failed" };
+
+export async function removeMember(teamId: string, personId: string, options?: CallOptions): Promise<RemoveMemberResult> {
+  try {
+    await call("team.remove_member", { team_id: teamId, person_id: personId }, options);
+    return { kind: "removed" };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "not_found") return { kind: "gone" };
+      if (error.code === "validation_error" && error.params.field === "person" && error.params.reason === "not_direct") return { kind: "gone" };
+      if (isLastMember(error)) return { kind: "last-member" };
+    }
+    return { kind: "failed" };
+  }
+}
+
+export type LeaveTeamResult = { kind: "left" } | { kind: "last-member" } | { kind: "not-permitted" } | { kind: "failed" };
+
+export async function leaveTeam(teamId: string, options?: CallOptions): Promise<LeaveTeamResult> {
+  try {
+    await call("team.leave", { team_id: teamId }, options);
+    return { kind: "left" };
+  } catch (error) {
+    if (error instanceof ApiError) {
+      if (error.code === "not_found") return { kind: "not-permitted" };
+      if (isLastMember(error)) return { kind: "last-member" };
+    }
+    return { kind: "failed" };
+  }
+}
