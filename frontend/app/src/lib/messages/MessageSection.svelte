@@ -33,12 +33,17 @@
   let list = $state<HTMLElement>();
   let olderBox = $state<HTMLElement>();
   let latest = 0;
+  // Zählt nur die vollständigen Ladungen: Ein stilles Nachladen nach dem Senden darf „Ältere laden“ nicht verwerfen.
+  let epoch = 0;
 
   const appointmentId = $derived(appointment.id);
 
   async function loadNewest(silent: boolean): Promise<void> {
     const mine = ++latest;
-    if (!silent) view = "loading";
+    if (!silent) {
+      view = "loading";
+      epoch += 1;
+    }
     try {
       const result = await listMessages(appointmentId);
       if (mine !== latest) return;
@@ -59,25 +64,24 @@
     }
   }
 
-  // Nach dem Senden: die neueste Seite ersetzt ihren Bereich, bereits geladene ältere Seiten bleiben.
+  // Nach dem Senden bleiben bereits geladene ältere Seiten stehen; Nachrichten Dritter dazwischen kommen mit der frischen Seite.
   function merge(current: Message[], fresh: Message[]): Message[] {
     const first = fresh[0];
     if (!first) return current;
-    const firstAt = Date.parse(first.created_at);
-    const kept = current.filter((message) => Date.parse(message.created_at) < firstAt && !fresh.some((other) => other.id === message.id));
-    return [...kept, ...fresh];
+    const cut = current.findIndex((message) => fresh.some((other) => other.id === message.id));
+    return [...(cut >= 0 ? current.slice(0, cut) : current), ...fresh];
   }
 
   async function loadOlder(): Promise<void> {
     if (olderLoading || !older) return;
     olderLoading = true;
     olderFailed = false;
-    const mine = latest;
+    const mine = epoch;
     const anchor = list?.querySelector<HTMLElement>("li");
     const before = anchor?.getBoundingClientRect().top ?? 0;
     try {
       const result = await listMessages(appointmentId, older);
-      if (mine !== latest) return;
+      if (mine !== epoch) return;
       if (result.kind === "not-found") {
         onstale();
         return;
@@ -87,9 +91,9 @@
       older = result.page.older;
       olderLoading = false;
       await tick();
-      // Der Lesepunkt bleibt stehen: Die bisher oberste Nachricht behält ihre Stelle im Fenster.
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
     } catch {
+      if (mine !== epoch) return;
       olderFailed = true;
     } finally {
       olderLoading = false;
