@@ -60,7 +60,7 @@ describe("buildTree", () => {
     expect(outline(buildTree([entry("A", "A")]))).toEqual(["0:A"]);
   });
 
-  it("zählt die Unter-Teams beliebiger Tiefe, auch ohne Mitgliedschaft", () => {
+  it("zählt die Unter-Teams beliebiger Tiefe", () => {
     const roots = buildTree([
       entry("A", null),
       entry("A1", "A"),
