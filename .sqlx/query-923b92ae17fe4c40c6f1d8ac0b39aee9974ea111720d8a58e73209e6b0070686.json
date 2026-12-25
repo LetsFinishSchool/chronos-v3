@@ -1,0 +1,53 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT name, parent_team_id, deletion_group_id AS \"deletion_group_id!\"\n           FROM team\n           WHERE id = $1 AND deleted_at IS NOT NULL\n             AND deleted_at >= now() - make_interval(days => $2)\n           FOR UPDATE",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "name"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "parent_team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "parent_team_id"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "deletion_group_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "team",
+            "name": "deletion_group_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int4"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      true
+    ]
+  },
+  "hash": "923b92ae17fe4c40c6f1d8ac0b39aee9974ea111720d8a58e73209e6b0070686"
+}

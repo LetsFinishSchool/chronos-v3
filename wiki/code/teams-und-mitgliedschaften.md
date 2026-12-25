@@ -2,6 +2,7 @@
 title: Teams und Mitgliedschaften (Datenmodell)
 type: code
 sources:
+  - issue:#411
   - issue:#92
   - issue:#93
   - issue:#95
@@ -149,3 +150,11 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 
 ## Beitritt über Team-Link (#453)
 - `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).
+
+## Operation `team.restore` (#411)
+- **Code:** `teams/restore.rs` (`TeamRestore`, `Mode::Write`, `Scope::Authenticated`, Parameter `team_id`, Ausgabe `{ id, restored_teams, restored_appointments }`). Ablauf: `lock_deleted_team` (`FOR UPDATE`), Elternteil `FOR SHARE` prüfen, `restore_team_tree`, `restore_appointments_of_teams`, je Team `record_change` (Aktion `team.restore`, `bundle_id` = Gruppenkennung der Löschung, `new_state` mit Namen), Ereignis `team.restored` (`id`, `name`, `deletion_group_id`, `team_ids`, `restored_appointments`; ohne Verbraucher, PO 2026-12-23).
+- **Mitgliedschaft:** neue Variante `is_member_including_deleted` und `lock_deleted_team` in `membership.rs` (Mitgliedschaften bleiben beim Löschen; eigene Zeile im Team, keine Vererbung seit #481, Gäste nur mit gültigem Link über `counts_for`). `lock_deleted_team` prüft auch die Frist (`deleted_at >= now() - DELETION_RETENTION_DAYS`, Datenbank entscheidet) und die Mitgliedschaft nach der Sperre erneut (`team.remove_member` hält dieselbe Sperre). Nichtmitglied, unbekannt, lebend, abgelaufen, Gast ohne Link: `not_found` ohne Parameter. Ein Mitglied nur eines gelöschten Unter-Teams darf das Oberteam nicht wiederherstellen.
+- **Teilbaum-Regel:** erst das Team (`id` und Gruppenkennung), dann ebenenweise Kinder derselben Gruppe (`parent_team_id = ANY(vorherige Ebene)`); ein früher einzeln gelöschtes Unter-Team samt Ast und früher einzeln gelöschte Termine bleiben gelöscht, Terminstatus unverändert.
+- **Elternteil gelöscht** (auch durch andere Gruppe): `validation_error` `field=team`, `reason=parent_deleted`, nichts geschrieben. Die geteilte Sperre auf dem Elternteil serialisiert gegen `team.delete` des Elternteils (`lock_member_team`, `FOR UPDATE`); Gegenprobe: ohne `FOR SHARE` schlägt `restoring_against_deleting_the_parent_never_leaves_a_live_team_below_a_deleted_one` fehl (wartet nicht). Doppeltes Wiederherstellen: der zweite wartet an `FOR UPDATE`, sieht danach ein lebendes Team und endet mit `not_found`.
+- **Sperrreihenfolge (Review #411):** Elternteil `FOR SHARE` **vor** der eigenen Zeile `FOR UPDATE` (Kennung des Elternteils ungesperrt gelesen, Mitgliedschaft vorher). Umgekehrt verklemmten sich Wiederherstellen des Kindes und des Elternteils (40P01); Test `restoring_a_sub_team_holds_no_lock_on_it_while_waiting_for_the_parent`.
+- **Tests:** `tests/team_restore.rs`.

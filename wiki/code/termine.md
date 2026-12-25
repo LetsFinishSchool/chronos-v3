@@ -2,6 +2,7 @@
 title: Termine (Datenmodell)
 type: code
 sources:
+  - issue:#411
   - issue:#241
   - issue:#243
   - issue:#244
@@ -133,3 +134,5 @@ Ein Konto, das Antworten über einen Termin-Gastlink übernommen hat (`guest.cla
 - **Wirkung:** `appointment.get` und `response.summary` lassen Zugang statt Mitgliedschaft genügen; `response.set` setzt die eigene Antwort mit Zugang. Die Listen der Antwortübersicht bleiben die der Mitglieder (Zugang zählt wie ein Gast nicht mit, auch die Antwort des Kontos steht nicht darin; Auslegung von „wie bei Gästen heute“). Ändern, absagen, löschen und alles am Team bleiben Mitgliedern vorbehalten, keine Änderung an `appointment.list`.
 - **Offen:** `appointment.get` liefert wie für Mitglieder `team_id` und `team_name`. `message.*` kennt den Zugang noch nicht.
 - **Tests:** `crates/chronos/tests/appointment_access.rs`. Stolperstein: Ändert sich eine Beschreibung, müssen die `.snap`-Dateien (`insta`) und `frontend/packages/api/schema.json` nachgezogen werden; `cargo insta test --accept` über den Workspace läuft fast eine Stunde, besser nur die betroffenen Testbinaries mit `INSTA_UPDATE=always`.
+## Wiederherstellen mit dem Team (#411)
+`restore_appointments_of_teams(conn, &[TeamId], group_id) -> Vec<AppointmentId>` (`appointments/delete.rs`): setzt `deleted_at` und `deletion_group_id` auf `NULL` für Termine der Teams **mit der Gruppenkennung der Löschung**; einzeln früher gelöschte Termine (andere Gruppe) bleiben gelöscht, Status unverändert. Aufrufer: `team.restore`, siehe [Teams](teams-und-mitgliedschaften.md). Ein einzelner Termin (#412) ist nicht Teil.
