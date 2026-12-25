@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Check, CircleX, Clock, Ellipsis, Sparkles, TriangleAlert } from "@lucide/svelte";
+  import { Check, CircleX, Clock, Ellipsis, Flag, Sparkles, Trash2, TriangleAlert } from "@lucide/svelte";
+  import ActionMenu from "#lib/components/ActionMenu.svelte";
   import Alert from "#lib/components/Alert.svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
@@ -64,6 +65,17 @@
   const COUNTER_LIMIT = 2000;
   const nearLimit = "Hallo zusammen. ".repeat(117);
   const overLimit = "Hallo zusammen. ".repeat(127);
+
+  const menuItems = [
+    { label: "Bearbeiten", onselect: () => clicks++ },
+    { label: "Melden", icon: Flag, onselect: () => clicks++ },
+    { label: "Löschen", icon: Trash2, destructive: true, onselect: () => clicks++ },
+  ];
+
+  const menuItemsDisabled = [
+    { label: "Bearbeiten", onselect: () => clicks++ },
+    { label: "Gemeldet", icon: Flag, disabled: true, hint: "Du hast diese Nachricht schon gemeldet.", onselect: () => clicks++ },
+  ];
 
   let dialogOpen = $state(false);
   let stackedOpen = $state(false);
@@ -230,6 +242,17 @@
     </ul>
   </section>
 
+  <section aria-labelledby="h-menu">
+    <h2 id="h-menu">Aktionsmenü</h2>
+    <div class="row">
+      <ActionMenu label="Aktionen" items={menuItems} />
+      <ActionMenu label="Aktionen mit gesperrtem Eintrag" items={menuItemsDisabled} />
+    </div>
+    <div class="row end">
+      <ActionMenu label="Aktionen am rechten Rand" items={menuItems} />
+    </div>
+  </section>
+
   <section aria-labelledby="h-dialog">
     <h2 id="h-dialog">Dialog</h2>
     <Button variant="secondary" onclick={() => (dialogOpen = true)}>Dialog öffnen</Button>
@@ -324,6 +347,10 @@
   .focus-demo :global(button) {
     outline: 2px solid var(--focus-ring);
     outline-offset: 2px;
+  }
+
+  .end {
+    justify-content: flex-end;
   }
 
   .fields {

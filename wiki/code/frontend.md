@@ -3,6 +3,9 @@ title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
 sources:
   - issue:#330
+  - issue:#490
+  - frontend/app/src/lib/components/ActionMenu.svelte
+  - frontend/e2e/components/action-menu.spec.ts
   - issue:#459
   - issue:#461
   - frontend/app/src/lib/teams/MemberAddDialog.svelte
@@ -574,3 +577,12 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **`MessageBubble.svelte`:** `variant` `other|own|deleted|system`; `other`/`own` mit `reported`, `menu` (Snippet, steht außen neben der Blase, Inhalt gehört dem Aufrufer), `time`/`datetime` (`<time>`); `system` mit `kind` `moved|place|cancelled|reinstated` (Symbole `clock`, `map-pin`, `ban`, `refresh-cw`). Text kommt als Kind-Snippet, Zeilenumbrüche bleiben (`pre-wrap`). Schlüssel `message-own|unknown|deleted|reported`. Der Aufrufer baut die Liste (`ul`/`li`), die Komponente ist nur der Inhalt eines Eintrags. Gemeldet: Hinweis als `<p>` an der Blase per `aria-describedby`.
 - **Vorschau/E2E:** Abschnitte „Textbereich mit Zähler“ und „Nachrichtenblase“ in `Preview.svelte`; `messages.spec.ts` (Zustände, Schwellen, Ausrichtung, Maße bei 320/768/1280 px); axe läuft über die ganze Vorschau in `preview.spec.ts`. Stolperstein: Die Vorschau enthält jetzt mehr als drei Listen, `preview.spec.ts` zählt nur noch im Abschnitt „Liste“.
 - Nicht Teil: der Bereich „Nachrichten“ im Termin-Detail, das Aktionsmenü als Komponente (Entscheidung PO offen).
+
+## Aktionsmenü `ActionMenu` (#490)
+
+- `components/ActionMenu.svelte`: `IconButton` (Standardsymbol `Ellipsis`) mit `aria-haspopup="menu"`/`aria-expanded`; Einträge als Array `{ label, onselect, hint?, icon?, disabled?, destructive? }`. Nur Komponente und Vorschau; `AppointmentActions.svelte` hat noch sein eigenes Menü.
+- Das Menü ist ein `popover="manual"` im Top-Layer, damit kein Container (`overflow: hidden`, 320 px) es abschneidet. `place()` setzt es per JS an den Button (rechtsbündig, am Rand begrenzt, bei Platzmangel oberhalb) und liest die Abstände aus `scroll-margin` (so bleiben sie Tokens).
+- Stolperstein: nicht bei `scroll` schließen. Der Klick scrollt den Button erst in die Ansicht, das Ereignis kommt nach dem Öffnen und schloss das Menü (unstete E2E). Stattdessen bei Scrollen und Größenänderung neu platzieren.
+- Deaktivierte Einträge bleiben fokussierbar (`aria-disabled`), lösen aber nichts aus. Escape ruft `preventDefault`, damit ein umgebender Dialog nicht mitschließt.
+- Der Vorschau-Name eines Buttons darf nicht „deaktiviert“/„lädt“ enthalten (`preview.spec.ts` prüft Tab-Reihenfolge darauf).
+- Stolperstein bei hoher Last: `vitest run` braucht dann Minuten ohne Ausgabe (Transform); nicht abbrechen.

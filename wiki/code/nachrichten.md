@@ -18,6 +18,7 @@ sources:
   - crates/chronos/tests/message_list.rs
   - issue:#422
   - issue:#428
+  - issue:#424
   - crates/domain/src/messages/delete.rs
   - crates/chronos/tests/message_delete.rs
   - issue:#427
@@ -68,7 +69,7 @@ Gesamtbild: Datenmodell (#138), Lesen mit `message.list` (#422), Löschen mit `m
 - **Code:** `messages/post.rs` (`MessagePost`, `Mode::Write`, Scope `Authenticated`), Eingabe `appointment_id`, `body`; Ausgabe `MessageEntry` aus `messages/list.rs` (siehe oben), gebaut mit derselben Funktion `entry` wie `message.list` (Anzeigename des Autors per Abfrage auf `person`; `mine = true`).
 - **Ablauf:** Team des lebenden Termins lesen, `lock_member_team_shared` (sonst `not_found`, auch für Gäste, Geschwister-Team, gelöschte Termine und Teams), `SELECT … FOR SHARE` auf den Termin, dann Regeln, dann `validate_body`. Die Reihenfolge Berechtigung, Termin-Zustand, Text ist getestet (ungültiger Text bei Fremden bleibt `not_found`, bei abgesagtem Termin `cancelled`).
 - **Regeln:** `status = 'cancelled'` → `validation_error` `field: appointment`, `reason: cancelled`; `COALESCE(ends_at, starts_at) < now()` → `ended` (`now()` je Transaktion, ein laufendes Treffen nimmt noch an, eine Frist nur bis zu ihrem Zeitpunkt). Abgesagt geht vor vorbei.
-- **Verlauf und Ereignis:** `record_change` Aktion `message.post`, Objekt `message` mit der Kennung der Nachricht. Der Verlauf speichert seit #173 keinen Zustand, die Zuordnung zum Termin steht in `message`. Ereignis `message.posted` mit `id`, `appointment_id`, `team_id`, **kein Text** in beiden (Test sucht den Text in `history` und `outbox`). Kein Verbraucher: Benachrichtigung ist ein eigener Task.
+- **Verlauf und Ereignis:** `record_change` Aktion `message.post`, Objekt `message` mit der Kennung der Nachricht. Der Verlauf speichert seit #173 keinen Zustand, die Zuordnung zum Termin steht in `message`. Ereignis `message.posted` mit `id`, `appointment_id`, `team_id`, **kein Text** in beiden (Test sucht den Text in `history` und `outbox`). Verbraucher ist seit #424 der Planer `message.posted` (siehe unten).
 - **Tests:** `message_post.rs` (Anlegen, Unter-Team, `not_found`-Fälle mit gültigem und ungültigem Text, `cancelled`/`ended`, laufend und Frist, 2000/2001 Zeichen mit Mehrbyte, leer, Rollback über Trigger auf `outbox`, Probelauf, Warten auf festgehaltenes Absagen/Löschen, parallel mit `appointment.cancel|delete` und `team.delete`, Schema-Snapshot), `cli.rs`, `team_purge.rs` (Verlauf der Nachrichten).
 
 ## Melden: `message.report` und `message_report` (#427)
@@ -97,3 +98,7 @@ Entscheidung PO 2026-12-23: Systemnachrichten entstehen im **Worker aus dem Erei
 - **Worker:** `SystemMessageConsumer` (`crates/worker/src/system_message_consumer.rs`) wie `PlanConsumer`, in `chronos worker` für `SYSTEM_MESSAGE_EVENTS` registriert, neben dem `PlanConsumer`. Schlägt die Operation fehl, bleibt das Ereignis unverarbeitet.
 - **Tests:** `message_system.rs` (je Ereignisart, Zeit/Ort/beides, nur Titel/Beschreibung, Wiederholung, Verlauf, gelöschter und entfernter Termin, Reihenfolge nach Ereigniszeit, Fehlerfälle, Schema-Snapshot), `worker/system_message.rs` (Ende-zu-Ende `appointment.cancel` → Nachricht). Der Worker-Test liest über `message.list`.
 - **Lokaler Stolperstein:** Läuft schon ein Postgres eines anderen Worktrees auf Port 54329, scheitert `docker compose up`. Er nimmt dieselben Zugangsdaten an; eine eigene Datenbank (`create database …`, `cargo sqlx database setup --source crates/chronos/migrations`) vermeidet, dass fremde Migrationsstände kollidieren.
+
+## Benachrichtigung (#424)
+
+Das Ereignis `message.posted` plant `MessagePostedPlanner`: je Mitglied des Teams (nur Personen, keine Vererbung aus Unter-Teams) außer dem Autor eine Benachrichtigung, ohne Nachrichtentext in Parametern und Text. Einzelheiten und Tests: [Zustellung](zustellung.md), Abschnitt „Terminnachrichten“. `message.delete` und Melden lösen weiterhin nichts aus.
