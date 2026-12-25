@@ -1,6 +1,8 @@
 //! Kostenposten: Einzelposten je kostenverursachendem Aufruf (K-005, RB-010, QA-009).
 
+use std::collections::HashMap;
 use std::fmt;
+use std::str::FromStr;
 
 use sqlx::PgPool;
 use uuid::Uuid;
@@ -265,7 +267,7 @@ impl CostRecorder {
 
 /// What channels see of cost recording: the same hull as [`CostRecorder::metered`], but without
 /// the database. Channels reach cost-causing providers only through it (K-005, rule 4). The
-/// real implementation, which prices the call and stores a [`CostItem`], comes with #40.
+/// real implementation is [`RecordingCostSink`], which prices the call and stores a [`CostItem`].
 pub trait CostSink: Send + Sync {
     /// Runs `call`, books its bill if there is one and hands the call's result back unchanged.
     /// The channel does not know tariffs: it reports the quantity and leaves `amount` at zero,
@@ -277,8 +279,113 @@ pub trait CostSink: Send + Sync {
     ) -> impl Future<Output = Settled<T, E>> + Send;
 }
 
-/// Runs the call and only logs the bill, until the real sink exists. Books nothing, so there are
-/// no zero-amount items before #40.
+/// Price per unit of a provider, as configured by the operator. Channels report quantities with
+/// amount zero; the sink looks the price up here (K-005).
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Tariffs(HashMap<(String, String), MicroEur>);
+
+/// The tariff list is not of the form `provider/unit=micro_eur,...`. Never contains the input.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct InvalidTariffs(&'static str);
+
+impl fmt::Display for InvalidTariffs {
+    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
+        f.write_str(self.0)
+    }
+}
+
+impl std::error::Error for InvalidTariffs {}
+
+impl Tariffs {
+    /// Price of one unit; no entry counts as free (the call is still booked).
+    pub fn price(&self, provider: &str, unit: &str) -> MicroEur {
+        self.0
+            .get(&(provider.to_owned(), unit.to_owned()))
+            .copied()
+            .unwrap_or(MicroEur::ZERO)
+    }
+}
+
+impl FromStr for Tariffs {
+    type Err = InvalidTariffs;
+
+    /// Form `smtp/email=0,web-push/push=0`; empty parts are ignored.
+    fn from_str(list: &str) -> Result<Self, Self::Err> {
+        let mut prices = HashMap::new();
+        for entry in list.split(',').map(str::trim).filter(|e| !e.is_empty()) {
+            let (key, price) = entry.split_once('=').ok_or(InvalidTariffs(
+                "entry is not of the form provider/unit=micro_eur",
+            ))?;
+            let (provider, unit) = key.split_once('/').ok_or(InvalidTariffs(
+                "entry is not of the form provider/unit=micro_eur",
+            ))?;
+            let (provider, unit) = (provider.trim(), unit.trim());
+            if provider.is_empty() || unit.is_empty() {
+                return Err(InvalidTariffs("provider and unit must not be empty"));
+            }
+            let price = price
+                .trim()
+                .parse::<i64>()
+                .ok()
+                .and_then(|value| MicroEur::new(value).ok())
+                .ok_or(InvalidTariffs(
+                    "price must be a whole number of micro-euros, not negative",
+                ))?;
+            if prices
+                .insert((provider.to_owned(), unit.to_owned()), price)
+                .is_some()
+            {
+                return Err(InvalidTariffs("a provider/unit pair is listed twice"));
+            }
+        }
+        Ok(Self(prices))
+    }
+}
+
+/// Books every metered call as a cost item, priced from the tariffs. A call without a bill
+/// (`Failed { billing: None }`) is not booked, as with [`CostRecorder::metered`].
+#[derive(Clone, Debug)]
+pub struct RecordingCostSink {
+    recorder: CostRecorder,
+    tariffs: Tariffs,
+}
+
+impl RecordingCostSink {
+    pub const fn new(recorder: CostRecorder, tariffs: Tariffs) -> Self {
+        Self { recorder, tariffs }
+    }
+}
+
+impl CostSink for RecordingCostSink {
+    async fn metered<T: Send, E: Send>(
+        &self,
+        meta: CallMeta,
+        call: impl Future<Output = Metered<T, E>> + Send,
+    ) -> Settled<T, E> {
+        let price = self.tariffs.price(&meta.provider, &meta.unit);
+        let priced = async {
+            match call.await {
+                Metered::Succeeded { value, billing } => Metered::Succeeded {
+                    value,
+                    billing: Billing {
+                        amount: price,
+                        ..billing
+                    },
+                },
+                Metered::Failed { error, billing } => Metered::Failed {
+                    error,
+                    billing: billing.map(|billing| Billing {
+                        amount: price,
+                        ..billing
+                    }),
+                },
+            }
+        };
+        self.recorder.metered(meta, priced).await
+    }
+}
+
+/// Runs the call and only logs the bill, for tests that need no database. Books nothing.
 #[derive(Clone, Copy, Debug, Default)]
 pub struct NoopCostSink;
 
@@ -366,5 +473,32 @@ mod tests {
         assert!(matches!(ok.booking, Ok(None)));
         assert_eq!(failed.result, Err("refused".to_owned()));
         assert!(matches!(failed.booking, Ok(None)));
+    }
+
+    #[test]
+    fn tariffs_parse_prices_per_provider_and_unit() {
+        let tariffs: Tariffs = "smtp/email=1000, web-push/push=0".parse().unwrap();
+        assert_eq!(tariffs.price("smtp", "email"), MicroEur::new(1000).unwrap());
+        assert_eq!(tariffs.price("web-push", "push"), MicroEur::ZERO);
+        assert_eq!(tariffs.price("smtp", "sms"), MicroEur::ZERO);
+        assert_eq!("".parse::<Tariffs>().unwrap(), Tariffs::default());
+    }
+
+    #[test]
+    fn invalid_tariffs_are_rejected_without_echoing_the_input() {
+        for bad in [
+            "smtp/email",
+            "smtp=1",
+            "smtp/email=-1",
+            "smtp/email=abc",
+            "smtp/email=1.5",
+            "/email=1",
+            "smtp/=1",
+            "smtp/email=1,smtp/email=2",
+            "smtp/email=99999999999999999999",
+        ] {
+            let error = bad.parse::<Tariffs>().unwrap_err().to_string();
+            assert!(!error.contains(bad), "{error}");
+        }
     }
 }

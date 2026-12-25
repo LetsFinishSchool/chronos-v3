@@ -291,7 +291,7 @@ async fn deleting_works_after_cancellation_and_after_the_end(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_member_of_a_sub_team_deletes_a_message_of_the_parent_team(pool: PgPool) {
+async fn a_member_of_only_a_sub_team_cannot_delete_a_message_of_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let me = frame.test_actor(ActorKind::Person).await.unwrap();
     let parent = new_team(&pool, "Verein", None).await;
@@ -300,9 +300,10 @@ async fn a_member_of_a_sub_team_deletes_a_message_of_the_parent_team(pool: PgPoo
     let appointment = new_appointment(&pool, parent).await;
     let id = say(&pool, appointment, &me, "hallo").await;
 
-    delete(&frame, &me, id).await.unwrap();
+    let error = delete(&frame, &me, id).await.unwrap_err();
 
-    assert!(state(&pool, id).await.1.is_some());
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert!(state(&pool, id).await.1.is_none());
 }
 
 #[sqlx::test]

@@ -219,49 +219,24 @@ async fn add_child_team(pool: &PgPool, name: &str, parent: Uuid, members: &[&Pri
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_renames_the_parent_team_with_history_entry(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_rename_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = add_team(&pool, "Verein", &[]).await;
     let choir = add_child_team(&pool, "Chor", club, &[]).await;
     add_child_team(&pool, "Sopran", choir, &[&member]).await;
-    let correlation_id = Uuid::new_v4();
 
-    let outcome = frame
-        .execute(
-            &member,
-            "team.rename",
-            json!({ "team_id": club, "name": "Kulturverein" }),
-            correlation_id,
-            Run::Apply,
-        )
+    let error = rename(&frame, &member, club, "Kulturverein", Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
 
-    assert_eq!(
-        outcome.result,
-        json!({ "id": club, "name": "Kulturverein" })
-    );
-    assert_eq!(team_name(&pool, club).await, "Kulturverein");
-    let history: (Uuid, String, Uuid, Uuid) =
-        sqlx::query_as("SELECT actor, action, object_id, correlation_id FROM history")
-            .fetch_one(&pool)
-            .await
-            .unwrap();
-    assert_eq!(
-        history,
-        (
-            member.id().uuid(),
-            "team.rename".to_owned(),
-            club,
-            correlation_id
-        )
-    );
-    assert_eq!(previous_names(&pool).await, ["Verein"]);
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(team_name(&pool, club).await, "Verein");
+    assert_no_history_or_events(&pool).await;
 }
 
 #[sqlx::test]
-async fn membership_in_a_sibling_or_a_parent_gives_no_right_on_the_other_branch(pool: PgPool) {
+async fn membership_in_a_team_gives_no_right_on_its_parent_sibling_or_child(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = add_team(&pool, "Verein", &[]).await;
@@ -269,17 +244,18 @@ async fn membership_in_a_sibling_or_a_parent_gives_no_right_on_the_other_branch(
     let sibling = add_child_team(&pool, "Orchester", club, &[]).await;
     let child = add_child_team(&pool, "Sopran", choir, &[]).await;
 
-    // Mitglied von Chor (und damit Verein), aber nicht des Geschwisters und nicht des Kindes.
-    for team in [sibling, child] {
+    // Mitglied nur von Chor, nicht des Oberteams, des Geschwisters und des Kindes.
+    for team in [club, sibling, child] {
         let error = rename(&frame, &member, team, "Neu", Run::Apply)
             .await
             .unwrap_err();
         assert_eq!(error["code"], ErrorCode::NotFound.as_str());
     }
-    rename(&frame, &member, club, "Neu", Run::Apply)
+    rename(&frame, &member, choir, "Neu", Run::Apply)
         .await
         .unwrap();
 
+    assert_eq!(team_name(&pool, club).await, "Verein");
     assert_eq!(team_name(&pool, sibling).await, "Orchester");
     assert_eq!(team_name(&pool, child).await, "Sopran");
 }

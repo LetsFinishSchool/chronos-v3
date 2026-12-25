@@ -1,5 +1,7 @@
 import type { Page, Route } from "@playwright/test";
 
+import { FakePreferences } from "./preferences";
+
 const OPS = "**/api/v1/operations/";
 
 /** Ein echter öffentlicher P-256-Schlüssel (65 Bytes, base64url), damit `atob` im Browser ihn lesen kann. */
@@ -24,6 +26,8 @@ export class FakeTargets {
   next = new Map<string, Handler[]>();
   loadFails = false;
   loadHangs = false;
+  /** Die Karte „Meldungen je Ereignis“ steht auf derselben Seite; ohne diese Antworten zeigte jede Seite einen Ladefehler. */
+  preferences = new FakePreferences();
   private counter = 0;
 
   constructor(initial: { email?: string | null; confirmed?: boolean } = {}) {
@@ -44,6 +48,7 @@ export class FakeTargets {
   }
 
   async install(page: Page): Promise<void> {
+    await this.preferences.install(page);
     const reply = (op: string, make: (body: Record<string, unknown>) => { status?: number; json: unknown } | "hang") =>
       page.route(OPS + op, (route) => {
         const body = (route.request().postDataJSON() ?? {}) as Record<string, unknown>;

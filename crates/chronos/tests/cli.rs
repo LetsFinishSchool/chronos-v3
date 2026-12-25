@@ -690,12 +690,19 @@ fn schema_lists_the_registered_operations() {
             "push_subscription.remove_expired",
             "response.set",
             "response.summary",
+            "team.add_candidates",
+            "team.add_member",
             "team.create",
             "team.delete",
             "team.delete_preview",
+            "team.leave",
             "team.list",
+            "team.members",
             "team.purge_expired",
-            "team.rename"
+            "team.remove_member",
+            "team.rename",
+            "team_link.preview",
+            "team_link.redeem"
         ]
     );
 }

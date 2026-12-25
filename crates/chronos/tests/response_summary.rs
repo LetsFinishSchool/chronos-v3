@@ -129,7 +129,7 @@ async fn mixed_answers_are_counted_and_sorted_by_name(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn sub_team_members_count_once_for_the_parent_team(pool: PgPool) {
+async fn sub_team_members_do_not_count_for_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let club = new_team(&pool, "Verein", None).await;
     let choir = new_team(&pool, "Chor", Some(club)).await;
@@ -145,9 +145,10 @@ async fn sub_team_members_count_once_for_the_parent_team(pool: PgPool) {
     let result = summary(&frame, &caller, appointment).await.unwrap();
     assert_eq!(result["open"]["count"], 2);
     assert_eq!(names(&result["open"]), [Some("Anna"), Some("Berta")]);
-    assert_eq!(names(&result["declined"]), [Some("Carl")]);
-    // Ein Mitglied nur des Unter-Teams darf die Übersicht des Oberteam-Termins sehen.
-    assert!(summary(&frame, &singer, appointment).await.is_ok());
+    assert_eq!(result["declined"]["count"], 0);
+    // Ein Mitglied nur des Unter-Teams ist nicht eingeladen und sieht die Übersicht nicht.
+    let error = summary(&frame, &singer, appointment).await.unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

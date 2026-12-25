@@ -30,7 +30,7 @@ impl Operation for InviteLinkRevoke {
     type Params = RevokeInviteLink;
     type Output = InviteLinkRevoked;
     const NAME: &'static str = "invite_link.revoke";
-    const DESCRIPTION: &'static str = "Revokes an invite link. Any member of the target's team (directly or through a sub-team) may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.";
+    const DESCRIPTION: &'static str = "Revokes an invite link. Any member of the target's team may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &RevokeInviteLink) -> Scope {

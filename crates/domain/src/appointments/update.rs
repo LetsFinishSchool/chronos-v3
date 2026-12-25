@@ -1,6 +1,6 @@
 //! Operation `appointment.update`: ändert Titel, Beschreibung, Ort und Zeiten eines geplanten
-//! Termins. Art, Team und Zeitzone sind fest. Mitglied des Teams ist, wer dort oder in einem
-//! Unter-Team Mitglied ist (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
+//! Termins. Art, Team und Zeitzone sind fest. Mitglied des Teams ist, wer dort eine eigene
+//! Zeile hat (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::register_operation;
 use chronos_core::schema::JsonSchema;
@@ -41,7 +41,7 @@ impl Operation for AppointmentUpdate {
     type Params = UpdateAppointment;
     type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.update";
-    const DESCRIPTION: &'static str = "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.";
+    const DESCRIPTION: &'static str = "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of. Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &UpdateAppointment) -> Scope {

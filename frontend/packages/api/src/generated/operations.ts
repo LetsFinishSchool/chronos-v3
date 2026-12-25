@@ -81,18 +81,32 @@ import type {
   ResponseSetResult,
   ResponseSummaryParams,
   ResponseSummaryResult,
+  TeamAddCandidatesParams,
+  TeamAddCandidatesResult,
+  TeamAddMemberParams,
+  TeamAddMemberResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
   TeamDeleteResult,
   TeamDeletePreviewParams,
   TeamDeletePreviewResult,
+  TeamLeaveParams,
+  TeamLeaveResult,
   TeamListParams,
   TeamListResult,
+  TeamMembersParams,
+  TeamMembersResult,
   TeamPurgeExpiredParams,
   TeamPurgeExpiredResult,
+  TeamRemoveMemberParams,
+  TeamRemoveMemberResult,
   TeamRenameParams,
   TeamRenameResult,
+  TeamLinkPreviewParams,
+  TeamLinkPreviewResult,
+  TeamLinkRedeemParams,
+  TeamLinkRedeemResult,
 } from "./types.js";
 
 export interface Operations {
@@ -136,12 +150,19 @@ export interface Operations {
   "response.remind_due": { params: ResponseRemindDueParams; result: ResponseRemindDueResult };
   "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "response.summary": { params: ResponseSummaryParams; result: ResponseSummaryResult };
+  "team.add_candidates": { params: TeamAddCandidatesParams; result: TeamAddCandidatesResult };
+  "team.add_member": { params: TeamAddMemberParams; result: TeamAddMemberResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
+  "team.leave": { params: TeamLeaveParams; result: TeamLeaveResult };
   "team.list": { params: TeamListParams; result: TeamListResult };
+  "team.members": { params: TeamMembersParams; result: TeamMembersResult };
   "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
+  "team.remove_member": { params: TeamRemoveMemberParams; result: TeamRemoveMemberResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
+  "team_link.preview": { params: TeamLinkPreviewParams; result: TeamLinkPreviewResult };
+  "team_link.redeem": { params: TeamLinkRedeemParams; result: TeamLinkRedeemResult };
 }
 
 export const operationNames = [
@@ -185,10 +206,17 @@ export const operationNames = [
   "response.remind_due",
   "response.set",
   "response.summary",
+  "team.add_candidates",
+  "team.add_member",
   "team.create",
   "team.delete",
   "team.delete_preview",
+  "team.leave",
   "team.list",
+  "team.members",
   "team.purge_expired",
+  "team.remove_member",
   "team.rename",
+  "team_link.preview",
+  "team_link.redeem",
 ] as const satisfies readonly (keyof Operations)[];

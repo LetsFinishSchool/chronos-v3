@@ -260,17 +260,21 @@ async fn a_reinstated_appointment_can_be_updated_cancelled_again_and_deleted(poo
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_reinstates_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_reinstate_an_appointment_of_the_parent_team(
+    pool: PgPool,
+) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
     let id = insert_appointment(&pool, parent).await;
 
-    let result = reinstate(&frame, &caller, id, Run::Apply).await.unwrap();
+    let error = reinstate(&frame, &caller, id, Run::Apply)
+        .await
+        .unwrap_err();
 
-    assert_eq!(result["status"], "planned");
-    assert_eq!(status_of(&pool, id).await, "planned");
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(status_of(&pool, id).await, "cancelled");
 }
 
 #[sqlx::test]

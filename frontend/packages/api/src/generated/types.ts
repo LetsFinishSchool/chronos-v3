@@ -53,6 +53,10 @@ outcome: "failed"
 outcome: "skipped"
 reason: string
 })
+/**
+ * Identifier of a person or guest.
+ */
+export type PersonId = string
 
 export interface AppointmentCancelParams {
 /**
@@ -1648,6 +1652,64 @@ count: number
  */
 people: ResponsePerson[]
 }
+/**
+ * Parameters of `team.add_candidates`.
+ */
+export interface TeamAddCandidatesParams {
+/**
+ * Optional search text: part of the display name, case-insensitive.
+ */
+query?: (string | null)
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddCandidatesResult {
+/**
+ * At most 200 people, sorted by name (case-insensitive, people without a name last), then
+ * by identifier.
+ */
+candidates: AddCandidate[]
+/**
+ * Whether there are more candidates than listed.
+ */
+truncated: boolean
+}
+/**
+ * A person who can be added.
+ */
+export interface AddCandidate {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+name: (string | null)
+/**
+ * Identifier of the person.
+ */
+person_id: string
+}
+/**
+ * Parameters of `team.add_member`.
+ */
+export interface TeamAddMemberParams {
+/**
+ * Identifier of the person to add; must be a member of the parent team.
+ */
+person_id: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddMemberResult {
+/**
+ * `false` if the person already had their own membership in the team; nothing changed then.
+ */
+added: boolean
+person_id: PersonId
+team_id: TeamId
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
@@ -1701,21 +1763,32 @@ name: string
  */
 sub_teams: number
 }
+/**
+ * Parameters of `team.leave`.
+ */
+export interface TeamLeaveParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamLeaveResult {
+team_id: TeamId
+}
 export interface TeamListParams {
 
 }
 export interface TeamListResult {
 /**
- * Forest of teams in depth-first order: roots by name, each followed by its sub-teams
- * (sorted the same way).
+ * Forest of the teams the caller is a member of in depth-first order: roots by name, each
+ * followed by those of its sub-teams the caller is a member of (sorted the same way).
  */
 teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
 /**
- * Whether the calling person is a member (directly or through a sub-team); `false` for
- * sub-teams that are only visible because a parent team is.
+ * Always `true`: the list holds only the teams the calling person is a member of.
  */
 member: boolean
 name: string
@@ -1723,6 +1796,47 @@ name: string
  * Parent team, only if it is part of this response; `null` for the roots of the list.
  */
 parent_team_id: (TeamId | null)
+}
+/**
+ * Parameters of `team.members`.
+ */
+export interface TeamMembersParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamMembersResult {
+/**
+ * At most 500 members, sorted by name (case-insensitive, people without a name last),
+ * then by identifier.
+ */
+members: TeamMember[]
+/**
+ * Whether there are more members than listed.
+ */
+truncated: boolean
+}
+/**
+ * A member of the team.
+ */
+export interface TeamMember {
+/**
+ * Whether the member is a guest (joined through a team link without an account).
+ */
+guest: boolean
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+name: (string | null)
+/**
+ * Identifier of the person.
+ */
+person_id: string
+/**
+ * Whether this is the caller.
+ */
+self: boolean
 }
 export interface TeamPurgeExpiredParams {
 
@@ -1737,6 +1851,23 @@ purged_appointments: number
  */
 purged_teams: number
 }
+/**
+ * Parameters of `team.remove_member`.
+ */
+export interface TeamRemoveMemberParams {
+/**
+ * Identifier of a person or guest.
+ */
+person_id: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamRemoveMemberResult {
+person_id: PersonId
+team_id: TeamId
+}
 export interface TeamRenameParams {
 /**
  * New team name, at most 32 characters after trimming.
@@ -1750,4 +1881,31 @@ team_id: string
 export interface TeamRenameResult {
 id: TeamId
 name: string
+}
+export interface TeamLinkPreviewParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkPreviewResult {
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join.
+ */
+guests_only: boolean
+team_name: string
+}
+export interface TeamLinkRedeemParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkRedeemResult {
+/**
+ * `false` if the person already has a membership in this team itself.
+ */
+joined: boolean
+team_id: TeamId
 }

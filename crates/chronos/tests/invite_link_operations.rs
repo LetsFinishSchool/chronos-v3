@@ -6,7 +6,7 @@ use axum::Router;
 use axum::body::{Body, to_bytes};
 use axum::http::{Method, Request, StatusCode};
 use chronos_core::invite_token::InviteToken;
-use chronos_core::{ActorKind, Environment, Frame, Principal, Run};
+use chronos_core::{ActorKind, Environment, ErrorCode, Frame, Principal, Run};
 use chronos_domain::invite_links::find_valid;
 use serde_json::{Value, json};
 use sqlx::PgPool;
@@ -251,7 +251,7 @@ async fn creates_an_appointment_link_that_lasts_until_the_end_plus_30_days(pool:
 }
 
 #[sqlx::test]
-async fn a_sub_team_link_is_guests_only_and_a_sub_team_member_may_create_for_the_parent(
+async fn a_sub_team_link_is_guests_only_and_a_sub_team_member_may_not_create_for_the_parent(
     pool: PgPool,
 ) {
     let (frame, caller) = frame_and_caller(&pool).await;
@@ -264,10 +264,10 @@ async fn a_sub_team_link_is_guests_only_and_a_sub_team_member_may_create_for_the
         .unwrap();
     let for_parent = create(&frame, &caller, json!({ "team_id": parent }))
         .await
-        .unwrap();
+        .unwrap_err();
 
     assert_eq!(for_child["guests_only"], true);
-    assert_eq!(for_parent["guests_only"], false);
+    assert_eq!(for_parent["code"], ErrorCode::NotFound.as_str());
 }
 
 #[sqlx::test]
@@ -570,7 +570,7 @@ async fn revoking_stops_the_link_and_is_idempotent_without_a_second_history_entr
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Jugend", Some(parent)).await;
     insert_membership(&pool, &caller, parent).await;
-    // Mitglied nur im Unter-Team: darf für das Oberteam widerrufen.
+    insert_membership(&pool, &colleague, parent).await;
     insert_membership(&pool, &colleague, child).await;
     let created = create(&frame, &caller, json!({ "team_id": parent }))
         .await
@@ -674,6 +674,7 @@ fn app(pool: &PgPool) -> Router {
         std::path::Path::new("/nonexistent-frontend"),
         Frame::new(pool.clone(), Environment::Test),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     )
 }

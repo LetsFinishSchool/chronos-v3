@@ -655,6 +655,10 @@ const WRITE_WITHOUT_HISTORY: &[(&str, &str)] = &[
         "Zustellläufe des Workers ändern nur den Zustand einer Zustellung, keine Fachobjekte (K-003)",
     ),
     (
+        "responses/remind.rs",
+        "trägt nur Erinnerungsmerker ein und meldet ein Ereignis; kein Fachobjekt ändert sich (#507)",
+    ),
+    (
         "teams/purge.rs",
         "keine Änderung, kein Ereignis: endgültiges Entfernen nach der Frist (#193)",
     ),

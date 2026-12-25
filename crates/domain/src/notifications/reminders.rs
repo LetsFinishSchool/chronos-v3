@@ -1,5 +1,5 @@
-//! Planer für `response.reminder` (F-005, #507): Mitglieder des Teams einschließlich der
-//! Unter-Teams, die zu einem Termin des Ereignisses noch nicht geantwortet haben. Wer mehrere
+//! Planer für `response.reminder` (F-005, #507): Mitglieder des Teams (ohne Vererbung aus
+//! Unter-Teams, K-004), die zu einem Termin des Ereignisses noch nicht geantwortet haben. Wer mehrere
 //! offene Termine hat, bekommt **eine** Nachricht (QA-010).
 //!
 //! Termine, die seit dem Eintragen gelöscht, abgesagt oder begonnen wurden, entfallen beim
@@ -17,7 +17,7 @@ use super::{Planned, Planner};
 use crate::appointments::AppointmentId;
 use crate::register_planner;
 use crate::responses::STAGE_DAYS3;
-use crate::teams::{TeamId, members_of_inherited};
+use crate::teams::{TeamId, person_members_of};
 
 /// So viele Termine nennt der Text einzeln, weitere nur als Anzahl (`more`). Fluent kennt keine
 /// Listen, deshalb gibt es feste Parameter `title_1` bis `title_<MAX_LISTED>`; der Katalog muss
@@ -49,7 +49,7 @@ impl Planner for ResponseReminderPlanner {
             )
             .fetch_all(&mut *db)
             .await?;
-            for member in members_of_inherited(db, team).await? {
+            for member in person_members_of(db, team).await? {
                 if !answered.contains(&member.uuid()) {
                     by_person.entry(member.uuid()).or_default().push(Open {
                         id,

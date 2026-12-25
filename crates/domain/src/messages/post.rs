@@ -1,6 +1,6 @@
 //! Operation `message.post`: Mitglieder schreiben eine Nachricht an einem geplanten, noch nicht
-//! vorbeigegangenen Termin ihres Teams. Mitglied des Teams ist, wer dort oder in einem Unter-Team
-//! Mitglied ist (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
+//! vorbeigegangenen Termin ihres Teams. Mitglied des Teams ist, wer dort eine eigene Zeile
+//! hat (M-002). Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::register_operation;
 use chronos_core::schema::JsonSchema;
@@ -30,7 +30,7 @@ impl Operation for MessagePost {
     type Params = PostMessage;
     type Output = MessageEntry;
     const NAME: &'static str = "message.post";
-    const DESCRIPTION: &'static str = "Posts a message to a planned appointment that has not ended yet. Members of the team (directly or through a sub-team) may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.";
+    const DESCRIPTION: &'static str = "Posts a message to a planned appointment that has not ended yet. Members of the team may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &PostMessage) -> Scope {

@@ -117,7 +117,7 @@ test.describe("Dialog „Termin anlegen“ mit dem echten Server", () => {
     }
   });
 
-  test("Mitglied eines Unter-Teams legt den Termin im Oberteam an; Unter-Teams stehen mit Pfad", async ({ page, request }) => {
+  test("Mitglied von Ober- und Unter-Team legt den Termin im Oberteam an; das Unter-Team steht mit Pfad", async ({ page, request }) => {
     const prefix = `Tu${uniqueName(6)}`;
     const title = `${prefix} Oberteam`;
     try {
@@ -127,6 +127,7 @@ test.describe("Dialog „Termin anlegen“ mit dem echten Server", () => {
       const childName = uniqueName();
       const parent = insertTeam(parentName);
       const child = insertTeam(childName, parent);
+      addMember(person, parent);
       addMember(person, child);
 
       const dialog = await openDialog(page);

@@ -488,6 +488,7 @@ async fn persons_and_guests_cannot_run_it_and_http_cannot_reach_it(pool: PgPool)
         std::path::Path::new("/nonexistent-frontend"),
         frame,
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     );
     let request = Request::builder()

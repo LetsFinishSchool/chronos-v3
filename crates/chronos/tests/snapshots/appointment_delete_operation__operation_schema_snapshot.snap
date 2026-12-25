@@ -3,7 +3,7 @@ source: crates/chronos/tests/appointment_delete_operation.rs
 expression: delete
 ---
 {
-  "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
+  "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
   "mode": "write",
   "name": "appointment.delete",
   "params": {

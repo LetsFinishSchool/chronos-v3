@@ -291,6 +291,7 @@ async fn http(environment: Environment, pool: &PgPool) -> (StatusCode, Value) {
         std::path::Path::new("/nonexistent-frontend"),
         Frame::new(pool.clone(), environment),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     );
     let request = Request::builder()

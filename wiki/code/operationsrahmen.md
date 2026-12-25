@@ -88,4 +88,4 @@ Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar)
 - **CI:** `cargo insta test --check --workspace --test-runner nextest --unreferenced=reject` ersetzt `cargo nextest run`, meldet offene und verwaiste Snapshots, die Suite läuft einmal. Lokal geprüft, Gegenprobe mit veraltetem Snapshot schlug fehl.
 
 ## Offen
-Wie Gäste ihre `person`-Zeile bekommen (Gast-Feature, E-008): Der Rahmen legt sie nicht an, ohne Zeile scheitert jeder schreibende Aufruf am Fremdschlüssel. Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), Bündel-ID-Vergabe für Stapel des Assistenten (F-015) und Zeitraumsregeln (F-016), Schemaquelle `schemars`/`utoipa` (E-005a).
+Wie Gäste ihre `person`-Zeile bekommen: seit #447 legt `GuestStore::join` sie an (siehe [Gäste](gaeste.md)); der Rahmen legt sie nicht an. Offen bleiben HTTP und Cookie (#448) und der Gast-Zugriff in Operationen (#449). Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), Bündel-ID-Vergabe für Stapel des Assistenten (F-015) und Zeitraumsregeln (F-016), Schemaquelle `schemars`/`utoipa` (E-005a).

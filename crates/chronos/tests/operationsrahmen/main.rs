@@ -44,6 +44,10 @@ async fn call_over_http(frame: Frame, name: &str) -> (StatusCode, Value) {
         std::path::Path::new("/nonexistent-frontend"),
         frame,
         None,
+        // Der Aufruf trägt kein Gast-Cookie; der Speicher wird nie befragt.
+        chronos_core::guest::GuestStore::new(
+            chronos_core::db::connect_lazy("postgres://unused@localhost/unused").unwrap(),
+        ),
         chronos_web::Instance::default(),
     );
     let request = Request::builder()

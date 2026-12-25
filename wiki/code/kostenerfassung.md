@@ -6,6 +6,7 @@ sources:
   - issue:#316
   - issue:#322
   - issue:#324
+  - issue:#504
   - docs/arc42/08-konzepte/K-005-kostenerfassung.md
   - docs/req42/07-randbedingungen/RB-010-kostenzuordnung.md
   - docs/req42/06-qualitaet/QA-009-kostentransparenz.md
@@ -21,8 +22,10 @@ sources:
   - crates/chronos/tests/cost_list.rs
   - crates/chronos/tests/cost_trace.rs
   - crates/chronos/tests/cost_sample.rs
+  - crates/chronos/tests/cost_sink.rs
+  - crates/chronos/src/cost_config.rs
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Kostenerfassung (#314)
@@ -64,4 +67,12 @@ Grundlage für F-018: ein Einzelposten je kostenverursachendem Aufruf. Nicht Tei
 - `quantity` ist `u64`, die Spalte `bigint`: Werte über `i64::MAX` ergeben `CostError::QuantityOutOfRange`.
 - Der Test „bleibt nach Rollback“ hält eine offene Transaktion des Testpools und schreibt über einen zweiten Pool-Zugriff.
 - Lokal lief die gemeinsame Datenbank auf Port 54329 mehrerer Worktrees (Absturz „recovery mode“ durch parallele Tests). Eigener Container mit eigenem Port ist sicherer; `cargo run -- migrate` vor `clippy`, sonst scheitert `query_scalar!` in `db.rs`.
-- **`CostSink`/`NoopCostSink` (#321):** Kanäle melden kostenverursachende Aufrufe über den Trait `CostSink` (`Cost` ohne Betrag), nicht über `CostRecorder`; der Noop loggt nur, die echte Umsetzung auf `CostRecorder` kommt mit #40.
+- **`CostSink` (#321, #504):** Kanäle melden kostenverursachende Aufrufe über den Trait `CostSink` (`metered`, dieselbe Form wie `CostRecorder::metered`), nicht über `CostRecorder`. `NoopCostSink` führt den Aufruf aus, loggt und bucht nichts; er dient nur noch Tests ohne Datenbank.
+
+## Senke und Tarif im Worker (#504)
+- **`RecordingCostSink`** (`core::costs`): umhüllt `CostRecorder` und `Tariffs`, setzt den Betrag der Kanalmeldung (Menge 1, Betrag 0) aus dem Tarif ein und ruft `CostRecorder::metered`. `Failed { billing: None }` (Verbindungs-/Zeitfehler) wird nicht gebucht; Buchungsfehler loggt die Hülle, die Zustellung bleibt `delivered`.
+- **`Tariffs`:** Zuordnung `(Anbieter, Einheit) → MicroEur`, `FromStr` für `smtp/email=1000,web-push/push=0`. Fehlender Eintrag zählt 0 (es wird trotzdem gebucht). Doppelte Paare, negative oder nicht ganzzahlige Preise, leerer Anbieter/leere Einheit sind Fehler; `InvalidTariffs` enthält nie die Eingabe.
+- **Konfiguration:** `CHRONOS_COST_TARIFFS` (`chronos/src/cost_config.rs`, Fehler nennt die Variable, nie den Wert). Anbieternamen wie in den Kanälen: `smtp`/`email`, `web-push`/`push` (nicht `webpush`).
+- **Verdrahtung:** `worker()` legt den Pool jetzt **vor** den Kanälen an (`ensure_schema`), weil die Senke ihn braucht; `email_channel` und `push_config::load` sind generisch über `CostSink`. Zuordnung bleibt der Empfänger (`Charge::team = None`).
+- **Helm:** `costs.tariffs` (Karte `anbieter/einheit: mikroeuro`, Standard leer) rendert `CHRONOS_COST_TARIFFS` in `templates/worker.yaml` nur bei gesetztem Wert. Staging und prod tragen nichts ein (PO 2026-12-24: E-Mail bleibt auf staging bei 0, ein echter Wert kommt mit prod).
+- **Test:** `crates/chronos/tests/cost_sink.rs` mit dem echten `EmailChannel` gegen den SMTP-Mock (`test-support`): Erfolg, 4xx/5xx als `failed`, Verbindungsfehler ohne Posten, nicht erreichbare Datenbank, `cost.list`/`cost.trace`.

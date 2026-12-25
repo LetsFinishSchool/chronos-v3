@@ -8,14 +8,13 @@ use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
-/// Team „Chor“ mit Unter-Team „Alt“. `creator` und `member` sind im Team, `child_member` im
-/// Unter-Team, `outsider` nirgends. Jede Person hat ein Push-Abo, also genau einen Kanal.
+/// Team „Chor“. `creator`, `member` und `third` sind im Team, `outsider` nirgends. Jede Person hat ein Push-Abo, also genau einen Kanal.
 struct World {
     frame: Frame,
     pool: PgPool,
     creator: Principal,
     member: Principal,
-    child_member: Principal,
+    third: Principal,
     outsider: Principal,
     team: Uuid,
 }
@@ -24,11 +23,10 @@ async fn world(pool: PgPool) -> World {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let creator = frame.test_actor(ActorKind::Person).await.unwrap();
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
-    let child_member = frame.test_actor(ActorKind::Person).await.unwrap();
+    let third = frame.test_actor(ActorKind::Person).await.unwrap();
     let outsider = frame.test_actor(ActorKind::Person).await.unwrap();
     let team = insert_team(&pool, "Chor", None).await;
-    let child = insert_team(&pool, "Alt", Some(team)).await;
-    for (person, in_team) in [(&creator, team), (&member, team), (&child_member, child)] {
+    for (person, in_team) in [(&creator, team), (&member, team), (&third, team)] {
         sqlx::query("INSERT INTO membership (person_id, team_id) VALUES ($1, $2)")
             .bind(person.id().uuid())
             .bind(in_team)
@@ -36,7 +34,7 @@ async fn world(pool: PgPool) -> World {
             .await
             .unwrap();
     }
-    for person in [&creator, &member, &child_member, &outsider] {
+    for person in [&creator, &member, &third, &outsider] {
         sqlx::query(
             "INSERT INTO push_subscription (person, endpoint, p256dh, auth) VALUES ($1, $2, 'k', 'a')",
         )
@@ -51,7 +49,7 @@ async fn world(pool: PgPool) -> World {
         pool,
         creator,
         member,
-        child_member,
+        third,
         outsider,
         team,
     }
@@ -145,9 +143,7 @@ fn recipients(messages: &[(Uuid, Value)]) -> Vec<Uuid> {
 }
 
 #[sqlx::test]
-async fn only_members_without_a_response_are_reminded_including_the_creator_and_subteams(
-    pool: PgPool,
-) {
+async fn only_members_without_a_response_are_reminded_including_the_creator(pool: PgPool) {
     let world = world(pool).await;
     let appointment = world.meeting("Probe", 48).await;
     world.answer(&world.member, appointment, "accepted").await;
@@ -157,7 +153,7 @@ async fn only_members_without_a_response_are_reminded_including_the_creator_and_
     let messages = world.messages(event).await;
     assert_eq!(
         recipients(&messages),
-        World::sorted(&[&world.creator, &world.child_member])
+        World::sorted(&[&world.creator, &world.third])
     );
     assert!(!recipients(&messages).contains(&world.outsider.id().uuid()));
     assert_eq!(
@@ -176,9 +172,7 @@ async fn someone_who_declined_gets_nothing(pool: PgPool) {
     let appointment = world.meeting("Probe", 48).await;
     world.answer(&world.creator, appointment, "declined").await;
     world.answer(&world.member, appointment, "accepted").await;
-    world
-        .answer(&world.child_member, appointment, "accepted")
-        .await;
+    world.answer(&world.third, appointment, "accepted").await;
 
     let event = world.remind_and_plan().await;
 
@@ -210,7 +204,7 @@ async fn several_open_appointments_of_a_person_make_one_message_with_the_shortes
     };
     // Die Person ohne Antworten hat fünf offene Termine in einer Nachricht, die ersten drei
     // nach Beginn sortiert.
-    let all_open = of(&world.child_member);
+    let all_open = of(&world.third);
     assert_eq!(all_open["count"], 5);
     assert_eq!(all_open["more"], 2);
     assert_eq!(all_open["stage"], "days3");

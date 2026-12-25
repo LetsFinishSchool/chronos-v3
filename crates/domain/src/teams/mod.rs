@@ -7,23 +7,34 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
+mod add_member;
 mod create;
 mod delete;
 mod delete_preview;
+mod leave;
 mod list;
+mod members;
 mod membership;
 mod purge;
+mod remove_member;
 mod rename;
 mod tree;
 
+pub use add_member::{
+    AddCandidate, AddCandidatesListed, AddMember, ListAddCandidates, MemberAdded,
+    TeamAddCandidates, TeamAddMember,
+};
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_tree};
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
+pub use leave::{LeaveTeam, TeamLeave, TeamLeft};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use members::{ListMembers, MembersListed, TeamMember, TeamMembers};
 pub use membership::{
-    is_member, lock_member_team, lock_member_team_shared, members_of_inherited, teams_of,
+    is_member, lock_member_team, lock_member_team_shared, person_members_of, teams_of,
 };
 pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
+pub use remove_member::{MemberRemoved, RemoveMember, TeamRemoveMember};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
 
@@ -72,13 +83,12 @@ pub struct Team {
     pub parent_team_id: Option<TeamId>,
 }
 
-/// Ein Team im sichtbaren Wald einer Person (`team.list`).
+/// Ein Team im Wald einer Person (`team.list`).
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub(crate) struct TeamNode {
     pub id: TeamId,
     pub name: String,
     pub parent_team_id: Option<TeamId>,
-    pub member: bool,
 }
 
 /// Legt ein Team an, ohne `parent` als Wurzel-Team. Ob das Elternteam existiert und der
@@ -145,6 +155,8 @@ pub async fn add_member(
     Ok(result.rows_affected() == 1)
 }
 
+/// Rohe Mitgliedszeilen des Teams. Anders als [`is_member`] zählt das auch Gäste, deren Link
+/// widerrufen oder abgelaufen ist; wer wissen will, wer gerade Mitglied ist, fragt `is_member`.
 pub async fn members_of(
     connection: &mut PgConnection,
     team: TeamId,

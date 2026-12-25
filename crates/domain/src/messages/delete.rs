@@ -35,7 +35,7 @@ impl Operation for MessageDelete {
     type Params = DeleteMessage;
     type Output = MessageDeleted;
     const NAME: &'static str = "message.delete";
-    const DESCRIPTION: &'static str = "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).";
+    const DESCRIPTION: &'static str = "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &DeleteMessage) -> Scope {

@@ -346,6 +346,7 @@ async fn http_updates_and_reads_the_profile_of_the_test_principal(pool: PgPool) 
         std::path::Path::new("/nonexistent-frontend"),
         frame(&pool),
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     );
     let send = |name: &'static str, body: Value| {

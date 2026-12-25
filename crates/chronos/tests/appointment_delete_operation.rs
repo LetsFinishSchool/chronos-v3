@@ -207,16 +207,17 @@ async fn a_past_appointment_can_be_deleted(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_deletes_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_delete_an_appointment_of_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
     let id = insert_appointment(&pool, parent).await;
 
-    delete(&frame, &caller, id).await.unwrap();
+    let error = delete(&frame, &caller, id).await.unwrap_err();
 
-    assert!(deletion_of(&pool, id).await.0);
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert!(!deletion_of(&pool, id).await.0);
 }
 
 #[sqlx::test]

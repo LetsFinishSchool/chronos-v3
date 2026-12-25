@@ -4,7 +4,7 @@ expression: found
 ---
 [
   {
-    "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team (directly or through a sub-team) may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
+    "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
     "mode": "write",
     "name": "invite_link.create",
     "params": {
@@ -95,7 +95,7 @@ expression: found
     }
   },
   {
-    "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team (directly or through a sub-team) may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
+    "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
     "mode": "read",
     "name": "invite_link.list",
     "params": {
@@ -204,7 +204,7 @@ expression: found
     }
   },
   {
-    "description": "Revokes an invite link. Any member of the target's team (directly or through a sub-team) may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
+    "description": "Revokes an invite link. Any member of the target's team may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
     "mode": "write",
     "name": "invite_link.revoke",
     "params": {

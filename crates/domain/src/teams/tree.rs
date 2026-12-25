@@ -68,31 +68,26 @@ pub async fn descendants_of(
     Ok(rows.into_iter().map(TeamId::new).collect())
 }
 
-/// Der sichtbare Wald zu einer Menge von Teams: die Teams selbst und alle lebenden Unter-Teams
-/// beliebiger Tiefe, flach in Tiefensuche (Wurzeln und Geschwister nach Name, dann Kennung).
-/// Wurzel ist jedes Team, dessen Elternteil nicht in der Antwort steht; `parent_team_id` zeigt
-/// deshalb nie aus der Antwort heraus. Gelöschte Teams fehlen samt ihrem Teilbaum, auch in
-/// `members`. Eine Abfrage für alle Wurzeln, kein Aufruf je Team.
+/// Der Wald der übergebenen Teams: genau diese Teams, flach in Tiefensuche (Wurzeln und
+/// Geschwister nach Name, dann Kennung). Wurzel ist jedes Team, dessen Elternteil nicht in der
+/// Antwort steht; `parent_team_id` zeigt deshalb nie aus der Antwort heraus. Gelöschte Teams
+/// fehlen. Eine Abfrage für alle Wurzeln, kein Aufruf je Team.
 pub(super) async fn forest_of(
     connection: &mut PgConnection,
-    members: &[TeamId],
+    teams: &[TeamId],
 ) -> Result<Vec<TeamNode>, sqlx::Error> {
-    let member_ids: Vec<_> = members.iter().map(|team| team.uuid()).collect();
+    let ids: Vec<_> = teams.iter().map(|team| team.uuid()).collect();
     let rows = sqlx::query!(
-        r#"WITH RECURSIVE visible (id) AS (
-               SELECT id FROM team WHERE id = ANY($1) AND deleted_at IS NULL
-             UNION
-               SELECT child.id
-               FROM visible
-               JOIN team child ON child.parent_team_id = visible.id
-               WHERE child.deleted_at IS NULL
+        r#"WITH RECURSIVE visible AS (
+               SELECT id, name, parent_team_id FROM team WHERE id = ANY($1) AND deleted_at IS NULL
            ),
            ranked AS (
-               SELECT team.id, team.name, parent.id AS parent_id,
-                      row_number() OVER (PARTITION BY parent.id ORDER BY team.name, team.id) AS rank
+               SELECT visible.id, visible.name, parent.id AS parent_id,
+                      row_number() OVER (
+                          PARTITION BY parent.id ORDER BY visible.name, visible.id
+                      ) AS rank
                FROM visible
-               JOIN team ON team.id = visible.id
-               LEFT JOIN visible parent ON parent.id = team.parent_team_id
+               LEFT JOIN visible parent ON parent.id = visible.parent_team_id
            ),
            forest (id, path) AS (
                SELECT id, ARRAY[rank] FROM ranked WHERE parent_id IS NULL
@@ -101,12 +96,11 @@ pub(super) async fn forest_of(
                FROM forest
                JOIN ranked ON ranked.parent_id = forest.id
            )
-           SELECT ranked.id AS "id!", ranked.name AS "name!", ranked.parent_id AS "parent_team_id?",
-                  ranked.id = ANY($1) AS "member!"
+           SELECT ranked.id AS "id!", ranked.name AS "name!", ranked.parent_id AS "parent_team_id?"
            FROM forest
            JOIN ranked ON ranked.id = forest.id
            ORDER BY forest.path"#,
-        &member_ids
+        &ids
     )
     .fetch_all(connection)
     .await?;
@@ -116,7 +110,6 @@ pub(super) async fn forest_of(
             id: TeamId::new(row.id),
             name: row.name,
             parent_team_id: row.parent_team_id.map(TeamId::new),
-            member: row.member,
         })
         .collect())
 }
