@@ -15,6 +15,7 @@
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
   import AppointmentReinstateDialog from "./AppointmentReinstateDialog.svelte";
   import { flash } from "./flash";
+  import MessageSection from "#lib/messages/MessageSection.svelte";
   import { dateText, timeLines, viewZone } from "./format";
   import ResponseBlock from "./ResponseBlock.svelte";
   import ResponseSummary from "./ResponseSummary.svelte";
@@ -212,6 +213,7 @@
     <ResponseBlock {appointment} onsaved={responded} onstale={stale} />
     {#if appointment.kind !== "deadline"}
       <ResponseSummary appointmentId={appointment.id} refresh={refreshSummary} onstale={stale} />
+      <MessageSection {appointment} onstale={stale} />
     {/if}
   {/if}
 
