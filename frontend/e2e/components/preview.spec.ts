@@ -40,7 +40,7 @@ test.describe("Vorschau: Barrierefreiheit", () => {
 
 test("jede Komponente hat in der Vorschau eine Überschrift", async ({ page }) => {
   await openPreview(page);
-  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste", "Eingabefelder", "Textbereich mit Zähler", "Nachrichtenblase", "Dialog"]) {
+  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste", "Eingabefelder", "Textbereich mit Zähler", "Nachrichtenblase", "Aktionsmenü", "Dialog"]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
 });

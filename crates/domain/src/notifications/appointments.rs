@@ -199,7 +199,7 @@ fn params(
     params
 }
 
-async fn actor_display_name(
+pub(super) async fn actor_display_name(
     db: &mut PgConnection,
     actor: Uuid,
 ) -> Result<Option<String>, sqlx::Error> {
