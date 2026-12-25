@@ -474,7 +474,9 @@ async fn shared_lock_refuses_a_deleted_team(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn membership_including_deleted_sees_through_deleted_teams(pool: PgPool) {
+async fn membership_including_deleted_counts_own_rows_of_deleted_teams_without_inheritance(
+    pool: PgPool,
+) {
     let person = insert_person(&pool).await;
     let guest = insert_guest(&pool).await;
     let tree = tree(&pool).await;
@@ -503,9 +505,9 @@ async fn membership_including_deleted_sees_through_deleted_teams(pool: PgPool) {
         );
     }
 
-    assert_eq!(answers, [true, true, false, true, false, false]);
+    assert_eq!(answers, [false, true, false, true, false, false]);
     assert!(
-        !teams::is_member(&mut conn, person, tree.club)
+        !teams::is_member(&mut conn, person, tree.soprano_one)
             .await
             .unwrap()
     );

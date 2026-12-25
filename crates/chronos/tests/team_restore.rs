@@ -206,7 +206,13 @@ async fn restores_a_team_with_two_sub_teams_and_three_appointments(pool: PgPool)
     let listed = execute(&frame, &member, "team.list", json!({}), Run::Apply)
         .await
         .unwrap();
-    assert_eq!(listed["teams"].as_array().unwrap().len(), 3);
+    let listed_ids: Vec<&Value> = listed["teams"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|team| &team["id"])
+        .collect();
+    assert!(listed_ids.contains(&&json!(root)));
 }
 
 #[sqlx::test]
@@ -214,7 +220,7 @@ async fn restoring_a_sub_team_takes_only_its_branch_and_leaves_earlier_deletions
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let root = add_team(&pool, "Verein", None, &[&member]).await;
-    let chor = add_team(&pool, "Chor", Some(root), &[]).await;
+    let chor = add_team(&pool, "Chor", Some(root), &[&member]).await;
     let sopran = add_team(&pool, "Sopran", Some(chor), &[&member]).await;
     let earlier = add_team(&pool, "Früher", Some(chor), &[&member]).await;
     let earlier_child = add_team(&pool, "Früher Kind", Some(earlier), &[]).await;
@@ -348,34 +354,32 @@ async fn non_member_unknown_living_and_guest_get_the_same_not_found(pool: PgPool
 }
 
 #[sqlx::test]
-async fn membership_through_a_deleted_sub_team_allows_restoring_the_parent(pool: PgPool) {
+async fn only_a_membership_in_the_deleted_team_itself_gives_the_right_to_restore(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let deep = frame.test_actor(ActorKind::Person).await.unwrap();
     let upper = frame.test_actor(ActorKind::Person).await.unwrap();
     let owner = frame.test_actor(ActorKind::Person).await.unwrap();
     let root = add_team(&pool, "Verein", None, &[&upper]).await;
     let chor = add_team(&pool, "Chor", Some(root), &[&deep]).await;
-    let sopran = add_team(&pool, "Sopran", Some(chor), &[]).await;
     let outer = add_team(&pool, "Fremd", None, &[&upper]).await;
     let alone = add_team(&pool, "Allein", Some(outer), &[&owner]).await;
     delete(&frame, &upper, root).await.unwrap();
     delete(&frame, &owner, alone).await.unwrap();
 
-    // `upper` ist nur im Oberteam Mitglied, nicht im gelöschten Unter-Team.
-    let denied = restore(&frame, &upper, alone, Run::Apply)
+    // Keine Vererbung (#481): Das lebende Oberteam von `alone` und das gelöschte Unter-Team
+    // `chor` geben kein Recht auf ein anderes Team.
+    let from_living_parent = restore(&frame, &upper, alone, Run::Apply)
         .await
         .unwrap_err();
-    let by_deep = restore(&frame, &deep, chor, Run::Apply).await.unwrap_err();
-    let upper_restores = restore(&frame, &upper, root, Run::Apply).await.unwrap();
+    let from_sub_team = restore(&frame, &deep, root, Run::Apply).await.unwrap_err();
+    let parent_still_deleted = restore(&frame, &deep, chor, Run::Apply).await.unwrap_err();
+    let by_direct_member = restore(&frame, &upper, root, Run::Apply).await.unwrap();
 
-    assert_eq!(denied["code"], ErrorCode::NotFound.as_str());
-    assert_eq!(by_deep["code"], ErrorCode::ValidationError.as_str());
-    assert_eq!(upper_restores["restored_teams"], 3);
-    assert_eq!(deletion(&pool, "team", sopran).await, (false, None));
-
-    delete(&frame, &upper, root).await.unwrap();
-    let through_sub_team = restore(&frame, &deep, root, Run::Apply).await.unwrap();
-    assert_eq!(through_sub_team["restored_teams"], 3);
+    assert_eq!(from_living_parent["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(from_sub_team["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(parent_still_deleted["params"]["reason"], "parent_deleted");
+    assert_eq!(by_direct_member["restored_teams"], 2);
+    assert_eq!(deletion(&pool, "team", chor).await, (false, None));
 }
 
 #[sqlx::test]

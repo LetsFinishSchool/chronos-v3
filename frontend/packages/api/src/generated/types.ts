@@ -1881,6 +1881,23 @@ export interface TeamRenameResult {
 id: TeamId
 name: string
 }
+export interface TeamRestoreParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamRestoreResult {
+id: TeamId
+/**
+ * Number of appointments restored with those teams.
+ */
+restored_appointments: number
+/**
+ * Number of teams restored, including the team itself.
+ */
+restored_teams: number
+}
 export interface TeamLinkPreviewParams {
 /**
  * The token from the link's fragment.

@@ -4724,6 +4724,66 @@
       }
     },
     {
+      "description": "Restores a deleted team together with the sub-teams and appointments that the same deletion took with it, within 30 days of deleting. Any member may restore, also through a sub-team. Fails with `validation_error` (`field: team`, `reason: parent_deleted`) while the parent team is still deleted. Non-members, unknown, living and expired teams all get the same `not_found`.",
+      "mode": "write",
+      "name": "team.restore",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the deleted team to restore together with its sub-teams and appointments."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "RestoreTeam",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/TeamId"
+          },
+          "restored_appointments": {
+            "description": "Number of appointments restored with those teams.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          },
+          "restored_teams": {
+            "description": "Number of teams restored, including the team itself.",
+            "format": "uint",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "restored_teams",
+          "restored_appointments"
+        ],
+        "title": "TeamRestored",
+        "type": "object"
+      }
+    },
+    {
       "description": "Shows the team behind a team link before sign-in: its name and whether only guests may join (sub-team). Unknown, revoked and expired tokens, appointment links and deleted teams all get the same `not_found`.",
       "mode": "read",
       "name": "team_link.preview",
