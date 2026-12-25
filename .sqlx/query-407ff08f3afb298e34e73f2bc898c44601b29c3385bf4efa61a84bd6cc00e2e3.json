@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "DELETE FROM response_reminder WHERE appointment_id = ANY($1)",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "UuidArray"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "407ff08f3afb298e34e73f2bc898c44601b29c3385bf4efa61a84bd6cc00e2e3"
+}

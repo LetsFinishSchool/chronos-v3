@@ -13,6 +13,7 @@ mod appointments;
 mod delivery;
 mod plan;
 mod planner;
+mod reminders;
 
 use std::fmt;
 

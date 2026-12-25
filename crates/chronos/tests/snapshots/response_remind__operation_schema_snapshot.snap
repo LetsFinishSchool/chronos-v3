@@ -1,0 +1,39 @@
+---
+source: crates/chronos/tests/response_remind.rs
+expression: operation
+---
+{
+  "description": "Enters the reminders for open responses that are due: for meetings that are neither deleted, cancelled nor started, `days3` if the start is at most 3 days away, otherwise `week` if it is at most 7 days away. An earlier stage that was skipped is recorded without a reminder. All newly entered appointments leave as one `response.reminder` event; no new entries, no event. Running again changes nothing. Only the rule actor may run it.",
+  "mode": "write",
+  "name": "response.remind_due",
+  "params": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "now": {
+        "description": "Point in time the reminders are computed for, RFC 3339 in UTC; default is the database\nclock. The worker passes the scheduled time of its daily run, so a later catch-up finds the\nsame appointments.",
+        "type": [
+          "string",
+          "null"
+        ]
+      }
+    },
+    "title": "RemindDue",
+    "type": "object"
+  },
+  "result": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "reminded_appointments": {
+        "description": "Number of appointments newly entered for a reminder in this run.",
+        "format": "uint64",
+        "minimum": 0,
+        "type": "integer"
+      }
+    },
+    "required": [
+      "reminded_appointments"
+    ],
+    "title": "RemindersDue",
+    "type": "object"
+  }
+}

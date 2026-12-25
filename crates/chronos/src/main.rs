@@ -15,8 +15,8 @@ use chronos_core::session::SessionStore;
 use chronos_core::{ConsumerRegistry, Environment, Frame, Outbox};
 use chronos_i18n::Catalog;
 use chronos_worker::{
-    ChannelRegistry, HeartbeatConfig, LogConsumer, PlanConsumer, Renderer, SystemClock,
-    WorkerConfig, run_delivery, run_heartbeat, run_purge,
+    ChannelRegistry, HeartbeatConfig, LogConsumer, PlanConsumer, RemindersConfig, Renderer,
+    SystemClock, WorkerConfig, run_delivery, run_heartbeat, run_purge, run_reminders,
 };
 use clap::{Parser, Subcommand};
 use sqlx::PgPool;
@@ -384,6 +384,8 @@ async fn worker() -> Result<(), Failure> {
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
+    let reminders = RemindersConfig::default();
+    let reminding = run_reminders(&frame, &SystemClock, &reminders, shutdown.clone());
     let channels = delivery_channels(email, push);
     let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
     if public_url.trim().is_empty() {
@@ -393,7 +395,7 @@ async fn worker() -> Result<(), Failure> {
     let delivering = run_delivery(&frame, &channels, &renderer, &delivery, shutdown.clone());
     let Some(identity) = identity else {
         info!("session heartbeat is off: no identity service is configured");
-        tokio::join!(processing, purging, delivering);
+        tokio::join!(processing, purging, reminding, delivering);
         return Ok(());
     };
     let client = auth_config::oidc_client(&identity).map_err(Failure::Config)?;
@@ -405,6 +407,7 @@ async fn worker() -> Result<(), Failure> {
     tokio::join!(
         processing,
         purging,
+        reminding,
         delivering,
         run_heartbeat(&store, &client, &SystemClock, &heartbeat, shutdown)
     );

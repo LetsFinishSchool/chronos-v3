@@ -9,6 +9,7 @@ mod email_confirmation;
 mod heartbeat;
 mod plan;
 mod purge;
+mod reminders;
 mod runtime;
 mod support;
 

@@ -11,7 +11,8 @@ pub const DEFAULT_TIME_ZONE: &str = "Europe/Berlin";
 
 /// Parameter, deren Name so endet, enthalten einen UTC-Zeitpunkt (RFC 3339) und werden
 /// formatiert: in der Zone, die der Parameter `time_zone` nennt (mit Zonenkürzel), sonst in der
-/// Zeitzone des Empfängers.
+/// Zeitzone des Empfängers. Ein Zähler dahinter (`starts_at_2`) gilt ebenso: Fluent kennt keine
+/// Listen, eine Nachricht über mehrere Termine nummeriert ihre Parameter.
 const TIMESTAMP_SUFFIX: &str = "_at";
 
 /// Name des Parameters mit der Zone, in der die Zeitpunkte der Nachricht zu lesen sind. Ein
@@ -122,8 +123,7 @@ fn arguments(params: &Value, zone: Option<&FormatZone>, english: bool) -> Args {
     for (name, value) in object {
         match value {
             Value::String(text) => {
-                let formatted = name
-                    .ends_with(TIMESTAMP_SUFFIX)
+                let formatted = is_timestamp_name(name)
                     .then(|| local_time(text, zone?, english))
                     .flatten();
                 args = args.text(name, formatted.unwrap_or_else(|| text.clone()));
@@ -138,6 +138,13 @@ fn arguments(params: &Value, zone: Option<&FormatZone>, english: bool) -> Args {
         }
     }
     args
+}
+
+fn is_timestamp_name(name: &str) -> bool {
+    let without_counter = name
+        .trim_end_matches(|c: char| c.is_ascii_digit())
+        .trim_end_matches('_');
+    without_counter.ends_with(TIMESTAMP_SUFFIX)
 }
 
 fn local_time(text: &str, (zone, with_abbreviation): &FormatZone, english: bool) -> Option<String> {
@@ -305,5 +312,81 @@ mod tests {
             .unwrap();
         assert_eq!(message.url, "/");
         assert_eq!(message.text, "Beginn x");
+    }
+
+    fn reminder(count: u64, stage: &str) -> Value {
+        let mut params = json!({
+            "count": count,
+            "more": count.saturating_sub(3),
+            "stage": stage,
+            "url": "/termine",
+        });
+        for index in 1..=count.min(3) {
+            params[format!("title_{index}")] = json!(format!("Probe {index}"));
+            params[format!("starts_at_{index}")] = json!("2027-03-10T17:00:00Z");
+        }
+        params
+    }
+
+    fn reminder_text(count: u64, stage: &str, language: &str) -> (String, String) {
+        let message = Renderer::new(Catalog::new())
+            .render(
+                "response.reminder",
+                &reminder(count, stage),
+                Some(language),
+                Some("Europe/Berlin"),
+            )
+            .unwrap();
+        (message.subject, message.text)
+    }
+
+    #[test]
+    fn a_reminder_for_one_appointment_names_it_and_the_time_in_the_zone_of_the_recipient() {
+        let (title, body) = reminder_text(1, "week", "de");
+
+        assert_eq!(title, "Bitte antworten: Probe 1");
+        assert!(body.contains("„Probe 1“"), "{body}");
+        assert!(body.contains("10.03.2027, 18:00"), "{body}");
+        assert!(body.contains("innerhalb der nächsten Woche"), "{body}");
+        let (title, body) = reminder_text(1, "days3", "en");
+        assert_eq!(title, "Please reply: Probe 1");
+        assert!(body.contains("2027-03-10 18:00"), "{body}");
+        assert!(body.contains("within the next three days"), "{body}");
+    }
+
+    #[test]
+    fn a_reminder_for_several_appointments_lists_up_to_three_and_counts_the_rest() {
+        let (title, two) = reminder_text(2, "week", "de");
+        assert_eq!(title, "2 Termine warten auf deine Antwort");
+        assert!(
+            two.contains("„Probe 2“") && !two.contains("Probe 3"),
+            "{two}"
+        );
+
+        let (_, three) = reminder_text(3, "week", "de");
+        assert!(
+            three.contains("„Probe 3“") && !three.contains("weitere"),
+            "{three}"
+        );
+
+        let (_, four) = reminder_text(4, "days3", "de");
+        assert!(four.contains("und ein weiterer Termin."), "{four}");
+        assert!(four.contains("in den nächsten drei Tagen"), "{four}");
+
+        let (_, six) = reminder_text(6, "week", "de");
+        assert!(six.contains("und 3 weitere Termine."), "{six}");
+        let (title, six) = reminder_text(6, "week", "en");
+        assert_eq!(title, "6 appointments are waiting for your reply");
+        assert!(six.contains("and 3 more appointments."), "{six}");
+        let (_, four) = reminder_text(4, "week", "en");
+        assert!(four.contains("and one more appointment."), "{four}");
+    }
+
+    #[test]
+    fn a_counter_behind_the_suffix_still_marks_a_time() {
+        assert!(is_timestamp_name("starts_at"));
+        assert!(is_timestamp_name("starts_at_2"));
+        assert!(!is_timestamp_name("title_2"));
+        assert!(!is_timestamp_name("stage"));
     }
 }
