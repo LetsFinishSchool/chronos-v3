@@ -26,6 +26,9 @@ export class FakeMembers {
   truncated = false;
   /** Nach `team.leave` führt `team.list` das Team nicht mehr. */
   left = false;
+  /** Personen des Oberteams, die `team.add_candidates` anbietet; `team.add_member` nimmt sie in `members` auf. */
+  candidates: Pick<FakeMember, "person_id" | "name">[] = [];
+  candidatesHang = false;
 
   constructor(
     public team: TeamEntry,
@@ -62,6 +65,20 @@ export class FakeMembers {
     await reply("team.remove_member", (body) => {
       this.members = this.members.filter((member) => member.person_id !== body.person_id);
       return { json: { team_id: this.team.id, person_id: body.person_id } };
+    });
+    await reply("team.add_candidates", (body) => {
+      if (this.candidatesHang) return "hang";
+      const query = String(body.query ?? "").toLowerCase();
+      const found = this.candidates.filter((candidate) => (candidate.name ?? "").toLowerCase().includes(query));
+      return { json: { candidates: found, truncated: false } };
+    });
+    await reply("team.add_member", (body) => {
+      const index = this.candidates.findIndex((candidate) => candidate.person_id === body.person_id);
+      if (index >= 0) {
+        const [candidate] = this.candidates.splice(index, 1);
+        this.members = [...this.members, { ...candidate!, guest: false, self: false }].sort((a, b) => (a.name ?? "~").localeCompare(b.name ?? "~"));
+      }
+      return { json: { team_id: this.team.id, person_id: body.person_id, added: index >= 0 } };
     });
     await reply("team.leave", () => {
       this.members = this.members.filter((member) => !member.self);
