@@ -2785,6 +2785,40 @@
       }
     },
     {
+      "description": "Turns one outbox event of an appointment (`appointment.updated` with a new time or location, `appointment.cancelled`, `appointment.reinstated`) into a system message in that appointment, with structured parameters instead of text. At most one message per event; repeating it creates nothing twice. Changes of only title, description or kind, and appointments that no longer exist, create nothing. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "message.record_system",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "event_id": {
+            "description": "Id of the outbox event to record a system message for.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "title": "RecordSystemMessage",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "recorded": {
+            "description": "`true` if this call created the message; `false` if the event needs none, the\nappointment is gone or the message already existed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recorded"
+        ],
+        "title": "SystemMessageRecorded",
+        "type": "object"
+      }
+    },
+    {
       "description": "Reports a user message of an appointment of a team the caller is a member of, with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
       "mode": "write",
       "name": "message.report",
