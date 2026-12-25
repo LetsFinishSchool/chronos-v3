@@ -2,6 +2,7 @@
 title: Bereinigung gelöschter Teams (Purge)
 type: code
 sources:
+  - issue:#411
   - issue:#193
   - issue:#198
   - issue:#199
@@ -52,3 +53,6 @@ Teams, die vor mehr als 30 Tagen gelöscht wurden (`deleted_at`), entfernt der W
 - Erstes Übersetzen gegen eine leere Datenbank scheitert (`_sqlx_migrations` fehlt): Migrationen mit `cargo sqlx migrate run --source crates/chronos/migrations` einspielen, dann `cargo sqlx prepare --workspace -- --all-targets`. Scheitert `prepare`, löscht es vorher `.sqlx`; mit `git checkout -- .sqlx` zurückholen.
 - `cargo run -- schema` ändert `schema.json`; danach `npm --prefix frontend -w @chronos/api run generate`. Neue Operationen stehen auch in `cli.rs` (`schema_lists_the_registered_operations`).
 - **Nachrichten (#138, #201):** `purge_appointments` löscht Meldungen, Verlauf (`object_kind = 'message'`) und `message` vor dem Termin (Fremdschlüssel), siehe [Nachrichten](nachrichten.md). #201 ergänzte die Tests für Frist, Meldungen mehrerer Personen und den Regressionsfall `23503`.
+
+## Wiederherstellen (#411)
+`team.restore` nutzt dieselbe Konstante `DELETION_RETENTION_DAYS` und dieselbe Zeitquelle (Datenbank). Bis 30 Tage nach `deleted_at` geht es, danach ergibt es `not_found` (Test `the_retention_period_is_thirty_days`); die Bereinigung entfernt die Teams erst danach, beide sperren die Teamzeile `FOR UPDATE`. Siehe [Teams](teams-und-mitgliedschaften.md). Wiederherstellen fasst Nachrichten und Meldungen nicht an: Sie hängen an `appointment_id` und kommen mit dem Termin zurück, weil sie keine eigenen Löschspalten haben (#201).
