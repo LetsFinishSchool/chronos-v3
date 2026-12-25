@@ -364,4 +364,11 @@ export type MessageKey =
   | "notification-kind-appointment-updated"
   | "notification-kind-appointment-updated-hint"
   | "notification-kind-appointment-cancelled"
-  | "notification-kind-appointment-cancelled-hint";
+  | "notification-kind-appointment-cancelled-hint"
+  | "counter-over-limit"
+  | "counter-remaining"
+  | "counter-excess"
+  | "message-own"
+  | "message-unknown"
+  | "message-deleted"
+  | "message-reported";

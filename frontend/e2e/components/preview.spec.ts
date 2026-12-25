@@ -40,7 +40,7 @@ test.describe("Vorschau: Barrierefreiheit", () => {
 
 test("jede Komponente hat in der Vorschau eine Überschrift", async ({ page }) => {
   await openPreview(page);
-  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste", "Eingabefelder", "Dialog"]) {
+  for (const name of ["Button", "Badge", "Alert", "Karte", "Liste", "Eingabefelder", "Textbereich mit Zähler", "Nachrichtenblase", "Dialog"]) {
     await expect(page.getByRole("heading", { level: 2, name, exact: true })).toBeVisible();
   }
 });
@@ -135,7 +135,7 @@ test("Alerts: warning und danger haben die Rolle alert, info und success die Rol
 
 test("Liste: leer zeigt den Leertext, laden den Statustext mit aria-busy", async ({ page }) => {
   await openPreview(page);
-  const lists = page.getByRole("list");
+  const lists = page.getByRole("region", { name: "Liste" }).getByRole("list");
   await expect(lists).toHaveCount(3);
 
   await expect(lists.nth(0).getByRole("listitem")).toHaveCount(3);

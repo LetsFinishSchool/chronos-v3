@@ -402,3 +402,17 @@ notification-kind-appointment-updated = Appointment changed or moved
 notification-kind-appointment-updated-hint = The time, place or title of an appointment changes.
 notification-kind-appointment-cancelled = Appointment cancelled
 notification-kind-appointment-cancelled-hint = An appointment you are invited to is cancelled.
+
+counter-over-limit = At most { $max } characters allowed.
+counter-remaining = { $remaining ->
+    [one] 1 character left
+   *[other] { $remaining } characters left
+}
+counter-excess = { $excess ->
+    [one] 1 character too many
+   *[other] { $excess } characters too many
+}
+message-own = You
+message-unknown = Unknown
+message-deleted = Message deleted
+message-reported = Reported by you

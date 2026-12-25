@@ -402,3 +402,17 @@ notification-kind-appointment-updated = Termin geändert oder verschoben
 notification-kind-appointment-updated-hint = Zeit, Ort oder Titel eines Termins ändern sich.
 notification-kind-appointment-cancelled = Termin abgesagt
 notification-kind-appointment-cancelled-hint = Ein Termin, zu dem du eingeladen bist, fällt aus.
+
+counter-over-limit = Höchstens { $max } Zeichen erlaubt.
+counter-remaining = { $remaining ->
+    [one] Noch 1 Zeichen
+   *[other] Noch { $remaining } Zeichen
+}
+counter-excess = { $excess ->
+    [one] 1 Zeichen zu viel
+   *[other] { $excess } Zeichen zu viel
+}
+message-own = Du
+message-unknown = Unbekannt
+message-deleted = Nachricht gelöscht
+message-reported = Von dir gemeldet

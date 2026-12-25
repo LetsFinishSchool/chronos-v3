@@ -7,6 +7,7 @@ sources:
   - issue:#504
   - issue:#323
   - issue:#251
+  - issue:#500
   - crates/domain/src/notifications/appointments.rs
   - crates/chronos/tests/notification_appointments.rs
   - crates/chronos/tests/worker/appointments.rs
@@ -113,12 +114,12 @@ pending, sending --mark_skipped--> skipped
 
 ## Termin-Ereignisse (#251)
 - **Planer** `AppointmentCreatedPlanner`, `…UpdatedPlanner`, `…CancelledPlanner` in `domain/notifications/appointments.rs`, über `register_planner!` angemeldet; `chronos worker` registriert den `PlanConsumer` automatisch über `planned_events()`. Sie lesen den Termin zum Planungszeitpunkt (eigene Abfrage ohne Löschfilter); fehlt er oder ist gelöscht, wird nichts geplant und `info` geloggt.
-- **Empfänger:** `teams::person_members_of` (Mitglieder des Teams mit eigener Zeile, nicht die der Unter-Teams seit #481, nur Art `person`, dritte SQL-Umsetzung der Regel neben `is_member` und `teams_of`), ohne `outbox.actor`. **Entscheidung der Story (Annahme):** Wer ändert, bekommt keine Meldung über die eigene Änderung. `filter_by_response` ist der Platz für F-005 („geändert“ nicht an Abgesagte); heute reicht es alle durch.
+- **Empfänger:** `teams::person_members_of` (Mitglieder des Teams mit eigener Zeile, nicht die der Unter-Teams seit #481, nur Art `person`, dritte SQL-Umsetzung der Regel neben `is_member` und `teams_of`), ohne `outbox.actor`. **Entscheidung der Story (Annahme):** Wer ändert, bekommt keine Meldung über die eigene Änderung. **Filter nach Rückmeldung (#500, M-004):** `filter_by_response` lässt nur bei `appointment.updated` Personen weg, die für **diesen** Termin die Antwort `declined` haben; offen (keine Zeile) und `accepted` bleiben, „angelegt“ und „abgesagt“ bleiben ungefiltert. Die Antwort wird wie die Mitglieder **beim Planen** gelesen (`responses::list_responses_of_appointment`), nicht beim Auslösen: Wer zwischen Ereignis und Planen absagt, bekommt nichts.
 - **`appointment.updated`:** nur wenn `changed` eines von `title`, `starts_at`, `ends_at`, `location`, `kind` enthält (Konstante `VISIBLE_CHANGES`); reine Beschreibungsänderung plant nichts. `previous_starts_at|ends_at` aus dem Ereignis gehen in die Parameter.
 - **Parameter:** `appointment_id`, `title`, `starts_at`, `ends_at`, `location`, `time_zone`, `kind`, `changed`, `time_changed`, `actor` und `actor_known` (der Text sagt „Jemand“/„Someone“, wenn kein Anzeigename da ist), `team`, `url` (`/termine/<id>`). Keine Beschreibung. Ein Ereignis `appointment.reinstated` (F-003/M-004) hat noch keinen Planer.
 - **Renderer:** Nennt `params.time_zone` eine Zone, werden alle `*_at`-Werte in dieser Zone mit Zonenkürzel (`%Z`, zum Beispiel `12:30 EDT`) formatiert, sonst wie bisher in der Zone des Empfängers. Bool-Parameter werden Text (`true`/`false`) für Selektoren in Fluent; `url` gilt nur als Pfad der eigenen Seite (`/…`, nicht `//…`), sonst `/`. **K-007-Hinweis:** Der Server kennt die Zone der Person nicht (nur der Browser), deshalb zeigt die Nachricht die Zone des Termins.
 - **Texte:** `i18n/{de,en}/notifications.ftl`, Schlüssel `notification-appointment-created|updated|cancelled-title|body`.
-- **Tests:** `tests/notification_appointments.rs` (Empfänger, Auslöser, Unter-Team, Beschreibung, gelöscht, Wiederholung, Gäste, gelöschtes Unter-Team), `tests/worker/appointments.rs` (Sprache, Zone, Verschiebung, Ende-zu-Ende bis `sent`).
+- **Tests:** `tests/notification_appointments.rs` (Empfänger, Auslöser, Unter-Team, Beschreibung, gelöscht, Wiederholung, Gäste, gelöschtes Unter-Team, Filter nach Antwort), `tests/worker/appointments.rs` (Sprache, Zone, Verschiebung, Ende-zu-Ende bis `sent`).
 - **Stolperstein:** jiff 1.x: `Timestamp::to_zoned_datetime(zone)` statt `to_zoned`. Bei hoher Maschinenlast brauchen volle Testläufe sehr lange; gezielte Läufe mit `-E 'binary(…)'`.
 ## Auswertung per SQL (#333)
 Nur für den Betreiber, ohne Operation und Oberfläche (Entscheidung PO 2026-12-18). Migration `20261223100000_notification_log_views.sql` legt zwei Sichten an; `chronos_app` darf nur lesen (die Default-Privilegien vergeben auch Schreibrechte auf Sichten, die Migration entzieht sie).
