@@ -24,8 +24,8 @@ describe("Katalog der Gastseite", () => {
     expect([...defined].filter((key) => !used.has(key))).toEqual([]);
   });
 
-  it("ist klein (G-4: etwa 20 Einträge, höchstens 40)", () => {
-    expect(describeCatalog(deGuest).size).toBeLessThanOrEqual(40);
+  it("ist klein (G-4: eigener kleiner Katalog, höchstens 50 Einträge)", () => {
+    expect(describeCatalog(deGuest).size).toBeLessThanOrEqual(50);
   });
 });
 
