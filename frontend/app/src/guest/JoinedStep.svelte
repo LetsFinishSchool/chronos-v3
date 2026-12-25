@@ -7,6 +7,7 @@
   let { title, teamId, alreadyMember }: { title: string; teamId: string; alreadyMember: boolean } = $props();
 </script>
 
+<p class="g-eyebrow">{t("guest-invited")}</p>
 <h1 tabindex="-1" data-focus>{title}</h1>
 <Notice variant={alreadyMember ? "info" : "success"}>
   {alreadyMember ? t("guest-join-already", { title }) : t("guest-join-done", { title })}

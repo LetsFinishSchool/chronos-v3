@@ -8,6 +8,7 @@ guest-team-only-note = Dieser Link ist nur für Gäste. Hast du ein Konto, bitte
 guest-choice-intro = Du wurdest zu diesem Team eingeladen. Wie möchtest du beitreten?
 guest-choice-guest = Als Gast fortfahren
 guest-choice-guest-hint = Ohne Konto: Du gibst nur deinen Namen an, siehst die Termine des Teams und kannst antworten. Mehr nicht.
+guest-join-intro = Du wurdest zu diesem Team eingeladen.
 guest-join-account = Mit Konto beitreten
 guest-join-account-hint = Du meldest dich an und wirst Mitglied von { $title }: Du siehst die Termine, antwortest und legst selbst Termine an.
 guest-join-signed-in-as = Angemeldet als { $name }

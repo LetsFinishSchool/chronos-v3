@@ -8,6 +8,7 @@ guest-team-only-note = This link is for guests only. If you have an account, ple
 guest-choice-intro = You have been invited to this team. How would you like to join?
 guest-choice-guest = Continue as a guest
 guest-choice-guest-hint = Without an account: you only give your name, see the team's events and can reply. Nothing more.
+guest-join-intro = You have been invited to this team.
 guest-join-account = Join with an account
 guest-join-account-hint = You sign in and become a member of { $title }: you see the events, reply and create events yourself.
 guest-join-signed-in-as = Signed in as { $name }

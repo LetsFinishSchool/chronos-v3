@@ -9,7 +9,7 @@
 <p class="g-eyebrow">{t("guest-invited")}</p>
 <h1 tabindex="-1" data-focus>{link.title}</h1>
 <p>{t("guest-choice-intro")}</p>
-<!-- Beide Wege sind gleich nah (Wireframe S52): kein Weg ist verdeckt oder weiter unten. Nach „Mit Konto beitreten“ sind beide gesperrt, bis der Browser zur Anmeldung wechselt. -->
+<!-- Nach „Mit Konto beitreten“ sind beide Knöpfe gesperrt, bis der Browser zur Anmeldung wechselt. -->
 <div class="g-card">
   <p class="g-hint" id="guest-choice-account-hint">{t("guest-join-account-hint", { title: link.title })}</p>
   <button type="button" class="g-button g-flush" aria-describedby="guest-choice-account-hint" disabled={flow.leaving} onclick={() => flow.continueWithAccount()}>

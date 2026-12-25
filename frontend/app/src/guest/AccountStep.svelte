@@ -9,7 +9,7 @@
 
 <p class="g-eyebrow">{t("guest-invited")}</p>
 <h1 tabindex="-1" data-focus>{link.title}</h1>
-<p>{t("guest-choice-intro")}</p>
+<p>{t("guest-join-intro")}</p>
 {#if accountName !== null}
   <p class="g-hint">{t("guest-join-signed-in-as", { name: accountName })}</p>
 {/if}
