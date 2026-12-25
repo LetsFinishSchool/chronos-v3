@@ -7,6 +7,7 @@ mod beispiel;
 mod delivery;
 mod email_confirmation;
 mod heartbeat;
+mod members;
 mod plan;
 mod purge;
 mod runtime;
