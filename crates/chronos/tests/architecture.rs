@@ -651,6 +651,10 @@ fn does_not_mistake_similar_names_for_the_hull() {
 /// `record_change`.
 const WRITE_WITHOUT_HISTORY: &[(&str, &str)] = &[
     (
+        "notification_targets/guest.rs",
+        "schreibt den Verlauf über die geteilten Funktionen in email.rs und push.rs (#522)",
+    ),
+    (
         "notifications/delivery.rs",
         "Zustellläufe des Workers ändern nur den Zustand einer Zustellung, keine Fachobjekte (K-003)",
     ),
