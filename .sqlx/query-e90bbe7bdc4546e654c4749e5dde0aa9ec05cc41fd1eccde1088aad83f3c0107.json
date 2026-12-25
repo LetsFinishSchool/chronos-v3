@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT person.kind AS \"kind!\"\n           FROM membership\n           JOIN person ON person.id = membership.person_id\n           WHERE membership.team_id = $1 AND membership.person_id = $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "kind!",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "kind"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "e90bbe7bdc4546e654c4749e5dde0aa9ec05cc41fd1eccde1088aad83f3c0107"
+}
