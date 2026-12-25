@@ -7,10 +7,12 @@
     checked?: boolean;
     hint?: string;
     error?: string;
+    /** Fehlerrahmen ohne Meldungstext, wenn die Meldung an anderer Stelle steht. */
+    invalid?: boolean;
     disabled?: boolean;
   };
 
-  let { label, checked = $bindable(false), hint, error, disabled = false, ...rest }: Props = $props();
+  let { label, checked = $bindable(false), hint, error, invalid = false, disabled = false, ...rest }: Props = $props();
 
   const id = $props.id();
   const messageId = `${id}-message`;
@@ -19,7 +21,7 @@
 
 <div class="choice" class:disabled>
   <div class="row">
-    <input {...rest} {id} {disabled} type="checkbox" bind:checked aria-describedby={hasMessage ? messageId : undefined} aria-invalid={error ? "true" : undefined} />
+    <input {...rest} {id} {disabled} type="checkbox" bind:checked aria-describedby={hasMessage ? messageId : undefined} aria-invalid={error || invalid ? "true" : undefined} />
     <label for={id}>{label}</label>
   </div>
   {#if hasMessage}

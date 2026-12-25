@@ -34,7 +34,7 @@ impl Operation for AppointmentList {
     type Params = ListAppointments;
     type Output = AppointmentsListed;
     const NAME: &'static str = "appointment.list";
-    const DESCRIPTION: &'static str = "Lists the appointments of the teams of the calling person (directly or through a sub-team, not those of sub-teams they are not a member of): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.";
+    const DESCRIPTION: &'static str = "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.";
     const MODE: Mode = Mode::Read;
 
     // Wie bei `team.list`: Gäste sehen die Termine ihres konkreten Teams; die Abfrage nimmt die

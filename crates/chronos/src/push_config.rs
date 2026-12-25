@@ -4,7 +4,7 @@
 //! privaten abgeleitet, sondern getrennt gesetzt (Helm: `push.publicKey`).
 
 use chronos_channels::{PushChannel, VapidKey};
-use chronos_core::costs::NoopCostSink;
+use chronos_core::costs::CostSink;
 
 const ENV_VAPID_PRIVATE_KEY: &str = "CHRONOS_VAPID_PRIVATE_KEY";
 const ENV_VAPID_SUBJECT: &str = "CHRONOS_VAPID_SUBJECT";
@@ -12,9 +12,10 @@ const ENV_VAPID_SUBJECT: &str = "CHRONOS_VAPID_SUBJECT";
 /// Ohne privaten Schlüssel gibt es keinen Push-Kanal (`Ok(None)`, der Aufrufer warnt). Ein
 /// gesetzter, aber ungültiger Schlüssel oder Kontakt verhindert den Start; die Meldung nennt
 /// die Variable, nie den Wert. Leer zählt wie nicht gesetzt.
-pub(crate) fn load(
+pub(crate) fn load<S: CostSink>(
     get: impl Fn(&str) -> Option<String>,
-) -> Result<Option<PushChannel<NoopCostSink>>, String> {
+    costs: S,
+) -> Result<Option<PushChannel<S>>, String> {
     let non_empty = |name: &str| get(name).filter(|value| !value.trim().is_empty());
     let Some(key) = non_empty(ENV_VAPID_PRIVATE_KEY) else {
         return Ok(None);
@@ -24,7 +25,7 @@ pub(crate) fn load(
     })?;
     let key = VapidKey::from_base64url(&key)
         .map_err(|error| format!("{ENV_VAPID_PRIVATE_KEY}: {error}"))?;
-    PushChannel::new(key, &subject, NoopCostSink)
+    PushChannel::new(key, &subject, costs)
         .map(Some)
         .map_err(|error| format!("{ENV_VAPID_SUBJECT}: {error}"))
 }
@@ -32,6 +33,8 @@ pub(crate) fn load(
 #[cfg(test)]
 mod tests {
     use std::collections::HashMap;
+
+    use chronos_core::costs::NoopCostSink;
 
     use super::*;
 
@@ -41,7 +44,10 @@ mod tests {
 
     fn load_from(env: &[(&str, &str)]) -> Result<Option<PushChannel<NoopCostSink>>, String> {
         let env: HashMap<_, _> = env.iter().copied().collect();
-        load(|name| env.get(name).map(|value| (*value).to_owned()))
+        load(
+            |name| env.get(name).map(|value| (*value).to_owned()),
+            NoopCostSink,
+        )
     }
 
     #[test]

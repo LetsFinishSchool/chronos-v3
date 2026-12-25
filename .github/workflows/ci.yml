@@ -2,6 +2,10 @@ name: CI
 
 on:
   pull_request:
+  # Die Merge-Queue baut einen temporären Branch `gh-readonly-queue/...`; ohne diesen Trigger
+  # bekommt er keine Pflicht-Checks und der Eintrag fällt nach dem Timeout aus der Queue.
+  merge_group:
+    types: [checks_requested]
   push:
     branches: [main]
   # Neue Advisories und die Vorwarnung vor Ablauf erscheinen auch ohne PR.
@@ -23,6 +27,8 @@ env:
   SQLX_OFFLINE: "true"
 
 jobs:
+  # Auf `main` (Push) laufen nur `image` und `deploy`: Die Merge-Queue hat denselben Baum schon mit allen
+  # Prüfungen getestet (Squash ändert ihn nicht), ein zweiter Lauf prüfte nichts Neues.
   # Entscheidet, welche Bereiche geprüft werden (Zuordnung und Tests: tools/ci/). Übersprungene Jobs
   # gelten für GitHub als bestanden, auch als erforderliche Prüfung.
   changes:
@@ -40,16 +46,24 @@ jobs:
       - run: tools/ci/changed-areas.test.sh
       - id: areas
         env:
-          # Pull Request: Stand des Zielzweigs; Push: Stand von `main` vor dem Push.
-          BASE: ${{ github.event_name == 'pull_request' && github.event.pull_request.base.sha || github.event.before }}
+          # Pull Request und Merge-Queue: Stand des Zielzweigs, auf dem der Lauf aufsetzt;
+          # Push: Stand von `main` vor dem Push.
+          PULL_REQUEST_BASE: ${{ github.event.pull_request.base.sha }}
+          MERGE_GROUP_BASE: ${{ github.event.merge_group.base_sha }}
+          PUSH_BASE: ${{ github.event.before }}
         # Ohne Pipe: Scheitert das Skript, scheitert der Schritt, statt alle Jobs stillschweigend zu überspringen.
         run: |
+          case "$GITHUB_EVENT_NAME" in
+            pull_request) BASE=$PULL_REQUEST_BASE ;;
+            merge_group) BASE=$MERGE_GROUP_BASE ;;
+            *) BASE=$PUSH_BASE ;;
+          esac
           tools/ci/changed-areas.sh "$BASE" >> "$GITHUB_OUTPUT"
           cat "$GITHUB_OUTPUT"
 
   format:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.rust == 'true'
     name: Format
     runs-on: ubuntu-latest
     steps:
@@ -58,7 +72,7 @@ jobs:
 
   clippy:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.rust == 'true'
     name: Clippy
     runs-on: ubuntu-latest
     steps:
@@ -68,7 +82,7 @@ jobs:
 
   test:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.rust == 'true'
     name: Tests
     runs-on: ubuntu-latest
     services:
@@ -105,7 +119,7 @@ jobs:
 
   sqlx-offline:
     needs: changes
-    if: needs.changes.outputs.rust == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.rust == 'true'
     name: sqlx offline
     runs-on: ubuntu-latest
     services:
@@ -143,7 +157,7 @@ jobs:
 
   frontend:
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.frontend == 'true'
     name: Frontend
     runs-on: ubuntu-latest
     services:
@@ -216,6 +230,7 @@ jobs:
           if-no-files-found: ignore
 
   supply-chain:
+    if: github.event_name != 'push'
     name: Lieferkette
     runs-on: ubuntu-latest
     steps:
@@ -228,7 +243,7 @@ jobs:
 
   chart:
     needs: changes
-    if: needs.changes.outputs.chart == 'true'
+    if: github.event_name != 'push' && needs.changes.outputs.chart == 'true'
     name: Helm-Chart
     runs-on: ubuntu-latest
     steps:
@@ -273,7 +288,7 @@ jobs:
       ${{ !cancelled() && !contains(needs.*.result, 'failure') && github.event_name == 'push'
       && needs.changes.outputs.deploy == 'true' }}
     name: Deploy staging
-    needs: [changes, format, clippy, test, sqlx-offline, frontend, supply-chain, chart, image]
+    needs: [changes, image]
     runs-on: ubuntu-latest
     environment: staging
     # Never two Helm runs at once; a queued run waits instead of cancelling the rollout.

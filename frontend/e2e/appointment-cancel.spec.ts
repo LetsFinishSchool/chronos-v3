@@ -6,37 +6,37 @@ import { queryRows } from "./support/db";
 
 const status = (id: string) => queryRows("SELECT status FROM appointment WHERE id = :'id'", { id })[0]![0];
 
-test.describe("Termin absagen", () => {
-  test("Absagen mit Bestätigung: Fokus auf „Nicht absagen“, danach abgesagt, ohne „Bearbeiten“, in der Liste mit Abzeichen", async ({ page, request }) => {
+test.describe("Termin entfallen lassen", () => {
+  test("Entfallen lassen mit Bestätigung: Fokus auf „Termin behalten“, danach entfällt der Termin, ohne „Bearbeiten“, in der Liste mit Abzeichen", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       const dialog = await openCancel(page, fixture.title);
-      await expect(dialog.getByRole("button", { name: "Nicht absagen" })).toBeFocused();
+      await expect(dialog.getByRole("button", { name: "Termin behalten" })).toBeFocused();
       await expect(dialog.getByText("Gelöschte Termine verschwinden aus allen Listen.")).toBeVisible();
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
 
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByRole("status").filter({ hasText: `Termin „${fixture.title}“ abgesagt.` })).toBeVisible();
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toBeVisible();
+      await expect(page.getByRole("status").filter({ hasText: `Termin „${fixture.title}“ entfällt.` })).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toBeVisible();
       await expect(editButton(page, fixture.title)).toHaveCount(0);
       await expect(moreButton(page, fixture.title)).toBeFocused();
       expect(status(fixture.id)).toBe("cancelled");
 
       await page.goto("/termine");
       const row = page.locator("main li, main article").filter({ has: page.locator("a[href^='/termine/']", { hasText: fixture.title }) });
-      await expect(row.getByText("Termin abgesagt")).toBeVisible();
+      await expect(row.getByText("Entfällt")).toBeVisible();
     } finally {
       fixture.cleanup();
     }
   });
 
-  test("Abbrechen, „Nicht absagen“ und Escape ändern nichts", async ({ page, request }) => {
+  test("Abbrechen, „Termin behalten“ und Escape ändern nichts", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       let dialog = await openCancel(page, fixture.title);
-      await dialog.getByRole("button", { name: "Nicht absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin behalten" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       await expect(moreButton(page, fixture.title)).toBeFocused();
 
@@ -46,7 +46,7 @@ test.describe("Termin absagen", () => {
 
       expect(status(fixture.id)).toBe("planned");
       await expect(editButton(page, fixture.title)).toBeVisible();
-      await expect(page.getByText("abgesagt.")).toHaveCount(0);
+      await expect(page.getByText("entfällt.")).toHaveCount(0);
     } finally {
       fixture.cleanup();
     }
@@ -59,13 +59,13 @@ test.describe("Termin absagen", () => {
     try {
       await openDetail(page, fixture);
       const dialog = await openCancel(page, fixture.title);
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
-      await expect(dialog.getByText("Der Termin konnte nicht abgesagt werden. Bitte erneut versuchen.")).toBeVisible();
-      await expect(dialog.getByRole("button", { name: "Termin absagen" })).toBeEnabled();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
+      await expect(dialog.getByText("Das Entfallen des Termins konnte nicht gespeichert werden. Bitte erneut versuchen.")).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Termin entfallen lassen" })).toBeEnabled();
       expect(status(fixture.id)).toBe("planned");
 
       fail = false;
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
       expect(status(fixture.id)).toBe("cancelled");
     } finally {
@@ -79,25 +79,25 @@ test.describe("Termin absagen", () => {
     try {
       await openDetail(page, fixture);
       const dialog = await openCancel(page, fixture.title);
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(dialog.getByText("Dieser Termin ist nicht mehr verfügbar.")).toBeVisible();
-      await expect(page.getByRole("dialog", { name: `Termin „${fixture.title}“ absagen?` })).toBeVisible();
-      await expect(dialog.getByRole("button", { name: "Termin absagen" })).toHaveCount(0);
+      await expect(page.getByRole("dialog", { name: `Termin „${fixture.title}“ entfallen lassen?` })).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Termin entfallen lassen" })).toHaveCount(0);
       await expect(dialog.getByRole("button", { name: "Schließen" }).last()).toBeFocused();
     } finally {
       fixture.cleanup();
     }
   });
 
-  test("war der Termin schon abgesagt, ist das kein Fehler", async ({ page, request }) => {
+  test("entfiel der Termin schon, ist das kein Fehler", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       const dialog = await openCancel(page, fixture.title);
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
-      await dialog.getByRole("button", { name: "Termin absagen" }).click();
+      await dialog.getByRole("button", { name: "Termin entfallen lassen" }).click();
       await expect(page.getByRole("dialog")).toHaveCount(0);
-      await expect(page.getByText("Dieser Termin wurde abgesagt.")).toBeVisible();
+      await expect(page.getByText("Dieser Termin entfällt.")).toBeVisible();
     } finally {
       fixture.cleanup();
     }
@@ -111,7 +111,7 @@ test.describe("Termin absagen", () => {
       await more.focus();
       await page.keyboard.press("Enter");
       await expect(more).toHaveAttribute("aria-expanded", "true");
-      await expect(page.getByRole("menuitem", { name: /^Absagen/ })).toBeFocused();
+      await expect(page.getByRole("menuitem", { name: /^Entfallen lassen/ })).toBeFocused();
       await page.keyboard.press("Escape");
       await expect(page.getByRole("menu")).toHaveCount(0);
       await expect(more).toBeFocused();
@@ -121,15 +121,15 @@ test.describe("Termin absagen", () => {
     }
   });
 
-  test("abgesagter Termin: Das Menü bietet „Absage zurücknehmen“ statt „Absagen“", async ({ page, request }) => {
+  test("entfallender Termin: Das Menü bietet „Wieder stattfinden lassen“ statt „Entfallen lassen“", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
       await expect(editButton(page, fixture.title)).toHaveCount(0);
       await moreButton(page, fixture.title).click();
-      await expect(page.getByRole("menuitem", { name: /^Absage zurücknehmen/ })).toContainText("Der Termin gilt wieder als geplant, die Informierten erfahren es.");
-      await expect(page.getByRole("menuitem", { name: /^Absagen/ })).toHaveCount(0);
+      await expect(page.getByRole("menuitem", { name: /^Wieder stattfinden lassen/ })).toContainText("Der Termin gilt wieder als geplant, die Informierten erfahren es.");
+      await expect(page.getByRole("menuitem", { name: /^Entfallen lassen/ })).toHaveCount(0);
       await expect(page.getByRole("menuitem")).toHaveCount(2);
     } finally {
       fixture.cleanup();

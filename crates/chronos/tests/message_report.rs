@@ -330,15 +330,16 @@ async fn a_non_member_gets_not_found_even_for_a_bad_reason_or_own_message(pool: 
 }
 
 #[sqlx::test]
-async fn members_of_a_sub_team_may_report(pool: PgPool) {
+async fn members_of_only_a_sub_team_may_not_report(pool: PgPool) {
     let s = scene(&pool).await;
     let child = insert_team(&pool, "Kinder", Some(s.team)).await;
     let guest = person(&s.frame).await;
     join(&pool, &guest, child).await;
 
-    // Mitglied eines Unter-Teams gehört zum Team des Termins (M-002), nicht umgekehrt.
-    let result = report(&s.frame, &guest, s.message, "Grund", Run::Apply).await;
-    assert!(result.is_ok());
+    let error = report(&s.frame, &guest, s.message, "Grund", Run::Apply)
+        .await
+        .unwrap_err();
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
 }
 
 #[sqlx::test]

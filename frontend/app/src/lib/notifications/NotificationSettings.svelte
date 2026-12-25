@@ -8,6 +8,7 @@
   import { t } from "#lib/i18n";
   import { getTargets, type Targets } from "./api";
   import EmailCard from "./EmailCard.svelte";
+  import NotificationPreferences from "./NotificationPreferences.svelte";
   import PushCard from "./PushCard.svelte";
 
   type Status = "loading" | "ready" | "error";
@@ -24,6 +25,17 @@
     } catch {
       if (!targets) status = "error";
     }
+  }
+
+  let emailWrap = $state<HTMLElement>();
+  let pushWrap = $state<HTMLElement>();
+
+  // Zeigt die Person auf einen fehlenden Weg, soll die Tastatur dort weitermachen, wo er eingerichtet wird.
+  function setup(card: "push" | "email") {
+    const wrap = card === "push" ? pushWrap : emailWrap;
+    // Hat die Karte kein Bedienelement (etwa „Browser unterstützt kein Push“), bleibt das Scrollen zur Karte.
+    (wrap?.querySelector<HTMLElement>("input, button") ?? wrap)?.scrollIntoView({ block: "center" });
+    wrap?.querySelector<HTMLElement>("input, button")?.focus();
   }
 
   onMount(() => void load());
@@ -51,8 +63,9 @@
     </div>
   {:else}
     <div class="cards">
-      <EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} />
-      <PushCard />
+      <div bind:this={emailWrap}><EmailCard {targets} onchange={(next) => (targets = next)} onoutdated={load} /></div>
+      <div bind:this={pushWrap}><PushCard onchange={load} /></div>
+      <NotificationPreferences {targets} onsetup={setup} />
     </div>
   {/if}
 </section>

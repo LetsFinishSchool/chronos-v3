@@ -1,7 +1,7 @@
 {
   "operations": [
     {
-      "description": "Cancels a planned appointment, meeting or deadline. Members of the team (directly or through a sub-team) may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
+      "description": "Cancels a planned appointment, meeting or deadline. Members of the team may cancel; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Cancelling an appointment that is already cancelled returns it unchanged.",
       "mode": "write",
       "name": "appointment.cancel",
       "params": {
@@ -186,7 +186,7 @@
       }
     },
     {
-      "description": "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).",
+      "description": "Creates a meeting or a deadline in a team the caller is a member of. Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).",
       "mode": "write",
       "name": "appointment.create",
       "params": {
@@ -414,7 +414,7 @@
       }
     },
     {
-      "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
+      "description": "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.",
       "mode": "write",
       "name": "appointment.delete",
       "params": {
@@ -465,7 +465,7 @@
       }
     },
     {
-      "description": "Returns one appointment with all details, including its description. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
+      "description": "Returns one appointment with all details, including its description. Members of the team may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
       "mode": "read",
       "name": "appointment.get",
       "params": {
@@ -650,7 +650,7 @@
       }
     },
     {
-      "description": "Lists the appointments of the teams of the calling person (directly or through a sub-team, not those of sub-teams they are not a member of): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.",
+      "description": "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.",
       "mode": "read",
       "name": "appointment.list",
       "params": {
@@ -843,7 +843,7 @@
       }
     },
     {
-      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team (directly or through a sub-team) may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
+      "description": "Takes back the cancellation of an appointment, meeting or deadline, which becomes planned again. Members of the team may reinstate; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Reinstating an appointment that is already planned returns it unchanged.",
       "mode": "write",
       "name": "appointment.reinstate",
       "params": {
@@ -1028,7 +1028,58 @@
       }
     },
     {
-      "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
+      "description": "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.",
+      "mode": "write",
+      "name": "appointment.restore",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId",
+            "description": "Identifier of the deleted appointment to restore."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "RestoreAppointment",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/AppointmentId"
+          },
+          "title": {
+            "description": "Title of the restored appointment, for the confirmation message.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title"
+        ],
+        "title": "AppointmentRestored",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of. Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
       "mode": "write",
       "name": "appointment.update",
       "params": {
@@ -1844,7 +1895,7 @@
       }
     },
     {
-      "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team (directly or through a sub-team) may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
+      "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
       "mode": "read",
       "name": "history.list",
       "params": {
@@ -2080,7 +2131,253 @@
       }
     },
     {
-      "description": "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).",
+      "description": "Creates an invite link for a team (`team_id`) or an appointment (`appointment_id`), exactly one of them. Any member of the team may create links; several links per target are allowed. Non-members, guests, unknown and deleted targets all get the same `not_found`. Appointment links work for meetings that are not cancelled (otherwise `validation_error` on `appointment` with reason `no_response` or `cancelled`) until 30 days after the appointment ends; team links work for 30 days. The token is returned only here.",
+      "mode": "write",
+      "name": "invite_link.create",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "appointment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AppointmentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is\nrequired."
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team to invite to. Exactly one of `team_id` and `appointment_id` is required."
+          }
+        },
+        "title": "CreateInviteLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "expires_at": {
+            "description": "When the link stops working (RFC 3339, UTC).",
+            "type": "string"
+          },
+          "guests_only": {
+            "description": "`true` if the team is a sub-team: joining with an account is refused, only guests may\njoin. Always `false` for appointment links.",
+            "type": "boolean"
+          },
+          "id": {
+            "$ref": "#/$defs/InviteLinkId"
+          },
+          "kind": {
+            "description": "`team` or `appointment`.",
+            "type": "string"
+          },
+          "path": {
+            "description": "`/gast` for appointment links, `/beitreten` for team links. The client builds the link\nas origin + path + `#` + token.",
+            "type": "string"
+          },
+          "token": {
+            "description": "The secret. Only this response contains it; it cannot be read again.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "token",
+          "path",
+          "expires_at",
+          "guests_only"
+        ],
+        "title": "InviteLinkCreated",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Lists the invite links of a team (`team_id`) or an appointment (`appointment_id`), exactly one of them, newest first, at most 100. Never contains the token. Only members of the team may list; non-members, guests, unknown and deleted targets all get the same `not_found`.",
+      "mode": "read",
+      "name": "invite_link.list",
+      "params": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "appointment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AppointmentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Appointment whose links to list. Exactly one of `team_id` and `appointment_id` is\nrequired."
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Team whose links to list. Exactly one of `team_id` and `appointment_id` is required."
+          }
+        },
+        "title": "ListInviteLinks",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkEntry": {
+            "properties": {
+              "created_at": {
+                "description": "RFC 3339, UTC.",
+                "type": "string"
+              },
+              "created_by": {
+                "description": "Display name of the creator, if the person has one.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "expires_at": {
+                "description": "When the link stops working (RFC 3339, UTC); null if the appointment has no end.",
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "id": {
+                "$ref": "#/$defs/InviteLinkId"
+              },
+              "kind": {
+                "description": "`team` or `appointment`.",
+                "type": "string"
+              },
+              "state": {
+                "description": "`active`, `expired` or `revoked`; revoked wins over expired.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "kind",
+              "created_at",
+              "state"
+            ],
+            "type": "object"
+          },
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "links": {
+            "items": {
+              "$ref": "#/$defs/InviteLinkEntry"
+            },
+            "type": "array"
+          }
+        },
+        "required": [
+          "links"
+        ],
+        "title": "InviteLinksListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Revokes an invite link. Any member of the target's team may revoke; revoking again changes nothing. Non-members, guests and unknown identifiers all get the same `not_found`.",
+      "mode": "write",
+      "name": "invite_link.revoke",
+      "params": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "link_id": {
+            "$ref": "#/$defs/InviteLinkId",
+            "description": "Identifier of the invite link to revoke."
+          }
+        },
+        "required": [
+          "link_id"
+        ],
+        "title": "RevokeInviteLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "InviteLinkId": {
+            "description": "Identifier of an invite link.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "$ref": "#/$defs/InviteLinkId"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "InviteLinkRevoked",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Deletes the text of the caller's own message; the message stays in place as a placeholder (`deleted`, no `body`). Allowed even after the appointment has ended or been cancelled. Repeating it changes nothing and gives the same result. Only members of the team may delete; non-members, unknown identifiers, messages of others, deleted appointments and appointments of deleted teams all get the same `not_found`. A system message cannot be deleted (`validation_error`, `field = message`, `reason = system`).",
       "mode": "write",
       "name": "message.delete",
       "params": {
@@ -2129,7 +2426,7 @@
       }
     },
     {
-      "description": "Returns the messages of an appointment, a page at a time. Members of the team (directly or through a sub-team) may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
+      "description": "Returns the messages of an appointment, a page at a time. Members of the team may read them; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. The newest `limit` messages (default 50, at most 100) come in ascending order, oldest first; `has_older` and `older` tell whether and how to fetch the page before with `before`. A deleted message stays in place as a placeholder (`deleted`, no `body`). `mine` marks messages of the caller, `reported_by_me` those the caller has reported.",
       "mode": "read",
       "name": "message.list",
       "params": {
@@ -2332,7 +2629,7 @@
       }
     },
     {
-      "description": "Posts a message to a planned appointment that has not ended yet. Members of the team (directly or through a sub-team) may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
+      "description": "Posts a message to a planned appointment that has not ended yet. Members of the team may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
       "mode": "write",
       "name": "message.post",
       "params": {
@@ -2488,7 +2785,7 @@
       }
     },
     {
-      "description": "Reports a user message of an appointment of a team the caller is a member of (directly or through a sub-team), with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
+      "description": "Reports a user message of an appointment of a team the caller is a member of, with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
       "mode": "write",
       "name": "message.report",
       "params": {
@@ -3505,7 +3802,7 @@
       }
     },
     {
-      "description": "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of (directly or through a sub-team). Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.",
+      "description": "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of. Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.",
       "mode": "write",
       "name": "response.set",
       "params": {
@@ -3575,7 +3872,7 @@
       }
     },
     {
-      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment, directly or through a sub-team; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
+      "description": "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.",
       "mode": "read",
       "name": "response.summary",
       "params": {
@@ -3687,7 +3984,163 @@
       }
     },
     {
-      "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
+      "description": "Lists the people who can be added directly to a sub-team: members (people, never guests) of its direct parent team who do not have their own membership in the sub-team yet. Only for sub-teams: a root team gives a `validation_error` on field `team_id` with reason `no_parent`. Every member of the sub-team itself may call it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Optional `query` filters by part of the display name, ignoring case. Sorted by name, at most 200 entries, `truncated` tells whether there are more. No e-mail addresses.",
+      "mode": "read",
+      "name": "team.add_candidates",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_candidates`.",
+        "properties": {
+          "query": {
+            "default": null,
+            "description": "Optional search text: part of the display name, case-insensitive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team the people would be added to."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "ListAddCandidates",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AddCandidate": {
+            "description": "A person who can be added.",
+            "properties": {
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "person_id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "person_id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "candidates": {
+            "description": "At most 200 people, sorted by name (case-insensitive, people without a name last), then\nby identifier.",
+            "items": {
+              "$ref": "#/$defs/AddCandidate"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Whether there are more candidates than listed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates",
+          "truncated"
+        ],
+        "title": "AddCandidatesListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Adds a person directly to a sub-team. Only for sub-teams (a root team gives a `validation_error` on field `team_id` with reason `no_parent`; root teams are joined by link only) and only people who are members of the direct parent team: any other person, a guest or an unknown identifier gives a `validation_error` on field `person` with reason `not_in_parent`. The caller must have their own membership in the sub-team; non-members, guests, unknown identifiers and deleted teams get `not_found`. Adding a person who is already a member changes nothing and answers `added: false`.",
+      "mode": "write",
+      "name": "team.add_member",
+      "params": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_member`.",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId",
+            "description": "Identifier of the person to add; must be a member of the parent team."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team."
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "AddMember",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "added": {
+            "description": "`false` if the person already had their own membership in the team; nothing changed then.",
+            "type": "boolean"
+          },
+          "person_id": {
+            "$ref": "#/$defs/PersonId"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id",
+          "added"
+        ],
+        "title": "MemberAdded",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.",
       "mode": "write",
       "name": "team.create",
       "params": {
@@ -3759,7 +4212,7 @@
       }
     },
     {
-      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.",
+      "description": "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete.",
       "mode": "write",
       "name": "team.delete",
       "params": {
@@ -3819,7 +4272,7 @@
       }
     },
     {
-      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask, also through a sub-team.",
+      "description": "Counts what deleting a team takes with it: the living sub-teams of any depth and the living appointments of the team and those sub-teams. Any member may ask.",
       "mode": "read",
       "name": "team.delete_preview",
       "params": {
@@ -3883,7 +4336,54 @@
       }
     },
     {
-      "description": "Lists the team tree of the calling person: the teams they are a member of (directly or through a sub-team) and all sub-teams of those, each flagged with whether they are a member, flat in depth-first order. Guests get only their own teams.",
+      "description": "Leaves a team: removes the calling person's own membership in exactly this team. Non-members, guests, unknown identifiers and deleted teams get `not_found`. The last person (not guest) of a team cannot leave: `validation_error` on field `person` with reason `last_member`. Sub-teams and parent teams are not touched.",
+      "mode": "write",
+      "name": "team.leave",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.leave`.",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team to leave."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "LeaveTeam",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "TeamLeft",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Lists the teams the calling person is a member of, flat in depth-first order (a team follows its parent team if the caller is a member of that one too). Membership counts only for the team itself: sub-teams of a team the caller belongs to are not listed unless the caller is a member of them as well. Guests get only their own teams, without tree.",
       "mode": "read",
       "name": "team.list",
       "params": {
@@ -3899,7 +4399,7 @@
                 "$ref": "#/$defs/TeamId"
               },
               "member": {
-                "description": "Whether the calling person is a member (directly or through a sub-team); `false` for\nsub-teams that are only visible because a parent team is.",
+                "description": "Always `true`: the list holds only the teams the calling person is a member of.",
                 "type": "boolean"
               },
               "name": {
@@ -3934,7 +4434,7 @@
         "$schema": "https://json-schema.org/draft/2020-12/schema",
         "properties": {
           "teams": {
-            "description": "Forest of teams in depth-first order: roots by name, each followed by its sub-teams\n(sorted the same way).",
+            "description": "Forest of the teams the caller is a member of in depth-first order: roots by name, each\nfollowed by those of its sub-teams the caller is a member of (sorted the same way).",
             "items": {
               "$ref": "#/$defs/TeamEntry"
             },
@@ -3945,6 +4445,93 @@
           "teams"
         ],
         "title": "TeamsListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Lists the members of a team: people with their own membership in exactly this team and guests whose link is still valid. Membership is not inherited between teams, so members of sub-teams or parent teams are not listed. Every member of the team may read it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Sorted by name, at most 500 entries, `truncated` tells whether there are more. No e-mail addresses.",
+      "mode": "read",
+      "name": "team.members",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.members`.",
+        "properties": {
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "ListMembers",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamMember": {
+            "description": "A member of the team.",
+            "properties": {
+              "guest": {
+                "description": "Whether the member is a guest (joined through a team link without an account).",
+                "type": "boolean"
+              },
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "person_id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              },
+              "self": {
+                "description": "Whether this is the caller.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "person_id",
+              "name",
+              "guest",
+              "self"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "members": {
+            "description": "At most 500 members, sorted by name (case-insensitive, people without a name last),\nthen by identifier.",
+            "items": {
+              "$ref": "#/$defs/TeamMember"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Whether there are more members than listed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "members",
+          "truncated"
+        ],
+        "title": "MembersListed",
         "type": "object"
       }
     },
@@ -3978,6 +4565,72 @@
           "purged_appointments"
         ],
         "title": "TeamsPurged",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Removes a member or a guest from a team. Any member of the team may remove any person with their own membership in exactly this team (also themselves). Non-members, guests, unknown identifiers and deleted teams get `not_found`. A person without a membership in this team gives a `validation_error` on field `person` with reason `not_direct`; removing the last person (not guest) of the team gives reason `last_member`; guests do not count as a replacement. Sub-teams and parent teams are not touched.",
+      "mode": "write",
+      "name": "team.remove_member",
+      "params": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.remove_member`.",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId",
+            "description": "Identifier of the person or guest to remove."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the team."
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "RemoveMember",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "MemberRemoved",
         "type": "object"
       }
     },
@@ -4033,6 +4686,87 @@
           "name"
         ],
         "title": "TeamRenamed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Shows the team behind a team link before sign-in: its name and whether only guests may join (sub-team). Unknown, revoked and expired tokens, appointment links and deleted teams all get the same `not_found`.",
+      "mode": "read",
+      "name": "team_link.preview",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PreviewTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "guests_only": {
+            "description": "`true` if the team is a sub-team: joining with an account is refused, only guests may\njoin.",
+            "type": "boolean"
+          },
+          "team_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_name",
+          "guests_only"
+        ],
+        "title": "TeamLinkPreview",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Joins the calling person to the root team behind a team link; joining again changes nothing (`joined` is `false`). A link of a sub-team is refused with `validation_error` on `token` with reason `guests_only`. Unknown, revoked and expired tokens, appointment links, deleted teams and guest callers all get the same `not_found`.",
+      "mode": "write",
+      "name": "team_link.redeem",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "RedeemTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "joined": {
+            "description": "`false` if the person already has a membership in this team itself.",
+            "type": "boolean"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "joined"
+        ],
+        "title": "TeamLinkRedeemed",
         "type": "object"
       }
     }

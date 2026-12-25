@@ -164,19 +164,19 @@ async fn the_same_status_again_writes_nothing(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_responds_to_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_respond_to_an_appointment_of_the_parent_team(
+    pool: PgPool,
+) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
     let id = insert_appointment(&pool, parent).await;
 
-    set(&frame, &caller, id, "accepted").await.unwrap();
+    let error = set(&frame, &caller, id, "accepted").await.unwrap_err();
 
-    assert_eq!(
-        stored_status(&pool, id, &caller).await.as_deref(),
-        Some("accepted")
-    );
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(stored_status(&pool, id, &caller).await, None);
 }
 
 #[sqlx::test]

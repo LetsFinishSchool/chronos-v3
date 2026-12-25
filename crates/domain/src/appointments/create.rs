@@ -1,5 +1,5 @@
 //! Operation `appointment.create`: legt einen Termin der Art Treffen oder Frist/Marke in einem
-//! Team an. Mitglied des Teams ist, wer dort oder in einem Unter-Team Mitglied ist (M-002).
+//! Team an. Mitglied des Teams ist, wer dort eine eigene Zeile hat (M-002).
 //! Transaktion, Verlauf und Outbox trägt der Rahmen.
 
 use chronos_core::register_operation;
@@ -43,7 +43,7 @@ impl Operation for AppointmentCreate {
     type Params = CreateAppointment;
     type Output = AppointmentDetail;
     const NAME: &'static str = "appointment.create";
-    const DESCRIPTION: &'static str = "Creates a meeting or a deadline in a team the caller is a member of (directly or through a sub-team). Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).";
+    const DESCRIPTION: &'static str = "Creates a meeting or a deadline in a team the caller is a member of. Local times are interpreted in the given time zone, default Europe/Berlin; a time in a daylight-saving gap is shifted forward by the length of the gap (02:30 becomes 03:30).";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &CreateAppointment) -> Scope {

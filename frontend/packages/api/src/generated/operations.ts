@@ -13,6 +13,8 @@ import type {
   AppointmentListResult,
   AppointmentReinstateParams,
   AppointmentReinstateResult,
+  AppointmentRestoreParams,
+  AppointmentRestoreResult,
   AppointmentUpdateParams,
   AppointmentUpdateResult,
   CostListParams,
@@ -23,6 +25,12 @@ import type {
   CostTraceResult,
   HistoryListParams,
   HistoryListResult,
+  InviteLinkCreateParams,
+  InviteLinkCreateResult,
+  InviteLinkListParams,
+  InviteLinkListResult,
+  InviteLinkRevokeParams,
+  InviteLinkRevokeResult,
   MessageDeleteParams,
   MessageDeleteResult,
   MessageListParams,
@@ -71,18 +79,32 @@ import type {
   ResponseSetResult,
   ResponseSummaryParams,
   ResponseSummaryResult,
+  TeamAddCandidatesParams,
+  TeamAddCandidatesResult,
+  TeamAddMemberParams,
+  TeamAddMemberResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
   TeamDeleteResult,
   TeamDeletePreviewParams,
   TeamDeletePreviewResult,
+  TeamLeaveParams,
+  TeamLeaveResult,
   TeamListParams,
   TeamListResult,
+  TeamMembersParams,
+  TeamMembersResult,
   TeamPurgeExpiredParams,
   TeamPurgeExpiredResult,
+  TeamRemoveMemberParams,
+  TeamRemoveMemberResult,
   TeamRenameParams,
   TeamRenameResult,
+  TeamLinkPreviewParams,
+  TeamLinkPreviewResult,
+  TeamLinkRedeemParams,
+  TeamLinkRedeemResult,
 } from "./types.js";
 
 export interface Operations {
@@ -92,11 +114,15 @@ export interface Operations {
   "appointment.get": { params: AppointmentGetParams; result: AppointmentGetResult };
   "appointment.list": { params: AppointmentListParams; result: AppointmentListResult };
   "appointment.reinstate": { params: AppointmentReinstateParams; result: AppointmentReinstateResult };
+  "appointment.restore": { params: AppointmentRestoreParams; result: AppointmentRestoreResult };
   "appointment.update": { params: AppointmentUpdateParams; result: AppointmentUpdateResult };
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
   "history.list": { params: HistoryListParams; result: HistoryListResult };
+  "invite_link.create": { params: InviteLinkCreateParams; result: InviteLinkCreateResult };
+  "invite_link.list": { params: InviteLinkListParams; result: InviteLinkListResult };
+  "invite_link.revoke": { params: InviteLinkRevokeParams; result: InviteLinkRevokeResult };
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
@@ -121,12 +147,19 @@ export interface Operations {
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
   "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "response.summary": { params: ResponseSummaryParams; result: ResponseSummaryResult };
+  "team.add_candidates": { params: TeamAddCandidatesParams; result: TeamAddCandidatesResult };
+  "team.add_member": { params: TeamAddMemberParams; result: TeamAddMemberResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
+  "team.leave": { params: TeamLeaveParams; result: TeamLeaveResult };
   "team.list": { params: TeamListParams; result: TeamListResult };
+  "team.members": { params: TeamMembersParams; result: TeamMembersResult };
   "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
+  "team.remove_member": { params: TeamRemoveMemberParams; result: TeamRemoveMemberResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
+  "team_link.preview": { params: TeamLinkPreviewParams; result: TeamLinkPreviewResult };
+  "team_link.redeem": { params: TeamLinkRedeemParams; result: TeamLinkRedeemResult };
 }
 
 export const operationNames = [
@@ -136,11 +169,15 @@ export const operationNames = [
   "appointment.get",
   "appointment.list",
   "appointment.reinstate",
+  "appointment.restore",
   "appointment.update",
   "cost.list",
   "cost.summary",
   "cost.trace",
   "history.list",
+  "invite_link.create",
+  "invite_link.list",
+  "invite_link.revoke",
   "message.delete",
   "message.list",
   "message.post",
@@ -165,10 +202,17 @@ export const operationNames = [
   "push_subscription.remove_expired",
   "response.set",
   "response.summary",
+  "team.add_candidates",
+  "team.add_member",
   "team.create",
   "team.delete",
   "team.delete_preview",
+  "team.leave",
   "team.list",
+  "team.members",
   "team.purge_expired",
+  "team.remove_member",
   "team.rename",
+  "team_link.preview",
+  "team_link.redeem",
 ] as const satisfies readonly (keyof Operations)[];

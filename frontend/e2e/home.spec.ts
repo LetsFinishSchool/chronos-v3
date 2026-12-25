@@ -205,7 +205,7 @@ test.describe("Startseite für Angemeldete", () => {
     await expect(page).toHaveURL(new RegExp(`/termine/${first.id}$`));
   });
 
-  test("ein abgesagter erster Termin wird übersprungen", async ({ page }) => {
+  test("ein entfallender erster Termin wird übersprungen", async ({ page }) => {
     await showHome(page, "filled", FIVE, [
       appointmentEntry({ days: 1, title: "Abgesagt B1", status: "cancelled" }),
       appointmentEntry({ days: 2, title: "Stattfindend B2" }),
@@ -214,7 +214,7 @@ test.describe("Startseite für Angemeldete", () => {
     await expect(page.getByText("Abgesagt B1")).toHaveCount(0);
   });
 
-  test("sind alle geladenen Termine abgesagt, gilt der Leerzustand", async ({ page }) => {
+  test("sind alle geladenen Termine entfallen, gilt der Leerzustand", async ({ page }) => {
     await showHome(page, "filled", FIVE, [appointmentEntry({ days: 1, title: "Abgesagt C1", status: "cancelled" })]);
     await expect(page.getByText(text.noAppointments)).toBeVisible();
     await expect(page.getByText("Abgesagt C1")).toHaveCount(0);

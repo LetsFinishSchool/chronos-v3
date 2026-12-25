@@ -1,0 +1,5 @@
+# [2026-12-23] ingest | plan-feature #72 F-010 Terminnachrichten
+
+- Entscheidungen PO (2026-12-23): Systemnachrichten entstehen im Worker aus dem Ereignis (Verbraucher ruft `message.record_system` als Regel-Akteur auf); eine Benachrichtigung je Nachricht ohne Bündelung und ohne Nachrichtentext; Systemnachrichten für Zeit, Ort, Entfallen und Zurücknahme; Schreiben nur bei geplanten, noch nicht vorbeigegangenen Terminen; kein Bearbeiten; Autor löscht eigene Nachricht (Text entfernt, Platzhalter bleibt); jedes Mitglied außer dem Autor meldet mit Begründung 1 bis 500 Zeichen, Textkopie wird gespeichert, sonst passiert nichts; Löschen und Melden auch nach Ende des Termins.
+- Neu: Stories #419 (löschen) und #420 (melden) unter #72. Tasks #422 (`message.list`), #423 (`message.post`), #424 (Planer), #425 (Wireframe S73), #426 (Systemnachrichten), #427 (`message.report`), #428 (`message.delete`); #138 und #201 neu gefasst (kein eigener Löschzustand fürs Mitlöschen, wie #199).
+- Delegiert: #138, #425. Frontend-Tasks entstehen nach dem Wireframe-Merge. Offen: Veranstaltungen und Terminfindungen (mit F-004).

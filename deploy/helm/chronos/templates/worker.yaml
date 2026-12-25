@@ -32,6 +32,20 @@ spec:
                   key: DATABASE_URL_APP
             {{- include "chronos.oidcEnv" . | nindent 12 }}
             {{- include "chronos.smtpEnv" . | nindent 12 }}
+            {{- if .Values.costs.tariffs }}
+            {{- $entries := list }}
+            {{- range $key, $price := .Values.costs.tariffs }}
+            {{- if and (kindIs "string" $price) (not (regexMatch "^[0-9]+$" $price)) }}
+            {{- fail (printf "costs.tariffs.%s must be a whole number of micro-euros" $key) }}
+            {{- end }}
+            {{- if and (not (kindIs "string" $price)) (lt (float64 $price) 0.0) }}
+            {{- fail (printf "costs.tariffs.%s must not be negative" $key) }}
+            {{- end }}
+            {{- $entries = append $entries (printf "%s=%d" $key (int64 $price)) }}
+            {{- end }}
+            - name: CHRONOS_COST_TARIFFS
+              value: {{ join "," $entries | quote }}
+            {{- end }}
             {{- /* Without a subject the worker has no push channel; with one the secret is required. */ -}}
             {{- with .Values.push.subject }}
             - name: CHRONOS_VAPID_SUBJECT

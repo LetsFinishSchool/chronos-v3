@@ -9,17 +9,22 @@ use std::sync::Arc;
 use axum::{
     Router,
     extract::{Request, State},
-    http::{HeaderValue, StatusCode, header::CACHE_CONTROL},
+    http::{
+        HeaderValue, StatusCode,
+        header::{CACHE_CONTROL, REFERRER_POLICY},
+    },
     middleware::{self, Next},
     response::{IntoResponse, Response},
     routing::{any, get},
 };
 use chronos_core::Frame;
+use chronos_core::guest::GuestStore;
 use tokio::net::TcpListener;
 use tower_http::services::{ServeDir, ServeFile};
 
 mod api;
 mod auth;
+mod guest;
 mod instance;
 
 pub use auth::{Auth, InvalidPublicUrl};
@@ -31,12 +36,19 @@ const API_PREFIX: &str = "/api";
 /// All routes of the web process; the built frontend in `frontend_dir` answers everything else.
 /// Operations run through `frame` (see [`api`]). With `auth` the login endpoints exist
 /// (see [`auth`]); without it (outside production only) nobody can sign in.
+/// `guests` serves the invite-link sessions under `/guest` and the guest cookie of operation calls.
 /// `instance` is what `GET /api/v1/instance` reports, `Instance::default()` for production.
 ///
 /// Unknown page paths get `index.html` with status 200 so the SPA can render its own "not found"
 /// page. Missing assets get a real 404: a stale `index.html` asking for an old hashed script must
 /// not receive HTML.
-pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>, instance: Instance) -> Router {
+pub fn router(
+    frontend_dir: &Path,
+    frame: Frame,
+    auth: Option<Auth>,
+    guests: GuestStore,
+    instance: Instance,
+) -> Router {
     let index = Arc::new(frontend_dir.join(INDEX_FILE));
     // Ohne den Schalter antwortet `ServeDir` auf andere Methoden als GET und HEAD selbst mit einem
     // leeren 405 und erreicht den Fallback nie; kodierte `/api`-Pfade bekämen dann kein Fehlerformat.
@@ -48,7 +60,8 @@ pub fn router(frontend_dir: &Path, frame: Frame, auth: Option<Auth>, instance: I
     if let Some(auth) = &auth {
         app = app.merge(auth::routes(Arc::clone(auth)));
     }
-    app.merge(api::routes(frame, auth, instance))
+    app.merge(guest::routes(guests.clone(), auth.clone()))
+        .merge(api::routes(frame, auth, guests, instance))
         .route(API_PREFIX, any(api::route_not_found))
         .route("/api/", any(api::route_not_found))
         .route("/api/{*path}", any(api::route_not_found))
@@ -62,17 +75,31 @@ const CACHE_REVALIDATE: &str = "no-cache";
 const IMMUTABLE_ASSET_PREFIX: &str = "/_app/immutable/";
 const SERVICE_WORKER_PATH: &str = "/sw.js";
 const SERVICE_WORKER_ALLOWED: &str = "Service-Worker-Allowed";
+/// Seiten, auf denen ein Link-Token im Fragment steht: Sie und alles darunter geben keinen
+/// Referrer heraus (ADR-007).
+const NO_REFERRER_PAGES: &[&str] = &["/gast", "/beitreten", "/gast/zurueck"];
 
 async fn cache_control(request: Request, next: Next) -> Response {
     let path = decode_path(request.uri().path());
     let immutable = path.starts_with(IMMUTABLE_ASSET_PREFIX);
     let service_worker = path == SERVICE_WORKER_PATH;
+    let no_referrer = NO_REFERRER_PAGES.iter().any(|page| {
+        path == *page
+            || path
+                .strip_prefix(page)
+                .is_some_and(|rest| rest.starts_with('/'))
+    });
     let mut response = next.run(request).await;
     let status = response.status();
     if service_worker && status.is_success() {
         response
             .headers_mut()
             .insert(SERVICE_WORKER_ALLOWED, HeaderValue::from_static("/"));
+    }
+    if no_referrer {
+        response
+            .headers_mut()
+            .insert(REFERRER_POLICY, HeaderValue::from_static("no-referrer"));
     }
     let revalidated = status.is_success() || status == StatusCode::NOT_MODIFIED;
     let value = if immutable && revalidated {
@@ -202,12 +229,16 @@ pub async fn serve(
     frontend_dir: &Path,
     frame: Frame,
     auth: Option<Auth>,
+    guests: GuestStore,
     instance: Instance,
     shutdown: impl Future<Output = ()> + Send + 'static,
 ) -> std::io::Result<()> {
-    axum::serve(listener, router(frontend_dir, frame, auth, instance))
-        .with_graceful_shutdown(shutdown)
-        .await
+    axum::serve(
+        listener,
+        router(frontend_dir, frame, auth, guests, instance),
+    )
+    .with_graceful_shutdown(shutdown)
+    .await
 }
 
 #[cfg(test)]
@@ -261,6 +292,12 @@ mod tests {
         Frame::new(pool, Environment::Production)
     }
 
+    fn guests() -> chronos_core::guest::GuestStore {
+        chronos_core::guest::GuestStore::new(
+            db::connect_lazy("postgres://unused@localhost/unused").unwrap(),
+        )
+    }
+
     fn unknown_route_code(body: &[u8]) -> String {
         let body: serde_json::Value = serde_json::from_slice(body).expect("JSON error body");
         assert!(body["correlation_id"].is_string());
@@ -268,16 +305,22 @@ mod tests {
     }
 
     async fn request(frontend: &Frontend, method: Method, path: &str) -> (StatusCode, Vec<u8>) {
-        let response = router(frontend.path(), frame(), None, Instance::default())
-            .oneshot(
-                Request::builder()
-                    .method(method)
-                    .uri(path)
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            guests(),
+            Instance::default(),
+        )
+        .oneshot(
+            Request::builder()
+                .method(method)
+                .uri(path)
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
         let status = response.status();
         let body = to_bytes(response.into_body(), usize::MAX).await.unwrap();
         (status, body.to_vec())
@@ -292,6 +335,7 @@ mod tests {
             frontend.path(),
             frame(),
             None,
+            guests(),
             Instance {
                 label,
                 ..Instance::default()
@@ -344,6 +388,7 @@ mod tests {
                 frontend.path(),
                 frame(),
                 None,
+                guests(),
                 Instance {
                     label: None,
                     vapid_public_key: key.map(str::to_owned),
@@ -377,15 +422,21 @@ mod tests {
     async fn service_worker_is_revalidated_and_may_control_the_whole_origin() {
         let frontend = Frontend::new("service-worker");
         std::fs::write(frontend.path().join("sw.js"), "self.x = 1;\n").unwrap();
-        let response = router(frontend.path(), frame(), None, Instance::default())
-            .oneshot(
-                Request::builder()
-                    .uri("/sw.js")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            guests(),
+            Instance::default(),
+        )
+        .oneshot(
+            Request::builder()
+                .uri("/sw.js")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
         assert_eq!(response.status(), StatusCode::OK);
         assert_eq!(response.headers()["cache-control"], "no-cache");
         assert_eq!(response.headers()["service-worker-allowed"], "/");
@@ -400,11 +451,56 @@ mod tests {
     #[tokio::test]
     async fn other_files_do_not_carry_the_service_worker_header() {
         let frontend = Frontend::new("no-sw-header");
-        let response = router(frontend.path(), frame(), None, Instance::default())
-            .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            guests(),
+            Instance::default(),
+        )
+        .oneshot(Request::builder().uri("/").body(Body::empty()).unwrap())
+        .await
+        .unwrap();
+        assert!(response.headers().get("service-worker-allowed").is_none());
+    }
+
+    #[tokio::test]
+    async fn guest_pages_give_no_referrer_and_other_pages_set_no_policy() {
+        let frontend = Frontend::new("referrer");
+        for path in ["/gast", "/gast/", "/beitreten", "/gast/zurueck", "/%67ast"] {
+            let response = router(
+                frontend.path(),
+                frame(),
+                None,
+                guests(),
+                Instance::default(),
+            )
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
             .await
             .unwrap();
-        assert!(response.headers().get("service-worker-allowed").is_none());
+            assert_eq!(response.status(), StatusCode::OK, "{path}");
+            assert_eq!(
+                response.headers()["referrer-policy"],
+                "no-referrer",
+                "{path}"
+            );
+        }
+        for path in ["/", "/teams", "/gastronomie", "/beitreten-nein"] {
+            let response = router(
+                frontend.path(),
+                frame(),
+                None,
+                guests(),
+                Instance::default(),
+            )
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+            assert!(
+                response.headers().get("referrer-policy").is_none(),
+                "{path}"
+            );
+        }
     }
 
     #[tokio::test]
@@ -501,7 +597,13 @@ mod tests {
         std::fs::create_dir_all(frontend.path().join("_app/immutable")).unwrap();
         std::fs::write(frontend.path().join("_app/immutable/a.js"), ASSET).unwrap();
         let cache = |path: &'static str| {
-            let app = router(frontend.path(), frame(), None, Instance::default());
+            let app = router(
+                frontend.path(),
+                frame(),
+                None,
+                guests(),
+                Instance::default(),
+            );
             async move {
                 let response = app
                     .oneshot(Request::get(path).body(Body::empty()).unwrap())
@@ -562,10 +664,16 @@ mod tests {
         for (key, value) in headers {
             builder = builder.header(*key, *value);
         }
-        let response = router(frontend.path(), frame(), None, Instance::default())
-            .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
-            .await
-            .unwrap();
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            guests(),
+            Instance::default(),
+        )
+        .oneshot(builder.body(Body::from(body.to_owned())).unwrap())
+        .await
+        .unwrap();
         let (parts, body) = response.into_parts();
         let body = to_bytes(body, usize::MAX).await.unwrap();
         (
@@ -606,15 +714,21 @@ mod tests {
     #[tokio::test]
     async fn other_methods_on_the_operations_path_get_the_error_format() {
         let frontend = Frontend::new("op-get");
-        let response = router(frontend.path(), frame(), None, Instance::default())
-            .oneshot(
-                Request::builder()
-                    .uri("/api/v1/operations/team.list")
-                    .body(Body::empty())
-                    .unwrap(),
-            )
-            .await
-            .unwrap();
+        let response = router(
+            frontend.path(),
+            frame(),
+            None,
+            guests(),
+            Instance::default(),
+        )
+        .oneshot(
+            Request::builder()
+                .uri("/api/v1/operations/team.list")
+                .body(Body::empty())
+                .unwrap(),
+        )
+        .await
+        .unwrap();
         let (parts, body) = response.into_parts();
         let body: serde_json::Value =
             serde_json::from_slice(&to_bytes(body, usize::MAX).await.unwrap()).unwrap();
@@ -659,9 +773,17 @@ mod tests {
         let (stop, stopped) = oneshot::channel::<()>();
         let dir = frontend.path().to_owned();
         let server = tokio::spawn(async move {
-            serve(listener, &dir, frame(), None, Instance::default(), async {
-                let _ = stopped.await;
-            })
+            serve(
+                listener,
+                &dir,
+                frame(),
+                None,
+                guests(),
+                Instance::default(),
+                async {
+                    let _ = stopped.await;
+                },
+            )
             .await
         });
 

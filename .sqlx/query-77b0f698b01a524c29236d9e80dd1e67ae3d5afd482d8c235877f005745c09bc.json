@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE appointment SET deleted_at = NULL, deletion_group_id = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "77b0f698b01a524c29236d9e80dd1e67ae3d5afd482d8c235877f005745c09bc"
+}

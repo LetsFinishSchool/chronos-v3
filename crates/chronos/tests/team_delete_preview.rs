@@ -151,10 +151,8 @@ async fn member_of_only_a_sub_team_sees_only_its_appointments(pool: PgPool) {
         preview(&frame, &member, soprano).await.unwrap()["appointments"],
         1
     );
-    assert_eq!(
-        preview(&frame, &member, choir).await.unwrap()["appointments"],
-        2
-    );
+    let error = preview(&frame, &member, choir).await.unwrap_err();
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
 }
 
 #[sqlx::test]
@@ -175,7 +173,7 @@ async fn deleted_branch_is_not_counted(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_only_a_sub_team_may_preview_the_parent(pool: PgPool) {
+async fn member_of_only_a_sub_team_may_not_preview_the_parent(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let member = frame.test_actor(ActorKind::Person).await.unwrap();
     let club = insert_team(&pool, "Verein", None).await;
@@ -183,10 +181,8 @@ async fn member_of_only_a_sub_team_may_preview_the_parent(pool: PgPool) {
     let soprano = insert_team(&pool, "Sopran", Some(choir)).await;
     join(&pool, soprano, &member).await;
 
-    assert_eq!(
-        preview(&frame, &member, club).await.unwrap(),
-        json!({ "id": club, "name": "Verein", "sub_teams": 2, "appointments": 0 })
-    );
+    let error = preview(&frame, &member, club).await.unwrap_err();
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
     assert_eq!(
         preview(&frame, &member, soprano).await.unwrap()["sub_teams"],
         0
