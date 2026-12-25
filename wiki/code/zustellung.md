@@ -11,6 +11,10 @@ sources:
   - issue:#424
   - crates/domain/src/notifications/messages.rs
   - crates/chronos/tests/notification_messages.rs
+  - issue:#462
+  - crates/domain/src/notifications/members.rs
+  - crates/chronos/tests/notification_members.rs
+  - crates/chronos/tests/worker/members.rs
   - crates/domain/src/notifications/appointments.rs
   - crates/chronos/tests/notification_appointments.rs
   - crates/chronos/tests/worker/appointments.rs
@@ -133,6 +137,15 @@ pending, sending --mark_skipped--> skipped
 - **Texte:** `notification-message-posted-title|body` in `i18n/{de,en}/notifications.ftl`.
 - **Tests:** `tests/notification_messages.rs` (Empfänger, Unter-Team ohne Vererbung, Autor ausgeschlossen, Wiederholung, eine Zeile je Nachricht, kein Text, gelöschte Nachricht und gelöschter Termin), `tests/worker/appointments.rs` (Ende-zu-Ende bis `sent`, Sprache de/en).
 - **Stolperstein:** Ein Testbinary braucht `use chronos_domain as _;`, sonst fehlt die Operation (`UnknownOperation`). Ist Port 54329 belegt, eigene Datenbank starten (siehe `nachrichten.md`).
+
+## Mitglieder-Ereignisse (#462)
+- **Planer** `MemberAddedPlanner`, `MemberRemovedPlanner`, `MemberLeftPlanner` in `domain/notifications/members.rs` (`register_planner!`). Ohne Vorarbeit im Worker: `planned_events()` kennt sie.
+- **Empfänger** (Annahme der Planung nach M-004, Vorschlag `proposals/2026-12-25-benachrichtigung-mitglieder-m004.md`): `team.member_added` die hinzugefügte Person; `team.member_removed` die entfernte Person und die übrigen **direkten** Mitglieder (`person_members_of`, keine Vererbung seit #481, daher auch keine „über Unter-Team“); `team.member_left` die übrigen direkten Mitglieder. Nie Gäste, nie `outbox.actor`. Gelöschtes Team: nichts geplant.
+- **Beitritt per Link:** Die beitretende Person bekommt die Meldung ebenfalls (M-004 „Linkbeitritt“ → betroffene Person). Wer ein Mitglied entfernt (auch sich selbst) oder geht, bekommt keine.
+- **Parameter:** `team_id`, `team`, `person` und `person_known` (Betroffene), `actor` und `actor_known`, `url` (`/teams/<id>`). Fehlt ein Anzeigename, sagen die Texte „Jemand“/„ein Mitglied“ (`*_known` als Selektor).
+- **Texte:** `notification-team-member-added|removed|left-title|body` in `i18n/{de,en}/notifications.ftl`; Parität sichert `catalog_parity`.
+- **Tests:** `tests/notification_members.rs` (Empfänger je Ereignis, Wiederholung, Gäste, Linkbeitritt, gelöschtes Team), `tests/worker/members.rs` (Sprache, Ende-zu-Ende bis `sent`, kein zweiter Versand).
+- **Stolperstein:** Ein Testbinary, das nur Operationen über den Rahmen ruft, braucht einen `use chronos_domain::…`, sonst fehlt `team.add_member` im Verzeichnis (`UnknownOperation`).
 
 ## Auswertung per SQL (#333)
 Nur für den Betreiber, ohne Operation und Oberfläche (Entscheidung PO 2026-12-18). Migration `20261223100000_notification_log_views.sql` legt zwei Sichten an; `chronos_app` darf nur lesen (die Default-Privilegien vergeben auch Schreibrechte auf Sichten, die Migration entzieht sie).
