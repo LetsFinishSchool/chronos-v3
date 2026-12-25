@@ -280,6 +280,7 @@ async fn only_the_rule_runs_it_and_http_cannot_reach_it(pool: PgPool) {
         std::path::Path::new("/nonexistent-frontend"),
         frame,
         None,
+        chronos_core::guest::GuestStore::new(pool.clone()),
         chronos_web::Instance::default(),
     );
     let request = Request::builder()

@@ -20,7 +20,40 @@ async fn new_team(pool: &PgPool, name: &str, parent: Option<Uuid>) -> Uuid {
         .unwrap()
 }
 
+/// Ein Gast zählt nur als Mitglied, solange sein Link gilt (#447): Er bekommt den Team-Link,
+/// über den er beigetreten wäre, und eine Gast-Sitzung dazu.
+async fn bind_guest_to_valid_link(pool: &PgPool, team: Uuid, guest: &Principal) {
+    let creator: Uuid =
+        sqlx::query_scalar("INSERT INTO person (kind) VALUES ('person') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let link: Uuid = sqlx::query_scalar(
+        "INSERT INTO invite_link (kind, team_id, token_hash, created_by, expires_at) \
+         VALUES ('team', $1, sha256(gen_random_uuid()::text::bytea), $2, \
+                 now() + interval '30 days') RETURNING id",
+    )
+    .bind(team)
+    .bind(creator)
+    .fetch_one(pool)
+    .await
+    .unwrap();
+    sqlx::query(
+        "INSERT INTO guest (person_id, link_id, session_hash, return_hash) \
+         VALUES ($1, $2, sha256(gen_random_uuid()::text::bytea), \
+                 sha256(gen_random_uuid()::text::bytea))",
+    )
+    .bind(guest.id().uuid())
+    .bind(link)
+    .execute(pool)
+    .await
+    .unwrap();
+}
+
 async fn join(pool: &PgPool, team: Uuid, member: &Principal) {
+    if member.kind() == chronos_core::ActorKind::Guest {
+        bind_guest_to_valid_link(pool, team, member).await;
+    }
     teams::add_member(
         &mut pool.acquire().await.unwrap(),
         TeamId::new(team),
@@ -377,7 +410,7 @@ async fn default_and_maximum_limit(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_sees_the_messages_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_does_not_see_the_messages_of_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let parent = new_team(&pool, "Chor", None).await;
     let child = new_team(&pool, "Alt", Some(parent)).await;
@@ -386,8 +419,10 @@ async fn member_of_a_sub_team_sees_the_messages_of_the_parent_team(pool: PgPool)
     join(&pool, child, &member).await;
     say(&pool, appointment, &member, "hallo", 1).await;
 
-    let page = list(&frame, &member, appointment, json!({})).await.unwrap();
-    assert_eq!(bodies(&page), ["hallo"]);
+    let error = list(&frame, &member, appointment, json!({}))
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

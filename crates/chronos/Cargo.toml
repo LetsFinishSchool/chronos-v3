@@ -30,6 +30,8 @@ axum.workspace = true
 # Für die Prüfung der Konfiguration der Anmeldung (src/auth_config.rs).
 base64.workspace = true
 chronos-adapters = { workspace = true, features = ["test-support"] }
+# Für den Ende-zu-Ende-Test des E-Mail-Kanals im Worker (tests/worker/delivery.rs).
+chronos-channels = { workspace = true, features = ["test-support"] }
 tower.workspace = true
 url.workspace = true
 # Für den Architekturtest (tests/architecture.rs).

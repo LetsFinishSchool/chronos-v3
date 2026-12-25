@@ -1,0 +1,55 @@
+---
+source: crates/chronos/tests/appointment_restore.rs
+expression: restore
+---
+{
+  "description": "Restores a deleted appointment within 30 days of its deletion, with its status and all answers unchanged. Members of the team may restore; non-members, unknown identifiers, appointments that are not deleted, appointments whose retention period is over and appointments of deleted teams (they only return together with their team) all get the same `not_found`.",
+  "mode": "write",
+  "name": "appointment.restore",
+  "params": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the deleted appointment to restore."
+      }
+    },
+    "required": [
+      "id"
+    ],
+    "title": "RestoreAppointment",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "id": {
+        "$ref": "#/$defs/AppointmentId"
+      },
+      "title": {
+        "description": "Title of the restored appointment, for the confirmation message.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "id",
+      "title"
+    ],
+    "title": "AppointmentRestored",
+    "type": "object"
+  }
+}

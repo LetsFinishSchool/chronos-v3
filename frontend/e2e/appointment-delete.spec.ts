@@ -60,14 +60,14 @@ test.describe("Termin löschen", () => {
     }
   });
 
-  test("auch ein abgesagter Termin lässt sich löschen; der Dialog verweist nicht auf „Stattdessen absagen“", async ({ page, request }) => {
+  test("auch ein entfallender Termin lässt sich löschen; der Dialog verweist nicht auf „Stattdessen entfallen lassen“", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await cancelAppointmentViaApi(request, baseURL, fixture.id);
       await openDetail(page, fixture);
       const dialog = await openDelete(page, fixture.title);
-      await expect(dialog.getByText("Dieser Termin ist bereits abgesagt.")).toBeVisible();
-      await expect(dialog.getByRole("button", { name: "Stattdessen absagen" })).toHaveCount(0);
+      await expect(dialog.getByText("Dieser Termin entfällt bereits.")).toBeVisible();
+      await expect(dialog.getByRole("button", { name: "Stattdessen entfallen lassen" })).toHaveCount(0);
       await dialog.getByRole("button", { name: "Termin löschen" }).click();
 
       await expect(page.getByRole("status").filter({ hasText: "Termin gelöscht" })).toBeVisible();
@@ -78,16 +78,16 @@ test.describe("Termin löschen", () => {
     }
   });
 
-  test("„Stattdessen absagen“ schließt den Dialog und öffnet den zum Absagen", async ({ page, request }) => {
+  test("„Stattdessen entfallen lassen“ schließt den Dialog und öffnet den zum Entfallenlassen", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       const dialog = await openDelete(page, fixture.title);
-      await dialog.getByRole("button", { name: "Stattdessen absagen" }).click();
-      const cancel = page.getByRole("dialog", { name: `Termin „${fixture.title}“ absagen?` });
+      await dialog.getByRole("button", { name: "Stattdessen entfallen lassen" }).click();
+      const cancel = page.getByRole("dialog", { name: `Termin „${fixture.title}“ entfallen lassen?` });
       await expect(cancel).toBeVisible();
       await expect(page.getByRole("dialog")).toHaveCount(1);
-      await expect(cancel.getByRole("button", { name: "Nicht absagen" })).toBeFocused();
+      await expect(cancel.getByRole("button", { name: "Termin behalten" })).toBeFocused();
       expect(deletedAt(fixture.id)).toBe("f");
     } finally {
       fixture.cleanup();
@@ -131,13 +131,13 @@ test.describe("Termin löschen", () => {
     }
   });
 
-  test("Menü: „Löschen“ steht nach „Absagen“ und ist per Tastatur erreichbar", async ({ page, request }) => {
+  test("Menü: „Löschen“ steht nach „Entfallen lassen“ und ist per Tastatur erreichbar", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
       await openDetail(page, fixture);
       await moreButton(page, fixture.title).focus();
       await page.keyboard.press("Enter");
-      await expect(page.getByRole("menuitem", { name: /^Absagen/ })).toBeFocused();
+      await expect(page.getByRole("menuitem", { name: /^Entfallen lassen/ })).toBeFocused();
       await page.keyboard.press("ArrowDown");
       const item = page.getByRole("menuitem", { name: /^Löschen/ });
       await expect(item).toBeFocused();

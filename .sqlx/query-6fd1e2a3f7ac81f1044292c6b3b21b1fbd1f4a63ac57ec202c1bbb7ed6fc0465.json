@@ -1,0 +1,76 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT l.id, l.kind, p.display_name AS created_by,\n                      (extract(epoch FROM l.created_at) * 1000000)::bigint AS \"created_micros!\",\n                      (extract(epoch FROM COALESCE(l.expires_at,\n                              a.ends_at + $4::bigint * interval '1 hour')) * 1000000)::bigint\n                          AS expires_micros,\n                      CASE WHEN l.revoked_at IS NOT NULL THEN 'revoked'\n                           WHEN COALESCE(l.expires_at,\n                                         a.ends_at + $4::bigint * interval '1 hour') > now()\n                           THEN 'active'\n                           ELSE 'expired' END AS \"state!\"\n               FROM invite_link l\n               JOIN person p ON p.id = l.created_by\n               LEFT JOIN appointment a ON a.id = l.appointment_id\n               WHERE ($1::uuid IS NULL OR l.team_id = $1)\n                 AND ($2::uuid IS NULL OR l.appointment_id = $2)\n               ORDER BY l.created_at DESC, l.id\n               LIMIT $3",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "kind",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "invite_link",
+            "name": "kind"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "created_by",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 3,
+        "name": "created_micros!",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 4,
+        "name": "expires_micros",
+        "type_info": "Int8",
+        "origin": "Expression"
+      },
+      {
+        "ordinal": 5,
+        "name": "state!",
+        "type_info": "Text",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      false,
+      true,
+      null,
+      null,
+      null
+    ]
+  },
+  "hash": "6fd1e2a3f7ac81f1044292c6b3b21b1fbd1f4a63ac57ec202c1bbb7ed6fc0465"
+}

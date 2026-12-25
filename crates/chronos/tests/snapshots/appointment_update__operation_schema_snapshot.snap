@@ -3,7 +3,7 @@ source: crates/chronos/tests/appointment_update.rs
 expression: update
 ---
 {
-  "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of (directly or through a sub-team). Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
+  "description": "Changes title, description, location, start or end of a planned appointment in a team the caller is a member of. Omitted fields stay as they are. Kind, team and time zone cannot be changed. A cancelled appointment cannot be changed. A no-op if nothing changes.",
   "mode": "write",
   "name": "appointment.update",
   "params": {

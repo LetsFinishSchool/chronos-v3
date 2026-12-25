@@ -6,6 +6,9 @@
 
 mod email;
 
+#[cfg(any(test, feature = "test-support"))]
+pub mod testing;
+
 pub use email::{EmailChannel, EmailConfigError, SmtpConfig, SmtpLogin, SmtpTls};
 
 use std::error::Error;

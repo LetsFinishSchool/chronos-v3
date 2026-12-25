@@ -1,0 +1,75 @@
+---
+source: crates/chronos/tests/team_add_member.rs
+expression: operation_description(name)
+---
+{
+  "description": "Adds a person directly to a sub-team. Only for sub-teams (a root team gives a `validation_error` on field `team_id` with reason `no_parent`; root teams are joined by link only) and only people who are members of the direct parent team: any other person, a guest or an unknown identifier gives a `validation_error` on field `person` with reason `not_in_parent`. The caller must have their own membership in the sub-team; non-members, guests, unknown identifiers and deleted teams get `not_found`. Adding a person who is already a member changes nothing and answers `added: false`.",
+  "mode": "write",
+  "name": "team.add_member",
+  "params": {
+    "$defs": {
+      "PersonId": {
+        "description": "Identifier of a person or guest.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "Parameters of `team.add_member`.",
+    "properties": {
+      "person_id": {
+        "$ref": "#/$defs/PersonId",
+        "description": "Identifier of the person to add; must be a member of the parent team."
+      },
+      "team_id": {
+        "$ref": "#/$defs/TeamId",
+        "description": "Identifier of the sub-team."
+      }
+    },
+    "required": [
+      "team_id",
+      "person_id"
+    ],
+    "title": "AddMember",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "PersonId": {
+        "description": "Identifier of a person or guest.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "TeamId": {
+        "description": "Identifier of a team.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "added": {
+        "description": "`false` if the person already had their own membership in the team; nothing changed then.",
+        "type": "boolean"
+      },
+      "person_id": {
+        "$ref": "#/$defs/PersonId"
+      },
+      "team_id": {
+        "$ref": "#/$defs/TeamId"
+      }
+    },
+    "required": [
+      "team_id",
+      "person_id",
+      "added"
+    ],
+    "title": "MemberAdded",
+    "type": "object"
+  }
+}

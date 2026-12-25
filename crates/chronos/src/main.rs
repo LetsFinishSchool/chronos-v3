@@ -27,6 +27,7 @@ use tokio_util::sync::CancellationToken;
 use tracing::{info, warn};
 use tracing_subscriber::EnvFilter;
 
+mod cost_config;
 mod delivery_config;
 mod heartbeat_config;
 mod purge_config;
@@ -38,8 +39,8 @@ mod smtp_config;
 // nicht kennt.
 use chronos_domain::notifications::planned_events;
 
-use chronos_channels::EmailChannel;
-use chronos_core::costs::NoopCostSink;
+use chronos_channels::{EmailChannel, PushChannel};
+use chronos_core::costs::{CostRecorder, CostSink, RecordingCostSink};
 // Platzhalter, bis das Zusammenstecken die Abhängigkeiten nutzt (`unused_crate_dependencies`).
 use chronos_core as _;
 
@@ -229,8 +230,9 @@ async fn serve() -> Result<(), Failure> {
     chronos_web::serve(
         listener,
         &frontend,
-        Frame::new(pool, environment),
+        Frame::new(pool.clone(), environment),
         auth,
+        chronos_core::guest::GuestStore::new(pool),
         instance,
         shutdown,
     )
@@ -312,17 +314,33 @@ fn shutdown_on_signal() -> Result<CancellationToken, Failure> {
 
 /// Ohne `CHRONOS_SMTP_HOST` startet der Worker trotzdem; der Kanal fehlt dann (#323 ordnet
 /// Benachrichtigungen ohne Kanal zu).
-fn email_channel(
+fn email_channel<S: CostSink>(
     get: impl Fn(&str) -> Option<String>,
-) -> Result<Option<EmailChannel<NoopCostSink>>, Failure> {
+    costs: S,
+) -> Result<Option<EmailChannel<S>>, Failure> {
     let Some(config) = smtp_config::from_env(get).map_err(Failure::Config)? else {
         warn!("email channel is off: {} is not set", smtp_config::ENV_HOST);
         return Ok(None);
     };
-    let channel =
-        EmailChannel::new(&config, NoopCostSink).map_err(|e| Failure::Config(e.to_string()))?;
+    let channel = EmailChannel::new(&config, costs).map_err(|e| Failure::Config(e.to_string()))?;
     info!("email channel is configured");
     Ok(Some(channel))
+}
+
+/// Jeder gebaute Kanal wird angemeldet. Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`,
+/// und der Zustelllauf warnt beim Start.
+fn delivery_channels<S: CostSink + 'static>(
+    email: Option<EmailChannel<S>>,
+    push: Option<PushChannel<S>>,
+) -> ChannelRegistry {
+    let mut channels = ChannelRegistry::new();
+    if let Some(email) = email {
+        channels.register(email);
+    }
+    if let Some(push) = push {
+        channels.register(push);
+    }
+    channels
 }
 
 async fn worker() -> Result<(), Failure> {
@@ -341,16 +359,17 @@ async fn worker() -> Result<(), Failure> {
     let purge = purge_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
     let delivery = delivery_config::from_env(|name| std::env::var(name).ok(), config.poll_interval)
         .map_err(Failure::Config)?;
-    let email = email_channel(|name| std::env::var(name).ok())?;
-    let push = push_config::load(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    let tariffs =
+        cost_config::from_env(|name| std::env::var(name).ok()).map_err(Failure::Config)?;
+    let pool = ensure_schema().await?;
+    let costs = RecordingCostSink::new(CostRecorder::new(pool.clone()), tariffs);
+    let email = email_channel(|name| std::env::var(name).ok(), costs.clone())?;
+    let push =
+        push_config::load(|name| std::env::var(name).ok(), costs).map_err(Failure::Config)?;
     if push.is_none() {
         warn!("push channel is off: CHRONOS_VAPID_PRIVATE_KEY is not set");
     }
-    let pool = ensure_schema().await?;
     let shutdown = shutdown_on_signal()?;
-    // Der Zustelllauf (#323) übernimmt die Kanäle; bis dahin wird nur geprüft, dass die
-    // Konfiguration sich in einen Kanal umsetzen lässt.
-    drop(email);
     // The worker never uses the test principal; the rule actor works in every environment.
     let frame = Frame::new(pool.clone(), Environment::Production);
     // Events without a planner and without an entry in the log list count as "no consumer".
@@ -365,11 +384,7 @@ async fn worker() -> Result<(), Failure> {
     let outbox = Outbox::new(pool.clone());
     let processing = chronos_worker::run(&outbox, &registry, &config, shutdown.clone());
     let purging = run_purge(&frame, &purge, shutdown.clone());
-    // Ohne angemeldeten Kanal bleiben dessen Zeilen `pending`, und der Lauf warnt beim Start.
-    let mut channels = ChannelRegistry::new();
-    if let Some(push) = push {
-        channels.register(push);
-    }
+    let channels = delivery_channels(email, push);
     let public_url = std::env::var(ENV_PUBLIC_URL).unwrap_or_default();
     if public_url.trim().is_empty() {
         warn!("{ENV_PUBLIC_URL} is not set: links in mails will be relative and unusable");
@@ -433,7 +448,9 @@ mod tests {
 
     use clap::CommandFactory;
 
-    use super::{Cli, email_channel, worker_config};
+    use chronos_core::costs::NoopCostSink;
+
+    use super::{Cli, delivery_channels, email_channel, worker_config};
 
     #[test]
     fn cli_definition_is_consistent() {
@@ -442,28 +459,58 @@ mod tests {
 
     #[test]
     fn the_worker_starts_without_an_email_channel_when_no_smtp_host_is_set() {
-        assert!(email_channel(|_| None).unwrap().is_none());
+        assert!(email_channel(|_| None, NoopCostSink).unwrap().is_none());
     }
 
     #[test]
     fn the_email_channel_is_built_from_a_complete_configuration() {
-        let channel = email_channel(|name| match name {
-            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
-            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
-            _ => None,
-        });
+        let channel = email_channel(
+            |name| match name {
+                "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+                "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+                _ => None,
+            },
+            NoopCostSink,
+        );
 
         assert!(channel.unwrap().is_some());
     }
 
     #[test]
+    fn a_built_email_channel_is_registered_for_delivery() {
+        let email = email_channel(
+            |name| match name {
+                "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+                "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+                _ => None,
+            },
+            NoopCostSink,
+        )
+        .unwrap();
+
+        assert_eq!(delivery_channels(email, None).names(), ["email"]);
+    }
+
+    #[test]
+    fn without_any_built_channel_none_is_registered() {
+        assert!(
+            delivery_channels::<NoopCostSink>(None, None)
+                .names()
+                .is_empty()
+        );
+    }
+
+    #[test]
     fn a_ca_file_that_cannot_be_read_stops_the_email_channel() {
-        let error = email_channel(|name| match name {
-            "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
-            "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
-            "CHRONOS_SMTP_CA_FILE" => Some("/nonexistent/ca.crt".to_owned()),
-            _ => None,
-        })
+        let error = email_channel(
+            |name| match name {
+                "CHRONOS_SMTP_HOST" => Some("smtp.example.org".to_owned()),
+                "CHRONOS_SMTP_FROM" => Some("chronos@example.org".to_owned()),
+                "CHRONOS_SMTP_CA_FILE" => Some("/nonexistent/ca.crt".to_owned()),
+                _ => None,
+            },
+            NoopCostSink,
+        )
         .err()
         .expect("refused");
 

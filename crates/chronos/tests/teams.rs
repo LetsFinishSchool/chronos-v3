@@ -94,12 +94,48 @@ async fn lists_nothing_without_membership(pool: PgPool) {
     assert!(teams::teams_of(&mut conn, person).await.unwrap().is_empty());
 }
 
-async fn insert_guest(pool: &PgPool) -> PersonId {
+/// Ein Gast mit gültigem Team-Link: Seine Mitgliedschaften zählen nur, solange der Link gilt
+/// (#447). Gibt Gast und Kennung des Links zurück.
+async fn insert_guest_with_link(pool: &PgPool) -> (PersonId, Uuid) {
+    let creator: Uuid =
+        sqlx::query_scalar("INSERT INTO person (kind) VALUES ('person') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let team: Uuid =
+        sqlx::query_scalar("INSERT INTO team (name) VALUES ('Einladung') RETURNING id")
+            .fetch_one(pool)
+            .await
+            .unwrap();
+    let link: Uuid = sqlx::query_scalar(
+        "INSERT INTO invite_link (kind, team_id, token_hash, created_by, expires_at) \
+         VALUES ('team', $1, sha256(gen_random_uuid()::text::bytea), $2, \
+                 now() + interval '30 days') RETURNING id",
+    )
+    .bind(team)
+    .bind(creator)
+    .fetch_one(pool)
+    .await
+    .unwrap();
     let id: Uuid = sqlx::query_scalar("INSERT INTO person (kind) VALUES ('guest') RETURNING id")
         .fetch_one(pool)
         .await
         .unwrap();
-    PersonId::new(id)
+    sqlx::query(
+        "INSERT INTO guest (person_id, link_id, session_hash, return_hash) \
+         VALUES ($1, $2, sha256(gen_random_uuid()::text::bytea), \
+                 sha256(gen_random_uuid()::text::bytea))",
+    )
+    .bind(id)
+    .bind(link)
+    .execute(pool)
+    .await
+    .unwrap();
+    (PersonId::new(id), link)
+}
+
+async fn insert_guest(pool: &PgPool) -> PersonId {
+    insert_guest_with_link(pool).await.0
 }
 
 async fn insert_team(pool: &PgPool, name: &str, parent: Option<TeamId>) -> TeamId {
@@ -155,7 +191,7 @@ async fn member_of(pool: &PgPool, person: PersonId, candidates: &[TeamId]) -> Ve
 }
 
 #[sqlx::test]
-async fn person_in_a_grandchild_is_member_of_all_ancestors_but_not_of_siblings(pool: PgPool) {
+async fn person_in_a_grandchild_is_member_of_that_team_only(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -178,11 +214,11 @@ async fn person_in_a_grandchild_is_member_of_all_ancestors_but_not_of_siblings(p
     )
     .await;
 
-    assert_eq!(answers, [true, true, true, true, false, false, false]);
+    assert_eq!(answers, [true, false, false, false, false, false, false]);
 }
 
 #[sqlx::test]
-async fn membership_is_not_inherited_downwards(pool: PgPool) {
+async fn membership_has_no_effect_on_other_teams_of_the_tree(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -197,7 +233,73 @@ async fn membership_is_not_inherited_downwards(pool: PgPool) {
     )
     .await;
 
-    assert_eq!(answers, [true, true, false, false]);
+    assert_eq!(answers, [false, true, false, false]);
+}
+
+#[sqlx::test]
+async fn a_guest_membership_ends_with_its_link_everywhere(pool: PgPool) {
+    let (guest, link) = insert_guest_with_link(&pool).await;
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, guest)
+        .await
+        .unwrap();
+    assert!(
+        teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        teams::lock_member_team_shared(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert_eq!(teams::teams_of(&mut conn, guest).await.unwrap().len(), 1);
+
+    sqlx::query("UPDATE invite_link SET revoked_at = now() WHERE id = $1")
+        .bind(link)
+        .execute(&pool)
+        .await
+        .unwrap();
+
+    assert!(
+        !teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        !teams::lock_member_team_shared(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(
+        teams::lock_member_team(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+            .is_none()
+    );
+    assert!(teams::teams_of(&mut conn, guest).await.unwrap().is_empty());
+}
+
+#[sqlx::test]
+async fn a_guest_row_without_a_guest_session_is_no_member(pool: PgPool) {
+    let id: Uuid = sqlx::query_scalar("INSERT INTO person (kind) VALUES ('guest') RETURNING id")
+        .fetch_one(&pool)
+        .await
+        .unwrap();
+    let guest = PersonId::new(id);
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, guest)
+        .await
+        .unwrap();
+
+    assert!(
+        !teams::is_member(&mut conn, guest, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+    assert!(teams::teams_of(&mut conn, guest).await.unwrap().is_empty());
 }
 
 #[sqlx::test]
@@ -229,7 +331,7 @@ async fn guest_is_member_only_of_the_teams_with_its_own_row(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn deleted_teams_do_not_count_neither_as_membership_nor_as_a_path(pool: PgPool) {
+async fn deleted_teams_do_not_count_as_membership(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -261,12 +363,12 @@ async fn unknown_team_has_no_members(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn teams_of_lists_inherited_teams_once_sorted_by_name_then_id(pool: PgPool) {
+async fn teams_of_lists_the_teams_with_an_own_row_sorted_by_name_then_id(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let twin = insert_team(&pool, "Chor", Some(tree.club)).await;
     let mut conn = pool.acquire().await.unwrap();
-    // Zwei Wege zum Chor (über Sopran 1 und über Alt) und ein direkter Eintrag im Verein.
+    // Der Chor selbst hat keine Zeile, sein gleichnamiger Zwilling schon.
     for team in [tree.soprano_one, tree.alto, tree.club, twin] {
         teams::add_member(&mut conn, team, person).await.unwrap();
     }
@@ -274,21 +376,12 @@ async fn teams_of_lists_inherited_teams_once_sorted_by_name_then_id(pool: PgPool
     let listed = teams::teams_of(&mut conn, person).await.unwrap();
 
     let names: Vec<_> = listed.iter().map(|team| team.name.as_str()).collect();
-    assert_eq!(
-        names,
-        ["Alt", "Chor", "Chor", "Sopran", "Sopran 1", "Verein"]
-    );
-    let same_name: Vec<_> = listed
-        .iter()
-        .filter(|team| team.name == "Chor")
-        .map(|team| team.id.uuid())
-        .collect();
-    assert!(same_name.is_sorted());
-    assert!(same_name.contains(&tree.choir.uuid()) && same_name.contains(&twin.uuid()));
+    assert_eq!(names, ["Alt", "Chor", "Sopran 1", "Verein"]);
+    assert_eq!(listed[1].id, twin);
 }
 
 #[sqlx::test]
-async fn a_deleted_intermediate_team_is_no_path_to_the_living_parent(pool: PgPool) {
+async fn a_deleted_intermediate_team_does_not_affect_the_living_team_with_a_row(pool: PgPool) {
     let person = insert_person(&pool).await;
     let tree = tree(&pool).await;
     let mut conn = pool.acquire().await.unwrap();
@@ -330,7 +423,7 @@ async fn creates_a_team_below_a_parent(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn shared_lock_follows_the_membership_rule_including_inheritance(pool: PgPool) {
+async fn shared_lock_follows_the_membership_rule(pool: PgPool) {
     let person = insert_person(&pool).await;
     let guest = insert_guest(&pool).await;
     let tree = tree(&pool).await;
@@ -358,7 +451,7 @@ async fn shared_lock_follows_the_membership_rule_including_inheritance(pool: PgP
         );
     }
 
-    assert_eq!(answers, [true, true, false, true, false, false]);
+    assert_eq!(answers, [true, false, false, true, false, false]);
 }
 
 #[sqlx::test]
