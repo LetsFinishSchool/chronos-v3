@@ -61,6 +61,7 @@
     } else if (result.kind === "not-permitted") {
       phase = "gone";
       onstale();
+      void tick().then(() => document.querySelector<HTMLElement>("[data-member-add-close]")?.focus());
     } else {
       phase = "error";
     }
@@ -81,7 +82,14 @@
   }
 
   $effect(() => {
-    if (!open) return;
+    if (!open) {
+      // Eine noch wartende Suche gehört zu einem Dialog, der nicht mehr da ist.
+      untrack(() => {
+        clearTimeout(timer);
+        session += 1;
+      });
+      return;
+    }
     untrack(() => {
       reset();
       void load("");
