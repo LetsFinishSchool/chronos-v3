@@ -131,6 +131,7 @@ team-member-remove-title = „{ $name }“ entfernen?
 team-member-remove-text = „{ $name }“ sieht das Team danach nicht mehr und wird benachrichtigt. Die übrigen Mitglieder werden ebenfalls benachrichtigt.
 team-member-remove-text-guest = Der Gast verliert den Zugang zum Team. Die Mitglieder des Teams werden benachrichtigt.
 team-member-remove-error = „{ $name }“ konnte nicht entfernt werden. Bitte erneut versuchen.
+team-member-remove-last = Das letzte Mitglied kann nicht entfernt werden.
 team-member-remove-gone = „{ $name }“ ist nicht mehr im Team. Die Liste wird neu geladen.
 team-member-removed = „{ $name }“ wurde aus dem Team entfernt.
 team-leave-title = Team „{ $name }“ verlassen?

@@ -27,13 +27,14 @@
   let heading = $state<HTMLElement>();
   let alert = $state<HTMLElement>();
   let notice = $state<string>();
+  let noticeAlert = $state<HTMLElement>();
+  // Für „Verlassen“ nach einem Neuladen, das die Seite inzwischen auf „nicht gefunden“ gestellt hat.
+  let knownName = "";
   let removeOpen = $state(false);
   let removing = $state<Member>();
   let leaveOpen = $state(false);
   // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
   let pendingNotice: string | undefined;
-  // Nach dem Entfernen ist der Auslöser weg; der Fokus geht an die Nachbarzeile.
-  let removeOrder: string[] = [];
   let removedId: string | undefined;
   let latest = 0;
 
@@ -57,6 +58,7 @@
     if (mine !== latest) return false;
     if (silent && next.kind === "error") return true;
     view = next;
+    if (next.kind === "ready") knownName = next.team.name;
     return true;
   }
 
@@ -84,7 +86,6 @@
   }
 
   function openRemove(event: MouseEvent, member: Member) {
-    removeOrder = [...document.querySelectorAll<HTMLElement>("[data-member-remove]")].map((button) => button.dataset.memberRemove!);
     removing = member;
     removedId = undefined;
     notice = undefined;
@@ -103,15 +104,8 @@
     notice = pendingNotice;
     pendingNotice = undefined;
     void tick().then(() => {
-      if (removedId) {
-        const index = removeOrder.indexOf(removedId);
-        const neighbours = [...removeOrder.slice(index + 1), ...removeOrder.slice(0, index).reverse()];
-        for (const neighbour of neighbours) {
-          const button = document.querySelector<HTMLElement>(`[data-member-remove="${neighbour}"]`);
-          if (button) return button.focus();
-        }
-        return heading?.focus();
-      }
+      // Die Zeile mit dem Auslöser gibt es nicht mehr; der Fokus geht auf die Meldung.
+      if (removedId) return (noticeAlert ?? heading)?.focus();
       // Ohne Entfernen (Abbrechen, Fehler, schon weg): zurück an den Auslöser, sonst an die Überschrift.
       const trigger = removing ? document.querySelector<HTMLElement>(`[data-member-remove="${removing.personId}"]`) : null;
       (trigger ?? heading)?.focus();
@@ -132,8 +126,7 @@
 
   // Die Seite gibt es für die Person danach nicht mehr: Die Teamliste meldet es.
   async function left() {
-    if (view.kind !== "ready") return;
-    flash(t("team-left", { name: view.team.name }));
+    flash(t("team-left", { name: knownName }));
     await goto("/teams");
   }
 
@@ -148,7 +141,7 @@
   <a class="back" href="/teams"><Icon icon={ChevronLeft} size="sm" />{t("team-page-back")}</a>
 
   {#if notice && view.kind === "ready"}
-    <div class="notice"><Alert variant="success" onclose={() => (notice = undefined)}>{notice}</Alert></div>
+    <div class="notice"><Alert variant="success" bind:ref={noticeAlert} onclose={() => (notice = undefined)}>{notice}</Alert></div>
   {/if}
 
   {#if view.kind === "loading"}

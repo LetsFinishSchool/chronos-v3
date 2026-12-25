@@ -148,7 +148,7 @@ test.describe("Mitglied entfernen", () => {
     await expect(page.getByRole("listitem")).toHaveCount(3);
     await expect(row(page, "Emma Brandt")).toHaveCount(0);
     await expect(page.getByRole("heading", { level: 2 })).toHaveText(/\(3\)/);
-    await expect(row(page, "Jonas Keller").getByRole("button", { name: /entfernen/ })).toBeFocused();
+    await expect(page.getByRole("status").filter({ hasText: DE.removed("Emma Brandt") })).toBeFocused();
   });
 
   test("ein Gast bekommt den Gast-Text", async ({ page }) => {
@@ -191,6 +191,20 @@ test.describe("Mitglied entfernen", () => {
     await dialog.getByRole("button", { name: DE.remove, exact: true }).click();
     await expect(dialog).toBeHidden();
     await expect(row(page, "Emma Brandt")).toHaveCount(0);
+  });
+
+  test("inzwischen letztes Mitglied: eigener Hinweis, „Entfernen“ entfällt", async ({ page }) => {
+    const fake = await open(page);
+    fake.failNext("team.remove_member", (route) =>
+      route.fulfill({ status: 422, json: { code: "validation_error", params: { field: "person", reason: "last_member" } } }),
+    );
+    await ready(page);
+    await row(page, "Emma Brandt").getByRole("button", { name: /entfernen/ }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: DE.remove, exact: true }).click();
+    await expect(dialog.getByRole("alert")).toHaveText("Das letzte Mitglied kann nicht entfernt werden.");
+    await expect(dialog.getByRole("button", { name: DE.remove, exact: true })).toHaveCount(0);
+    await expect(dialog.locator("[data-member-remove-close]")).toBeFocused();
   });
 
   test("Person schon weg: Erklärung, Liste lädt neu, Schließen", async ({ page }) => {

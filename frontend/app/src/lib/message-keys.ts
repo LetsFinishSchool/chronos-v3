@@ -94,6 +94,7 @@ export type MessageKey =
   | "team-member-remove-text"
   | "team-member-remove-text-guest"
   | "team-member-remove-error"
+  | "team-member-remove-last"
   | "team-member-remove-gone"
   | "team-member-removed"
   | "team-leave-title"
