@@ -275,3 +275,104 @@ async fn holder_cannot_read_the_summary_of_another_appointment(pool: PgPool) {
     .unwrap_err();
     assert_eq!(code(&error), "not_found");
 }
+
+async fn can_read(s: &Setup, appointment: Uuid) -> bool {
+    call(
+        s,
+        &s.holder,
+        "appointment.get",
+        json!({ "id": appointment }),
+    )
+    .await
+    .is_ok()
+}
+
+#[sqlx::test]
+async fn access_ends_30_days_after_the_appointment_end(pool: PgPool) {
+    let s = setup(pool).await;
+    let still = insert_appointment(&s.pool, s.team, "-40 days", "-29 days").await;
+    let over = insert_appointment(&s.pool, s.team, "-40 days", "-31 days").await;
+    grant(&s.pool, &s.holder, still).await;
+    grant(&s.pool, &s.holder, over).await;
+
+    assert!(can_read(&s, still).await);
+    assert!(!can_read(&s, over).await);
+    assert!(!has_access(&s.pool, &s.holder, over).await);
+    let error = call(
+        &s,
+        &s.holder,
+        "response.summary",
+        json!({ "appointment_id": over }),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&error), "not_found");
+}
+
+#[sqlx::test]
+async fn access_follows_a_rescheduled_appointment(pool: PgPool) {
+    let s = setup(pool).await;
+    let over = insert_appointment(&s.pool, s.team, "-40 days", "-31 days").await;
+    grant(&s.pool, &s.holder, over).await;
+    assert!(!has_access(&s.pool, &s.holder, over).await);
+    sqlx::query("UPDATE appointment SET ends_at = now() + interval '1 day' WHERE id = $1")
+        .bind(over)
+        .execute(&s.pool)
+        .await
+        .unwrap();
+    assert!(has_access(&s.pool, &s.holder, over).await);
+}
+
+#[sqlx::test]
+async fn access_ends_with_a_deleted_appointment_or_team_and_without_an_end(pool: PgPool) {
+    let s = setup(pool).await;
+    let deadline: Uuid = sqlx::query_scalar(
+        "INSERT INTO appointment (team_id, kind, title, starts_at, time_zone) \
+         VALUES ($1, 'deadline', 'Frist', now() + interval '1 day', 'Europe/Berlin') \
+         RETURNING id",
+    )
+    .bind(s.team)
+    .fetch_one(&s.pool)
+    .await
+    .unwrap();
+    grant(&s.pool, &s.holder, deadline).await;
+    assert!(!has_access(&s.pool, &s.holder, deadline).await);
+
+    assert!(has_access(&s.pool, &s.holder, s.appointment).await);
+    sqlx::query(
+        "UPDATE team SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE id = $1",
+    )
+    .bind(s.team)
+    .execute(&s.pool)
+    .await
+    .unwrap();
+    assert!(!has_access(&s.pool, &s.holder, s.appointment).await);
+}
+
+#[sqlx::test]
+async fn purge_removes_the_access_with_the_appointment(pool: PgPool) {
+    let s = setup(pool).await;
+    sqlx::query(
+        "UPDATE appointment SET deleted_at = now() - interval '31 days', \
+         deletion_group_id = gen_random_uuid() WHERE id = $1",
+    )
+    .bind(s.appointment)
+    .execute(&s.pool)
+    .await
+    .unwrap();
+    s.frame
+        .execute(
+            &s.frame.rule_principal(),
+            "team.purge_expired",
+            json!({}),
+            Uuid::new_v4(),
+            Run::Apply,
+        )
+        .await
+        .unwrap();
+    let rows: i64 = sqlx::query_scalar("SELECT count(*) FROM appointment_access")
+        .fetch_one(&s.pool)
+        .await
+        .unwrap();
+    assert_eq!(rows, 0);
+}
