@@ -11,7 +11,7 @@ use uuid::Uuid;
 const SECRET_TEXT: &str = "Geheimer Nachrichtentext";
 
 /// Team „Chor“ mit Unter-Team „Alt“; die Autorin und `parent_member` sind im Team,
-/// `child_member` im Unter-Team, `outsider` nirgends.
+/// `child_member` nur im Unter-Team (kein Empfänger, seit #481 keine Vererbung), `outsider` nirgends.
 struct World {
     frame: Frame,
     pool: PgPool,
@@ -147,12 +147,7 @@ impl World {
     }
 
     fn expected(&self) -> Vec<Uuid> {
-        let mut expected = vec![
-            self.parent_member.id().uuid(),
-            self.child_member.id().uuid(),
-        ];
-        expected.sort_unstable();
-        expected
+        vec![self.parent_member.id().uuid()]
     }
 }
 
@@ -165,14 +160,21 @@ async fn a_message_goes_once_to_every_member_but_the_author_and_a_repeat_adds_no
 
     let summary = world.plan(event).await;
 
-    assert_eq!(summary["planned"], 2);
+    assert_eq!(summary["planned"], 1);
     assert_eq!(world.recipients(event).await, world.expected());
+    assert!(
+        !world
+            .recipients(event)
+            .await
+            .contains(&world.child_member.id().uuid()),
+        "Mitglieder von Unter-Teams erben nicht"
+    );
     let (kind, channel, trigger, params): (String, String, Uuid, Value) = sqlx::query_as(
         "SELECT kind, channel, trigger_actor, params FROM notification \
          WHERE event_id = $1 AND recipient = $2",
     )
     .bind(event)
-    .bind(world.child_member.id().uuid())
+    .bind(world.parent_member.id().uuid())
     .fetch_one(&world.pool)
     .await
     .unwrap();
@@ -195,7 +197,7 @@ async fn a_message_goes_once_to_every_member_but_the_author_and_a_repeat_adds_no
     let again = world.plan(event).await;
     assert_eq!(
         (again["planned"].clone(), again["existing"].clone()),
-        (json!(0), json!(2))
+        (json!(0), json!(1))
     );
     assert_eq!(world.recipients(event).await, world.expected());
 }
@@ -221,9 +223,10 @@ async fn a_member_who_writes_is_excluded_and_the_other_author_is_notified(pool: 
 
     world.plan(event).await;
 
-    let mut expected = vec![world.author.id().uuid(), world.child_member.id().uuid()];
-    expected.sort_unstable();
-    assert_eq!(world.recipients(event).await, expected);
+    assert_eq!(
+        world.recipients(event).await,
+        vec![world.author.id().uuid()]
+    );
     assert!(
         !world
             .recipients(event)
@@ -265,7 +268,7 @@ async fn the_message_text_is_in_no_parameter(pool: PgPool) {
         .fetch_one(&world.pool)
         .await
         .unwrap();
-    assert_eq!(rows, 2);
+    assert_eq!(rows, 1);
 }
 
 #[sqlx::test]

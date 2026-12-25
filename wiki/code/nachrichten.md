@@ -78,4 +78,4 @@ Gesamtbild: Datenmodell (#138), Lesen mit `message.list` (#422) und Löschen mit
 
 ## Benachrichtigung (#424)
 
-Das Ereignis `message.posted` plant `MessagePostedPlanner`: je Mitglied des Teams (samt Unter-Teams, nur Personen) außer dem Autor eine Benachrichtigung, ohne Nachrichtentext in Parametern und Text. Einzelheiten und Tests: [Zustellung](zustellung.md), Abschnitt „Terminnachrichten“. `message.delete` und Melden lösen weiterhin nichts aus.
+Das Ereignis `message.posted` plant `MessagePostedPlanner`: je Mitglied des Teams (nur Personen, keine Vererbung aus Unter-Teams) außer dem Autor eine Benachrichtigung, ohne Nachrichtentext in Parametern und Text. Einzelheiten und Tests: [Zustellung](zustellung.md), Abschnitt „Terminnachrichten“. `message.delete` und Melden lösen weiterhin nichts aus.

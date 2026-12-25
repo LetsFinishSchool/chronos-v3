@@ -1,6 +1,6 @@
 //! Planer für `message.posted` nach M-004 („Neue Terminnachricht“): Die Mitglieder des Teams
-//! (einschließlich der Mitglieder seiner Unter-Teams) erfahren von jeder Nutzernachricht, nur
-//! die Autorin oder der Autor nicht. Eine Benachrichtigung je Nachricht, keine Bündelung.
+//! (nicht die seiner Unter-Teams, #481) erfahren von jeder Nutzernachricht, nur die Autorin oder
+//! der Autor nicht. Eine Benachrichtigung je Nachricht, keine Bündelung.
 //!
 //! Der Nachrichtentext steht weder in den Parametern noch im Text: Push-Meldungen erscheinen
 //! auf dem Sperrbildschirm.
@@ -13,7 +13,7 @@ use uuid::Uuid;
 use super::appointments::actor_display_name;
 use super::{Planned, Planner};
 use crate::register_planner;
-use crate::teams::{TeamId, members_of_inherited};
+use crate::teams::{TeamId, person_members_of};
 
 /// Merker für einen Autor ohne Anzeigenamen; der Text („jemand“ / „someone“) steht im Katalog.
 const UNKNOWN_AUTHOR: &str = "";
@@ -42,7 +42,7 @@ impl Planner for MessagePostedPlanner {
             return Ok(Vec::new());
         };
 
-        let recipients: Vec<_> = members_of_inherited(db, target.team_id)
+        let recipients: Vec<_> = person_members_of(db, target.team_id)
             .await?
             .into_iter()
             .filter(|person| person.uuid() != event.actor)
