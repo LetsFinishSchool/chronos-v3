@@ -26,9 +26,12 @@ Jedes Ereignis hat genau einen benannten Auslöser und wird protokolliert ([QA-0
 | Neue Terminnachricht | Nachricht geschrieben | Eingeladene |
 | Terminfindung eröffnet | angelegt | Eingeladene |
 | Terminfindung entschieden | Vorschlag festgelegt | Abstimmende |
-| Zu Team hinzugefügt | Mitglied hinzugefügt / Linkbeitritt | betroffene Person |
+| Zu Team hinzugefügt | Mitglied hinzugefügt / Linkbeitritt | hinzugefügte Person |
 | Termine durch Zeitraumsregel abgesagt | Regel angelegt / Termin im Zeitraum angelegt | Eingeladene (gebündelt) |
 | Objekt wiederhergestellt | Wiederherstellung | zuvor Informierte |
-| Aus Team entfernt | Mitglied entfernt | betroffene Person, Team |
+| Aus Team entfernt | Mitglied entfernt | entfernte Person und übrige direkte Mitglieder, ohne den Entfernenden |
+| Team verlassen | Mitglied verlässt das Team | übrige direkte Mitglieder |
+
+**Gäste:** Beim Linkbeitritt als Gast gibt es keine Ereignisbenachrichtigung an den Gast. Gäste sind keine Empfänger von Team-Ereignissen. Gäste mit gültigem Link und hinterlegter E-Mail-Adresse oder eigenem Web-Push-Abo sind Empfänger der Termin-Ereignisse ihres Termins (Termin-Gäste) bzw. der Termine ihres Teams (Team-Gäste).
 
 Das Benachrichtigungsbudget ([QA-010](../06-qualitaet/QA-010-benachrichtigungsbudget.md)) begrenzt die Standardeinstellung auf höchstens 2 × Termine der Woche je Person; Erinnerungen werden dazu gebündelt.
