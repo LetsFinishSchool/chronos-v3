@@ -9,6 +9,7 @@ mod plan_consumer;
 mod purge;
 mod reminders;
 mod runner;
+mod system_message_consumer;
 
 pub use delivery::{
     ChannelRegistry, DEFAULT_TIME_ZONE, DeliveryConfig, RenderError, Renderer, deliver_due,
@@ -22,3 +23,4 @@ pub use plan_consumer::PlanConsumer;
 pub use purge::{PurgeConfig, run_purge};
 pub use reminders::{REMINDER_TIME, REMINDER_TIME_ZONE, RemindersConfig, run_reminders};
 pub use runner::{WorkerConfig, run};
+pub use system_message_consumer::SystemMessageConsumer;

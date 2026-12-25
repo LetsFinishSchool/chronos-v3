@@ -1160,6 +1160,19 @@ params: ({
  */
 reported_by_me: boolean
 }
+export interface MessageRecordSystemParams {
+/**
+ * Id of the outbox event to record a system message for.
+ */
+event_id: number
+}
+export interface MessageRecordSystemResult {
+/**
+ * `true` if this call created the message; `false` if the event needs none, the
+ * appointment is gone or the message already existed.
+ */
+recorded: boolean
+}
 /**
  * Parameters of `message.report`.
  */

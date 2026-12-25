@@ -37,6 +37,8 @@ import type {
   MessageListResult,
   MessagePostParams,
   MessagePostResult,
+  MessageRecordSystemParams,
+  MessageRecordSystemResult,
   MessageReportParams,
   MessageReportResult,
   NotificationClaimParams,
@@ -128,6 +130,7 @@ export interface Operations {
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
+  "message.record_system": { params: MessageRecordSystemParams; result: MessageRecordSystemResult };
   "message.report": { params: MessageReportParams; result: MessageReportResult };
   "notification.claim": { params: NotificationClaimParams; result: NotificationClaimResult };
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
@@ -184,6 +187,7 @@ export const operationNames = [
   "message.delete",
   "message.list",
   "message.post",
+  "message.record_system",
   "message.report",
   "notification.claim",
   "notification.plan",

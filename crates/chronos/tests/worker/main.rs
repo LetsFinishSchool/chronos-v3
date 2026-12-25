@@ -12,6 +12,7 @@ mod purge;
 mod reminders;
 mod runtime;
 mod support;
+mod system_message;
 
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU32, Ordering};
