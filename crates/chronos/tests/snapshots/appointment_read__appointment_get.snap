@@ -3,7 +3,7 @@ source: crates/chronos/tests/appointment_read.rs
 expression: operation
 ---
 {
-  "description": "Returns one appointment with all details, including its description. Members of the team may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
+  "description": "Returns one appointment with all details, including its description. Members of the team and accounts with access to this one appointment (after taking over answers from a guest link) may read it; non-members, unknown identifiers and appointments of deleted teams all get the same `not_found`.",
   "mode": "read",
   "name": "appointment.get",
   "params": {

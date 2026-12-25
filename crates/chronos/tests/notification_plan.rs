@@ -439,7 +439,9 @@ async fn settings_for_other_events_do_not_apply_and_no_target_stays_no_target(po
 }
 
 #[sqlx::test]
-async fn a_switched_off_confirmation_mail_is_logged_without_its_link(pool: PgPool) {
+async fn a_stored_deviation_for_the_confirmation_mail_is_ignored_and_the_link_is_kept(
+    pool: PgPool,
+) {
     let who = person(&pool, "who").await;
     set_email(&pool, who, false).await;
     disable(&pool, who, "person.email_confirmation_requested", "email").await;
@@ -468,15 +470,12 @@ async fn a_switched_off_confirmation_mail_is_logged_without_its_link(pool: PgPoo
 
     assert_eq!(
         summary,
-        json!({ "planned": 0, "skipped": 1, "existing": 0 })
+        json!({ "planned": 1, "skipped": 0, "existing": 0 })
     );
-    assert_eq!(
-        of(&pool, who).await,
-        [row_of("email", "skipped", Some("channel_disabled"))]
-    );
+    assert_eq!(of(&pool, who).await, [row_of("email", "pending", None)]);
     let params: Value = sqlx::query_scalar("SELECT params::jsonb FROM notification")
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert!(params.get("url").is_none(), "{params}");
+    assert!(params.get("url").is_some(), "{params}");
 }

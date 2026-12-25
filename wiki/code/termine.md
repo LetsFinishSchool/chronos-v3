@@ -10,6 +10,8 @@ sources:
   - issue:#289
   - issue:#302
   - issue:#357
+  - issue:#531
+  - crates/domain/src/appointments/access.rs
   - issue:#251
   - issue:#412
   - crates/domain/src/appointments/restore.rs
@@ -123,3 +125,11 @@ last-verified: 2026-12-24
 
 ## Benachrichtigungen zu Termin-Ereignissen (#251)
 `appointment.created|updated|cancelled` führen über Planer zu Benachrichtigungen der Teammitglieder (ohne Auslöser); Einzelheiten, Parameter und Texte in [Zustellung](zustellung.md#termin-ereignisse-251). Die Ereignis-Nutzlast (`id`, `team_id`, `changed`, `previous_*`) ist für die Planer unverändert; `appointment.updated` mit nur `description` in `changed` bleibt ohne Meldung.
+
+## Termin-Zugang einer Person (#531)
+Ein Konto, das Antworten über einen Termin-Gastlink übernommen hat (`guest.claim`, #463), behält Zugang zu **diesem einen Termin**, ohne Mitglied zu werden (Entscheidung PO 2026-12-25, Story #54, Variante a).
+- **Tabelle** `appointment_access (person_id, appointment_id, created_at)`, PK über beide, `appointment_id` mit `ON DELETE CASCADE` (die Bereinigung löscht den Termin; Test `purge_removes_the_access_with_the_appointment`). Migration `20261225000000_appointment_access.sql`. Es gibt **keine** gespeicherte Ablaufzeit (Abweichung vom Vorschlag im Issue): Gültig ist der Zugang bis `ends_at` + 30 Tage (`LINK_LIFETIME_DAYS`, in Stunden gerechnet) und liest das Ende aus dem Termin, ein verschobener Termin nimmt ihn mit. Termin ohne Ende, gelöschter Termin oder gelöschtes Team: kein Zugang.
+- **Modul** `appointments/access.rs`: `grant_appointment_access` (idempotent, nur für `guest.claim`, keine Operation), `has_appointment_access`, `lock_appointment_access_shared` (Team `FOR SHARE`, danach erneute Prüfung, wie `lock_member_team_shared`).
+- **Wirkung:** `appointment.get` und `response.summary` lassen Zugang statt Mitgliedschaft genügen; `response.set` setzt die eigene Antwort mit Zugang. Die Listen der Antwortübersicht bleiben die der Mitglieder (Zugang zählt wie ein Gast nicht mit, auch die Antwort des Kontos steht nicht darin; Auslegung von „wie bei Gästen heute“). Ändern, absagen, löschen und alles am Team bleiben Mitgliedern vorbehalten, keine Änderung an `appointment.list`.
+- **Offen:** `appointment.get` liefert wie für Mitglieder `team_id` und `team_name`. `message.*` kennt den Zugang noch nicht.
+- **Tests:** `crates/chronos/tests/appointment_access.rs`. Stolperstein: Ändert sich eine Beschreibung, müssen die `.snap`-Dateien (`insta`) und `frontend/packages/api/schema.json` nachgezogen werden; `cargo insta test --accept` über den Workspace läuft fast eine Stunde, besser nur die betroffenen Testbinaries mit `INSTA_UPDATE=always`.

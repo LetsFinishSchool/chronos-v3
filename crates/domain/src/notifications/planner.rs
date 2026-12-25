@@ -100,3 +100,21 @@ pub fn planned_events() -> Vec<&'static str> {
     events.dedup();
     events
 }
+
+/// Ereignisse, deren Meldungen die Person abschalten darf. Systemmails wie die Bestätigung der
+/// E-Mail-Adresse ([`ChannelPolicy::UnconfirmedEmail`]) gehören nicht dazu: Wer sie abschalten
+/// könnte, könnte die Adresse nicht mehr bestätigen.
+pub fn switchable_events() -> Vec<&'static str> {
+    let mut events = planned_events();
+    events.retain(|event| !is_system_event(event));
+    events
+}
+
+/// Ob das Ereignis eine Systemmail ist, die keine Einstellung der Person berücksichtigt.
+pub fn is_system_event(event: &str) -> bool {
+    chronos_core::inventory::iter::<PlannerRegistration>
+        .into_iter()
+        .any(|registration| {
+            registration.event == event && registration.policy == ChannelPolicy::UnconfirmedEmail
+        })
+}
