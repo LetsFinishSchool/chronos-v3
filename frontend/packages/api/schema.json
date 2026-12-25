@@ -1895,6 +1895,177 @@
       }
     },
     {
+      "description": "Removes the notification address and its confirmation of the calling guest; a no-op without an address. Only a guest whose invite link is still valid can call it, everyone else gets `not_found`.",
+      "mode": "write",
+      "name": "guest.clear_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "title": "ClearEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Stores a push subscription of the calling guest for this device; works like `push_subscription.add` (same limit, same validation errors). Only a guest whose invite link is still valid can call it, everyone else gets `not_found`.",
+      "mode": "write",
+      "name": "guest.push_subscription_add",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "auth": {
+            "description": "Authentication secret of the subscription (base64url).",
+            "type": "string"
+          },
+          "endpoint": {
+            "description": "Push service URL of the subscription; must start with `https://`.",
+            "type": "string"
+          },
+          "p256dh": {
+            "description": "Public key of the subscription (base64url).",
+            "type": "string"
+          },
+          "user_agent": {
+            "default": "",
+            "description": "User agent of the browser, shown to the person to tell devices apart.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "p256dh",
+          "auth"
+        ],
+        "title": "AddPushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the stored subscription; unchanged when an existing one was updated.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PushSubscriptionAdded",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Removes a push subscription of the calling guest. Unknown identifiers and subscriptions of anyone else get the same `not_found`; so does a guest whose invite link is no longer valid.",
+      "mode": "write",
+      "name": "guest.push_subscription_remove",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of one of the caller's own subscriptions.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "RemovePushSubscription",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "id": {
+            "description": "Identifier of the removed subscription.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "title": "PushSubscriptionRemoved",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Sets the notification address of the calling guest and resets its confirmation, even if the address stays the same; works like `person.set_email`. Only a guest whose invite link is still valid can call it, everyone else gets `not_found`. The address is never visible to others and never in the history.",
+      "mode": "write",
+      "name": "guest.set_email",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, at most 254 characters after trimming, exactly one `@`.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email"
+        ],
+        "title": "SetEmail",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "email": {
+            "description": "Address for notifications, `null` if none is set.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email_confirmed": {
+            "description": "Whether the address was confirmed; always `false` without an address.",
+            "type": "boolean"
+          },
+          "push_count": {
+            "description": "Number of push subscriptions.",
+            "format": "uint32",
+            "minimum": 0,
+            "type": "integer"
+          }
+        },
+        "required": [
+          "email",
+          "email_confirmed",
+          "push_count"
+        ],
+        "title": "NotificationTargets",
+        "type": "object"
+      }
+    },
+    {
       "description": "Returns the change history of a team or an appointment, newest first, a page at a time. Members of the team may read it; non-members, unknown identifiers and deleted teams or appointments all get the same `not_found`. The history of a team holds the changes of the team and of all its appointments including responses and deleted appointments, but not of its sub-teams; the history of an appointment holds the changes of the appointment and its responses. Each entry names the actor, the time and the kind of change (`action`); the history keeps no earlier state, so no old values are shown. `limit` is 1 to 100 (default 50); `truncated` and `next_before` tell whether and how to fetch the next page with `before`.",
       "mode": "read",
       "name": "history.list",

@@ -822,6 +822,79 @@ trigger_name: string
  */
 unit: string
 }
+export interface GuestClearEmailParams {
+
+}
+export interface GuestClearEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
+export interface GuestPushSubscriptionAddParams {
+/**
+ * Authentication secret of the subscription (base64url).
+ */
+auth: string
+/**
+ * Push service URL of the subscription; must start with `https://`.
+ */
+endpoint: string
+/**
+ * Public key of the subscription (base64url).
+ */
+p256dh: string
+/**
+ * User agent of the browser, shown to the person to tell devices apart.
+ */
+user_agent?: string
+}
+export interface GuestPushSubscriptionAddResult {
+/**
+ * Identifier of the stored subscription; unchanged when an existing one was updated.
+ */
+id: string
+}
+export interface GuestPushSubscriptionRemoveParams {
+/**
+ * Identifier of one of the caller's own subscriptions.
+ */
+id: string
+}
+export interface GuestPushSubscriptionRemoveResult {
+/**
+ * Identifier of the removed subscription.
+ */
+id: string
+}
+export interface GuestSetEmailParams {
+/**
+ * Address for notifications, at most 254 characters after trimming, exactly one `@`.
+ */
+email: string
+}
+export interface GuestSetEmailResult {
+/**
+ * Address for notifications, `null` if none is set.
+ */
+email: (string | null)
+/**
+ * Whether the address was confirmed; always `false` without an address.
+ */
+email_confirmed: boolean
+/**
+ * Number of push subscriptions.
+ */
+push_count: number
+}
 /**
  * Parameters of `history.list`.
  */

@@ -5,6 +5,7 @@
 mod confirmation;
 pub(crate) mod confirmation_mail;
 mod email;
+mod guest;
 mod push;
 mod targets;
 
@@ -14,6 +15,9 @@ pub use confirmation::{
 };
 pub use confirmation_mail::ConfirmationPlanner;
 pub use email::{ClearEmail, EMAIL_MAX_CHARS, EmailClear, EmailSet, SetEmail, validate_email};
+pub use guest::{
+    GuestEmailClear, GuestEmailSet, GuestPushSubscriptionAdd, GuestPushSubscriptionRemove,
+};
 pub use push::{
     AddPushSubscription, FindPushSubscription, ListPushSubscriptions, MAX_SUBSCRIPTIONS_PER_PERSON,
     PushSubscriptionAdd, PushSubscriptionFind, PushSubscriptionList, PushSubscriptionRemove,
