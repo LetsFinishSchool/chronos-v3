@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { t } from "#lib/i18n";
 import type { Member } from "#lib/teams/api";
 import { isOnlyPerson, memberName } from "#lib/teams/members";
 
@@ -15,7 +16,7 @@ describe("isOnlyPerson", () => {
 describe("memberName", () => {
   it("nennt den Namen", () => expect(memberName(self)).toBe("Anna"));
   it("ersetzt fehlende und leere Namen", () => {
-    expect(memberName({ name: null })).toBe("Ohne Namen");
-    expect(memberName({ name: "  " })).toBe("Ohne Namen");
+    expect(memberName({ name: null })).toBe(t("team-members-unnamed"));
+    expect(memberName({ name: "  " })).toBe(t("team-members-unnamed"));
   });
 });
