@@ -139,7 +139,7 @@ pending, sending --mark_skipped--> skipped
 
 ## Mitglieder-Ereignisse (#462)
 - **Planer** `MemberAddedPlanner`, `MemberRemovedPlanner`, `MemberLeftPlanner` in `domain/notifications/members.rs` (`register_planner!`). Ohne Vorarbeit im Worker: `planned_events()` kennt sie.
-- **Empfänger** (Annahme der Planung nach M-004, der PO prüft): `team.member_added` die hinzugefügte Person; `team.member_removed` die entfernte Person und die übrigen **direkten** Mitglieder (`person_members_of`, keine Vererbung seit #481, daher auch keine „über Unter-Team“); `team.member_left` die übrigen direkten Mitglieder. Nie Gäste, nie `outbox.actor`. Gelöschtes Team: nichts geplant.
+- **Empfänger** (Annahme der Planung nach M-004, Vorschlag `proposals/2026-12-25-benachrichtigung-mitglieder-m004.md`): `team.member_added` die hinzugefügte Person; `team.member_removed` die entfernte Person und die übrigen **direkten** Mitglieder (`person_members_of`, keine Vererbung seit #481, daher auch keine „über Unter-Team“); `team.member_left` die übrigen direkten Mitglieder. Nie Gäste, nie `outbox.actor`. Gelöschtes Team: nichts geplant.
 - **Beitritt per Link:** Die beitretende Person bekommt die Meldung ebenfalls (M-004 „Linkbeitritt“ → betroffene Person). Wer ein Mitglied entfernt (auch sich selbst) oder geht, bekommt keine.
 - **Parameter:** `team_id`, `team`, `person` und `person_known` (Betroffene), `actor` und `actor_known`, `url` (`/teams/<id>`). Fehlt ein Anzeigename, sagen die Texte „Jemand“/„ein Mitglied“ (`*_known` als Selektor).
 - **Texte:** `notification-team-member-added|removed|left-title|body` in `i18n/{de,en}/notifications.ftl`; Parität sichert `catalog_parity`.
