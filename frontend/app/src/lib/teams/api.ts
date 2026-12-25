@@ -143,3 +143,34 @@ export async function leaveTeam(teamId: string, options?: CallOptions): Promise<
     return { kind: "failed" };
   }
 }
+
+export type Candidate = { personId: string; name: string | null };
+
+export type ListCandidatesResult = { kind: "loaded"; candidates: Candidate[]; truncated: boolean } | { kind: "not-permitted" } | { kind: "failed" };
+
+// Nichtmitglieder, Gäste, unbekannte und gelöschte Teams bekommen gleich `not_found`; ein Wurzel-Team `no_parent` (#460).
+export async function listCandidates(teamId: string, query: string, options?: CallOptions): Promise<ListCandidatesResult> {
+  try {
+    const trimmed = query.trim();
+    const params = trimmed ? { team_id: teamId, query: trimmed } : { team_id: teamId };
+    const { candidates, truncated } = await call("team.add_candidates", params, options);
+    return { kind: "loaded", candidates: candidates.map((candidate) => ({ personId: candidate.person_id, name: candidate.name })), truncated };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "not-permitted" };
+    return { kind: "failed" };
+  }
+}
+
+// `already`: Die Person hat schon eine eigene Zeile im Team (`added: false`).
+// `not-permitted`: Das Team gibt es nicht mehr oder die Mitgliedschaft der Person am Dialog endete (`not_found`).
+export type AddMemberResult = { kind: "added" } | { kind: "already" } | { kind: "not-permitted" } | { kind: "failed" };
+
+export async function addMember(teamId: string, personId: string, options?: CallOptions): Promise<AddMemberResult> {
+  try {
+    const { added } = await call("team.add_member", { team_id: teamId, person_id: personId }, options);
+    return { kind: added ? "added" : "already" };
+  } catch (error) {
+    if (error instanceof ApiError && error.code === "not_found") return { kind: "not-permitted" };
+    return { kind: "failed" };
+  }
+}
