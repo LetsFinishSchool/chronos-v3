@@ -174,8 +174,8 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
     .unwrap();
     assert_eq!(one_deletion_time, 1);
 
-    let history: Vec<(Uuid, String, String, Uuid, Uuid, bool)> = sqlx::query_as(
-        "SELECT actor, action, object_kind, object_id, correlation_id, occurred_at IS NOT NULL \
+    let history: Vec<(Uuid, String, String, Uuid, Uuid, Option<Uuid>)> = sqlx::query_as(
+        "SELECT actor, action, object_kind, object_id, correlation_id, bundle_id \
          FROM history WHERE action = 'team.delete' ORDER BY object_id",
     )
     .fetch_all(&pool)
@@ -190,12 +190,18 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
                 "team".to_owned(),
                 team,
                 correlation_id,
-                true,
+                Some(group),
             )
         })
         .collect();
     expected.sort_by_key(|row| row.3);
     assert_eq!(history, expected);
+    let without_time: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM history WHERE occurred_at IS NULL")
+            .fetch_one(&pool)
+            .await
+            .unwrap();
+    assert_eq!(without_time, 0);
 
     let events: Vec<(String, Value, Uuid, Uuid)> = sqlx::query_as(
         "SELECT event, payload, actor, correlation_id FROM outbox WHERE event = 'team.deleted'",
@@ -332,22 +338,19 @@ async fn deleting_a_sub_team_leaves_parent_and_siblings_alive(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_only_a_sub_team_deletes_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_delete_the_parent_team(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let deep_member = frame.test_actor(ActorKind::Person).await.unwrap();
     let root = add_team(&pool, "Verein", None, &[]).await;
     let child = add_team(&pool, "Chor", Some(root), &[]).await;
     add_team(&pool, "Sopran", Some(child), &[&deep_member]).await;
 
-    let result = delete(&frame, &deep_member, root, Run::Apply)
+    let error = delete(&frame, &deep_member, root, Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
 
-    assert_eq!(
-        result,
-        json!({ "id": root, "deleted_teams": 3, "deleted_appointments": 0 })
-    );
-    assert!(live_team_names(&pool).await.is_empty());
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(live_team_names(&pool).await.len(), 3);
 }
 
 #[sqlx::test]

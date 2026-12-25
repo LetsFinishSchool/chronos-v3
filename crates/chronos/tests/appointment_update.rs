@@ -340,19 +340,19 @@ async fn a_deadline_moves_without_an_end(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn member_of_a_sub_team_changes_an_appointment_of_the_parent_team(pool: PgPool) {
+async fn member_of_only_a_sub_team_cannot_change_an_appointment_of_the_parent_team(pool: PgPool) {
     let (frame, caller) = frame_and_caller(&pool).await;
     let parent = insert_team(&pool, "Verein", None).await;
     let child = insert_team(&pool, "Chor", Some(parent)).await;
     insert_membership(&pool, &caller, child).await;
     let id = meeting_of(&pool, parent).await;
 
-    let result = update(&frame, &caller, id, json!({ "title": "Neu" }), Run::Apply)
+    let error = update(&frame, &caller, id, json!({ "title": "Neu" }), Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
 
-    assert_eq!(result["title"], "Neu");
-    assert_eq!(count(&pool, "history").await, 1);
+    assert_eq!(error["code"], ErrorCode::NotFound.as_str());
+    assert_eq!(count(&pool, "history").await, 0);
 }
 
 #[sqlx::test]

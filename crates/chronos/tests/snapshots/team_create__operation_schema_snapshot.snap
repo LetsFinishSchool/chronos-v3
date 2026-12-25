@@ -3,7 +3,7 @@ source: crates/chronos/tests/team_create.rs
 expression: create
 ---
 {
-  "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of (directly or through a sub-team).",
+  "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.",
   "mode": "write",
   "name": "team.create",
   "params": {

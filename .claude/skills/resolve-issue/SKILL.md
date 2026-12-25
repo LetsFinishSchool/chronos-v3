@@ -1,12 +1,12 @@
 ---
 name: resolve-issue
-description: Setzt ein GitHub-Issue (meist ein Task) von Plan bis Pull Request um - Branch, Plan, Commit je Schritt, Review-Schleife mit Code-Reviewer-Subagent, PR. Verwenden bei "Setze Issue #N um", "Resolve #N" oder /goal mit Issue-Nummer.
+description: Setzt ein GitHub-Issue (meist ein Task) von Plan bis Pull Request um - Branch, Plan, Commit je Schritt, Review-Schleife mit Code-Reviewer-Subagent, PR, CI beobachten, bei Tasks ohne Wireframe mergen und schließen. Verwenden bei "Setze Issue #N um", "Resolve #N" oder /goal mit Issue-Nummer.
 argument-hint: "<Issue-Nummer>"
 ---
 
 # resolve-issue
 
-Setzt Issue `#$ARGUMENTS` autonom um. Ergebnis ist ein PR `Resolve #<N>: <Titel>`, den ein Mensch prüft und mergt. Nie selbst mergen.
+Setzt Issue `#$ARGUMENTS` autonom um. Ergebnis ist ein PR `Resolve #<N>: <Titel>`. Nach grüner CI mergt der Agent den PR und schließt den Task, außer der PR enthält ein Wireframe oder Änderungen in `docs/`: Dann endet die Arbeit bei grüner CI, und ein Mensch prüft und mergt (Abschnitt 5, Schritt 6).
 
 Verbindliche Regeln stehen in `AGENTS.md` und `docs/req42/04-product-backlog/ticket-typen.md` (Task-DoD). Dieser Skill wiederholt sie nicht, sondern legt nur den Ablauf fest.
 
@@ -78,8 +78,11 @@ Bei jedem Behobenen Finding gilt wieder: Tests grün, bevor committet wird.
    - Body beginnt mit `Closes #<N>`, danach: Zusammenfassung, der Plan mit Häkchen, Zuordnung „Fertig, wenn“ → Test/Beleg, Ergebnis der Review-Schleife (Runden, behobene Findings, abgelehnte Findings mit Begründung, ggf. offene Punkte), ausgeführte Prüfbefehle.
    - Bei Wireframe-Tasks außerdem der Abschnitt „Neue Komponenten“ (Pflicht, auch als „keine“), Inhalt nach `designs/README.md`.
    - Zeilen für Attribution am Ende wie in der Session vorgegeben.
-5. CI beobachten (`gh pr checks --watch`). Schlägt sie fehl: Ursache beheben, committen, pushen. Höchstens 3 Korrekturversuche, dann berichten.
-6. Abschlussbericht an den Menschen: PR-Link, was umgesetzt wurde, was offen ist. Nicht mergen, Issue nicht selbst schließen.
+5. CI beobachten (`gh pr checks --watch`). Schlägt sie fehl: Ursache beheben, committen, pushen und erneut beobachten. Höchstens 3 Korrekturversuche, dann berichten und **nicht** mergen.
+6. Wie es nach grüner CI weitergeht, hängt davon ab, ob der PR ein Wireframe oder Änderungen in `docs/` enthält (Dateien unter `designs/` oder `docs/` im Diff, Wireframe-Task):
+   - **Mit Wireframe oder `docs/`:** Arbeit beenden, sobald die CI grün ist (nicht früher). Nicht mergen, Issue nicht schließen: Ein Mensch prüft und mergt.
+   - **Ohne Wireframe und ohne `docs/`:** PR mergen (`gh pr merge <PR> --squash --delete-branch`, wie in der Historie von `main`), danach prüfen, ob das Issue geschlossen ist (`Closes #<N>`), und es andernfalls schließen (`gh issue close <N>`). Dann Arbeit beenden.
+7. Abschlussbericht an den Menschen: PR-Link, was umgesetzt wurde, was offen ist, und ob gemergt wurde.
 
 ## Abbruch und Rückfragen
 

@@ -96,7 +96,7 @@ impl Operation for TeamDelete {
     type Params = DeleteTeam;
     type Output = TeamDeleted;
     const NAME: &'static str = "team.delete";
-    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete, also through a sub-team.";
+    const DESCRIPTION: &'static str = "Deletes a team together with all its sub-teams and their appointments (soft delete, restorable for 30 days). Any member of the team may delete.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &DeleteTeam) -> Scope {
@@ -130,6 +130,7 @@ impl Operation for TeamDelete {
                 .find(|row| row.id == team.uuid())
                 .map(|row| row.name.as_str());
             ctx.record_change(Change {
+                bundle_id: Some(deleted.group_id),
                 action: "team.delete".to_owned(),
                 object_kind: "team".to_owned(),
                 object_id: team.uuid(),

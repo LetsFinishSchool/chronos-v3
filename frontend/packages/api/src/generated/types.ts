@@ -13,6 +13,14 @@ export type AppointmentId = string
  */
 export type Attributed = ("person" | "team")
 /**
+ * Identifier of a team.
+ */
+export type TeamId = string
+/**
+ * Identifier of an invite link.
+ */
+export type InviteLinkId = string
+/**
  * Wohin eine übernommene Zustellung geht. Enthält Geheimnisse und gehört nie in Log oder Verlauf.
  */
 export type DeliveryTarget = ({
@@ -46,9 +54,9 @@ outcome: "skipped"
 reason: string
 })
 /**
- * Identifier of a team.
+ * Identifier of a person or guest.
  */
-export type TeamId = string
+export type PersonId = string
 
 export interface AppointmentCancelParams {
 /**
@@ -444,6 +452,19 @@ time_zone: string
  */
 title: string
 }
+export interface AppointmentRestoreParams {
+/**
+ * Identifier of an appointment.
+ */
+id: string
+}
+export interface AppointmentRestoreResult {
+id: AppointmentId
+/**
+ * Title of the restored appointment, for the confirmation message.
+ */
+title: string
+}
 export interface AppointmentUpdateParams {
 /**
  * New description, at most 2000 characters; an empty text clears it.
@@ -800,6 +821,383 @@ trigger_name: string
  * What `quantity` counts, e.g. `email`.
  */
 unit: string
+}
+/**
+ * Parameters of `history.list`.
+ */
+export interface HistoryListParams {
+/**
+ * Cursor of the page after: the `next_before` value of the previous answer (the `id` of
+ * the last entry delivered). Without it the newest entries are returned.
+ */
+before?: (number | null)
+/**
+ * Number of entries per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+/**
+ * Exactly one of `{ "team": id }` or `{ "appointment": id }`.
+ */
+subject: ({
+team: TeamId
+} | {
+appointment: AppointmentId
+})
+}
+/**
+ * One page of the history.
+ */
+export interface HistoryListResult {
+/**
+ * Entries, newest first.
+ */
+entries: HistoryEntry[]
+/**
+ * Cursor for the next (older) page, to pass as `before`; `null` if there is none.
+ */
+next_before: (number | null)
+/**
+ * Whether there are older entries than the last one of this page.
+ */
+truncated: boolean
+}
+/**
+ * One change.
+ */
+export interface HistoryEntry {
+/**
+ * Kind of change, for example `team.rename` or `appointment.cancel`; a machine-readable
+ * string, not translated.
+ */
+action: string
+actor: HistoryActor
+/**
+ * Entries with the same identifier belong to one action (for example a deletion with
+ * its sub-teams); `null` for a single change.
+ */
+bundle_id: (string | null)
+/**
+ * Identifier of the entry; ascending in time.
+ */
+id: number
+/**
+ * Identifier of the changed object; for `response` the identifier of the appointment.
+ */
+object_id: string
+/**
+ * `team`, `appointment` or `response`.
+ */
+object_kind: string
+/**
+ * Current name of the team or title of the appointment (for `response` the title of the
+ * appointment); `null` if the object cannot be resolved any more.
+ */
+object_name: (string | null)
+/**
+ * Time of the change as RFC 3339 timestamp in UTC.
+ */
+occurred_at: string
+}
+/**
+ * Who made the change.
+ */
+export interface HistoryActor {
+/**
+ * Display name; `null` if the actor has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the actor.
+ */
+id: string
+/**
+ * Person, guest or rule.
+ */
+kind: ("person" | "guest" | "rule")
+}
+export interface InviteLinkCreateParams {
+/**
+ * Appointment to invite a guest to. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team to invite to. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkCreateResult {
+/**
+ * When the link stops working (RFC 3339, UTC).
+ */
+expires_at: string
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join. Always `false` for appointment links.
+ */
+guests_only: boolean
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `/gast` for appointment links, `/beitreten` for team links. The client builds the link
+ * as origin + path + `#` + token.
+ */
+path: string
+/**
+ * The secret. Only this response contains it; it cannot be read again.
+ */
+token: string
+}
+export interface InviteLinkListParams {
+/**
+ * Appointment whose links to list. Exactly one of `team_id` and `appointment_id` is
+ * required.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Team whose links to list. Exactly one of `team_id` and `appointment_id` is required.
+ */
+team_id?: (TeamId | null)
+}
+export interface InviteLinkListResult {
+links: InviteLinkEntry[]
+}
+export interface InviteLinkEntry {
+/**
+ * RFC 3339, UTC.
+ */
+created_at: string
+/**
+ * Display name of the creator, if the person has one.
+ */
+created_by?: (string | null)
+/**
+ * When the link stops working (RFC 3339, UTC); null if the appointment has no end.
+ */
+expires_at?: (string | null)
+id: InviteLinkId
+/**
+ * `team` or `appointment`.
+ */
+kind: string
+/**
+ * `active`, `expired` or `revoked`; revoked wins over expired.
+ */
+state: string
+}
+export interface InviteLinkRevokeParams {
+/**
+ * Identifier of an invite link.
+ */
+link_id: string
+}
+export interface InviteLinkRevokeResult {
+id: InviteLinkId
+}
+/**
+ * Parameters of `message.delete`.
+ */
+export interface MessageDeleteParams {
+/**
+ * Identifier of the message to delete.
+ */
+message_id: string
+}
+/**
+ * Result of `message.delete`.
+ */
+export interface MessageDeleteResult {
+/**
+ * Identifier of the deleted message.
+ */
+id: string
+}
+/**
+ * Parameters of `message.list`.
+ */
+export interface MessageListParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Opaque cursor of the page before: the `older` value of the previous answer. Without it
+ * the newest messages are returned.
+ */
+before?: (string | null)
+/**
+ * Number of messages per page, 1 to 100; default 50.
+ */
+limit?: (number | null)
+}
+/**
+ * One page of messages.
+ */
+export interface MessageListResult {
+/**
+ * Whether there are messages older than the first one of this page.
+ */
+has_older: boolean
+/**
+ * Messages in ascending order of creation (oldest first).
+ */
+messages: MessageEntry[]
+/**
+ * Cursor for the page before, to pass as `before`; `null` if there is none.
+ */
+older: (string | null)
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessageEntry {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
+}
+/**
+ * Author of a user message.
+ */
+export interface MessageAuthor {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+display_name: (string | null)
+/**
+ * Identifier of the person.
+ */
+id: string
+}
+export interface MessagePostParams {
+/**
+ * Identifier of an appointment.
+ */
+appointment_id: string
+/**
+ * Plain text, 1 to 2000 characters after trimming. Line breaks are kept, markup is not
+ * interpreted.
+ */
+body: string
+}
+/**
+ * A message of an appointment as members see it.
+ */
+export interface MessagePostResult {
+/**
+ * Author of a user message; `null` for a system message.
+ */
+author: (MessageAuthor | null)
+/**
+ * Text of a user message; `null` for a system message and for a deleted message.
+ */
+body: (string | null)
+/**
+ * Creation time as RFC 3339 timestamp in UTC.
+ */
+created_at: string
+/**
+ * `true` for the placeholder of a deleted message; `body` is then `null`.
+ */
+deleted: boolean
+/**
+ * Identifier of the message.
+ */
+id: string
+/**
+ * Written by a person (`user`) or generated from an event (`system`).
+ */
+kind: ("user" | "system")
+/**
+ * Whether the calling person wrote the message.
+ */
+mine: boolean
+/**
+ * Parameters of the template of a system message; `null` for a user message.
+ */
+params: ({
+[k: string]: unknown
+} | null)
+/**
+ * Whether the calling person has reported the message.
+ */
+reported_by_me: boolean
+}
+export interface MessageRecordSystemParams {
+/**
+ * Id of the outbox event to record a system message for.
+ */
+event_id: number
+}
+export interface MessageRecordSystemResult {
+/**
+ * `true` if this call created the message; `false` if the event needs none, the
+ * appointment is gone or the message already existed.
+ */
+recorded: boolean
+}
+/**
+ * Parameters of `message.report`.
+ */
+export interface MessageReportParams {
+/**
+ * Identifier of the message to report.
+ */
+message_id: string
+/**
+ * Short reason, 1 to 500 characters after trimming.
+ */
+reason: string
+}
+/**
+ * Result of `message.report`.
+ */
+export interface MessageReportResult {
+/**
+ * `true` if the caller had reported the message before; nothing changed then.
+ */
+already_reported: boolean
+/**
+ * Always `true`: the message is reported by the caller.
+ */
+reported: boolean
 }
 export interface NotificationClaimParams {
 /**
@@ -1253,6 +1651,64 @@ count: number
  */
 people: ResponsePerson[]
 }
+/**
+ * Parameters of `team.add_candidates`.
+ */
+export interface TeamAddCandidatesParams {
+/**
+ * Optional search text: part of the display name, case-insensitive.
+ */
+query?: (string | null)
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddCandidatesResult {
+/**
+ * At most 200 people, sorted by name (case-insensitive, people without a name last), then
+ * by identifier.
+ */
+candidates: AddCandidate[]
+/**
+ * Whether there are more candidates than listed.
+ */
+truncated: boolean
+}
+/**
+ * A person who can be added.
+ */
+export interface AddCandidate {
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+name: (string | null)
+/**
+ * Identifier of the person.
+ */
+person_id: string
+}
+/**
+ * Parameters of `team.add_member`.
+ */
+export interface TeamAddMemberParams {
+/**
+ * Identifier of the person to add; must be a member of the parent team.
+ */
+person_id: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamAddMemberResult {
+/**
+ * `false` if the person already had their own membership in the team; nothing changed then.
+ */
+added: boolean
+person_id: PersonId
+team_id: TeamId
+}
 export interface TeamCreateParams {
 /**
  * Team name, at most 32 characters after trimming.
@@ -1306,21 +1762,32 @@ name: string
  */
 sub_teams: number
 }
+/**
+ * Parameters of `team.leave`.
+ */
+export interface TeamLeaveParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamLeaveResult {
+team_id: TeamId
+}
 export interface TeamListParams {
 
 }
 export interface TeamListResult {
 /**
- * Forest of teams in depth-first order: roots by name, each followed by its sub-teams
- * (sorted the same way).
+ * Forest of the teams the caller is a member of in depth-first order: roots by name, each
+ * followed by those of its sub-teams the caller is a member of (sorted the same way).
  */
 teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
 /**
- * Whether the calling person is a member (directly or through a sub-team); `false` for
- * sub-teams that are only visible because a parent team is.
+ * Always `true`: the list holds only the teams the calling person is a member of.
  */
 member: boolean
 name: string
@@ -1328,6 +1795,47 @@ name: string
  * Parent team, only if it is part of this response; `null` for the roots of the list.
  */
 parent_team_id: (TeamId | null)
+}
+/**
+ * Parameters of `team.members`.
+ */
+export interface TeamMembersParams {
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamMembersResult {
+/**
+ * At most 500 members, sorted by name (case-insensitive, people without a name last),
+ * then by identifier.
+ */
+members: TeamMember[]
+/**
+ * Whether there are more members than listed.
+ */
+truncated: boolean
+}
+/**
+ * A member of the team.
+ */
+export interface TeamMember {
+/**
+ * Whether the member is a guest (joined through a team link without an account).
+ */
+guest: boolean
+/**
+ * Display name; `null` if the person has none, the interface then shows a replacement.
+ */
+name: (string | null)
+/**
+ * Identifier of the person.
+ */
+person_id: string
+/**
+ * Whether this is the caller.
+ */
+self: boolean
 }
 export interface TeamPurgeExpiredParams {
 
@@ -1342,6 +1850,23 @@ purged_appointments: number
  */
 purged_teams: number
 }
+/**
+ * Parameters of `team.remove_member`.
+ */
+export interface TeamRemoveMemberParams {
+/**
+ * Identifier of a person or guest.
+ */
+person_id: string
+/**
+ * Identifier of a team.
+ */
+team_id: string
+}
+export interface TeamRemoveMemberResult {
+person_id: PersonId
+team_id: TeamId
+}
 export interface TeamRenameParams {
 /**
  * New team name, at most 32 characters after trimming.
@@ -1355,4 +1880,31 @@ team_id: string
 export interface TeamRenameResult {
 id: TeamId
 name: string
+}
+export interface TeamLinkPreviewParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkPreviewResult {
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join.
+ */
+guests_only: boolean
+team_name: string
+}
+export interface TeamLinkRedeemParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkRedeemResult {
+/**
+ * `false` if the person already has a membership in this team itself.
+ */
+joined: boolean
+team_id: TeamId
 }

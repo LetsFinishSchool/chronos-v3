@@ -11,7 +11,7 @@ quellen: [req42 M-002, FA-001, FA-002, FA-011, QA-007, RA-004, RA-007]
 **Vorgaben** ([M-002](../../req42/05-modelle/M-002-berechtigungen.md)):
 
 - Alle Mitglieder eines Teams sind gleichberechtigt; **Labels geben keine Rechte**.
-- Mitgliedschaft erbt **nach oben**: Mitglied eines Unter-Teams ist Mitglied aller übergeordneten Teams. Gäste erben nicht, sie gelten nur für das konkrete Team bzw. den konkreten Termin.
+- Es gibt **keine Vererbung** der Mitgliedschaft zwischen Teams: Sie gilt nur für das Team selbst, auch die Gast-Mitgliedschaft. Mitglied eines Unter-Teams kann nur werden, wer Mitglied des Oberteams ist (Voraussetzung statt Vererbung); ausgenommen sind Gäste über einen Gast-Link. Direkt hinzugefügt wird nur zu Unter-Teams, zu Wurzel-Teams nur per Einladungslink.
 - „Nur die Person selbst“ ändert: eigene Antwort, Einstellungen, Feed-Link.
 - Der Assistent handelt ausschließlich mit den Rechten der angemeldeten Person ([FA-015](https://github.com/LetsFinishSchool/chronos-v3/issues/80)).
 - Der Missbrauchsschutz ist nicht Einschränkung, sondern Nachvollziehbarkeit: Verlauf, Benachrichtigung der Betroffenen, Wiederherstellung gelöschter Objekte ([K-004](K-004-aenderungsverlauf-und-rueckgaengig.md)).

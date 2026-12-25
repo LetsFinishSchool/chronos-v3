@@ -4,15 +4,15 @@ import { baseURL, createFixture } from "./support/appointment-detail";
 import { expectNoA11yViolations } from "./support/axe";
 
 const LANGUAGES = [
-  { locale: "de-DE", more: /^Weitere Aktionen/, item: /^Absage zurücknehmen/, dialog: /zurücknehmen\?$/, submit: "Absage zurücknehmen", notice: "zurückgenommen" },
+  { locale: "de-DE", more: /^Weitere Aktionen/, item: /^Wieder stattfinden lassen/, dialog: /wieder stattfinden\?$/, submit: "Wieder stattfinden lassen", notice: "findet wieder statt" },
   { locale: "en-GB", more: /^More actions/, item: /^Take back cancellation/, dialog: /^Take back the cancellation/, submit: "Take back cancellation", notice: "taken back" },
 ] as const;
 
 for (const language of LANGUAGES) {
-  test.describe(`Barrierefreiheit von Absage zurücknehmen, ${language.locale}`, () => {
+  test.describe(`Barrierefreiheit von Wieder stattfinden lassen, ${language.locale}`, () => {
     test.use({ locale: language.locale });
 
-    test("abgesagtes Detail, Menü, Dialog (auch 320 px) und Detail danach: axe ohne Verstöße", async ({ page, request }) => {
+    test("entfallendes Detail, Menü, Dialog (auch 320 px) und Detail danach: axe ohne Verstöße", async ({ page, request }) => {
       const fixture = await createFixture(request);
       try {
         await cancelAppointmentViaApi(request, baseURL, fixture.id);

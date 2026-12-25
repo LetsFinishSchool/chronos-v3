@@ -463,6 +463,8 @@ test.describe("Tastatur", () => {
     await startAtContent(page);
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Technik", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     const action = page.getByRole("button", { name: "Unter-Team von Technik anlegen" });
     await expect(action).toBeFocused();
@@ -514,13 +516,18 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team anlegen", exact: true })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Technik", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Unter-Team von Technik anlegen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Technik“ löschen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: TEAMS[1]!.name })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: `Team ${TEAMS[1]!.name} umbenennen` })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
@@ -557,6 +564,8 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Jugend", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
@@ -565,13 +574,18 @@ test.describe("Tastatur", () => {
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Wölfe einklappen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Wölfe", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Wölfe umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Unter-Team von Wölfe anlegen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team „Wölfe“ löschen" })).toBeFocused();
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Küche", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Küche umbenennen" })).toBeFocused();
+    await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
     await page.keyboard.press("Shift+Tab");
@@ -605,6 +619,8 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("button", { name: "Jugend einklappen" })).toBeFocused();
 
     await page.keyboard.press("Tab");
+    await expect(page.getByRole("link", { name: "Jugend", exact: true })).toBeFocused();
+    await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Team Jugend umbenennen" })).toBeFocused();
     await page.keyboard.press("Tab");
     await expect(page.getByRole("button", { name: "Unter-Team von Jugend anlegen" })).toBeFocused();
@@ -623,6 +639,7 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("listitem")).toHaveCount(TEAMS.length);
 
     await startAtContent(page);
+    await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");
     await page.keyboard.press("Tab");

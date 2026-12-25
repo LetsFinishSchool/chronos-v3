@@ -8,6 +8,7 @@ sources:
   - issue:#96
   - issue:#192
   - issue:#317
+  - issue:#34
   - crates/core/src/error.rs
   - docs/arc42/09-entscheidungen/ADR-005-operationsschicht.md
   - docs/arc42/08-konzepte/K-006-operationsschicht-und-assistent.md
@@ -20,7 +21,7 @@ sources:
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-12-18
+last-verified: 2026-12-23
 ---
 
 # Operationsrahmen (Minimalstand)
@@ -36,7 +37,7 @@ Verbindlich ist ADR-005 (V2: der Rahmen trägt den Querschnitt). Diese Seite ist
 - **Fehler:** `Error { code, params }`, nur Codes (`not_found`, `unauthenticated`, `unknown_route`, `method_not_allowed`, `payload_too_large` (diese vier nur vom Web-Prozess, #96), `unknown_operation`, `invalid_params`, `validation_error`, `read_only`, `test_principal_forbidden`, `database` mit `sqlstate`, `internal` für Fehler im Rahmen selbst). `From<sqlx::Error>` bildet SQLSTATE `25006` auf `read_only` ab.
 - **Schemaquelle:** gekapselt in `chronos_core::schema` (Re-Export von `schemars`). Fachcode leitet mit `#[schemars(crate = "chronos_core::schema::schemars")]` ab. `schemars` gegen `utoipa` ist weiter offen (E-005a, Product Owner).
 - **Test-Principal:** `Frame::test_principal()` und `Frame::test_actor(kind)` (weitere Akteure, etwa Fremde oder Gäste, für Tests) legen die Person mit fester Kennung (`Uuid::from_u128(1)`) an. `Environment::Production` lehnt ab (`test_principal_forbidden`). `Environment::from_env()` liest `CHRONOS_ENV`; **ohne Angabe gilt Produktion**, unbekannte Werte sind ein Fehler. `serve` verdrahtet es seit #96 (siehe [HTTP-Endpunkt](http-endpunkt-operationen.md)), `worker` noch nicht.
-- **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `correlation_id`, `bundle_id` bleibt `NULL`; ohne Vorher-Zustand, die Spalte `previous_state` entfiel mit Migration `20261206000000_history_drop_previous_state.sql`, K-004), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
+- **Tabellen** (Migration `20261125010000_operation_frame.sql`, alle Namen englisch nach `docs/README.md` Regel 4): `person`, `history` (`actor`, `occurred_at`, `action`, `object_kind`, `object_id`, `correlation_id`, `bundle_id`; ohne Vorher-Zustand, die Spalte `previous_state` entfiel mit Migration `20261206000000_history_drop_previous_state.sql`, K-004), `outbox` (`event`, `payload`, `actor`, `correlation_id`, `created_at`, `processed_at`). `history` und `outbox` haben einen Fremdschlüssel auf `person`: Ein Akteur ohne Zeile lässt den Aufruf scheitern und alles zurückrollen.
 
 ## Akteur-Art Regel (#192)
 Hintergrundarbeit des Workers (etwa das Bereinigen gelöschter Objekte, #193) läuft als Operation unter dem Akteur „Regel“, nicht am Rahmen vorbei (Crate-Zuschnitt, K-004).
@@ -52,6 +53,12 @@ Der Betreiber sieht später die Kosten (F-018); hier nur der Rahmen.
 - **`Scope::Operator`** lässt nur `ActorKind::Person` mit Merkmal zu. Ablehnung ist `not_found`. Ein Betreiber bleibt Person: `Authenticated` und `Person(eigene id)` lassen ihn zu, `Rule` nicht.
 - **`Frame::test_operator()`:** wie `test_principal` in Produktion `test_principal_forbidden`; feste Kennung `Uuid::from_u128(3)` (`…0001` Test-Principal, `…0002` Regel), die `person`-Zeile entsteht erst auf Abruf, `person`-Zähltests sind unberührt.
 - **Tests:** Unit-Tests in `scope.rs`; im Rahmen-Testbinary die Beispieloperation `notes.count` (lesend, `Scope::Operator`, im Snapshot) mit `operator_scope_answers_operators_and_hides_the_rest`.
+
+## Änderungsverlauf-Mechanismus (#34)
+- **`Change.bundle_id: Option<Uuid>`:** `Frame` schreibt es in `history.bundle_id`. Alle Einträge mit derselben ID gehören zu einer Handlung. Gesetzt nur von `team.delete` (je gelöschtem Team die Gruppenkennung des Aufrufs, alle Einträge gleich) und `appointment.delete` (Gruppenkennung des Termins), das ist dieselbe Kennung wie `deletion_group_id` in `team`/`appointment`. Alle übrigen Operationen schreiben `None`. Nutzer: `deletion.list` und Wiederherstellung (Story #35).
+- **Indizes** (Migration `20261223000003_history_indexes.sql`): `history_object_idx (object_kind, object_id, id)` und Teilindex `history_bundle_idx (bundle_id) WHERE bundle_id IS NOT NULL`. Keine Spalte `team_id` in `history`; Teamzuordnung später per Join auf `appointment.team_id`. Test `history_has_indexes_for_objects_and_bundles` fragt `pg_indexes` ab.
+- **Architekturtest** `every_write_operation_records_history_or_is_an_exception` (`architecture.rs`): Jede Datei in `crates/domain/src` mit `register_operation!(` und `MODE: Mode = Mode::Write` muss `record_change(` enthalten (Kommentare vorher entfernt) oder in `WRITE_WITHOUT_HISTORY` mit Begründung stehen. Ausnahmen: `notifications/delivery.rs` (Zustellzustand, K-003) und `teams/purge.rs` (keine Änderung, kein Ereignis, #193). `history_exceptions_are_still_needed` meldet veraltete Einträge. Textsuche pro Datei: Sie sieht nicht, ob jeder Pfad `record_change` erreicht; `record_change (` mit Leerzeichen umgeht sie. Gegenprobe: das verborgene `record_change` in `teams/rename.rs` ließ den Test mit Dateinamen scheitern.
+- **Stolperstein:** `cargo run -- migrate` und `cargo sqlx prepare` bauen `chronos-core`, dessen Makro `_sqlx_migrations` abfragt; auf einer frischen Datenbank scheitert der Build. Erst `SQLX_OFFLINE=true cargo run --locked -- migrate`, dann `prepare`. Schlägt `prepare` fehl, löscht es die Dateien in `.sqlx` (`git checkout -- .sqlx`).
 
 ## Schemadatei (#117)
 `chronos schema` gibt `Frame::schema_document()` aus: `{"operations": Frame::describe()}`. `describe()` bleibt eine reine Liste (Snapshot-Test), das Dokument ist die Hülle für die Datei. Konsument ist `frontend/packages/api` (siehe `code/frontend.md`). Der Test `schema_document_lists_operations_sorted_by_name` läuft im Testbinary des Rahmens (dort sind die Beispieloperationen registriert), `tests/cli.rs` prüft `{"operations": []}` am echten Binary.
@@ -81,4 +88,4 @@ Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar)
 - **CI:** `cargo insta test --check --workspace --test-runner nextest --unreferenced=reject` ersetzt `cargo nextest run`, meldet offene und verwaiste Snapshots, die Suite läuft einmal. Lokal geprüft, Gegenprobe mit veraltetem Snapshot schlug fehl.
 
 ## Offen
-Wie Gäste ihre `person`-Zeile bekommen (Gast-Feature, E-008): Der Rahmen legt sie nicht an, ohne Zeile scheitert jeder schreibende Aufruf am Fremdschlüssel. Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), voller Verlaufsmechanismus mit Architekturtest (#34; `previous_state` entfällt in `history`, siehe K-004), Bündel-ID-Vergabe, Schemaquelle `schemars`/`utoipa` (E-005a).
+Wie Gäste ihre `person`-Zeile bekommen: seit #447 legt `GuestStore::join` sie an (siehe [Gäste](gaeste.md)); der Rahmen legt sie nicht an. Offen bleiben HTTP und Cookie (#448) und der Gast-Zugriff in Operationen (#449). Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), Bündel-ID-Vergabe für Stapel des Assistenten (F-015) und Zeitraumsregeln (F-016), Schemaquelle `schemars`/`utoipa` (E-005a).

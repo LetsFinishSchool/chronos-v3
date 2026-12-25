@@ -45,11 +45,11 @@ export async function openEdit(page: Page, title: string): Promise<Locator> {
   return dialog;
 }
 
-/** Öffnet das Menü und wählt „Absagen“. */
+/** Öffnet das Menü und wählt „Entfallen lassen“. */
 export async function openCancel(page: Page, title: string): Promise<Locator> {
   await moreButton(page, title).click();
-  await page.getByRole("menuitem", { name: /^Absagen/ }).click();
-  const dialog = page.getByRole("dialog", { name: `Termin „${title}“ absagen?` });
+  await page.getByRole("menuitem", { name: /^Entfallen lassen/ }).click();
+  const dialog = page.getByRole("dialog", { name: `Termin „${title}“ entfallen lassen?` });
   await expect(dialog).toBeVisible();
   return dialog;
 }
@@ -63,11 +63,11 @@ export async function openDelete(page: Page, title: string): Promise<Locator> {
   return dialog;
 }
 
-/** Öffnet das Menü eines abgesagten Termins und wählt „Absage zurücknehmen“. */
+/** Öffnet das Menü eines entfallenden Termins und wählt „Wieder stattfinden lassen“. */
 export async function openReinstate(page: Page, title: string): Promise<Locator> {
   await moreButton(page, title).click();
-  await page.getByRole("menuitem", { name: /^Absage zurücknehmen/ }).click();
-  const dialog = page.getByRole("dialog", { name: `Absage von „${title}“ zurücknehmen?` });
+  await page.getByRole("menuitem", { name: /^Wieder stattfinden lassen/ }).click();
+  const dialog = page.getByRole("dialog", { name: `Soll „${title}“ wieder stattfinden?` });
   await expect(dialog).toBeVisible();
   return dialog;
 }

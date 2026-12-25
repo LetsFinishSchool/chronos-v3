@@ -2,6 +2,7 @@
 //! Die Operationen arbeiten immer auf der Person des Principals; es gibt keine Eingabe, mit der
 //! man ein fremdes Profil wählen könnte.
 
+use chronos_core::person_name::validate_person_name;
 use chronos_core::schema::JsonSchema;
 use chronos_core::schema::schemars::{Schema, SchemaGenerator, json_schema};
 use chronos_core::{Context, Error, ErrorCode};
@@ -13,8 +14,7 @@ mod update;
 pub use get::{GetProfile, PersonGetProfile};
 pub use update::{PersonUpdateProfile, UpdateProfile};
 
-/// Höchstlänge eines Anzeigenamens in Unicode-Zeichen.
-pub const PERSON_NAME_MAX_CHARS: usize = 64;
+pub use chronos_core::person_name::PERSON_NAME_MAX_CHARS;
 
 const LANGUAGE_MIN_CHARS: usize = 2;
 const LANGUAGE_MAX_CHARS: usize = 35;
@@ -39,16 +39,7 @@ pub struct Profile {
 
 /// Prüft einen Anzeigenamen und gibt ihn getrimmt zurück. Gezählt werden Unicode-Zeichen.
 pub fn validate_display_name(name: &str) -> Result<&str, Error> {
-    let trimmed = name.trim();
-    if trimmed.is_empty() {
-        return Err(field_error("display_name", "empty"));
-    }
-    if trimmed.chars().count() > PERSON_NAME_MAX_CHARS {
-        return Err(
-            field_error("display_name", "too_long").with("max", PERSON_NAME_MAX_CHARS.to_string())
-        );
-    }
-    Ok(trimmed)
+    validate_person_name(name, "display_name")
 }
 
 /// Prüft nur die Form eines Sprach-Tags. `domain` kennt die Kataloge nicht; ein unbekanntes Tag

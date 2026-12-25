@@ -3,6 +3,8 @@ import { apiError, CLIENT_ERROR_CODES, ApiError, type CallOptions } from "./clie
 export interface Instance {
   /** `staging` auf einer Vorab-Instanz, sonst `null`. */
   label: "staging" | null;
+  /** Öffentlicher VAPID-Schlüssel (base64url); `null`, solange der Server Push nicht eingerichtet hat. */
+  vapidPublicKey: string | null;
 }
 
 /** Öffentlich: braucht keine Sitzung. Unbekannte Namen gelten als ungültige Antwort. */
@@ -18,9 +20,13 @@ export async function getInstance(options: CallOptions = {}): Promise<Instance> 
     throw await apiError(response);
   }
   try {
-    const label: unknown = ((await response.json()) as { label?: unknown } | null)?.label;
+    const body = (await response.json()) as { label?: unknown; vapidPublicKey?: unknown } | null;
+    const label = body?.label;
+    const key = body?.vapidPublicKey;
+    // Ein unbrauchbarer Schlüssel zählt als „Push nicht eingerichtet“ und darf das Staging-Band nicht mitreißen.
+    const vapidPublicKey = typeof key === "string" && key !== "" ? key : null;
     if (label === null || label === "staging") {
-      return { label };
+      return { label, vapidPublicKey };
     }
   } catch {
     // unlesbarer Körper: wie jede andere ungültige Antwort behandelt

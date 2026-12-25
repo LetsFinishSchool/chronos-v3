@@ -96,6 +96,7 @@ impl Operation for MessageRecordSystem {
             object_id: message.id.uuid(),
             previous_state: None,
             new_state: Some(json!({ "event_id": event.id })),
+            bundle_id: None,
         })?;
         Ok(SystemMessageRecorded { recorded: true })
     }

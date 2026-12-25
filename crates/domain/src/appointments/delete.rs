@@ -77,7 +77,7 @@ impl Operation for AppointmentDelete {
     type Params = DeleteAppointment;
     type Output = AppointmentDeleted;
     const NAME: &'static str = "appointment.delete";
-    const DESCRIPTION: &'static str = "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team (directly or through a sub-team) may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.";
+    const DESCRIPTION: &'static str = "Deletes a planned or cancelled appointment (soft delete, restorable for 30 days). Members of the team may delete; non-members, unknown identifiers, appointments of deleted teams and already deleted appointments all get the same `not_found`.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &DeleteAppointment) -> Scope {
@@ -114,6 +114,7 @@ impl Operation for AppointmentDelete {
             .await?
             .ok_or_else(Error::not_found)?;
         ctx.record_change(Change {
+            bundle_id: Some(deleted.group_id),
             action: "appointment.delete".to_owned(),
             object_kind: "appointment".to_owned(),
             object_id: id.uuid(),

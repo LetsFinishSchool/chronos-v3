@@ -331,7 +331,7 @@ async fn member_creates_a_sub_team_with_membership_history_and_event(pool: PgPoo
 }
 
 #[sqlx::test]
-async fn membership_through_a_sub_team_suffices_across_a_chain_of_four_levels(pool: PgPool) {
+async fn only_the_own_membership_counts_across_a_chain_of_four_levels(pool: PgPool) {
     let (frame, founder) = frame_and_caller(&pool).await;
     let deep_member = frame.test_actor(ActorKind::Person).await.unwrap();
     let mut chain = vec![
@@ -353,12 +353,12 @@ async fn membership_through_a_sub_team_suffices_across_a_chain_of_four_levels(po
 
     let below_root = create_under(&frame, &deep_member, "Neu unter Wurzel", root, Run::Apply)
         .await
-        .unwrap();
+        .unwrap_err();
+    assert_eq!(below_root["code"], ErrorCode::NotFound.as_str());
     let below_leaf = create_under(&frame, &deep_member, "Ebene 5", leaf, Run::Apply)
         .await
         .unwrap();
 
-    assert_eq!(below_root["parent_team_id"], json!(root));
     assert_eq!(below_leaf["parent_team_id"], json!(leaf));
     let depth: i32 = sqlx::query_scalar(
         "WITH RECURSIVE up (id, depth) AS (
@@ -400,7 +400,7 @@ async fn non_member_guest_unknown_and_deleted_parents_look_the_same_and_write_no
         ("guest with own row", &guest, club),
         ("unknown", &caller, Uuid::new_v4()),
         ("deleted", &caller, gone),
-        // Die Mitgliedschaft im Oberteam vererbt sich nicht nach unten.
+        // Die Mitgliedschaft im Oberteam macht nicht zum Mitglied des Unter-Teams.
         ("member of the parent only", &caller, choir),
     ];
 

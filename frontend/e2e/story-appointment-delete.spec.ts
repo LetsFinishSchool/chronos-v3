@@ -13,9 +13,9 @@ test.describe("Story #143: Termin löschen", () => {
     try {
       await openDetail(page, fixture);
       const dialog = await openDelete(page, fixture.title);
-      // Der Unterschied zu „absagen“ steht im Titel, im Button und im Text des Dialogs.
+      // Der Unterschied zu „entfallen lassen“ steht im Titel, im Button und im Text des Dialogs.
       await expect(dialog.getByRole("button", { name: "Termin löschen" })).toBeVisible();
-      await expect(dialog.getByRole("button", { name: "Termin absagen" })).toHaveCount(0);
+      await expect(dialog.getByRole("button", { name: "Termin entfallen lassen" })).toHaveCount(0);
       expect(queryRows("SELECT deleted_at IS NOT NULL FROM appointment WHERE id = :'id'", { id: fixture.id })).toEqual([["f"]]);
       await dialog.getByRole("button", { name: "Termin löschen" }).click();
       await expect(page.getByRole("status").filter({ hasText: "Termin gelöscht" })).toBeVisible();

@@ -41,6 +41,7 @@ async fn insert_note(ctx: &mut Context<'_>, owner: PersonId, text: &str) -> Resu
 
 fn note_created(id: Uuid, text: &str) -> Change {
     Change {
+        bundle_id: None,
         action: "notes.create".to_owned(),
         object_kind: "note".to_owned(),
         object_id: id,
@@ -211,6 +212,7 @@ impl Operation for NotesPurge {
             .await?;
         for id in &ids {
             ctx.record_change(Change {
+                bundle_id: None,
                 action: "notes.purge".to_owned(),
                 object_kind: "note".to_owned(),
                 object_id: *id,

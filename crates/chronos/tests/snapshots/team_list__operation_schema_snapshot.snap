@@ -3,7 +3,7 @@ source: crates/chronos/tests/team_list.rs
 expression: list
 ---
 {
-  "description": "Lists the team tree of the calling person: the teams they are a member of (directly or through a sub-team) and all sub-teams of those, each flagged with whether they are a member, flat in depth-first order. Guests get only their own teams.",
+  "description": "Lists the teams the calling person is a member of, flat in depth-first order (a team follows its parent team if the caller is a member of that one too). Membership counts only for the team itself: sub-teams of a team the caller belongs to are not listed unless the caller is a member of them as well. Guests get only their own teams, without tree.",
   "mode": "read",
   "name": "team.list",
   "params": {
@@ -19,7 +19,7 @@ expression: list
             "$ref": "#/$defs/TeamId"
           },
           "member": {
-            "description": "Whether the calling person is a member (directly or through a sub-team); `false` for\nsub-teams that are only visible because a parent team is.",
+            "description": "Always `true`: the list holds only the teams the calling person is a member of.",
             "type": "boolean"
           },
           "name": {
@@ -54,7 +54,7 @@ expression: list
     "$schema": "https://json-schema.org/draft/2020-12/schema",
     "properties": {
       "teams": {
-        "description": "Forest of teams in depth-first order: roots by name, each followed by its sub-teams\n(sorted the same way).",
+        "description": "Forest of the teams the caller is a member of in depth-first order: roots by name, each\nfollowed by those of its sub-teams the caller is a member of (sorted the same way).",
         "items": {
           "$ref": "#/$defs/TeamEntry"
         },

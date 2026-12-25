@@ -16,6 +16,7 @@
     validateDisplayName,
     type NameError,
   } from "#lib/profile/form";
+  import NotificationSettings from "#lib/notifications/NotificationSettings.svelte";
   import { loadProfile, profile, saveProfile } from "#lib/profile";
 
   const NAME_MESSAGES = { required: "profile-name-error-required", "too-long": "profile-name-error-too-long" } as const;
@@ -141,6 +142,7 @@
     </form>
     <p class="privacy">{t("profile-privacy")}</p>
   {/if}
+  <NotificationSettings />
 </main>
 
 <style>

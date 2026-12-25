@@ -94,6 +94,7 @@ impl Operation for NotificationPlan {
             summary.existing += created.existing;
             if created.planned + created.skipped > 0 {
                 ctx.record_change(Change {
+                    bundle_id: None,
                     action: "notification.plan".to_owned(),
                     object_kind: "person".to_owned(),
                     object_id: entry.recipient.uuid(),

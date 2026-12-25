@@ -1,6 +1,6 @@
 //! Planer für die Termin-Ereignisse nach M-004: `appointment.created`, `appointment.updated`
-//! und `appointment.cancelled` gehen an die Mitglieder des Teams (einschließlich der Mitglieder
-//! seiner Unter-Teams), nicht an die Person, die den Termin angelegt, geändert oder abgesagt hat.
+//! und `appointment.cancelled` gehen an die Mitglieder des Teams (nur mit eigener Zeile, nicht die
+//! der Unter-Teams), nicht an die Person, die den Termin angelegt, geändert oder abgesagt hat.
 //!
 //! Die Empfänger werden erst beim Planen aus der Datenbank abgeleitet, nicht im Ereignis
 //! gespeichert: Wer bis dahin Mitglied geworden oder gegangen ist, zählt nach dem Stand beim
@@ -15,7 +15,7 @@ use uuid::Uuid;
 use super::{Planned, Planner};
 use crate::appointments::AppointmentId;
 use crate::register_planner;
-use crate::teams::{TeamId, members_of_inherited};
+use crate::teams::{TeamId, person_members_of};
 
 /// Felder, deren Änderung eine Meldung auslöst. Die Beschreibung fehlt bewusst: Sie ist lang,
 /// steht nicht in der Meldung (Datenschutz) und eine Korrektur der Beschreibung ist für die
@@ -112,7 +112,7 @@ async fn plan_event(
         }
     };
 
-    let recipients = members_of_inherited(db, appointment.team_id)
+    let recipients = person_members_of(db, appointment.team_id)
         .await?
         .into_iter()
         .filter(|person| person.uuid() != event.actor)

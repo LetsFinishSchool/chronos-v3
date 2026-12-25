@@ -1,0 +1,160 @@
+---
+source: crates/chronos/tests/message_post.rs
+expression: post
+---
+{
+  "description": "Posts a message to a planned appointment that has not ended yet. Members of the team may write; non-members, unknown identifiers, deleted appointments and appointments of deleted teams all get the same `not_found`. Cancelled and ended appointments (end, or start for a deadline, is in the past) refuse with `validation_error` on `appointment` (`cancelled` or `ended`). The text is trimmed and must have 1 to 2000 characters, otherwise `validation_error` on `body` (`empty` or `too_long`). Returns the created message; the history and the event `message.posted` do not contain the text.",
+  "mode": "write",
+  "name": "message.post",
+  "params": {
+    "$defs": {
+      "AppointmentId": {
+        "description": "Identifier of an appointment.",
+        "format": "uuid",
+        "type": "string"
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "appointment_id": {
+        "$ref": "#/$defs/AppointmentId",
+        "description": "Identifier of the appointment to write to."
+      },
+      "body": {
+        "description": "Plain text, 1 to 2000 characters after trimming. Line breaks are kept, markup is not\ninterpreted.",
+        "type": "string"
+      }
+    },
+    "required": [
+      "appointment_id",
+      "body"
+    ],
+    "title": "PostMessage",
+    "type": "object"
+  },
+  "result": {
+    "$defs": {
+      "MessageAuthor": {
+        "description": "Author of a user message.",
+        "properties": {
+          "display_name": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+          },
+          "id": {
+            "description": "Identifier of the person.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "display_name"
+        ],
+        "type": "object"
+      },
+      "MessageId": {
+        "description": "Identifier of a message.",
+        "format": "uuid",
+        "type": "string"
+      },
+      "MessageKind": {
+        "description": "Kind of a message.",
+        "oneOf": [
+          {
+            "const": "user",
+            "description": "Written by a person.",
+            "type": "string"
+          },
+          {
+            "const": "system",
+            "description": "Generated from an event; the text comes from a template and its parameters.",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "description": "A message of an appointment as members see it.",
+    "properties": {
+      "author": {
+        "anyOf": [
+          {
+            "$ref": "#/$defs/MessageAuthor"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Author of a user message; `null` for a system message."
+      },
+      "body": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Text of a user message; `null` for a system message and for a deleted message."
+      },
+      "created_at": {
+        "description": "Creation time as RFC 3339 timestamp in UTC.",
+        "type": "string"
+      },
+      "deleted": {
+        "description": "`true` for the placeholder of a deleted message; `body` is then `null`.",
+        "type": "boolean"
+      },
+      "id": {
+        "$ref": "#/$defs/MessageId",
+        "description": "Identifier of the message."
+      },
+      "kind": {
+        "$ref": "#/$defs/MessageKind",
+        "description": "Written by a person (`user`) or generated from an event (`system`)."
+      },
+      "mine": {
+        "description": "Whether the calling person wrote the message.",
+        "type": "boolean"
+      },
+      "params": {
+        "anyOf": [
+          {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          {
+            "type": "null"
+          }
+        ],
+        "description": "Parameters of the template of a system message; `null` for a user message."
+      },
+      "reported_by_me": {
+        "description": "Whether the calling person has reported the message.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "id",
+      "kind",
+      "author",
+      "body",
+      "params",
+      "created_at",
+      "deleted",
+      "mine",
+      "reported_by_me"
+    ],
+    "title": "MessageEntry",
+    "type": "object"
+  }
+}

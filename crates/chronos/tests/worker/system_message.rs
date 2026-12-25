@@ -2,8 +2,7 @@
 //! `message.record_system` an, und eine Absage kommt als Nachricht im Termin an.
 
 use chronos_core::{ActorKind, ConsumerRegistry, Environment, Frame, Outbox, Run};
-use chronos_domain::appointments::AppointmentId;
-use chronos_domain::messages::{MessageKind, SYSTEM_MESSAGE_EVENTS, list_messages_of_appointment};
+use chronos_domain::messages::SYSTEM_MESSAGE_EVENTS;
 use chronos_worker::SystemMessageConsumer;
 use serde_json::json;
 use sqlx::PgPool;
@@ -60,14 +59,22 @@ async fn a_cancelled_appointment_shows_its_system_message_after_the_worker_ran(p
         .unwrap();
 
     assert_eq!((stats.processed, stats.failed), (1, 0));
-    let mut connection = pool.acquire().await.unwrap();
-    let messages =
-        list_messages_of_appointment(&mut connection, AppointmentId::new(appointment), None, 10)
-            .await
-            .unwrap();
+    let page = frame
+        .execute(
+            &caller,
+            "message.list",
+            json!({ "appointment_id": appointment }),
+            Uuid::new_v4(),
+            Run::Apply,
+        )
+        .await
+        .unwrap()
+        .result;
+    let messages = page["messages"].as_array().unwrap();
     assert_eq!(messages.len(), 1);
-    assert_eq!(messages[0].kind, MessageKind::System);
-    assert_eq!(messages[0].params, Some(json!({ "type": "cancelled" })));
+    assert_eq!(messages[0]["kind"], "system");
+    assert_eq!(messages[0]["author"], json!(null));
+    assert_eq!(messages[0]["params"], json!({ "type": "cancelled" }));
     let history_correlation: Uuid = sqlx::query_scalar(
         "SELECT correlation_id FROM history WHERE action = 'message.record_system'",
     )

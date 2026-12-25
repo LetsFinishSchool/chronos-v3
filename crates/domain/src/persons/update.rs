@@ -54,6 +54,7 @@ impl Operation for PersonUpdateProfile {
         .execute(ctx.db())
         .await?;
         ctx.record_change(Change {
+            bundle_id: None,
             action: "person.update_profile".to_owned(),
             object_kind: "person".to_owned(),
             object_id: person,
