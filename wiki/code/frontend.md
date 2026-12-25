@@ -4,6 +4,10 @@ type: code
 sources:
   - issue:#330
   - issue:#490
+  - issue:#486
+  - frontend/app/src/lib/messages/
+  - frontend/e2e/messages.spec.ts
+  - frontend/e2e/support/messages.ts
   - frontend/app/src/lib/components/ActionMenu.svelte
   - frontend/e2e/components/action-menu.spec.ts
   - issue:#459
@@ -586,3 +590,13 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - Deaktivierte Einträge bleiben fokussierbar (`aria-disabled`), lösen aber nichts aus. Escape ruft `preventDefault`, damit ein umgebender Dialog nicht mitschließt.
 - Der Vorschau-Name eines Buttons darf nicht „deaktiviert“/„lädt“ enthalten (`preview.spec.ts` prüft Tab-Reihenfolge darauf).
 - Stolperstein bei hoher Last: `vitest run` braucht dann Minuten ohne Ausgabe (Transform); nicht abbrechen.
+
+## Nachrichten im Termin-Detail (#486, S73)
+
+- **Code:** `lib/messages/`: `api.ts` (`listMessages(appointmentId, before?)`, `postMessage`; `PAGE_SIZE` 50), `view.ts` (`messageTime`, `systemView`, `isLocked`, `BODY_MAX_CHARS`), `MessageSection.svelte` (Verlauf, Ältere laden), `MessageComposer.svelte` (Eingabe, Senden, Sperrhinweis). Eingebaut in `AppointmentDetailView.svelte` unter `ResponseSummary`, nur bei `kind !== "deadline"`; der Detailbereich hat keine zwei Spalten, „unter beiden Spalten“ heißt hier einfach ganz unten.
+- **Ablauf:** Beim Öffnen die neueste Seite; „Ältere laden“ übergibt `older` als `before`, setzt die Seite davor und hält den Lesepunkt (Höhe der bisher obersten Zeile vor und nach, `window.scrollBy`). Nach dem Senden wird der Eintrag aus der Antwort angehängt und die neueste Seite still nachgeladen (`merge`: neue Seite ersetzt ihren Bereich, ältere geladene Seiten bleiben). Kein automatisches Nachladen, keine Ungelesen-Anzeige (PO 2026-12-23).
+- **Stolpersteine:** Fokus auf die Überschrift nach dem letzten Nachladen braucht `preventScroll`, sonst springt die Seite und der Lesepunkt ist weg. Fluent formatiert Zahlen: „2000“ steht im deutschen Text als „2.000“. Zeit der Systemnachricht aus `params.time` in der Zone **des Termins** mit Zonenname, die Zeit der Zeile darunter in der Zone der Person (`viewZone`). `previous_starts_at` kann fehlen (nur Ende geändert), dann gilt der neue Beginn.
+- **Sperre:** `isLocked` (entfällt oder `ends_at ?? starts_at` vorbei) ersetzt die Eingabe von Anfang an; lehnt der Server mit `field = appointment` (`cancelled`/`ended`) ab, wechselt der Bereich dorthin, bis sich `status` oder `ends_at` des Termins ändern. `not_found` beim Senden oder Laden ruft `onstale` (Seite lädt den Termin neu, zeigt „Termin nicht gefunden“).
+- **Menü-Slot:** `MessageSection` nimmt ein optionales Snippet `menu(message)` für `MessageBubble`; ohne Angabe gibt es keinen Button. Löschen und Melden (#419, #420) füllen es.
+- **Tests:** `e2e/messages.spec.ts` (27 Fälle, Hilfen `support/messages.ts`: Nachrichten direkt per SQL anlegen, `deleteAppointments` räumt `message` mit auf), Unit-Tests `messages/*.test.ts`. Lokal ohne eigenen Rust-Build: ein vorhandenes `chronos`-Binary aus einem anderen Worktree (gleiche Migrationen), eigene Datenbank im Postgres eines Nachbarn, Server mit den Umgebungswerten aus `playwright.config.ts` auf Port 4318 selbst starten (Playwright nimmt ihn mit `reuseExistingServer`).
+
