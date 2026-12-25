@@ -4,6 +4,7 @@ type: code
 sources:
   - issue:#138
   - issue:#423
+  - issue:#201
   - issue:#426
   - crates/domain/src/messages/record_system.rs
   - crates/worker/src/system_message_consumer.rs
@@ -79,6 +80,11 @@ Gesamtbild: Datenmodell (#138), Lesen mit `message.list` (#422), Löschen mit `m
 - **Bereinigung:** `purge_appointments` löscht zuerst `message_report`, dann den Verlauf der Nachrichten (seit #423), dann `message`; Tests in `team_purge.rs`.
 - **`message.list`:** `reported_by_me` (`bool`, erforderlich) je `MessageEntry`; eine Abfrage `message_report WHERE reporter_id = … AND message_id = ANY(Seite)` statt `EXISTS` je Zeile (das `Message`-Modell bleibt unverändert).
 - **Stolpersteine:** `history` hat keine Spalte `new_state` oder `previous_state` mehr (#173). Die Liste der Operationen in `cli.rs` (`schema_lists_the_registered_operations`) muss jede neue Operation nennen.
+
+## Soft-Delete mit dem Termin (#201)
+- **Entscheidung PO 2026-12-23 (wie bei Rückmeldungen):** Keine eigenen Löschspalten für das Mitlöschen. Eine Nachricht gilt als gelöscht, solange ihr Termin oder dessen Team gelöscht ist; Frist (30 Tage) und Wiederherstellen laufen allein über Termin und Team. `message.deleted_at` gehört dem Löschen **einzelner** Nachrichten durch den Autor (#428) und hat damit nichts zu tun.
+- **Lesepfade bleiben unverändert:** `message.list`, `message.post`, `message.report` und `message.delete` laden den lebenden Termin samt lebendem Team und antworten sonst `not_found`; für Nachrichten gelöschter Termine ist nichts zu filtern. Test: `deleting_appointment_and_team_leaves_messages_untouched_and_unreachable` in `team_purge.rs` (Schnappschuss von `message` und `message_report` bleibt gleich, alle vier Operationen `not_found`).
+- **Bereinigung:** `removes_messages_with_reports_and_history_only_of_expired_appointments` (Team und einzeln gelöschter Termin 31 Tage, 29 Tage bleibt, lebender Termin unberührt, Meldungen mehrerer Personen, gelöschte Nachricht, zweiter Lauf 0). Ohne `DELETE FROM message` scheitert der Lauf mit `23503` (einmalig von Hand bestätigt, indem das `DELETE` entfernt wurde).
 
 ## Systemnachrichten (#426)
 

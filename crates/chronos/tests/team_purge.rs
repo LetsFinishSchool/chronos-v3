@@ -632,3 +632,178 @@ async fn removes_reports_and_message_history_of_purged_appointments(pool: PgPool
             .unwrap();
     assert_eq!(history, [messages[1]]);
 }
+
+/// Eine Nachricht je Art mit Meldungen mehrerer Personen und Verlauf, wie ihn die Operationen
+/// schreiben. Liefert die Kennungen der Nachrichten.
+async fn add_message_set(
+    pool: &PgPool,
+    appointment: Uuid,
+    author: &Principal,
+    reporters: &[Uuid],
+) -> Vec<Uuid> {
+    let mut messages = Vec::new();
+    for (kind, body, params, deleted) in [
+        ("user", Some("Hallo"), None, false),
+        ("system", None, Some("{}"), false),
+        ("user", None, None, true),
+    ] {
+        let message: Uuid = sqlx::query_scalar(
+            "INSERT INTO message (appointment_id, author_id, kind, body, params, deleted_at) \
+             VALUES ($1, $2, $3, $4, $5::jsonb, CASE WHEN $6 THEN now() END) RETURNING id",
+        )
+        .bind(appointment)
+        .bind(author.id().uuid())
+        .bind(kind)
+        .bind(body)
+        .bind(params)
+        .bind(deleted)
+        .fetch_one(pool)
+        .await
+        .unwrap();
+        add_history(pool, "message", message, author).await;
+        messages.push(message);
+    }
+    for reporter in reporters {
+        sqlx::query(
+            "INSERT INTO message_report (message_id, reporter_id, reason, body_copy) \
+             VALUES ($1, $2, 'Grund', 'Hallo')",
+        )
+        .bind(messages[0])
+        .bind(reporter)
+        .execute(pool)
+        .await
+        .unwrap();
+    }
+    messages
+}
+
+async fn add_person(pool: &PgPool) -> Uuid {
+    sqlx::query_scalar("INSERT INTO person (kind) VALUES ('person') RETURNING id")
+        .fetch_one(pool)
+        .await
+        .unwrap()
+}
+
+/// Anzahl der Zeilen von `message`, `message_report` und Nachrichtenverlauf eines Termins.
+async fn message_rows(pool: &PgPool, appointment: Uuid) -> (i64, i64, i64) {
+    sqlx::query_as(
+        "SELECT \
+           (SELECT count(*) FROM message WHERE appointment_id = $1), \
+           (SELECT count(*) FROM message_report WHERE message_id IN \
+              (SELECT id FROM message WHERE appointment_id = $1)), \
+           (SELECT count(*) FROM history WHERE object_kind = 'message' AND object_id IN \
+              (SELECT id FROM message WHERE appointment_id = $1))",
+    )
+    .bind(appointment)
+    .fetch_one(pool)
+    .await
+    .unwrap()
+}
+
+/// Nachrichten, Meldungen mehrerer Personen und Verlauf gehen mit abgelaufenen Terminen und
+/// Teams; nach 29 Tagen und bei lebenden Terminen bleibt alles; ohne das Löschen der Nachrichten
+/// scheiterte der Lauf mit `23503` (Regressionsfall zu #201).
+#[sqlx::test]
+async fn removes_messages_with_reports_and_history_only_of_expired_appointments(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let second = add_person(&pool).await;
+    let expired_team = add_team(&pool, "Alt", None).await;
+    let team = add_team(&pool, "Lebend", None).await;
+    let team_appointment = add_appointment(&pool, expired_team, "planned", &person).await;
+    let old = add_appointment(&pool, team, "planned", &person).await;
+    let young = add_appointment(&pool, team, "planned", &person).await;
+    let alive = add_appointment(&pool, team, "planned", &person).await;
+    let reporters = [person.id().uuid(), second];
+    for appointment in [team_appointment, old, young, alive] {
+        add_message_set(&pool, appointment, &person, &reporters).await;
+    }
+    delete_days_ago(&pool, &[expired_team], 31).await;
+    delete_appointment_days_ago(&pool, old, 31).await;
+    delete_appointment_days_ago(&pool, young, 29).await;
+
+    let first = purge(&frame).await;
+    let again = purge(&frame).await;
+
+    assert_eq!(
+        first,
+        json!({ "purged_teams": 1, "purged_appointments": 2 })
+    );
+    assert_eq!(
+        again,
+        json!({ "purged_teams": 0, "purged_appointments": 0 })
+    );
+    assert_eq!(message_rows(&pool, team_appointment).await, (0, 0, 0));
+    assert_eq!(message_rows(&pool, old).await, (0, 0, 0));
+    assert_eq!(message_rows(&pool, young).await, (3, 2, 3));
+    assert_eq!(message_rows(&pool, alive).await, (3, 2, 3));
+    assert_eq!(team_names(&pool).await, ["Lebend"]);
+}
+
+/// Das Löschen eines Termins und eines Teams ändert keine Zeile von `message` und
+/// `message_report` (keine eigenen Löschspalten, PO 2026-12-23); danach sind alle vier
+/// Nachrichten-Operationen für Mitglieder `not_found`.
+#[sqlx::test]
+async fn deleting_appointment_and_team_leaves_messages_untouched_and_unreachable(pool: PgPool) {
+    let frame = Frame::new(pool.clone(), Environment::Test);
+    let person = frame.test_actor(ActorKind::Person).await.unwrap();
+    let team = add_team(&pool, "Chor", None).await;
+    add_member(&pool, team, &person).await;
+    let single = add_appointment(&pool, team, "planned", &person).await;
+    let with_team = add_appointment(&pool, team, "planned", &person).await;
+    let mut messages = add_message_set(&pool, single, &person, &[]).await;
+    messages.extend(add_message_set(&pool, with_team, &person, &[]).await);
+    let snapshot = || async {
+        let rows: Vec<Value> = sqlx::query_scalar("SELECT to_jsonb(m) FROM message m ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+        let reports: Vec<Value> =
+            sqlx::query_scalar("SELECT to_jsonb(r) FROM message_report r ORDER BY id")
+                .fetch_all(&pool)
+                .await
+                .unwrap();
+        (rows, reports)
+    };
+    let before = snapshot().await;
+
+    let call = |name: &'static str, params: Value| {
+        let frame = &frame;
+        let person = &person;
+        async move {
+            frame
+                .execute(person, name, params, Uuid::new_v4(), Run::Apply)
+                .await
+                .map(|outcome| outcome.result)
+                .map_err(|error| serde_json::to_value(error).unwrap())
+        }
+    };
+    let readable = call("message.list", json!({ "appointment_id": single })).await;
+    assert!(readable.is_ok());
+    call("appointment.delete", json!({ "id": single }))
+        .await
+        .unwrap();
+    call("team.delete", json!({ "team_id": team }))
+        .await
+        .unwrap();
+
+    assert_eq!(snapshot().await, before);
+    for (appointment, message) in [(single, messages[0]), (with_team, messages[3])] {
+        for (name, params) in [
+            ("message.list", json!({ "appointment_id": appointment })),
+            (
+                "message.post",
+                json!({ "appointment_id": appointment, "body": "Hi" }),
+            ),
+            (
+                "message.report",
+                json!({ "message_id": message, "reason": "Grund" }),
+            ),
+            ("message.delete", json!({ "message_id": message })),
+        ] {
+            let error = call(name, params).await.unwrap_err();
+            assert_eq!(error["code"], "not_found", "{name}");
+        }
+    }
+    assert_eq!(snapshot().await, before);
+}
