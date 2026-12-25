@@ -9,7 +9,8 @@
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
-  import { listMembers, listTeams, type Member } from "#lib/teams/api";
+  import { listMembers, listTeams, type Candidate, type Member } from "#lib/teams/api";
+  import MemberAddDialog from "#lib/teams/MemberAddDialog.svelte";
   import MemberRemoveDialog from "#lib/teams/MemberRemoveDialog.svelte";
   import { memberName } from "#lib/teams/members";
   import TeamLeaveDialog from "#lib/teams/TeamLeaveDialog.svelte";
@@ -33,6 +34,8 @@
   let removeOpen = $state(false);
   let removing = $state<Member>();
   let leaveOpen = $state(false);
+  let addOpen = $state(false);
+  let addedId: string | undefined;
   // Erst beim Schließen des Dialogs einfügen: Dahinter ist die Seite inert, und Hilfstechnik sagt eine dann eingefügte Statusregion nicht an.
   let pendingNotice: string | undefined;
   let removedId: string | undefined;
@@ -112,6 +115,31 @@
     });
   }
 
+  function openAdd() {
+    notice = undefined;
+    addedId = undefined;
+    addOpen = true;
+  }
+
+  // Wie beim Entfernen bleibt der Dialog bis zum Neuladen im Ladezustand, damit die Person beim Schließen schon in der Liste steht.
+  async function added(person: Candidate) {
+    pendingNotice = t("team-member-added", { name: memberName(person) });
+    addedId = person.personId;
+    await load(id, true);
+    await tick();
+  }
+
+  function addClosed() {
+    notice = pendingNotice;
+    pendingNotice = undefined;
+    void tick().then(() => {
+      // Der Fokus geht auf die neue Zeile; ohne Hinzufügen zurück an den Auslöser.
+      const row = addedId ? document.querySelector<HTMLElement>(`[data-member="${addedId}"]`) : null;
+      const trigger = document.querySelector<HTMLElement>("[data-member-add]");
+      (row ?? trigger ?? heading)?.focus();
+    });
+  }
+
   function openLeave() {
     notice = undefined;
     leaveOpen = true;
@@ -131,6 +159,7 @@
   }
 
   const teamName = $derived(view.kind === "ready" ? view.team.name : "");
+  const parentName = $derived(view.kind === "ready" ? view.parent?.name : undefined);
 </script>
 
 <svelte:head>
@@ -171,11 +200,12 @@
         {#if view.parent}<p class="parent">{t("team-page-parent", { parent: view.parent.name })}</p>{/if}
       </div>
     </header>
-    <TeamMemberList members={view.members} truncated={view.truncated} inviteHint={!view.team.parent_team_id} onremove={openRemove} onleave={openLeave} />
+    <TeamMemberList members={view.members} truncated={view.truncated} inviteHint={!view.team.parent_team_id} onadd={view.team.parent_team_id ? openAdd : undefined} onremove={openRemove} onleave={openLeave} />
   {/if}
 </main>
 
 <MemberRemoveDialog bind:open={removeOpen} teamId={id} member={removing} onremoved={removed} onstale={stale} onclose={removeClosed} />
+<MemberAddDialog bind:open={addOpen} teamId={id} {teamName} {parentName} onadded={added} onstale={stale} onclose={addClosed} />
 <TeamLeaveDialog bind:open={leaveOpen} teamId={id} {teamName} onleft={left} onstale={stale} onclose={leaveClosed} />
 
 <style>

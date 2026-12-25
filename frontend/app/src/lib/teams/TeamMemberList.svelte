@@ -1,6 +1,9 @@
 <script lang="ts">
+  import { Plus } from "@lucide/svelte";
   import Badge from "#lib/components/Badge.svelte";
   import Button from "#lib/components/Button.svelte";
+  import Icon from "#lib/components/Icon.svelte";
+  import IconButton from "#lib/components/IconButton.svelte";
   import { t } from "#lib/i18n";
   import type { Member } from "#lib/teams/api";
   import { isOnlyPerson, memberName } from "#lib/teams/members";
@@ -11,11 +14,13 @@
     truncated: boolean;
     /** Zeigt den Hinweis auf den Einladungslink (nur für Wurzel-Teams, Unter-Teams werden anders gefüllt). */
     inviteHint: boolean;
+    /** Nur für Unter-Teams gesetzt: Wurzel-Teams werden über den Einladungslink gefüllt. */
+    onadd?: (event: MouseEvent) => void;
     onremove: (event: MouseEvent, member: Member) => void;
     onleave: (event: MouseEvent) => void;
   };
 
-  let { members, truncated, inviteHint, onremove, onleave }: Props = $props();
+  let { members, truncated, inviteHint, onadd, onremove, onleave }: Props = $props();
 
   const id = $props.id();
   const lastId = `${id}-last`;
@@ -29,16 +34,21 @@
 </script>
 
 <section aria-labelledby={headingId}>
-  <h2 id={headingId}>
-    {t("team-members-title")}
-    <span class="count">{t(truncated ? "team-members-count-more" : "team-members-count", { count: members.length })}</span>
-  </h2>
+  <div class="head">
+    <h2 id={headingId}>
+      {t("team-members-title")}
+      <span class="count">{t(truncated ? "team-members-count-more" : "team-members-count", { count: members.length })}</span>
+    </h2>
+    {#if onadd}
+      <IconButton label={t("team-member-add-action")} data-member-add onclick={onadd}><Icon icon={Plus} size="lg" /></IconButton>
+    {/if}
+  </div>
   {#if inviteHint && !last}
     <p class="hint">{t("team-members-hint")}</p>
   {/if}
   <ul>
     {#each members as member (member.personId)}
-      <li data-member={member.personId}>
+      <li data-member={member.personId} tabindex="-1">
         <span class="avatar" class:guest={member.guest} data-initial={initial(member)} aria-hidden="true"></span>
         <div class="who">
           <span class="name">{memberName(member)}</span>
@@ -68,8 +78,21 @@
 </section>
 
 <style>
+  .head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+    margin-bottom: var(--space-3);
+  }
+
   h2 {
-    margin: 0 0 var(--space-3);
+    margin: 0;
+  }
+
+  li:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
   }
 
   .count {
