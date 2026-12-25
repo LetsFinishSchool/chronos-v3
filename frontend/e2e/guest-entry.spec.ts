@@ -269,12 +269,12 @@ test.describe("Rückkehr-Link", () => {
 });
 
 test.describe("Beitrittsseite /beitreten", () => {
-  test("Wurzel-Team: erst die Wahl, nur „Als Gast fortfahren“, dann Name mit „Zurück“", async ({ page, request, baseURL }) => {
+  test("Wurzel-Team: erst die Wahl mit beiden Wegen, dann Name mit „Zurück“", async ({ page, request, baseURL }) => {
     const { name, link } = await teamGuestLink(request, baseURL!);
     await page.goto(link.url);
     await expect(page.getByRole("heading", { level: 1, name })).toBeVisible();
     await expect(page.getByText("Du wurdest zu diesem Team eingeladen. Wie möchtest du beitreten?")).toBeVisible();
-    await expect(page.getByRole("button", { name: /Konto/ })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Mit Konto beitreten" })).toBeVisible();
     await page.getByRole("button", { name: "Als Gast fortfahren" }).click();
     await expect(page.getByLabel("Dein Name")).toBeVisible();
     await expect(page.getByText(`Alle im Team ${name} können deinen Namen lesen.`)).toBeVisible();
@@ -354,9 +354,9 @@ for (const locale of ["de-DE", "en-US"] as const) {
       test("Wahl und Team-Namensschritt ohne Verstöße", async ({ page, request, baseURL }) => {
         const { link } = await teamGuestLink(request, baseURL!);
         await page.goto(link.url);
-        await expect(page.getByRole("button")).toBeVisible();
+        await expect(page.getByRole("button")).toHaveCount(2);
         await expectNoA11yViolations(page);
-        await page.getByRole("button").click();
+        await page.getByRole("button", { name: /^(Als Gast fortfahren|Continue as a guest)$/ }).click();
         await expect(page.getByRole("textbox")).toBeVisible();
         await expectNoA11yViolations(page);
       });

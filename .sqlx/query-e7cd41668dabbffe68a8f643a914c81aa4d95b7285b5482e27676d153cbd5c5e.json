@@ -1,0 +1,24 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT EXISTS (\n                   SELECT 1 FROM (\n                       SELECT membership.person_id\n                       FROM membership\n                       JOIN person ON person.id = membership.person_id AND person.kind = 'person'\n                       WHERE membership.team_id = $1 AND membership.person_id = $2\n                       FOR SHARE OF membership\n                   ) locked\n               ) AS \"in_parent!\"",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "in_parent!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      null
+    ]
+  },
+  "hash": "e7cd41668dabbffe68a8f643a914c81aa4d95b7285b5482e27676d153cbd5c5e"
+}

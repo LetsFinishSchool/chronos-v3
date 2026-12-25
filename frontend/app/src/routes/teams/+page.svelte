@@ -3,6 +3,7 @@
   import { onMount, tick } from "svelte";
   import { SvelteSet } from "svelte/reactivity";
   import type { TeamEntry } from "@chronos/api";
+  import { takeFlash } from "#lib/appointments/flash";
   import Alert from "#lib/components/Alert.svelte";
   import Button from "#lib/components/Button.svelte";
   import Icon from "#lib/components/Icon.svelte";
@@ -192,7 +193,10 @@
     focusHeading();
   }
 
-  onMount(() => void load());
+  onMount(() => {
+    notice = takeFlash();
+    void load();
+  });
 </script>
 
 <svelte:head>

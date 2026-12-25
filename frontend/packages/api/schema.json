@@ -2785,6 +2785,40 @@
       }
     },
     {
+      "description": "Turns one outbox event of an appointment (`appointment.updated` with a new time or location, `appointment.cancelled`, `appointment.reinstated`) into a system message in that appointment, with structured parameters instead of text. At most one message per event; repeating it creates nothing twice. Changes of only title, description or kind, and appointments that no longer exist, create nothing. Only the rule actor may run it.",
+      "mode": "write",
+      "name": "message.record_system",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "event_id": {
+            "description": "Id of the outbox event to record a system message for.",
+            "format": "int64",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "event_id"
+        ],
+        "title": "RecordSystemMessage",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "recorded": {
+            "description": "`true` if this call created the message; `false` if the event needs none, the\nappointment is gone or the message already existed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "recorded"
+        ],
+        "title": "SystemMessageRecorded",
+        "type": "object"
+      }
+    },
+    {
       "description": "Reports a user message of an appointment of a team the caller is a member of, with a short reason of 1 to 500 characters. A copy of the text is kept with the report. Possible after the appointment ended or was cancelled. System messages, deleted messages and the caller's own messages are refused with `validation_error` on `message` (`reason` `system`, `deleted` or `own`). Non-members, unknown identifiers and messages of deleted appointments or teams all get the same `not_found`. Reporting again changes nothing and answers `already_reported`. No notification and no event; the message stays visible.",
       "mode": "write",
       "name": "message.report",
@@ -3984,6 +4018,162 @@
       }
     },
     {
+      "description": "Lists the people who can be added directly to a sub-team: members (people, never guests) of its direct parent team who do not have their own membership in the sub-team yet. Only for sub-teams: a root team gives a `validation_error` on field `team_id` with reason `no_parent`. Every member of the sub-team itself may call it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Optional `query` filters by part of the display name, ignoring case. Sorted by name, at most 200 entries, `truncated` tells whether there are more. No e-mail addresses.",
+      "mode": "read",
+      "name": "team.add_candidates",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_candidates`.",
+        "properties": {
+          "query": {
+            "default": null,
+            "description": "Optional search text: part of the display name, case-insensitive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team the people would be added to."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "ListAddCandidates",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AddCandidate": {
+            "description": "A person who can be added.",
+            "properties": {
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "person_id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "person_id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "candidates": {
+            "description": "At most 200 people, sorted by name (case-insensitive, people without a name last), then\nby identifier.",
+            "items": {
+              "$ref": "#/$defs/AddCandidate"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Whether there are more candidates than listed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates",
+          "truncated"
+        ],
+        "title": "AddCandidatesListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Adds a person directly to a sub-team. Only for sub-teams (a root team gives a `validation_error` on field `team_id` with reason `no_parent`; root teams are joined by link only) and only people who are members of the direct parent team: any other person, a guest or an unknown identifier gives a `validation_error` on field `person` with reason `not_in_parent`. The caller must have their own membership in the sub-team; non-members, guests, unknown identifiers and deleted teams get `not_found`. Adding a person who is already a member changes nothing and answers `added: false`.",
+      "mode": "write",
+      "name": "team.add_member",
+      "params": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_member`.",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId",
+            "description": "Identifier of the person to add; must be a member of the parent team."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team."
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "AddMember",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "added": {
+            "description": "`false` if the person already had their own membership in the team; nothing changed then.",
+            "type": "boolean"
+          },
+          "person_id": {
+            "$ref": "#/$defs/PersonId"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id",
+          "added"
+        ],
+        "title": "MemberAdded",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.",
       "mode": "write",
       "name": "team.create",
@@ -4525,6 +4715,87 @@
           "name"
         ],
         "title": "TeamRenamed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Shows the team behind a team link before sign-in: its name and whether only guests may join (sub-team). Unknown, revoked and expired tokens, appointment links and deleted teams all get the same `not_found`.",
+      "mode": "read",
+      "name": "team_link.preview",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PreviewTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "guests_only": {
+            "description": "`true` if the team is a sub-team: joining with an account is refused, only guests may\njoin.",
+            "type": "boolean"
+          },
+          "team_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_name",
+          "guests_only"
+        ],
+        "title": "TeamLinkPreview",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Joins the calling person to the root team behind a team link; joining again changes nothing (`joined` is `false`). A link of a sub-team is refused with `validation_error` on `token` with reason `guests_only`. Unknown, revoked and expired tokens, appointment links, deleted teams and guest callers all get the same `not_found`.",
+      "mode": "write",
+      "name": "team_link.redeem",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "RedeemTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "joined": {
+            "description": "`false` if the person already has a membership in this team itself.",
+            "type": "boolean"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "joined"
+        ],
+        "title": "TeamLinkRedeemed",
         "type": "object"
       }
     }

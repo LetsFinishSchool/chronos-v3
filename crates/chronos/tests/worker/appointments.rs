@@ -233,3 +233,71 @@ async fn creating_an_appointment_ends_in_sent_rows_for_the_members_but_not_the_a
     );
     assert_eq!(push.sent.lock().unwrap().len(), 1);
 }
+
+impl Setup {
+    async fn post_message(&self, appointment: &str, body: &str) {
+        self.run(
+            "message.post",
+            json!({ "appointment_id": appointment, "body": body }),
+        )
+        .await;
+    }
+}
+
+#[sqlx::test]
+async fn a_message_ends_in_sent_rows_in_the_language_of_the_recipients_without_its_text(
+    pool: PgPool,
+) {
+    let setup = setup(pool).await;
+    let german = setup.member("de", None).await;
+    let english = setup.member("en", None).await;
+    sqlx::query("UPDATE person SET display_name = 'Ada' WHERE id = $1")
+        .bind(setup.actor.id().uuid())
+        .execute(&setup.pool)
+        .await
+        .unwrap();
+    let id = setup.create_in_new_york().await;
+    let push = Recorder::default();
+    setup.work(&push).await;
+    push.sent.lock().unwrap().clear();
+    sqlx::query("DELETE FROM notification")
+        .execute(&setup.pool)
+        .await
+        .unwrap();
+
+    setup.post_message(&id, "Geheimer Nachrichtentext").await;
+    setup.work(&push).await;
+
+    let mut messages = push.sent.lock().unwrap().clone();
+    messages.sort_by(|a, b| a.subject.cmp(&b.subject));
+    assert_eq!(messages.len(), 2);
+    let (de, en) = (&messages[0], &messages[1]);
+    assert_eq!(de.subject, "Neue Nachricht zu „Probe“");
+    assert_eq!(
+        de.text,
+        "Ada hat im Team Chor zum Termin „Probe“ geschrieben."
+    );
+    assert_eq!(en.subject, "New message on \"Probe\"");
+    assert_eq!(
+        en.text,
+        "Ada wrote on the appointment \"Probe\" in team Chor."
+    );
+    assert_eq!(de.url, format!("/termine/{id}"));
+    for message in &messages {
+        assert!(!message.subject.contains("Geheimer"));
+        assert!(!message.text.contains("Geheimer"));
+    }
+    let rows: Vec<(Uuid, String, String)> = sqlx::query_as(
+        "SELECT recipient, channel, status FROM notification WHERE kind = 'message.posted' \
+         ORDER BY recipient",
+    )
+    .fetch_all(&setup.pool)
+    .await
+    .unwrap();
+    let mut expected = vec![
+        (german.uuid(), "push".to_owned(), "sent".to_owned()),
+        (english.uuid(), "push".to_owned(), "sent".to_owned()),
+    ];
+    expected.sort();
+    assert_eq!(rows, expected);
+}

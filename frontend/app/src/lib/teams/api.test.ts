@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import { createTeam, deleteTeam, listTeams, previewTeamDeletion, renameTeam } from "#lib/teams/api";
+import { addMember, createTeam, deleteTeam, leaveTeam, listCandidates, listMembers, listTeams, previewTeamDeletion, removeMember, renameTeam } from "#lib/teams/api";
 
 function reply(body: unknown, status = 200): Response {
   return new Response(JSON.stringify(body), { status, headers: { "content-type": "application/json" } });
@@ -189,5 +189,130 @@ describe("deleteTeam", () => {
   it("meldet bei einem Netzfehler einen allgemeinen Fehler", async () => {
     const fetch = vi.fn().mockRejectedValue(new TypeError("offline"));
     expect(await deleteTeam(team.id, { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+const person = "0190a1b2-0000-7000-8000-0000000000aa";
+
+describe("listMembers", () => {
+  it("sendet die Team-Kennung und übersetzt die Einträge", async () => {
+    const fetch = vi.fn().mockResolvedValue(
+      reply({
+        members: [
+          { person_id: person, name: "Anna Albrecht", guest: false, self: true },
+          { person_id: "p2", name: null, guest: true, self: false },
+        ],
+        truncated: true,
+      }),
+    );
+    expect(await listMembers(team.id, { fetch })).toEqual({
+      kind: "loaded",
+      members: [
+        { personId: person, name: "Anna Albrecht", guest: false, self: true },
+        { personId: "p2", name: null, guest: true, self: false },
+      ],
+      truncated: true,
+    });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.members");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
+  });
+
+  it("meldet not_found als fehlende Berechtigung", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "not_found", params: {} }, 404));
+    expect(await listMembers(team.id, { fetch })).toEqual({ kind: "not-permitted" });
+  });
+
+  it("meldet andere Fehler als Fehlschlag", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ code: "internal", params: {} }, 500));
+    expect(await listMembers(team.id, { fetch })).toEqual({ kind: "failed" });
+  });
+});
+
+describe("removeMember", () => {
+  it("entfernt die Person aus dem Team", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ team_id: team.id, person_id: person }));
+    expect(await removeMember(team.id, person, { fetch })).toEqual({ kind: "removed" });
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id, person_id: person });
+  });
+
+  it.each([
+    ["not_found", { code: "not_found", params: {} }, 404, "gone"],
+    ["not_direct", { code: "validation_error", params: { field: "person", reason: "not_direct" } }, 422, "gone"],
+    ["last_member", { code: "validation_error", params: { field: "person", reason: "last_member" } }, 422, "last-member"],
+    ["anderer Grund", { code: "validation_error", params: { field: "person", reason: "neu" } }, 422, "failed"],
+    ["anderes Feld", { code: "validation_error", params: { field: "team", reason: "last_member" } }, 422, "failed"],
+    ["Serverfehler", { code: "internal", params: {} }, 500, "failed"],
+  ])("bildet %s ab", async (_name, body, status, kind) => {
+    const fetch = vi.fn().mockResolvedValue(reply(body, status));
+    expect(await removeMember(team.id, person, { fetch })).toEqual({ kind });
+  });
+});
+
+describe("leaveTeam", () => {
+  it("verlässt das Team", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ team_id: team.id }));
+    expect(await leaveTeam(team.id, { fetch })).toEqual({ kind: "left" });
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
+  });
+
+  it.each([
+    ["not_found", { code: "not_found", params: {} }, 404, "not-permitted"],
+    ["last_member", { code: "validation_error", params: { field: "person", reason: "last_member" } }, 422, "last-member"],
+    ["Serverfehler", { code: "internal", params: {} }, 500, "failed"],
+  ])("bildet %s ab", async (_name, body, status, kind) => {
+    const fetch = vi.fn().mockResolvedValue(reply(body, status));
+    expect(await leaveTeam(team.id, { fetch })).toEqual({ kind });
+  });
+});
+
+describe("listCandidates", () => {
+  const person = "0190a1b2-1111-7000-8000-000000000001";
+
+  it("ruft team.add_candidates ohne query bei leerer Suche", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ candidates: [{ person_id: person, name: "Ben Arnold" }, { person_id: "x", name: null }], truncated: true }));
+    expect(await listCandidates(team.id, "  ", { fetch })).toEqual({
+      kind: "loaded",
+      candidates: [{ personId: person, name: "Ben Arnold" }, { personId: "x", name: null }],
+      truncated: true,
+    });
+    expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.add_candidates");
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id });
+  });
+
+  it("schickt die Suche ohne Leerraum am Rand", async () => {
+    const fetch = vi.fn().mockResolvedValue(reply({ candidates: [], truncated: false }));
+    await listCandidates(team.id, " ben ", { fetch });
+    expect(JSON.parse(fetch.mock.calls[0]![1].body)).toEqual({ team_id: team.id, query: "ben" });
+  });
+
+  it.each([
+    [404, { code: "not_found", params: {} }, "not-permitted"],
+    [500, { code: "internal", params: {} }, "failed"],
+    [422, { code: "validation_error", params: { field: "team_id", reason: "no_parent" } }, "failed"],
+  ])("bildet Status %i auf %s ab", async (status, body, kind) => {
+    const fetch = vi.fn().mockResolvedValue(reply(body, status));
+    expect(await listCandidates(team.id, "", { fetch })).toEqual({ kind });
+  });
+});
+
+describe("addMember", () => {
+  const person = "0190a1b2-1111-7000-8000-000000000001";
+
+  it("meldet added bei neuer Zeile und already bei vorhandener", async () => {
+    const added = vi.fn().mockResolvedValue(reply({ team_id: team.id, person_id: person, added: true }));
+    expect(await addMember(team.id, person, { fetch: added })).toEqual({ kind: "added" });
+    expect(added.mock.calls[0]![0]).toBe("/api/v1/operations/team.add_member");
+    expect(JSON.parse(added.mock.calls[0]![1].body)).toEqual({ team_id: team.id, person_id: person });
+    const already = vi.fn().mockResolvedValue(reply({ team_id: team.id, person_id: person, added: false }));
+    expect(await addMember(team.id, person, { fetch: already })).toEqual({ kind: "already" });
+  });
+
+  it.each([
+    [404, { code: "not_found", params: {} }, "not-permitted"],
+    [422, { code: "validation_error", params: { field: "person", reason: "not_in_parent" } }, "failed"],
+    [500, { code: "internal", params: {} }, "failed"],
+  ])("bildet Status %i auf %s ab", async (status, body, kind) => {
+    const fetch = vi.fn().mockResolvedValue(reply(body, status));
+    expect(await addMember(team.id, person, { fetch })).toEqual({ kind });
   });
 });

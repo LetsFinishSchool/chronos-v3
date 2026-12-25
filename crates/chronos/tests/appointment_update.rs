@@ -211,6 +211,7 @@ async fn changes_text_and_times_with_history_and_event_in_one_transaction(pool: 
                 "changed": ["title", "description", "location", "starts_at", "ends_at"],
                 "previous_starts_at": "2027-01-15T17:30:00Z",
                 "previous_ends_at": "2027-01-15T19:00:00Z",
+                "previous_location": "Gemeindehaus",
             }),
             caller.id().uuid(),
         )
@@ -245,6 +246,7 @@ async fn omitted_fields_stay_and_empty_text_clears_description_and_location(pool
     // Ohne Zeitänderung stehen keine Vorher-Zeiten im Ereignis.
     assert_eq!(payload["changed"], json!(["description", "location"]));
     assert!(payload.get("previous_starts_at").is_none());
+    assert_eq!(payload["previous_location"], "Gemeindehaus");
     assert_eq!(count(&pool, "history").await, 1);
 }
 

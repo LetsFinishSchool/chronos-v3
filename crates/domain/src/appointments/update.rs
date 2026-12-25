@@ -205,6 +205,9 @@ async fn store(
         payload["previous_starts_at"] = json!(current.starts_at.to_string());
         payload["previous_ends_at"] = json!(current.ends_at.map(|at| at.to_string()));
     }
+    if changed.contains(&"location") {
+        payload["previous_location"] = json!(current.location);
+    }
     ctx.record_change(Change {
         bundle_id: None,
         action: "appointment.update".to_owned(),

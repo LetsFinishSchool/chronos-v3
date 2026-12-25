@@ -3,11 +3,27 @@ title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
 sources:
   - issue:#330
+  - issue:#490
+  - frontend/app/src/lib/components/ActionMenu.svelte
+  - frontend/e2e/components/action-menu.spec.ts
+  - issue:#459
+  - issue:#461
+  - frontend/app/src/lib/teams/MemberAddDialog.svelte
+  - frontend/e2e/team-member-add.spec.ts
+  - frontend/app/src/routes/teams/[id]/+page.svelte
+  - frontend/app/src/lib/teams/TeamMemberList.svelte
+  - frontend/app/src/lib/teams/MemberRemoveDialog.svelte
+  - frontend/app/src/lib/teams/TeamLeaveDialog.svelte
+  - frontend/e2e/team-members.spec.ts
   - issue:#332
   - issue:#441
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
   - frontend/e2e/email-confirm.spec.ts
+  - issue:#485
+  - frontend/app/src/lib/components/MessageBubble.svelte
+  - frontend/app/src/lib/components/CounterTextArea.svelte
+  - frontend/e2e/components/messages.spec.ts
   - issue:#331
   - issue:#396
   - frontend/e2e/notifications-preferences.spec.ts
@@ -152,6 +168,9 @@ sources:
   - crates/chronos/src/main.rs
   - Dockerfile
   - issue:#451
+  - issue:#456
+  - frontend/packages/api/src/join.ts
+  - frontend/e2e/team-join.spec.ts
   - frontend/app/src/guest/
   - frontend/app/vite.guest.config.ts
   - frontend/packages/api/src/guest.ts
@@ -159,7 +178,7 @@ sources:
   - frontend/scripts/bundle-size.mjs
   - i18n/de/guest.ftl
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -510,7 +529,7 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 ## Gast-Einstieg (#451)
 - **Technik:** Zweiter Vite-Build (`vite.guest.config.ts`, nur `@sveltejs/vite-plugin-svelte`, ohne SvelteKit und Router), der nach dem SvelteKit-Build in dasselbe `build/` schreibt (`emptyOutDir: false`; `npm run build` = `vite build && vite build --config vite.guest.config.ts`). Quellen unter `app/src/guest/` (Seiten `gast/index.html`, `gast/zurueck/index.html`, `beitreten/index.html`, gemeinsamer `entry.ts`, `data-page` am `body` wählt `entry|return|join`). Dateien liegen unter `_app/immutable/gast/`, damit der Server sie mit langem Cache ausliefert. **`ServeDir` findet nur `gast/index.html`:** `/gast` wird mit 307 auf `/gast/` umgeleitet (das Fragment bleibt im Browser erhalten, geprüft in Chromium); `Referrer-Policy: no-referrer` steht auf beiden Antworten. Eine zweite Seite in SvelteKit kam nicht in Frage: Das Wurzel-Layout lädt Router, `AuthShell` und den ganzen UI-Katalog.
 - **Logik im API-Paket** (`packages/api/src/guest.ts`, ohne Svelte, V-1): `tokenFromHash`, `takeTokenFromFragment` (liest und ruft sofort `history.replaceState` auf), `createGuestClient` (`session`, `returnWithToken`, `newReturnLink`), `nameProblem` (wie der Server: getrimmt, nicht leer, höchstens 64 Zeichen), `guestFailure` (`not_found` und `unauthenticated` sind „Link ungültig“, alles andere „nicht erreichbar“), `returnLinkUrl`. Der Zustandsautomat der Seiten liegt in `app/src/guest/flow.svelte.ts` (Runen, kein Router); Komponenten rendern nur.
-- **Zustände:** `loading` → `invalid` | `unavailable` (mit „Erneut versuchen“, derselbe Token aus dem Speicher des Seitenzustands) | `choice` (nur `/beitreten` bei Wurzel-Team, Knopf „Als Gast fortfahren“; „Mit Konto beitreten“ kommt mit #456) | `name` (bei `/beitreten` mit „Zurück“ nach der Wahl, Hinweis „nur für Gäste“ bei Unter-Team) | `ready`. `/gast/zurueck#token` tauscht den Rückkehr-Token und zeigt `ready`. **`ready` ist ein Platzhalter** (Überschrift plus Karte „Antwort später ändern“); die Terminseite (#452) ersetzt ihn und entscheidet, wann die Karte erscheint (Wireframe: nach der ersten Antwort).
+- **Zustände:** `loading` → `invalid` | `unavailable` (mit „Erneut versuchen“, derselbe Token aus dem Speicher des Seitenzustands) | `choice` (nur `/beitreten` bei Wurzel-Team, zwei Karten „Mit Konto beitreten“ und „Als Gast fortfahren“, #456) | `name` (bei `/beitreten` mit „Zurück“ nach der Wahl, Hinweis „nur für Gäste“ bei Unter-Team) | `ready`. `/gast/zurueck#token` tauscht den Rückkehr-Token und zeigt `ready`. **`ready` ist ein Platzhalter** (Überschrift plus Karte „Antwort später ändern“); die Terminseite (#452) ersetzt ihn und entscheidet, wann die Karte erscheint (Wireframe: nach der ersten Antwort).
 - **Rückkehr-Link:** Der `return_token` kommt nur einmal (`ready` nach dem Speichern des Namens) und steht nur im Seitenzustand. Mit Cookie, aber ohne Token (zweites Öffnen, Rückkehr-Seite) zeigt die Karte den Hinweis „nur einmal“ und „Neuen Link erzeugen“ (`POST /guest/return-link`; schlägt es fehl, gilt der alte weiter). Nichts in `localStorage`, `sessionStorage`, IndexedDB oder Cache (E2E prüft alle).
 - **Texte:** `i18n/{de,en}/guest.ftl` (G-4, 34 Einträge statt der geschätzten 20), eigenes Modul `guest/i18n.ts` (`t(key, args)`, Browsersprache, Rückfall `de`). Ein Test prüft, dass jeder benutzte Schlüssel existiert und jeder definierte benutzt wird (die Gast-Schlüssel sind nicht in `message-keys.ts`). Die Rust-Paritätsprüfung (`crates/i18n`) liest `guest.ftl` mit; der Server lädt die Datei noch nicht.
 - **Gestaltung:** `guest.css` (eine Datei, nur Tokens aus `tokens.css`, keine Svelte-Stile, V-4). **Keine Webschriften:** Inter und Nunito wären 87 KB (woff2) und sprengten G-5; `--typography-family` fällt auf `system-ui` zurück. Der Fokus wandert erst nach der ersten Eingabe (`pointerdown`/`keydown`) auf die Überschrift, sonst zeigte schon der erste Aufbau einen Fokusrahmen.
@@ -518,3 +537,52 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Abweichungen vom Wireframe S51:** (1) Der Hinweis „Hast du schon geantwortet? Öffne deinen Rückkehr-Link“ (Zustand „Cookie verloren“) fehlt: Ein Gast ohne Cookie sieht für den Server aus wie ein neuer Gast, und ohne Speicher gibt es kein Merkmal (Issue verbietet `localStorage`). (2) Terminseite und Antwort fehlen (#452). (3) Schriften siehe oben.
 - **E2E:** `e2e/guest-entry.spec.ts` (33 Tests) mit Helfern `e2e/support/guest.ts` (`invite_link.create` und `.revoke` über die HTTP-Schnittstelle; `revoke` heißt `link_id`, nicht `id`). Der Zugang bis `ready` sind drei Interaktionen (Link öffnen, Namen eingeben, „Weiter“), im Test festgehalten. Das Cookie `__Host-chronos_guest` ist `Secure`, Chromium nimmt es auf `127.0.0.1` trotzdem an.
 - **Stolpersteine:** Ein anderer Worktree kann Port 4318 belegen (hier lief dort ein Static-Server fremder Sitzung): `playwright.config.ts` mit `reuseExistingServer` träfe sonst fremde Dateien; lokal eine Kopie mit anderen Ports verwenden (nicht committen). `pkill -f "…serve"` trifft die eigene Shell, besser über PID.
+
+## Beitrittsseite mit Konto (#456)
+- **Gleiche Seite, zweiter Zweig:** `/beitreten` bleibt der Gast-Build ohne SvelteKit. `createGuestFlow("join", …)` fragt zuerst `join.account()` (`GET /api/v1/session`, bei `authenticated` zusätzlich `person.get_profile` für den Namen; **jeder Fehler gilt als „nicht angemeldet“**, damit der Gast-Weg offen bleibt). Angemeldet: `team_link.preview` → Ansicht `account` („Angemeldet als …“, Knopf „Beitreten“) oder bei `guests_only` Ansicht `denied` (Warnung plus „Als Gast fortfahren“). Abgemeldet: wie bisher `/guest/session`, jetzt mit „Mit Konto beitreten“.
+- **Umweg-Speicher** (`packages/api/src/join.ts`, `createJoinStash`): Das Fragment geht über `/auth/login?return_to=%2Fbeitreten` verloren, das Token wartet unter `chronos.join-token` in `sessionStorage` (mit Zeitstempel, Ablauf 15 Minuten, damit ein abgebrochener Umweg nicht ewig liegt). **`take()` löscht beim Lesen**, der Ablauf holt es beim Start der Beitrittsseite immer, auch wenn ein Token im Link steht (das Token im Link gewinnt). Danach liegt es nur im Seitenzustand; E2E prüft Speicher, Cookies und Adresse nach jedem Ausgang.
+- **Beitritt:** `team_link.redeem`; `joined: true` zeigt „Du bist jetzt Mitglied“ und leitet nach `REDIRECT_DELAY_MS` (1,5 s, damit die Meldung gelesen wird) zu `/teams/<id>`, `joined: false` zeigt „schon Mitglied“ und bleibt (Knopf „Zum Team“ ist ein Link). Fehler: `not_found` → „Link funktioniert nicht“, `guests_only` → `denied`, `unauthenticated` → zurück zur Wahl, sonst Meldung am Knopf mit neuem Versuch; Doppelklick tritt nur einmal bei (`joining`).
+- **Nach der Anmeldung ein Klick mehr:** Die Seite löst das Token nicht selbst ein, sondern zeigt den Knopf „Beitreten“ (Wireframe S52: „danach die Bestätigung“).
+- **Neuladen im Schritt „Beitreten“:** Das Token liegt nur im Seitenzustand (Speicher beim Lesen geleert, Fragment entfernt); ein Neuladen zeigt „Dieser Link funktioniert nicht“. Bewusst so, damit es nirgends im Browser bleibt. Kehrt die Seite aus dem Verlauf (bfcache) zurück, gibt `resume()` die Knöpfe frei.
+- **Texte:** neun Schlüssel `guest-join-*` in `guest.ftl` (de/en), Meldung „Netzfehler“ nutzt `guest-save-error`. Der Katalog hat 43 Einträge; die Obergrenze im Test wurde von 40 auf 50 angehoben (ADR-007 nennt „ca. 20“, schon #451 lag mit 34 darüber).
+- **E2E** (`e2e/team-join.spec.ts`, 18 Tests): Der Test-Principal ist immer Mitglied seiner Teams, ein echter Beitritt (`joined: true`) ist deshalb nur mit abgefangenem `team_link.redeem` prüfbar; „schon Mitglied“ läuft gegen den Server. Anmeldung und Profil wie in `profile.spec.ts` nachgebildet (`mockSession`, `FakeProfile`, `stayOnPageAtLogin`). Der Server leitet `/beitreten` mit 307 auf `/beitreten/` um, Pfadvergleiche brauchen den Schrägstrich optional. Die Team-Seite `/teams/[id]` gibt es erst mit #457-Umsetzung; die Weiterleitung zeigt bis dahin auf die SvelteKit-Rückfallseite.
+- **Stolperstein lokal:** Läuft in einem anderen Worktree schon ein Server auf Port 4318, trifft `reuseExistingServer` ihn; eigene Datenbank (`create database`) und eine Kopie der Playwright-Konfiguration mit anderen Ports verwenden und danach löschen. Die gemeinsame Postgres-Instanz kann bei parallelen Läufen abstürzen und erholt sich nach etwa einer Minute.
+
+## Team-Seite mit Mitgliederliste, Entfernen und Verlassen (#459)
+
+- **Route** `/teams/[id]` (`routes/teams/[id]/+page.svelte`): lädt `team.members` und `team.list` zugleich. Der Teamname kommt aus `team.list` (die Mitgliederliste nennt ihn nicht); fehlt das Team dort oder antwortet `team.members` mit `not_found`, steht „Team nicht gefunden“ (Nichtmitglied, unbekannt und gelöscht sehen gleich aus). Die Zeile „Unter-Team von …“ erscheint nur, wenn das Oberteam in `team.list` steht (die Person also dort Mitglied ist); den Einladungslink-Hinweis zeigt die Seite nur ohne `parent_team_id`, weil `team.list` Unter-Teams ohne Mitgliedschaft im Oberteam als Wurzel führt.
+- **Keine Vererbung** (PO-Entscheidung 2026-12-24, #481): Die Liste zeigt direkte Mitglieder und Team-Gäste, jede Zeile außer der eigenen hat „Entfernen“. Die Ticketsätze zu „geerbten Mitgliedern“ sind überholt und deshalb nicht umgesetzt.
+- **Komponenten** (`lib/teams/`): `TeamMemberList` (Zeilen mit Initiale, Namen, Abzeichen „Du“/„Gast“, Aktion), `MemberRemoveDialog`, `TeamLeaveDialog`, `members.ts` (`memberName`, `isOnlyPerson`), Client-Funktionen `listMembers`, `removeMember`, `leaveTeam` in `api.ts`. `isOnlyPerson` spiegelt die Serverregel: Gäste zählen nicht als Ersatz, dann ist „Team verlassen“ gesperrt (`disabled` mit `aria-describedby` auf die Erklärung); Gäste lassen sich trotzdem entfernen.
+- **Fehlerzuordnung:** `not_found` → Team oder Mitgliedschaft weg (Dialog zeigt die Erklärung und „Schließen“, die Seite lädt still neu); `validation_error` Feld `person` Grund `not_direct` beim Entfernen → ebenfalls „nicht mehr im Team“; Grund `last_member` beim Entfernen → eigener Hinweis `team-member-remove-last`, „Entfernen“ entfällt; Grund `last_member` beim Verlassen → Hinweis im Dialog, die Seite zeigt danach die Erklärung statt des Knopfs; alles andere → Hinweis im Dialog, erneuter Versuch möglich.
+- **Fokus:** Beide Dialoge fokussieren „Abbrechen“ (nie den Gefahr-Knopf). Nach dem Entfernen geht der Fokus auf die Meldung (Wireframe S53: die Zeile des Auslösers gibt es nicht mehr); die Meldung „… wurde aus dem Team entfernt“ erscheint erst beim Schließen des Dialogs (wie beim Termin). Nach dem Verlassen ruft die Seite `flash(...)` (`appointments/flash.ts`) und wechselt mit `goto("/teams")`; die Teamliste liest `takeFlash()` beim Mounten.
+- **Teamliste:** In `TeamTree` ist der Name bei Zeilen mit Mitgliedschaft ein gestreckter Link (`.link::after`, `inset: 0` auf `.row`); Umschalter und Aktionen liegen mit `z-index: 1` darüber. Zeilen „Nicht Mitglied“ haben keinen Link. **Folge:** Jede Mitglieds-Zeile hat einen Tab-Halt mehr; die Tastaturtests in `teams-a11y.spec.ts` zählen entsprechend.
+- **E2E** (`e2e/team-members.spec.ts`, 30 Tests, Fälschung `support/members.ts` mit `FakeMembers`): wegen des gemeinsamen Test-Principals wird `team.list`/`team.members`/`team.remove_member`/`team.leave` nachgebildet. axe in de/en bei 320/768/1280 px für Seite, Entfernen- und Verlassen-Dialog.
+- **Offen für spätere Tasks:** Abschnitt „Einladungslinks“ (#455) steht noch nicht auf der Seite; er kommt unter die Liste. „Mitglied hinzufügen“ siehe unten (#461).
+- **Stolpersteine lokal:** Mehrere hundert Teams des Test-Principals (Datenbank wächst mit jedem Lauf) verlangsamen die axe-Läufe auf `/teams` so, dass `app-frame.spec.ts` ins 30-s-Zeitlimit läuft: frische Datenbank nehmen. Einige Specs (`appointment-detail.ts` u. a.) haben `http://127.0.0.1:4318` fest eingetragen; bei einem eigenen Port fallen sie mit `invalid_origin` aus. `pkill -f "chronos serve"` in derselben Shell beendet die Shell mit (Exit 144).
+
+## Dialog „Mitglied hinzufügen“ (#461)
+
+- **Auslöser:** `TeamMemberList` zeigt neben der Überschrift einen Plus-`IconButton` (`data-member-add`, Beschriftung „Mitglied hinzufügen“), wenn die Seite `onadd` übergibt. Die Seite tut das nur, wenn `team.parent_team_id` gesetzt ist; Wurzel-Teams behalten den Hinweis auf den Einladungslink (`inviteHint`) und haben keinen Knopf. Zeilen sind `tabindex="-1"`, damit der Fokus nach dem Hinzufügen auf die neue Zeile gehen kann.
+- **Dialog** `lib/teams/MemberAddDialog.svelte`: Phasen `loading`/`ready`/`error`/`gone`. Suchfeld (`type="search"`, 250 ms entprellt, `team.add_candidates` mit `query`), Auswahl als native Radiobuttons (`fieldset`, Pfeiltasten gratis, Liste scrollt bei 40 dvh), „Hinzufügen“ gesperrt, solange nichts gewählt ist; ändert sich die Suche, entfällt die Auswahl. Ohne Suchtext und ohne Kandidaten gilt „Alle Mitglieder des Oberteams sind schon dabei“ (nur „Schließen“). Späte Antworten verwirft der Zähler `search` (je Suche) und `session` (je Öffnen).
+- **Ergebnisarten** (`lib/teams/api.ts`, `listCandidates`, `addMember`): `added`, `already` (`added: false`: Warnung, Auswahl neu laden), `not-permitted` (`not_found`: Erklärung, Seite lädt neu), sonst `failed`. `not_in_parent` und `no_parent` zählen als `failed`.
+- **Oberteam-Name:** `team.list` führt das Oberteam nur, wenn die Person dort selbst Mitglied ist (keine Vererbung, #481). Fehlt es, nennt der Text es allgemein („dem Oberteam“, Schlüssel `team-member-add-text-unnamed-parent`).
+- **Nach dem Hinzufügen:** wie beim Entfernen bleibt der Dialog bis zum stillen Neuladen im Ladezustand, die Meldung „… wurde zum Team hinzugefügt“ erscheint erst beim Schließen, der Fokus geht auf die Zeile der neuen Person (sonst zurück an den Knopf).
+- **E2E** (`e2e/team-member-add.spec.ts`, `FakeMembers.candidates`): alle Zustände des Wireframes, Wurzel-Team ohne Knopf, axe de/en bei 320/768/1280 px.
+- **Stolperstein lokal:** Ein liegengebliebener Server auf Port 4318 (z. B. ein statischer Server einer anderen Session) wird von Playwright wiederverwendet (`reuseExistingServer`) und liefert dann „Seite nicht gefunden“ für alle Specs. `ss -ltnp | grep 4318` prüfen. Ausweg ohne fremden Prozess zu beenden: ungetrackte Kopie der Konfiguration mit anderem Port (`playwright.local.config.ts`, gitignoriert) und `DATABASE_URL`/`DATABASE_URL_APP` aus `.envrc.example`.
+
+## Nachrichtenblase und Textbereich mit Zähler (#485, S105)
+- **`CounterTextArea.svelte`** ist eine eigene Komponente, keine Erweiterung von `TextArea`: Die vorhandenen Aufrufer (Termin anlegen/bearbeiten) nutzen das native `maxlength`, das den Text stumm kürzt; das Wireframe verlangt das Gegenteil (kein `maxlength`, Übermaß zeigen). Props `maxLength` (Pflicht), `label`, `value`, `hint`, `error`, `disabled`. Über dem Limit gilt `aria-invalid` mit der Standardmeldung `counter-over-limit`, ein übergebenes `error` hat Vorrang.
+- **`Field.svelte`** hat dafür den optionalen Snippet `aside` (rechts in der Zeile von Hinweis und Fehler, `${id}-aside`); `aria-describedby` nennt dann Meldung und Zähler. Ohne `aside` ist der Aufbau wie vorher (`TextArea.test.ts` sichert das).
+- **Zähler:** `counter.ts` (`countChars` zählt Unicode-Zeichen wie der Server, `counterLevel`: ab 90 % `warn`, ab Limit + 1 `over`). Die unsichtbare Live-Region (`aria-live=polite`) ändert sich nur beim Wechsel der Stufe: „Noch n Zeichen“ beim Erreichen von 90 % und beim Zurückkehren unter das Limit, „n Zeichen zu viel“ beim Überschreiten; dazwischen bleibt der Text stehen. Fluent formatiert Zahlen nach Sprache („2.000“), E2E-Texte entsprechend.
+- **`MessageBubble.svelte`:** `variant` `other|own|deleted|system`; `other`/`own` mit `reported`, `menu` (Snippet, steht außen neben der Blase, Inhalt gehört dem Aufrufer), `time`/`datetime` (`<time>`); `system` mit `kind` `moved|place|cancelled|reinstated` (Symbole `clock`, `map-pin`, `ban`, `refresh-cw`). Text kommt als Kind-Snippet, Zeilenumbrüche bleiben (`pre-wrap`). Schlüssel `message-own|unknown|deleted|reported`. Der Aufrufer baut die Liste (`ul`/`li`), die Komponente ist nur der Inhalt eines Eintrags. Gemeldet: Hinweis als `<p>` an der Blase per `aria-describedby`.
+- **Vorschau/E2E:** Abschnitte „Textbereich mit Zähler“ und „Nachrichtenblase“ in `Preview.svelte`; `messages.spec.ts` (Zustände, Schwellen, Ausrichtung, Maße bei 320/768/1280 px); axe läuft über die ganze Vorschau in `preview.spec.ts`. Stolperstein: Die Vorschau enthält jetzt mehr als drei Listen, `preview.spec.ts` zählt nur noch im Abschnitt „Liste“.
+- Nicht Teil: der Bereich „Nachrichten“ im Termin-Detail, das Aktionsmenü als Komponente (Entscheidung PO offen).
+
+## Aktionsmenü `ActionMenu` (#490)
+
+- `components/ActionMenu.svelte`: `IconButton` (Standardsymbol `Ellipsis`) mit `aria-haspopup="menu"`/`aria-expanded`; Einträge als Array `{ label, onselect, hint?, icon?, disabled?, destructive? }`. Nur Komponente und Vorschau; `AppointmentActions.svelte` hat noch sein eigenes Menü.
+- Das Menü ist ein `popover="manual"` im Top-Layer, damit kein Container (`overflow: hidden`, 320 px) es abschneidet. `place()` setzt es per JS an den Button (rechtsbündig, am Rand begrenzt, bei Platzmangel oberhalb) und liest die Abstände aus `scroll-margin` (so bleiben sie Tokens).
+- Stolperstein: nicht bei `scroll` schließen. Der Klick scrollt den Button erst in die Ansicht, das Ereignis kommt nach dem Öffnen und schloss das Menü (unstete E2E). Stattdessen bei Scrollen und Größenänderung neu platzieren.
+- Deaktivierte Einträge bleiben fokussierbar (`aria-disabled`), lösen aber nichts aus. Escape ruft `preventDefault`, damit ein umgebender Dialog nicht mitschließt.
+- Der Vorschau-Name eines Buttons darf nicht „deaktiviert“/„lädt“ enthalten (`preview.spec.ts` prüft Tab-Reihenfolge darauf).
+- Stolperstein bei hoher Last: `vitest run` braucht dann Minuten ohne Ausgabe (Transform); nicht abbrechen.

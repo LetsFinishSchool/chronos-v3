@@ -669,6 +669,7 @@ fn schema_lists_the_registered_operations() {
             "message.delete",
             "message.list",
             "message.post",
+            "message.record_system",
             "message.report",
             "notification.claim",
             "notification.plan",
@@ -690,6 +691,8 @@ fn schema_lists_the_registered_operations() {
             "push_subscription.remove_expired",
             "response.set",
             "response.summary",
+            "team.add_candidates",
+            "team.add_member",
             "team.create",
             "team.delete",
             "team.delete_preview",
@@ -698,7 +701,9 @@ fn schema_lists_the_registered_operations() {
             "team.members",
             "team.purge_expired",
             "team.remove_member",
-            "team.rename"
+            "team.rename",
+            "team_link.preview",
+            "team_link.redeem"
         ]
     );
 }

@@ -58,7 +58,7 @@
             </button>
           {/if}
           <span class="avatar" data-initial={initial(node.team.name)} aria-hidden="true"></span>
-          <span class="name">{node.team.name}</span>
+          <span class="name"><a class="link" href="/teams/{node.team.id}">{node.team.name}</a></span>
           {#if folded}
             <span class="hidden-count">{t("team-tree-descendants", { count: node.descendantCount })}</span>
           {/if}
@@ -227,6 +227,34 @@
     grid-column: 3;
     grid-row: 2;
     font-weight: var(--typography-weight-semibold);
+  }
+
+  /* Gestreckter Link: Die ganze Zeile führt zur Team-Seite, die Aktionen liegen darüber. */
+  .link {
+    color: inherit;
+    text-decoration: none;
+  }
+
+  .link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+  }
+
+  .link:hover {
+    text-decoration: underline;
+  }
+
+  .link:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: -2px;
+    border-radius: var(--radius-md);
+  }
+
+  .toggle,
+  .actions {
+    position: relative;
+    z-index: 1;
   }
 
   .hidden-count {

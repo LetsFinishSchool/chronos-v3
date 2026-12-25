@@ -241,6 +241,24 @@ p {
   color: var(--text-danger);
 }
 
+.g-success {
+  background: var(--bg-success-subtle);
+  border-color: var(--border-success);
+}
+
+.g-success .g-icon {
+  color: var(--text-success);
+}
+
+.g-warning {
+  background: var(--bg-warning-subtle);
+  border-color: var(--status-warning);
+}
+
+.g-warning .g-icon {
+  color: var(--text-warning);
+}
+
 .g-card {
   box-sizing: border-box;
   display: flex;
@@ -294,4 +312,20 @@ p {
   .g-main {
     padding-top: var(--space-16);
   }
+}
+
+/* Die Karten der Wahl tragen ihren Knopf selbst; der Abstand kommt von der Karte. */
+.g-card .g-flush {
+  margin-top: 0;
+}
+
+a.g-button {
+  text-decoration: none;
+}
+
+.g-button:disabled:not([aria-busy="true"]) {
+  background: var(--bg-muted);
+  color: var(--text-muted);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+  cursor: not-allowed;
 }

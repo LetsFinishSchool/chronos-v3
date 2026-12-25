@@ -291,6 +291,89 @@ async fn a_visible_change_notifies_and_a_move_carries_the_previous_times(pool: P
     assert_eq!(params["location"], "Foyer");
 }
 
+impl World {
+    async fn respond(&self, person: &Principal, appointment: &str, status: &str) {
+        self.run(
+            person,
+            "response.set",
+            json!({ "appointment_id": appointment, "status": status }),
+        )
+        .await;
+    }
+
+    async fn move_and_plan(&self, appointment: &str, starts_local: &str) -> i64 {
+        self.update(appointment, json!({ "starts_local": starts_local }))
+            .await;
+        let event = self.last_event("appointment.updated").await;
+        self.plan(event).await;
+        event
+    }
+}
+
+#[sqlx::test]
+async fn a_move_skips_declined_members_but_keeps_open_and_accepted_ones(pool: PgPool) {
+    let world = world(pool).await;
+    let accepted = world.frame.test_actor(ActorKind::Person).await.unwrap();
+    let open = world.frame.test_actor(ActorKind::Person).await.unwrap();
+    insert_membership(&world.pool, &accepted, world.team).await;
+    insert_membership(&world.pool, &open, world.team).await;
+    let id = world.create().await;
+    world.respond(&world.parent_member, &id, "declined").await;
+    world.respond(&accepted, &id, "accepted").await;
+
+    let event = world.move_and_plan(&id, "2027-07-01T13:30").await;
+
+    let mut expected = vec![accepted.id().uuid(), open.id().uuid()];
+    expected.sort_unstable();
+    assert_eq!(world.recipients(event).await, expected);
+}
+
+#[sqlx::test]
+async fn a_declined_member_still_gets_the_invitation_and_the_cancellation(pool: PgPool) {
+    let world = world(pool).await;
+    let id = world.create().await;
+    let created = world.last_event("appointment.created").await;
+    world.respond(&world.parent_member, &id, "declined").await;
+    world.plan(created).await;
+    assert_eq!(world.recipients(created).await, world.expected());
+
+    world
+        .run(&world.actor, "appointment.cancel", json!({ "id": id }))
+        .await;
+    let cancelled = world.last_event("appointment.cancelled").await;
+    world.plan(cancelled).await;
+    assert_eq!(world.recipients(cancelled).await, world.expected());
+}
+
+#[sqlx::test]
+async fn a_decline_for_another_appointment_does_not_count(pool: PgPool) {
+    let world = world(pool).await;
+    let declined_one = world.create().await;
+    let other = world.create().await;
+    world
+        .respond(&world.parent_member, &declined_one, "declined")
+        .await;
+
+    let event = world.move_and_plan(&other, "2027-07-01T13:30").await;
+
+    assert_eq!(world.recipients(event).await, world.expected());
+}
+
+#[sqlx::test]
+async fn a_member_who_declines_after_the_event_is_skipped_at_planning_time(pool: PgPool) {
+    let world = world(pool).await;
+    let id = world.create().await;
+    world
+        .update(&id, json!({ "starts_local": "2027-07-01T13:30" }))
+        .await;
+    let event = world.last_event("appointment.updated").await;
+    world.respond(&world.parent_member, &id, "declined").await;
+
+    world.plan(event).await;
+
+    assert!(world.recipients(event).await.is_empty());
+}
+
 #[sqlx::test]
 async fn a_changed_description_alone_notifies_nobody(pool: PgPool) {
     let world = world(pool).await;

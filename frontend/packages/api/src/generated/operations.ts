@@ -37,6 +37,8 @@ import type {
   MessageListResult,
   MessagePostParams,
   MessagePostResult,
+  MessageRecordSystemParams,
+  MessageRecordSystemResult,
   MessageReportParams,
   MessageReportResult,
   NotificationClaimParams,
@@ -79,6 +81,10 @@ import type {
   ResponseSetResult,
   ResponseSummaryParams,
   ResponseSummaryResult,
+  TeamAddCandidatesParams,
+  TeamAddCandidatesResult,
+  TeamAddMemberParams,
+  TeamAddMemberResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -97,6 +103,10 @@ import type {
   TeamRemoveMemberResult,
   TeamRenameParams,
   TeamRenameResult,
+  TeamLinkPreviewParams,
+  TeamLinkPreviewResult,
+  TeamLinkRedeemParams,
+  TeamLinkRedeemResult,
 } from "./types.js";
 
 export interface Operations {
@@ -118,6 +128,7 @@ export interface Operations {
   "message.delete": { params: MessageDeleteParams; result: MessageDeleteResult };
   "message.list": { params: MessageListParams; result: MessageListResult };
   "message.post": { params: MessagePostParams; result: MessagePostResult };
+  "message.record_system": { params: MessageRecordSystemParams; result: MessageRecordSystemResult };
   "message.report": { params: MessageReportParams; result: MessageReportResult };
   "notification.claim": { params: NotificationClaimParams; result: NotificationClaimResult };
   "notification.plan": { params: NotificationPlanParams; result: NotificationPlanResult };
@@ -139,6 +150,8 @@ export interface Operations {
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
   "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "response.summary": { params: ResponseSummaryParams; result: ResponseSummaryResult };
+  "team.add_candidates": { params: TeamAddCandidatesParams; result: TeamAddCandidatesResult };
+  "team.add_member": { params: TeamAddMemberParams; result: TeamAddMemberResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -148,6 +161,8 @@ export interface Operations {
   "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
   "team.remove_member": { params: TeamRemoveMemberParams; result: TeamRemoveMemberResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
+  "team_link.preview": { params: TeamLinkPreviewParams; result: TeamLinkPreviewResult };
+  "team_link.redeem": { params: TeamLinkRedeemParams; result: TeamLinkRedeemResult };
 }
 
 export const operationNames = [
@@ -169,6 +184,7 @@ export const operationNames = [
   "message.delete",
   "message.list",
   "message.post",
+  "message.record_system",
   "message.report",
   "notification.claim",
   "notification.plan",
@@ -190,6 +206,8 @@ export const operationNames = [
   "push_subscription.remove_expired",
   "response.set",
   "response.summary",
+  "team.add_candidates",
+  "team.add_member",
   "team.create",
   "team.delete",
   "team.delete_preview",
@@ -199,4 +217,6 @@ export const operationNames = [
   "team.purge_expired",
   "team.remove_member",
   "team.rename",
+  "team_link.preview",
+  "team_link.redeem",
 ] as const satisfies readonly (keyof Operations)[];

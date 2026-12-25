@@ -25,8 +25,8 @@ export async function appointmentGuestLink(request: APIRequestContext, baseURL: 
 }
 
 /** Ein Team-Link; mit `parent` ist das Team ein Unter-Team (nur Gäste). */
-export async function teamGuestLink(request: APIRequestContext, baseURL: string, parent = false): Promise<{ name: string; link: InviteLink }> {
+export async function teamGuestLink(request: APIRequestContext, baseURL: string, parent = false): Promise<{ name: string; teamId: string; link: InviteLink }> {
   const root = await createTeamViaApi(request, baseURL, uniqueName());
   const team = parent ? await createTeamViaApi(request, baseURL, uniqueName(), root.id) : root;
-  return { name: team.name, link: await createInviteLinkViaApi(request, baseURL, { team_id: team.id }) };
+  return { name: team.name, teamId: team.id, link: await createInviteLinkViaApi(request, baseURL, { team_id: team.id }) };
 }
