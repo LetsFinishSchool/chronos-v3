@@ -53,6 +53,9 @@ ME = "Anna Albrecht"
 LOADING = s51.LOADING
 
 BTN_CLAIM = dict(SECONDARY, key="claim-start", sample="Konto anlegen", icon="circle-user")
+BTN_CONNECT = dict(SECONDARY, key="claim-connect", sample="Konto verbinden", icon="link")
+BTN_ADD = dict(PRIMARY, key="claim-add", sample="Zu meinem Konto hinzufügen", icon="plus")
+BTN_STAY_GUEST = dict(SECONDARY, key="claim-stay-guest", sample="Als Gast weitermachen", icon="arrow-right")
 BTN_OPEN_APPOINTMENT = dict(PRIMARY, key="claim-open-appointment", sample="Termin öffnen", icon="arrow-right")
 BTN_OPEN_TEAM = dict(PRIMARY, key="claim-open-team", sample="Zum Team", icon="arrow-right")
 BTN_HOME = dict(SECONDARY, key="claim-home", sample="Zur Startseite", icon="arrow-right")
@@ -62,9 +65,10 @@ CARD_TITLE = "Konto anlegen und Antworten übernehmen"
 CARD_TEXT_APPOINTMENT = ("Mit einem Konto behältst du deine Antworten, auch wenn du den Link verlierst, und kannst"
                          " diesen Termin weiter öffnen.")
 CARD_TEXT_TEAM = "Mit einem Konto wirst du Mitglied von %s und behältst deine Antworten." % TEAM_NAME
-CARD_HAS_ACCOUNT = "Du hast schon ein Konto? Dann melde dich auf der nächsten Seite an."
+CARD_HAS_ACCOUNT = ("Du hast schon ein Konto? Verbinde es: Du meldest dich an, bestätigst, und dieser Termin gehört zu"
+                    " deinem Konto. Du bleibst dabei Gast, nicht Mitglied des Teams.")
 CARD_UNCHANGED = ("Ohne Konto bleibt alles, wie es ist: Dein Name und deine Antworten bleiben als Gast gespeichert."
-                  " Wer sich anmeldet, gibt den Gast-Link dabei auf.")
+                  " Wer sich anmeldet oder verbindet, gibt den Gast-Link dabei auf.")
 CARD_CANCELLED = "Die Anmeldung wurde abgebrochen. Du bist weiterhin Gast, nichts hat sich geändert."
 CARD_ERROR = "Das hat nicht geklappt. Bitte versuche es noch einmal."
 
@@ -76,7 +80,14 @@ CLAIM_CONFLICT = ("Für diesen Termin hattest du mit deinem Konto schon geantwor
                   " deine Antwort als Gast wurde nicht übernommen.")
 CLAIM_CONFLICT_TEAM = ("Deine Antworten wurden übernommen, bis auf eine: Bei „Elternabend Winterfahrt“ hattest du mit"
                        " deinem Konto schon geantwortet. Diese Antwort bleibt bestehen.")
-CLAIM_NOTHING = "Es gab nichts zu übernehmen: Als Gast hattest du noch nicht geantwortet."
+CLAIM_NOTHING = ("Der Termin gehört jetzt zu deinem Konto. Es gab nichts zu übernehmen: Als Gast hattest du noch nicht"
+                 " geantwortet.")
+ADD_TEXT = ("Dieser Termin wurde dir als Gast geschickt. Füge ihn deinem Konto hinzu: Du siehst ihn dann auch"
+            " angemeldet und kannst deine eigene Antwort setzen. Du bleibst Gast, nicht Mitglied des Teams.")
+ADD_ANSWERED = "Deine bisherige Antwort als Gast: Zusage. Sie wird mit übernommen."
+ADD_UNANSWERED = "Du hast als Gast noch nicht geantwortet. Hinzufügen kannst du den Termin trotzdem."
+ADD_HAVE = "Dieser Termin ist schon in deinem Konto. Du musst nichts tun."
+ADD_ERROR = "Das hat nicht geklappt. Bitte versuche es noch einmal."
 CLAIM_ERROR = "Die Übernahme hat nicht geklappt. Deine Antworten als Gast sind unverändert."
 CLAIM_GONE = ("Diese Übernahme ist nicht mehr möglich. Dein Gast-Zugang wurde schon übernommen oder durch einen"
               " neuen Link ersetzt.")
@@ -87,7 +98,8 @@ ACCESS_NOTICE = ("Du hast Zugang zu diesem Termin bis 30 Tage nach seinem Ende. 
 # --- Hinweis auf der Terminseite des Gastes ---------------------------------------------
 
 def claim_card(text, state="normal"):
-    """Ruhige Karte unter der Terminseite: Überschrift, Erklärung, sekundärer Button, Hinweis „bleibt unverändert“.
+    """Ruhige Karte unter der Terminseite: Überschrift, Erklärung, zwei sekundäre Buttons (neues Konto, bestehendes
+    Konto verbinden), Hinweis „bleibt unverändert“.
 
     state: normal, laden (Weiterleitung zur Anmeldung), fehler (Rückkehr-Token nicht geholt), abgebrochen."""
     def draw(pen, x, y, width):
@@ -101,8 +113,10 @@ def claim_card(text, state="normal"):
             cy += p.text(bx, cy, text, "body-s-regular", "text.secondary", width=inner)[1] + gap
             if state == "fehler":
                 cy += s9.draw_alert(p, bx, cy, inner, ALERT_ERROR, CARD_ERROR, False)[1] + gap
-            cy += s9.button(p, BTN_CLAIM, "laden" if state == "laden" else "normal", bx, cy)[1] + gap
+            busy = "laden" if state == "laden" else "normal"
+            cy += s9.button(p, BTN_CLAIM, busy, bx, cy)[1] + gap
             cy += p.text(bx, cy, CARD_HAS_ACCOUNT, "body-s-regular", "text.secondary", width=inner)[1] + gap
+            cy += s9.button(p, BTN_CONNECT, busy, bx, cy)[1] + gap
             p.line(bx, cy, bx + inner, cy, T.color("border.default"))
             cy += gap
             cy += p.text(bx, cy, CARD_UNCHANGED, "body-s-regular", "text.secondary", width=inner)[1]
@@ -178,6 +192,42 @@ def conflict_list(width):
     return draw
 
 
+def add_head(width, bp):
+    """Kopf der Bestätigungsseite: Angemeldet als …, Titel „Termin zu deinem Konto hinzufügen“."""
+    def draw(pen, x, y):
+        h = pen.text(x, y, "Angemeldet als %s" % ME, "body-s-regular", "text.secondary", width=width)[1]
+        h += T.px("space.1")
+        return h + pen.text(x, y + h, "Termin zu deinem Konto hinzufügen", s51.title_style(bp), "text.primary",
+                            width=width)[1]
+    return draw
+
+
+def add_summary(item):
+    """Karte mit Datumskachel-freier Kurzangabe des Termins (Titel, Team, Zeit)."""
+    def part(width):
+        def draw(pen, x, y):
+            pad, gap = T.px("space.4"), T.px("space.1")
+            inner = width - 2 * pad
+            body = [(item["title"], "body-m-semibold", "text.primary"),
+                    ("%s · %s" % (item["team"], item["time"]), "body-s-regular", "text.secondary")]
+            h = 2 * pad + sum(Pen().text(0, 0, t, st, c, width=inner)[1] for t, st, c in body) + gap
+            pen.rect(x, y, width, h, fill=T.color("bg.surface"), stroke=T.color("border.default"),
+                     radius=T.px("radius.2xl"))
+            cy = y + pad
+            for t, st, c in body:
+                cy += pen.text(x + pad, cy, t, st, c, width=inner)[1] + gap
+            return h
+        return draw
+    return part
+
+
+def add_page(*parts, state="normal"):
+    """Gast-Rahmen für einen angemeldeten Besucher des Gastlinks (oder nach der Anmeldung): Kopf, Termin, Teile."""
+    def factory(width, bp):
+        return [add_head(width, bp)] + [part(width) for part in parts]
+    return s51.guest_screen(factory)
+
+
 # --- Terminseite des Kontos -------------------------------------------------------------
 
 ROW_ACCOUNT = {key: [(name.replace("Anna Berg", ME), name in s51.GUEST_PEERS) for name, _ in names]
@@ -225,8 +275,10 @@ SCREENS = [
         "Ohne Registrierung bleibt die Gast-Identität unverändert: Der letzte Absatz sagt es offen (kein Druck, kein"
         " Ablauf, keine Frist). Name, Antworten, Cookie und Rückkehr-Link bleiben, solange der Gast den Link nicht"
         " aufgibt. Wer sich anmeldet, gibt den Gast-Link auf (der Rückkehr-Token wird bei der Übernahme verbraucht).",
-        "Der Button führt zur Anmeldung (S29, Keycloak: Konto anlegen oder anmelden). Wer schon ein Konto hat,"
-        " meldet sich dort an; die Antworten gehen dann ebenfalls dorthin.",
+        "Zwei Wege, beide sekundär und gleich nah: „Konto anlegen“ (claim-start, circle-user) führt zur Registrierung"
+        " (S29, Keycloak) und übernimmt danach automatisch; „Konto verbinden“ (claim-connect, link, S105)"
+        " führt zur Anmeldung und danach zur Bestätigungsseite „Termin zu deinem Konto hinzufügen“ (Block"
+        " Bestätigung). Beide holen vorher den Rückkehr-Token. Der Gast bleibt Gast: kein Mitglied des Teams.",
         CLAIM_NOTE,
     ]),
     dict(caption="Hinweis · Terminseite des Gastes (Team-Link) · Zustand Normal",
@@ -260,6 +312,58 @@ SCREENS = [
         " sessionStorage wird gelöscht.",
         "Offen an Task 465: Wie die Seite nach einem abgebrochenen Anmelden zur Gastseite zurückfindet (Rückkehradresse"
         " vor der Weiterleitung merken); das Token im Fragment des Links geht dabei verloren, der Cookie nicht.",
+    ]),
+
+    dict(caption="Bestätigung (angemeldet) · Zustand Normal (mit bisheriger Antwort)",
+         draw=add_page(add_summary(EVENT), text(ADD_TEXT), text(ADD_ANSWERED, "text.primary", "body-s-semibold"),
+                       button(BTN_ADD), button(BTN_STAY_GUEST)), page=True, notes=[
+        "Zweiter Weg, „bestehendes Konto verbinden“: Ein Gast mit Konto kommt auf zwei Arten hierher: Er war schon"
+        " angemeldet, als er den Gastlink (/gast#token) öffnete, oder er hat „Konto verbinden“ gedrückt,"
+        " sich angemeldet und kommt zurück (Rückkehr aus Keycloak). Dieselbe Seite, im Gast-Rahmen wie die Übernahmeseite."
+        " Kopf: claim-lead „Angemeldet als Anna Albrecht“, h1 claim-add-title „Termin zu deinem Konto hinzufügen“"
+        " ({typography.style.heading-h1}, auf Mobil {typography.style.heading-h2}, {text.primary}).",
+        "Karte mit Titel und Team/Zeit des Termins (card-soft: {bg.surface}, Rahmen {border.default}, Ecken"
+        " {radius.2xl}), claim-add-text ({typography.style.body-m-regular}, {text.secondary}) und die bisherige Antwort"
+        " claim-add-answered ({typography.style.body-s-semibold}, {text.primary}). Button primär claim-add „Zu meinem"
+        " Konto hinzufügen“ mit plus, darunter Button sekundär claim-stay-guest „Als Gast weitermachen“ mit arrow-right"
+        " (zurück zur Gastseite, nichts ändert sich).",
+        "Der Gast bleibt in der Gast-Rolle: kein Mitglied des Teams, nur Zugang zu diesem Termin (lesen, eigene Antwort"
+        " setzen) bis Terminende + 30 Tage (Task 531, Story 54). Weg 1 („Konto anlegen“) übernimmt nach der Registrierung"
+        " ohne weiteren Klick; Weg 2 fragt hier einmal nach, weil das bestehende Konto schon Antworten haben kann.",
+        "Beim Team-Link tritt das Konto stattdessen dem Team bei (S52, Task 453) und wird Mitglied; die Seite ist dann die"
+        " Beitrittsseite aus S52.",
+    ]),
+    dict(caption="Bestätigung (angemeldet) · Zustand Normal (ohne bisherige Antwort)",
+         draw=add_page(add_summary(EVENT), text(ADD_TEXT), text(ADD_UNANSWERED, "text.primary", "body-s-semibold"),
+                       button(BTN_ADD), button(BTN_STAY_GUEST)), page=True, notes=[
+        "Auch ohne Antwort lässt sich der Termin dem Konto hinzufügen (claim-add-unanswered): Der Zugang ist der Zweck,"
+        " die Antwort kann später im Konto gesetzt werden.",
+    ]),
+    dict(caption="Bestätigung (angemeldet) · Zustand Laden (wird hinzugefügt)",
+         draw=add_page(add_summary(EVENT), text(ADD_TEXT), text(ADD_ANSWERED, "text.primary", "body-s-semibold"),
+                       button(BTN_ADD, "laden"), button(BTN_STAY_GUEST, "deaktiviert")), page=True, notes=[
+        "Button primär im Zustand laden (S105: „Lädt …“, deaktiviert, aria-busy), der zweite deaktiviert. Ein zweiter"
+        " Klick ruft guest.claim nicht noch einmal auf.",
+    ]),
+    dict(caption="Bestätigung (angemeldet) · Zustand Fehler (Hinzufügen fehlgeschlagen)",
+         draw=add_page(add_summary(EVENT), alert(ALERT_ERROR, ADD_ERROR), text(ADD_ANSWERED, "text.primary",
+                                                                              "body-s-semibold"),
+                       button(BTN_ADD), button(BTN_STAY_GUEST)), page=True, notes=[
+        "Netz- oder Serverfehler bei guest.claim: Alert Fehler claim-add-error ohne Schließen (S105, role=alert) über den"
+        " Buttons; „Zu meinem Konto hinzufügen“ versucht es erneut, die Gast-Antworten sind unverändert.",
+    ]),
+    dict(caption="Bestätigung (angemeldet) · Zustand Normal (Konto hat den Termin schon)",
+         draw=add_page(add_summary(EVENT), alert(ALERT_INFO, ADD_HAVE), button(BTN_OPEN_APPOINTMENT)), page=True,
+         notes=[
+        "Das Konto ist schon Mitglied des Teams oder hat den Termin schon über einen Gastlink hinzugefügt: Alert Info"
+        " claim-add-have (S105, ohne Schließen, role=status) und Button primär „Termin öffnen“ zur Terminseite des Kontos"
+        " (letzter Rahmen). Nichts wird geändert, die Gast-Person bleibt unberührt.",
+    ]),
+    dict(caption="Bestätigung (angemeldet) · Zustand Ohne Berechtigung (Link ungültig oder abgelaufen)",
+         draw=s51.guest_screen(s51.uniform_error_page), page=True, notes=[
+        "Ein widerrufener, abgelaufener (Terminende + 30 Tage) oder unbekannter Gastlink zeigt auch Angemeldeten die"
+        " einheitliche Seite aus S51 ohne Hinweis auf den Grund; hinzufügen lässt sich nichts. Ein abgelaufener Zugang des"
+        " Kontos selbst endet auf „Nicht gefunden“ (S239).",
     ]),
 
     dict(caption="Übernahme · Zustand Laden (nach der Anmeldung)",
@@ -364,7 +468,7 @@ REUSE = "\n".join([
 
 CANVAS_NOTES = [
     "Story 54 „Gast-Identität ins Konto übernehmen“ (Ticket 54), Task 464. Zu sehen: der ruhige Hinweis „Konto anlegen"
-    " und Antworten übernehmen“ auf der Gastseite (S51), die Weiterleitung zur Anmeldung, die Seite nach der Anmeldung"
+    " und Antworten übernehmen“ auf der Gastseite (S51) mit zwei Wegen (neues Konto anlegen, bestehendes Konto verbinden), die Bestätigung für Angemeldete („Termin zu deinem Konto hinzufügen“), die Weiterleitung zur Anmeldung, die Seite nach der Anmeldung"
     " mit Bestätigung („Deine Antworten wurden übernommen“), Konflikt, „nichts zu übernehmen“ und Fehler, und die"
     " Terminseite des Kontos. Nicht Teil: Umsetzung der Oberfläche, neue Tokens, die Anmeldung selbst (S29).",
     "Festlegungen des Product Owners (2026-12-23/24 und 2026-12-25): Ohne Registrierung bleibt die Gast-Identität"
