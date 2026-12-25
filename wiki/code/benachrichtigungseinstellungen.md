@@ -4,18 +4,19 @@ type: code
 sources:
   - issue:#394
   - issue:#395
+  - issue:#520
   - crates/chronos/migrations/20261223110000_notification_preference.sql
   - crates/domain/src/notification_preferences.rs
   - crates/domain/src/notification_preferences/operations.rs
   - crates/chronos/tests/notification_preference.rs
   - crates/chronos/tests/notification_preference_schema.rs
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 ---
 
 # Benachrichtigungseinstellungen (#394)
 
-Je Person, Ereignisart und Kanal (Web Push, E-Mail) ein- oder ausschaltbar. Entscheidung PO 2026-12-23 (Story #25): alle Ereignisarten sind abschaltbar, keine Pflichtmeldungen. Die Wirkung auf Planen, Versand und Rückfall (#395) steht in der [Zustellung](zustellung.md); die Oberfläche gehört nicht hierher; Gegenstück zu den [Zustellzielen](zustellziele.md) und der [Zustellung](zustellung.md).
+Je Person, Ereignisart und Kanal (Web Push, E-Mail) ein- oder ausschaltbar. Entscheidung PO 2026-12-23 (Story #25): die Termin-Ereignisse sind abschaltbar. Ausnahme seit #520 (PO 2026-12-25): Systemmails wie die Bestätigungsmail `person.email_confirmation_requested` (Planer mit `ChannelPolicy::UnconfirmedEmail`) sind nicht abschaltbar, weil die Adresse sonst nicht mehr bestätigt werden könnte. `switchable_events()` ist `planned_events()` ohne sie; `list` führt sie nicht auf, `set` lehnt sie wie ein unbekanntes Ereignis ab (`validation_error`, Feld `event`, Grund `unknown`). Die Wirkung auf Planen, Versand und Rückfall (#395) steht in der [Zustellung](zustellung.md); die Oberfläche gehört nicht hierher; Gegenstück zu den [Zustellzielen](zustellziele.md) und der [Zustellung](zustellung.md).
 
 - **Annahmen der Planung:** Der Schlüssel einer Ereignisart ist der Ereignisname des Planers (`appointment.created` …, `planned_events()`). Standard ist „an“, gespeichert werden **nur Abweichungen** (`enabled = false`).
 - **Tabelle** `notification_preference (person, event, channel, enabled, updated_at)`, Primärschlüssel `(person, event, channel)`, Fremdschlüssel auf `person`, CHECK `notification_preference_channel_known` (`push`/`email`) und `notification_preference_event_length` (1 bis 100). Rechte für `chronos_app` über die Standardrechte der ersten Migration, kein eigenes `GRANT`. Es gibt keine CHECK-Bedingung, die `enabled = false` erzwingt; die Operationen legen aber nur solche Zeilen an.

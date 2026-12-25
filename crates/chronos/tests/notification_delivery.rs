@@ -586,7 +586,7 @@ async fn a_row_ending_with_channel_disabled_triggers_no_fallback(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn a_confirmation_row_switched_off_meanwhile_loses_its_link_when_skipped(pool: PgPool) {
+async fn a_stored_deviation_does_not_skip_a_confirmation_row_and_keeps_its_link(pool: PgPool) {
     let frame = frame(&pool);
     let who = person(&pool, "who").await;
     confirm_email(&pool, who).await;
@@ -609,9 +609,6 @@ async fn a_confirmation_row_switched_off_meanwhile_loses_its_link_when_skipped(p
         .fetch_one(&pool)
         .await
         .unwrap();
-    assert_eq!(
-        status_of(&pool, id).await,
-        ("skipped".to_owned(), Some("channel_disabled".to_owned()))
-    );
-    assert_eq!(params, json!({}));
+    assert_eq!(status_of(&pool, id).await.0, "sending");
+    assert_eq!(params, json!({ "url": "/x#token=geheim" }));
 }

@@ -1,0 +1,30 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT a.team_id\n           FROM appointment_access acc\n           JOIN appointment a ON a.id = acc.appointment_id\n           JOIN team ON team.id = a.team_id\n           WHERE acc.person_id = $1 AND acc.appointment_id = $2\n             AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n             AND a.ends_at IS NOT NULL\n             AND a.ends_at + $3::bigint * interval '1 hour' > now()",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "team_id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "team_id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "bd364789dfe0253d321584123240991eaedd51249f58654da7f8f77f78707184"
+}
