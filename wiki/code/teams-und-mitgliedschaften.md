@@ -5,6 +5,7 @@ sources:
   - issue:#92
   - issue:#93
   - issue:#95
+  - issue:#453
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
   - crates/chronos/migrations/20261204000000_team_membership.sql
@@ -145,3 +146,6 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 - **`team.add_member`** (schreibend): `{ team_id, person_id }` → `{ team_id, person_id, added }`. Fehler: Nichtmitglied, Gast, unbekanntes oder gelöschtes Team `not_found`; Wurzel-Team `validation_error` Feld `team_id`, Grund `no_parent` (auch bei `add_candidates`); Person nicht im Oberteam (auch Gast, unbekannte Kennung) Feld `person`, Grund `not_in_parent`. Schon Mitglied: `added: false`, kein Verlauf, kein Ereignis. Verlauf `team.member_add` (Objekt `team`), Ereignis `team.member_added` mit `team_id`, `person_id`, `via: "direct"`, `added_by`.
 - **Sperren:** Team geteilt (`lock_member_team_shared`, wie `team.create`), dann die Mitgliedschaftszeile des Kandidaten im Oberteam mit `FOR SHARE OF membership` (in Unterabfrage in `EXISTS`). `team.remove_member` und `team.leave` löschen diese Zeile erst nach dem Warten; ein gleichzeitig aus dem Oberteam entfernter Kandidat wird nicht mehr aufgenommen. Tests: `a_candidate_removed_from_the_parent_while_waiting_is_not_added`, `adding_while_the_team_is_deleted_…` (Technik wie bei #458: Testtransaktion hält die Sperre, `pg_stat_activity` zeigt das Warten).
 - **Nicht enthalten:** Oberfläche (#461), Benachrichtigung (#462). Vorschlag für M-002: `proposals/2026-12-25-direktes-hinzufuegen-nur-aus-dem-oberteam-m002.md`.
+
+## Beitritt über Team-Link (#453)
+- `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).
