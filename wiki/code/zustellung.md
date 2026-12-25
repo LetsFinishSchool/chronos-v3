@@ -140,10 +140,10 @@ pending, sending --mark_skipped--> skipped
 ## Mitglieder-Ereignisse (#462)
 - **Planer** `MemberAddedPlanner`, `MemberRemovedPlanner`, `MemberLeftPlanner` in `domain/notifications/members.rs` (`register_planner!`). Ohne Vorarbeit im Worker: `planned_events()` kennt sie.
 - **Empfänger** (Annahme der Planung nach M-004, der PO prüft): `team.member_added` die hinzugefügte Person; `team.member_removed` die entfernte Person und die übrigen **direkten** Mitglieder (`person_members_of`, keine Vererbung seit #481, daher auch keine „über Unter-Team“); `team.member_left` die übrigen direkten Mitglieder. Nie Gäste, nie `outbox.actor`. Gelöschtes Team: nichts geplant.
-- **Entscheidung der Umsetzung:** Wer sich per Team-Link selbst beitritt (`actor == person`) bekommt keine Meldung über den eigenen Beitritt; dasselbe gilt, wenn jemand sich selbst über `team.remove_member` entfernt. Das Ticket nannte „die hinzugefügte Person“ ohne diesen Fall.
+- **Beitritt per Link:** Die beitretende Person bekommt die Meldung ebenfalls (M-004 „Linkbeitritt“ → betroffene Person). Wer ein Mitglied entfernt (auch sich selbst) oder geht, bekommt keine.
 - **Parameter:** `team_id`, `team`, `person` und `person_known` (Betroffene), `actor` und `actor_known`, `url` (`/teams/<id>`). Fehlt ein Anzeigename, sagen die Texte „Jemand“/„ein Mitglied“ (`*_known` als Selektor).
 - **Texte:** `notification-team-member-added|removed|left-title|body` in `i18n/{de,en}/notifications.ftl`; Parität sichert `catalog_parity`.
-- **Tests:** `tests/notification_members.rs` (Empfänger je Ereignis, Wiederholung, Gäste, Selbstbeitritt, gelöschtes Team), `tests/worker/members.rs` (Sprache, Ende-zu-Ende bis `sent`, kein zweiter Versand).
+- **Tests:** `tests/notification_members.rs` (Empfänger je Ereignis, Wiederholung, Gäste, Linkbeitritt, gelöschtes Team), `tests/worker/members.rs` (Sprache, Ende-zu-Ende bis `sent`, kein zweiter Versand).
 - **Stolperstein:** Ein Testbinary, das nur Operationen über den Rahmen ruft, braucht einen `use chronos_domain::…`, sonst fehlt `team.add_member` im Verzeichnis (`UnknownOperation`).
 
 ## Auswertung per SQL (#333)

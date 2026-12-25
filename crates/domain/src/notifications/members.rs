@@ -1,7 +1,9 @@
 //! Planer für die Mitglieder-Ereignisse nach M-004: `team.member_added`, `team.member_removed`
 //! und `team.member_left`.
 //!
-//! Empfänger sind nur Personen mit Konto (Gäste und Regeln nie) und nie die auslösende Person.
+//! Empfänger sind nur Personen mit Konto (Gäste und Regeln nie). Wer ein Mitglied entfernt oder
+//! ein Team verlässt, bekommt keine Meldung darüber; die hinzugefügte Person immer, auch beim
+//! Beitritt per Link.
 //! Die Mitglieder eines Teams sind seit #481 nur die mit eigener Zeile im Team, ohne Vererbung
 //! aus Unter-Teams. Wie bei den Termin-Ereignissen werden die Empfänger erst beim Planen aus
 //! der Datenbank abgeleitet.
@@ -27,11 +29,10 @@ impl Planner for MemberAddedPlanner {
         let Some(team_name) = live_team_name(db, team).await? else {
             return Ok(Vec::new());
         };
-        // Tritt jemand selbst bei (Link), weiß die Person es bereits.
-        let recipients = if person.uuid() == event.actor || !is_account(db, person).await? {
-            Vec::new()
-        } else {
+        let recipients = if is_account(db, person).await? {
             vec![person]
+        } else {
+            Vec::new()
         };
         let params = params(db, event, team, &team_name, person).await?;
         Ok(planned(recipients, &params))

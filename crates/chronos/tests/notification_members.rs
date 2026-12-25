@@ -211,7 +211,7 @@ async fn a_direct_add_notifies_only_the_added_person(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn joining_by_link_notifies_nobody_because_the_person_did_it_themselves(pool: PgPool) {
+async fn joining_by_link_notifies_the_joining_person(pool: PgPool) {
     let world = world(pool).await;
     let link = world
         .run(
@@ -229,13 +229,9 @@ async fn joining_by_link_notifies_nobody_because_the_person_did_it_themselves(po
         .await;
     let event = world.last_event("team.member_added").await;
 
-    let summary = world.plan(event).await;
+    world.plan(event).await;
 
-    assert_eq!(
-        summary,
-        json!({ "planned": 0, "skipped": 0, "existing": 0 })
-    );
-    assert!(world.recipients(event).await.is_empty());
+    assert_eq!(world.recipients(event).await, vec![id(&world.outsider)]);
 }
 
 #[sqlx::test]
