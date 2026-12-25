@@ -31,6 +31,7 @@
   let olderFailed = $state(false);
   let heading = $state<HTMLElement>();
   let list = $state<HTMLElement>();
+  let olderBox = $state<HTMLElement>();
   let latest = 0;
 
   const appointmentId = $derived(appointment.id);
@@ -62,7 +63,8 @@
   function merge(current: Message[], fresh: Message[]): Message[] {
     const first = fresh[0];
     if (!first) return current;
-    const kept = current.filter((message) => message.created_at < first.created_at && !fresh.some((other) => other.id === message.id));
+    const firstAt = Date.parse(first.created_at);
+    const kept = current.filter((message) => Date.parse(message.created_at) < firstAt && !fresh.some((other) => other.id === message.id));
     return [...kept, ...fresh];
   }
 
@@ -70,10 +72,12 @@
     if (olderLoading || !older) return;
     olderLoading = true;
     olderFailed = false;
+    const mine = latest;
     const anchor = list?.querySelector<HTMLElement>("li");
     const before = anchor?.getBoundingClientRect().top ?? 0;
     try {
       const result = await listMessages(appointmentId, older);
+      if (mine !== latest) return;
       if (result.kind === "not-found") {
         onstale();
         return;
@@ -85,12 +89,15 @@
       await tick();
       // Der Lesepunkt bleibt stehen: Die bisher oberste Nachricht behält ihre Stelle im Fenster.
       if (anchor) window.scrollBy(0, anchor.getBoundingClientRect().top - before);
-      if (!hasOlder) heading?.focus({ preventScroll: true });
     } catch {
       olderFailed = true;
     } finally {
       olderLoading = false;
     }
+    // Der Button war beim Laden deaktiviert und hat den Fokus verloren; ohne ältere Seiten gibt es ihn nicht mehr.
+    await tick();
+    const button = olderBox?.querySelector("button");
+    (hasOlder && button ? button : heading)?.focus({ preventScroll: true });
   }
 
   // „Erneut versuchen“ verschwindet mit dem Neuladen; ohne Ziel fiele der Fokus auf body.
@@ -109,8 +116,12 @@
   });
 
   function posted(message: Message): void {
+    // Vor dem ersten Laden oder nach einem Fehler fehlen Verlauf und Cursor; dann lädt die ganze Seite neu.
+    if (view !== "ready") {
+      void loadNewest(false);
+      return;
+    }
     messages = [...messages, message];
-    view = "ready";
     void loadNewest(true);
   }
 </script>
@@ -128,7 +139,7 @@
     </div>
   {:else}
     {#if hasOlder}
-      <div class="older">
+      <div class="older" bind:this={olderBox}>
         {#if olderFailed}
           <Alert variant="danger">{t("messages-older-error")}</Alert>
         {/if}

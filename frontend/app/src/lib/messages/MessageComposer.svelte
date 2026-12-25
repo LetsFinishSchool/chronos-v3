@@ -27,6 +27,7 @@
   let serverLocked = $state<"cancelled" | "ended">();
   let sentStatus = $state("");
   let form = $state<HTMLElement>();
+  let notice = $state<HTMLElement>();
 
   const locked = $derived(serverLocked ?? isLocked(appointment));
 
@@ -65,12 +66,15 @@
     else if (result.kind === "gone") onstale();
     else failed = true;
     // Das Feld war beim Senden deaktiviert und hat den Fokus verloren.
-    if (result.kind !== "locked" && result.kind !== "gone") await focusField();
+    if (result.kind === "locked") {
+      await tick();
+      notice?.focus();
+    } else if (result.kind !== "gone") await focusField();
   }
 </script>
 
 {#if locked}
-  <p class="locked"><Icon icon={Info} size="md" /><span>{t("messages-locked")}</span></p>
+  <p class="locked" tabindex="-1" bind:this={notice}><Icon icon={Info} size="md" /><span>{t("messages-locked")}</span></p>
 {:else}
   <form bind:this={form} onsubmit={send} novalidate>
     {#if failed}
@@ -116,6 +120,11 @@
     color: var(--text-secondary);
     font-size: var(--typography-body-m-regular-font-size);
     line-height: var(--typography-body-m-regular-line-height);
+  }
+
+  .locked:focus-visible {
+    outline: 2px solid var(--focus-ring);
+    outline-offset: 2px;
   }
 
   .locked :global(svg) {

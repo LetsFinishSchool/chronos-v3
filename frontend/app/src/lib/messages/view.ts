@@ -24,7 +24,6 @@ type Params = Record<string, unknown>;
 const isRecord = (value: unknown): value is Params => typeof value === "object" && value !== null && !Array.isArray(value);
 const str = (value: unknown): string | null => (typeof value === "string" && value !== "" ? value : null);
 
-/** Zeit in der Zone des Termins mit Zonenname, wie es der Wireframe für Systemnachrichten verlangt. */
 function appointmentTime(at: string, zone: string): string {
   return new Intl.DateTimeFormat(language(), { weekday: "short", day: "numeric", month: "short", hour: "2-digit", minute: "2-digit", timeZone: zone }).format(new Date(at));
 }
@@ -74,7 +73,6 @@ export function systemView(message: Pick<Message, "params">): SystemView | null 
   }
 }
 
-/** Fehlermeldung am Eingabefeld je Grund; `null` ohne Fehler. */
 export function inputErrorKey(reason: "empty" | "too-long"): MessageKey {
   return reason === "empty" ? "message-input-error-empty" : "message-input-error-too-long";
 }

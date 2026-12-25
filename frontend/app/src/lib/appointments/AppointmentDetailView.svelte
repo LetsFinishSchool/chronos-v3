@@ -8,6 +8,7 @@
   import DateTile from "#lib/components/DateTile.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
+  import MessageSection from "#lib/messages/MessageSection.svelte";
   import { getAppointment, type AppointmentDetail } from "./api";
   import AppointmentActions from "./AppointmentActions.svelte";
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
@@ -15,7 +16,6 @@
   import AppointmentEditDialog from "./AppointmentEditDialog.svelte";
   import AppointmentReinstateDialog from "./AppointmentReinstateDialog.svelte";
   import { flash } from "./flash";
-  import MessageSection from "#lib/messages/MessageSection.svelte";
   import { dateText, timeLines, viewZone } from "./format";
   import ResponseBlock from "./ResponseBlock.svelte";
   import ResponseSummary from "./ResponseSummary.svelte";

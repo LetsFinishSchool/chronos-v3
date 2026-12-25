@@ -112,6 +112,59 @@ test.describe("Nachrichten im Termin-Detail", () => {
     }
   });
 
+  test("Senden vor dem ersten Laden: der Verlauf lädt danach vollständig, „Ältere laden“ bleibt", async ({ page, request }) => {
+    const fixture = await createFixture(request);
+    let release: () => void = () => {};
+    const gate = new Promise<void>((resolve) => (release = resolve));
+    await page.route(MESSAGE_LIST, async (route) => {
+      await gate;
+      await route.continue();
+    });
+    try {
+      insertHistory(fixture.id, personOf(fixture.team.id), 55);
+      await openDetail(page, fixture);
+      await input(page).fill("Zu früh");
+      await send(page).click();
+      release();
+      await expect(section(page).getByText("Zu früh", { exact: true })).toBeVisible();
+      await expect(section(page).getByRole("button", { name: "Ältere laden" })).toBeVisible();
+      await expect(section(page).locator("li")).toHaveCount(50);
+    } finally {
+      release();
+      fixture.cleanup();
+    }
+  });
+
+  test("Nach „Ältere laden“ liegt der Fokus wieder auf dem Button, solange es ältere Seiten gibt", async ({ page, request }) => {
+    const fixture = await createFixture(request);
+    try {
+      insertHistory(fixture.id, personOf(fixture.team.id), 120);
+      await openDetail(page, fixture);
+      await waitForLoaded(page);
+      const older = section(page).getByRole("button", { name: "Ältere laden" });
+      await older.focus();
+      await page.keyboard.press("Enter");
+      await expect(section(page).locator("li")).toHaveCount(100);
+      await expect(older).toBeFocused();
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
+  test("Wechsel zur Sperre nach Ablehnung durch den Server: der Hinweis bekommt den Fokus", async ({ page, request }) => {
+    const fixture = await createFixture(request);
+    await page.route(MESSAGE_POST, (route) => json(route, { code: "validation_error", params: { field: "appointment", reason: "ended" } }, 422));
+    try {
+      await openDetail(page, fixture);
+      await waitForLoaded(page);
+      await input(page).fill("Zu spät");
+      await send(page).click();
+      await expect(locked(page).locator("xpath=..")).toBeFocused();
+    } finally {
+      fixture.cleanup();
+    }
+  });
+
   test("Schreiben: Nachricht erscheint als eigene im Verlauf, das Feld leert sich und behält den Fokus", async ({ page, request }) => {
     const fixture = await createFixture(request);
     try {
@@ -443,6 +496,49 @@ test.describe("Nachrichten: Maße und Barrierefreiheit", () => {
         await expect(summary).toBeVisible();
         expect((await section(page).boundingBox())!.y).toBeGreaterThan((await summary.boundingBox())!.y);
       } finally {
+        fixture.cleanup();
+      }
+    });
+
+    test(`${viewport.width} px: axe ohne Verstöße beim Laden, beim Senden und bei fehlgeschlagenem „Ältere laden“`, async ({ page, request }) => {
+      const fixture = await createFixture(request);
+      let release: () => void = () => {};
+      const gate = new Promise<void>((resolve) => (release = resolve));
+      let hold = true;
+      let failOlder = false;
+      await page.route(MESSAGE_LIST, async (route) => {
+        if (route.request().postData()?.includes("before")) return failOlder ? json(route, { code: "internal", params: {} }, 500) : route.continue();
+        if (hold) await gate;
+        return route.continue();
+      });
+      let releasePost: () => void = () => {};
+      const postGate = new Promise<void>((resolve) => (releasePost = resolve));
+      await page.route(MESSAGE_POST, async (route) => {
+        await postGate;
+        await route.continue();
+      });
+      try {
+        insertHistory(fixture.id, personOf(fixture.team.id), 55);
+        await page.setViewportSize(viewport);
+        await openDetail(page, fixture);
+        await expect(section(page).getByRole("status").filter({ hasText: "Lädt …" })).toBeVisible();
+        await expectNoA11yViolations(page);
+        hold = false;
+        release();
+        await waitForLoaded(page);
+
+        failOlder = true;
+        await section(page).getByRole("button", { name: "Ältere laden" }).click();
+        await expect(section(page).getByRole("alert")).toBeVisible();
+        await expectNoA11yViolations(page);
+
+        await input(page).fill("Läuft");
+        await send(page).click();
+        await expect(section(page).getByRole("button", { name: "Lädt …" })).toBeDisabled();
+        await expectNoA11yViolations(page);
+      } finally {
+        release();
+        releasePost();
         fixture.cleanup();
       }
     });
