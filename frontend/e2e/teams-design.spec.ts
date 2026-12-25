@@ -4,9 +4,9 @@ import { expectNoA11yViolations } from "./support/axe";
 
 const LIST = "**/api/v1/operations/team.list";
 const TEAMS = [
-  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true },
-  { id: "0190a1b2-0000-7000-8000-000000000044", name: "Ton", parent_team_id: "0190a1b2-0000-7000-8000-000000000042", member: true },
-  { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis", parent_team_id: null, member: false },
+  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null },
+  { id: "0190a1b2-0000-7000-8000-000000000044", name: "Ton", parent_team_id: "0190a1b2-0000-7000-8000-000000000042" },
+  { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis", parent_team_id: null },
 ];
 const WIDTHS = [320, 768, 1280];
 const STATES = ["filled", "empty", "loading", "error"] as const;

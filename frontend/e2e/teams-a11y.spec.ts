@@ -8,8 +8,8 @@ const RENAME = "**/api/v1/operations/team.rename";
 const PREVIEW = "**/api/v1/operations/team.delete_preview";
 const DELETE = "**/api/v1/operations/team.delete";
 const TEAMS = [
-  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true },
-  { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32), parent_team_id: null, member: true },
+  { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null },
+  { id: "0190a1b2-0000-7000-8000-000000000043", name: "W".repeat(32), parent_team_id: null },
 ];
 
 function json(route: Route, body: unknown, status = 200) {
@@ -120,7 +120,6 @@ const LANGUAGES = [
     renameSaveError: "Das Team konnte nicht gespeichert werden.",
     renameNotPermitted: "Du bist nicht Mitglied dieses Teams",
     renamed: "Team umbenannt",
-    notMember: "Nicht Mitglied",
     childAction: "Unter-Team von Technik anlegen",
     childTitle: "Unter-Team von „Technik“ anlegen",
     childSaveError: "Das Unter-Team konnte nicht angelegt werden.",
@@ -154,7 +153,6 @@ const LANGUAGES = [
     renameSaveError: "The team could not be saved.",
     renameNotPermitted: "You are not a member of this team",
     renamed: "Team renamed",
-    notMember: "Not a member",
     childAction: "Create sub-team of Technik",
     childTitle: "Create sub-team of “Technik”",
     childSaveError: "The sub-team could not be created.",
@@ -179,11 +177,11 @@ const LANGUAGES = [
 
 const DE = LANGUAGES[0]!;
 
-/** Acht Ebenen; drei Zeilen ohne Mitgliedschaft: ein Unter-Team von Ebene 1, eine zweite Wurzel und deren Unter-Team. */
+/** Acht Ebenen, dazu ein Unter-Team von Ebene 1, eine zweite Wurzel und deren Unter-Team. */
 const TREE = [
   ...chain(8),
-  entry(200, "Geschwister ohne Mitgliedschaft", 101, false),
-  entry(201, "Zweite Wurzel", null, false),
+  entry(200, "Geschwister", 101),
+  entry(201, "Zweite Wurzel", null),
   entry(202, "W".repeat(32), 201, false),
 ];
 
@@ -215,12 +213,11 @@ for (const language of LANGUAGES) {
     }
 
     for (const viewport of VIEWPORTS) {
-      test(`Team-Baum mit Unter-Teams und Zeilen ohne Mitgliedschaft (${viewport.name}): axe ohne Verstöße`, async ({ page }) => {
+      test(`Team-Baum mit Unter-Teams (${viewport.name}): axe ohne Verstöße`, async ({ page }) => {
         await page.setViewportSize(viewport);
         await page.route(LIST, (route) => json(route, { teams: TREE }));
         await page.goto("/teams");
         await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
-        await expect(page.getByText(language.notMember)).toHaveCount(3);
         await expectNoA11yViolations(page);
       });
     }
@@ -232,7 +229,6 @@ for (const language of LANGUAGES) {
         await page.goto("/teams");
         await expect(page.locator("html")).toHaveAttribute("lang", language.lang);
         await collapseAll(page);
-        await expect(page.getByText(language.notMember)).toHaveCount(1);
         await expectNoA11yViolations(page);
       });
     }
@@ -394,10 +390,9 @@ for (const language of LANGUAGES) {
 test.describe("Dunkelmodus", () => {
   test.use({ colorScheme: "dark" });
 
-  test("Team-Baum mit Zeilen ohne Mitgliedschaft: axe ohne Verstöße", async ({ page }) => {
+  test("Team-Baum mit Unter-Teams: axe ohne Verstöße", async ({ page }) => {
     await page.route(LIST, (route) => json(route, { teams: TREE }));
     await page.goto("/teams");
-    await expect(page.getByText("Nicht Mitglied")).toHaveCount(3);
     await expectNoA11yViolations(page);
   });
 
@@ -543,9 +538,9 @@ test.describe("Tastatur", () => {
     await expect(page.getByRole("button", { name: "Team Technik umbenennen" })).toBeFocused();
   });
 
-  test("Aktionen im Baum allein mit der Tastatur: Zeilen ohne Mitgliedschaft haben keine Aktionen", async ({ page }) => {
+  test("Aktionen im Baum allein mit der Tastatur", async ({ page }) => {
     await page.route(LIST, (route) =>
-      json(route, { teams: [entry(1, "Jugend", null), entry(2, "Füchse", 1, false), entry(3, "Wölfe", 1), entry(4, "Küche", 3)] }),
+      json(route, { teams: [entry(1, "Jugend", null), entry(3, "Wölfe", 1), entry(4, "Küche", 3)] }),
     );
     await page.route(RENAME, (route) => json(route, { id: entry(3, "").id, name: "Neu" }));
     await page.goto("/teams");
@@ -720,7 +715,6 @@ test.describe("320 px Breite", () => {
     await noHorizontalScroll(page);
     await deepest.scrollIntoViewIfNeeded();
     await expect(deepest).toBeInViewport();
-    await expect(page.getByText("Nicht Mitglied")).toBeVisible();
     await deepest.click();
     await expect(page.getByRole("dialog", { name: "Team umbenennen" })).toBeVisible();
     await noHorizontalScroll(page);

@@ -4,8 +4,6 @@ import { treeOutline, uniqueName } from "./support/teams";
 
 // Story #10 „Unter-Teams anlegen und Team-Baum anzeigen“: Die Kriterien, die das Frontend betreffen, laufen hier gegen den echten
 // Server, die Datenbank wird abgefragt. Zyklen schließt der Datenbanktest aus #186 aus (Teams werden in F-001 nicht verschoben).
-// Unter-Teams ohne Mitgliedschaft und ihre Kennzeichnung prüfen die Tests zum Team-Baum (`teams.spec.ts`) und `team.list` (#189):
-// Der Test-Principal ist die einzige Person, ein fremdes Team gäbe es nur per direktem Schreiben in die Datenbank.
 
 test.describe("Story #10: Unter-Teams anlegen und Team-Baum anzeigen", () => {
   test("Unter-Team in Team und in Unter-Team, der Baum zeigt alle samt Unter-Teams, das Anlegen steht mit Akteur im Verlauf", async ({ page }) => {
@@ -49,9 +47,9 @@ test.describe("Story #10: Unter-Teams anlegen und Team-Baum anzeigen", () => {
       await page.reload();
       await expect(page.getByRole("button", { name: `Team ${grandchildName} umbenennen` })).toBeVisible();
       expect((await treeOutline(page)).filter((row) => names.includes(row.name))).toEqual([
-        { depth: 0, name: rootName, notMember: false, canRename: true },
-        { depth: 1, name: childName, notMember: false, canRename: true },
-        { depth: 2, name: grandchildName, notMember: false, canRename: true },
+        { depth: 0, name: rootName, canRename: true },
+        { depth: 1, name: childName, canRename: true },
+        { depth: 2, name: grandchildName, canRename: true },
       ]);
 
       for (const name of names) {
