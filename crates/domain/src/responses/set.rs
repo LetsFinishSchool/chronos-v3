@@ -99,7 +99,7 @@ impl Operation for ResponseSetOperation {
             upsert_response(ctx.db(), id, caller, status).await?;
             ctx.record_change(Change {
                 bundle_id: None,
-                action: "response.set".to_owned(),
+                action: history_action(status).to_owned(),
                 object_kind: "response".to_owned(),
                 object_id: id.uuid(),
                 previous_state: previous.map(|previous| json!({ "status": previous })),
@@ -123,6 +123,15 @@ impl Operation for ResponseSetOperation {
     }
 }
 register_operation!(ResponseSetOperation);
+
+/// Der Aktionsname trägt den Wert, damit der Verlauf ohne Spalte für Zustände auskommt (K-004).
+/// Das Ereignis heißt weiterhin `response.set`.
+const fn history_action(status: ResponseStatus) -> &'static str {
+    match status {
+        ResponseStatus::Accepted => "response.accepted",
+        ResponseStatus::Declined => "response.declined",
+    }
+}
 
 fn parse_status(value: &str) -> Result<ResponseStatus, Error> {
     match value {

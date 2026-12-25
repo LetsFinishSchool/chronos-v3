@@ -128,20 +128,26 @@ async fn accepts_declines_and_accepts_again_with_history_and_event_each_time(poo
 
     assert_eq!(count(&pool, "history").await, 3);
     assert_eq!(count(&pool, "outbox").await, 3);
-    let history: (Uuid, String, String, Uuid) = sqlx::query_as(
-        "SELECT actor, action, object_kind, object_id FROM history ORDER BY id LIMIT 1",
-    )
-    .fetch_one(&pool)
-    .await
-    .unwrap();
-    assert_eq!(
-        history,
+    let history: Vec<(Uuid, String, String, Uuid)> =
+        sqlx::query_as("SELECT actor, action, object_kind, object_id FROM history ORDER BY id")
+            .fetch_all(&pool)
+            .await
+            .unwrap();
+    let entry = |action: &str| {
         (
             caller.id().uuid(),
-            "response.set".to_owned(),
+            action.to_owned(),
             "response".to_owned(),
-            id
+            id,
         )
+    };
+    assert_eq!(
+        history,
+        [
+            entry("response.accepted"),
+            entry("response.declined"),
+            entry("response.accepted"),
+        ]
     );
 }
 
@@ -450,7 +456,7 @@ async fn concurrent_set_and_cancel_or_delete_end_with_exactly_one_outcome(pool: 
                 .unwrap();
         match response {
             Ok(_) => {
-                assert_eq!(actions, ["response.set", other], "{other}");
+                assert_eq!(actions, ["response.accepted", other], "{other}");
                 assert_eq!(
                     stored_status(&pool, id, &caller).await.as_deref(),
                     Some("accepted")

@@ -11,13 +11,14 @@ sources:
   - crates/chronos/tests/responses_schema.rs
   - crates/chronos/tests/responses.rs
   - issue:#303
+  - issue:#440
   - crates/domain/src/responses/summary.rs
   - crates/chronos/tests/response_summary.rs
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
 confidence: hoch
-last-verified: 2026-12-22
+last-verified: 2026-12-24
 ---
 
 # Antworten (Tabelle `response`, Modul `responses`, `response.set`)
@@ -31,9 +32,10 @@ last-verified: 2026-12-22
 
 ## Operation `response.set` (#301)
 - **Code:** `responses/set.rs` (`ResponseSetOperation`, `Mode::Write`, Scope `Authenticated`, Gäste folgen mit #51). Eingabe `appointment_id`, `status` als `String` (unbekannt → `validation_error` `field: status`, `reason: unknown`; „offen“ ist ebenfalls unbekannt), Ausgabe `{ appointment_id, status }`. Die Antwort gehört immer `ctx.principal()`.
-- **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team_shared` (`FOR SHARE`, geerbt), Status prüfen, Termin `SELECT kind, status, starts_at <= now() … FOR SHARE`, Regeln, Zeile der Person `FOR UPDATE` lesen, nur bei Unterschied `upsert_response`, `record_change` (Aktion `response.set`, Objekt `response`) und Ereignis `response.set` (`appointment_id`, `team_id`, `person_id`, `status`, `previous_status` nullable). Nichtmitglied, Gast, unbekannter oder gelöschter Termin und gelöschtes Team: `not_found` ohne Parameter, auch bei ungültigem Status (Mitgliedschaft zuerst).
+- **Ablauf:** `team_id` ohne Sperre lesen, `lock_member_team_shared` (`FOR SHARE`, geerbt), Status prüfen, Termin `SELECT kind, status, starts_at <= now() … FOR SHARE`, Regeln, Zeile der Person `FOR UPDATE` lesen, nur bei Unterschied `upsert_response`, `record_change` (Aktion `response.accepted` oder `response.declined` je nach neuem Status, Objekt `response`, `object_id` = Termin; seit #440) und Ereignis `response.set` (`appointment_id`, `team_id`, `person_id`, `status`, `previous_status` nullable). Nichtmitglied, Gast, unbekannter oder gelöschter Termin und gelöschtes Team: `not_found` ohne Parameter, auch bei ungültigem Status (Mitgliedschaft zuerst).
 - **Regeln** (`validation_error`, `field: appointment`): `deadline` → `no_response`, abgesagt → `cancelled`, `starts_at <= now()` → `started` (Datenbankzeit, kein Uhr-Mock; Tests setzen Beginn in Vergangenheit/Zukunft). Eine vorhandene Antwort bleibt nach Beginn unverändert.
 - **Sperren:** Absagen und Löschen nehmen das Team `FOR UPDATE` und warten auf die geteilte Sperre; `set` sieht danach den neuen Zustand. Der Test hält eine Transaktion fest (`UPDATE appointment`), wartet auf `wait_event_type = 'Lock'` und bestätigt; ohne das `FOR SHARE` am Termin schlägt er fehl (geprüft).
+- **Verlaufsaktion (#440):** Der Aktionsname trägt den Wert (Entscheidung PO 2026-12-24, K-004 unberührt, keine neue Spalte). Operations- und Ereignisname bleiben `response.set`, ebenso das Schema. Ältere Einträge mit Aktion `response.set` bleiben ohne Migration; Die Anzeige im Verlauf (ohne Wert für alte Einträge) folgt mit #414, #417, #410. Gleiche Antwort erneut schreibt weiterhin nichts.
 - **Kein Verbraucher** für das Ereignis, die Leitung wird nicht benachrichtigt (#23).
 - **Stolperstein:** Unter hoher Rechnerlast stürzte PostgreSQL im Container wiederholt ab (`untracked child process exited with exit code 2`), `#[sqlx::test]` meldete dann `PoolTimedOut`; Tests einzeln mit `-j 1` wiederholen. Parallele Erstantworten derselben Person (keine Zeile zum Sperren) schreiben beide Verlauf und Ereignis mit `previous_status = null`; bewusst hingenommen.
 - **Tests:** `response_set.rs`.
