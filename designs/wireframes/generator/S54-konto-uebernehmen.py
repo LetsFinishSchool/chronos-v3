@@ -183,6 +183,7 @@ def conflict_list(width):
 ROW_ACCOUNT = {key: [(name.replace("Anna Berg", ME), name in s51.GUEST_PEERS) for name, _ in names]
                for key, names in s51.ROW_YES.items()}
 
+
 def account_appointment(item, data):
     """Konto mit Termin-Zugang im App-Rahmen: Angaben, Antwort, Übersicht; ohne Aktionen und ohne Teamlink."""
     def factory(width, bp):
