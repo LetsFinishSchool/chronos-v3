@@ -36,10 +36,11 @@
   }
 
   // Das Menü liegt im Top-Layer (`popover`), damit kein Container es abschneidet; deshalb wird es selbst an den Button gesetzt.
+  // Es folgt dem Button bei Scrollen und Größenänderung; ein Schließen dabei träfe das Scrollen, das der Klick selbst auslöst.
   // Die Abstände liest es aus `scroll-margin`, damit sie als Tokens im CSS stehen.
   function place() {
     const trigger = button();
-    if (!menu || !trigger) return;
+    if (!open || !menu || !trigger) return;
     const style = getComputedStyle(menu);
     const edge = parseFloat(style.scrollMarginLeft);
     const gap = parseFloat(style.scrollMarginTop);
@@ -114,7 +115,7 @@
   }
 </script>
 
-<svelte:window onkeydown={keydown} onpointerdown={pointerdown} onresize={() => close(false)} onscrollcapture={() => close(false)} />
+<svelte:window onkeydown={keydown} onpointerdown={pointerdown} onresize={place} onscrollcapture={place} />
 
 <span class="anchor" bind:this={anchor}>
   <IconButton {label} aria-haspopup="menu" aria-expanded={open} aria-controls={open ? menuId : undefined} onclick={toggle}>
