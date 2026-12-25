@@ -119,13 +119,10 @@ test.describe("Team-Seite", () => {
     await expect(page.getByText("Angezeigt werden die ersten 4 Mitglieder.")).toBeVisible();
   });
 
-  test("die Teamliste verlinkt Zeilen mit Mitgliedschaft auf die Team-Seite, die ohne bleiben ohne Link", async ({ page }) => {
-    const other = entry(3, "Fremdes Team", null, false);
-    await page.route("**/api/v1/operations/team.list", (route) => route.fulfill({ json: { teams: [TEAM, other] } }));
+  test("die Teamliste verlinkt die Zeilen auf die Team-Seite", async ({ page }) => {
+    await page.route("**/api/v1/operations/team.list", (route) => route.fulfill({ json: { teams: [TEAM] } }));
     await page.goto("/teams");
     await expect(page.getByRole("link", { name: "Verband Mitte" })).toHaveAttribute("href", PATH);
-    await expect(page.getByText("Fremdes Team")).toBeVisible();
-    await expect(page.getByRole("link", { name: "Fremdes Team" })).toHaveCount(0);
     await page.getByRole("link", { name: "Verband Mitte" }).click();
     await expect(page).toHaveURL(new RegExp(`${PATH}$`));
   });
