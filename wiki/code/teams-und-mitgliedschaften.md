@@ -39,9 +39,14 @@ sources:
   - crates/domain/src/teams/tree.rs
   - crates/chronos/tests/team_tree.rs
   - issue:#481
+  - issue:#458
+  - crates/domain/src/teams/members.rs
+  - crates/domain/src/teams/remove_member.rs
+  - crates/domain/src/teams/leave.rs
+  - crates/chronos/tests/team_members.rs
   - crates/chronos/tests/team_list.rs
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 ---
 
 # Teams und Mitgliedschaften (Datenmodell, `team.create`, `team.list`, `team.delete_preview`)
@@ -123,6 +128,14 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 - **Nebenläufigkeit:** `appointment.create` hält `FOR SHARE` auf dem Team des Termins (auch ein Unter-Team). Der `UPDATE` der Ebene in `delete_team_tree` wartet an dieser Zeile, `delete_appointments_of_teams` läuft danach als neue Anweisung (READ COMMITTED) und sieht den Termin. Test `creating_an_appointment_while_the_team_is_being_deleted_leaves_no_living_appointment` (Technik wie bei `team.create`, `person`-Zeile mit `FOR UPDATE` festhalten, auf zwei wartende Sperren warten); ohne den Aufruf schlägt er fehl (geprüft).
 - **Bereinigung:** Nach 31 Tagen entfernt `team.purge_expired` Team und mitgelöschte Termine (Test in `team_purge.rs`); kein neuer Code nötig, siehe [Bereinigung](bereinigung-geloeschter-teams.md).
 - **Schema und Typen:** `team.delete`/`team.delete_preview` im Schema-Snapshot, `frontend/packages/api/schema.json` und `generated/types.ts` neu erzeugt; die Oberfläche nutzt die neuen Felder noch nicht (eigene Tasks).
+
+## Mitglieder ansehen, entfernen, verlassen (#458)
+- **Maßgeblich ist der PO-Kommentar vom 2026-12-24 (keine Vererbung):** Das Ticket nennt noch `inherited_from`, `still_member` und Mitgliedschaft über Unter-Teams; das alles entfällt. Es gibt nur direkte Mitglieder und Team-Gäste.
+- **`team.members`** (`teams/members.rs`, `Authenticated`, lesend): `{ members: [{ person_id, name|null, guest, self }], truncated }`, höchstens 500, sortiert nach `lower(display_name)` (ohne Namen zuletzt), dann Kennung; eine Abfrage mit `LIMIT 501`. Nichtmitglied, Gast, unbekanntes und gelöschtes Team: `not_found`. Gäste erscheinen nur mit gültigem Link; die Gültigkeitsbedingung steht dafür als SQL-Kopie der Regel aus `core::invite_links::find` in der Abfrage (nicht widerrufen, Team-Link nicht abgelaufen und Team lebt, Termin-Link bis Terminende + 30 Tage). Ändert sich diese Regel, muss `members.rs` mit.
+- **`team.remove_member` / `team.leave`** (`remove_member.rs`, `leave.rs`, schreibend): gemeinsame Funktion `remove_membership`: `lock_member_team` (Team `FOR UPDATE`), dann Zeile prüfen (`validation_error`, Feld `person`, Grund `not_direct` bei fehlender eigener Zeile, auch bei Mitgliedschaft nur in einem Unter-Team), dann Grund `last_member`, dann `DELETE`. **Letztes Mitglied** heißt: keine andere Person (`kind = 'person'`) im Team; Gäste zählen nicht als Ersatz (sie können das Team nicht verwalten), dürfen aber jederzeit entfernt werden. Das ist eine Auslegung des Tickets („niemand mehr Mitglied“). `team.leave` kennt `not_direct` praktisch nicht mehr, weil `is_member` bereits die eigene Zeile verlangt.
+- **Sperre:** `lock_member_team` prüft die Mitgliedschaft nach der Sperre erneut; wer auf die Sperre wartete und inzwischen entfernt wurde, bekommt `not_found` (Test `a_caller_removed_while_waiting_for_the_lock_is_turned_away`). Das löst den Vermerk „bei F-002 neu bewerten“ aus „Mitgliedschaftsregel“ ein.
+- **Verlauf und Ereignisse:** Aktionen `team.member_remove` und `team.member_leave` (Objekt `team`), Ereignisse `team.member_removed` (`team_id`, `person_id`, `removed_by`) und `team.member_left` (`team_id`, `person_id`). `record_change` steht in jeder Operationsdatei, weil der Architekturtest `every_write_operation_records_history_or_is_an_exception` je Datei sucht. Antworten (`response`) der entfernten Person bleiben, zählen in `response.summary` nicht mehr (Test).
+- **Tests:** `crates/chronos/tests/team_members.rs` (20 Tests inkl. gleichzeitiges Entfernen und Verlassen zweier Mitglieder; Schema-Snapshots je Operation `team_members__team.*.snap`). Stolperstein: Tests mit `#[sqlx::test]` brauchen unter Last (mehrere Agenten) Minuten; `pkill -f` auf den Testbefehl beendet bei Aufruf in derselben Shell auch sich selbst.
 
 ## Beitritt über Team-Link (#453)
 - `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).

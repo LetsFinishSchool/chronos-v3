@@ -85,10 +85,16 @@ import type {
   TeamDeleteResult,
   TeamDeletePreviewParams,
   TeamDeletePreviewResult,
+  TeamLeaveParams,
+  TeamLeaveResult,
   TeamListParams,
   TeamListResult,
+  TeamMembersParams,
+  TeamMembersResult,
   TeamPurgeExpiredParams,
   TeamPurgeExpiredResult,
+  TeamRemoveMemberParams,
+  TeamRemoveMemberResult,
   TeamRenameParams,
   TeamRenameResult,
   TeamLinkPreviewParams,
@@ -140,8 +146,11 @@ export interface Operations {
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
+  "team.leave": { params: TeamLeaveParams; result: TeamLeaveResult };
   "team.list": { params: TeamListParams; result: TeamListResult };
+  "team.members": { params: TeamMembersParams; result: TeamMembersResult };
   "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
+  "team.remove_member": { params: TeamRemoveMemberParams; result: TeamRemoveMemberResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
   "team_link.preview": { params: TeamLinkPreviewParams; result: TeamLinkPreviewResult };
   "team_link.redeem": { params: TeamLinkRedeemParams; result: TeamLinkRedeemResult };
@@ -190,8 +199,11 @@ export const operationNames = [
   "team.create",
   "team.delete",
   "team.delete_preview",
+  "team.leave",
   "team.list",
+  "team.members",
   "team.purge_expired",
+  "team.remove_member",
   "team.rename",
   "team_link.preview",
   "team_link.redeem",
