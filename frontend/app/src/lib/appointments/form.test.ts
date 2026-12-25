@@ -57,28 +57,18 @@ describe("firstError", () => {
   });
 });
 
-function team(id: string, name: string, parent: string | null, member: boolean): TeamEntry {
-  return { id, name, parent_team_id: parent, member } as TeamEntry;
+function team(id: string, name: string, parent: string | null): TeamEntry {
+  return { id, name, parent_team_id: parent };
 }
 
 describe("teamOptions", () => {
-  it("zeigt nur Teams mit Mitgliedschaft, Unter-Teams mit Pfad", () => {
-    const options = teamOptions([
-      team("a", "Jugendkreis", null, true),
-      team("b", "Lagerleitung", "a", true),
-      team("c", "Fremd", null, false),
-      team("d", "Technik", null, true),
-      team("e", "Geheim", "c", false),
-    ]);
+  it("liefert alle Teams der Liste, Unter-Teams mit Pfad", () => {
+    const options = teamOptions([team("a", "Jugendkreis", null), team("b", "Lagerleitung", "a"), team("d", "Technik", null)]);
     expect(options).toEqual([
       { value: "a", label: "Jugendkreis" },
       { value: "b", label: "Jugendkreis › Lagerleitung" },
       { value: "d", label: "Technik" },
     ]);
-  });
-
-  it("nennt den Pfad auch über ein Oberteam ohne Mitgliedschaft", () => {
-    expect(teamOptions([team("c", "Fremd", null, false), team("e", "Lager", "c", true)])).toEqual([{ value: "e", label: "Fremd › Lager" }]);
   });
 });
 

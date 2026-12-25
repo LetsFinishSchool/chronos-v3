@@ -31,8 +31,7 @@
     view = { kind: "loading" };
     let next: View;
     try {
-      // Unter „Meine Teams“ stehen nur Teams mit Mitgliedschaft; die übrigen Einträge sind Oberteams im Pfad.
-      const teams = (await listTeams()).filter((team) => team.member);
+      const teams = await listTeams();
       next = { kind: "ready", teams: teams.slice(0, TILE_LIMIT) };
     } catch {
       next = { kind: "error" };
