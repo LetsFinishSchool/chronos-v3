@@ -197,7 +197,7 @@ EMAIL_SCREENS = [
                 "Leer: Badge neutral „Keine Adresse“, Feld mit Platzhalter, Hinweis „Wir schicken dir eine Mail mit"
                 " einem Bestätigungslink.“ „Adresse speichern“ ist deaktiviert, bis eine Adresse im Feld steht"
                 " (wie S312). Die Adresse wird selbst eingegeben; das Feld ist vom Typ E-Mail (autocomplete=email)."
-                " Der Server legt sie bei der Gast-Person ab (person.set_email), nicht beim Link."]),
+                " Der Server legt sie bei der Gast-Person ab (guest.set_email), nicht beim Link."]),
     dict(caption="E-Mail-Adresse · Zustand Normal: gespeichert, Bestätigung ausstehend", page=True,
          draw=e_page(**s312.EMAIL_PENDING), notes=[
         "Nach dem Speichern schickt Chronos die Bestätigungsmail; Badge Warnung „Bestätigung ausstehend“ mit clock,"
@@ -247,8 +247,8 @@ PUSH_SCREENS = [
         " Welcher Zustand erscheint, bestimmt die Seite beim Laden: Browser kann kein Push, iOS, Berechtigung"
         " verweigert, Abo vorhanden, sonst dieser.",
         "Offen (S312, Geräteabgleich): Das Gerät kennt sein Abo über pushManager.getSubscription(); die Kennung für"
-        " „Gerät entfernen“ liefert push_subscription.find (Task 383). Für Gäste muss Task 522 die Operationen"
-        " (push_subscription.add|remove|find) für Gäste öffnen.",
+        " „Gerät entfernen“ liefert bei Konten push_subscription.find (Task 383). Task 522 schneidet für Gäste nur"
+        " guest.push_subscription_add|remove; Offene Frage an Task 522 und den PO: Gäste brauchen auch eine Abfrage der Abo-Kennung (find).",
     ]),
     dict(caption="Push · Zustand Normal: auf diesem Gerät erlaubt", page=True, draw=p_page(**s312.PUSH_ACTIVE), notes=[
         "Badge Erfolg „Auf diesem Gerät aktiv“, Satz, Button sekundär „Gerät entfernen“ (trash-2) mit"
@@ -274,7 +274,7 @@ PUSH_SCREENS = [
     ]),
     dict(caption="Push · Zustand Fehler: Aktivieren fehlgeschlagen", page=True,
          draw=p_page(status=None, notices=[(ALERT_ERROR, s312.PUSH_ERROR)]), notes=[
-        "Schlägt das Abo fehl (Push-Dienst oder push_subscription.add), steht Alert Fehler ohne Schließen statt des"
+        "Schlägt das Abo fehl (Push-Dienst oder guest.push_subscription_add), steht Alert Fehler ohne Schließen statt des"
         " Status; „Auf diesem Gerät aktivieren“ bleibt. Zehn Geräte erreicht: Alert Warnung (s312, notify-push-error-limit)."
         " Ein zurückgenommener Browser-Dialog ist kein Fehler.",
     ]),
@@ -288,7 +288,7 @@ PUSH_SCREENS = [
 
 SECTION_STATE_SCREENS = [
     dict(caption="Benachrichtigungen · Zustand Laden: Abschnitt wird geladen", page=True, draw=loading_page(), notes=[
-        "Beim Öffnen lädt person.notification_targets. Titel und Rahmen beider Karten stehen sofort, Feld und Button"
+        "Beim Öffnen lädt der Abschnitt Adresse und Geräte (offene Frage an Task 522 und den PO: eine Leseoperation für Gäste fehlt im Taskschnitt). Titel und Rahmen beider Karten stehen sofort, Feld und Button"
         " als Balken in {bg.muted}; der Abschnitt ist ein Ladebereich (aria-busy). Die Terminseite darüber lädt"
         " unabhängig davon.",
     ]),
@@ -300,7 +300,7 @@ SECTION_STATE_SCREENS = [
          draw=s51.guest_screen(s51.uniform_error_page), notes=[
         "Ist der Termin-Link widerrufen oder abgelaufen (Terminende + 30 Tage) oder der Team-Link nicht mehr gültig,"
         " zeigt jede Gastseite, auch der Abschnitt, nur die neutrale Seite aus S51: „Dieser Link funktioniert nicht“,"
-        " ohne Termin, ohne Adresse, ohne Grund. Die Anfragen des Abschnitts (person.*, push_subscription.*) liefern"
+        " ohne Termin, ohne Adresse, ohne Grund. Die Anfragen des Abschnitts (guest.*) liefern"
         " dann nicht gefunden. Benachrichtigungen an diese Gast-Person stoppen mit dem Link (Empfänger sind nur Gäste"
         " mit gültigem Link, Story 502).",
     ]),
@@ -309,7 +309,7 @@ SECTION_STATE_SCREENS = [
 CONFIRM_NOTE = (
     "Bestätigungslink aus der E-Mail für Gäste (Festlegung dieses Wireframes): eigene Seite /gast/email-bestaetigen"
     " im schlanken Gast-Rahmen, Token im Fragment (#token=…), nach dem Aufruf mit history.replaceState entfernt (wie"
-    " beim Einstieg, S51). Die Seite ruft person.confirm_email mit dem Gast-Cookie; das Token gehört der Gast-Person."
+    " beim Einstieg, S51). Die Seite ruft die Bestätigungsoperation für Gäste (offene Frage an Task 522 und den PO: im Taskschnitt fehlt guest.confirm_email) mit dem Gast-Cookie; das Token gehört der Gast-Person."
     " Der Link in der Mail verweist auf diese Seite statt auf /profil/email-bestaetigen (Profil, S312): Der Planer"
     " (Task 523) wählt den Pfad nach Art der Person. Ein Gast ohne Konto hat kein Profil.")
 
@@ -353,7 +353,7 @@ DIALOG_SCREENS = [
                            [(BTN_CANCEL, "Fokus"), (BTN_EMAIL_REMOVE_CONFIRM, "normal")]), notes=[
         s312.DIALOG_NOTE.replace("der App-Rahmen", "der Gast-Rahmen"),
         "Titel „Adresse entfernen?“ mit Adresse und Satz; Aktionen sekundär „Abbrechen“ und Gefahr „Adresse"
-        " entfernen“ (person.clear_email). Laden und Fehler wie in S312 (Haupt-Button „Lädt …“, Alert Fehler im"
+        " entfernen“ (guest.clear_email). Laden und Fehler wie in S312 (Haupt-Button „Lädt …“, Alert Fehler im"
         " Dialog); ist die Adresse noch unbestätigt, nennt ein Zusatzsatz, dass der Link in der Mail ungültig wird.",
     ]),
     dict(caption="Dialog Gerät entfernen · Zustand Fehler: Entfernen fehlgeschlagen", page=False,
@@ -361,7 +361,7 @@ DIALOG_SCREENS = [
                            [(BTN_CANCEL, "Fokus"), (BTN_PUSH_REMOVE_CONFIRM, "normal")]), notes=[
         "Titel „Gerät entfernen?“, Satz, Alert Fehler ohne Schließen über den Aktionen; der Dialog bleibt offen und"
         " „Gerät entfernen“ versucht es erneut. Im Normalzustand fehlt nur der Alert. Der Gefahr-Button meldet das Abo"
-        " im Browser ab und löscht es auf dem Server (push_subscription.remove).",
+        " im Browser ab und löscht es auf dem Server (guest.push_subscription_remove).",
     ]),
 ]
 
