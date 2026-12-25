@@ -21,7 +21,7 @@ Alle Mitglieder eines Teams sind gleichberechtigt. Labels ([F-007](https://githu
 | Team verlassen | jedes Mitglied selbst, außer dem letzten Mitglied |
 | Mitglied zu einem Unter-Team hinzufügen | jedes Mitglied des Unter-Teams; nur Personen, die Mitglied des Oberteams sind |
 | Unter-Team anlegen | jedes Mitglied des übergeordneten Teams |
-| Auf Termin antworten, Nachricht schreiben | eingeladene Mitglieder und Personen mit gültigem Link |
+| Auf Termin antworten, Nachricht schreiben | eingeladene Mitglieder; Gäste mit gültigem Link nur die eigene Antwort, Nachrichten später |
 | Eigene Antwort, Einstellungen, Feed-Link ändern | nur die Person selbst |
 
 **Keine Vererbung:** Zwischen Teams wird Mitgliedschaft nicht vererbt, weder nach oben noch nach unten. Sie gilt nur für das Team selbst, auch die Gast-Mitgliedschaft über Einladungslink. Stattdessen gilt eine **Voraussetzung**: Wer Mitglied eines Unter-Teams werden will, muss Mitglied des Oberteams sein. Ausnahme sind Gäste über einen Gast-Link, sie brauchen keine Mitgliedschaft im Oberteam.

@@ -24,5 +24,5 @@ Die **Fachbegriffe** stehen maßgeblich im [req42-Glossar](../../req42/08-termin
 | Kanal-Abstraktion | Einheitliche Schnittstelle der Zustellkanäle (Push, E-Mail, Messenger); neue Kanäle ohne Änderung der Ereignislogik. |
 | Benachrichtigungsbudget | Standardgrenze von 2 × Termine der Woche je Person; wird geplant, nicht erzwungen. |
 | Adapter | Baustein, der genau einen Nachbarn (Keycloak, Mailserver, KI-Anbieter, …) kapselt. |
-| Gast-Person | Person ohne Konto, die über einen Termin-Gastlink antwortet. |
+| Gast-Person | Person ohne Konto, die über einen Termin-Gastlink oder den Gast-Link eines Teams (Team-Gast) zugreift. |
 | Änderungsachse | Erwartete Richtung künftiger Änderungen mit Soll-Eigenschaft ([Veränderlichkeit](../04-loesungsstrategie/02-veraenderlichkeit.md)). |

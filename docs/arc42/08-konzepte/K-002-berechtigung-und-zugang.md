@@ -28,7 +28,7 @@ quellen: [req42 M-002, FA-001, FA-002, FA-011, QA-007, RA-004, RA-007]
 **Links und Gäste (PO 2026-12-23 bis 2026-12-25, [F-002](https://github.com/LetsFinishSchool/chronos-v3/issues/49)):**
 
 - **Link-Token** liegen nur als Hash in der Datenbank. Der Link ist nur beim Erzeugen sichtbar. Je Ziel (Team, Termin) sind mehrere Links gleichzeitig möglich.
-- **Gastdaten** bleiben, bis der Termin stattgefunden hat, bei Team-Gästen, bis der Team-Link nicht mehr gilt. Danach werden Name, Cookie, Rückkehr-Link, E-Mail-Adresse und Push-Abos anonymisiert. Antworten und Verlauf bleiben.
+- **Gastdaten** bleiben bei Termin-Gästen, bis der Termin stattgefunden hat, bei Team-Gästen, bis der Team-Link nicht mehr gilt. Danach werden Name, Cookie, Rückkehr-Link, E-Mail-Adresse und Push-Abos anonymisiert; Cookie und Rückkehr-Link enden damit vor der in [ADR-008](../09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md) genannten Obergrenze (Terminende + 30 Tage). Antworten und Verlauf bleiben.
 - **Benachrichtigungen für Gäste:** Gäste können freiwillig eine E-Mail-Adresse hinterlegen und Web Push auf ihrem Gerät erlauben. Beides ist nur das eigene Abo, nie stellvertretend und nie für andere sichtbar ([M-004](../../req42/05-modelle/M-004-benachrichtigungsmatrix.md)).
 - **Konto nach `guest.claim`:** Bei einem Team-Link wird das Konto Mitglied des Teams. Bei einem Termin-Gastlink hat das Konto Zugang nur zu diesem Termin (lesen, eigene Antwort setzen), nicht zum Team, bis Terminende + 30 Tage.
 
