@@ -179,3 +179,24 @@ test.describe("Aktionsmenü", () => {
     }
   }
 });
+
+test.describe("Aktionsmenü per Touch", () => {
+  test.use({ hasTouch: true, viewport: { width: 320, height: 800 } });
+
+  test("Tippen öffnet, wählt aus und schließt; Tippen daneben schließt ohne Auswahl", async ({ page }) => {
+    await openPreview(page);
+    const trigger = page.getByRole("button", { name: TRIGGER, exact: true });
+
+    await trigger.tap();
+    await expect(page.getByRole("menu")).toBeVisible();
+    await page.getByRole("heading", { level: 1 }).tap();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Klicks" })).toHaveText("0");
+
+    await trigger.tap();
+    await page.getByRole("menuitem", { name: "Melden" }).tap();
+    await expect(page.getByRole("menu")).toHaveCount(0);
+    await expect(page.getByRole("status", { name: "Klicks" })).toHaveText("1");
+  });
+});
+
