@@ -59,12 +59,12 @@ async fn list(frame: &Frame, caller: &Principal) -> Value {
     outcome.result
 }
 
-fn entry(id: Uuid, name: &str, parent: Option<Uuid>, member: bool) -> Value {
-    json!({ "id": id, "name": name, "parent_team_id": parent, "member": member })
+fn entry(id: Uuid, name: &str, parent: Option<Uuid>) -> Value {
+    json!({ "id": id, "name": name, "parent_team_id": parent })
 }
 
-fn root(id: Uuid, name: &str, member: bool) -> Value {
-    entry(id, name, None, member)
+fn root(id: Uuid, name: &str) -> Value {
+    entry(id, name, None)
 }
 
 /// Die Liste ist ein vollständiger Wald: Jedes Elternteil steht in der Liste, und zwar vor
@@ -125,9 +125,9 @@ async fn person_sees_own_teams_sorted_by_name_and_not_those_of_others(pool: PgPo
     assert_eq!(
         list(&frame, &person).await,
         json!({ "teams": [
-            root(band, "Band", true),
-            root(chor, "Chor", true),
-            root(shared, "Gemeinsam", true),
+            root(band, "Band"),
+            root(chor, "Chor"),
+            root(shared, "Gemeinsam"),
         ] })
     );
     let others = list(&frame, &other).await;
@@ -151,7 +151,7 @@ async fn guest_gets_only_the_team_it_is_invited_to(pool: PgPool) {
 
     assert_eq!(
         list(&frame, &guest).await,
-        json!({ "teams": [root(invited, "Chor", true)] })
+        json!({ "teams": [root(invited, "Chor")] })
     );
 }
 
@@ -185,7 +185,7 @@ async fn member_of_a_root_does_not_see_its_sub_teams_without_an_own_row(pool: Pg
 
     let listed = list(&frame, &person).await;
 
-    assert_eq!(listed, json!({ "teams": [root(club, "Verein", true)] }));
+    assert_eq!(listed, json!({ "teams": [root(club, "Verein")] }));
     assert_complete_forest(&listed);
 }
 
@@ -203,7 +203,7 @@ async fn member_of_only_a_sub_team_sees_just_that_team_as_a_root(pool: PgPool) {
 
     let listed = list(&frame, &person).await;
 
-    assert_eq!(listed, json!({ "teams": [root(soprano, "Sopran", true)] }));
+    assert_eq!(listed, json!({ "teams": [root(soprano, "Sopran")] }));
     assert_complete_forest(&listed);
 }
 
@@ -223,10 +223,10 @@ async fn member_of_several_levels_gets_exactly_those_teams_as_a_tree(pool: PgPoo
     assert_eq!(
         listed,
         json!({ "teams": [
-            root(club, "Verein", true),
-            entry(choir, "Chor", Some(club), true),
-            entry(soprano, "Sopran", Some(choir), true),
-            entry(orchestra, "Orchester", Some(club), true),
+            root(club, "Verein"),
+            entry(choir, "Chor", Some(club)),
+            entry(soprano, "Sopran", Some(choir)),
+            entry(orchestra, "Orchester", Some(club)),
         ] })
     );
     assert_complete_forest(&listed);
@@ -251,10 +251,10 @@ async fn several_roots_are_sorted_by_name_then_id_and_each_followed_by_its_branc
     assert_eq!(
         list(&frame, &person).await,
         json!({ "teams": [
-            root(band, "Band", true),
-            entry(drums, "Schlagzeug", Some(band), true),
-            root(first, "Chor", true),
-            root(second, "Chor", true),
+            root(band, "Band"),
+            entry(drums, "Schlagzeug", Some(band)),
+            root(first, "Chor"),
+            root(second, "Chor"),
         ] })
     );
 }
@@ -265,11 +265,11 @@ async fn deep_trees_are_listed_completely(pool: PgPool) {
     let person = frame.test_actor(ActorKind::Person).await.unwrap();
     let top = join_new_team(&pool, "Ebene 0", &person).await;
     let mut parent = top;
-    let mut expected = vec![root(top, "Ebene 0", true)];
+    let mut expected = vec![root(top, "Ebene 0")];
     for level in 1..=12 {
         let name = format!("Ebene {level}");
         let id = join_child_team(&pool, &name, parent, &person).await;
-        expected.push(entry(id, &name, Some(parent), true));
+        expected.push(entry(id, &name, Some(parent)));
         parent = id;
     }
 
@@ -289,8 +289,8 @@ async fn deleted_branches_are_missing_with_their_sub_teams(pool: PgPool) {
     assert_eq!(
         list(&frame, &person).await,
         json!({ "teams": [
-            root(club, "Verein", true),
-            entry(orchestra, "Orchester", Some(club), true),
+            root(club, "Verein"),
+            entry(orchestra, "Orchester", Some(club)),
         ] })
     );
 }
@@ -358,7 +358,7 @@ async fn guest_in_a_sub_team_sees_only_that_team(pool: PgPool) {
 
     assert_eq!(
         list(&frame, &guest).await,
-        json!({ "teams": [root(choir, "Chor", true)] })
+        json!({ "teams": [root(choir, "Chor")] })
     );
 }
 
@@ -382,7 +382,7 @@ async fn guest_sees_neither_sub_teams_nor_a_tree_even_with_two_related_teams(poo
 
     assert_eq!(
         list(&frame, &guest).await,
-        json!({ "teams": [root(choir, "Chor", true), root(club, "Verein", true)] })
+        json!({ "teams": [root(choir, "Chor"), root(club, "Verein")] })
     );
 }
 

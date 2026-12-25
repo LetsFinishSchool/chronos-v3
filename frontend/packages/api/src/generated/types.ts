@@ -1699,10 +1699,6 @@ teams: TeamEntry[]
 }
 export interface TeamEntry {
 id: TeamId
-/**
- * Always `true`: the list holds only the teams the calling person is a member of.
- */
-member: boolean
 name: string
 /**
  * Parent team, only if it is part of this response; `null` for the roots of the list.

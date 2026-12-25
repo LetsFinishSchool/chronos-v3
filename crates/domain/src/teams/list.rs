@@ -26,8 +26,6 @@ pub struct TeamEntry {
     /// Parent team, only if it is part of this response; `null` for the roots of the list.
     #[schemars(required, schema_with = "nullable_team_id")]
     pub parent_team_id: Option<TeamId>,
-    /// Always `true`: the list holds only the teams the calling person is a member of.
-    pub member: bool,
 }
 
 #[derive(Serialize, JsonSchema)]
@@ -44,7 +42,6 @@ impl From<TeamNode> for TeamEntry {
             id: node.id,
             name: node.name,
             parent_team_id: node.parent_team_id,
-            member: true,
         }
     }
 }
