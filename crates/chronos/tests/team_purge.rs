@@ -684,7 +684,7 @@ async fn add_person(pool: &PgPool) -> Uuid {
         .unwrap()
 }
 
-/// Zeilen von `message`, `message_report` und Nachrichtenverlauf der Termine, als Kennungen.
+/// Anzahl der Zeilen von `message`, `message_report` und Nachrichtenverlauf eines Termins.
 async fn message_rows(pool: &PgPool, appointment: Uuid) -> (i64, i64, i64) {
     sqlx::query_as(
         "SELECT \
