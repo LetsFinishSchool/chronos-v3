@@ -3,6 +3,12 @@ title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
 sources:
   - issue:#330
+  - issue:#459
+  - frontend/app/src/routes/teams/[id]/+page.svelte
+  - frontend/app/src/lib/teams/TeamMemberList.svelte
+  - frontend/app/src/lib/teams/MemberRemoveDialog.svelte
+  - frontend/app/src/lib/teams/TeamLeaveDialog.svelte
+  - frontend/e2e/team-members.spec.ts
   - issue:#332
   - issue:#441
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
@@ -531,3 +537,15 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Texte:** neun Schlüssel `guest-join-*` in `guest.ftl` (de/en), Meldung „Netzfehler“ nutzt `guest-save-error`. Der Katalog hat 43 Einträge; die Obergrenze im Test wurde von 40 auf 50 angehoben (ADR-007 nennt „ca. 20“, schon #451 lag mit 34 darüber).
 - **E2E** (`e2e/team-join.spec.ts`, 18 Tests): Der Test-Principal ist immer Mitglied seiner Teams, ein echter Beitritt (`joined: true`) ist deshalb nur mit abgefangenem `team_link.redeem` prüfbar; „schon Mitglied“ läuft gegen den Server. Anmeldung und Profil wie in `profile.spec.ts` nachgebildet (`mockSession`, `FakeProfile`, `stayOnPageAtLogin`). Der Server leitet `/beitreten` mit 307 auf `/beitreten/` um, Pfadvergleiche brauchen den Schrägstrich optional. Die Team-Seite `/teams/[id]` gibt es erst mit #457-Umsetzung; die Weiterleitung zeigt bis dahin auf die SvelteKit-Rückfallseite.
 - **Stolperstein lokal:** Läuft in einem anderen Worktree schon ein Server auf Port 4318, trifft `reuseExistingServer` ihn; eigene Datenbank (`create database`) und eine Kopie der Playwright-Konfiguration mit anderen Ports verwenden und danach löschen. Die gemeinsame Postgres-Instanz kann bei parallelen Läufen abstürzen und erholt sich nach etwa einer Minute.
+
+## Team-Seite mit Mitgliederliste, Entfernen und Verlassen (#459)
+
+- **Route** `/teams/[id]` (`routes/teams/[id]/+page.svelte`): lädt `team.members` und `team.list` zugleich. Der Teamname kommt aus `team.list` (die Mitgliederliste nennt ihn nicht); fehlt das Team dort oder antwortet `team.members` mit `not_found`, steht „Team nicht gefunden“ (Nichtmitglied, unbekannt und gelöscht sehen gleich aus). Die Zeile „Unter-Team von …“ erscheint nur, wenn das Oberteam in `team.list` steht (die Person also dort Mitglied ist); den Einladungslink-Hinweis zeigt die Seite nur ohne `parent_team_id`, weil `team.list` Unter-Teams ohne Mitgliedschaft im Oberteam als Wurzel führt.
+- **Keine Vererbung** (PO-Entscheidung 2026-12-24, #481): Die Liste zeigt direkte Mitglieder und Team-Gäste, jede Zeile außer der eigenen hat „Entfernen“. Die Ticketsätze zu „geerbten Mitgliedern“ sind überholt und deshalb nicht umgesetzt.
+- **Komponenten** (`lib/teams/`): `TeamMemberList` (Zeilen mit Initiale, Namen, Abzeichen „Du“/„Gast“, Aktion), `MemberRemoveDialog`, `TeamLeaveDialog`, `members.ts` (`memberName`, `isOnlyPerson`), Client-Funktionen `listMembers`, `removeMember`, `leaveTeam` in `api.ts`. `isOnlyPerson` spiegelt die Serverregel: Gäste zählen nicht als Ersatz, dann ist „Team verlassen“ gesperrt (`disabled` mit `aria-describedby` auf die Erklärung); Gäste lassen sich trotzdem entfernen.
+- **Fehlerzuordnung:** `not_found` → Team oder Mitgliedschaft weg (Dialog zeigt die Erklärung und „Schließen“, die Seite lädt still neu); `validation_error` Feld `person` Grund `not_direct` beim Entfernen → ebenfalls „nicht mehr im Team“; Grund `last_member` beim Verlassen → Hinweis im Dialog, die Seite zeigt danach die Erklärung statt des Knopfs; alles andere → Hinweis im Dialog, erneuter Versuch möglich.
+- **Fokus:** Beide Dialoge fokussieren „Abbrechen“ (nie den Gefahr-Knopf). Nach dem Entfernen geht der Fokus an das nächste „Entfernen“ (sonst vorherige, sonst Überschrift); die Meldung „… wurde aus dem Team entfernt“ erscheint erst beim Schließen des Dialogs (wie beim Termin). Nach dem Verlassen ruft die Seite `flash(...)` (`appointments/flash.ts`) und wechselt mit `goto("/teams")`; die Teamliste liest `takeFlash()` beim Mounten.
+- **Teamliste:** In `TeamTree` ist der Name bei Zeilen mit Mitgliedschaft ein gestreckter Link (`.link::after`, `inset: 0` auf `.row`); Umschalter und Aktionen liegen mit `z-index: 1` darüber. Zeilen „Nicht Mitglied“ haben keinen Link. **Folge:** Jede Mitglieds-Zeile hat einen Tab-Halt mehr; die Tastaturtests in `teams-a11y.spec.ts` zählen entsprechend.
+- **E2E** (`e2e/team-members.spec.ts`, 29 Tests, Fälschung `support/members.ts` mit `FakeMembers`): wegen des gemeinsamen Test-Principals wird `team.list`/`team.members`/`team.remove_member`/`team.leave` nachgebildet. axe in de/en bei 320/768/1280 px für Seite, Entfernen- und Verlassen-Dialog.
+- **Offen für spätere Tasks:** Abschnitt „Einladungslinks“ (#455) und „Mitglied hinzufügen“ (#461) stehen noch nicht auf der Seite; sie kommen unter die Liste beziehungsweise in den Kopf.
+- **Stolpersteine lokal:** Mehrere hundert Teams des Test-Principals (Datenbank wächst mit jedem Lauf) verlangsamen die axe-Läufe auf `/teams` so, dass `app-frame.spec.ts` ins 30-s-Zeitlimit läuft: frische Datenbank nehmen. Einige Specs (`appointment-detail.ts` u. a.) haben `http://127.0.0.1:4318` fest eingetragen; bei einem eigenen Port fallen sie mit `invalid_origin` aus. `pkill -f "chronos serve"` in derselben Shell beendet die Shell mit (Exit 144).
