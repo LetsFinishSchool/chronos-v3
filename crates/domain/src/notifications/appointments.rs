@@ -6,6 +6,8 @@
 //! gespeichert: Wer bis dahin Mitglied geworden oder gegangen ist, zählt nach dem Stand beim
 //! Planen.
 
+use std::collections::HashSet;
+
 use chronos_core::time::{self, Timestamp};
 use chronos_core::{Error, OutboxEvent, PersonId};
 use serde_json::{Value, json};
@@ -15,6 +17,7 @@ use uuid::Uuid;
 use super::{Planned, Planner};
 use crate::appointments::AppointmentId;
 use crate::register_planner;
+use crate::responses::{ResponseStatus, list_responses_of_appointment};
 use crate::teams::{TeamId, person_members_of};
 
 /// Felder, deren Änderung eine Meldung auslöst. Die Beschreibung fehlt bewusst: Sie ist lang,
@@ -31,7 +34,7 @@ const TIME_CHANGES: [&str; 1] = ["starts_at"];
 /// („jemand“ / „someone“) steht im Katalog; hier bleibt nur der Merker `actor_known`.
 const UNKNOWN_ACTOR: &str = "";
 
-/// Welches Ereignis geplant wird; der Filter nach Rückmeldung (F-005) braucht es.
+/// Welches Ereignis geplant wird; der Filter nach Rückmeldung braucht es.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 enum Occasion {
     Created,
@@ -117,7 +120,7 @@ async fn plan_event(
         .into_iter()
         .filter(|person| person.uuid() != event.actor)
         .collect();
-    let recipients = filter_by_response(recipients, occasion);
+    let recipients = filter_by_response(db, id, recipients, occasion).await?;
 
     let actor_name = actor_display_name(db, event.actor).await?;
     let params = params(
@@ -136,11 +139,27 @@ async fn plan_event(
 }
 
 /// Nimmt Empfänger heraus, die nach ihrer Rückmeldung nichts hören sollen: M-004 schickt
-/// „geändert/verschoben“ nur an Eingeladene, die nicht abgesagt haben. Rückmeldungen gibt es
-/// noch nicht (F-005); bis dahin gilt jedes Mitglied als Empfänger. Hier, an einer Stelle,
-/// kommt der Filter hinein.
-fn filter_by_response(recipients: Vec<PersonId>, _occasion: Occasion) -> Vec<PersonId> {
-    recipients
+/// „geändert/verschoben“ nur an Eingeladene, die nicht abgesagt haben. Personen ohne Antwort und
+/// mit Zusage bleiben. Die Antwort zählt nach dem Stand beim Planen, wie die Mitglieder selbst.
+async fn filter_by_response(
+    db: &mut PgConnection,
+    appointment: AppointmentId,
+    recipients: Vec<PersonId>,
+    occasion: Occasion,
+) -> Result<Vec<PersonId>, sqlx::Error> {
+    if occasion != Occasion::Updated {
+        return Ok(recipients);
+    }
+    let declined: HashSet<PersonId> = list_responses_of_appointment(db, appointment)
+        .await?
+        .into_iter()
+        .filter(|response| response.status == ResponseStatus::Declined)
+        .map(|response| response.person_id)
+        .collect();
+    Ok(recipients
+        .into_iter()
+        .filter(|person| !declined.contains(person))
+        .collect())
 }
 
 fn changed_fields(payload: &Value) -> Vec<&str> {

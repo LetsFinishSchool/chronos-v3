@@ -1,0 +1,38 @@
+---
+source: crates/chronos/tests/message_system.rs
+expression: operation
+---
+{
+  "description": "Turns one outbox event of an appointment (`appointment.updated` with a new time or location, `appointment.cancelled`, `appointment.reinstated`) into a system message in that appointment, with structured parameters instead of text. At most one message per event; repeating it creates nothing twice. Changes of only title, description or kind, and appointments that no longer exist, create nothing. Only the rule actor may run it.",
+  "mode": "write",
+  "name": "message.record_system",
+  "params": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "event_id": {
+        "description": "Id of the outbox event to record a system message for.",
+        "format": "int64",
+        "type": "integer"
+      }
+    },
+    "required": [
+      "event_id"
+    ],
+    "title": "RecordSystemMessage",
+    "type": "object"
+  },
+  "result": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "properties": {
+      "recorded": {
+        "description": "`true` if this call created the message; `false` if the event needs none, the\nappointment is gone or the message already existed.",
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "recorded"
+    ],
+    "title": "SystemMessageRecorded",
+    "type": "object"
+  }
+}

@@ -98,6 +98,7 @@ async fn system_message_round_trips_and_is_inserted_once_per_event(pool: PgPool)
         author_id: rule,
         params: json!({"changed": ["title"], "n": 1}),
         event_id,
+        created_at: Timestamp::new(1_800_000_000, 0).unwrap(),
     };
     let mut connection = pool.acquire().await.unwrap();
 
@@ -109,6 +110,10 @@ async fn system_message_round_trips_and_is_inserted_once_per_event(pool: PgPool)
     assert_eq!(inserted.body, None);
     assert_eq!(inserted.params, Some(json!({"changed": ["title"], "n": 1})));
     assert_eq!(inserted.event_id, Some(event_id));
+    assert_eq!(
+        inserted.created_at,
+        Timestamp::new(1_800_000_000, 0).unwrap()
+    );
 
     assert_eq!(insert_message(&mut connection, &new).await.unwrap(), None);
     let all = list_messages_of_appointment(&mut connection, appointment, None, 10)

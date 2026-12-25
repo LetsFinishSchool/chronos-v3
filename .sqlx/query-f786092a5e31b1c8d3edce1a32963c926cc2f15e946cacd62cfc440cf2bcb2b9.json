@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "INSERT INTO message (appointment_id, author_id, kind, params, event_id) VALUES ($1, $2, 'system', $3, $4) ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING RETURNING id",
+  "query": "INSERT INTO message (appointment_id, author_id, kind, params, event_id, created_at) VALUES ($1, $2, 'system', $3, $4, 'epoch'::timestamptz + $5::bigint / 1000000 * interval '1 second' + $5::bigint % 1000000 * interval '1 microsecond') ON CONFLICT (event_id) WHERE event_id IS NOT NULL DO NOTHING RETURNING id",
   "describe": {
     "columns": [
       {
@@ -20,6 +20,7 @@
         "Uuid",
         "Uuid",
         "Jsonb",
+        "Int8",
         "Int8"
       ]
     },
@@ -27,5 +28,5 @@
       false
     ]
   },
-  "hash": "598cfcf13b959529e98b66028aa30de24bcb458a8d0dfa975e5dfca83b49e335"
+  "hash": "f786092a5e31b1c8d3edce1a32963c926cc2f15e946cacd62cfc440cf2bcb2b9"
 }
