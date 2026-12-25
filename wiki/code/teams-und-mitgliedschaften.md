@@ -40,6 +40,9 @@ sources:
   - crates/chronos/tests/team_tree.rs
   - issue:#481
   - issue:#458
+  - issue:#460
+  - crates/domain/src/teams/add_member.rs
+  - crates/chronos/tests/team_add_member.rs
   - crates/domain/src/teams/members.rs
   - crates/domain/src/teams/remove_member.rs
   - crates/domain/src/teams/leave.rs
@@ -136,6 +139,13 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 - **Sperre:** `lock_member_team` prüft die Mitgliedschaft nach der Sperre erneut; wer auf die Sperre wartete und inzwischen entfernt wurde, bekommt `not_found` (Test `a_caller_removed_while_waiting_for_the_lock_is_turned_away`). Das löst den Vermerk „bei F-002 neu bewerten“ aus „Mitgliedschaftsregel“ ein.
 - **Verlauf und Ereignisse:** Aktionen `team.member_remove` und `team.member_leave` (Objekt `team`), Ereignisse `team.member_removed` (`team_id`, `person_id`, `removed_by`) und `team.member_left` (`team_id`, `person_id`). `record_change` steht in jeder Operationsdatei, weil der Architekturtest `every_write_operation_records_history_or_is_an_exception` je Datei sucht. Antworten (`response`) der entfernten Person bleiben, zählen in `response.summary` nicht mehr (Test).
 - **Tests:** `crates/chronos/tests/team_members.rs` (20 Tests inkl. gleichzeitiges Entfernen und Verlassen zweier Mitglieder; Schema-Snapshots je Operation `team_members__team.*.snap`). Stolperstein: Tests mit `#[sqlx::test]` brauchen unter Last (mehrere Agenten) Minuten; `pkill -f` auf den Testbefehl beendet bei Aufruf in derselben Shell auch sich selbst.
+
+## Hinzufügen aus dem Oberteam (#460)
+- **Regel (PO 2026-12-23/24):** Direktes Hinzufügen nur zu **Unter-Teams** und nur für Personen (`kind = 'person'`, nie Gäste) mit eigener Zeile im **direkten** Oberteam. Wurzel-Teams: nur per Link. Maßgeblich ist der Kommentar „keine Vererbung“: Das Ticket nannte noch „auch über ein Unter-Unter-Team“ und „direkt oder geerbt“; beides entfällt. Der Aufrufer braucht eine eigene Mitgliedschaft im Unter-Team (`is_member`), ein Mitglied nur eines Unter-Unter-Teams bekommt `not_found`.
+- **`team.add_candidates`** (`teams/add_member.rs`, `Authenticated`, lesend): `{ team_id, query? }` → `{ candidates: [{ person_id, name|null }], truncated }`, höchstens 200 (`LIMIT 201`), sortiert nach `lower(display_name)` (ohne Namen zuletzt), dann Kennung. Kandidaten: Personen im Oberteam ohne eigene Zeile im Team. Suche über `position(lower(q) IN lower(name))`, kein `LIKE`, damit `%` und `_` keine Platzhalter sind; leerer oder nur aus Leerraum bestehender Text filtert nicht.
+- **`team.add_member`** (schreibend): `{ team_id, person_id }` → `{ team_id, person_id, added }`. Fehler: Nichtmitglied, Gast, unbekanntes oder gelöschtes Team `not_found`; Wurzel-Team `validation_error` Feld `team_id`, Grund `no_parent` (auch bei `add_candidates`); Person nicht im Oberteam (auch Gast, unbekannte Kennung) Feld `person`, Grund `not_in_parent`. Schon Mitglied: `added: false`, kein Verlauf, kein Ereignis. Verlauf `team.member_add` (Objekt `team`), Ereignis `team.member_added` mit `team_id`, `person_id`, `via: "direct"`, `added_by`.
+- **Sperren:** Team geteilt (`lock_member_team_shared`, wie `team.create`), dann die Mitgliedschaftszeile des Kandidaten im Oberteam mit `FOR SHARE OF membership` (in Unterabfrage in `EXISTS`). `team.remove_member` und `team.leave` löschen diese Zeile erst nach dem Warten; ein gleichzeitig aus dem Oberteam entfernter Kandidat wird nicht mehr aufgenommen. Tests: `a_candidate_removed_from_the_parent_while_waiting_is_not_added`, `adding_while_the_team_is_deleted_…` (Technik wie bei #458: Testtransaktion hält die Sperre, `pg_stat_activity` zeigt das Warten).
+- **Nicht enthalten:** Oberfläche (#461), Benachrichtigung (#462). Vorschlag für M-002: `proposals/2026-12-25-direktes-hinzufuegen-nur-aus-dem-oberteam-m002.md`.
 
 ## Beitritt über Team-Link (#453)
 - `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).

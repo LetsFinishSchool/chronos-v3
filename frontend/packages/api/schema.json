@@ -3984,6 +3984,162 @@
       }
     },
     {
+      "description": "Lists the people who can be added directly to a sub-team: members (people, never guests) of its direct parent team who do not have their own membership in the sub-team yet. Only for sub-teams: a root team gives a `validation_error` on field `team_id` with reason `no_parent`. Every member of the sub-team itself may call it; non-members, guests, unknown identifiers and deleted teams all get the same `not_found`. Optional `query` filters by part of the display name, ignoring case. Sorted by name, at most 200 entries, `truncated` tells whether there are more. No e-mail addresses.",
+      "mode": "read",
+      "name": "team.add_candidates",
+      "params": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_candidates`.",
+        "properties": {
+          "query": {
+            "default": null,
+            "description": "Optional search text: part of the display name, case-insensitive.",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team the people would be added to."
+          }
+        },
+        "required": [
+          "team_id"
+        ],
+        "title": "ListAddCandidates",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AddCandidate": {
+            "description": "A person who can be added.",
+            "properties": {
+              "name": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "Display name; `null` if the person has none, the interface then shows a replacement."
+              },
+              "person_id": {
+                "description": "Identifier of the person.",
+                "format": "uuid",
+                "type": "string"
+              }
+            },
+            "required": [
+              "person_id",
+              "name"
+            ],
+            "type": "object"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "candidates": {
+            "description": "At most 200 people, sorted by name (case-insensitive, people without a name last), then\nby identifier.",
+            "items": {
+              "$ref": "#/$defs/AddCandidate"
+            },
+            "type": "array"
+          },
+          "truncated": {
+            "description": "Whether there are more candidates than listed.",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "candidates",
+          "truncated"
+        ],
+        "title": "AddCandidatesListed",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Adds a person directly to a sub-team. Only for sub-teams (a root team gives a `validation_error` on field `team_id` with reason `no_parent`; root teams are joined by link only) and only people who are members of the direct parent team: any other person, a guest or an unknown identifier gives a `validation_error` on field `person` with reason `not_in_parent`. The caller must have their own membership in the sub-team; non-members, guests, unknown identifiers and deleted teams get `not_found`. Adding a person who is already a member changes nothing and answers `added: false`.",
+      "mode": "write",
+      "name": "team.add_member",
+      "params": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "description": "Parameters of `team.add_member`.",
+        "properties": {
+          "person_id": {
+            "$ref": "#/$defs/PersonId",
+            "description": "Identifier of the person to add; must be a member of the parent team."
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId",
+            "description": "Identifier of the sub-team."
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id"
+        ],
+        "title": "AddMember",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "PersonId": {
+            "description": "Identifier of a person or guest.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "added": {
+            "description": "`false` if the person already had their own membership in the team; nothing changed then.",
+            "type": "boolean"
+          },
+          "person_id": {
+            "$ref": "#/$defs/PersonId"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "person_id",
+          "added"
+        ],
+        "title": "MemberAdded",
+        "type": "object"
+      }
+    },
+    {
       "description": "Creates a team and makes the calling person its first member. Without parent_team_id it is a root team; with it, a sub-team of a team the caller is a member of.",
       "mode": "write",
       "name": "team.create",

@@ -79,6 +79,10 @@ import type {
   ResponseSetResult,
   ResponseSummaryParams,
   ResponseSummaryResult,
+  TeamAddCandidatesParams,
+  TeamAddCandidatesResult,
+  TeamAddMemberParams,
+  TeamAddMemberResult,
   TeamCreateParams,
   TeamCreateResult,
   TeamDeleteParams,
@@ -143,6 +147,8 @@ export interface Operations {
   "push_subscription.remove_expired": { params: PushSubscriptionRemoveExpiredParams; result: PushSubscriptionRemoveExpiredResult };
   "response.set": { params: ResponseSetParams; result: ResponseSetResult };
   "response.summary": { params: ResponseSummaryParams; result: ResponseSummaryResult };
+  "team.add_candidates": { params: TeamAddCandidatesParams; result: TeamAddCandidatesResult };
+  "team.add_member": { params: TeamAddMemberParams; result: TeamAddMemberResult };
   "team.create": { params: TeamCreateParams; result: TeamCreateResult };
   "team.delete": { params: TeamDeleteParams; result: TeamDeleteResult };
   "team.delete_preview": { params: TeamDeletePreviewParams; result: TeamDeletePreviewResult };
@@ -196,6 +202,8 @@ export const operationNames = [
   "push_subscription.remove_expired",
   "response.set",
   "response.summary",
+  "team.add_candidates",
+  "team.add_member",
   "team.create",
   "team.delete",
   "team.delete_preview",

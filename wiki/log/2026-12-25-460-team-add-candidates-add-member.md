@@ -1,0 +1,2 @@
+# [2026-12-25] ingest | Issue #460 (team.add_candidates, team.add_member)
+Operationen umgesetzt nach dem PO-Kommentar „keine Vererbung“: Der Hinzufügende braucht eine eigene Mitgliedschaft im Unter-Team (Ticket nannte noch „auch über ein Unter-Unter-Team“), „direkt oder geerbt“ entfällt bei den Kandidaten. Wiki-Seite `code/teams-und-mitgliedschaften.md` ergänzt, Vorschlag für M-002 unter `proposals/`.
