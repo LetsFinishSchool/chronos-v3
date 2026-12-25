@@ -385,3 +385,39 @@ async fn both_operations_are_reachable_over_http(pool: PgPool) {
     assert_eq!(status, StatusCode::OK, "{listed}");
     assert_eq!(entry(&listed, EVENT)["push"], false);
 }
+
+const CONFIRMATION: &str = "person.email_confirmation_requested";
+
+#[sqlx::test]
+async fn the_confirmation_mail_is_not_listed(pool: PgPool) {
+    let (frame, anna, _) = persons(&pool).await;
+
+    let listed = list(&frame, &anna).await;
+
+    assert!(
+        listed["events"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .all(|entry| entry["event"] != CONFIRMATION),
+        "{listed}"
+    );
+}
+
+#[sqlx::test]
+async fn the_confirmation_mail_cannot_be_switched_off_or_on(pool: PgPool) {
+    let (frame, anna, _) = persons(&pool).await;
+
+    for enabled in [false, true] {
+        for channel in ["email", "push"] {
+            let error = set(&frame, &anna, CONFIRMATION, channel, enabled)
+                .await
+                .unwrap_err();
+            assert_eq!(error["code"], "validation_error");
+            assert_eq!(error["params"]["field"], "event");
+            assert_eq!(error["params"]["reason"], "unknown");
+        }
+    }
+    assert_eq!(stored(&pool).await, 0);
+    assert_eq!(history_count(&pool).await, 0);
+}
