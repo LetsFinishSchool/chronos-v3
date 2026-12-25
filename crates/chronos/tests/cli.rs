@@ -669,6 +669,7 @@ fn schema_lists_the_registered_operations() {
             "message.delete",
             "message.list",
             "message.post",
+            "message.record_system",
             "message.report",
             "notification.claim",
             "notification.plan",
