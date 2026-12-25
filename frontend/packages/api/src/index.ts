@@ -10,6 +10,13 @@ export {
   takeTokenFromFragment,
   tokenFromHash,
 } from "./guest.js";
+export {
+  createJoinClient,
+  createJoinStash,
+  JOIN_PATH,
+  JOIN_STASH_MAX_AGE_MS,
+  joinFailure,
+} from "./join.js";
 export { getInstance } from "./instance.js";
 export { getSession } from "./session.js";
 export type {
@@ -26,6 +33,15 @@ export type {
   UnauthenticatedHandler,
 } from "./client.js";
 export type { GuestClient, GuestFailure, GuestLinkKind, GuestSession, NameProblem } from "./guest.js";
+export type {
+  JoinAccount,
+  JoinClient,
+  JoinFailure,
+  JoinPreview,
+  JoinResult,
+  JoinStash,
+  StashStore,
+} from "./join.js";
 export type { Instance } from "./instance.js";
 export type { Session } from "./session.js";
 export type { Operations } from "./generated/operations.js";
