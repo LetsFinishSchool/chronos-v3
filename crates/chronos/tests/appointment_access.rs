@@ -376,3 +376,34 @@ async fn purge_removes_the_access_with_the_appointment(pool: PgPool) {
         .unwrap();
     assert_eq!(rows, 0);
 }
+
+#[sqlx::test]
+async fn expired_access_or_deleted_team_refuses_a_response(pool: PgPool) {
+    let s = setup(pool).await;
+    // Der Zugang wird vor der Regel „Termin hat begonnen“ geprüft: `not_found` statt
+    // `validation_error` zeigt, dass der Ablauf ablehnt.
+    let over = insert_appointment(&s.pool, s.team, "-40 days", "-31 days").await;
+    grant(&s.pool, &s.holder, over).await;
+    let respond = |appointment: Uuid| {
+        call(
+            &s,
+            &s.holder,
+            "response.set",
+            json!({ "appointment_id": appointment, "status": "accepted" }),
+        )
+    };
+    assert_eq!(code(&respond(over).await.unwrap_err()), "not_found");
+
+    sqlx::query(
+        "UPDATE team SET deleted_at = now(), deletion_group_id = gen_random_uuid() WHERE id = $1",
+    )
+    .bind(s.team)
+    .execute(&s.pool)
+    .await
+    .unwrap();
+    assert_eq!(
+        code(&respond(s.appointment).await.unwrap_err()),
+        "not_found"
+    );
+    assert_eq!(stored_status(&s, s.appointment, &s.holder).await, None);
+}
