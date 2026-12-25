@@ -4,6 +4,9 @@ type: code
 sources:
   - issue:#330
   - issue:#459
+  - issue:#461
+  - frontend/app/src/lib/teams/MemberAddDialog.svelte
+  - frontend/e2e/team-member-add.spec.ts
   - frontend/app/src/routes/teams/[id]/+page.svelte
   - frontend/app/src/lib/teams/TeamMemberList.svelte
   - frontend/app/src/lib/teams/MemberRemoveDialog.svelte
@@ -547,5 +550,15 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - **Fokus:** Beide Dialoge fokussieren „Abbrechen“ (nie den Gefahr-Knopf). Nach dem Entfernen geht der Fokus auf die Meldung (Wireframe S53: die Zeile des Auslösers gibt es nicht mehr); die Meldung „… wurde aus dem Team entfernt“ erscheint erst beim Schließen des Dialogs (wie beim Termin). Nach dem Verlassen ruft die Seite `flash(...)` (`appointments/flash.ts`) und wechselt mit `goto("/teams")`; die Teamliste liest `takeFlash()` beim Mounten.
 - **Teamliste:** In `TeamTree` ist der Name bei Zeilen mit Mitgliedschaft ein gestreckter Link (`.link::after`, `inset: 0` auf `.row`); Umschalter und Aktionen liegen mit `z-index: 1` darüber. Zeilen „Nicht Mitglied“ haben keinen Link. **Folge:** Jede Mitglieds-Zeile hat einen Tab-Halt mehr; die Tastaturtests in `teams-a11y.spec.ts` zählen entsprechend.
 - **E2E** (`e2e/team-members.spec.ts`, 30 Tests, Fälschung `support/members.ts` mit `FakeMembers`): wegen des gemeinsamen Test-Principals wird `team.list`/`team.members`/`team.remove_member`/`team.leave` nachgebildet. axe in de/en bei 320/768/1280 px für Seite, Entfernen- und Verlassen-Dialog.
-- **Offen für spätere Tasks:** Abschnitt „Einladungslinks“ (#455) und „Mitglied hinzufügen“ (#461) stehen noch nicht auf der Seite; sie kommen unter die Liste beziehungsweise in den Kopf.
+- **Offen für spätere Tasks:** Abschnitt „Einladungslinks“ (#455) steht noch nicht auf der Seite; er kommt unter die Liste. „Mitglied hinzufügen“ siehe unten (#461).
 - **Stolpersteine lokal:** Mehrere hundert Teams des Test-Principals (Datenbank wächst mit jedem Lauf) verlangsamen die axe-Läufe auf `/teams` so, dass `app-frame.spec.ts` ins 30-s-Zeitlimit läuft: frische Datenbank nehmen. Einige Specs (`appointment-detail.ts` u. a.) haben `http://127.0.0.1:4318` fest eingetragen; bei einem eigenen Port fallen sie mit `invalid_origin` aus. `pkill -f "chronos serve"` in derselben Shell beendet die Shell mit (Exit 144).
+
+## Dialog „Mitglied hinzufügen“ (#461)
+
+- **Auslöser:** `TeamMemberList` zeigt neben der Überschrift einen Plus-`IconButton` (`data-member-add`, Beschriftung „Mitglied hinzufügen“), wenn die Seite `onadd` übergibt. Die Seite tut das nur, wenn `team.parent_team_id` gesetzt ist; Wurzel-Teams behalten den Hinweis auf den Einladungslink (`inviteHint`) und haben keinen Knopf. Zeilen sind `tabindex="-1"`, damit der Fokus nach dem Hinzufügen auf die neue Zeile gehen kann.
+- **Dialog** `lib/teams/MemberAddDialog.svelte`: Phasen `loading`/`ready`/`error`/`gone`. Suchfeld (`type="search"`, 250 ms entprellt, `team.add_candidates` mit `query`), Auswahl als native Radiobuttons (`fieldset`, Pfeiltasten gratis, Liste scrollt bei 40 dvh), „Hinzufügen“ gesperrt, solange nichts gewählt ist; ändert sich die Suche, entfällt die Auswahl. Ohne Suchtext und ohne Kandidaten gilt „Alle Mitglieder des Oberteams sind schon dabei“ (nur „Schließen“). Späte Antworten verwirft der Zähler `search` (je Suche) und `session` (je Öffnen).
+- **Ergebnisarten** (`lib/teams/api.ts`, `listCandidates`, `addMember`): `added`, `already` (`added: false`: Warnung, Auswahl neu laden), `not-permitted` (`not_found`: Erklärung, Seite lädt neu), sonst `failed`. `not_in_parent` und `no_parent` zählen als `failed`.
+- **Oberteam-Name:** `team.list` führt das Oberteam nur, wenn die Person dort selbst Mitglied ist (keine Vererbung, #481). Fehlt es, nennt der Text es allgemein („dem Oberteam“, Schlüssel `team-member-add-text-unnamed-parent`).
+- **Nach dem Hinzufügen:** wie beim Entfernen bleibt der Dialog bis zum stillen Neuladen im Ladezustand, die Meldung „… wurde zum Team hinzugefügt“ erscheint erst beim Schließen, der Fokus geht auf die Zeile der neuen Person (sonst zurück an den Knopf).
+- **E2E** (`e2e/team-member-add.spec.ts`, `FakeMembers.candidates`): alle Zustände des Wireframes, Wurzel-Team ohne Knopf, axe de/en bei 320/768/1280 px.
+- **Stolperstein lokal:** Ein liegengebliebener Server auf Port 4318 (z. B. ein statischer Server einer anderen Session) wird von Playwright wiederverwendet (`reuseExistingServer`) und liefert dann „Seite nicht gefunden“ für alle Specs. `ss -ltnp | grep 4318` prüfen. Ausweg ohne fremden Prozess zu beenden: ungetrackte Kopie der Konfiguration mit anderem Port (`playwright.local.config.ts`, gitignoriert) und `DATABASE_URL`/`DATABASE_URL_APP` aus `.envrc.example`.
