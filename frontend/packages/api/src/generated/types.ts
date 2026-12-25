@@ -1810,3 +1810,30 @@ export interface TeamRenameResult {
 id: TeamId
 name: string
 }
+export interface TeamLinkPreviewParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkPreviewResult {
+/**
+ * `true` if the team is a sub-team: joining with an account is refused, only guests may
+ * join.
+ */
+guests_only: boolean
+team_name: string
+}
+export interface TeamLinkRedeemParams {
+/**
+ * The token from the link's fragment.
+ */
+token: string
+}
+export interface TeamLinkRedeemResult {
+/**
+ * `false` if the person already has a membership in this team itself.
+ */
+joined: boolean
+team_id: TeamId
+}

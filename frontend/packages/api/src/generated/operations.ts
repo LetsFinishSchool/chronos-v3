@@ -97,6 +97,10 @@ import type {
   TeamRemoveMemberResult,
   TeamRenameParams,
   TeamRenameResult,
+  TeamLinkPreviewParams,
+  TeamLinkPreviewResult,
+  TeamLinkRedeemParams,
+  TeamLinkRedeemResult,
 } from "./types.js";
 
 export interface Operations {
@@ -148,6 +152,8 @@ export interface Operations {
   "team.purge_expired": { params: TeamPurgeExpiredParams; result: TeamPurgeExpiredResult };
   "team.remove_member": { params: TeamRemoveMemberParams; result: TeamRemoveMemberResult };
   "team.rename": { params: TeamRenameParams; result: TeamRenameResult };
+  "team_link.preview": { params: TeamLinkPreviewParams; result: TeamLinkPreviewResult };
+  "team_link.redeem": { params: TeamLinkRedeemParams; result: TeamLinkRedeemResult };
 }
 
 export const operationNames = [
@@ -199,4 +205,6 @@ export const operationNames = [
   "team.purge_expired",
   "team.remove_member",
   "team.rename",
+  "team_link.preview",
+  "team_link.redeem",
 ] as const satisfies readonly (keyof Operations)[];

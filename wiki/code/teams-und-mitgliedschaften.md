@@ -5,6 +5,7 @@ sources:
   - issue:#92
   - issue:#93
   - issue:#95
+  - issue:#453
   - docs/req42/05-modelle/M-001-fachdatenmodell.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
   - crates/chronos/migrations/20261204000000_team_membership.sql
@@ -135,3 +136,6 @@ Neue `query!` brauchen eine migrierte Datenbank beim Kompilieren. Auf frischer D
 - **Sperre:** `lock_member_team` prüft die Mitgliedschaft nach der Sperre erneut; wer auf die Sperre wartete und inzwischen entfernt wurde, bekommt `not_found` (Test `a_caller_removed_while_waiting_for_the_lock_is_turned_away`). Das löst den Vermerk „bei F-002 neu bewerten“ aus „Mitgliedschaftsregel“ ein.
 - **Verlauf und Ereignisse:** Aktionen `team.member_remove` und `team.member_leave` (Objekt `team`), Ereignisse `team.member_removed` (`team_id`, `person_id`, `removed_by`) und `team.member_left` (`team_id`, `person_id`). `record_change` steht in jeder Operationsdatei, weil der Architekturtest `every_write_operation_records_history_or_is_an_exception` je Datei sucht. Antworten (`response`) der entfernten Person bleiben, zählen in `response.summary` nicht mehr (Test).
 - **Tests:** `crates/chronos/tests/team_members.rs` (20 Tests inkl. gleichzeitiges Entfernen und Verlassen zweier Mitglieder; Schema-Snapshots je Operation `team_members__team.*.snap`). Stolperstein: Tests mit `#[sqlx::test]` brauchen unter Last (mehrere Agenten) Minuten; `pkill -f` auf den Testbefehl beendet bei Aufruf in derselben Shell auch sich selbst.
+
+## Beitritt über Team-Link (#453)
+- `add_member` wird jetzt auch von `team_link.redeem` genutzt (nur Wurzel-Teams, mit Verlauf `team.member_add` und Ereignis `team.member_added`, `via: "link"`). Details in [Einladungslinks](einladungslinks.md).

@@ -698,7 +698,9 @@ fn schema_lists_the_registered_operations() {
             "team.members",
             "team.purge_expired",
             "team.remove_member",
-            "team.rename"
+            "team.rename",
+            "team_link.preview",
+            "team_link.redeem"
         ]
     );
 }

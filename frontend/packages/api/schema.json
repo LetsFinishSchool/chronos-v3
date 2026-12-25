@@ -4532,6 +4532,87 @@
         "title": "TeamRenamed",
         "type": "object"
       }
+    },
+    {
+      "description": "Shows the team behind a team link before sign-in: its name and whether only guests may join (sub-team). Unknown, revoked and expired tokens, appointment links and deleted teams all get the same `not_found`.",
+      "mode": "read",
+      "name": "team_link.preview",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "PreviewTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "guests_only": {
+            "description": "`true` if the team is a sub-team: joining with an account is refused, only guests may\njoin.",
+            "type": "boolean"
+          },
+          "team_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "team_name",
+          "guests_only"
+        ],
+        "title": "TeamLinkPreview",
+        "type": "object"
+      }
+    },
+    {
+      "description": "Joins the calling person to the root team behind a team link; joining again changes nothing (`joined` is `false`). A link of a sub-team is refused with `validation_error` on `token` with reason `guests_only`. Unknown, revoked and expired tokens, appointment links, deleted teams and guest callers all get the same `not_found`.",
+      "mode": "write",
+      "name": "team_link.redeem",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "token": {
+            "description": "The token from the link's fragment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "token"
+        ],
+        "title": "RedeemTeamLink",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "joined": {
+            "description": "`false` if the person already has a membership in this team itself.",
+            "type": "boolean"
+          },
+          "team_id": {
+            "$ref": "#/$defs/TeamId"
+          }
+        },
+        "required": [
+          "team_id",
+          "joined"
+        ],
+        "title": "TeamLinkRedeemed",
+        "type": "object"
+      }
     }
   ]
 }
