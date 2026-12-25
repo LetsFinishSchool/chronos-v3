@@ -11,6 +11,7 @@
 
 mod appointments;
 mod delivery;
+mod messages;
 mod plan;
 mod planner;
 
