@@ -87,7 +87,8 @@ pub async fn person_members_of(
 /// Liefert den Namen des Teams, wenn die Person Mitglied ist (siehe [`is_member`]), und sperrt
 /// die Zeile des Teams bis zum Ende der Transaktion: Gleichzeitiges Umbenennen würde sonst
 /// einen falschen Vorher-Zustand festhalten. Die Sperre kommt erst nach der Prüfung, damit ein
-/// Nichtmitglied keine Sperre hält und nicht an einer fremden Umbenennung wartet.
+/// Nichtmitglied keine Sperre hält und nicht an einer fremden Umbenennung wartet; nach der
+/// Sperre wird die Mitgliedschaft erneut geprüft.
 pub async fn lock_member_team(
     connection: &mut PgConnection,
     person: PersonId,
@@ -96,12 +97,18 @@ pub async fn lock_member_team(
     if !is_member(&mut *connection, person, team).await? {
         return Ok(None);
     }
-    sqlx::query_scalar!(
+    let name = sqlx::query_scalar!(
         "SELECT name FROM team WHERE id = $1 AND deleted_at IS NULL FOR UPDATE",
         team.uuid()
     )
-    .fetch_optional(connection)
-    .await
+    .fetch_optional(&mut *connection)
+    .await?;
+    // Wer auf die Sperre gewartet hat, kann inzwischen entfernt worden sein (`team.remove_member`
+    // hält dieselbe Sperre); die Prüfung vor der Sperre reicht dann nicht.
+    if name.is_some() && !is_member(connection, person, team).await? {
+        return Ok(None);
+    }
+    Ok(name)
 }
 
 /// Wie [`lock_member_team`], aber mit einer geteilten Sperre (`FOR SHARE`) und ohne den Namen:

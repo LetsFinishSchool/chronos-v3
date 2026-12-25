@@ -1,0 +1,49 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "SELECT person.id AS \"person_id!\", person.display_name,\n                  person.kind = 'guest' AS \"guest!\"\n           FROM membership\n           JOIN team ON team.id = membership.team_id AND team.deleted_at IS NULL\n           JOIN person ON person.id = membership.person_id\n           LEFT JOIN guest ON guest.person_id = person.id\n           LEFT JOIN invite_link l ON l.id = guest.link_id\n           LEFT JOIN team link_team ON link_team.id = l.team_id\n           LEFT JOIN appointment a ON a.id = l.appointment_id\n           WHERE membership.team_id = $1\n             AND (person.kind = 'person'\n                  OR (person.kind = 'guest' AND l.id IS NOT NULL AND l.revoked_at IS NULL\n                      AND CASE l.kind\n                            WHEN 'team' THEN link_team.deleted_at IS NULL AND l.expires_at > now()\n                            ELSE a.deleted_at IS NULL AND a.ends_at IS NOT NULL\n                                 AND a.ends_at + $3::bigint * interval '1 hour' > now()\n                          END))\n           ORDER BY lower(person.display_name) NULLS LAST, person.id\n           LIMIT $2",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "person_id!",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "id"
+          }
+        }
+      },
+      {
+        "ordinal": 1,
+        "name": "display_name",
+        "type_info": "Text",
+        "origin": {
+          "Table": {
+            "table": "person",
+            "name": "display_name"
+          }
+        }
+      },
+      {
+        "ordinal": 2,
+        "name": "guest!",
+        "type_info": "Bool",
+        "origin": "Expression"
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Int8",
+        "Int8"
+      ]
+    },
+    "nullable": [
+      false,
+      true,
+      null
+    ]
+  },
+  "hash": "61f8503af48a4f73cc4ab9b0946848849a758819a591528f9151d56b5b89cea5"
+}

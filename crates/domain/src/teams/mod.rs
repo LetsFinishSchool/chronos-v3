@@ -10,20 +10,26 @@ use uuid::Uuid;
 mod create;
 mod delete;
 mod delete_preview;
+mod leave;
 mod list;
+mod members;
 mod membership;
 mod purge;
+mod remove_member;
 mod rename;
 mod tree;
 
 pub use create::{CreateTeam, TeamCreate, TeamCreated};
 pub use delete::{DeleteTeam, DeletedTeams, TeamDelete, TeamDeleted, delete_team_tree};
 pub use delete_preview::{PreviewTeamDelete, TeamDeletePreview, TeamDeletePreviewOperation};
+pub use leave::{LeaveTeam, TeamLeave, TeamLeft};
 pub use list::{ListTeams, TeamEntry, TeamList, TeamsListed};
+pub use members::{ListMembers, MembersListed, TeamMember, TeamMembers};
 pub use membership::{
     is_member, lock_member_team, lock_member_team_shared, person_members_of, teams_of,
 };
 pub use purge::{DELETION_RETENTION_DAYS, PurgeExpiredTeams, TeamPurgeExpired, TeamsPurged};
+pub use remove_member::{MemberRemoved, RemoveMember, TeamRemoveMember};
 pub use rename::{RenameTeam, TeamRename, TeamRenamed};
 pub use tree::{ancestors_of, descendants_of};
 
