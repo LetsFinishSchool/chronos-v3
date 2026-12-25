@@ -2,10 +2,11 @@
 //! Operationen, die ihn berücksichtigen.
 //! Voraussetzung: `DATABASE_URL` und `DATABASE_URL_APP`.
 
-use chronos_core::{ActorKind, Environment, Frame, Principal};
+use chronos_core::{ActorKind, Environment, Frame, Principal, Run};
 use chronos_domain::appointments::{
     AppointmentId, grant_appointment_access, has_appointment_access,
 };
+use serde_json::{Value, json};
 use sqlx::PgPool;
 use uuid::Uuid;
 
@@ -98,4 +99,77 @@ async fn granting_twice_keeps_one_row(pool: PgPool) {
         .await
         .unwrap();
     assert_eq!(rows, 1);
+}
+
+async fn call(
+    s: &Setup,
+    caller: &Principal,
+    operation: &str,
+    params: Value,
+) -> Result<Value, Value> {
+    s.frame
+        .execute(caller, operation, params, Uuid::new_v4(), Run::Apply)
+        .await
+        .map(|outcome| outcome.result)
+        .map_err(|error| serde_json::to_value(error).unwrap())
+}
+
+fn code(error: &Value) -> &str {
+    error["code"].as_str().unwrap()
+}
+
+#[sqlx::test]
+async fn holder_reads_the_appointment_page(pool: PgPool) {
+    let s = setup(pool).await;
+    let detail = call(
+        &s,
+        &s.holder,
+        "appointment.get",
+        json!({ "id": s.appointment }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(detail["id"], json!(s.appointment));
+    assert_eq!(detail["title"], "Probe");
+}
+
+#[sqlx::test]
+async fn another_appointment_of_the_same_team_stays_hidden(pool: PgPool) {
+    let s = setup(pool).await;
+    let other = insert_appointment(&s.pool, s.team, "3 days", "4 days").await;
+    let error = call(&s, &s.holder, "appointment.get", json!({ "id": other }))
+        .await
+        .unwrap_err();
+    assert_eq!(code(&error), "not_found");
+}
+
+#[sqlx::test]
+async fn holder_cannot_change_cancel_or_delete_the_appointment_nor_use_the_team(pool: PgPool) {
+    let s = setup(pool).await;
+    let id = s.appointment;
+    let attempts = [
+        ("appointment.update", json!({ "id": id, "title": "Neu" })),
+        ("appointment.cancel", json!({ "id": id })),
+        ("appointment.delete", json!({ "id": id })),
+        ("team.members", json!({ "team_id": s.team })),
+        ("team.rename", json!({ "team_id": s.team, "name": "Neu" })),
+        ("team.delete", json!({ "team_id": s.team })),
+        ("appointment.list", json!({})),
+    ];
+    for (operation, params) in attempts {
+        match call(&s, &s.holder, operation, params).await {
+            Err(error) => assert_eq!(code(&error), "not_found", "{operation}"),
+            Ok(result) => assert!(
+                result.to_string().find("Probe").is_none(),
+                "{operation} showed the appointment: {result}"
+            ),
+        }
+    }
+    let (title, status): (String, String) =
+        sqlx::query_as("SELECT title, status FROM appointment WHERE id = $1")
+            .bind(id)
+            .fetch_one(&s.pool)
+            .await
+            .unwrap();
+    assert_eq!((title.as_str(), status.as_str()), ("Probe", "planned"));
 }
