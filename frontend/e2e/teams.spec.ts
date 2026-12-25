@@ -649,7 +649,7 @@ test.describe("Unter-Team anlegen", () => {
   test("Serverfehler erscheint im Dialog, Name bleibt, zweiter Versuch gelingt", async ({ page }) => {
     const created = { id: "0190a1b2-0000-7000-8000-000000000099", name: "Neu", parent_team_id: alpha.id };
     let lists = 0;
-    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [alpha, { ...created }, beta] }));
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [alpha, created, beta] }));
     let calls = 0;
     await page.route(CREATE, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, created)));
     await page.goto("/teams");
@@ -1008,14 +1008,14 @@ test.describe("Team löschen", () => {
     await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
   });
 
-  test("nur Zeilen mit Mitgliedschaft haben die Aktion, ihr Name nennt das Team", async ({ page }) => {
+  test("jede Zeile hat die Aktion, ihr Name nennt das Team", async ({ page }) => {
     await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1), entry(3, "Gruppe Wölfe", 1)]);
     await page.goto("/teams");
 
-    await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(3);
     await expect(page.getByRole("button", { name: "Team „Jugendkreis“ löschen" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Team „Gruppe Wölfe“ löschen" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Team „Gruppe Füchse“ löschen" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Gruppe Füchse“ löschen" })).toBeVisible();
   });
 
   test("der Fokus geht an das nächste Team der Liste, am Ende an das vorherige", async ({ page }) => {

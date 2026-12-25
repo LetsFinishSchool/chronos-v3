@@ -27,7 +27,7 @@ export function chain(levels: number, name = (level: number) => `Ebene ${level}`
   return Array.from({ length: levels }, (_, level) => entry(100 + level, name(level), level === 0 ? null : 99 + level));
 }
 
-/** Die Zeilen des Baums in Dokumentreihenfolge mit Verschachtelungstiefe, Name, und Umbenennen-Aktion. */
+/** Die Zeilen des Baums in Dokumentreihenfolge mit Verschachtelungstiefe, Name und Umbenennen-Aktion. */
 export async function treeOutline(page: Page): Promise<{ depth: number; name: string; canRename: boolean }[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll("main li")].map((item) => {

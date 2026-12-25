@@ -182,7 +182,7 @@ const TREE = [
   ...chain(8),
   entry(200, "Geschwister", 101),
   entry(201, "Zweite Wurzel", null),
-  entry(202, "W".repeat(32), 201, false),
+  entry(202, "W".repeat(32), 201),
 ];
 
 // Klappt beide Wurzeln ein: „Ebene 0“ hat acht Unter-Teams, „Zweite Wurzel“ eines (mit 32 Zeichen langem Namen).
@@ -707,7 +707,7 @@ test.describe("320 px Breite", () => {
 
   test("Team-Baum mit sechs Ebenen und langen Namen: kein horizontales Scrollen, Aktionen erreichbar", async ({ page }) => {
     const long = (level: number) => `${level}`.repeat(32);
-    await page.route(LIST, (route) => json(route, { teams: [...chain(6, long), entry(300, "W".repeat(32), 105, false)] }));
+    await page.route(LIST, (route) => json(route, { teams: [...chain(6, long), entry(300, "W".repeat(32), 105)] }));
     await page.goto("/teams");
     const deepest = page.getByRole("button", { name: `Team ${long(5)} umbenennen` });
     await expect(deepest).toBeVisible();
