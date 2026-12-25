@@ -173,3 +173,55 @@ async fn holder_cannot_change_cancel_or_delete_the_appointment_nor_use_the_team(
             .unwrap();
     assert_eq!((title.as_str(), status.as_str()), ("Probe", "planned"));
 }
+
+async fn stored_status(s: &Setup, appointment: Uuid, person: &Principal) -> Option<String> {
+    sqlx::query_scalar("SELECT status FROM response WHERE appointment_id = $1 AND person_id = $2")
+        .bind(appointment)
+        .bind(person.id().uuid())
+        .fetch_optional(&s.pool)
+        .await
+        .unwrap()
+}
+
+#[sqlx::test]
+async fn holder_sets_and_changes_the_own_response_without_becoming_a_member(pool: PgPool) {
+    let s = setup(pool).await;
+    for status in ["accepted", "declined"] {
+        let result = call(
+            &s,
+            &s.holder,
+            "response.set",
+            json!({ "appointment_id": s.appointment, "status": status }),
+        )
+        .await
+        .unwrap();
+        assert_eq!(result["status"], status);
+        assert_eq!(
+            stored_status(&s, s.appointment, &s.holder).await.as_deref(),
+            Some(status)
+        );
+    }
+    let memberships: i64 =
+        sqlx::query_scalar("SELECT count(*) FROM membership WHERE person_id = $1")
+            .bind(s.holder.id().uuid())
+            .fetch_one(&s.pool)
+            .await
+            .unwrap();
+    assert_eq!(memberships, 0);
+}
+
+#[sqlx::test]
+async fn holder_cannot_respond_to_another_appointment(pool: PgPool) {
+    let s = setup(pool).await;
+    let other = insert_appointment(&s.pool, s.team, "3 days", "4 days").await;
+    let error = call(
+        &s,
+        &s.holder,
+        "response.set",
+        json!({ "appointment_id": other, "status": "accepted" }),
+    )
+    .await
+    .unwrap_err();
+    assert_eq!(code(&error), "not_found");
+    assert_eq!(stored_status(&s, other, &s.holder).await, None);
+}
