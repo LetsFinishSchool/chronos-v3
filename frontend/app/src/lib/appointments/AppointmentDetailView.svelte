@@ -8,6 +8,7 @@
   import DateTile from "#lib/components/DateTile.svelte";
   import Icon from "#lib/components/Icon.svelte";
   import { t } from "#lib/i18n";
+  import MessageSection from "#lib/messages/MessageSection.svelte";
   import { getAppointment, type AppointmentDetail } from "./api";
   import AppointmentActions from "./AppointmentActions.svelte";
   import AppointmentCancelDialog from "./AppointmentCancelDialog.svelte";
@@ -212,6 +213,7 @@
     <ResponseBlock {appointment} onsaved={responded} onstale={stale} />
     {#if appointment.kind !== "deadline"}
       <ResponseSummary appointmentId={appointment.id} refresh={refreshSummary} onstale={stale} />
+      <MessageSection {appointment} onstale={stale} />
     {/if}
   {/if}
 
