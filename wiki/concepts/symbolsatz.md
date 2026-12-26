@@ -1,6 +1,7 @@
 ---
 title: Symbolsatz (Lucide) im Design-System
 type: concept
+description: "Symbolsatz Lucide im Design-System: Größen, Farben nur über `text.*`, Symbolliste und `icons.py` für Wireframes."
 sources:
   - issue:#167
   - docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md

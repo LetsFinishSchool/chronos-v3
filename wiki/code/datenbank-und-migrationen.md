@@ -1,6 +1,7 @@
 ---
 title: Datenbankanbindung und Migrationen
 type: code
+description: "Pool und Schemaprüfung in `core::db`, `chronos migrate`, Rollen, Exit-Code 75 und eindeutige Migrationsversionen."
 sources:
   - issue:#100
   - docs/arc42/09-entscheidungen/ADR-011-migrationswerkzeug.md

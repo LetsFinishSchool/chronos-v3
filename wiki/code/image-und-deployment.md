@@ -1,6 +1,7 @@
 ---
 title: Image, Helm-Chart und Deployment auf staging
 type: code
+description: "Dockerfile, Helm-Chart `deploy/helm/chronos`, Migrationsjob, TLS, Anmeldung, SMTP und Mailpit auf staging."
 sources:
   - issue:#104
   - issue:#144

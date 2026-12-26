@@ -1,5 +1,7 @@
 ---
 title: ADR-004 Punkt 5 nennt web-push-native 0.5, umgesetzt ist 0.6
+type: proposal
+description: "ADR-004 Punkt 5 nennt web-push-native 0.5, umgesetzt ist 0.6 (#326)."
 datum: 2026-12-23
 betrifft: docs/arc42/09-entscheidungen/ADR-004-sprache-und-laufzeit.md
 art: änderung

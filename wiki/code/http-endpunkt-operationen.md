@@ -1,6 +1,7 @@
 ---
 title: HTTP-Endpunkt für Operationen
 type: code
+description: "`POST /api/v1/operations/{name}` mit Fehlerformat, Statusabbildung, Korrelations-ID und Test-Principal."
 sources:
   - issue:#158
   - issue:#96

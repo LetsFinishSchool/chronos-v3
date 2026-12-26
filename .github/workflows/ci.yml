@@ -44,6 +44,8 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - run: tools/ci/changed-areas.test.sh
+      # Jede Wiki-Seite braucht title, type und description; daraus entsteht der Index (nicht eingecheckt).
+      - run: python3 -I tools/wiki/build-index.py --check
       - id: areas
         env:
           # Pull Request und Merge-Queue: Stand des Zielzweigs, auf dem der Lauf aufsetzt;

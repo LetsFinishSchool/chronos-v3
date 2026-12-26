@@ -5,10 +5,16 @@ import path from "node:path"
 
 export const ChronosWiki = async ({ directory }) => {
   const script = path.join(directory, "scripts", "wiki-context.sh")
+  const buildIndex = path.join(directory, "tools", "wiki", "build-index.py")
   const docsDir = path.join(directory, "docs") + path.sep
 
   return {
     "experimental.chat.system.transform": async (_input, output) => {
+      try {
+        execFileSync("python3", ["-I", buildIndex], { stdio: "ignore" })
+      } catch {
+        // Ohne Python bleibt ein vorhandener Index stehen.
+      }
       try {
         output.system.push(execFileSync(script, { encoding: "utf8" }))
       } catch {

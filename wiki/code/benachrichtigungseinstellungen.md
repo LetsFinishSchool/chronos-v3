@@ -1,6 +1,7 @@
 ---
 title: Benachrichtigungseinstellungen (Tabelle notification_preference)
 type: code
+description: "Tabelle `notification_preference` (nur Abweichungen vom Standard „an“) mit Operationen `list` und `set` und den Lesefunktionen für den Versand."
 sources:
   - issue:#394
   - issue:#395

@@ -90,7 +90,7 @@ Auf Wunsch einen Abhängigkeitsgraphen zeichnen (Artifact oder Mermaid): Knoten 
 
 ## 6. Wiki pflegen
 
-Nach jeder Runde Wiki nach `wiki/README.md` pflegen: Eintrag in `wiki/log/` (eine Datei je Eintrag, Format `wiki/log/README.md`), neue Codeseiten im Index, Vorschläge für `docs/` unter `wiki/proposals/`. Keine Geheimnisse (Secrets, Zugangsdaten, Tokens), auch nicht in Tickets; Betrieb gibt Zugangsdaten über das Secret-Verfahren weiter, nicht über das Repository.
+Nach jeder Runde Wiki nach `wiki/README.md` pflegen: Eintrag in `wiki/log/` (eine Datei je Eintrag, Format `wiki/log/README.md`), `description` im Frontmatter neuer und geänderter Seiten (der Index wird erzeugt), Vorschläge für `docs/` unter `wiki/proposals/`. Keine Geheimnisse (Secrets, Zugangsdaten, Tokens), auch nicht in Tickets; Betrieb gibt Zugangsdaten über das Secret-Verfahren weiter, nicht über das Repository.
 
 ## Regeln
 

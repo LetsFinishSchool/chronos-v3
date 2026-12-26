@@ -1,6 +1,7 @@
 ---
 title: Zeitgrundlage (jiff, Zeitzonen, timestamptz)
 type: code
+description: "`chronos_core::time` mit `jiff` und eingebetteter Zeitzonendatenbank, Umgang mit Ortszeit und Stolpersteine."
 sources:
   - issue:#240
   - docs/arc42/09-entscheidungen/ADR-012-zeitbibliothek.md

@@ -1,6 +1,7 @@
 ---
 title: Wissen nur im Wiki ablegen, nicht im Agenten-Gedächtnis
 type: lesson
+description: "Kein Agenten-Gedächtnis: Projektwissen steht ausschließlich im Wiki."
 sources:
   - session:2026-11-20 (Vorgabe des Projektverantwortlichen)
 confidence: hoch

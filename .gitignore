@@ -35,3 +35,6 @@ frontend/test-results
 
 # Agenten-Arbeitsdateien (Pläne, Notizen), nie committen
 .scratch/
+
+# Wiki-Index: erzeugt von tools/wiki/build-index.py (SessionStart-Hook, opencode-Plugin), nicht einchecken
+wiki/index.md

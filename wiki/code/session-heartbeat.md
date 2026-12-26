@@ -1,6 +1,7 @@
 ---
 title: Sitzungs-Heartbeat im Worker
 type: code
+description: "Heartbeat im Worker (`refresh_next`, `run_heartbeat`): Wartezeiten, Stopp mit Gnadenfrist, Alarm und Konfiguration."
 sources:
   - issue:#159
   - issue:#162

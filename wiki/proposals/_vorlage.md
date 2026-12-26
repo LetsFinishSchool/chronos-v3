@@ -1,5 +1,7 @@
 ---
 title: <Thema>
+type: proposal
+description: "Ein Satz für den Index."
 datum: YYYY-MM-DD
 betrifft: docs/<Pfad>
 art: neu | änderung | widerspruch | entfernen

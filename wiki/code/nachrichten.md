@@ -1,6 +1,7 @@
 ---
 title: Nachrichten (Datenmodell, Lesen und Systemnachrichten)
 type: code
+description: "Tabellen `message` und `message_report` mit den Operationen zum Schreiben, Lesen, Löschen und Melden sowie Systemnachrichten."
 sources:
   - issue:#138
   - issue:#423

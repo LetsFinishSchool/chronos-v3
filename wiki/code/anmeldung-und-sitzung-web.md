@@ -1,6 +1,7 @@
 ---
 title: Anmeldung, Abmeldung und Sitzung im Web-Prozess
 type: code
+description: "Endpunkte `/auth/login|callback|logout` und `/api/v1/session`, Cookies, Origin-Prüfung, Konfiguration und Testmodus."
 sources:
   - issue:#158
   - issue:#160

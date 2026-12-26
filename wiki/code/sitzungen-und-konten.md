@@ -1,6 +1,7 @@
 ---
 title: Sitzungs- und Kontospeicher
 type: code
+description: "Tabelle `session` und `SessionStore`: Token nur als Hash, AES-256-GCM, `RefreshClaim` und Konten je Subjekt."
 sources:
   - issue:#307
   - issue:#320

@@ -1,5 +1,7 @@
 ---
 title: Symbole für „Link teilen“ in K-012 Abschnitt 5
+type: proposal
+description: "Symbole link, copy und share-2 in K-012 Abschnitt 5 (#445)."
 datum: 2026-12-24
 betrifft: docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md (Abschnitt 5 „Symbole“)
 art: änderung

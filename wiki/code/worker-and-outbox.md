@@ -1,6 +1,7 @@
 ---
 title: Worker und Outbox-Abarbeitung
 type: code
+description: "Aufteilung core/worker/chronos, Cursor und Chargenbegriff der Outbox-Abarbeitung, Stopp, Konfiguration und Logging."
 sources:
   - issue:#102
   - issue:#323

@@ -25,6 +25,7 @@ expect "nur Dokumentation und Wiki"      "$F $F $F $F $F" docs/req42/x.md wiki/i
 expect "Markdown überall"                "$F $F $F $F $F" frontend/README.md crates/core/README.md designs/README.md
 expect "Entwurf ohne Tokens"             "$F $F $F $F $F" designs/entwurf/a.html designs/wireframes/s1.py
 expect "Agentenkonfiguration"            "$F $F $F $F $F" .claude/settings.json AGENTS.md opencode.json spikes/e-002/x.rs
+expect "Wiki-Werkzeug"                   "$F $F $F $F $F" tools/wiki/build-index.py
 expect "keine Änderung"                  "$F $F $F $F $F"
 expect "Tokenquelle"                     "$F $T $F $F $F" designs/tokens/tokens.json
 expect "Rust-Quelltext"                  "$T $T $F $T $T" crates/core/src/lib.rs

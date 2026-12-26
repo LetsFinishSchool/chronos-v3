@@ -1,6 +1,7 @@
 ---
 title: Kostenerfassung (Tabelle und Typen)
 type: code
+description: "Tabelle `cost_item` (Mikro-Euro), `chronos_core::costs` mit `CostRecorder` und die Kostenoperationen."
 sources:
   - issue:#314
   - issue:#316

@@ -1,6 +1,7 @@
 ---
 title: Frontend-Gerüst (Svelte, statischer Build, Auslieferung, Tests)
 type: code
+description: "Svelte-Frontend: statischer Build, Auslieferung, Service Worker und Offline-Seite, Komponenten, Wortlaut „entfällt“ und Tests."
 sources:
   - issue:#330
   - issue:#490

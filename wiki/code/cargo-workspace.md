@@ -1,6 +1,7 @@
 ---
 title: Cargo-Workspace und Architekturtest
 type: code
+description: "Aufbau des Cargo-Workspace mit acht Crates, Binary `chronos` und Architekturtest mit Positivliste samt Stolperstellen."
 sources:
   - issue:#99
   - docs/arc42/05-bausteine/02-crate-zuschnitt.md
