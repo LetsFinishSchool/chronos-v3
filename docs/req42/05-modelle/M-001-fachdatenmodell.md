@@ -46,7 +46,7 @@ erDiagram
 | Rückmeldung | Person zu Termin: offen \| zugesagt \| abgesagt \| zeitweise, ggf. Hinweis |
 | Terminfindung / Vorschlag / Stimme | Vorschläge mit Zeitraum, Stimmen je Person |
 | Label / Labelzuweisung | Freitext; Person trägt Label für genau einen Bereich (Team, Veranstaltung oder Termin) |
-| Einladungslink | Token, Ziel (Team, Termin, Terminfindung), Widerruf, Ablauf (Gastlink: Terminende + 30 Tage) |
+| Einladungslink | Token, Ziel (Team, Termin, Terminfindung), Widerruf, Ablauf (Gastlink: Terminende + 30 Tage; Team-Link: 30 Tage) |
 | Nachricht | Text, Autor, Zeitpunkt, System- oder Nutzernachricht |
 | Kanal / Einstellung | Kanal je Person (Web Push, E-Mail, optional Messenger) und Einstellungen je Ereignisart |
 | Serie | RRULE (RFC 5545), Beginn, Team, Ausnahmen (einzelne Vorkommen, Ferienzeiträume); Vorkommen sind Termine mit Rückmeldung je Vorkommen |
