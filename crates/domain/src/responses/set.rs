@@ -10,8 +10,8 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use super::{ResponseStatus, upsert_response};
-use crate::appointments::{AppointmentId, lock_appointment_access_shared};
-use crate::teams::{TeamId, lock_member_team_shared};
+use crate::appointments::{AppointmentId, may_access};
+use crate::teams::TeamId;
 
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
@@ -35,15 +35,16 @@ impl Operation for ResponseSetOperation {
     type Params = SetResponse;
     type Output = ResponseSet;
     const NAME: &'static str = "response.set";
-    const DESCRIPTION: &'static str = "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment of a team the caller is a member of, or to an appointment the caller has access to after taking over answers from a guest link. Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Everyone else, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.";
+    const DESCRIPTION: &'static str = "Sets or changes the caller's own response (`accepted` or `declined`) to an appointment the caller may see: of a team the caller is a member of, one the caller has access to after taking over answers from a guest link, or, for guests, the one appointment their link is for or an appointment of the team they are a guest member of. Possible until the appointment starts. Appointments without an end (deadlines), cancelled and started appointments refuse a response with `validation_error` on `appointment`. Everyone else, unknown identifiers and appointments of deleted teams all get the same `not_found`. Setting the same status again changes nothing.";
     const MODE: Mode = Mode::Write;
 
     fn scope(_: &SetResponse) -> Scope {
-        Scope::Authenticated
+        Scope::Participant
     }
 
     async fn run(ctx: &mut Context<'_>, params: SetResponse) -> Result<ResponseSet, Error> {
-        let caller = ctx.principal().id();
+        let principal = ctx.principal();
+        let caller = principal.id();
         let id = params.appointment_id;
         let team_id = sqlx::query_scalar!(
             "SELECT team_id FROM appointment WHERE id = $1 AND deleted_at IS NULL",
@@ -55,12 +56,16 @@ impl Operation for ResponseSetOperation {
         .ok_or_else(Error::not_found)?;
         // Erst das Team, dann der Termin, wie in `cancel` und `delete`: Absagen und Löschen
         // warten auf diese geteilte Sperre, und die Prüfung unten sieht danach ihr Ergebnis.
-        // Ohne Mitgliedschaft genügt der Termin-Zugang (#531), mit derselben Sperre auf das Team.
-        if !lock_member_team_shared(ctx.db(), caller, team_id).await?
-            && lock_appointment_access_shared(ctx.db(), caller, id)
-                .await?
-                .is_none()
-        {
+        if !may_access(ctx.db(), &principal, id).await? {
+            return Err(Error::not_found());
+        }
+        let locked = sqlx::query_scalar!(
+            "SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL FOR SHARE OF team",
+            team_id.uuid()
+        )
+        .fetch_optional(ctx.db())
+        .await?;
+        if locked.is_none() {
             return Err(Error::not_found());
         }
         let status = parse_status(&params.status)?;

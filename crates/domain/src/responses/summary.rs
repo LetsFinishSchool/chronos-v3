@@ -8,8 +8,8 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::appointments::{AppointmentId, has_appointment_access};
-use crate::teams::{TeamId, is_member};
+use crate::appointments::{AppointmentId, may_access};
+use crate::teams::TeamId;
 
 /// Höchstzahl der Personen je Liste; darüber hinaus setzt die Antwort `truncated`.
 const PEOPLE_LIMIT: i64 = 500;
@@ -37,6 +37,8 @@ pub struct ResponsePerson {
     /// Display name; `null` if the person has none, the interface then shows a replacement.
     #[schemars(required, schema_with = "nullable_string")]
     pub display_name: Option<String>,
+    /// Whether the person is a guest (joined through an invite link, no account).
+    pub guest: bool,
 }
 
 /// People with the same answer.
@@ -73,11 +75,11 @@ impl Operation for ResponseSummarize {
     type Params = SummarizeResponses;
     type Output = ResponseSummary;
     const NAME: &'static str = "response.summary";
-    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team and every account with access to this one appointment (after taking over answers from a guest link) may read it; the lists stay those of the members, people with only that access are not listed. Everyone else, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
+    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Everyone who may see the appointment may read it: members of the team, accounts with access to this one appointment (after taking over answers from a guest link), guests with a link to it and guest members of its team. The lists are those of the members; people with only account access are not listed. Guests who answered are listed under `accepted` or `declined` with `guest: true`, they are never open. Everyone else, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &SummarizeResponses) -> Scope {
-        Scope::Authenticated
+        Scope::Participant
     }
 
     async fn run(
@@ -88,12 +90,8 @@ impl Operation for ResponseSummarize {
         else {
             return Err(Error::not_found());
         };
-        let person = ctx.principal().id();
-        // Termin-Zugang (#531) genügt zum Lesen; die Listen bleiben die der Mitglieder, wer nur
-        // Zugang hat, zählt wie ein Gast nicht dazu.
-        if !is_member(ctx.db(), person, team).await?
-            && !has_appointment_access(ctx.db(), person, params.appointment_id).await?
-        {
+        let principal = ctx.principal();
+        if !may_access(ctx.db(), &principal, params.appointment_id).await? {
             return Err(Error::not_found());
         }
         let mut summary = ResponseSummary {
@@ -116,6 +114,7 @@ impl Operation for ResponseSummarize {
             group.people.push(ResponsePerson {
                 id: row.person_id,
                 display_name: row.display_name,
+                guest: row.guest,
             });
         }
         summary.truncated = [&summary.accepted, &summary.declined, &summary.open]
@@ -147,14 +146,15 @@ async fn appointment_team(
 struct InvitedRow {
     person_id: Uuid,
     display_name: Option<String>,
+    guest: bool,
     answer: String,
     total: i64,
 }
 
 /// Eingeladene (Personen mit eigener Zeile in `membership` im lebenden Team)
 /// mit ihrer Antwort, `open` ohne Zeile in `response`. Je Antwort höchstens
-/// [`PEOPLE_LIMIT`] Zeilen in der Anzeigereihenfolge, dazu die volle Zahl. Gäste sind nicht
-/// eingeladen; Antworten von Nichtmitgliedern fehlen, weil nur von den Mitgliedern aus
+/// [`PEOPLE_LIMIT`] Zeilen in der Anzeigereihenfolge, dazu die volle Zahl. Gäste mit Antwort kommen
+/// dazu (`guest`), offen sind sie nie; Antworten von Nichtmitgliedern fehlen, weil nur von den Mitgliedern aus
 /// verbunden wird.
 async fn invited_rows(
     connection: &mut PgConnection,
@@ -164,28 +164,33 @@ async fn invited_rows(
     sqlx::query_as!(
         InvitedRow,
         r#"WITH invited AS (
-               SELECT person.id, person.display_name
+               SELECT person.id, person.display_name, false AS guest
                FROM membership
                JOIN team ON team.id = membership.team_id AND team.deleted_at IS NULL
                JOIN person ON person.id = membership.person_id AND person.kind = 'person'
                WHERE membership.team_id = $2
+             UNION ALL
+               SELECT person.id, person.display_name, true AS guest
+               FROM response
+               JOIN person ON person.id = response.person_id AND person.kind = 'guest'
+               WHERE response.appointment_id = $1
            ),
            answered AS (
-               SELECT invited.id, invited.display_name,
+               SELECT invited.id, invited.display_name, invited.guest,
                       COALESCE(response.status, 'open') AS answer
                FROM invited
                LEFT JOIN response
                       ON response.person_id = invited.id AND response.appointment_id = $1
            ),
            ranked AS (
-               SELECT id, display_name, answer,
+               SELECT id, display_name, guest, answer,
                       row_number() OVER (
                           PARTITION BY answer ORDER BY lower(display_name) NULLS LAST, id
                       ) AS position,
                       count(*) OVER (PARTITION BY answer) AS total
                FROM answered
            )
-           SELECT id AS "person_id!", display_name, answer AS "answer!", total AS "total!"
+           SELECT id AS "person_id!", display_name, guest AS "guest!", answer AS "answer!", total AS "total!"
            FROM ranked
            WHERE position <= $3
            ORDER BY answer, position"#,

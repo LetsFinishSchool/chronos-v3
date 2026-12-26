@@ -5,6 +5,7 @@ use chronos_core::schema::JsonSchema;
 use chronos_core::{Context, Error, Mode, Operation, Scope, register_operation};
 use serde::{Deserialize, Serialize};
 
+use super::access::linked_appointment;
 use super::entry::{AppointmentEntry, LIST_LIMIT, list_rows};
 use crate::teams::teams_of;
 
@@ -34,26 +35,32 @@ impl Operation for AppointmentList {
     type Params = ListAppointments;
     type Output = AppointmentsListed;
     const NAME: &'static str = "appointment.list";
-    const DESCRIPTION: &'static str = "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests get only the appointments of their own team. Descriptions are not included.";
+    const DESCRIPTION: &'static str = "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests with an appointment link get only that appointment, guest members of a team the appointments of that team (not of its sub-teams or parent). Descriptions are not included.";
     const MODE: Mode = Mode::Read;
 
     // Wie bei `team.list`: Gäste sehen die Termine ihres konkreten Teams; die Abfrage nimmt die
     // Person aus dem Principal, es gibt keinen Parameter für eine fremde Person.
     fn scope(_: &ListAppointments) -> Scope {
-        Scope::Public
+        Scope::Participant
     }
 
     async fn run(
         ctx: &mut Context<'_>,
         params: ListAppointments,
     ) -> Result<AppointmentsListed, Error> {
-        let person = ctx.principal().id();
+        let principal = ctx.principal();
+        let person = principal.id();
+        let only: Vec<_> = linked_appointment(ctx.db(), &principal)
+            .await?
+            .map(|id| id.uuid())
+            .into_iter()
+            .collect();
         let teams: Vec<_> = teams_of(ctx.db(), person)
             .await?
             .into_iter()
             .map(|team| team.id.uuid())
             .collect();
-        let mut rows = list_rows(ctx.db(), person, &teams, params.past).await?;
+        let mut rows = list_rows(ctx.db(), person, &teams, &only, params.past).await?;
         let limit = usize::try_from(LIST_LIMIT).unwrap_or(usize::MAX);
         let truncated = rows.len() > limit;
         rows.truncate(limit);

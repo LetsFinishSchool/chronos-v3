@@ -493,7 +493,7 @@ async fn everyone_else_gets_the_same_not_found(pool: PgPool) {
 }
 
 #[sqlx::test]
-async fn guest_of_the_team_reads_the_messages(pool: PgPool) {
+async fn guest_of_the_team_gets_not_found_until_messages_open_for_guests(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let team = new_team(&pool, "Chor", None).await;
     let appointment = meeting(&pool, team).await;
@@ -503,9 +503,11 @@ async fn guest_of_the_team_reads_the_messages(pool: PgPool) {
     join(&pool, team, &member).await;
     say(&pool, appointment, &member, "hallo", 1).await;
 
-    let page = list(&frame, &guest, appointment, json!({})).await.unwrap();
-    assert_eq!(bodies(&page), ["hallo"]);
-    assert_eq!(page["messages"][0]["mine"], false);
+    // Nachrichten für Gäste gehören zu F-010 (#449 hält sie bis dahin aus der Positivliste).
+    let error = list(&frame, &guest, appointment, json!({}))
+        .await
+        .unwrap_err();
+    assert_eq!(error.code, ErrorCode::NotFound);
 }
 
 #[sqlx::test]

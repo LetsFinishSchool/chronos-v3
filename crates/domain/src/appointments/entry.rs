@@ -121,6 +121,7 @@ pub(super) async fn list_rows(
     connection: &mut PgConnection,
     person: PersonId,
     teams: &[Uuid],
+    appointments: &[Uuid],
     past: bool,
 ) -> Result<Vec<Row>, sqlx::Error> {
     // Zwei Abfragen statt einer mit `CASE` in `ORDER BY`: Die Richtung der Sortierung ist
@@ -136,13 +137,14 @@ pub(super) async fn list_rows(
                FROM appointment a
                JOIN team ON team.id = a.team_id
                LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3
-               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
+               WHERE (a.team_id = ANY($1) OR a.id = ANY($4)) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) < now()
                ORDER BY a.starts_at DESC, a.id
                LIMIT $2"#,
             teams,
             LIST_LIMIT + 1,
-            person.uuid()
+            person.uuid(),
+            appointments
         )
         .fetch_all(connection)
         .await
@@ -157,13 +159,14 @@ pub(super) async fn list_rows(
                FROM appointment a
                JOIN team ON team.id = a.team_id
                LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3
-               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
+               WHERE (a.team_id = ANY($1) OR a.id = ANY($4)) AND a.deleted_at IS NULL AND team.deleted_at IS NULL
                  AND COALESCE(a.ends_at, a.starts_at) >= now()
                ORDER BY a.starts_at, a.id
                LIMIT $2"#,
             teams,
             LIST_LIMIT + 1,
-            person.uuid()
+            person.uuid(),
+            appointments
         )
         .fetch_all(connection)
         .await

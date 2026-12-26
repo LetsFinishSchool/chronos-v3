@@ -24,7 +24,7 @@ mod restore;
 mod update;
 
 pub use access::{
-    grant_appointment_access, has_appointment_access, lock_appointment_access_shared,
+    grant_appointment_access, has_appointment_access, lock_appointment_access_shared, may_access,
 };
 pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
