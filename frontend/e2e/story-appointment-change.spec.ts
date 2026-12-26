@@ -126,6 +126,7 @@ test.describe("Story #15: Termin ändern, verschieben und entfallen lassen", () 
 
       await moreButton(page, fixture.title).focus();
       await page.keyboard.press("Enter");
+      await expect(page.getByRole("menuitem", { name: /^Entfallen lassen/ })).toBeFocused();
       await page.keyboard.press("Enter");
       const cancel = page.getByRole("dialog", { name: `Termin „${fixture.title}“ entfallen lassen?` });
       await expect(cancel.getByRole("button", { name: "Termin behalten" })).toBeFocused();
