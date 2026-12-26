@@ -2,6 +2,7 @@
 title: Operationsrahmen (Minimalstand)
 type: code
 sources:
+  - issue:#411
   - issue:#101
   - issue:#117
   - issue:#173
@@ -21,7 +22,7 @@ sources:
   - crates/chronos/tests/operationsrahmen/main.rs
   - crates/chronos/tests/architecture.rs
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-24
 ---
 
 # Operationsrahmen (Minimalstand)
@@ -86,6 +87,8 @@ Code-Namen und Fehlermeldungen sind englisch (`docs/README.md` Regel 4, Glossar)
 - **Doppelte Operationsnamen** lässt `Frame::new` per Panic am Start auffallen (`Registration::find` nähme sonst den ersten Treffer).
 - **Architekturtest:** Kommentare werden vor der Textsuche entfernt; `Pool` deckt `PgPool`, `PoolConnection` und `Pool<Postgres>` ab. Bleibt Textsuche und kein Beweis; den Rest sichert der nicht öffentliche `Context`-Konstruktor.
 - **CI:** `cargo insta test --check --workspace --test-runner nextest --unreferenced=reject` ersetzt `cargo nextest run`, meldet offene und verwaiste Snapshots, die Suite läuft einmal. Lokal geprüft, Gegenprobe mit veraltetem Snapshot schlug fehl.
+
+- **`bundle_id` bei `team.restore` (#411):** je zurückgeholtem Team ein Eintrag mit Aktion `team.restore` und der Gruppenkennung der ursprünglichen Löschung als `bundle_id` (dieselbe wie bei `team.delete`).
 
 ## Offen
 Wie Gäste ihre `person`-Zeile bekommen: seit #447 legt `GuestStore::join` sie an (siehe [Gäste](gaeste.md)); der Rahmen legt sie nicht an. Offen bleiben HTTP und Cookie (#448) und der Gast-Zugriff in Operationen (#449). Freigabe-Beleg und Stapel (F-015), Verlaufsanzeige und Wiederherstellung (F-017), Bündel-ID-Vergabe für Stapel des Assistenten (F-015) und Zeitraumsregeln (F-016), Schemaquelle `schemars`/`utoipa` (E-005a).

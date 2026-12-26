@@ -56,6 +56,27 @@ pub async fn delete_appointments_of_teams(
     Ok(ids.into_iter().map(AppointmentId::new).collect())
 }
 
+/// Gegenstück zu [`delete_appointments_of_teams`]: holt die Termine der Teams zurück, die
+/// die Gruppenkennung der Löschung tragen. Einzeln früher gelöschte Termine (andere Gruppe)
+/// bleiben gelöscht, der Status (auch `cancelled`) bleibt unverändert.
+pub async fn restore_appointments_of_teams(
+    connection: &mut PgConnection,
+    teams: &[TeamId],
+    group_id: Uuid,
+) -> Result<Vec<AppointmentId>, sqlx::Error> {
+    let teams: Vec<Uuid> = teams.iter().map(|team| team.uuid()).collect();
+    let ids = sqlx::query_scalar!(
+        "UPDATE appointment SET deleted_at = NULL, deletion_group_id = NULL \
+         WHERE team_id = ANY($1) AND deletion_group_id = $2 AND deleted_at IS NOT NULL \
+         RETURNING id",
+        &teams,
+        group_id
+    )
+    .fetch_all(connection)
+    .await?;
+    Ok(ids.into_iter().map(AppointmentId::new).collect())
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct DeleteAppointment {

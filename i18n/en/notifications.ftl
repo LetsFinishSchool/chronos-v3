@@ -41,3 +41,27 @@ notification-person-email-confirmation-requested-body =
     { $public_url }{ $url }
 
     If you did not request this, you can ignore this message.
+
+notification-team-member-added-title = You are now in team { $team }
+notification-team-member-added-body =
+    { $actor_known ->
+        [true] { $actor }
+       *[other] Someone
+    } added you to team { $team }.
+
+notification-team-member-removed-title = Member removed from team { $team }
+notification-team-member-removed-body =
+    { $actor_known ->
+        [true] { $actor }
+       *[other] Someone
+    } removed { $person_known ->
+        [true] { $person }
+       *[other] a member
+    } from team { $team }.
+
+notification-team-member-left-title = A member left team { $team }
+notification-team-member-left-body =
+    { $person_known ->
+        [true] { $person }
+       *[other] Someone
+    } left team { $team }.

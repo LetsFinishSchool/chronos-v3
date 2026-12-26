@@ -6,7 +6,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 
 use super::channel_from_db;
-use crate::notifications::{Channel, planned_events};
+use crate::notifications::{Channel, switchable_events};
 
 fn invalid(field: &str, reason: &str) -> Error {
     Error::new(ErrorCode::ValidationError)
@@ -65,7 +65,7 @@ impl Operation for NotificationPreferenceList {
                 .any(|row| row.event == event && row.channel == channel.as_db())
         };
         Ok(NotificationPreferencesListed {
-            events: planned_events()
+            events: switchable_events()
                 .into_iter()
                 .map(|event| PreferenceEntry {
                     event: event.to_owned(),
@@ -115,7 +115,7 @@ impl Operation for NotificationPreferenceSet {
         params: SetNotificationPreference,
     ) -> Result<PreferenceSet, Error> {
         let caller = ctx.principal().id();
-        if !planned_events().contains(&params.event.as_str()) {
+        if !switchable_events().contains(&params.event.as_str()) {
             return Err(invalid("event", "unknown"));
         }
         let channel = channel_from_db(&params.channel)

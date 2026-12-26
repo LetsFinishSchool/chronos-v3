@@ -49,6 +49,9 @@ Die Seiten `/gast`, `/beitreten` und `/gast/zurueck` stehen in [Frontend-Gerüst
 ## Abweichung vom Issue-Text: Linkgültigkeit liegt in `core`
 `core` darf von keinem Workspace-Crate abhängen, `Principal` und `GuestStore` brauchen aber `InviteLinkId` und `is_valid`. Entscheidung PO (Rückfrage in der Session): Kennung, `InviteLink`, `find_valid` und `is_valid` wanderten von `chronos-domain` nach `chronos_core::invite_links` (Ziele als `Uuid`); `chronos_domain::invite_links` reicht Kennung und Gültigkeit weiter und behält die Operationen und den typisierten `InviteLinkTarget` (#444). Ebenso die Namensregel: `chronos_core::person_name::validate_person_name(name, field)`, `domain` delegiert (`display_name`). Erzeugen und Widerrufen (#444) kommen nach `domain` und nutzen die Typen aus `core`.
 
+## Termin-Zugang für Konten (#531)
+Tabelle und Prüfung für Konten, die über einen Termin-Gastlink Antworten übernehmen: siehe [Termine](termine.md#termin-zugang-einer-person-531). Entstehen soll er nur in `guest.claim` (#463).
+
 ## Stolpersteine
 - Tests mit Gästen, die Mitgliedschaften brauchen, müssen den Gast an einen gültigen Link binden (Hilfen in `teams.rs`, `team_list.rs`, `appointment_read.rs`, `message_list.rs`); eine rohe `membership`-Zeile ohne `guest`-Zeile zählt nicht.
 - Team in Tests löschen heißt `deleted_at` **und** `deletion_group_id` setzen (CHECK `team_deletion_state`).

@@ -472,3 +472,90 @@ async fn shared_lock_refuses_a_deleted_team(pool: PgPool) {
             .unwrap()
     );
 }
+
+#[sqlx::test]
+async fn membership_including_deleted_counts_own_rows_of_deleted_teams_without_inheritance(
+    pool: PgPool,
+) {
+    let person = insert_person(&pool).await;
+    let guest = insert_guest(&pool).await;
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, person)
+        .await
+        .unwrap();
+    teams::add_member(&mut conn, tree.soprano_one, guest)
+        .await
+        .unwrap();
+    teams::delete_team_tree(&mut conn, tree.club).await.unwrap();
+
+    let mut answers = Vec::new();
+    for (who, team) in [
+        (person, tree.club),
+        (person, tree.soprano_one),
+        (person, tree.strings),
+        (guest, tree.soprano_one),
+        (guest, tree.club),
+        (person, TeamId::new(Uuid::new_v4())),
+    ] {
+        answers.push(
+            teams::is_member_including_deleted(&mut conn, who, team)
+                .await
+                .unwrap(),
+        );
+    }
+
+    assert_eq!(answers, [false, true, false, true, false, false]);
+    assert!(
+        !teams::is_member(&mut conn, person, tree.soprano_one)
+            .await
+            .unwrap()
+    );
+}
+
+#[sqlx::test]
+async fn lock_deleted_team_needs_a_deleted_team_inside_the_retention_period(pool: PgPool) {
+    let person = insert_person(&pool).await;
+    let outsider = insert_person(&pool).await;
+    let tree = tree(&pool).await;
+    let mut conn = pool.acquire().await.unwrap();
+    teams::add_member(&mut conn, tree.club, person)
+        .await
+        .unwrap();
+    let living = teams::lock_deleted_team(&mut conn, person, tree.club)
+        .await
+        .unwrap();
+    let deleted = teams::delete_team_tree(&mut conn, tree.club).await.unwrap();
+
+    let found = teams::lock_deleted_team(&mut conn, person, tree.club)
+        .await
+        .unwrap()
+        .unwrap();
+    let not_member = teams::lock_deleted_team(&mut conn, outsider, tree.club)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE team SET deleted_at = now() - interval '29 days' WHERE id = $1")
+        .bind(tree.club.uuid())
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    let at_29 = teams::lock_deleted_team(&mut conn, person, tree.club)
+        .await
+        .unwrap();
+    sqlx::query("UPDATE team SET deleted_at = now() - interval '31 days' WHERE id = $1")
+        .bind(tree.club.uuid())
+        .execute(&mut *conn)
+        .await
+        .unwrap();
+    let at_31 = teams::lock_deleted_team(&mut conn, person, tree.club)
+        .await
+        .unwrap();
+
+    assert_eq!(living, None);
+    assert_eq!(found.name, "Verein");
+    assert_eq!(found.parent_team_id, None);
+    assert_eq!(found.deletion_group_id, deleted.group_id);
+    assert_eq!(not_member, None);
+    assert!(at_29.is_some());
+    assert_eq!(at_31, None);
+}

@@ -11,6 +11,10 @@ sources:
   - issue:#424
   - crates/domain/src/notifications/messages.rs
   - crates/chronos/tests/notification_messages.rs
+  - issue:#462
+  - crates/domain/src/notifications/members.rs
+  - crates/chronos/tests/notification_members.rs
+  - crates/chronos/tests/worker/members.rs
   - crates/domain/src/notifications/appointments.rs
   - crates/chronos/tests/notification_appointments.rs
   - crates/chronos/tests/worker/appointments.rs
@@ -28,6 +32,7 @@ sources:
   - issue:#388
   - issue:#394
   - issue:#395
+  - issue:#520
   - crates/channels/src/email.rs
   - crates/channels/src/email/tests.rs
   - crates/chronos/src/smtp_config.rs
@@ -51,7 +56,7 @@ sources:
   - docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
   - docs/req42/06-qualitaet/QA-004-zuverlaessige-benachrichtigung.md
 confidence: high
-last-verified: 2026-12-24
+last-verified: 2026-12-25
 ---
 
 # Zustellung (Tabelle `notification`)
@@ -133,6 +138,15 @@ pending, sending --mark_skipped--> skipped
 - **Tests:** `tests/notification_messages.rs` (Empfänger, Unter-Team ohne Vererbung, Autor ausgeschlossen, Wiederholung, eine Zeile je Nachricht, kein Text, gelöschte Nachricht und gelöschter Termin), `tests/worker/appointments.rs` (Ende-zu-Ende bis `sent`, Sprache de/en).
 - **Stolperstein:** Ein Testbinary braucht `use chronos_domain as _;`, sonst fehlt die Operation (`UnknownOperation`). Ist Port 54329 belegt, eigene Datenbank starten (siehe `nachrichten.md`).
 
+## Mitglieder-Ereignisse (#462)
+- **Planer** `MemberAddedPlanner`, `MemberRemovedPlanner`, `MemberLeftPlanner` in `domain/notifications/members.rs` (`register_planner!`). Ohne Vorarbeit im Worker: `planned_events()` kennt sie.
+- **Empfänger** (Annahme der Planung nach M-004, Vorschlag `proposals/2026-12-25-benachrichtigung-mitglieder-m004.md`): `team.member_added` die hinzugefügte Person; `team.member_removed` die entfernte Person und die übrigen **direkten** Mitglieder (`person_members_of`, keine Vererbung seit #481, daher auch keine „über Unter-Team“); `team.member_left` die übrigen direkten Mitglieder. Nie Gäste, nie `outbox.actor`. Gelöschtes Team: nichts geplant.
+- **Beitritt per Link:** Die beitretende Person bekommt die Meldung ebenfalls (M-004 „Linkbeitritt“ → betroffene Person). Wer ein Mitglied entfernt (auch sich selbst) oder geht, bekommt keine.
+- **Parameter:** `team_id`, `team`, `person` und `person_known` (Betroffene), `actor` und `actor_known`, `url` (`/teams/<id>`). Fehlt ein Anzeigename, sagen die Texte „Jemand“/„ein Mitglied“ (`*_known` als Selektor).
+- **Texte:** `notification-team-member-added|removed|left-title|body` in `i18n/{de,en}/notifications.ftl`; Parität sichert `catalog_parity`.
+- **Tests:** `tests/notification_members.rs` (Empfänger je Ereignis, Wiederholung, Gäste, Linkbeitritt, gelöschtes Team), `tests/worker/members.rs` (Sprache, Ende-zu-Ende bis `sent`, kein zweiter Versand).
+- **Stolperstein:** Ein Testbinary, das nur Operationen über den Rahmen ruft, braucht einen `use chronos_domain::…`, sonst fehlt `team.add_member` im Verzeichnis (`UnknownOperation`).
+
 ## Auswertung per SQL (#333)
 Nur für den Betreiber, ohne Operation und Oberfläche (Entscheidung PO 2026-12-18). Migration `20261223100000_notification_log_views.sql` legt zwei Sichten an; `chronos_app` darf nur lesen (die Default-Privilegien vergeben auch Schreibrechte auf Sichten, die Migration entzieht sie).
 
@@ -194,7 +208,7 @@ Entscheidung PO 2026-12-23 (Story #25): Die Einstellung wirkt auch auf geplante,
 - **Versand:** `notification.claim` ruft vor `claim_due` `skip_disabled` auf: ein `UPDATE … FROM notification_preference`, das fällige `pending`-Zeilen der angefragten Kanäle mit abgeschaltetem (Person, `kind`, Kanal) auf `skipped`/`channel_disabled` setzt, ohne `sending` und ohne `attempts`. Das gilt auch für Wiederholungszeilen und Rückfallzeilen. Der Kanal sieht solche Zeilen nie. Zeilen anderer Kanäle als der angefragten bleiben unberührt.
 - **Rückfall:** `insert_email_fallback` legt nichts an, wenn E-Mail für die `kind` der Zeile abgeschaltet ist oder deren `last_error` `channel_disabled` ist (Aufruf über `notification.settle` mit diesem Grund).
 - **Stolpersteine:** Ein Doc-Kommentar an `PlanSummary` oder die `DESCRIPTION` einer Operation ändert Schema-Snapshot und `frontend/packages/api`; deshalb blieben diese Texte unverändert. Zwischen `skip_disabled` und `claim_due` bleibt ein Zeitfenster von Millisekunden, in dem eine Abschaltung noch zu einem Versand führen kann.
-- **Bestätigungsmail** (`ChannelPolicy::UnconfirmedEmail`): Die Einstellung gilt auch hier (Ereignisart = `event.name`); eine `channel_disabled`-Zeile bekommt wie `no_target` die Parameter ohne Bestätigungslink (`without_confirmation_link`); `skip_disabled` gibt die Ids zurück, der Claim ruft `scrub_link` darauf auf.
+- **Bestätigungsmail** (`ChannelPolicy::UnconfirmedEmail`, #520): Sie ist eine Systemmail und nicht abschaltbar (PO 2026-12-25). Der Planer (`plan_recipient`) liest für sie keine Einstellung, `skip_disabled` überspringt Ereignisse mit `is_system_event` (`n.kind <> ALL($3)`), es entsteht nie `channel_disabled`. Gespeicherte Abweichungen in `notification_preference` werden ignoriert, nicht gelöscht. `scrub_link` wirkt nur noch bei Zeilen ohne Ziel (`no_target`).
 - **Tests:** `notification_plan.rs`, `notification_delivery.rs`, `worker/delivery.rs`.
 
 ## Kanäle des Workers (#478)
