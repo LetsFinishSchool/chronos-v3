@@ -1,6 +1,7 @@
 ---
 title: Zustellung (Tabelle notification)
 type: code
+description: "Tabelle `notification` mit Idempotenzschlüssel, `claim_due` mit `SKIP LOCKED` und Statusübergängen nur über `mark_*`."
 sources:
   - issue:#315
   - issue:#321

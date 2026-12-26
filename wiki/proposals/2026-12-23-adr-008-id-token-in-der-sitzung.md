@@ -1,5 +1,7 @@
 ---
 title: ADR-008: ID-Token verschlüsselt in der Sitzung halten
+type: proposal
+description: "ID-Token verschlüsselt halten, für `id_token_hint` beim Logout (#381)."
 datum: 2026-12-23
 betrifft: docs/arc42/09-entscheidungen/ADR-008-sitzung-und-gast-identitaet.md
 art: änderung

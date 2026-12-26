@@ -1,6 +1,7 @@
 ---
 title: Identity-Adapter (OIDC-Client und Mock)
 type: code
+description: "OIDC-Client (ring + reqwest) und Mock-Dienst `test-support`: Fehlerabbildung, Rollen aus dem ID-Token und Stolpersteine."
 sources:
   - issue:#307
   - issue:#157

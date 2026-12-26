@@ -1,6 +1,7 @@
 ---
 title: C4-Diagramme zu arc42
 type: concept
+description: "Excalidraw-Diagramme zu arc42 (Kontext, Container, Komponenten, Laufzeit, Verteilung), Generator und Lücken der Zeichnung."
 sources:
   - docs/arc42/diagramme/README.md
   - docs/arc42/03-kontext/

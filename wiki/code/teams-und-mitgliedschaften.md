@@ -1,6 +1,7 @@
 ---
 title: Teams und Mitgliedschaften (Datenmodell)
 type: code
+description: "Tabellen `team` und `membership`, Namensregel, Modul `chronos_domain::teams` und die Team-Operationen."
 sources:
   - issue:#411
   - issue:#92

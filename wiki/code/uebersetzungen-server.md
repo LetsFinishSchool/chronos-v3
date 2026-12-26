@@ -1,6 +1,7 @@
 ---
 title: Übersetzungen im Server (chronos-i18n)
 type: code
+description: "Crate `chronos-i18n` (Fluent, `Catalog`, Rückfall `de`, Paritätstest), `person.language` und Pflegestand der Bibliotheken."
 sources:
   - issue:#150
   - docs/arc42/09-entscheidungen/ADR-010-uebersetzungen-fluent.md

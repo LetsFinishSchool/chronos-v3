@@ -1,6 +1,7 @@
 ---
 title: Operationsrahmen (Minimalstand)
 type: code
+description: "`Frame`, `Operation`, `Context`, Geltungsbereiche, Probelauf, Verlauf und Outbox-Tabellen sowie `chronos schema`."
 sources:
   - issue:#411
   - issue:#101

@@ -1,6 +1,7 @@
 ---
 title: Änderungsverlauf lesen (history.list)
 type: code
+description: "Operation `history.list`: Eingabe, Berechtigung, Inhalt für Team und Termin, Abfrage mit `UNION ALL` und Stolpersteine."
 sources:
   - issue:#414
   - docs/arc42/08-konzepte/K-004-aenderungsverlauf-und-rueckgaengig.md

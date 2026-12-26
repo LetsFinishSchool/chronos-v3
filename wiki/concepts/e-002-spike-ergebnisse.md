@@ -1,6 +1,7 @@
 ---
 title: E-002 Spike: Lehren für Agentenläufe
 type: concept
+description: "Lehren aus dem E-002-Spike für künftige Agentenläufe (Ergebnisse in ADR-004)."
 sources:
   - docs/arc42/09-entscheidungen/ADR-004-sprache-und-laufzeit.md
   - docs/arc42/09-entscheidungen/E-002-spike-kriterien.md

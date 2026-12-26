@@ -1,6 +1,7 @@
 ---
 title: req42-Backlog (FA/F) und Überführung in GitHub-Issues
 type: concept
+description: "Unterschied zwischen req42-Anforderung (FA) und Feature (F), Überführung des Backlogs in GitHub-Issues und Stolpersteine."
 sources:
   - docs/req42/04-product-backlog/README.md
   - docs/req42/04-product-backlog/ticket-typen.md

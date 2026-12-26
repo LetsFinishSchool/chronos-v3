@@ -1,6 +1,7 @@
 ---
 title: Termine (Datenmodell)
 type: code
+description: "Tabelle `appointment`, Modul `appointments` und alle Termin-Operationen (anlegen, ändern, absagen, löschen, wiederherstellen, Zugang für Konten)."
 sources:
   - issue:#411
   - issue:#241

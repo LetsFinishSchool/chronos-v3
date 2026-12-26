@@ -1,5 +1,7 @@
 ---
 title: M-004 um „Team verlassen“ und die Meldung an die übrigen Mitglieder ergänzen
+type: proposal
+description: "M-004 um „Team verlassen“ und die Meldung an die übrigen Mitglieder ergänzen."
 datum: 2026-12-25
 betrifft: docs/req42/05-modelle/M-004-benachrichtigungsmatrix.md
 art: änderung

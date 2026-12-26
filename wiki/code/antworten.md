@@ -1,6 +1,7 @@
 ---
 title: Antworten (Datenmodell)
 type: code
+description: "Tabelle `response` (nur gegebene Antworten, „offen“ abgeleitet), Modul `responses` und die Operationen `response.set` und `response.summary`."
 sources:
   - issue:#300
   - issue:#301
