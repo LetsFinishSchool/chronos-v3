@@ -86,7 +86,7 @@ def collect():
         rel = path.relative_to(WIKI).as_posix()
         fields = parse_frontmatter(path.read_text(encoding="utf-8"))
         if fields is None:
-            problems.append(f"{rel}: Frontmatter fehlt")
+            problems.append(f"{rel}: Frontmatter fehlt oder nicht mit --- geschlossen")
             continue
         missing = [k for k in ("title", "type", "description") if not fields.get(k)]
         if missing:
