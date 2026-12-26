@@ -115,7 +115,7 @@ test.describe("Link aus der Bestätigungsmail (nachgebildetes API)", () => {
     const logins = await stayOnPageAtLogin(page);
     await page.goto(`${PATH}#token=${TOKEN}`);
     await expect(page.getByRole("status").filter({ hasText: "Weiterleitung zur Anmeldung …" })).toBeVisible();
-    expect(logins).toEqual([`/auth/login?return_to=${encodeURIComponent(PATH)}`]);
+    await expect.poll(() => logins).toEqual([`/auth/login?return_to=${encodeURIComponent(PATH)}`]);
     expect(logins.join()).not.toContain(TOKEN);
     expect(tokens).toEqual([]);
     expect(await stored(page)).toBe(TOKEN);
@@ -132,7 +132,7 @@ test.describe("Link aus der Bestätigungsmail (nachgebildetes API)", () => {
     const logins = await stayOnPageAtLogin(page);
     await open(page);
     await expect(page.getByRole("status").filter({ hasText: "Weiterleitung zur Anmeldung …" })).toBeVisible();
-    expect(logins).toEqual([`/auth/login?return_to=${encodeURIComponent(PATH)}`]);
+    await expect.poll(() => logins).toEqual([`/auth/login?return_to=${encodeURIComponent(PATH)}`]);
     expect(await stored(page)).toBe(TOKEN);
   });
 });
