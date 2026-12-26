@@ -23,6 +23,14 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  GuestClearEmailParams,
+  GuestClearEmailResult,
+  GuestPushSubscriptionAddParams,
+  GuestPushSubscriptionAddResult,
+  GuestPushSubscriptionRemoveParams,
+  GuestPushSubscriptionRemoveResult,
+  GuestSetEmailParams,
+  GuestSetEmailResult,
   HistoryListParams,
   HistoryListResult,
   InviteLinkCreateParams,
@@ -123,6 +131,10 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "guest.clear_email": { params: GuestClearEmailParams; result: GuestClearEmailResult };
+  "guest.push_subscription_add": { params: GuestPushSubscriptionAddParams; result: GuestPushSubscriptionAddResult };
+  "guest.push_subscription_remove": { params: GuestPushSubscriptionRemoveParams; result: GuestPushSubscriptionRemoveResult };
+  "guest.set_email": { params: GuestSetEmailParams; result: GuestSetEmailResult };
   "history.list": { params: HistoryListParams; result: HistoryListResult };
   "invite_link.create": { params: InviteLinkCreateParams; result: InviteLinkCreateResult };
   "invite_link.list": { params: InviteLinkListParams; result: InviteLinkListResult };
@@ -180,6 +192,10 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "guest.clear_email",
+  "guest.push_subscription_add",
+  "guest.push_subscription_remove",
+  "guest.set_email",
   "history.list",
   "invite_link.create",
   "invite_link.list",

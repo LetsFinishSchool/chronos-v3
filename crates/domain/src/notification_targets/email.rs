@@ -4,7 +4,7 @@
 
 use chronos_core::schema::JsonSchema;
 use chronos_core::{
-    Change, Context, Error, ErrorCode, Event, Mode, Operation, Scope, register_operation,
+    Change, Context, Error, ErrorCode, Event, Mode, Operation, PersonId, Scope, register_operation,
 };
 use serde::Deserialize;
 use serde_json::json;
@@ -46,6 +46,66 @@ fn email_error(reason: &str) -> Error {
         .with("reason", reason)
 }
 
+/// Setzt die Adresse von `person`, setzt die Bestätigung zurück und fordert die Bestätigungsmail
+/// an. Gemeinsam für `person.set_email` und `guest.set_email`; `action` ist der Name im Verlauf.
+pub(super) async fn set(
+    ctx: &mut Context<'_>,
+    person: PersonId,
+    action: &str,
+    address: &str,
+) -> Result<NotificationTargets, Error> {
+    let email = validate_email(address)?;
+    sqlx::query!(
+        "UPDATE person SET notify_email = $1, notify_email_confirmed_at = NULL WHERE id = $2",
+        email,
+        person.uuid()
+    )
+    .execute(ctx.db())
+    .await?;
+    ctx.record_change(Change {
+        bundle_id: None,
+        action: action.to_owned(),
+        object_kind: "person".to_owned(),
+        object_id: person.uuid(),
+        previous_state: None,
+        new_state: Some(json!({ "changed": ["email"] })),
+    })?;
+    // Ohne Adresse: der Verbraucher liest sie aus `person`, die Outbox bleibt frei davon.
+    ctx.emit(Event {
+        name: "person.email_changed".to_owned(),
+        payload: json!({ "id": person }),
+    })?;
+    super::confirmation::request(ctx, person).await?;
+    Ok(targets_of(ctx.db(), person).await?)
+}
+
+/// Entfernt Adresse und Bestätigung von `person`; ohne Adresse weder Verlauf noch Änderung.
+pub(super) async fn clear(
+    ctx: &mut Context<'_>,
+    person: PersonId,
+    action: &str,
+) -> Result<NotificationTargets, Error> {
+    let cleared = sqlx::query!(
+        "UPDATE person SET notify_email = NULL, notify_email_confirmed_at = NULL \
+         WHERE id = $1 AND notify_email IS NOT NULL",
+        person.uuid()
+    )
+    .execute(ctx.db())
+    .await?
+    .rows_affected();
+    if cleared > 0 {
+        ctx.record_change(Change {
+            bundle_id: None,
+            action: action.to_owned(),
+            object_kind: "person".to_owned(),
+            object_id: person.uuid(),
+            previous_state: None,
+            new_state: Some(json!({ "changed": ["email"] })),
+        })?;
+    }
+    Ok(targets_of(ctx.db(), person).await?)
+}
+
 #[derive(Deserialize, JsonSchema)]
 #[schemars(crate = "chronos_core::schema::schemars")]
 pub struct SetEmail {
@@ -68,29 +128,7 @@ impl Operation for EmailSet {
 
     async fn run(ctx: &mut Context<'_>, params: SetEmail) -> Result<NotificationTargets, Error> {
         let caller = ctx.principal().id();
-        let email = validate_email(&params.email)?;
-        sqlx::query!(
-            "UPDATE person SET notify_email = $1, notify_email_confirmed_at = NULL WHERE id = $2",
-            email,
-            caller.uuid()
-        )
-        .execute(ctx.db())
-        .await?;
-        ctx.record_change(Change {
-            bundle_id: None,
-            action: "person.set_email".to_owned(),
-            object_kind: "person".to_owned(),
-            object_id: caller.uuid(),
-            previous_state: None,
-            new_state: Some(json!({ "changed": ["email"] })),
-        })?;
-        // Ohne Adresse: der Verbraucher liest sie aus `person`, die Outbox bleibt frei davon.
-        ctx.emit(Event {
-            name: "person.email_changed".to_owned(),
-            payload: json!({ "id": caller }),
-        })?;
-        super::confirmation::request(ctx, caller).await?;
-        Ok(targets_of(ctx.db(), caller).await?)
+        set(ctx, caller, "person.set_email", &params.email).await
     }
 }
 register_operation!(EmailSet);
@@ -114,25 +152,7 @@ impl Operation for EmailClear {
 
     async fn run(ctx: &mut Context<'_>, _: ClearEmail) -> Result<NotificationTargets, Error> {
         let caller = ctx.principal().id();
-        let cleared = sqlx::query!(
-            "UPDATE person SET notify_email = NULL, notify_email_confirmed_at = NULL \
-             WHERE id = $1 AND notify_email IS NOT NULL",
-            caller.uuid()
-        )
-        .execute(ctx.db())
-        .await?
-        .rows_affected();
-        if cleared > 0 {
-            ctx.record_change(Change {
-                bundle_id: None,
-                action: "person.clear_email".to_owned(),
-                object_kind: "person".to_owned(),
-                object_id: caller.uuid(),
-                previous_state: None,
-                new_state: Some(json!({ "changed": ["email"] })),
-            })?;
-        }
-        Ok(targets_of(ctx.db(), caller).await?)
+        clear(ctx, caller, "person.clear_email").await
     }
 }
 register_operation!(EmailClear);
