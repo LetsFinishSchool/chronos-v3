@@ -16,7 +16,7 @@ Das Wiki ist **nicht verbindlich**. Was gilt, steht in [docs/](../docs/README.md
 
 | Pfad | Inhalt |
 |---|---|
-| `index.md` | Katalog aller Seiten mit je einer Zeile. Agenten lesen **zuerst** diese Datei. |
+| `index.md` | Katalog aller Seiten mit je einer Zeile. Agenten lesen **zuerst** diese Datei. Erzeugt und nicht eingecheckt: `python3 -I tools/wiki/build-index.py` baut sie aus dem Frontmatter (Hook `SessionStart`, opencode-Plugin), `--check` prüft die Pflichtfelder (CI). Nie von Hand ändern ([Grund](lessons/index-wird-erzeugt.md)). |
 | `log/` | Chronologisches Log, ein Eintrag pro Datei (konfliktfrei, siehe [log/README.md](log/README.md)): Was wurde wann aus welcher Quelle gelernt? |
 | `concepts/` | Fachliche und technische Begriffe, Domänenmodell, Glossar |
 | `code/` | Landkarte des Codes: Modul → Zweck, Einstiegspunkte, Stolperstellen (Rust, Frontend) |
@@ -31,7 +31,8 @@ Das Wiki ist **nicht verbindlich**. Was gilt, steht in [docs/](../docs/README.md
 ```markdown
 ---
 title: Kurzer Titel
-type: concept | code | decision | lesson | ticket
+type: concept | code | decision | lesson | ticket | status | proposal
+description: "Ein Satz für den Index, in Anführungszeichen, ohne Ticketliste."
 sources:                # woher stammt das? mindestens eine Angabe
   - docs/req42/README.md
   - rust-backend/src/events/mod.rs@0e7a609
@@ -42,12 +43,14 @@ supersedes:             # optional
 ---
 ```
 
+`title`, `type` und `description` sind Pflicht (auch bei Vorschlägen, dort mit `type: proposal`); der Index entsteht daraus, gruppiert nach `type` und sortiert nach Pfad. Die Beschreibung ist kurz und einzeilig. Ticketnummern und Einzelheiten gehören in den Seitentext, nicht in `description`. Ausgenommen sind `README.md`, `log/` und Vorlagen mit führendem Unterstrich.
+
 Regeln für Inhalte: kurz, verlinkt (`[[concepts/appointment]]`-artig als relative Markdown-Links), **jede Aussage hat eine Quelle**, und Code-Aussagen nennen Datei und Commit, weil Code sich ändert.
 
 ## Arbeitsabläufe
 
-1. **Ingest.** Neue Quelle (gemergtes Ticket, Session, Code-Änderung): relevante Seiten aktualisieren oder anlegen, `index.md` ergänzen, einen neuen Eintrag als Datei in `log/` anlegen.
-2. **Query.** Vor einer Aufgabe `index.md` lesen, passende Seiten laden, **gegen den Code prüfen**, wenn die Aufgabe davon abhängt (`last-verified` ist alt oder `confidence` niedrig). Hat die Antwort bleibenden Wert, als Seite zurückschreiben.
+1. **Ingest.** Neue Quelle (gemergtes Ticket, Session, Code-Änderung): relevante Seiten aktualisieren oder anlegen, `description` im Frontmatter pflegen (der Index folgt daraus), einen neuen Eintrag als Datei in `log/` anlegen.
+2. **Query.** Vor einer Aufgabe `index.md` lesen (fehlt sie, mit `python3 -I tools/wiki/build-index.py` erzeugen), passende Seiten laden, **gegen den Code prüfen**, wenn die Aufgabe davon abhängt (`last-verified` ist alt oder `confidence` niedrig). Hat die Antwort bleibenden Wert, als Seite zurückschreiben.
 3. **Lint.** Regelmäßig (Steward/Nightly): tote Links, Seiten ohne `sources`, veraltetes `last-verified`, Widersprüche zu `docs/`, verwaiste Seiten. Ergebnis in `status/`.
 4. **Promote.** Ein Agent hält etwas für verbindlich (Anforderung, Architekturänderung, Widerspruch zu `docs/`)? Er schreibt einen Vorschlag nach `proposals/` ([Vorlage](proposals/_vorlage.md)) und ändert `docs/` **nicht**.
 
