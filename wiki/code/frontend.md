@@ -17,9 +17,10 @@ sources:
   - frontend/e2e/team-members.spec.ts
   - issue:#332
   - issue:#441
+  - issue:#537
+  - frontend/e2e/email-confirm.spec.ts
   - frontend/app/src/routes/profil/email-bestaetigen/+page.svelte
   - frontend/app/src/lib/profile/email-confirmation.ts
-  - frontend/e2e/email-confirm.spec.ts
   - issue:#485
   - frontend/app/src/lib/components/MessageBubble.svelte
   - frontend/app/src/lib/components/CounterTextArea.svelte
@@ -178,7 +179,7 @@ sources:
   - frontend/scripts/bundle-size.mjs
   - i18n/de/guest.ftl
 confidence: hoch
-last-verified: 2026-12-25
+last-verified: 2026-12-26
 ---
 
 # Frontend-Gerüst (#103), Tests (#116), API-Paket (#117, #142) und Teamseite (#97)
@@ -586,3 +587,5 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - Deaktivierte Einträge bleiben fokussierbar (`aria-disabled`), lösen aber nichts aus. Escape ruft `preventDefault`, damit ein umgebender Dialog nicht mitschließt.
 - Der Vorschau-Name eines Buttons darf nicht „deaktiviert“/„lädt“ enthalten (`preview.spec.ts` prüft Tab-Reihenfolge darauf).
 - Stolperstein bei hoher Last: `vitest run` braucht dann Minuten ohne Ausgabe (Transform); nicht abbrechen.
+- **Unstetigkeit bei `stayOnPageAtLogin` (#537):** Der Test „abgelaufene Sitzung (401 beim Bestätigen)“ in `email-confirm.spec.ts` scheiterte in der CI beim ersten Versuch (`logins` war `[]`, obwohl der Hinweis „Weiterleitung zur Anmeldung …“ schon sichtbar war). Vermutete Ursache (aus dem Code abgeleitet, nicht lokal reproduziert): `unauthenticated()` in `session-controller.ts` setzt den Status `redirecting` und ruft sofort `navigate` auf; die Anfrage erreicht den Route-Handler von `stayOnPageAtLogin` aber erst über Playwrights asynchronen Round-Trip. Eine direkte Prüfung der Liste `logins` liest einen Zustand außerhalb der Seite ohne zu warten. Behoben mit `await expect.poll(() => logins).toEqual([...])` (so auch in `auth.spec.ts` und `team-join.spec.ts`); gleiches Muster im Test „nicht angemeldet“ mit angepasst. **Regel:** Listen, die Route-Handler füllen, nie sofort prüfen, immer `expect.poll`. Der Fehlschlag vor der Änderung wurde nicht lokal nachgestellt; nach der Änderung bestanden dreimal 30 Wiederholungen mit 4 Workern.
+- **Stolperstein Port 4318 mit fremdem Server (#537):** `reuseExistingServer` ist außerhalb der CI an. Lauscht in einem anderen Worktree schon ein `chronos serve` auf 4318, startet Playwright keinen eigenen Server, sondern testet gegen den fremden (andere Datenbank). Die Tests mit `psql`-Prüfung scheitern dann irreführend (z. B. leere Mitgliedschaft, Fehler erst im `finally`). Vor Läufen `ss -ltnp | grep 4318` prüfen; zum lokalen Prüfen den Port in `playwright.config.ts` und `e2e/support/appointment-detail.ts` vorübergehend ändern und danach zurücksetzen. `frontend/e2e/support/appointment-detail.ts` und mehrere Specs haben 4318 fest.
