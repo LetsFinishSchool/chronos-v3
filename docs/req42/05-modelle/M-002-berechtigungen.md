@@ -17,14 +17,18 @@ Alle Mitglieder eines Teams sind gleichberechtigt. Labels ([F-007](https://githu
 |---|---|
 | Team, Termine, Veranstaltungen, Terminfindungen des Teams lesen, anlegen, ändern, absagen | jedes Mitglied des Teams |
 | Mitglieder einladen, Einladungslink erzeugen/widerrufen | jedes Mitglied |
-| Mitglieder entfernen, Team löschen | jedes Mitglied; jede Änderung steht mit Akteur im Änderungsverlauf |
+| Mitglieder entfernen, Team löschen | jedes Mitglied; jede Änderung steht mit Akteur im Änderungsverlauf; das letzte Mitglied kann nicht entfernt werden (Team löschen ist möglich) |
+| Team verlassen | jedes Mitglied selbst, außer dem letzten Mitglied |
+| Mitglied zu einem Unter-Team hinzufügen | jedes Mitglied des Unter-Teams; nur Personen, die Mitglied des Oberteams sind |
 | Unter-Team anlegen | jedes Mitglied des übergeordneten Teams |
-| Auf Termin antworten, Nachricht schreiben | eingeladene Mitglieder und Personen mit gültigem Link |
+| Auf Termin antworten, Nachricht schreiben | eingeladene Mitglieder; Gäste mit gültigem Link nur die eigene Antwort, Nachrichten später |
 | Eigene Antwort, Einstellungen, Feed-Link ändern | nur die Person selbst |
 
 **Keine Vererbung:** Zwischen Teams wird Mitgliedschaft nicht vererbt, weder nach oben noch nach unten. Sie gilt nur für das Team selbst, auch die Gast-Mitgliedschaft über Einladungslink. Stattdessen gilt eine **Voraussetzung**: Wer Mitglied eines Unter-Teams werden will, muss Mitglied des Oberteams sein. Ausnahme sind Gäste über einen Gast-Link, sie brauchen keine Mitgliedschaft im Oberteam.
 
 **Hinzufügen:** Personen werden direkt nur zu Unter-Teams hinzugefügt (Voraussetzung: Mitglied des Oberteams). Zu Wurzel-Teams kommen Personen nur per Einladungslink.
+
+**Mitgliederliste:** Sie zeigt nur die direkten Mitglieder und die Team-Gäste. Jeder Eintrag ist entfernbar, außer dem letzten Mitglied.
 
 **Sichtbarkeit von Unter-Teams:** Mitglieder eines Teams sehen im Team-Baum zusätzlich Namen und Platz aller Unter-Teams beliebiger Tiefe, auch wenn sie dort nicht Mitglied sind. Weitere Inhalte (Termine, Mitglieder, Veranstaltungen) und alle Aktionen bleiben den Mitgliedern des jeweiligen Teams vorbehalten. Gäste sehen nur das Team, für das sie eingeladen wurden.
 

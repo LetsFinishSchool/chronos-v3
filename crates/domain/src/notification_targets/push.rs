@@ -2,7 +2,9 @@
 //! gespeichert, aber nie ausgegeben und nie in den Verlauf geschrieben.
 
 use chronos_core::schema::JsonSchema;
-use chronos_core::{Change, Context, Error, ErrorCode, Mode, Operation, Scope, register_operation};
+use chronos_core::{
+    Change, Context, Error, ErrorCode, Mode, Operation, PersonId, Scope, register_operation,
+};
 use serde::{Deserialize, Serialize};
 use serde_json::json;
 use uuid::Uuid;
@@ -65,6 +67,79 @@ pub struct PushSubscriptionAdded {
     pub id: Uuid,
 }
 
+/// Speichert ein Abo für `person` mit Grenze und Besitzprüfung. Gemeinsam für
+/// `push_subscription.add` und `guest.push_subscription_add`; `action` ist der Name im Verlauf.
+pub(super) async fn add(
+    ctx: &mut Context<'_>,
+    person: PersonId,
+    action: &str,
+    params: AddPushSubscription,
+) -> Result<PushSubscriptionAdded, Error> {
+    let endpoint = endpoint(&params.endpoint)?;
+    let p256dh = key("p256dh", &params.p256dh)?;
+    let auth = key("auth", &params.auth)?;
+    let user_agent: String = params
+        .user_agent
+        .chars()
+        .take(USER_AGENT_MAX_CHARS)
+        .collect();
+
+    // Die Personenzeile serialisiert gleichzeitige Aufrufe derselben Person, damit die
+    // Grenze nicht durch zwei parallele `add` überschritten wird.
+    sqlx::query!(
+        "SELECT id FROM person WHERE id = $1 FOR UPDATE",
+        person.uuid()
+    )
+    .fetch_one(ctx.db())
+    .await?;
+    let known = sqlx::query_scalar!(
+        r#"SELECT count(*) > 0 AS "known!" FROM push_subscription WHERE endpoint = $1 AND person = $2"#,
+        endpoint,
+        person.uuid()
+    )
+    .fetch_one(ctx.db())
+    .await?;
+    if !known {
+        let count = sqlx::query_scalar!(
+            r#"SELECT count(*) AS "count!" FROM push_subscription WHERE person = $1"#,
+            person.uuid()
+        )
+        .fetch_one(ctx.db())
+        .await?;
+        if count >= MAX_SUBSCRIPTIONS_PER_PERSON {
+            return Err(invalid("endpoint", "limit_reached")
+                .with("max", MAX_SUBSCRIPTIONS_PER_PERSON.to_string()));
+        }
+    }
+    // Der Unique-Index auf `endpoint` entscheidet auch zwischen zwei Personen: Wer
+    // zweiter kommt, aktualisiert nichts und bekommt keine Zeile zurück.
+    let id = sqlx::query_scalar!(
+        "INSERT INTO push_subscription (person, endpoint, p256dh, auth, user_agent) \
+         VALUES ($1, $2, $3, $4, $5) \
+         ON CONFLICT (endpoint) DO UPDATE \
+         SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, user_agent = EXCLUDED.user_agent \
+         WHERE push_subscription.person = EXCLUDED.person \
+         RETURNING id",
+        person.uuid(),
+        endpoint,
+        p256dh,
+        auth,
+        user_agent
+    )
+    .fetch_optional(ctx.db())
+    .await?
+    .ok_or_else(|| invalid("endpoint", "taken"))?;
+    ctx.record_change(Change {
+        bundle_id: None,
+        action: action.to_owned(),
+        object_kind: "push_subscription".to_owned(),
+        object_id: id,
+        previous_state: None,
+        new_state: Some(json!({ "changed": ["endpoint", "keys", "user_agent"] })),
+    })?;
+    Ok(PushSubscriptionAdded { id })
+}
+
 pub struct PushSubscriptionAdd;
 
 impl Operation for PushSubscriptionAdd {
@@ -83,69 +158,7 @@ impl Operation for PushSubscriptionAdd {
         params: AddPushSubscription,
     ) -> Result<PushSubscriptionAdded, Error> {
         let caller = ctx.principal().id();
-        let endpoint = endpoint(&params.endpoint)?;
-        let p256dh = key("p256dh", &params.p256dh)?;
-        let auth = key("auth", &params.auth)?;
-        let user_agent: String = params
-            .user_agent
-            .chars()
-            .take(USER_AGENT_MAX_CHARS)
-            .collect();
-
-        // Die Personenzeile serialisiert gleichzeitige Aufrufe derselben Person, damit die
-        // Grenze nicht durch zwei parallele `add` überschritten wird.
-        sqlx::query!(
-            "SELECT id FROM person WHERE id = $1 FOR UPDATE",
-            caller.uuid()
-        )
-        .fetch_one(ctx.db())
-        .await?;
-        let known = sqlx::query_scalar!(
-            r#"SELECT count(*) > 0 AS "known!" FROM push_subscription WHERE endpoint = $1 AND person = $2"#,
-            endpoint,
-            caller.uuid()
-        )
-        .fetch_one(ctx.db())
-        .await?;
-        if !known {
-            let count = sqlx::query_scalar!(
-                r#"SELECT count(*) AS "count!" FROM push_subscription WHERE person = $1"#,
-                caller.uuid()
-            )
-            .fetch_one(ctx.db())
-            .await?;
-            if count >= MAX_SUBSCRIPTIONS_PER_PERSON {
-                return Err(invalid("endpoint", "limit_reached")
-                    .with("max", MAX_SUBSCRIPTIONS_PER_PERSON.to_string()));
-            }
-        }
-        // Der Unique-Index auf `endpoint` entscheidet auch zwischen zwei Personen: Wer
-        // zweiter kommt, aktualisiert nichts und bekommt keine Zeile zurück.
-        let id = sqlx::query_scalar!(
-            "INSERT INTO push_subscription (person, endpoint, p256dh, auth, user_agent) \
-             VALUES ($1, $2, $3, $4, $5) \
-             ON CONFLICT (endpoint) DO UPDATE \
-             SET p256dh = EXCLUDED.p256dh, auth = EXCLUDED.auth, user_agent = EXCLUDED.user_agent \
-             WHERE push_subscription.person = EXCLUDED.person \
-             RETURNING id",
-            caller.uuid(),
-            endpoint,
-            p256dh,
-            auth,
-            user_agent
-        )
-        .fetch_optional(ctx.db())
-        .await?
-        .ok_or_else(|| invalid("endpoint", "taken"))?;
-        ctx.record_change(Change {
-            bundle_id: None,
-            action: "push_subscription.add".to_owned(),
-            object_kind: "push_subscription".to_owned(),
-            object_id: id,
-            previous_state: None,
-            new_state: Some(json!({ "changed": ["endpoint", "keys", "user_agent"] })),
-        })?;
-        Ok(PushSubscriptionAdded { id })
+        add(ctx, caller, "push_subscription.add", params).await
     }
 }
 register_operation!(PushSubscriptionAdd);
@@ -192,6 +205,19 @@ async fn delete_subscription(
     Ok(removed)
 }
 
+/// Entfernt ein Abo von `person`; fremde und unbekannte Abos sind beide `not_found`.
+pub(super) async fn remove(
+    ctx: &mut Context<'_>,
+    person: PersonId,
+    action: &str,
+    id: Uuid,
+) -> Result<PushSubscriptionRemoved, Error> {
+    if !delete_subscription(ctx, id, Some(person.uuid()), action).await? {
+        return Err(Error::not_found());
+    }
+    Ok(PushSubscriptionRemoved { id })
+}
+
 pub struct PushSubscriptionRemove;
 
 impl Operation for PushSubscriptionRemove {
@@ -209,11 +235,8 @@ impl Operation for PushSubscriptionRemove {
         ctx: &mut Context<'_>,
         params: RemovePushSubscription,
     ) -> Result<PushSubscriptionRemoved, Error> {
-        let caller = ctx.principal().id().uuid();
-        if !delete_subscription(ctx, params.id, Some(caller), "push_subscription.remove").await? {
-            return Err(Error::not_found());
-        }
-        Ok(PushSubscriptionRemoved { id: params.id })
+        let caller = ctx.principal().id();
+        remove(ctx, caller, "push_subscription.remove", params.id).await
     }
 }
 register_operation!(PushSubscriptionRemove);

@@ -24,7 +24,7 @@ Maßgebliche Liste der Fachbegriffe (Begriffe deutsch, Oberfläche deutsch/engli
 | Rückmeldung | Antwort: zugesagt, abgesagt, zeitweise, offen | `response` |
 | Zeitweise | Teilnahme nur für einen Teil des Termins | – |
 | Terminfindung | Abstimmung über mehrere Terminvorschläge | `poll` |
-| Einladungslink | URL mit Token, die Zugang ohne Konto gibt | `invite link` |
+| Einladungslink | URL mit Token für einen Termin oder ein Team; gibt Zugang ohne Konto, der Team-Link erlaubt auch den Beitritt mit Konto | `invite link` |
 | Gast | Person ohne Konto, die über einen Link antwortet | `guest` |
 | Benachrichtigung | Meldung zu einem Ereignis über einen Kanal | `notification` |
 | Kanal | Web Push, E-Mail, optional Messenger | `channel` |

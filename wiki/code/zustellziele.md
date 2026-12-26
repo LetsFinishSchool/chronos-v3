@@ -20,8 +20,11 @@ sources:
   - crates/chronos/migrations/20261223000002_email_confirmation.sql
   - crates/chronos/tests/email_confirmation.rs
   - crates/chronos/tests/worker/email_confirmation.rs
+  - issue:#522
+  - crates/domain/src/notification_targets/guest.rs
+  - crates/chronos/tests/guest_notification_targets.rs
 confidence: hoch
-last-verified: 2026-12-23
+last-verified: 2026-12-25
 ---
 
 # Zustellziele einer Person (#328)
@@ -53,3 +56,11 @@ Wohin Benachrichtigungen gehen: eine E-Mail-Adresse und beliebig viele Push-Abos
 - **Texte und Link:** `notification-person-email-confirmation-requested-title|body` in `i18n/{de,en}/notifications.ftl`. Der Renderer bekommt mit `with_public_url` (Worker: `CHRONOS_PUBLIC_URL`, im Helm-Chart schon gesetzt) das Argument `public_url`; der Text setzt `{ $public_url }{ $url }` zusammen. Ohne die Variable enthielte die Mail einen relativen Link.
 - **Tests:** `tests/email_confirmation.rs` (Operationen, Rate-Limit, Token), `tests/worker/email_confirmation.rs` (Ende zu Ende mit Test-Kanal, nichts anderes an die unbestätigte Adresse, Token nur bis zum Versand, Fehlversand, Adresse vor Versand geändert).
 - **Stolperstein:** Ein zweiter, noch gültiger Link bleibt nach der Bestätigung durch den ersten gültig, solange die Adresse gleich ist.
+
+## Gast-Operationen (#522)
+- **`guest.set_email`, `guest.clear_email`, `guest.push_subscription_add`, `guest.push_subscription_remove`** (`notification_targets/guest.rs`), `Scope::Participant`. Gleiche Parameter und Ausgaben wie die Konto-Operationen; die Logik liegt geteilt in `email::set|clear` und `push::add|remove` (der Verlaufsname wird übergeben: `guest.*`).
+- **Gast-Prüfung `guest(ctx)`:** Kind `Guest` **und** Link am Principal **und** `guest`-Zeile zu diesem Link **und** `invite_links::is_valid`. Alles andere (Person, Betreiber, Regel, Test-Gast ohne Link, abgelaufener/widerrufener Link, anonymisierter Gast) ist `not_found`. Tests brauchen deshalb Gäste aus `GuestStore::join`+`resolve`, nicht `Frame::test_actor(Guest)`.
+- Die Konto-Operationen (`person.*`, `push_subscription.*`) lehnen Gäste weiter ab (`not_found`); die Gast-Operationen lehnen Personen ab.
+- Adresse unbestätigt bis zur Bestätigung; `guest.set_email` fordert die Bestätigungsmail an (wie `person.set_email`). **Offene Lücke:** `person.confirm_email` ist `Authenticated`, ein Gast kann den Link der Mail also noch nicht einlösen. Kein Task der Story #502 deckt das ab; Rückfrage an den PO.
+- Verlauf: Akteur ist die Gast-Person (`history.actor`), Aktionen `guest.set_email|clear_email|push_subscription_add|push_subscription_remove`; Adresse und Schlüssel stehen nie darin.
+- Tests: `crates/chronos/tests/guest_notification_targets.rs` (12).
