@@ -124,7 +124,10 @@ test.describe("Nachrichten im Termin-Detail", () => {
       insertHistory(fixture.id, personOf(fixture.team.id), 55);
       await openDetail(page, fixture);
       await input(page).fill("Zu früh");
+      // Erst nach der Antwort des Servers freigeben: Sonst hängt es vom Zufall ab, ob die erste Seite die Nachricht schon enthält.
+      const posted = page.waitForResponse((response) => response.url().endsWith("/message.post") && response.ok());
       await send(page).click();
+      await posted;
       release();
       await expect(section(page).getByText("Zu früh", { exact: true })).toBeVisible();
       await expect(section(page).getByRole("button", { name: "Ältere laden" })).toBeVisible();
