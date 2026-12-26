@@ -13,6 +13,8 @@ sources:
   - frontend/e2e/components/action-menu.spec.ts
   - issue:#459
   - issue:#461
+  - issue:#525
+  - frontend/e2e/story-appointment-change.spec.ts
   - frontend/app/src/lib/teams/MemberAddDialog.svelte
   - frontend/e2e/team-member-add.spec.ts
   - frontend/app/src/routes/teams/[id]/+page.svelte
@@ -594,6 +596,7 @@ Vorlage `designs/entwurf/richtung-a/`. Ersetzt `AppBar.svelte`; Dateien in `src/
 - Stolperstein bei hoher Last: `vitest run` braucht dann Minuten ohne Ausgabe (Transform); nicht abbrechen.
 - **Unstetigkeit bei `stayOnPageAtLogin` (#537):** Der Test „abgelaufene Sitzung (401 beim Bestätigen)“ in `email-confirm.spec.ts` scheiterte in der CI beim ersten Versuch (`logins` war `[]`, obwohl der Hinweis „Weiterleitung zur Anmeldung …“ schon sichtbar war). Vermutete Ursache (aus dem Code abgeleitet, nicht lokal reproduziert): `unauthenticated()` in `session-controller.ts` setzt den Status `redirecting` und ruft sofort `navigate` auf; die Anfrage erreicht den Route-Handler von `stayOnPageAtLogin` aber erst über Playwrights asynchronen Round-Trip. Eine direkte Prüfung der Liste `logins` liest einen Zustand außerhalb der Seite ohne zu warten. Behoben mit `await expect.poll(() => logins).toEqual([...])` (so auch in `auth.spec.ts` und `team-join.spec.ts`); gleiches Muster im Test „nicht angemeldet“ mit angepasst. **Regel:** Listen, die Route-Handler füllen, nie sofort prüfen, immer `expect.poll`. Der Fehlschlag vor der Änderung wurde nicht lokal nachgestellt; nach der Änderung bestanden dreimal 30 Wiederholungen mit 4 Workern.
 - **Stolperstein Port 4318 mit fremdem Server (#537):** `reuseExistingServer` ist außerhalb der CI an. Lauscht in einem anderen Worktree schon ein `chronos serve` auf 4318, startet Playwright keinen eigenen Server, sondern testet gegen den fremden (andere Datenbank). Die Tests mit `psql`-Prüfung scheitern dann irreführend (z. B. leere Mitgliedschaft, Fehler erst im `finally`). Vor Läufen `ss -ltnp | grep 4318` prüfen; zum lokalen Prüfen den Port in `playwright.config.ts` und `e2e/support/appointment-detail.ts` vorübergehend ändern und danach zurücksetzen. `frontend/e2e/support/appointment-detail.ts` und mehrere Specs haben 4318 fest.
+- **Menü per Tastatur öffnen (#525):** `AppointmentActions.toggle()` setzt den Fokus auf den ersten Menüeintrag erst nach `await tick()`. Ein `Enter` direkt nach dem öffnenden `Enter` trifft dann noch den Auslöser und schließt das Menü wieder (unsteter Test „Tastatur: Bearbeiten und Entfallenlassen“). Specs warten vor der nächsten Taste mit `expect(menuitem).toBeFocused()`. Zum belegten Port 4318 siehe die Stolpersteine darüber.
 
 ## Nachrichten im Termin-Detail (#486, S73)
 
