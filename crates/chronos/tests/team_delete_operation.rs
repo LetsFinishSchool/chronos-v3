@@ -141,7 +141,7 @@ async fn member_deletes_a_root_with_two_levels_below_it(pool: PgPool) {
     assert_eq!(
         listed,
         json!({ "teams": [{
-            "id": other, "name": "Band", "parent_team_id": null, "member": true
+            "id": other, "name": "Band", "parent_team_id": null
         }] })
     );
     for team in [root, child, grandchild] {

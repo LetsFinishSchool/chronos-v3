@@ -6,7 +6,7 @@ export type TeamNode = {
   /** Namen der Oberteams von der Wurzel abwärts. */
   ancestors: string[];
   children: TeamNode[];
-  /** Anzahl aller Unter-Teams beliebiger Tiefe, auch ohne Mitgliedschaft. */
+  /** Anzahl aller Unter-Teams beliebiger Tiefe. */
   descendantCount: number;
 };
 

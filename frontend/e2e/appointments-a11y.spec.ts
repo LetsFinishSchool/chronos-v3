@@ -4,7 +4,7 @@ import { expectNoA11yViolations } from "./support/axe";
 const APPOINTMENT_LIST = "**/api/v1/operations/appointment.list";
 const APPOINTMENT_GET = "**/api/v1/operations/appointment.get";
 const TEAM_LIST = "**/api/v1/operations/team.list";
-const TEAMS = [{ id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true }];
+const TEAMS = [{ id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null }];
 const ZONE = "Europe/Berlin";
 
 function json(route: Route, body: unknown, status = 200) {

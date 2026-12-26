@@ -9,15 +9,15 @@ const team = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik" };
 
 describe("listTeams", () => {
   it("liefert die Teams aus team.list", async () => {
-    const entry = { ...team, parent_team_id: null, member: true };
+    const entry = { ...team, parent_team_id: null };
     const fetch = vi.fn().mockResolvedValue(reply({ teams: [entry] }));
     expect(await listTeams({ fetch })).toEqual([entry]);
     expect(fetch.mock.calls[0]![0]).toBe("/api/v1/operations/team.list");
   });
 
-  it("behält Unter-Teams ohne Mitgliedschaft", async () => {
-    const parent = { ...team, parent_team_id: null, member: true };
-    const child = { id: "0190a1b2-0000-7000-8000-000000000043", name: "Licht", parent_team_id: team.id, member: false };
+  it("behält Unter-Teams", async () => {
+    const parent = { ...team, parent_team_id: null };
+    const child = { id: "0190a1b2-0000-7000-8000-000000000043", name: "Licht", parent_team_id: team.id };
     const fetch = vi.fn().mockResolvedValue(reply({ teams: [parent, child] }));
     expect(await listTeams({ fetch })).toEqual([parent, child]);
   });

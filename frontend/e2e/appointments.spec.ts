@@ -144,7 +144,7 @@ test.describe("Terminliste mit dem echten Server", () => {
 });
 
 test.describe("Zustände der Terminliste", () => {
-  const team = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true };
+  const team = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null };
 
   test("Leer ohne Team: Hinweis und „Zu den Teams“, keine Karte und kein Link zu Vergangenen", async ({ page }) => {
     await page.route(APPOINTMENT_LIST, (route) => json(route, { appointments: [], truncated: false }));

@@ -3,7 +3,7 @@ import { mockSession } from "./support/auth";
 import { chain, createTeamViaApi, entry, treeOutline, uniqueName, type TeamEntry } from "./support/teams";
 
 const LIST = "**/api/v1/operations/team.list";
-const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null, member: true };
+const technik = { id: "0190a1b2-0000-7000-8000-000000000042", name: "Technik", parent_team_id: null };
 
 function json(route: Route, body: unknown, status = 200) {
   return route.fulfill({ status, contentType: "application/json", body: JSON.stringify(body) });
@@ -26,7 +26,7 @@ test.describe("Teamliste", () => {
   });
 
   test("gefüllter Zustand zeigt die Teams", async ({ page }) => {
-    await listReturns(page, [technik, { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis", parent_team_id: null, member: true }]);
+    await listReturns(page, [technik, { id: "0190a1b2-0000-7000-8000-000000000043", name: "Jugendkreis", parent_team_id: null }]);
     await page.goto("/teams");
 
     await expect(page.getByRole("listitem")).toHaveText(["Technik", "Jugendkreis"]);
@@ -309,8 +309,8 @@ test.describe("Team anlegen", () => {
 });
 
 const RENAME = "**/api/v1/operations/team.rename";
-const alpha = { id: "0190a1b2-0000-7000-8000-000000000071", name: "Alpha", parent_team_id: null, member: true };
-const beta = { id: "0190a1b2-0000-7000-8000-000000000072", name: "Beta", parent_team_id: null, member: true };
+const alpha = { id: "0190a1b2-0000-7000-8000-000000000071", name: "Alpha", parent_team_id: null };
+const beta = { id: "0190a1b2-0000-7000-8000-000000000072", name: "Beta", parent_team_id: null };
 
 async function openRename(page: Page, teamName: string) {
   await page.getByRole("button", { name: `Team ${teamName} umbenennen` }).click();
@@ -569,9 +569,9 @@ test.describe("Unter-Team anlegen", () => {
 
     const names = [rootName, childName, grandchildName];
     expect((await treeOutline(page)).filter((row) => names.includes(row.name))).toEqual([
-      { depth: 0, name: rootName, notMember: false, canRename: true },
-      { depth: 1, name: childName, notMember: false, canRename: true },
-      { depth: 2, name: grandchildName, notMember: false, canRename: true },
+      { depth: 0, name: rootName, canRename: true },
+      { depth: 1, name: childName, canRename: true },
+      { depth: 2, name: grandchildName, canRename: true },
     ]);
 
     await page.reload();
@@ -579,14 +579,14 @@ test.describe("Unter-Team anlegen", () => {
     expect((await treeOutline(page)).filter((row) => names.includes(row.name)).map((row) => row.depth)).toEqual([0, 1, 2]);
   });
 
-  test("der Name der Aktion nennt das Team; Zeilen ohne Mitgliedschaft haben keine", async ({ page }) => {
-    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1)]);
+  test("der Name der Aktion nennt das Team", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1), entry(3, "Gruppe Wölfe", 1)]);
     await page.goto("/teams");
 
-    await expect(page.getByRole("button", { name: /^Unter-Team von .* anlegen$/ })).toHaveText(["", ""]);
+    await expect(page.getByRole("button", { name: /^Unter-Team von .* anlegen$/ })).toHaveText(["", "", ""]);
     await expect(page.getByRole("button", { name: "Unter-Team von Jugendkreis anlegen" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Unter-Team von Gruppe Wölfe anlegen" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Unter-Team von Gruppe Füchse anlegen" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Unter-Team von Gruppe Füchse anlegen" })).toBeVisible();
   });
 
   test("der Server bekommt Oberteam und getrimmten Namen", async ({ page }) => {
@@ -649,7 +649,7 @@ test.describe("Unter-Team anlegen", () => {
   test("Serverfehler erscheint im Dialog, Name bleibt, zweiter Versuch gelingt", async ({ page }) => {
     const created = { id: "0190a1b2-0000-7000-8000-000000000099", name: "Neu", parent_team_id: alpha.id };
     let lists = 0;
-    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [alpha, { ...created, member: true }, beta] }));
+    await page.route(LIST, (route) => json(route, { teams: ++lists === 1 ? [alpha, beta] : [alpha, created, beta] }));
     let calls = 0;
     await page.route(CREATE, (route) => (++calls === 1 ? json(route, { code: "internal", params: {} }, 500) : json(route, created)));
     await page.goto("/teams");
@@ -745,10 +745,10 @@ test.describe("Team-Baum", () => {
 
     const mine = (await treeOutline(page)).filter((row) => names.includes(row.name));
     expect(mine).toEqual([
-      { depth: 0, name: names[0], notMember: false, canRename: true },
-      { depth: 1, name: names[1], notMember: false, canRename: true },
-      { depth: 2, name: names[2], notMember: false, canRename: true },
-      { depth: 1, name: names[3], notMember: false, canRename: true },
+      { depth: 0, name: names[0], canRename: true },
+      { depth: 1, name: names[1], canRename: true },
+      { depth: 2, name: names[2], canRename: true },
+      { depth: 1, name: names[3], canRename: true },
     ]);
   });
 
@@ -772,22 +772,6 @@ test.describe("Team-Baum", () => {
       "0:Waise",
       "1:Waisenkind",
     ]);
-  });
-
-  test("Zeilen ohne Mitgliedschaft tragen die Kennzeichnung als Text und haben keine Umbenennen-Aktion", async ({ page }) => {
-    await listReturns(page, [entry(1, "Jugendkreis", null), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1), entry(4, "Fremdes Team", null, false)]);
-    await page.goto("/teams");
-    await expect(page.getByRole("button", { name: "Team Jugendkreis umbenennen" })).toBeVisible();
-
-    expect(await treeOutline(page)).toEqual([
-      { depth: 0, name: "Jugendkreis", notMember: false, canRename: true },
-      { depth: 1, name: "Gruppe Füchse", notMember: true, canRename: false },
-      { depth: 1, name: "Gruppe Wölfe", notMember: false, canRename: true },
-      { depth: 0, name: "Fremdes Team", notMember: true, canRename: false },
-    ]);
-    await expect(page.getByText("Nicht Mitglied")).toHaveCount(2);
-    await expect(page.getByRole("button", { name: /umbenennen$/ })).toHaveCount(2);
-    await expect(page.getByRole("button", { name: "Team Gruppe Füchse umbenennen" })).toHaveCount(0);
   });
 
   test("ein Unter-Team lässt sich umbenennen, der Fokus geht an seine Aktion, auch wenn sich die Reihenfolge ändert", async ({ page, request, baseURL }) => {
@@ -1024,14 +1008,14 @@ test.describe("Team löschen", () => {
     await expect(page.getByRole("status").filter({ hasText: "Team gelöscht" })).toBeVisible();
   });
 
-  test("nur Zeilen mit Mitgliedschaft haben die Aktion, ihr Name nennt das Team", async ({ page }) => {
-    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1, false), entry(3, "Gruppe Wölfe", 1)]);
+  test("jede Zeile hat die Aktion, ihr Name nennt das Team", async ({ page }) => {
+    await listReturns(page, [entry(1, "Jugendkreis"), entry(2, "Gruppe Füchse", 1), entry(3, "Gruppe Wölfe", 1)]);
     await page.goto("/teams");
 
-    await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(2);
+    await expect(page.getByRole("button", { name: /löschen$/ })).toHaveCount(3);
     await expect(page.getByRole("button", { name: "Team „Jugendkreis“ löschen" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Team „Gruppe Wölfe“ löschen" })).toBeVisible();
-    await expect(page.getByRole("button", { name: "Team „Gruppe Füchse“ löschen" })).toHaveCount(0);
+    await expect(page.getByRole("button", { name: "Team „Gruppe Füchse“ löschen" })).toBeVisible();
   });
 
   test("der Fokus geht an das nächste Team der Liste, am Ende an das vorherige", async ({ page }) => {
@@ -1050,16 +1034,16 @@ test.describe("Team löschen", () => {
     await expect(page.getByRole("listitem")).toHaveText(["Alpha"]);
   });
 
-  test("ohne Unter-Teams in der Nachbarschaft überspringt der Fokus gelöschte Unter-Teams und Zeilen ohne Aktion", async ({ page }) => {
-    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1), entry(3, "Fremd", null, false), entry(4, "Zeta")], { subTeams: (id) => (id === entry(1, "Alpha").id ? 1 : 0) });
+  test("ohne Unter-Teams in der Nachbarschaft überspringt der Fokus gelöschte Unter-Teams", async ({ page }) => {
+    await fakeDeletion(page, [entry(1, "Alpha"), entry(2, "Füchse", 1), entry(3, "Fremd", null), entry(4, "Zeta")], { subTeams: (id) => (id === entry(1, "Alpha").id ? 1 : 0) });
     await page.goto("/teams");
 
     const dialog = await openDelete(page, "Alpha");
     await dialog.getByRole("button", { name: "Team und 1 Unter-Team löschen" }).click();
 
     await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByRole("listitem")).toHaveText(["Fremd Nicht Mitglied", "Zeta"]);
-    await expect(page.getByRole("button", { name: "Team „Zeta“ löschen" })).toBeFocused();
+    await expect(page.getByRole("listitem")).toHaveText(["Fremd", "Zeta"]);
+    await expect(page.getByRole("button", { name: "Team „Fremd“ löschen" })).toBeFocused();
   });
 
   test("wird die Liste leer, steht der Leerzustand unter der Statusmeldung und die Überschrift hat den Fokus", async ({ page }) => {
@@ -1264,8 +1248,8 @@ const FOLDABLE = [
   entry(1, "Verband"),
   entry(2, "Bezirk Nord", 1),
   entry(3, "Gemeinde", 2),
-  entry(4, "Bezirk Süd", 1, false),
-  entry(5, "Gemeinde Süd", 4, false),
+  entry(4, "Bezirk Süd", 1),
+  entry(5, "Gemeinde Süd", 4),
   entry(6, "Einzelteam"),
   entry(7, "Bezirk Ost", 1),
 ];
@@ -1322,13 +1306,11 @@ test.describe("Team-Baum: Ein- und Ausklappen", () => {
     await expect(toggle(page, "Bezirk Nord", "einklappen")).toHaveAttribute("aria-expanded", "true");
   });
 
-  test("auch Zeilen ohne Mitgliedschaft lassen sich einklappen, die Aktionen eines eingeklappten Teams bleiben", async ({ page }) => {
+  test("die Aktionen eines eingeklappten Teams bleiben", async ({ page }) => {
     await listReturns(page, FOLDABLE);
     await page.goto("/teams");
 
-    await expect(page.getByText("Nicht Mitglied")).toHaveCount(2);
     await toggle(page, "Bezirk Süd", "einklappen").click();
-    await expect(page.getByText("Nicht Mitglied")).toHaveCount(1);
     await toggle(page, "Bezirk Nord", "einklappen").click();
     await expect(page.getByRole("button", { name: "Team Bezirk Nord umbenennen" })).toBeVisible();
     await expect(page.getByRole("button", { name: "Unter-Team von Bezirk Nord anlegen" })).toBeVisible();
@@ -1522,7 +1504,7 @@ const GUIDE_VIEWPORTS = [
 test.describe("Team-Baum: Führungslinien", () => {
   for (const viewport of GUIDE_VIEWPORTS) {
     test(`${viewport.name} (${viewport.width} px): Linien mittig unter dem Knopf des Oberteams, höchstens ${viewport.lines}, keine Zeilentrenner kreuzen sie, kein horizontales Scrollen`, async ({ page }) => {
-      await listReturns(page, [...chain(9), entry(1, "Zweig"), entry(2, "Ast", 1), entry(3, "Blatt", 2, false)]);
+      await listReturns(page, [...chain(9), entry(1, "Zweig"), entry(2, "Ast", 1), entry(3, "Blatt", 2)]);
       await page.setViewportSize({ width: viewport.width, height: 900 });
       await page.goto("/teams");
       await expect(page.getByRole("button", { name: "Ebene 0 einklappen" })).toBeVisible();

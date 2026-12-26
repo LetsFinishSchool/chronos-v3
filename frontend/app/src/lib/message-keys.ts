@@ -54,7 +54,6 @@ export type MessageKey =
   | "team-delete-error"
   | "team-delete-denied"
   | "team-deleted"
-  | "team-tree-not-member"
   | "team-tree-collapse"
   | "team-tree-expand"
   | "team-tree-descendants"

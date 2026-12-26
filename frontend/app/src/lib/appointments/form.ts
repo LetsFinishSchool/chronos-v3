@@ -83,12 +83,12 @@ export function firstError(errors: FormErrors): FormField | undefined {
 
 export type TeamOption = { value: string; label: string };
 
-/** Nur Teams mit Mitgliedschaft (auch geerbt, vom Server geliefert), Unter-Teams mit Pfad „Oberteam › Unter-Team“, in Reihenfolge des Baums. */
+/** Die Teams der Person (vom Server geliefert), Unter-Teams mit Pfad „Oberteam › Unter-Team“, in Reihenfolge des Baums. */
 export function teamOptions(teams: readonly TeamEntry[]): TeamOption[] {
   const options: TeamOption[] = [];
   const visit = (nodes: readonly TeamNode[]) => {
     for (const node of nodes) {
-      if (node.team.member) options.push({ value: node.team.id, label: [...node.ancestors, node.team.name].join(" › ") });
+      options.push({ value: node.team.id, label: [...node.ancestors, node.team.name].join(" › ") });
       visit(node.children);
     }
   };

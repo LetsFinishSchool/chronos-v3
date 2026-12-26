@@ -111,13 +111,6 @@ test.describe("Startseite für Angemeldete", () => {
     await expect(page.getByRole("link", { name: text.all })).toHaveAttribute("href", "/teams");
   });
 
-  test("Oberteams ohne Mitgliedschaft erscheinen nicht als Kachel", async ({ page }) => {
-    await showHome(page, "filled", [entry(1, "Gemeinde", null, false), entry(2, "Jugend", 1)]);
-    const tiles = page.getByRole("main").getByRole("list").getByRole("link");
-    await expect(tiles).toHaveCount(1);
-    await expect(tiles.first()).toHaveAccessibleName("Jugend");
-  });
-
   test("Kacheln: ein Team genügt, Name bricht um statt zu scrollen", async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 640 });
     await showHome(page, "filled", [entry(1, "W".repeat(32))]);

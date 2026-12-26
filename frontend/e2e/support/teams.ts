@@ -14,12 +14,12 @@ export async function createTeamViaApi(request: APIRequestContext, baseURL: stri
   return response.json();
 }
 
-export type TeamEntry = { id: string; name: string; parent_team_id: string | null; member: boolean };
+export type TeamEntry = { id: string; name: string; parent_team_id: string | null };
 
 /** Eintrag der Antwort von `team.list` für Mocks; die Kennung folgt aus der Nummer. */
-export function entry(number: number, name: string, parent: number | null = null, member = true): TeamEntry {
+export function entry(number: number, name: string, parent: number | null = null): TeamEntry {
   const id = (n: number) => `0190a1b2-0000-7000-8000-${String(n).padStart(12, "0")}`;
-  return { id: id(number), name, parent_team_id: parent === null ? null : id(parent), member };
+  return { id: id(number), name, parent_team_id: parent === null ? null : id(parent) };
 }
 
 /** Eine Kette aus `levels` Teams, jedes Unter-Team des vorigen (Ebene 0 ist die Wurzel). */
@@ -27,8 +27,8 @@ export function chain(levels: number, name = (level: number) => `Ebene ${level}`
   return Array.from({ length: levels }, (_, level) => entry(100 + level, name(level), level === 0 ? null : 99 + level));
 }
 
-/** Die Zeilen des Baums in Dokumentreihenfolge mit Verschachtelungstiefe, Name, Kennzeichnung und Umbenennen-Aktion. */
-export async function treeOutline(page: Page): Promise<{ depth: number; name: string; notMember: boolean; canRename: boolean }[]> {
+/** Die Zeilen des Baums in Dokumentreihenfolge mit Verschachtelungstiefe, Name und Umbenennen-Aktion. */
+export async function treeOutline(page: Page): Promise<{ depth: number; name: string; canRename: boolean }[]> {
   return page.evaluate(() =>
     [...document.querySelectorAll("main li")].map((item) => {
       const row = item.firstElementChild as HTMLElement;
@@ -37,7 +37,6 @@ export async function treeOutline(page: Page): Promise<{ depth: number; name: st
       return {
         depth,
         name: row.querySelector(".name")!.textContent!.trim(),
-        notMember: /Nicht Mitglied|Not a member/.test(row.textContent!),
         canRename: row.querySelector("[data-rename-team]") !== null,
       };
     }),

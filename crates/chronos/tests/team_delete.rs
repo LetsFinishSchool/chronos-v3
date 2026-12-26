@@ -297,7 +297,7 @@ async fn team_list_omits_deleted_teams(pool: PgPool) {
     assert_eq!(
         listed,
         json!({ "teams": [{
-            "id": alive.uuid(), "name": "Band", "parent_team_id": null, "member": true
+            "id": alive.uuid(), "name": "Band", "parent_team_id": null
         }] })
     );
 }
