@@ -702,6 +702,7 @@ fn schema_lists_the_registered_operations() {
             "team.purge_expired",
             "team.remove_member",
             "team.rename",
+            "team.restore",
             "team_link.preview",
             "team_link.redeem"
         ]

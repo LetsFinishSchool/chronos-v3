@@ -175,7 +175,7 @@ async fn appointment_history_lists_every_step_newest_first_with_actor(pool: PgPo
     assert_eq!(
         actions(&page),
         [
-            "response.set",
+            "response.accepted",
             "appointment.reinstate",
             "appointment.cancel",
             "appointment.update",
@@ -315,7 +315,7 @@ async fn team_history_holds_team_and_appointments_but_not_sub_teams_or_others(po
         [
             "appointment.delete",
             "appointment.create",
-            "response.set",
+            "response.declined",
             "appointment.create",
             "team.rename"
         ]

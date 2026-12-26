@@ -1,0 +1,29 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE appointment SET deleted_at = NULL, deletion_group_id = NULL WHERE team_id = ANY($1) AND deletion_group_id = $2 AND deleted_at IS NOT NULL RETURNING id",
+  "describe": {
+    "columns": [
+      {
+        "ordinal": 0,
+        "name": "id",
+        "type_info": "Uuid",
+        "origin": {
+          "Table": {
+            "table": "appointment",
+            "name": "id"
+          }
+        }
+      }
+    ],
+    "parameters": {
+      "Left": [
+        "UuidArray",
+        "Uuid"
+      ]
+    },
+    "nullable": [
+      false
+    ]
+  },
+  "hash": "0e1b63de5a1ab45837b5882a915ba5e5e39d1b993e684e73f7cd54196e865edf"
+}

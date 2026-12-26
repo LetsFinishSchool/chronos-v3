@@ -179,14 +179,15 @@ async fn plan_recipient(
         }
         return Ok(summary);
     }
-    let disabled = disabled_channels(connection, recipient, &event.name).await?;
+    let disabled = if policy == ChannelPolicy::UnconfirmedEmail {
+        Vec::new()
+    } else {
+        disabled_channels(connection, recipient, &event.name).await?
+    };
     for channel in channels {
         let created = if disabled.contains(&channel) {
-            let mut skipped = row(channel);
-            if policy == ChannelPolicy::UnconfirmedEmail {
-                skipped.params = without_confirmation_link(&skipped.params);
-            }
-            let inserted = insert_skipped(connection, &skipped, SKIPPED_CHANNEL_DISABLED).await?;
+            let inserted =
+                insert_skipped(connection, &row(channel), SKIPPED_CHANNEL_DISABLED).await?;
             if inserted {
                 summary.skipped += 1;
             }

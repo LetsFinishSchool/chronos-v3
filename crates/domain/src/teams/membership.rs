@@ -2,10 +2,12 @@
 //! eine eigene Zeile in `membership` hat. Die Mitgliedschaft wirkt nur auf dieses eine Team, nicht
 //! auf Ober- oder Unter-Teams, auch nicht für Gäste. Ein Gast ist zudem nur Mitglied, solange der Link gilt,
 //! über den er beigetreten ist: Widerruf oder Ablauf des Links lässt alle Mitgliedschaften seiner
-//! Gäste sofort wirkungslos werden. Gelöschte Teams (#33) zählen nicht.
+//! Gäste sofort wirkungslos werden. Gelöschte Teams (#33) zählen nicht, außer in
+//! [`is_member_including_deleted`].
 //!
-//! `is_member`, `teams_of` und `person_members_of` setzen dieselbe Regel in SQL um (für ein Team,
-//! für alle Teams einer Person und für alle Personen eines Teams); wer sie ändert, ändert alle.
+//! `is_member`, `is_member_including_deleted`, `teams_of` und `person_members_of` setzen dieselbe Regel in SQL um (für ein Team,
+//! auch für gelöschte Teams, für alle Teams einer Person und für alle Personen eines Teams); wer
+//! sie ändert, ändert alle.
 //! Die Gültigkeit des Gast-Links gilt in `is_member` und `teams_of` über `counts_for`;
 //! `person_members_of` kennt nur Personen.
 
@@ -13,7 +15,8 @@ use chronos_core::invite_links::{InviteLinkId, is_valid};
 use chronos_core::{ActorKind, PersonId};
 use sqlx::PgConnection;
 
-use super::{Team, TeamId};
+use super::{DELETION_RETENTION_DAYS, Team, TeamId};
+use uuid::Uuid;
 
 /// Zählen die Mitgliedschaften dieser Person überhaupt? Für Personen und die Regel immer; für
 /// einen Gast nur mit Gast-Sitzung und gültigem Link. Ein Gast ohne Gast-Sitzung (es gibt keine
@@ -62,6 +65,78 @@ pub async fn is_member(
     .fetch_one(connection)
     .await?;
     Ok(found)
+}
+
+/// Wie [`is_member`], aber auch für gelöschte Teams: Mitgliedschaften bleiben beim Löschen
+/// bestehen (#33), wer ein Team löschen durfte, darf es wiederherstellen und in der Liste der
+/// gelöschten Objekte sehen. Ein unbekanntes Team ergibt `false`.
+pub async fn is_member_including_deleted(
+    connection: &mut PgConnection,
+    person: PersonId,
+    team: TeamId,
+) -> Result<bool, sqlx::Error> {
+    if !counts_for(&mut *connection, person).await? {
+        return Ok(false);
+    }
+    let found = sqlx::query_scalar!(
+        r#"SELECT EXISTS (
+               SELECT 1 FROM membership
+               WHERE membership.person_id = $1 AND membership.team_id = $2
+           ) AS "member!""#,
+        person.uuid(),
+        team.uuid()
+    )
+    .fetch_one(connection)
+    .await?;
+    Ok(found)
+}
+
+/// Ein gelöschtes Team innerhalb der Aufbewahrungsfrist, wie [`lock_deleted_team`] es liefert.
+#[derive(Clone, Debug, PartialEq, Eq)]
+pub struct LockedDeletedTeam {
+    pub name: String,
+    pub parent_team_id: Option<TeamId>,
+    /// Kennung der Löschung, die das Team (und seinen Ast) erfasst hat.
+    pub deletion_group_id: Uuid,
+}
+
+/// Sperrt (`FOR UPDATE`) das gelöschte Team, wenn die Person nach
+/// [`is_member_including_deleted`] Mitglied ist und die Frist von [`DELETION_RETENTION_DAYS`]
+/// Tagen noch läuft (die Datenbank entscheidet die Zeit). Lebende, abgelaufene und unbekannte
+/// Teams und Nichtmitglieder ergeben `None`. Die Sperre kommt nach der Prüfung, damit ein
+/// Nichtmitglied nicht wartet; nach der Sperre wird die Mitgliedschaft erneut geprüft (wie bei
+/// [`lock_member_team`], `team.remove_member` hält dieselbe Sperre). Wer an der Sperre wartete,
+/// sieht danach den neuen Zustand, ein gleichzeitig wiederhergestelltes Team ergibt `None`.
+pub async fn lock_deleted_team(
+    connection: &mut PgConnection,
+    person: PersonId,
+    team: TeamId,
+) -> Result<Option<LockedDeletedTeam>, sqlx::Error> {
+    if !is_member_including_deleted(&mut *connection, person, team).await? {
+        return Ok(None);
+    }
+    let row = sqlx::query!(
+        r#"SELECT name, parent_team_id, deletion_group_id AS "deletion_group_id!"
+           FROM team
+           WHERE id = $1 AND deleted_at IS NOT NULL
+             AND deleted_at >= now() - make_interval(days => $2)
+           FOR UPDATE"#,
+        team.uuid(),
+        DELETION_RETENTION_DAYS
+    )
+    .fetch_optional(&mut *connection)
+    .await?;
+    let Some(row) = row else {
+        return Ok(None);
+    };
+    if !is_member_including_deleted(connection, person, team).await? {
+        return Ok(None);
+    }
+    Ok(Some(LockedDeletedTeam {
+        name: row.name,
+        parent_team_id: row.parent_team_id.map(TeamId::new),
+        deletion_group_id: row.deletion_group_id,
+    }))
 }
 
 /// Alle Personen der Art `person` (keine Gäste und Regeln), für die [`is_member`] beim Team gilt,

@@ -8,7 +8,7 @@ use serde::{Deserialize, Serialize};
 use sqlx::PgConnection;
 use uuid::Uuid;
 
-use crate::appointments::AppointmentId;
+use crate::appointments::{AppointmentId, has_appointment_access};
 use crate::teams::{TeamId, is_member};
 
 /// Höchstzahl der Personen je Liste; darüber hinaus setzt die Antwort `truncated`.
@@ -73,7 +73,7 @@ impl Operation for ResponseSummarize {
     type Params = SummarizeResponses;
     type Output = ResponseSummary;
     const NAME: &'static str = "response.summary";
-    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team may read it; non-members, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
+    const DESCRIPTION: &'static str = "Returns who accepted, declined or has not answered an appointment, with count and names. Invited are all people who are members of the team of the appointment; answers of people who are no longer members do not count. Every member of the team and every account with access to this one appointment (after taking over answers from a guest link) may read it; the lists stay those of the members, people with only that access are not listed. Everyone else, guests, unknown identifiers and appointments of deleted teams all get the same `not_found`. Each list holds at most 500 people, `truncated` tells whether one was cut off.";
     const MODE: Mode = Mode::Read;
 
     fn scope(_: &SummarizeResponses) -> Scope {
@@ -89,7 +89,11 @@ impl Operation for ResponseSummarize {
             return Err(Error::not_found());
         };
         let person = ctx.principal().id();
-        if !is_member(ctx.db(), person, team).await? {
+        // Termin-Zugang (#531) genügt zum Lesen; die Listen bleiben die der Mitglieder, wer nur
+        // Zugang hat, zählt wie ein Gast nicht dazu.
+        if !is_member(ctx.db(), person, team).await?
+            && !has_appointment_access(ctx.db(), person, params.appointment_id).await?
+        {
             return Err(Error::not_found());
         }
         let mut summary = ResponseSummary {

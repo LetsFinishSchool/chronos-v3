@@ -12,6 +12,7 @@ use uuid::Uuid;
 
 use crate::teams::TeamId;
 
+mod access;
 mod cancel;
 mod create;
 mod delete;
@@ -22,11 +23,14 @@ mod reinstate;
 mod restore;
 mod update;
 
+pub use access::{
+    grant_appointment_access, has_appointment_access, lock_appointment_access_shared,
+};
 pub use cancel::{AppointmentCancel, CancelAppointment};
 pub use create::{AppointmentCreate, CreateAppointment};
 pub use delete::{
     AppointmentDelete, AppointmentDeleted, DeleteAppointment, DeletedAppointment,
-    delete_appointment, delete_appointments_of_teams,
+    delete_appointment, delete_appointments_of_teams, restore_appointments_of_teams,
 };
 pub use entry::AppointmentEntry;
 pub use get::{AppointmentDetail, AppointmentGet, GetAppointment};
