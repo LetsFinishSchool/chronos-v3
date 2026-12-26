@@ -1,5 +1,7 @@
 ---
 title: Direktes Hinzufügen zu Unter-Teams nur aus dem Oberteam (M-002)
+type: proposal
+description: "M-002 um die Regel für `team.add_member` ergänzen (#460)."
 datum: 2026-12-25
 betrifft: docs/req42/05-modelle/M-002-berechtigungen.md
 art: änderung

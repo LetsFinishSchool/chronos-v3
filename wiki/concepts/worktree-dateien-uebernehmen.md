@@ -1,6 +1,7 @@
 ---
 title: Worktrees: gitignorierte Dateien (.env, .envrc) übernehmen
 type: concept
+description: "herdr kopiert keine gitignorierten Dateien; der Hook `.githooks/post-checkout` liest `.worktreekeep`."
 sources:
   - session:2026-11-24 (Analyse herdr 0.9.5 und Hook-Test)
   - .githooks/post-checkout

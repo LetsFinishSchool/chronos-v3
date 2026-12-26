@@ -1,6 +1,7 @@
 ---
 title: Einladungslinks (Tabelle, Token und Operationen)
 type: code
+description: "Tabelle `invite_link`, `InviteToken` (nur Hash gespeichert), Ablaufregeln und die Operationen für Termin-Gastlink und Team-Link."
 sources:
   - issue:#443
   - issue:#444

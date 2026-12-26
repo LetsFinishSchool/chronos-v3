@@ -1,6 +1,7 @@
 ---
 title: Zustellziele (E-Mail-Adresse und Push-Abos)
 type: code
+description: "E-Mail-Adresse und Push-Abos je Person: Modul `notification_targets` und die Operationen `person.*email` und `push_subscription.*`."
 sources:
   - issue:#328
   - issue:#383

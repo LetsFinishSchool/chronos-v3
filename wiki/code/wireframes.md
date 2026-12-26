@@ -1,6 +1,7 @@
 ---
 title: Wireframe-Generator und Prüfung
 type: code
+description: "Wireframe-Generator (`wirelib.py`, Story-Skripte, `check.py`), Konventionen, Stolpersteine und Besonderheiten je Bildschirm."
 sources:
   - issue:#450
   - designs/wireframes/generator/S51-gastseite.py

@@ -1,6 +1,7 @@
 ---
 title: Gast-Sitzungen (guest, GuestStore, Gast-Principal)
 type: code
+description: "Tabelle `guest`, `GuestStore`, Gast-Principal, `Scope::Participant` und HTTP-Endpunkte der Gast-Sitzung."
 sources:
   - issue:#447
   - issue:#448

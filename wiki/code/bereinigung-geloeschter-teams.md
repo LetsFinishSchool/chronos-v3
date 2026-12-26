@@ -1,6 +1,7 @@
 ---
 title: Bereinigung gelöschter Teams (Purge)
 type: code
+description: "Operation `team.purge_expired` und Worker-Schleife `run_purge` zur endgültigen Bereinigung gelöschter Teams und Termine."
 sources:
   - issue:#411
   - issue:#193

@@ -1,5 +1,7 @@
 ---
 title: Symbole des Termin-Details in K-012 Abschnitt 5
+type: proposal
+description: "calendar, clock und map-pin (20 px, `text.brand`) sowie ellipsis als Icon-Button „Weitere Aktionen“ in K-012 (#270)."
 datum: 2026-12-17
 betrifft: docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md (Abschnitt 5 „Symbole“)
 art: änderung

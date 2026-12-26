@@ -1,6 +1,7 @@
 ---
 title: sqlx und das rsa-Advisory
 type: concept
+description: "sqlx 0.8 bringt `rsa` in die Lockdatei, 0.9.1 nicht; Entscheidung für sqlx 0.9."
 sources:
   - issue:#100
   - deny.toml

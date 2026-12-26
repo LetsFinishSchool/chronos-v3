@@ -1,5 +1,7 @@
 ---
 title: Rolle „Betreiber“ in M-002 und K-002
+type: proposal
+description: "Rolle „Betreiber“ (Kosten einsehen) in M-002 und K-002 ergänzen (#317)."
 datum: 2026-12-18
 betrifft: docs/req42/ (M-002), docs/arc42/08-konzepte/ (K-002)
 art: änderung

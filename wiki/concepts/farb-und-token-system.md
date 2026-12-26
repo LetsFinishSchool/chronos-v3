@@ -1,5 +1,7 @@
 ---
 title: Farb- und Token-System (aus Figma-Export)
+type: concept
+description: "Purple-Schema, Textstile, Schatten und Verläufe des Design-Systems, WCAG-AA-Anpassungen und Prüfstand rund um `designs/tokens/tokens.json`."
 sources: [designs/tokens/tokens.json, designs/README.md, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md, issue:#220, issue:#221, frontend/app/src/lib/tokens/, docs/req42/04-product-backlog/ticket-typen.md (WCAG 2.2 AA)]
 confidence: mittel
 last-verified: 2026-12-14

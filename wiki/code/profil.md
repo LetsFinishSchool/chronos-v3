@@ -1,6 +1,7 @@
 ---
 title: Profil (person.get_profile, person.update_profile)
 type: code
+description: "Operationen `person.get_profile` und `person.update_profile` mit Namens- und Sprachregel, nur für die eigene Person."
 sources:
   - issue:#308
   - crates/domain/src/persons/mod.rs

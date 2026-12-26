@@ -41,7 +41,7 @@ classify() {
     docs/* | wiki/* | designs/* | spikes/* | .claude/* | .opencode/* | .idea/* | .githooks/* | .worktreekeep) ;;
     .github/CODEOWNERS | .github/dependabot.yml | .github/ISSUE_TEMPLATE/*) ;;
     .gitignore | .mcp.json | opencode.json | .envrc.example | compose.yaml) ;;
-    deny.toml | tools/check-deny-expiry.sh | tools/staging-login*) ;;
+    deny.toml | tools/check-deny-expiry.sh | tools/staging-login* | tools/wiki/*) ;;
 
     *) flag[all]=true ;;
   esac

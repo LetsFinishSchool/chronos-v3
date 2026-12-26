@@ -1,6 +1,7 @@
 ---
 title: Designentwurf mit zwei Richtungen (Ticket 210)
 type: concept
+description: "Designentwurf mit zwei Richtungen (Ticket 210): „Lagerfeuer“ (vom PO gewählt) und „Kompass“, Werkzeuge und Stolpersteine."
 sources:
   - issue:#210
   - designs/entwurf/README.md

@@ -1,5 +1,7 @@
 ---
 title: Zustellsemantik und Wiederholung in K-003
+type: proposal
+description: "Höchstens einmal je Kanal, `unknown_outcome`, Wiederholung nach 1/5/30/120 Minuten und E-Mail-Rückfall in K-003 (#323)."
 datum: 2026-12-23
 betrifft: docs/arc42/08-konzepte/K-003-ereignisse-und-benachrichtigung.md
 art: änderung

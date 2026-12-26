@@ -1,5 +1,7 @@
 ---
 title: Token size.wide-max für zweispaltige Ansichten (Termin-Detail)
+type: proposal
+description: "Token `size.wide-max` mit 1040 px für das zweispaltige Termin-Detail (#270)."
 datum: 2026-12-17
 betrifft: designs/tokens/tokens.json, docs/arc42/08-konzepte/K-012-design-system-und-barrierefreiheit.md
 art: neu
