@@ -23,6 +23,8 @@ import type {
   CostSummaryResult,
   CostTraceParams,
   CostTraceResult,
+  GuestClaimParams,
+  GuestClaimResult,
   GuestClearEmailParams,
   GuestClearEmailResult,
   GuestPushSubscriptionAddParams,
@@ -131,6 +133,7 @@ export interface Operations {
   "cost.list": { params: CostListParams; result: CostListResult };
   "cost.summary": { params: CostSummaryParams; result: CostSummaryResult };
   "cost.trace": { params: CostTraceParams; result: CostTraceResult };
+  "guest.claim": { params: GuestClaimParams; result: GuestClaimResult };
   "guest.clear_email": { params: GuestClearEmailParams; result: GuestClearEmailResult };
   "guest.push_subscription_add": { params: GuestPushSubscriptionAddParams; result: GuestPushSubscriptionAddResult };
   "guest.push_subscription_remove": { params: GuestPushSubscriptionRemoveParams; result: GuestPushSubscriptionRemoveResult };
@@ -192,6 +195,7 @@ export const operationNames = [
   "cost.list",
   "cost.summary",
   "cost.trace",
+  "guest.claim",
   "guest.clear_email",
   "guest.push_subscription_add",
   "guest.push_subscription_remove",

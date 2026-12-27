@@ -822,6 +822,37 @@ trigger_name: string
  */
 unit: string
 }
+export interface GuestClaimParams {
+/**
+ * The token from the fragment of an appointment guest link or a team link, for a person
+ * who has no guest identity yet (nothing to take over, only the access is added).
+ */
+link_token?: (string | null)
+/**
+ * The secret return token of the guest identity. Exactly one of `return_token` and
+ * `link_token` is required.
+ */
+return_token?: (string | null)
+}
+export interface GuestClaimResult {
+/**
+ * The appointment the person now has access to (appointment guest link), otherwise `null`.
+ */
+appointment_id?: (AppointmentId | null)
+/**
+ * Responses of the guest identity dropped because the account had already answered that
+ * appointment.
+ */
+responses_dropped: number
+/**
+ * Responses of the guest identity that now belong to the account.
+ */
+responses_taken_over: number
+/**
+ * The team the person joined or is a member of (team link), otherwise `null`.
+ */
+team_id?: (TeamId | null)
+}
 export interface GuestClearEmailParams {
 
 }

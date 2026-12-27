@@ -1,0 +1,15 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "INSERT INTO response (appointment_id, person_id, status, created_at, updated_at) SELECT appointment_id, $2, status, created_at, updated_at FROM response WHERE person_id = $1 ON CONFLICT (appointment_id, person_id) DO NOTHING",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid",
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "9da9758bcbae4e64365036b8fb786b2ba8569990771bb87cc667b29a31c57d6a"
+}
