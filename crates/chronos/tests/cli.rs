@@ -662,6 +662,7 @@ fn schema_lists_the_registered_operations() {
             "cost.list",
             "cost.summary",
             "cost.trace",
+            "guest.claim",
             "guest.clear_email",
             "guest.push_subscription_add",
             "guest.push_subscription_remove",

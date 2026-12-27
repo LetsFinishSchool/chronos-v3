@@ -1,0 +1,14 @@
+{
+  "db_name": "PostgreSQL",
+  "query": "UPDATE person SET display_name = NULL, notify_email = NULL, notify_email_confirmed_at = NULL WHERE id = $1",
+  "describe": {
+    "columns": [],
+    "parameters": {
+      "Left": [
+        "Uuid"
+      ]
+    },
+    "nullable": []
+  },
+  "hash": "c284ec602dd5ecb3348d414b5c09c5dc6cf9e8d333be59b6c1724bb865f677a8"
+}

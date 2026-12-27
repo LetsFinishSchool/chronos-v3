@@ -9,6 +9,7 @@ use sqlx::PgConnection;
 use crate::appointments::AppointmentId;
 use crate::teams::{TeamId, is_member, lock_member_team_shared};
 
+mod claim;
 mod create;
 mod list;
 mod redeem;
@@ -17,6 +18,7 @@ mod revoke;
 pub use chronos_core::invite_links::{
     InviteLinkId, LINK_LIFETIME_DAYS, find_valid, find_valid_at, is_valid, is_valid_at,
 };
+pub use claim::{ClaimGuest, GuestClaim, GuestClaimed};
 pub use create::{CreateInviteLink, InviteLinkCreate, InviteLinkCreated};
 pub use list::{InviteLinkEntry, InviteLinkList, InviteLinksListed, ListInviteLinks};
 pub use redeem::{

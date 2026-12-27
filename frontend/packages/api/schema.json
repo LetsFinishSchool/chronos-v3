@@ -1895,6 +1895,89 @@
       }
     },
     {
+      "description": "Takes over what a guest identity did into the signed-in account: its responses move to the account (if the account has already answered an appointment, the account's answer stays), its cookie and return token are removed and the guest person is anonymised. The account gets the access of the guest link: for an appointment guest link access to that appointment only (read, set the own response, until the appointment ended plus 30 days), for the link of a root team membership of that team (as `team_link.redeem`). Instead of `return_token`, `link_token` may carry the token of the link for a person who never answered as a guest. Unknown, used, revoked and expired tokens, deleted targets and guest callers all get the same `not_found`; the link of a sub-team is refused with `validation_error` on the token field with reason `guests_only`; none or both tokens give `validation_error` on `token` with reason `exactly_one`.",
+      "mode": "write",
+      "name": "guest.claim",
+      "params": {
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "link_token": {
+            "default": null,
+            "description": "The token from the fragment of an appointment guest link or a team link, for a person\nwho has no guest identity yet (nothing to take over, only the access is added).",
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "return_token": {
+            "default": null,
+            "description": "The secret return token of the guest identity. Exactly one of `return_token` and\n`link_token` is required.",
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "title": "ClaimGuest",
+        "type": "object"
+      },
+      "result": {
+        "$defs": {
+          "AppointmentId": {
+            "description": "Identifier of an appointment.",
+            "format": "uuid",
+            "type": "string"
+          },
+          "TeamId": {
+            "description": "Identifier of a team.",
+            "format": "uuid",
+            "type": "string"
+          }
+        },
+        "$schema": "https://json-schema.org/draft/2020-12/schema",
+        "properties": {
+          "appointment_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/AppointmentId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The appointment the person now has access to (appointment guest link), otherwise `null`."
+          },
+          "responses_dropped": {
+            "description": "Responses of the guest identity dropped because the account had already answered that\nappointment.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "responses_taken_over": {
+            "description": "Responses of the guest identity that now belong to the account.",
+            "format": "int64",
+            "type": "integer"
+          },
+          "team_id": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/TeamId"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The team the person joined or is a member of (team link), otherwise `null`."
+          }
+        },
+        "required": [
+          "responses_taken_over",
+          "responses_dropped"
+        ],
+        "title": "GuestClaimed",
+        "type": "object"
+      }
+    },
+    {
       "description": "Removes the notification address and its confirmation of the calling guest; a no-op without an address. Only a guest whose invite link is still valid can call it, everyone else gets `not_found`.",
       "mode": "write",
       "name": "guest.clear_email",
