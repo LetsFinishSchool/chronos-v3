@@ -54,18 +54,19 @@ impl Operation for ResponseSetOperation {
         .await?
         .map(TeamId::new)
         .ok_or_else(Error::not_found)?;
-        // Erst das Team, dann der Termin, wie in `cancel` und `delete`: Absagen und Löschen
-        // warten auf diese geteilte Sperre, und die Prüfung unten sieht danach ihr Ergebnis.
         if !may_access(ctx.db(), &principal, id).await? {
             return Err(Error::not_found());
         }
+        // Erst das Team, dann der Termin, wie in `cancel` und `delete`: Absagen und Löschen
+        // warten auf diese geteilte Sperre. Der Zugriff wird danach noch einmal geprüft, damit
+        // ein gleichzeitiger Widerruf des Links oder Löschen des Teams nicht durchrutscht.
         let locked = sqlx::query_scalar!(
             "SELECT id FROM team WHERE id = $1 AND deleted_at IS NULL FOR SHARE OF team",
             team_id.uuid()
         )
         .fetch_optional(ctx.db())
         .await?;
-        if locked.is_none() {
+        if locked.is_none() || !may_access(ctx.db(), &principal, id).await? {
             return Err(Error::not_found());
         }
         let status = parse_status(&params.status)?;

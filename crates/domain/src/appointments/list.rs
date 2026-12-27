@@ -38,8 +38,8 @@ impl Operation for AppointmentList {
     const DESCRIPTION: &'static str = "Lists the appointments of the teams the calling person is a member of (not those of their sub-teams or parent teams): upcoming ones by default, past ones with `past`. At most 200 entries, `truncated` tells whether there are more. Guests with an appointment link get only that appointment, guest members of a team the appointments of that team (not of its sub-teams or parent). Descriptions are not included.";
     const MODE: Mode = Mode::Read;
 
-    // Wie bei `team.list`: Gäste sehen die Termine ihres konkreten Teams; die Abfrage nimmt die
-    // Person aus dem Principal, es gibt keinen Parameter für eine fremde Person.
+    // Die Abfrage nimmt die Person aus dem Principal, es gibt keinen Parameter für eine fremde
+    // Person.
     fn scope(_: &ListAppointments) -> Scope {
         Scope::Participant
     }

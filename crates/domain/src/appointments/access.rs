@@ -1,5 +1,6 @@
 //! Zugriff auf einen Termin. [`may_access`] ist die einzige Stelle der Regel (K-002, M-002);
-//! Operationen prüfen nicht selbst. Darunter der Termin-Zugang einer Person (#531): Ein Konto behält nach `guest.claim` Zugang zu genau einem
+//! Operationen prüfen nicht selbst.
+//! Darunter der Termin-Zugang einer Person (#531): Ein Konto behält nach `guest.claim` Zugang zu genau einem
 //! Termin, ohne Mitglied des Teams zu sein. Der Zugang erlaubt das Lesen der Terminseite und das
 //! Setzen der eigenen Antwort, nichts am Termin selbst und nichts am Team.
 //!
@@ -89,7 +90,7 @@ async fn access_team(
 }
 
 /// Darf der Akteur die Terminseite sehen und darauf antworten? Der Termin und sein Team müssen
-/// leben. Dann gilt eines von vier: Mitglied des Termin-Teams (für Gäste flach und nur mit
+/// leben. Dann gilt eines von drei: Mitglied des Termin-Teams (für Gäste flach und nur mit
 /// gültigem Link, siehe [`is_member`]), Konto mit Termin-Zugang aus der Übernahme (#531), oder
 /// Gast mit gültigem Termin-Link genau dieses Termins.
 pub async fn may_access(

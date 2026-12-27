@@ -21,9 +21,7 @@ const POSITIVE_LIST: [&str; 5] = [
 ];
 
 struct World {
-    club: Uuid,
     choir: Uuid,
-    sub: Uuid,
     probe: Uuid,
     neighbour: Uuid,
     sub_appointment: Uuid,
@@ -71,9 +69,7 @@ async fn world(pool: &PgPool) -> World {
         neighbour: appointment(pool, choir, "Konzert", "3 days", "4 days").await,
         sub_appointment: appointment(pool, sub, "Stimmprobe", "1 day", "2 days").await,
         club_appointment: appointment(pool, club, "Versammlung", "1 day", "2 days").await,
-        club,
         choir,
-        sub,
         creator,
     }
 }
@@ -347,11 +343,12 @@ async fn answering_after_the_start_or_for_a_cancelled_appointment_is_refused(poo
     }
 }
 
-/// Eine Stand-in-Eingabe zum Schema, die sich einlesen lässt.
-fn sample(schema: &Value, root: &Value) -> Value {
+/// Eine Beispieleingabe zum Schema, die sich einlesen lässt; Kennungen zeigen auf `id`, damit
+/// eine fälschlich zugelassene Operation den Termin findet und nicht schon an `not_found` scheitert.
+fn sample(schema: &Value, root: &Value, id: Uuid) -> Value {
     if let Some(target) = schema["$ref"].as_str() {
         let name = target.rsplit('/').next().unwrap();
-        return sample(&root["$defs"][name], root);
+        return sample(&root["$defs"][name], root, id);
     }
     if schema.get("const").is_some() {
         return schema["const"].clone();
@@ -365,9 +362,9 @@ fn sample(schema: &Value, root: &Value) -> Value {
                 .iter()
                 .find(|option| option["type"] != "null")
                 .unwrap_or(&options[0]);
-            let chosen = sample(option, root);
+            let chosen = sample(option, root, id);
             if schema["properties"].is_object()
-                && let Value::Object(mut merged) = sample_object(schema, root)
+                && let Value::Object(mut merged) = sample_object(schema, root, id)
             {
                 if let Value::Object(extra) = chosen {
                     merged.extend(extra);
@@ -382,21 +379,24 @@ fn sample(schema: &Value, root: &Value) -> Value {
         other => Some(other.clone()),
     };
     match kind.as_ref().and_then(Value::as_str) {
-        Some("string") if schema["format"] == "uuid" => json!(Uuid::nil()),
+        Some("string") if schema["format"] == "uuid" => json!(id),
         Some("string") => json!("x"),
         Some("integer" | "number") => json!(1),
         Some("boolean") => json!(false),
         Some("array") => json!([]),
-        Some("object") | None => sample_object(schema, root),
+        Some("object") | None => sample_object(schema, root, id),
         Some(_) => Value::Null,
     }
 }
 
-fn sample_object(schema: &Value, root: &Value) -> Value {
+fn sample_object(schema: &Value, root: &Value, id: Uuid) -> Value {
     let mut object = serde_json::Map::new();
     let required = schema["required"].as_array().cloned().unwrap_or_default();
     for name in required.iter().filter_map(Value::as_str) {
-        object.insert(name.to_owned(), sample(&schema["properties"][name], root));
+        object.insert(
+            name.to_owned(),
+            sample(&schema["properties"][name], root, id),
+        );
     }
     Value::Object(object)
 }
@@ -412,7 +412,7 @@ async fn every_operation_off_the_positive_list_refuses_guests(pool: PgPool) {
             continue;
         }
         let schema = (registration.params_schema)();
-        let params = sample(&schema, &schema);
+        let params = sample(&schema, &schema, w.probe);
         for guest in [&appointment_guest, &team_guest] {
             let result = call(&pool, guest, registration.name, params.clone()).await;
             let code = result.as_ref().err().map(|error| error.code);
@@ -429,6 +429,34 @@ async fn every_operation_off_the_positive_list_refuses_guests(pool: PgPool) {
     for name in POSITIVE_LIST {
         assert!(chronos_core::registered_operations().any(|r| r.name == name));
     }
+}
+
+#[sqlx::test]
+async fn a_revoked_guest_keeps_the_answer_in_the_summary(pool: PgPool) {
+    let w = world(&pool).await;
+    let link = link(&pool, &w, InviteLinkTarget::Appointment(w.probe)).await;
+    let guest = guest_of(&pool, &link, "Anna").await;
+    call(
+        &pool,
+        &guest,
+        "response.set",
+        json!({ "appointment_id": w.probe, "status": "accepted" }),
+    )
+    .await
+    .unwrap();
+    revoke(&pool, &link).await;
+    let (other, _) = team_guest(&pool, &w, w.choir, "Bea").await;
+
+    let summary = call(
+        &pool,
+        &other,
+        "response.summary",
+        json!({ "appointment_id": w.probe }),
+    )
+    .await
+    .unwrap();
+    assert_eq!(summary["accepted"]["people"][0]["display_name"], "Anna");
+    assert_eq!(summary["open"]["count"], 0);
 }
 
 #[sqlx::test]
@@ -474,5 +502,4 @@ async fn test_guests_without_link_stay_refused(pool: PgPool) {
     let frame = Frame::new(pool.clone(), Environment::Test);
     let guest = frame.test_actor(ActorKind::Guest).await.unwrap();
     not_found(call(&pool, &guest, "appointment.get", json!({ "id": w.probe })).await);
-    let _ = (w.club, w.sub);
 }
