@@ -6,6 +6,9 @@ sources:
   - issue:#443
   - issue:#444
   - issue:#453
+  - issue:#463
+  - crates/domain/src/invite_links/claim.rs
+  - crates/chronos/tests/guest_claim.rs
   - crates/domain/src/invite_links/redeem.rs
   - crates/chronos/tests/team_link_redeem.rs
   - crates/chronos/migrations/20261224100000_invite_link.sql
@@ -52,3 +55,10 @@ Alle `Scope::Authenticated`; Eingabe von `create` und `list` ist `{ team_id }` *
 - **Verlauf/Ereignis nur beim ersten Beitritt:** Aktion `team.member_add`, Objekt `team`, Ereignis `team.member_added` mit `team_id`, `person_id`, `via: "link"`, `link_id` (Task #462 plant daraus die Benachrichtigung).
 - **Teststolpern:** Zum Erzeugen eines Unter-Team-Links muss der Ersteller im Unter-Team selbst Mitglied sein (Mitgliedschaft im Oberteam genügt nicht, es gibt keine Vererbung). `outbox` hat die Spalte `event`, nicht `name`. Nebenläufigkeitstest wie bei `team.delete` (`person`-Zeile `FOR UPDATE` festhalten).
 - **Festlegungen in `docs/` (seit #532):** Zugangsarten, Link-Token als Hash, Gastdaten und Anonymisierung, Konto nach `guest.claim` stehen in [K-002](../../docs/arc42/08-konzepte/K-002-berechtigung-und-zugang.md); letztes Mitglied, Mitgliederliste und Hinzufügen zu Unter-Teams in [M-002](../../docs/req42/05-modelle/M-002-berechtigungen.md); Empfänger der Team- und Termin-Ereignisse einschließlich Gästen in [M-004](../../docs/req42/05-modelle/M-004-benachrichtigungsmatrix.md). Folgearbeit am Code (nicht Teil von #532): Anonymisierung der Gastdaten, Konto-Zugang nur zum Termin nach `guest.claim`, Empfänger für Gäste im Planer.
+
+## `guest.claim` (#463)
+- **`guest.claim`** (`Scope::Authenticated`, schreibend, `crates/domain/src/invite_links/claim.rs`): Parameter `return_token` **oder** `link_token` (genau eines, sonst `validation_error` Feld `token`, Grund `exactly_one`). Ausgabe `{ team_id, appointment_id, responses_taken_over, responses_dropped }` (nicht zutreffendes Ziel `null`).
+- **Ablauf:** Rückkehr-Token → Zeile `guest` `FOR UPDATE` (zwei gleichzeitige Übernahmen: nur eine findet die Zeile) → Link muss gelten, sonst `not_found` (falsch, verbraucht, widerrufen, abgelaufen: nicht unterscheidbar). Dann je Linkart: Team-Link = `join_root_team` (gemeinsam mit `team_link.redeem`, Unter-Team: `guests_only` am Feld `return_token`/`link_token`), Termin-Gastlink = Team `FOR SHARE`, Linkprüfung erneut, `grant_appointment_access` (#531). Danach Antworten: `INSERT … ON CONFLICT DO NOTHING` ins Konto, Gast-Zeilen löschen (Konto gewinnt den Konflikt).
+- **Auflösen der Gast-Identität:** `guest`-Zeile (Cookie- und Rückkehr-Hash) und Mitgliedschaften der Gast-Person gelöscht, Push-Abos und offene E-Mail-Bestätigungen gelöscht, `person.display_name`/`notify_email` leer. Die Person bleibt als Akteur im Verlauf. Nachrichten (`message.author_id`) werden noch nicht übertragen.
+- **Verlauf/Ereignis:** Aktion `guest.claim`, Objekt `invite_link` (Kennung des Links), Ereignis `guest.claimed` mit Person, Link, Team, Termin.
+- **Stolperstein:** Gäste als Aufrufer bekommen `not_found` (Scope `Authenticated`). Beim Kompilieren der `query!`-Makros braucht der Build `DATABASE_URL` mit migrierter Datenbank, sonst folgen viele Folgefehler (`!`-Typ).
