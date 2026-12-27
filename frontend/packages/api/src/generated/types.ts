@@ -1619,6 +1619,10 @@ export interface ResponsePerson {
  */
 display_name: (string | null)
 /**
+ * Whether the person is a guest (joined through an invite link, no account).
+ */
+guest: boolean
+/**
  * Identifier of the person.
  */
 id: string

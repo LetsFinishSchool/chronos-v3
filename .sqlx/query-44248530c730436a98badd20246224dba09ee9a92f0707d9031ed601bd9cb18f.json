@@ -1,6 +1,6 @@
 {
   "db_name": "PostgreSQL",
-  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                      NULL::text AS description, a.location, a.time_zone,\n                      (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,\n                      r.status AS \"my_response?\"\n               FROM appointment a\n               JOIN team ON team.id = a.team_id\n               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3\n               WHERE a.team_id = ANY($1) AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n                 AND COALESCE(a.ends_at, a.starts_at) >= now()\n               ORDER BY a.starts_at, a.id\n               LIMIT $2",
+  "query": "SELECT a.id, a.team_id, team.name AS team_name, a.kind, a.status, a.title,\n                      NULL::text AS description, a.location, a.time_zone,\n                      (extract(epoch FROM a.starts_at) * 1000000)::bigint AS \"starts_at_micros!\",\n                      (extract(epoch FROM a.ends_at) * 1000000)::bigint AS ends_at_micros,\n                      r.status AS \"my_response?\"\n               FROM appointment a\n               JOIN team ON team.id = a.team_id\n               LEFT JOIN response r ON r.appointment_id = a.id AND r.person_id = $3\n               WHERE (a.team_id = ANY($1) OR a.id = ANY($4)) AND a.deleted_at IS NULL AND team.deleted_at IS NULL\n                 AND COALESCE(a.ends_at, a.starts_at) < now()\n               ORDER BY a.starts_at DESC, a.id\n               LIMIT $2",
   "describe": {
     "columns": [
       {
@@ -125,7 +125,8 @@
       "Left": [
         "UuidArray",
         "Int8",
-        "Uuid"
+        "Uuid",
+        "UuidArray"
       ]
     },
     "nullable": [
@@ -143,5 +144,5 @@
       false
     ]
   },
-  "hash": "77d42d224a801df23b25dfb4cab82d36c11071a0e86d341b08e03a247774e618"
+  "hash": "44248530c730436a98badd20246224dba09ee9a92f0707d9031ed601bd9cb18f"
 }
