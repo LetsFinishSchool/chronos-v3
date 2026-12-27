@@ -2,6 +2,7 @@
 title: Termine (Datenmodell)
 type: code
 sources:
+  - issue:#449
   - issue:#411
   - issue:#241
   - issue:#243
@@ -43,7 +44,7 @@ sources:
   - crates/chronos/tests/appointment_delete.rs
   - crates/chronos/tests/appointment_delete_operation.rs
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-27
 ---
 
 # Termine (Tabelle `appointment`, Modul `appointments`, `appointment.list`, `appointment.get`, `appointment.create`, `appointment.update`, `appointment.cancel`, `appointment.delete`, `appointment.restore`)
@@ -136,3 +137,6 @@ Ein Konto, das Antworten über einen Termin-Gastlink übernommen hat (`guest.cla
 - **Tests:** `crates/chronos/tests/appointment_access.rs`. Stolperstein: Ändert sich eine Beschreibung, müssen die `.snap`-Dateien (`insta`) und `frontend/packages/api/schema.json` nachgezogen werden; `cargo insta test --accept` über den Workspace läuft fast eine Stunde, besser nur die betroffenen Testbinaries mit `INSTA_UPDATE=always`.
 ## Wiederherstellen mit dem Team (#411)
 `restore_appointments_of_teams(conn, &[TeamId], group_id) -> Vec<AppointmentId>` (`appointments/delete.rs`): setzt `deleted_at` und `deletion_group_id` auf `NULL` für Termine der Teams **mit der Gruppenkennung der Löschung**; einzeln früher gelöschte Termine (andere Gruppe) bleiben gelöscht, Status unverändert. Aufrufer: `team.restore`, siehe [Teams](teams-und-mitgliedschaften.md). Ein einzelner Termin (#412) ist nicht Teil.
+
+## Zugriff über `may_access` (#449)
+`appointment.get` und `appointment.list` laufen über `may_access` und stehen auf `Scope::Participant`; Termin-Gäste und Gast-Mitglieder siehe [Gäste](gaeste.md).

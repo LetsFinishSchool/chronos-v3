@@ -2,6 +2,9 @@
 title: Gast-Sitzungen (guest, GuestStore, Gast-Principal)
 type: code
 sources:
+  - issue:#449
+  - crates/domain/src/appointments/access.rs
+  - crates/chronos/tests/guest_access.rs
   - issue:#447
   - issue:#448
   - issue:#451
@@ -17,7 +20,7 @@ sources:
   - crates/chronos/tests/guest_store.rs
   - docs/arc42/09-entscheidungen/ADR-008-sitzung-bff-und-gast-identitaet.md
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-27
 ---
 
 # Gast-Sitzungen (#447)
@@ -56,3 +59,11 @@ Tabelle und Prüfung für Konten, die über einen Termin-Gastlink Antworten übe
 - Tests mit Gästen, die Mitgliedschaften brauchen, müssen den Gast an einen gültigen Link binden (Hilfen in `teams.rs`, `team_list.rs`, `appointment_read.rs`, `message_list.rs`); eine rohe `membership`-Zeile ohne `guest`-Zeile zählt nicht.
 - Team in Tests löschen heißt `deleted_at` **und** `deletion_group_id` setzen (CHECK `team_deletion_state`).
 - Die volle `chronos`-Suite braucht lokal fast eine Stunde (819 Tests); gezielt mit `-E 'binary(...)'` laufen lassen und im Hintergrund starten.
+
+## Gast-Zugriff in Operationen (#449)
+- **Eine Regel:** `chronos_domain::appointments::may_access(db, principal, appointment)` in `appointments/access.rs`. Termin und Team müssen leben; dann Gast mit gültigem Termin-Link genau dieses Termins (`find_valid_by_id`, Ziel aus der Datenbank), oder `is_member` (Gast-Mitglied flach, nur mit gültigem Team-Link), oder Konto-Termin-Zugang (#531). Operationen prüfen nicht selbst.
+- **Positivliste:** `appointment.get`, `appointment.list`, `team.list`, `response.set`, `response.summary`. Alle anderen Operationen lehnen Gäste mit `not_found` ab; der Test `every_operation_off_the_positive_list_refuses_guests` erzeugt Beispielparameter aus dem Schema. `message.list` stand auf `Scope::Public` und wurde `Authenticated`, bis Nachrichten für Gäste kommen (F-010).
+- **Scopes:** get/list/set/summary `Scope::Participant`; `team.list` bleibt `Public` (die Abfrage nimmt nur den Aufrufer).
+- **`appointment.list`:** Termin-Gast sieht nur seinen Termin (`list_rows` mit zusätzlicher Terminliste), Gast-Mitglied die Termine seines Teams, nicht die von Unter- oder Oberteam.
+- **`response.summary`:** Gäste mit Antwort stehen mit `guest: true` in `accepted`/`declined`, nie in `open`.
+- **Stolperstein:** Test-Gäste des Rahmens (`test_actor(Guest)`) haben keinen Link; für Zugriffstests Gäste über `GuestStore::join` und `resolve` erzeugen.

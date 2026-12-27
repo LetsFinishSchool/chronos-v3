@@ -2,6 +2,8 @@
 title: Antworten (Datenmodell)
 type: code
 sources:
+  - issue:#449
+  - crates/chronos/tests/guest_access.rs
   - issue:#300
   - issue:#301
   - crates/domain/src/responses/set.rs
@@ -18,7 +20,7 @@ sources:
   - docs/req42/05-modelle/M-003-zustaende.md
   - docs/arc42/08-konzepte/K-001-fachmodell-und-persistenz.md
 confidence: hoch
-last-verified: 2026-12-24
+last-verified: 2026-12-27
 ---
 
 # Antworten (Tabelle `response`, Modul `responses`, `response.set`)
@@ -47,3 +49,6 @@ last-verified: 2026-12-24
 - **Eingeladene:** Personen (`person.kind = 'person'`, Gäste nicht) mit Zeile in `membership` im Team oder einem lebenden Unter-Team, je Person einmal (`DISTINCT`). Antworten verbindet die Abfrage von den Eingeladenen aus (`LEFT JOIN response`); Antworten Ausgeschiedener erscheinen deshalb nirgends, `open` = ohne Zeile.
 - **Sortierung:** `lower(display_name) NULLS LAST, id`; höchstens 500 Personen je Liste (`PEOPLE_LIMIT`), `count` ist die volle Zahl, `truncated` gilt, sobald eine Liste kürzer als ihr `count` ist.
 - **Tests:** `response_summary.rs` (gemischt und sortiert, Mitglieder von Unter-Teams sind nicht eingeladen (seit #481), Ehemalige und gelöschtes Unter-Team, Termin ohne Ende, `not_found` für Nichtmitglied/Gast/gelöscht/unbekannt, 601 Personen für `truncated`, Schema-Snapshot). Stolperstein: Weiches Löschen setzt `deleted_at` und `deletion_group_id` zusammen (Bedingung `*_deletion_state`).
+
+## Gäste (#449)
+`response.set` und `response.summary` stehen auf `Scope::Participant` und prüfen über `may_access`; `set` sperrt danach das Team `FOR SHARE` (Reihenfolge Team vor Termin bleibt). Die Übersicht führt Gäste mit Antwort mit `guest: true`, sie zählen nie als offen. Siehe [Gäste](gaeste.md).
